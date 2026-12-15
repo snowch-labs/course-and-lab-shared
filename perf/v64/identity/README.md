@@ -230,3 +230,5 @@ sample, separate from the earlier five-pair study.
    reliable ordinary-boot fallback and a separate source, notice and licence
    review of any new artifact. No new distribution or course change follows
    from this investigation.
+
+[Fresh boot with a verified disk working set](../working-set/README.md) tests an alternative that avoids copying live RAM.
