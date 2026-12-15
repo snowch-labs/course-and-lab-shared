@@ -118,6 +118,58 @@ course is saved offline, and it says nothing about physical hardware.
   preparation and the queued run. A startup error reaches the waiting lesson.
 - **Opening the runner panel does not start the environment.**
 
+### Proposed prompts for slow-start labs
+
+Use one notice below the course header for two moments when the learner
+can avoid a wait. These prompts are a design proposal. The current shell
+provides header Start, automatic startup on Run and idle release.
+
+**On arrival.** On the first visible course page in a reading window,
+including a direct lesson link, offer this once if the environment is
+stopped and available.
+
+> **Start Browser Linux while you read?** Getting ready can take a minute.
+> You can also wait until you select Run.
+>
+> **Start now** · **Later**
+
+Use the course's name for the environment. Opening the page alone must
+not boot a guest or download its disk. **Start now** follows the header
+Start path, including the existing [first-start introduction](#first-start-introduction).
+Remove the invitation before opening that dialog. **Later** leaves the
+lesson in place and Start available in the header. Retire the invitation
+after either choice or any startup. Lesson changes, idle release and
+Free memory must not bring it back in that window.
+
+**Before idle release.** While Ready, show the notice once per deadline
+when at most 60 seconds remain. With the default setting, that is 29
+minutes after preparation or the last run finishes.
+
+> **Browser Linux will stop in 1 minute to free memory.** Your code and
+> results will stay here. The next Run will start it again.
+>
+> **Keep ready** · **Free memory now**
+
+Show the actual remaining time, including when a tab becomes visible late.
+**Keep ready** starts a new idle period of the selected length from now
+in this tab. It leaves the saved setting, run count, results and last run
+time unchanged. **Free memory now** uses the existing release action.
+Taking no action lets the original deadline stand. Reading, scrolling
+and changing lessons never extend it.
+
+Use the [idle release](#idle-release) deadline for both the warning and
+release. Recheck the current environment, state and deadline before
+showing or acting on a warning. Clear it on a new job or release and
+recalculate it on a settings change. If the deadline has already passed,
+release and show the stopped status. A stale action must never restart
+the guest or interrupt a job.
+
+Keep the notice visible while scrolling. Reserve space so it never covers
+the editor, lesson text or controls.
+Do not move focus on arrival or stack a notice over a dialog. Announce
+each notice once via a polite status region, with keyboard-accessible
+buttons outside the live text. Keep countdown ticks silent.
+
 ### Reuse across lessons
 
 After startup, every later run in the window reuses the environment,
@@ -271,6 +323,14 @@ Check each of these with real code in a real browser:
    fails, no automatic run after reload.
 10. Keyboard use of the panel and both dialogs, both themes, phone and desktop
     widths.
+
+For the proposed prompts, also check a direct lesson link on a phone,
+**Later** followed by Run, and **Start now** followed by a lesson change.
+Confirm that no second invitation appears. With a five-minute setting,
+warn at four minutes. Select **Keep ready** at 4:30 and verify the next
+warning at 8:30 and release at 9:30. Repeat with a run during the warning
+and with a hidden tab returning after expiry. Check that keyboard focus
+stays in the editor and a screen reader announces the warning only once.
 
 These are functional checks. They do not establish learning effectiveness or
 performance on a physical device.
