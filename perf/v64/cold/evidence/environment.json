@@ -47,5 +47,10 @@
       "browser": "156.0.8078.79",
       "totalMs": 45833
     }
-  ]
+  ],
+  "harnessRevisions": {
+    "primary": "3e003fabc2d3fc6ea732f8cdd90d788207c2bf0d",
+    "courseRetry": "653e1049e10918fab31c7639ce8a8e2a6190bf0d",
+    "structured": "f4d2aba4e636d6f6117bd3eb953974ac863cea19"
+  }
 }

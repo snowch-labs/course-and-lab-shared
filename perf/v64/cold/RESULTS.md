@@ -327,6 +327,16 @@ guest result to an installed course. The other lifecycle experiment
 began only after the second Make run. Its concurrency during regression
 checks makes the later correctness timings unsuitable for speed estimates.
 
+**The corrected guest regression passed.** The original
+`make check-examples PART=1` passed with exactly 27 success lines.
+All six unmodified exercise starters produced the expected failure
+classification. Their pinned private reference solutions, transferred
+only to the disposable guest, produced all 24 expected named PASS lines.
+The harness compared those lines in order against the course tests.
+Peak renderer RSS during this complete validation was 1,126 MiB, including
+563 MiB at course readiness and 818 MiB at the first C result. This does
+not validate every Phase 2 UI, navigation or documentation test.
+
 ## Download sensitivity
 
 These are single cold CDP network-emulation observations over the same
@@ -464,9 +474,18 @@ sampled for a short window. Production cache eviction, shared-memory
 accounting, real network links, firmware-only CPU, JIT cache invalidations,
 interrupt timing and cross-platform portability remain unmeasured.
 
-### Handoff at the structured-command checkpoint
+## Handoff
 
-The remaining in-flight item is the full C Foundry Part 1 rerun with
-corrected output framing. Record its example, exercise and reference
-counts, re-run evidence checks and confirm the remote branch and clean
-tree. Keep the original failure. Do not merge PR #11 or publish anything.
+The experiment queue is complete. The branch contains the harness,
+sanitised numeric observations and reproduction checks. The four interim
+checkpoints preserve the sequence of findings and remaining tasks. The
+controlled series used the single-guest harness recorded in 3e003fa.
+The course retry used the framing correction in 653e104 and the structured
+restart variant is in f4d2aba. On a new machine generate new private donors
+and retain all failures. Do not expect a byte-identical capture.
+
+The first follow-up should test a reproducible, identity-safe alternative
+to restoring live kernel state. Independently, investigate the two
+intermittent console failures and run a longer teardown and memory test
+with isolated workers. Recheck the full course UI before any migration.
+Release approval, licensing review and deployment remain separate.

@@ -67,12 +67,24 @@ class Cold(unittest.TestCase):
             events = [e['stage'] for e in row['events']]
             self.assertEqual(events.count('environment-stopped'),row['count'])
         self.assertTrue(any(r.get('error') for r in cases))
+        framed = [r for r in cases if r.get('framed')]
+        self.assertEqual(len(framed),1)
+        self.assertEqual(len(framed[0]['records']),5)
+        self.assertEqual(sum(e['stage']=='environment-stopped' for e in framed[0]['events']),5)
 
     def test_negative_probes(self):
         outcomes = json.loads((ROOT/'failures.jsonl').read_text())
         for name in ('wrongManifest','wrongChunk','missingChunk','incompleteChunk','interrupted',
                      'corruptState','missingState','incompatibleBrowser'):
             self.assertIs(outcomes[name],True)
+
+    def test_course(self):
+        course = [r for r in self.rows if r['variant']=='resumeCourse']
+        self.assertEqual([r['outcome'] for r in course], ['error','pass'])
+        self.assertEqual([course[1][k] for k in ('passedExamples','passedExercises','passedReferences')],
+                         [27,6,24])
+        self.assertLess(course[1]['courseShell'],course[1]['first'])
+        self.assertLess(course[1]['repeat'],course[1]['part1'])
 
     def test_donors(self):
         env=json.loads((ROOT/'environment.json').read_text())
