@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From C source to executable · Browser Linux</title>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./lesson.mjs"></script>
+<header><strong>Browser Linux · C lab</strong><button id="theme" aria-pressed="false">Dark theme</button></header>
+<main>
+<h1>From C source to executable</h1>
+<p>Predict what this program prints. Does changing its source file also change the program you run?</p>
+<section>
+<button id="start">Start Browser Linux</button>
+<button id="stop" disabled>Stop and reset Linux</button>
+<p id="status" role="status">Linux downloads on demand and reserves 768 MiB of guest memory. The first compile can take several minutes.</p>
+<small id="elapsed"></small>
+<p><a href="../v64-0.1.0-rc.2/index.html">Licences, build instructions and corresponding source</a></p>
+<details><summary>Session and privacy</summary>
+<p>Use only trusted commands and code. The guest runs as root with no network. Stop discards guest files and cancels work. Your editor stays in this browser. Avoid secrets.</p>
+<label>Stop after inactivity <select id="minutes"><option>5</option><option>15</option><option selected>30</option><option>60</option></select> minutes</label>
+</details>
+<div id="warning" hidden><p role="alert">Linux will stop within a minute. Your editor and results will stay.</p>
+<span id="remaining"></span> <button id="keep">Keep ready</button></div>
+</section>
+<div class="work">
+<section>
+<h2>1. Read the source</h2>
+<label for="source">hello.c</label>
+<textarea id="source" spellcheck="false" rows="7" maxlength="8192">#include &lt;stdio.h&gt;
+
+int main(void) {
+    puts("Hello");
+    return 0;
+}
+</textarea>
+<small id="saved"></small>
+<p><button id="write" disabled>Save to Linux</button> <button id="restore">Restore example</button> <button id="undo" hidden>Undo</button></p>
+<p>Start copies this editor to Linux. Use Save to Linux after edits. This replaces <code>hello.c</code> but leaves the executable alone.</p>
+<h2>2. Compile and run</h2>
+<p>GCC turns the source into an executable named <code>hello</code>. Run each command in order.</p>
+<button data-command="gcc hello.c -o hello" disabled>gcc hello.c -o hello</button>
+<button data-command="./hello" disabled>./hello</button>
+</section>
+<section>
+<h2>Linux terminal</h2>
+<p>Inspect the saved file with <code>cat hello.c</code>. Enter one command at a time. Each starts in <code>/tmp/lesson</code> with a fresh shell. Files persist until Linux stops. Output appears when the command ends.</p>
+<pre id="log" role="log" aria-label="Terminal output" tabindex="0"></pre>
+<form><label for="cmd">Command</label>
+<div><input id="cmd" maxlength="1024" required autocomplete="off" placeholder="cat hello.c"><button id="send" disabled>Run</button></div></form>
+</section>
+</div>
+<section>
+<h2>3. Test your prediction</h2>
+<p>Change Hello to Linux. Save to Linux and run <code>./hello</code> before compiling again. Explain what you see, then compile and run once more.</p>
+<button id="check" disabled>Check my executable</button>
+<p id="feedback" role="status"></p>
+<details><summary>Why did the first run still print Hello?</summary>
+<p>Saving changed the text file. The shell ran the old executable until GCC built a new one. Try a different message and predict both results.</p></details>
+</section>
+</main>
+<footer><a href="./LICENSE">Lab licence</a> · v64 C v0.1.0-rc.2</footer>
+</html>
