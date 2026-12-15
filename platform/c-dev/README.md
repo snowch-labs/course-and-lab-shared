@@ -45,14 +45,14 @@ With Playwright and its Chromium installation available to Node.js
 (tested with Node 24 and Playwright 1.62.1), run
 
 ```sh
-node --test parts.test.cjs
+node --test parts.test.cjs startup.test.mjs
 node smoke.cjs "$RUNTIME" "$work/second"
 ```
 
 The harness verifies the companion inventory, hashes each runtime asset
 and intercepts browser requests locally. It boots one x86-64 vCPU with
-768 MiB of guest RAM. It preloads `base.sqfs` as `hda` and loads
-`c-dev.sqfs` on demand as `hdb`. The guest overlays the read-only disks
+768 MiB of guest RAM. It reads both `base.sqfs` (`hda`) and
+`c-dev.sqfs` (`hdb`) on demand. The guest overlays the read-only disks
 with writable temporary storage. Allow several minutes for a cold run.
 
 The test builds a static library and a threaded program with Make, GCC
@@ -68,11 +68,40 @@ Reserve forced builds for checking a clean result.
 The restore test checks an in-memory handoff. Reloading a page still needs application
 storage. Never reuse a snapshot across machine or disk changes.
 
-## Loading the C disk on demand
+## Starting a fresh browser from a prepared guest
+
+For an isolated timing comparison, run the same test with
+
+```sh
+node smoke.cjs "$RUNTIME" "$work/second" --prepared
+```
+
+First, Chromium boots Linux and pings the guest agent. Before any lesson
+command runs, the harness takes a snapshot, compresses it in memory and
+closes that browser. A second Chromium process then starts with a fresh
+profile and the same verified machine and disks. It fetches the emulator,
+firmware and prepared state in parallel. [startup.mjs](startup.mjs)
+checks the compressed bytes against the preparer's SHA-256 before
+decompression. The guest must answer a fresh ping before the timer stops.
+The test then runs the same toolchain, debugger and edit checks.
+
+The default command always boots Linux. The prepared path skips kernel
+and initramfs downloads on the second launch. An invalid prepared state
+fails the test. Rerun without `--prepared` for a full boot.
+
+**Keep this experiment local.** All requests to `guest.invalid`, including
+the snapshot handoff, are intercepted inside Playwright. The harness
+takes no external snapshot input and writes no snapshot artifact.
+The state can include RAM, clock and random generator state. Never share
+it across learners. Any future distribution needs a separate review of
+licensing, provenance, machine compatibility, privacy and per-guest
+initialization. The current release inventory excludes saved states.
+
+## Loading the disks on demand
 
 The browser uses v64's part reader. The trusted local test process
-keeps the verified full image in memory and slices it as requested.
-For this disk the v64 configuration is
+keeps both verified images in memory and slices them as requested.
+For the C disk the v64 configuration is
 
 ```js
 const hdb = {
@@ -87,8 +116,11 @@ const hdb = {
 The first request for offset zero uses `/c-dev-0-262144.sqfs`. The
 end offset is exclusive and the last response may be shorter.
 [parts.cjs](parts.cjs) validates offsets and returns a view of the
-verified bytes. The harness rejects a whole-disk request. Its
-cumulative transfer guards allow 2 MiB by guest readiness, 96 MiB
+verified bytes. The base uses the same convention with `/base-` and
+its own image length. The harness rejects whole-disk requests. A full
+boot allows up to 8 MiB of base reads through guest readiness. The
+prepared launch must reach that point without reading either disk.
+The cumulative C-disk guards allow 2 MiB by guest readiness, 96 MiB
 through the GCC exercise and 160 MiB through the entire test.
 Counts include repeated requests and exclude the base, emulator,
 firmware and kernel. Logged times include local request handling.
@@ -101,11 +133,32 @@ parts or snapshots across disk revisions. The complete LZ4 disk takes
 more storage than the previous gzip image. Compare the full offline
 cost separately from the bytes read in a browser session.
 
-### Local measurements
+### Browser startup measurements
 
-One Chromium 156 run with a four-CPU quota with no concurrent builds gave
-the following results. The clock starts after importing v64, before
-fetching the guest assets. Host-side verification is outside the timer.
+Two local Chromium 156 trials on the same four-CPU quota, including
+a run with the final startup module, measured the following. Each
+trial used one browser process for preparation and a new process for
+the prepared start. Timing begins inside the page before imports and
+ends with the agent ping. It excludes host verification, browser
+launch and preparation of the saved state for the second process.
+
+| Start | Agent ready | Base reads | C disk reads | Compressed snapshot |
+| --- | ---: | ---: | ---: | ---: |
+| Full Linux boot | 42.7–44.6 s | 5.55 MiB | 0.58 MiB | None |
+| Prepared, fresh browser | 4.9–5.0 s | 0 | 0 | 33.8 MiB |
+
+Preparation still costs a full boot plus capture. Running both steps
+on the learner's critical path would make them wait longer. The
+prepared path helps when that work can happen in advance. It trades
+CPU time for more bytes and the first compile still has to warm the
+emulator. These local figures do not include real network latency.
+
+### Earlier baseline
+
+These results were recorded at `c972111` with Chromium 156, a four-CPU
+quota, a preloaded base disk and no concurrent builds. That timer started
+after importing v64 and before fetching guest assets. The current timer
+also includes the module imports. Host-side verification is outside the timer.
 Times are per step and C-disk reads are cumulative.
 
 | Step | Seconds | C disk MiB | Requests |
