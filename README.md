@@ -7,6 +7,12 @@ Start with one working lesson, then verify what learners can do independently.
 - [Review learning and accessibility](docs/lab-acceptance.md) and [verify licences](docs/licensing-checklist.md) before delivery. CI checks the example and its file inventory. Human review covers learning outcomes and redistribution rights.
 - [Contributor and agent instructions](AGENTS.md) include local verification commands.
 
+## Try the UTF-8 lab
+
+[Build and test the Pages site locally](pages/README.md) to browse the guides
+and run the [starter](templates/minimal-lab/) in a browser. The site uses the same
+lesson and exercises as the template. The Pages deployment is separate from v64 releases.
+
 ## Teaching and interaction standards
 
 - [Shared course and lab quality guide](docs/course-design-guide.md): learning
