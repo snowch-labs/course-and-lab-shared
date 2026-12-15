@@ -3,7 +3,7 @@ import fcntl
 import os
 import sys
 
-if (__name__ != '__main__' or __file__ != '/mnt/host/guest.py' or
+if (__name__ != '__main__' or __file__ != '/mnt/host/guest-helper' or
         ' /mnt/host 9p ' not in open('/proc/mounts').read()):
     raise SystemExit('Requires isolated guest')
 

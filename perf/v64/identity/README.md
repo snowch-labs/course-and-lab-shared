@@ -110,3 +110,50 @@ that RTC, pending timers, monotonic time or pre-existing kernel secrets are safe
 
 Remaining work includes repeating without contention, reducing Python startup
 cost, testing repeatable guest time and checking the second fixed-clock run.
+
+## Native helper and calendar follow-up
+
+Both full fixed-clock attempts exceeded 180 seconds (exit 124). No live
+state was recovered from either run. Synchronous publication and the clock
+setting changed together, so these failures cannot isolate their effects.
+
+For the lightweight path use x86-64 Debian GCC 14.2.0-19 and Linux UAPI
+headers. Run in the same shell after the ordinary capture. This project
+helper is original freestanding C, linked without runtime libraries. It
+uses the Linux system call ABI and runs only against a guest 9p input.
+Two local builds must match each other and the reviewed SHA-256 pinned in
+gate.cjs. No executable is included. A different compiler may produce
+different bytes. Review the difference before trusting another build.
+
+```bash
+bash perf/v64/identity/build.sh "$d"
+node perf/v64/identity/gate.cjs "$d" invalid --native
+node perf/v64/identity/gate.cjs "$d" --native
+node perf/v64/identity/gate.cjs "$d" --native --compile
+```
+
+[Development runs](iterations.jsonl) in order, with elapsed times from
+before Chromium launch for guest one and from its startup request for guest two.
+
+| Test | Guest one | Guest two | Observation |
+| --- | ---: | ---: | --- |
+| Python repeat | 23.89 s | 23.44 s | Overlapped diagnostic boot |
+| Native invalid input | blocked | skipped | Guest exit 21 |
+| Native with Linux clock correction | 11.93 s | 10.65 s | Both guests passed |
+| Native with Linux and device correction | 11.85 s | 10.02 s | Both guests passed |
+
+The last test also aligned the emulated RTC and virtual wall epoch to the
+browser clock. RTC errors of 467.400 and 478.755 seconds fell to zero at
+millisecond resolution. After a 4.5 s pause the RTC lag was 4.500 s and
+the Linux clock lag was six whole seconds. Both corrected to zero at the
+respective sampling resolutions. The harness checks emulator fields
+directly, rejects pending RTC alarms and leaves the time base used for
+interrupts alone. This relies on private emulator APIs. There is no
+independent guest hardware readback or validation of every timer.
+The native test fetched 81,037,397 encoded body bytes across the page
+versus 86,939,733 for Python. These include two restores, exclude locally
+injected helper bytes (12,912 for native) and are not site size estimates.
+The Python and native workloads were under different contention. Use the
+numbers as feasibility evidence only.
+
+Next verify compilation through the gate and retest without contention.

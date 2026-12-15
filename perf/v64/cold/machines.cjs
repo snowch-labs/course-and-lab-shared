@@ -1,5 +1,5 @@
 // One browser page, isolated VMs. Return numeric observations only.
-module.exports = async function machines({origin, donor, pin, count, strategy, shared, validation, framed, gated = false}) {
+module.exports = async function machines({origin, donor, pin, count, strategy, shared, validation, framed, gated = false, compile = false}) {
   const now = () => Math.round(performance.timeOrigin-origin+performance.now());
   const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
   const adapter = await import(shared ? './shared.mjs' : './sparseRestore.mjs');
@@ -87,6 +87,13 @@ module.exports = async function machines({origin, donor, pin, count, strategy, s
     } else if (await execute('echo ok') !== 'ok') throw Error('Serial echo failed');
     const ready = now();
     await emit(id,'shell-ready');
+    if (gated && compile && id===1) {
+      const build = "cd /tmp && echo '#include <stdio.h>' >test.c && echo 'int main(void){puts(\"Hello, C!\");}' >>test.c && gcc test.c -o hello && ./hello";
+      for (const stage of ['first','repeat']) {
+        if (await execute(build)!=='Hello, C!') throw Error('Unexpected program output');
+        await emit(id,stage);
+      }
+    }
     return {id,vm,execute,ping,start,agent,ready};
   }
   async function inspect(g) {
@@ -153,7 +160,7 @@ module.exports = async function machines({origin, donor, pin, count, strategy, s
         await delay(4500);
         await g.vm.run();
         await g.ping();
-        await window.checkResume(g.execute);
+        await window.checkResume(g.vm,g.execute);
         await Promise.all(guests.map(window.checkGuest));
       }
       if (validation) {
