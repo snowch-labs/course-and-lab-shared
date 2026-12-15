@@ -39,7 +39,7 @@ you can use without access to the course.
 
 ## Release verification
 
-[Verify the private v64 candidate](platform/distribution/RELEASE.md) before considering a release. Binary publication remains on hold.
+[Verify the v64 C candidate in GitHub Actions](platform/distribution/RELEASE.md) before considering a release. Binary publication remains on hold.
 
 ## Licence
 
