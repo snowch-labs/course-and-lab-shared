@@ -1,0 +1,50 @@
+"""Build and exercise the exact public artifact under the Pages project path."""
+from functools import partial
+from hashlib import sha256
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+import subprocess
+import sys
+import threading
+
+sys.path.insert(0, str(Path("platform/distribution").resolve()))
+from source_check import screen
+
+
+def verify(site):
+    files = sorted(str(p.relative_to(site)) for p in site.rglob("*")
+                   if p.is_symlink() or not p.is_dir())
+    screen(site, files)
+    inventory = ""
+    for name in files:
+        data = (site / name).read_bytes()
+        data.decode("utf-8")
+        inventory += f"{sha256(data).hexdigest()}  ./{name}\n"
+    if inventory != Path("pages/SITE.sha256").read_text():
+        raise ValueError("Review Pages output, provenance and SITE.sha256")
+    for name in ("licence.txt", "lab/LICENSE"):
+        if (site / name).read_bytes() != Path("LICENSE").read_bytes():
+            raise ValueError("Incorrect MIT notice")
+    for line in Path("templates/minimal-lab/SITE.sha256").read_text().splitlines():
+        digest, name = line.split("  site/")
+        if sha256((site / "lab" / name).read_bytes()).hexdigest() != digest:
+            raise ValueError("Template mismatch " + name)
+
+
+if __name__ == "__main__":
+    root = Path(sys.argv[1])
+    root.mkdir()
+    site = root / "course-and-lab-shared"
+    subprocess.run(["node", "pages/build.mjs", site], check=True)
+    verify(site)
+    handler = partial(SimpleHTTPRequestHandler, directory=str(root))
+    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        url = f"http://127.0.0.1:{server.server_port}/{site.name}/"
+        try:
+            subprocess.run(["node", "pages/test.cjs", url], check=True, timeout=90)
+            subprocess.run(["node", "templates/minimal-lab/tests/browser.cjs", url + "lab/"],
+                           check=True, timeout=60)
+        finally:
+            server.shutdown()
+    verify(site)
