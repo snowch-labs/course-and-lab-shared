@@ -1,12 +1,52 @@
 # Verify a v64 release candidate
 
-**Publication is on hold.** The [workflow](../../.github/workflows/release-checks.yml)
-has read-only repository access. It creates no release, tag, cache upload,
-Actions artifact or deployment. A green check never authorises publication.
-Only the intact offline archive in [NOTICE.md](NOTICE.md) is reviewed.
-Splitting it into assets or serving a lab online requires another review.
+**Publication is on hold.** [Build and release v64 C](../../.github/workflows/v64-release.yml)
+targets the [intact offline C bundle](ci/NOTICE.md) at source commit
+`c078e4ed06b0e339dbe14540a4de90c58d652828`. Changes to the pipeline do
+not silently change the product. A different version, subset or hosted
+delivery needs its own licence and source availability review.
 
-## What runs
+## Verify without publishing
+
+Run the workflow on main with **publish** unchecked. Same-repository pull
+requests changing the pipeline also run verification. The hosted runner
+downloads the audited source separately and mounts it read-only in a
+disposable container. There is no binary upload, cache export or tag.
+The summary records the [expected SHA-256](ci/SHA256SUMS) after success.
+
+- Verify signed archived Debian indices and match binary packages and source
+  parts to the locks. Reconstruct copyright notices, licence texts and
+  corresponding sources, and reject any difference from reviewed hashes.
+- Rebuild twice in separate directories using the same verified inputs.
+  Compare each tar to the reviewed digest and both tars byte for byte.
+  Verify the extracted inventory and run the Chromium C guest smoke test.
+- The container, LLVM, squashfs-tools, Node, Rust version and npm lock are
+  pinned. Host utilities installed from Debian and browser dependencies
+  can change. Any change to distributed bytes fails verification. Matching
+  hashes establish identity with reviewed inputs, not legal clearance for
+  a new component.
+
+## Publication requires a separate decision
+
+After owner authorisation, dispatch from main with **publish** selected.
+Review the successful verification summary, workflow revision, [notes](ci/release-notes.md)
+and draft before approving **release** in Actions. Approval permits public
+artifact transfer as well as publication. Reject or cancel to stop.
+
+The workflow checks the main SHA, environment ID, main-only branch rule,
+disabled admin bypass and the approval from snowch for this run. It repeats
+verification on a fresh runner before transferring the two files via an
+Actions artifact with one-day retention. A separate job with write access
+uses the built-in GitHub token, checks the empty draft and absent tag,
+verifies uploaded digests and publishes only the reviewed prerelease.
+It then checks the public downloads. A failure after publication requires
+manual investigation. Inspect partial uploads before starting a new run.
+Reruns cannot publish. Protect main and require review for workflow changes.
+
+## Base runtime checks
+
+The [base workflow](../../.github/workflows/release-checks.yml) is read-only.
+The following instructions cover the original [base archive](NOTICE.md).
 
 | Check | Trigger | Evidence |
 | --- | --- | --- |

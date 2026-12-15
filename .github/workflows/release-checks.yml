@@ -21,6 +21,8 @@ jobs:
         working-directory: platform/distribution
         run: |
           python3 -m unittest discover
+          python3 -m unittest discover -s ci
+          for script in ci/*.sh; do bash -n "$script"; done
           python3 source_check.py
           python3 release.py --preflight
       - name: Check the optional C development layer lock and packaging policy
