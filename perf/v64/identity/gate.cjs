@@ -5,7 +5,7 @@ const machines = require('../cold/machines.cjs');
 const fs = require('node:fs');
 const {join} = require('node:path');
 
-function install({source,invalid,native}) {
+function install({source,invalid,native,replay}) {
   const expected = new Map(), seen = new Set();
   async function sync(vm,execute,id) {
     const before = Number(await execute('date +%s'));
@@ -36,6 +36,9 @@ function install({source,invalid,native}) {
   }
   window.prepareGuest = async (vm,execute,id) => {
     const bytes = crypto.getRandomValues(new Uint8Array(80));
+    // Fault injection uses the first guest's identifier only. Always obtain
+    // independent kernel seed material, even for this rejection probe.
+    if (replay && id===2) bytes.set(expected.get(1).match(/../g).map(x=>parseInt(x,16)),64);
     const machine = Array.from(bytes.slice(64),v=>v.toString(16).padStart(2,'0')).join('');
     expected.set(id,machine);
     const helper = native ? Uint8Array.from(atob(source), x=>x.charCodeAt(0)) : new TextEncoder().encode(source);
@@ -67,7 +70,7 @@ function install({source,invalid,native}) {
   window.checkResume = (vm,execute) => sync(vm,execute,1);
 }
 
-async function main(dir,invalid) {
+async function main(dir,invalid,replay) {
   const start = Date.now();
   const browser = await chromium.launch({executablePath:config.executablePath});
   const events = [];
@@ -84,15 +87,18 @@ async function main(dir,invalid) {
     if (native && require('node:crypto').createHash('sha256').update(source,'base64').digest('hex') !==
         '9b5f023d1cf398b0b32d7d26eb4e06d9d519fc896f41014e3cd0a318e4f32432')
       throw Error('Unrecognised helper build');
-    await page.evaluate(install,{source,invalid,native});
+    await page.evaluate(install,{source,invalid,native,replay});
     const result = await page.evaluate(machines,{origin,donor,pin:config.pin,count:2,
       strategy:'sequential',shared:false,validation:false,framed:true,gated:true,compile:process.argv.includes('--compile')});
-    if (invalid || result.duplicateIds || result.duplicateRandom) throw Error('Safety test failed');
+    if (invalid || replay || result.duplicateIds || result.duplicateRandom) throw Error('Safety test failed');
     console.log(JSON.stringify({events,requests:result.requests,bytes:result.bytes}));
   } catch (e) {
     console.log(JSON.stringify({events,failure:e.message.split('\n')[0].slice(0,90)}));
-    if (!invalid || !e.message.includes('Agent operation failed 21') ||
-        events.some(x=>x.stage==='shell-ready')) process.exitCode=1;
+    const shells = events.filter(x=>x.stage==='shell-ready');
+    const rejectedSeed = invalid && e.message.includes('Agent operation failed 21') && !shells.length;
+    const rejectedReplay = replay && e.message.includes('Invalid or repeated identity') &&
+      shells.length===1 && shells[0].machineId===1 && events.some(x=>x.machineId===2 && x.stage==='reseeded');
+    if (!rejectedSeed && !rejectedReplay) process.exitCode=1;
   } finally { clearTimeout(timer); await browser.close(); }
 }
-main(process.argv[2],process.argv[3]==='invalid');
+main(process.argv[2],process.argv.includes('invalid'),process.argv.includes('replay'));

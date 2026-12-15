@@ -4,6 +4,10 @@ Investigation on `perf/v64-startup-investigation`, continuing from
 `71e2c86ea7123b0ce72a9520c4f70965ae7543cd`. Keep rc.2 and PR #11 unchanged.
 No new binary or snapshot is approved for distribution.
 
+**Decision** — The [gated restore](#final-measurements-and-decision)
+met both timing targets locally. It remains ineligible for distribution.
+Only the state before Linux starts was reproducible.
+
 ## First result
 
 Two ordinary independent Chromium 156 boots of the published C guest
@@ -78,8 +82,6 @@ do
 done
 ```
 
-Next check the second fixed run and test a fail-closed restore protocol.
-
 ## Admission experiment
 
 Run in the same shell with the server still running and a normal donor.
@@ -107,9 +109,6 @@ Browser wall time minus guest time in whole seconds went from 281 and 305 to
 an absolute error of one second each. After resuming, the measured gap went
 from six seconds to zero. This tests Linux realtime only. It cannot establish
 that RTC, pending timers, monotonic time or pre-existing kernel secrets are safe.
-
-Remaining work includes repeating without contention, reducing Python startup
-cost, testing repeatable guest time and checking the second fixed-clock run.
 
 ## Native helper and calendar follow-up
 
@@ -156,4 +155,78 @@ injected helper bytes (12,912 for native) and are not site size estimates.
 The Python and native workloads were under different contention. Use the
 numbers as feasibility evidence only.
 
-Next verify compilation through the gate and retest without contention.
+## Repeat the admission checks
+
+Run the following in the private shell above after building the helper.
+Each invocation creates a fresh browser. Host file caches stay warm.
+The offline source and helper are already built when timing begins.
+Start the clock before launching Chromium. Include both helper transfer to
+the guest and verification. Stop the first-result timer only after GCC
+builds a minimal stdio program in /tmp and it prints the exact expected
+line. Repeat the command in the same VM. This differs from the original
+course benchmark and does not include course installation.
+
+```bash
+for i in 1 2 3; do
+  node perf/v64/identity/gate.cjs "$d" --native --compile
+done
+node perf/v64/identity/gate.cjs "$d" replay --native
+node perf/v64/identity/gate.cjs "$d" invalid --native
+python3 -B perf/v64/identity/check.py
+```
+
+The last command checks the committed evidence independently of the live
+runs. The two fault tests succeed only on the expected rejection. The
+first repeats the machine ID while retaining independent Web Crypto seed
+input. The second injects zeroes. Keep stdout separate from stage logging
+on stderr. Only retain inspected numeric events and sanitised outcomes.
+Stop the server and discard the private working directory at the end.
+
+## Final measurements and decision
+
+Three sequential fresh Chromium 156.0.8078.79 profiles on Linux with
+four CPUs of quota, loopback HTTP and a single previously prepared normal
+donor yielded these times in seconds. No C Foundry files were used.
+[Raw admission observations](checks.jsonl)
+
+| Guest one | Median | Minimum | Maximum |
+| --- | ---: | ---: | ---: |
+| Browser launch through gated shell echo | 11.403 | 11.072 | 12.848 |
+| Launch through first Hello, C! | 24.222 | 23.324 | 26.826 |
+| First command alone | 12.819 | 12.252 | 13.978 |
+| Repeated command alone | 3.767 | 3.557 | 3.823 |
+
+Across six restored guests the initial Linux clock lag was 496–629 s.
+Three resume checks began 5–6 s behind. Across all nine corrections the
+maximum absolute error was one second for Linux and one millisecond for
+the emulated RTC at sampling. Each completed two-guest page including
+compilation recorded 123 resource entries and 108,697,685 encoded body
+bytes. All pairs passed fresh-share, file, boot ID, random sample and
+machine identity checks. The deliberate machine ID replay blocked guest
+two before shell readiness. Zero-filled material blocked the first guest.
+
+These times reflect the cost of **using** an already built capture. The
+ordinary donor itself took 41.702 s from loader return to stopped shell.
+The gain depends on reusing that work. A per-learner fresh capture cannot
+provide this benefit on a first visit. Neither loading from a real CDN nor
+memory under this gate has been measured. This is a small feasibility
+sample, separate from the earlier five-pair study.
+
+### Remaining work
+
+1. Keep live RAM out of releases. The reproducible pre-execution image
+   still has to boot. Test a deterministic build of a read-only boot
+   working set from the existing verified disk chunks, with fresh Linux
+   initialization in each VM. Compare against ordinary rc.2 under realistic
+   latency. If pursuing a later checkpoint, first isolate CPU scheduling
+   from wall time and find a boundary before any private state is created.
+2. A reseed cannot revoke secrets or repair identifiers that the kernel
+   and processes already derived. The collision checks cover one page
+   only. Audit device state, persistent identifiers, timers, inherited
+   buffers and process state. Test separate processes and browser versions,
+   repeated suspend, backward time, pending alarms and teardown. Use a
+   supported emulator clock interface before depending on calendar rebasing.
+3. Require independent rebuilds, manifest binding, negative integrity tests,
+   reliable ordinary-boot fallback and a separate source, notice and licence
+   review of any new artifact. No new distribution or course change follows
+   from this investigation.
