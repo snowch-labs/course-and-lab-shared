@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How many bytes? · Text lab</title>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.mjs"></script>
+<header><a href="./">Text lab</a> <button id="theme" aria-pressed="false"><span aria-hidden="true">☾</span> Dark theme</button></header>
+<main>
+<h1>How many bytes?</h1>
+<p>Estimate how much space text takes when saved as UTF-8. A byte is a unit of storage. UTF-8 stores an ASCII letter like A in one byte.</p>
+<p>Try A first. Then replace it with <strong>é</strong> and predict again.</p>
+<form>
+  <label for="sample">Text to encode</label>
+  <input id="sample" value="A" maxlength="64" required>
+  <label for="guess">Your prediction in bytes</label>
+  <input id="guess" type="number" min="0" step="1" required>
+  <button type="submit">Check prediction</button>
+</form>
+<p role="status" id="result"></p>
+<details>
+  <summary>Why can one letter take more space?</summary>
+  <p>UTF-8 uses one to four bytes per Unicode code point (a numbered value). Each pair of hexadecimal digits in the result represents one byte. The single code point é uses two bytes, C3 A9. A visible letter can also combine several code points.</p>
+  <p>Try <strong>e&#x301;</strong> (e plus a combining accent). How does its byte count compare with é?</p>
+</details>
+<h2>Apply it</h2>
+<p>A field allows four UTF-8 bytes. Will <strong>A🙂</strong> fit? Explain your prediction, then check it and find a value that fits exactly.</p>
+<details><summary>Check your reasoning</summary>
+<p>A uses one byte and 🙂 uses four. Together they need five. The emoji alone fits exactly. Count encoded bytes when enforcing a byte limit.</p></details>
+<p id="save"></p>
+<button id="reset">Reset exercise</button> <button id="undo" hidden>Undo reset</button>
+</main>
+<footer><a href="./LICENSE">MIT licence</a></footer>
+</html>

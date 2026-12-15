@@ -1,0 +1,29 @@
+# Working in course-and-lab-shared
+
+Read the [quality guide](docs/course-design-guide.md) and [acceptance criteria](docs/lab-acceptance.md).
+Keep shared changes here. A migration needs its own scope and review in the consuming lab.
+Use [runtime profiles](docs/runtime-profiles.md). Every emulated browser guest requires v64.
+Keep the starter independent of parent paths and include its hidden workflow in exports.
+
+Before staging, inspect paths first. Exclude CUDA interface replacements, proprietary headers,
+libcuda, generated binaries, credentials and private session records. Never read excluded
+CUDA implementation files. Follow [licence review](docs/licensing-checklist.md) before importing
+anything. Preserve upstream notices and check all changed files including test inputs.
+Never refresh a hash just to make CI green.
+
+After staging intended files, run from this root on Linux with Node 22+, Python 3 and Chrome
+(set CHROMIUM to the Chromium executable if needed).
+
+```sh
+set -eu
+git diff --cached --check
+python3 platform/distribution/source_check.py
+(cd platform/distribution && python3 -m unittest discover && python3 -m unittest discover -s ci && python3 release.py --preflight)
+(cd platform/c-dev && python3 -m unittest discover && node --test parts.test.cjs startup.test.mjs runtime.test.mjs)
+(cd templates/minimal-lab && npm ci --prefix tests --ignore-scripts --no-audit --no-fund && python3 check.py)
+```
+
+For shell changes run the [shell checks](platform/shell/README.md). For release inputs follow
+[protected verification](platform/distribution/RELEASE.md). Record actual evidence, gaps and
+human decisions in the PR. Keep published versions immutable. Obtain explicit owner approval
+for merging, publishing binaries, changing visibility or deploying a site separately.

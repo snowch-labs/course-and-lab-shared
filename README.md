@@ -1,7 +1,13 @@
 # Course and lab shared
 
-Shared teaching, content-quality and interaction design standards for the
-courses and interactive labs.
+Start with one working lesson, then verify what learners can do independently.
+
+- [Create a lab](docs/creating-a-lab.md) from the [working template](templates/minimal-lab/) or [migrate an existing lab](docs/migrating-a-lab.md).
+- [Choose a runtime](docs/runtime-profiles.md) and check which capabilities require validation.
+- [Review learning and accessibility](docs/lab-acceptance.md) and [verify licences](docs/licensing-checklist.md) before delivery. CI checks the example and its file inventory. Human review covers learning outcomes and redistribution rights.
+- [Contributor and agent instructions](AGENTS.md) include local verification commands.
+
+## Teaching and interaction standards
 
 - [Shared course and lab quality guide](docs/course-design-guide.md): learning
   sequence, low learner tax (one idea per lesson), naming the surprises a lesson invites, precise wording, inline code and code blocks, concept diagrams, simplification without loss,
@@ -37,9 +43,12 @@ course-specific evidence is private. See the [opening lesson example](docs/cours
 and the [learning review framework](docs/learning-review.md) for guidance
 you can use without access to the course.
 
-## Release verification
+## Browser Linux
 
-[Verify the v64 C candidate in GitHub Actions](platform/distribution/RELEASE.md) before considering a release. Binary publication remains on hold.
+[v64 C v0.1.0-rc.2](https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.2)
+is a published prerelease. Follow the [static export instructions](platform/distribution/rc2/README.md)
+to prepare the runtime with its matching sources and notices. Hosting and course adoption
+are separate decisions. See [protected release verification](platform/distribution/RELEASE.md).
 
 ## Licence
 

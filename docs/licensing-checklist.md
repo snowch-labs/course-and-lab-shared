@@ -1,0 +1,28 @@
+# Licence review before import and distribution
+
+- Inspect names and intended sources first. Exclude secrets, private history,
+  generated binaries and unverified CUDA interfaces. Resolve unknown rights
+  before copying. Public availability alone grants no redistribution permission.
+- Inventory code, text, diagrams, fonts, icons, fixtures, tools, transitive
+  dependencies, patches and generated outputs. For each record origin URL or
+  authorship, exact revision, digest, copyright, licence text, modifications,
+  scope (build, test or shipped) and obligations. Check compatibility for
+  the intended use. Preserve required notices and attribution.
+- Review staged diffs and the actual served tree. The starter allows only
+  inventoried UTF-8 files under site with the original MIT notice. After
+  rights review compare `sha256sum site/*` for the flat example with
+  SITE.sha256. Change only reviewed entries in sorted path order. Include
+  nested and hidden files if added. A new licence or binary requires an
+  appropriate inventory and independent checks before expanding the policy.
+- For runtime distribution follow the [distribution notice](../platform/distribution/NOTICE.md)
+  and [rc.2 obligations](../platform/distribution/rc2/NOTICE.md). Verify source,
+  build instructions, notices, checksums and applicable acknowledgements on
+  the actual host. Keep corresponding source accessible for the required
+  period, including after upgrades. Document retention and responsibility.
+- Record reviewer, scope, decision and evidence in the PR. Any missing rights,
+  incompatible terms, unverified inputs or unavailable required sources block
+  distribution. Escalate uncertainty to the owner for qualified review.
+
+A digest detects changed bytes. It cannot establish authorship or licence
+compatibility. Review changes to inventories, test dependencies and the checks
+themselves independently. Re-run [acceptance](lab-acceptance.md) after changes.

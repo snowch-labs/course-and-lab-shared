@@ -34,6 +34,14 @@ jobs:
           node --check static-smoke.cjs
           node --check static-integrity.cjs
           node --test parts.test.cjs startup.test.mjs runtime.test.mjs
+      - name: Verify standalone lab and exercise it in Chrome
+        working-directory: templates/minimal-lab
+        run: |
+          cmp tools/checks/source_check.py ../../platform/distribution/source_check.py
+          cmp site/LICENSE ../../LICENSE
+          cmp tests/package-lock.json ../../platform/distribution/ci/package-lock.json
+          npm ci --prefix tests --ignore-scripts --no-audit --no-fund
+          python3 check.py
   reproduce:
     needs: preflight
     if: >-

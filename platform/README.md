@@ -15,8 +15,9 @@ labs adopt the requirement at migration. The planned order is
    language and identify which behaviour the device simulator models.
 
 For the first migration, the [C development layer](c-dev/) provides a
-private build and browser test for GCC, Clang, Make and GDB on the v64
-base. Binary distribution and adoption by C Foundry are pending.
+[published v64 C prerelease](https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.2)
+with GCC, Clang, Make, GDB and pkg-config. Follow the [migration guide](../docs/migrating-a-lab.md)
+and [static export instructions](distribution/rc2/README.md) before adoption.
 
 Pin the exact shared v64 revision and guest image hashes in each lab. Test
 a cold boot, restore, reset and a complete lesson in the browser. Regenerate
