@@ -1,0 +1,9 @@
+{
+  "archive": "d4a0bf4d869dacc4edbff1065481b1fa1a72f31b7ff37e8c8a1a4913fb65882a",
+  "manifests": {
+    "base": "e50c125bc16a8d2e6628c7218a3dd64c920414864b6e799f131dad203ec9f1ba",
+    "c-dev": "096b47806949684bf87c0d9589738a8fdf05c945f2cc224a8aa34e391b26463a"
+  },
+  "loader": "1723c77270375f617995fa3e27d2b34ad85962d72298a1fe1ee1cc146e296bae",
+  "inventory": "bf23fbb8d88da2ea328dc462b7dbc43aa737e20d2214cb0c358ca5f46f12858e"
+}
