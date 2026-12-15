@@ -16,3 +16,10 @@ test('reject whole disks, malformed, unaligned and out-of-bounds reads', () => {
                       '/c-dev-1-5.sqfs', '/c-dev-4-7.sqfs', '/c-dev-12-16.sqfs'])
     assert.throws(() => diskPart(data, path, 4));
 });
+
+test('keep base and C disk reads separate', () => {
+  assert.equal(diskPart(data, '/base-4-8.sqfs', 4, 'base').toString(), '4567');
+  assert.throws(() => diskPart(data, '/base-0-4.sqfs', 4));
+  assert.throws(() => diskPart(data, '/c-dev-0-4.sqfs', 4, 'base'));
+  assert.throws(() => diskPart(data, '/base.sqfs', 4, 'base'));
+});
