@@ -3,15 +3,19 @@
 Use this optional second disk with the [reviewed v64 base](../distribution/).
 It gives labs a common Debian Bookworm amd64 environment with GCC 12.2
 (`gcc` and `cc`), Clang 14, Make 4.3, Binutils 2.40, GDB 13.1, glibc 2.36
-development headers and nano. The base remains unchanged. This is a
+development headers, nano and pkgconf 1.8.1 (both pkg-config and pkgconf). The base remains unchanged. This is a
 private build for evaluation. **Binary publication is on hold.** The disk
 is outside the current release inventory.
 
-The current LZ4 SquashFS disk is 215,568,384 bytes (about 206 MiB).
+The current LZ4 SquashFS disk is 215,617,536 bytes (about 206 MiB).
 Its SHA-256 is
-`1a86bd41536fdaed3cdca966333ed4925120880436298ac3f2eb773c32d51456`.
+`fbaed0eda103c67090fe3643f0f864a5272cacb2b831f1d223847f76787157bf`.
 Only the disk from this layer is mounted at runtime. Keep its companion files for
 review and eventual distribution.
+
+See [rc.2 static delivery](../distribution/rc2/README.md) for the
+verified on-demand loader, build steps and mandatory source sites.
+The historical performance measurements below refer to rc.1.
 
 ## Reproduce locally
 
@@ -178,7 +182,7 @@ network costs separately before designing lesson persistence.
 
 ## Provenance and licence review
 
-The lock covers 85 additional packages plus two character conversion
+The lock covers 88 additional packages plus two character conversion
 files for GDB from the base's exact libc6 package. The disk omits
 accelerator-specific headers by path and most documentation. It adds
 compiler aliases and a layer marker. Package copyright notices, including
@@ -202,9 +206,9 @@ It verifies historical provenance. Security freshness needs a separate
 review before deployment. Public CI runs source checks and syntax tests
 only. It has no private runtime, metadata archive or package cache.
 
-Keep the whole output together. `packages.csv` links 86 package versions
-and binary hashes to notices and 48 Debian source descriptors. The
-153 source files include original archives and Debian packaging. For
+Keep the whole output together. `packages.csv` links 89 package versions
+and binary hashes to notices and 49 Debian source descriptors. The
+156 source files include original archives and Debian packaging. For
 each descriptor the builder checks the source, version, sizes and hashes
 of its parts. Use `dpkg-source -x` on a descriptor for source review.
 The inventory also covers 17 common licence texts and the complete lock.

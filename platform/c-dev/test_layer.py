@@ -11,10 +11,19 @@ class LayerTests(unittest.TestCase):
     def setUp(self):
         self.data = json.loads(layer.checked(layer.LOCK, layer.LOCK_SHA).read_text())
 
+    def test_require_pkgconf_and_source(self):
+        for name in ('pkgconf-bin', 'pkgconf', 'libpkgconf3'):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'Missing C toolchain'):
+                layer.validate(dict(self.data, packages=[p for p in self.data['packages']
+                                                         if p['name'] != name]))
+        self.data['sources'] = [p for p in self.data['sources'] if p['source'] != 'pkgconf']
+        with self.assertRaisesRegex(ValueError, 'Source coverage'):
+            layer.validate(self.data)
+
     def test_pinned_coverage(self):
         groups = layer.validate(self.data)
         self.assertEqual((len(self.data['packages']), len(groups), len(self.data['sources'])),
-                         (86, 48, 153))
+                         (89, 49, 156))
         pins = layer.bundle.pins()
         for path in ('build.py', 'packages.amd64.lock.json'):
             layer.checked(layer.GUEST / path, pins['build/platform/guest/' + path])

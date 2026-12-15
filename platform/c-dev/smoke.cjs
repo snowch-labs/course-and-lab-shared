@@ -27,7 +27,7 @@ for (const [path, hash] of pins) {
   if (path.startsWith('runtime/v64/') || /^runtime\/guest\/(base\.sqfs|linux\.bin|boot\.cpio)$/.test(path))
     add(runtime, path, hash);
 }
-add(layer, 'c-dev.sqfs', '1a86bd41536fdaed3cdca966333ed4925120880436298ac3f2eb773c32d51456');
+add(layer, 'c-dev.sqfs', 'fbaed0eda103c67090fe3643f0f864a5272cacb2b831f1d223847f76787157bf');
 
 // Only this process holds the saved RAM. Never accept a state from disk or a URL.
 async function test(prepare, checkpoint) {
