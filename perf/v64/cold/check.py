@@ -53,6 +53,27 @@ class Cold(unittest.TestCase):
                         if value != right[key]:
                             self.assertAlmostEqual(float(value),float(right[key]))
 
+    def test_guests(self):
+        cases = [json.loads(line) for line in (ROOT/'fleet.jsonl').read_text().splitlines()]
+        complete = [r for r in cases if not r.get('error') and r['phase']=='final-framing']
+        self.assertIn(4,[r['count'] for r in complete])
+        for row in complete:
+            self.assertEqual(len(row['records']),row['count'])
+            self.assertEqual(row['accesses'],1 if row['shared'] else row['count'])
+            if row['shared']:
+                self.assertEqual(row['counts']['compiles'],1)
+            if row['validation']:
+                self.assertLess(row['correctedClockError'],row['clockError'])
+            events = [e['stage'] for e in row['events']]
+            self.assertEqual(events.count('environment-stopped'),row['count'])
+        self.assertTrue(any(r.get('error') for r in cases))
+
+    def test_negative_probes(self):
+        outcomes = json.loads((ROOT/'failures.jsonl').read_text())
+        for name in ('wrongManifest','wrongChunk','missingChunk','incompleteChunk','interrupted',
+                     'corruptState','missingState','incompatibleBrowser'):
+            self.assertIs(outcomes[name],True)
+
     def test_donors(self):
         env=json.loads((ROOT/'environment.json').read_text())
         first,second=env['donors']

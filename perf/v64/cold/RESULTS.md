@@ -275,10 +275,50 @@ browser version. Closing the isolated startup page during Wasm download
 took 22 ms. Aborting a separate in-flight body read took 1 ms. Neither
 measures cancellation while the renderer is blocked restoring RAM.
 
-## Remaining work at the machine checkpoint
+## Course regression
 
-Complete and record the optional private Part 1 regression, network-shaped
-probes, JIT counters and a second lifecycle series. Keep failed observations
-in the evidence. The remaining product decisions include state safety,
-reproducibility, memory reclamation, responsiveness and legal review.
-Keep all artifacts local. No change to release, hosting, PR #11 or courses.
+The C Foundry test used the private commit identified in the environment
+record. It staged the original course tar, support bundle and start script,
+verified all three, installed over 9p, and used the original worker setup.
+This exercises the guest command path. The course UI, router and upload
+control were not tested. Restore skips the boot-time agent banner so the
+harness installs the workspace with an explicit post-restore handoff.
+Production integrations would need a fresh, confirmed readiness exchange.
+
+The first restored course run responded to an echo in 2.49 s and reached
+the verified **course** shell at 33.96 s. The real Make command returned
+Hello, C! at 74.44 s and again at 84.45 s. Compare cautiously with the
+earlier, separate 68.59/72.98 s course-shell controls and 107.24/103.19 s
+first results. A same-host controlled comparison for this course would
+be needed to quantify savings. Repository checks briefly overlapped the
+first pilot, so do not use it for a speed claim.
+
+At 181.30 s the first regression harness failed to decode the empty
+success response from the example count command. That attempt is retained
+as an error. The earlier timing marks precede the error. The fix inserts
+a newline before the status delimiter even when the payload has zero bytes.
+No expected course output changed.
+
+## Download sensitivity
+
+These are single cold CDP network-emulation observations over the same
+local static HTTP server, including browser launch. The settings express
+target latency and throughput. Actual transfer times include Chromium
+pacing, request scheduling, cache behaviour and loopback overhead. These
+are neither guarantees for a real ISP nor measurements of live Pages.
+The 50 ms probes additionally sampled public emulator counters.
+
+| Path | RTT / Mbps | Shell (s) | First program (s) | Repeat (s) |
+| --- | ---: | ---: | ---: | ---: |
+| Restore | 20 / 100 | 9.00 | 33.15 | 4.47 |
+| Restore | 50 / 25 | 21.25 | 56.12 | 4.54 |
+| Restore | 100 / 10 | 40.74 | 92.50 | 4.13 |
+
+## Handoff after shaped restores
+
+The full response body delayed the constrained shell past 30 s. Remaining
+work is to finish the 50 ms ordinary boot comparison, recheck five cycles
+and repeat the course regression with the corrected framing. Keep all
+attempts distinct. Verify JIT counters, document recommendations and
+preserve the publication hold. The CLI in README.md reruns this work
+with a fresh private donor. No VM state belongs in Git.

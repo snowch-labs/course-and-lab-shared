@@ -24,12 +24,18 @@ def flatten(r):
             continue
         row[stage] = m['t']
         if stage in ('shell','courseShell','first','repeat','end'):
+            for key,value in m.get('jit',{}).items():
+                row[stage+'_jit_'+key]=value
             for k in ('rss','cpu','generated','requests','hashes','hashMs'):
                 row[stage+'_'+k] = m.get(k)
             complete = [x for x in r.get('files', []) if x[2] <= m['t']]
             row[stage+'_bytes'] = sum(x[3] for x in complete if x[4])
             row[stage+'_fetches'] = sum(bool(x[4]) for x in complete)
             row[stage+'_wait'] = sum(x[2]-x[1] for x in complete if x[0].startswith(('base/', 'c-dev/')))
+    if 'part1' in r['marks']:
+        row['passedExamples']=r['marks']['examples']['passed']
+        row['passedExercises']=r['marks']['part1']['exercises']
+        row['passedReferences']=r['marks']['part1']['passed']
     for a,b,name in [('first','repeat','again'),('verified','shell','restore'),
                      ('emulator-started','shell','toShell'),('loader','downloaded','stateFetch'),
                      ('downloaded','verified','stateCheck'),('wasmStart','wasmEnd','wasm'),

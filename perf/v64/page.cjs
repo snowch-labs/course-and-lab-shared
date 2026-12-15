@@ -282,7 +282,7 @@ module.exports = async function measure({mode, origin, timeout}) {
       const put = (target, text) => vm.create_file('/'+target, new TextEncoder().encode(text));
       async function command(script) {
         const output = await wait(/\nDONE[0-9]+\r?\n/,
-          '(' + script + ") >/tmp/checklog 2>&1; rc=$?; echo B''ATCH; base64 /tmp/checklog; echo DO''NE$rc");
+          '(' + script + ") >/tmp/checklog 2>&1; rc=$?; echo B''ATCH; base64 /tmp/checklog; echo; echo DO''NE$rc");
         if (!output.includes('DONE0')) throw Error('Course command failed');
         return atob(output.replaceAll('\r','').split('\nBATCH\n').at(-1).split('\nDONE')[0]);
       }
