@@ -1,7 +1,7 @@
 # Browser Linux v64 C • v0.1.0-rc.2
 
 Private release candidate. No merge, deployment, release tag or upload is
-part of these steps. The existing publication workflow is pinned to rc.1.
+part of these steps. See the [protected rc.2 workflow](../RELEASE.md) for separate publication controls.
 This product includes software developed by the NetBSD Foundation, Inc. and its contributors.
 
 ## Prepare a lab site
@@ -163,9 +163,8 @@ and boots Chromium. Use the tar under "$OUT/1" as the candidate. It
 reuses the pinned rc.1 firmware, guest and emulator. See NOTICE.md for
 rebuilding those unchanged components separately.
 
-A new release requires separate approval and a reviewed update of the
-protected workflow, source revision, digest, draft and publication targets.
-Never repoint rc.1.
+Publication requires a separate manual run and owner approval. Never
+repoint rc.1. Website deployment requires its own hosting decision.
 
 ## Local acceptance record
 
