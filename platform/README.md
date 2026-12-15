@@ -14,6 +14,10 @@ labs adopt the requirement at migration. The planned order is
 2. `cuda-python-lab` and `cuda-cpp-lab`. Check a known program result in each
    language and identify which behaviour the device simulator models.
 
+For the first migration, the [C development layer](c-dev/) provides a
+private build and browser test for GCC, Clang, Make and GDB on the v64
+base. Binary distribution and adoption by C Foundry are pending.
+
 Pin the exact shared v64 revision and guest image hashes in each lab. Test
 a cold boot, restore, reset and a complete lesson in the browser. Regenerate
 snapshots whenever the machine or image changes. Review licences, copyright
