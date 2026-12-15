@@ -1,0 +1,26 @@
+{
+  "clock": "normal",
+  "identical": false,
+  "sizes": [
+    37929375,
+    38592974
+  ],
+  "stableStopped": [
+    true,
+    true
+  ],
+  "bootMs": [
+    41702,
+    40781
+  ],
+  "clockChanged": true,
+  "metadataSlotsChanged": 9,
+  "otherBuffersChanged": 18,
+  "populatedPages": [
+    24486,
+    24671
+  ],
+  "presenceChanged": 23397,
+  "sameAddressChanged": 8500,
+  "sameAddressIdentical": 4380
+}
