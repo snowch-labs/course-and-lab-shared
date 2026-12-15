@@ -2,7 +2,7 @@
 
 [Explore the live guides](https://snowch-labs.github.io/course-and-lab-shared/) ·
 [Try the UTF-8 lab](https://snowch-labs.github.io/course-and-lab-shared/lab/) ·
-[Run Browser Linux locally](templates/browser-linux/) ·
+[Try Browser Linux](https://snowch-labs.github.io/v64-0.1.0-rc.2/terminal/) ·
 [Create a lab](https://snowch-labs.github.io/course-and-lab-shared/creating-a-lab.html) ·
 [Migrate a lab](https://snowch-labs.github.io/course-and-lab-shared/migrating-a-lab.html)
 
@@ -16,7 +16,7 @@ Start with one working lesson, then verify what learners can do independently.
 ## Two example labs
 
 - **[Text lab](templates/minimal-lab/)** runs directly in a browser. Predict a UTF-8 byte count and test it with the browser encoder. [Build the Pages site locally](pages/README.md).
-- **[From C source to executable](templates/browser-linux/)** runs real GCC in a v64 Linux guest. Edit a C program and see why saving and compiling have different effects. This example requires a local export of rc.2. The public site does not serve the guest or its disks.
+- **[From C source to executable](templates/browser-linux/)** runs real GCC in a v64 Linux guest. Edit a C program and see why saving and compiling have different effects. [Run it locally](templates/browser-linux/) or inspect the [licences, build instructions and corresponding source](https://snowch-labs.github.io/v64-0.1.0-rc.2/).
 
 ## Teaching and interaction standards
 

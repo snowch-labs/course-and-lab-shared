@@ -13,6 +13,9 @@ const base = process.argv[2];
     await page.goto(base);
     const guides = await page.locator('#guides a').evaluateAll(links => links.map(a => a.href));
     assert.equal(guides.length, 7);
+    const runtime = 'https://snowch-labs.github.io/v64-0.1.0-rc.2/';
+    const external = [runtime, runtime + 'terminal/'];
+    for (const url of external) assert.equal(await page.locator('a[href="' + url + '"]').count(), 1);
     const links = new Set();
     const ids = new Map();
     for (const url of [base, ...guides, base + 'lab/']) {
@@ -21,7 +24,7 @@ const base = process.argv[2];
       ids.set(url, await page.locator('[id]').evaluateAll(nodes => nodes.map(n => n.id)));
       for (const href of await page.locator('a[href]').evaluateAll(nodes => nodes.map(a => a.href))) {
         if (href.startsWith(base)) links.add(href);
-        else assert.match(href, /^https:\/\/github\.com\/snowch-labs\/course-and-lab-shared(?:\/|$)|^http:\/\/127\.0\.0\.1:8000\/$/);
+        else if (!external.includes(href)) assert.match(href, /^https:\/\/github\.com\/snowch-labs\/course-and-lab-shared(?:\/|$)|^http:\/\/127\.0\.0\.1:8000\/$/);
       }
       for (const width of [320, 1280]) {
         await page.setViewportSize({ width, height: 800 });
@@ -34,7 +37,7 @@ const base = process.argv[2];
       if (id) assert.ok(ids.get(url)?.includes(id), link);
     }
     await page.goto(base);
-    await page.locator('.button').click();
+    await page.locator('.button[href="./lab/"]').click();
     assert.equal(page.url(), base + 'lab/');
     assert.deepEqual(errors, []);
     console.log('Pages navigation, links and viewport checks passed');

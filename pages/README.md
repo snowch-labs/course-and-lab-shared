@@ -65,3 +65,52 @@ PRs only verify. No release job or token is needed. Check the published lab,
 licence links and module loading on the live host. Disable the variable to stop
 future deployments. To roll back, revert the site change and its inventory via
 a reviewed PR and verify the replacement deployment.
+
+## Browser Linux hosting
+
+The complete rc.2 export exceeds the size limit for one Pages project.
+[rc2-project](rc2-project/) is a standalone Actions project template for the
+three sibling sites. Its workflow is inactive in this repository. Keep it
+out of the shared site's HTML build. The terminal lives one directory below
+its runtime, so two relative URLs are adjusted and the resulting six files
+are checked against terminal.sha256. There are no other lesson changes.
+
+### Deployment order
+
+1. Create empty public repositories in snowch-labs named
+   `v64-base-sources-0.1.0-rc.2`, `v64-c-sources-0.1.0-rc.2` and
+   `v64-0.1.0-rc.2`. Use GitHub Actions as the Pages source. Restrict
+   the github-pages environment to main. Confirm available bandwidth
+   and responsibility for long-term source retention before launch.
+2. For each source repository, export the same reviewed template from
+   this checkout, including the hidden workflow. For example, in Bash
+   with a fresh destination and the approved commit checked out, run
+
+   ```bash
+   set -euo pipefail
+   dest=$(mktemp -d)
+   git archive HEAD:pages/rc2-project | tar -x -C "$dest"
+   git -C "$dest" init -b main
+   git -C "$dest" add .
+   git -C "$dest" diff --cached --check
+   ```
+
+   Check the licence and workflow pins. Commit and push to the intended
+   empty repository. Wait for both source deployments to succeed. The
+   pinned release and shared commit supply the actual content. No binary
+   or source archives are committed to Git.
+3. Repeat for the runtime repository. Before staging the runtime, its
+   workflow downloads all 431 public source files and both checksum
+   lists without credentials and checks their hashes. It then exercises
+   the staged lab and, after deployment, repeats the exercise on Pages.
+4. Verify the live notices and build instructions, both source trees and
+   the terminal with a fresh browser. Do not merge public links before
+   these checks pass. A failed post-deployment test does not roll back
+   Pages. If the deployment is incomplete, unpublish the runtime and
+   preserve source access while investigating.
+
+Apply the [release notice](../platform/distribution/rc2/NOTICE.md) and
+[licence checklist](../docs/licensing-checklist.md). Retain the release
+archive. The deploy scripts use the shared project's MIT terms, GitHub's
+pinned MIT actions and the existing locked test dependencies. No new
+third-party material is included in the template.

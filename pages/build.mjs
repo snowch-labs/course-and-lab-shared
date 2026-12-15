@@ -45,8 +45,10 @@ page('index', 'Course and lab guides', `
 </figure></section>
 <section><h2>From C source to executable</h2>
 <p>Run GCC in a Linux guest and discover why editing the source leaves the old program unchanged.
-This example runs locally and needs the 1.41 GB release archive.</p>
-<a href="${repo}/tree/main/templates/browser-linux">Set up the Browser Linux terminal</a></section>
+Start Linux when you’re ready. The guest needs 768 MiB of memory and can take several minutes to boot.</p>
+<p><a class="button" href="https://snowch-labs.github.io/v64-0.1.0-rc.2/terminal/">Try Browser Linux →</a></p>
+<p><a href="https://snowch-labs.github.io/v64-0.1.0-rc.2/">Licences, build instructions and corresponding source</a></p>
+<a href="${repo}/tree/main/templates/browser-linux">Set up the terminal locally</a></section>
 <section id="guides"><h2>Guides for lab authors</h2>
 <div class="groups">${['Get started', 'Design the lesson', 'Before you share'].map((label, i) =>
   `<section><small>0${i+1} / ${label}</small><ul>${links.slice([0,3,5][i], [3,5,7][i]).join('')}</ul></section>`).join('')}</div></section>`);
