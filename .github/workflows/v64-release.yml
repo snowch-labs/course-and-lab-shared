@@ -3,11 +3,13 @@ on:
   pull_request:
     paths:
       - .github/workflows/v64-release.yml
-      - platform/distribution/ci/**
+      - platform/distribution/**
+      - platform/c-dev/**
+      - LICENSE
   workflow_dispatch:
     inputs:
       publish:
-        description: Request approval to publish v0.1.0-rc.1 after verification
+        description: Request approval to publish v0.1.0-rc.2 after verification
         type: boolean
         default: false
 
@@ -67,7 +69,7 @@ jobs:
           retention-days: 1
           if-no-files-found: error
           path: |
-            ${{ runner.temp }}/release-out/candidate/v64-c-dev-0.1.0-rc.1.tar
+            ${{ runner.temp }}/release-out/candidate/v64-c-dev-0.1.0-rc.2.tar
             ${{ runner.temp }}/release-out/candidate/SHA256SUMS
     outputs:
       artifact: ${{ steps.upload.outputs.artifact-id }}

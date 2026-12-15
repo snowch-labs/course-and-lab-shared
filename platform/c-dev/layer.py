@@ -83,9 +83,9 @@ def assemble(packages, cache):
     return image
 
 
-INVENTORY_SHA = '8e9ed08cb6ddb3039b9461cc19ca3ebe289406b4b75af75c476b4ce4a975b80b'
+INVENTORY_SHA = '80a6b105f9cce26ba2a31f67804b99ccbdabab75da1a39bb231aa1286120f6c5'
 LOCK = HERE / 'debian.lock.json'
-LOCK_SHA = '474ecaa082b134e45f5f74583da0c9a18c4d98aeb08319c23ccf870c56747e90'
+LOCK_SHA = 'f8efc15da9250ef29185e33e1bbc7928bcd32cada5c3c33bb67f3983288a7ed9'
 
 
 def require(condition, message):
@@ -107,7 +107,8 @@ def validate(data):
         require(re.fullmatch('[0-9a-f]{64}', p['copyright']), name)
         names.add(name)
         wanted.add((p['source'], p['source_version']))
-    require({'libc6', 'gcc', 'clang-14', 'gdb', 'make', 'libc6-dev', 'binutils'} <= names,
+    require({'libc6', 'gcc', 'clang-14', 'gdb', 'make', 'libc6-dev', 'binutils',
+             'pkgconf', 'pkgconf-bin', 'libpkgconf3'} <= names,
             'Missing C toolchain packages')
     for p in packages + sources:
         path = p['path']
@@ -192,7 +193,7 @@ def prepare(data, runtime, cache, offline, output):
             descriptor = descriptors[p['source'], p['source_version']]
             rows.writerow([name, p['version'], p['sha256'], 'notices/' + name, p['copyright'],
                            'sources/' + descriptor])
-    for name in ('gcc', 'cc', 'clang', 'gdb', 'make', 'as', 'ld', 'ar', 'nano', 'python3'):
+    for name in ('gcc', 'cc', 'clang', 'gdb', 'make', 'as', 'ld', 'ar', 'nano', 'python3', 'pkg-config', 'pkgconf'):
         require(any(build.resolve([image], d + name) for d in ('usr/bin/', 'bin/')), f'Missing {name}')
     for name in ('stdio.h', 'pthread.h', 'sys/socket.h'):
         require(build.resolve([image], 'usr/include/' + name) or

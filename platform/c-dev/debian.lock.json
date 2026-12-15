@@ -618,6 +618,17 @@
       "copyright": "ed139379f7c874f0ee75f3ddcc2e01091dd828d84ee1a0bdff6a1c5673ee6e58"
     },
     {
+      "name": "libpkgconf3",
+      "version": "1.8.1-1",
+      "source": "pkgconf",
+      "source_version": "1.8.1-1",
+      "suite": "bookworm",
+      "path": "pool/main/p/pkgconf/libpkgconf3_1.8.1-1_amd64.deb",
+      "size": 36084,
+      "sha256": "da01fb901123ae498c36387a32240e09e1f2866810146c5a574273f7eaf31093",
+      "copyright": "676c75e54ff7e3b9892940fbf1b31763cb6f2a6527a5607a3640ac59a2441fba"
+    },
+    {
       "name": "libpsl5",
       "version": "0.21.2-1",
       "source": "libpsl",
@@ -913,6 +924,28 @@
       "size": 689556,
       "sha256": "45a9b3960aa5ac18552459225ec26800abb73fc2edd11626046daf6d968ac968",
       "copyright": "b7d0fd5f3f8805f62b2e67fc8d9f97699ab921b03b3d0d79f402548ad2f5e80e"
+    },
+    {
+      "name": "pkgconf",
+      "version": "1.8.1-1",
+      "source": "pkgconf",
+      "source_version": "1.8.1-1",
+      "suite": "bookworm",
+      "path": "pool/main/p/pkgconf/pkgconf_1.8.1-1_amd64.deb",
+      "size": 25892,
+      "sha256": "4e3ce982b5fedc6c6119268435504a64f5ffcc6d93aaecaea902d816eba1215f",
+      "copyright": "676c75e54ff7e3b9892940fbf1b31763cb6f2a6527a5607a3640ac59a2441fba"
+    },
+    {
+      "name": "pkgconf-bin",
+      "version": "1.8.1-1",
+      "source": "pkgconf",
+      "source_version": "1.8.1-1",
+      "suite": "bookworm",
+      "path": "pool/main/p/pkgconf/pkgconf-bin_1.8.1-1_amd64.deb",
+      "size": 29472,
+      "sha256": "8fb5a8f83e46ad04b4cf02651ceec56c0611a335cf0d30780d859a95d0400174",
+      "copyright": "676c75e54ff7e3b9892940fbf1b31763cb6f2a6527a5607a3640ac59a2441fba"
     },
     {
       "name": "python3-minimal",
@@ -2183,6 +2216,30 @@
       "path": "pool/updates/main/p/python3.11/python3.11_3.11.2.orig.tar.gz",
       "size": 26437858,
       "sha256": "2411c74bda5bbcfcddaf4531f66d1adc73f247f529aee981b029513aefdbf849"
+    },
+    {
+      "source": "pkgconf",
+      "version": "1.8.1-1",
+      "suite": "bookworm",
+      "path": "pool/main/p/pkgconf/pkgconf_1.8.1-1.dsc",
+      "size": 1570,
+      "sha256": "cf1f645d7a9522354a334130a55d16be7d62e304070d6675f826844b143dc47e"
+    },
+    {
+      "source": "pkgconf",
+      "version": "1.8.1-1",
+      "suite": "bookworm",
+      "path": "pool/main/p/pkgconf/pkgconf_1.8.1.orig.tar.xz",
+      "size": 302372,
+      "sha256": "644361ada2942be05655d4452eb018791647c31bba429b287f1f68deb2dc6840"
+    },
+    {
+      "source": "pkgconf",
+      "version": "1.8.1-1",
+      "suite": "bookworm",
+      "path": "pool/main/p/pkgconf/pkgconf_1.8.1-1.debian.tar.xz",
+      "size": 15060,
+      "sha256": "bd9330105d17bf4b9a9d2aaba4a150b35da21b7ba4b45d4bf7e034fa6e53ba2f"
     }
   ]
 }

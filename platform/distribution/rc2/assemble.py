@@ -1,34 +1,34 @@
-"""Recreate the combined offline release using the named source checkout."""
+"""Recreate the combined offline release from the verified base and C layer."""
 # Copyright 2026 Christopher Snow. Distributed under build/LICENSE (MIT).
 import hashlib
 from html import escape
 from pathlib import Path
-import subprocess
 import sys
 from urllib.parse import quote
 
-ROOT = Path.cwd()
+HERE = Path(__file__).resolve().parent
+ROOT = HERE if (HERE / 'platform/c-dev').is_dir() else HERE.parents[2]
 DIST = ROOT / 'platform/distribution'
 CDEV = ROOT / 'platform/c-dev'
 sys.path.insert(0, str(CDEV))
 import layer
 import bundle
 
-REVISION = 'c078e4ed06b0e339dbe14540a4de90c58d652828'
+PIN = 'af98b468eb6aa6b0d160db90bbd3863255b45eadeb699dc4a421c60581b6515b'
 
 
 def combine(base, c, notice, output):
-    layer.require(subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
-                  == REVISION, 'Use the release checkout')
-    subprocess.run(['git', 'diff', '--exit-code', '--quiet', REVISION, '--', 'platform/distribution',
-                    'platform/c-dev', 'LICENSE'], check=True)
+    layer.checked(DIST / 'review.sha256', PIN)
+    layer.checked(layer.LOCK, layer.LOCK_SHA)
+    layer.checked(c / layer.LOCK.name, layer.LOCK_SHA)
     layer.verify(c)
     pins = bundle.pins()
     files = {name: layer.checked(base / name, sha) for name, sha in pins.items()
              if name not in ('NOTICE.md', 'index.html')}
     files['NOTICE.md'] = notice
     files['build/assemble.py'] = Path(__file__)
-    for name in ['layer.py', 'audit_indices.py', 'debian.lock.json']:
+    for name in ['layer.py', 'audit_indices.py', 'debian.lock.json', 'runtime.mjs',
+                 'site_export.py', 'warm-library.sh', 'static-smoke.cjs', 'static-integrity.cjs']:
         files['build/platform/c-dev/' + name] = CDEV / name
     # Preserve the relative import paths expected by the C layer builder.
     for name in ['bundle.py', 'firmware.py', 'review.sha256', 'build/platform/guest/build.py',
@@ -41,7 +41,7 @@ def combine(base, c, notice, output):
             files[prefix + name] = path
     # The base index already enumerates the build and base licence directories.
     page = bundle.index(files).decode().replace('Private review only. Publication is on hold.',
-            'Browser Linux v64 with C development tools, v0.1.0-rc.1.')
+            'Browser Linux v64 with C development tools, v0.1.0-rc.2.')
     section = ['<h2>C development tools, copyright records and sources</h2><ul>']
     for name in sorted(files):
         if name.startswith('licences/c-dev/'):
@@ -56,4 +56,4 @@ def combine(base, c, notice, output):
 
 if __name__ == '__main__':
     root, component, out = map(Path, sys.argv[1:])
-    combine(root, component, root / 'NOTICE.md', out)
+    combine(root, component, HERE / 'NOTICE.md' if HERE != ROOT else root / 'NOTICE.md', out)

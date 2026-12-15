@@ -1,7 +1,7 @@
 # Browser Linux v64 with C development tools
 
-Offline release candidate v0.1.0-rc.1 for snowch-labs/course-and-lab-shared
-at c078e4ed06b0e339dbe14540a4de90c58d652828. Use the complete archive.
+Offline release candidate v0.1.0-rc.2 for snowch-labs/course-and-lab-shared
+using the rc.1 base and the enclosed C layer build files. Use the complete archive.
 Compare its SHA-256 with the published digest before unpacking. Open
 index.html locally for the build files, package inventories, notices,
 licence texts and corresponding source archives.
@@ -12,6 +12,29 @@ lesson content, the CUDA runtime and saved machine states. The guest
 is a teaching environment with a privileged shell. Keep it isolated
 from untrusted networks, secrets and host files.
 
+## Static C websites
+
+This product includes software developed by the NetBSD Foundation, Inc. and its contributors.
+
+The C disk adds Debian pkgconf, pkgconf-bin and libpkgconf3 1.8.1-1.
+See licences/c-dev/notices/pkgconf for the ISC and file-specific BSD,
+X11 and GPL terms. The original tar, Debian patches and source descriptor
+are under licences/c-dev/sources. Preserve the NetBSD acknowledgement
+in advertising mentioning the relevant features or use.
+
+For time-limited library exercises, build/platform/c-dev/warm-library.sh
+can be run inside a fresh guest. It compiles a temporary demonstration
+library, checks development commands and removes the temporary files.
+It does not change any exercise or its timing policy.
+
+The included site_export.py generates a versioned runtime and two
+matching source directories. Serve all three together at sibling paths.
+Display a persistent link to the generated index beside the lab launch.
+Provide the corresponding sources free of charge without authentication,
+keep them available while serving the binaries, and preserve the notices,
+build materials and checksums. Retain the full archive. Review any new
+delivery arrangement separately before publication.
+
 ## C development disk
 
 Use runtime/guest/base.sqfs as hda and runtime/guest/c-dev.sqfs as hdb.
@@ -19,9 +42,9 @@ Choose only one optional disk per boot. The C disk uses LZ4 compression.
 The base, DNS and GPU infrastructure disk inventory in the guest manifest
 refers to the original three disks. SHA256SUMS covers all four.
 
-See licences/c-dev/packages.csv for the 86 binary inputs. Its notice
-and source paths are relative to licences/c-dev/. The 48 Debian source
-packages comprise 153 parts in sources/ including Debian patches and
+See licences/c-dev/packages.csv for the 89 binary inputs. Its notice
+and source paths are relative to licences/c-dev/. The 49 Debian source
+packages comprise 156 parts in sources/ including Debian patches and
 build recipes. Keep the original source archives next to each .dsc.
 Use dpkg-source -x FILE.dsc in a working copy to extract the source,
 then consult debian/control, debian/rules and the package build notes.
@@ -133,23 +156,12 @@ only. Use the verified ROMs under `runtime/v64/` when testing this candidate.
 
 ## Recreate the combined archive
 
-Use the source revision above and the matching build inputs. The repository
-preflight and release.py apply to the original private runtime only. Their
-publication hold describes that earlier candidate. The distribution here
-adds the C disk, C build inputs and licensing materials, and replaces the
-original review index and notice. The underlying runtime files are unchanged.
-
-From the root of a clean checkout run the following, setting RELEASE to
-this verified unpacked directory. Use the C output directory from above.
-The assembler checks original runtime inputs against the repository pins,
-verifies the separate C output and regenerates the offline index, combined
-checksums and deterministic tar. Compare with the external digest.
+The verified archive contains the assembler and build inputs. From the
+unpacked root, reuse the new C output from the preceding instructions.
 
 ```sh
-python3 "$RELEASE/build/assemble.py" "$RELEASE" "$work/c" "$work/rebuilt.tar"
+python3 build/assemble.py "$PWD" "$work/c" "$work/rebuilt.tar"
 sha256sum "$work/rebuilt.tar"
 ```
 
-For an application hosted online or a subset of these files, review source
-access and the applicable obligations for that delivery separately. Keep
-the source and notices accessible for the lifetime of any distribution.
+Compare the result with the separately supplied release digest.

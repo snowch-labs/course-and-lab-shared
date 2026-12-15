@@ -1,18 +1,19 @@
 # Verify a v64 release candidate
 
 **Publication is on hold.** [Build and release v64 C](../../.github/workflows/v64-release.yml)
-targets the [intact offline C bundle](ci/NOTICE.md) at source commit
-`c078e4ed06b0e339dbe14540a4de90c58d652828`. Changes to the pipeline do
-not silently change the product. A different version, subset or hosted
-delivery needs its own licence and source availability review.
+targets the [intact rc.2 bundle](rc2/NOTICE.md) and [static export](rc2/README.md).
+The workflow builds the checked-out revision with pinned C and base build
+trees. A changed product requires separate review of its sources, licences
+and digest. The published rc.1 release and tag are independent.
 
 ## Verify without publishing
 
 Run the workflow on main with **publish** unchecked. Same-repository pull
-requests changing the pipeline also run verification. The hosted runner
-downloads the audited source separately and mounts it read-only in a
+requests changing C development, distribution, the licence or release
+workflow also run verification. The hosted runner mounts the checked-out
+source read-only in a
 disposable container. There is no binary upload, cache export or tag.
-The summary records the [expected SHA-256](ci/SHA256SUMS) after success.
+The summary records the [expected SHA-256](rc2/SHA256SUMS) after success.
 
 - Verify signed archived Debian indices and match binary packages and source
   parts to the locks. Reconstruct copyright notices, licence texts and
@@ -20,6 +21,10 @@ The summary records the [expected SHA-256](ci/SHA256SUMS) after success.
 - Rebuild twice in separate directories using the same verified inputs.
   Compare each tar to the reviewed digest and both tars byte for byte.
   Verify the extracted inventory and run the Chromium C guest smoke test.
+- Export the three sites in temporary storage. Check the files and source
+  links over loopback HTTP, test rejection of damaged data and boot the
+  static guest in Chromium. Exercise pkg-config, compilation, linking and
+  execution without any course checkout. Course fixtures remain local.
 - The container, LLVM, squashfs-tools, Node, Rust version and npm lock are
   pinned. Host utilities installed from Debian and browser dependencies
   can change. Any change to distributed bytes fails verification. Matching
@@ -29,16 +34,18 @@ The summary records the [expected SHA-256](ci/SHA256SUMS) after success.
 ## Publication requires a separate decision
 
 After owner authorisation, dispatch from main with **publish** selected.
-Review the successful verification summary, workflow revision, [notes](ci/release-notes.md)
-and draft before approving **release** in Actions. Approval permits public
+Review the verification summary, workflow revision, [notes](ci/release-notes.md)
+and [archive digest](rc2/SHA256SUMS) before approving **release** in Actions. Approval permits public
 artifact transfer as well as publication. Reject or cancel to stop.
 
 The workflow checks the main SHA, environment ID, main-only branch rule,
 disabled admin bypass and the approval from snowch for this run. It repeats
 verification on a fresh runner before transferring the two files via an
 Actions artifact with one-day retention. A separate job with write access
-uses the built-in GitHub token, checks the empty draft and absent tag,
-verifies uploaded digests and publishes only the reviewed prerelease.
+uses the built-in GitHub token. It refuses any existing rc.2 tag, release
+or draft. It creates an empty prerelease draft at the verified main SHA,
+checks the notes, uploads by draft ID and verifies both asset digests
+before publishing. The workflow never deploys websites.
 It then checks the public downloads. A failure after publication requires
 manual investigation. Inspect partial uploads before starting a new run.
 Reruns cannot publish. Protect main and require review for workflow changes.
