@@ -1,0 +1,76 @@
+#!/bin/sh
+# Machine-layer command agent. busybox init runs it with stdin and stdout on
+# /dev/ttyS1, a serial port that carries nothing else (kernel messages and the
+# learner's shell use ttyS0). One request per line, one reply per line; every
+# payload is base64 so no byte of user data can be mistaken for framing.
+#
+#   host -> guest                                   guest -> host
+#   P <nonce>                                       P <nonce>
+#   S <id> <base64 chunk>   append to script        A <id>
+#   I <id> <base64 chunk>   append to stdin         A <id>
+#   X <id> <timeout-s>                              R <id> <status> <timed-out 0|1> <b64 stdout> <b64 stderr> .
+#
+# Scripts run as root in the guest's root namespaces; to run inside a lab
+# host the caller prefixes the host's enter command (nsenter ...), which the
+# scenario manifest provides. The host keeps request lines short (the emulated UART has a small receive
+# buffer) and waits for each A before sending the next chunk.
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+export HOME=/root
+stty raw -echo 2>/dev/null
+dir=/run/lab/agent
+mkdir -p "$dir"
+cd /
+printf '\nAGENT-READY\n'
+
+while IFS= read -r line; do
+  set -f
+  # shellcheck disable=SC2086
+  set -- $line
+  set +f
+  case "$1" in
+    P)
+      printf 'P %s\n' "$2"
+      ;;
+    S)
+      printf '%s' "$3" >> "$dir/$2.script.b64"
+      printf 'A %s\n' "$2"
+      ;;
+    I)
+      printf '%s' "$3" >> "$dir/$2.stdin.b64"
+      printf 'A %s\n' "$2"
+      ;;
+    X)
+      id=$2 limit=$3
+      script=$(base64 -d < "$dir/$id.script.b64" 2>/dev/null)
+      if [ -f "$dir/$id.stdin.b64" ]; then
+        base64 -d < "$dir/$id.stdin.b64" > "$dir/$id.stdin"
+      else
+        : > "$dir/$id.stdin"
+      fi
+      rm -f "$dir/$id.timedout"
+      setsid sh -c "$script" < "$dir/$id.stdin" > "$dir/$id.out" 2> "$dir/$id.err" &
+      pid=$!
+      (
+        sleep "$limit" &
+        sleeper=$!
+        trap 'kill $sleeper 2>/dev/null; exit 0' TERM
+        wait $sleeper
+        : > "$dir/$id.timedout"
+        kill -KILL -- "-$pid" 2>/dev/null
+      ) &
+      watcher=$!
+      wait $pid
+      status=$?
+      kill -TERM $watcher 2>/dev/null
+      wait $watcher 2>/dev/null
+      timedout=0
+      [ -f "$dir/$id.timedout" ] && timedout=1
+      printf 'R %s %s %s ' "$id" "$status" "$timedout"
+      base64 -w 0 < "$dir/$id.out"
+      printf ' '
+      base64 -w 0 < "$dir/$id.err"
+      printf ' .\n'
+      rm -f "$dir/$id".*
+      ;;
+  esac
+done

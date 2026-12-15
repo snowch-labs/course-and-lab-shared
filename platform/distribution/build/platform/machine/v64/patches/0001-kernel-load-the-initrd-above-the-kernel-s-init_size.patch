@@ -1,0 +1,57 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 13 Dec 2026 17:38:40 +0000
+Subject: [PATCH 1/6] kernel: load the initrd above the kernel's init_size
+
+The bzImage loader put the initrd at a fixed 64 MiB. A kernel whose
+pref_address + init_size reaches above that (Ubuntu 24.04's 6.8 generic
+kernel: 0x1000000 + 0x4095000, about 80.6 MiB) overwrites the initrd while
+it decompresses itself ("Initramfs unpacking failed: uncompression error").
+Place the initrd at the first MiB boundary above the kernel's in-place
+decompression area (still 64 MiB for small kernels) and fail clearly if it
+does not fit in RAM or initrd_addr_max.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/kernel.js | 19 ++++++++++++++++---
+ 1 file changed, 16 insertions(+), 3 deletions(-)
+
+diff --git a/src/kernel.js b/src/kernel.js
+index 4323bcf33..1be1e2554 100644
+--- a/src/kernel.js
++++ b/src/kernel.js
+@@ -45,8 +45,9 @@ export function load_kernel(mem8, bzimage, initrd, cmdline)
+ 
+     const KERNEL_HIGH_ADDRESS = 0x100000;
+ 
+-    // Put the initrd at the 64 MB boundary. This means the minimum memory size
+-    // is 64 MB plus the size of the initrd.
++    // Put the initrd at the 64 MB boundary, or higher if the kernel needs
++    // more room (below). This means the minimum memory size is 64 MB plus
++    // the size of the initrd.
+     // Note: If set too low, kernel may fail to load the initrd with "invalid magic at start of compressed archive"
+     const INITRD_ADDRESS = 64 << 20;
+ 
+@@ -160,9 +161,21 @@ export function load_kernel(mem8, bzimage, initrd, cmdline)
+ 
+     if(initrd)
+     {
+-        ramdisk_address = INITRD_ADDRESS;
++        // Above the memory the kernel uses while it decompresses itself
++        // (Documentation/arch/x86/boot.rst: from pref_address, or the load
++        // address, init_size bytes; protocol 2.10 and later). A distribution
++        // kernel such as Ubuntu's 6.8 generic needs about 65 MiB from 16 MiB
++        // there, past the old fixed 64 MiB, and its decompressor overwrote the
++        // initrd ("Initramfs unpacking failed: uncompression error").
++        const kernel_end = protocol >= 0x20A ? Math.max(pref_address, KERNEL_HIGH_ADDRESS) + init_size : 0;
++        ramdisk_address = Math.max(INITRD_ADDRESS, Math.ceil(kernel_end / (1 << 20)) * (1 << 20));
+         ramdisk_size = initrd.byteLength;
+ 
++        if(ramdisk_address + ramdisk_size > mem8.length || ramdisk_address + ramdisk_size - 1 > (initrd_addr_max >>> 0))
++        {
++            throw new Error("bzimage: the initrd (" + ramdisk_size + " bytes) does not fit at " + h(ramdisk_address) +
++                " in " + mem8.length + " bytes of memory; give the machine more memory_size");
++        }
+         dbg_assert(KERNEL_HIGH_ADDRESS + protected_mode_kernel.length < ramdisk_address);
+ 
+         mem8.set(new Uint8Array(initrd), ramdisk_address);

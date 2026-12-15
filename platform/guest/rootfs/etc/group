@@ -1,0 +1,7 @@
+root:x:0:
+tty:x:5:
+tcpdump:x:101:
+nsd:x:102:
+munge:x:103:
+slurm:x:104:
+nogroup:x:65534:

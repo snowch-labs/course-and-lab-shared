@@ -1,0 +1,49 @@
+#!/bin/sh
+# One-time system set-up, run by busybox init before any console or agent.
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+mkdir -p /dev/pts /dev/shm /run /tmp
+mount -t devpts -o gid=5,mode=620,ptmxmode=666 devpts /dev/pts
+mount -t tmpfs -o mode=1777 tmpfs /dev/shm
+mountpoint -q /run || mount -t tmpfs -o mode=755 tmpfs /run
+mount -t tmpfs -o mode=1777 tmpfs /tmp
+mount -t cgroup2 cgroup2 /sys/fs/cgroup 2>/dev/null
+
+# Let the kernel load modules on demand (veth, bridge, netem, nf_tables ...).
+echo /sbin/modprobe > /proc/sys/kernel/modprobe
+
+# Optional host file bridge: v86's virtio 9p device, if the emulator offers one.
+if grep -q 1af4 /sys/bus/pci/devices/*/vendor 2>/dev/null; then
+  modprobe -q virtio_pci
+  modprobe -q 9pnet_virtio
+  modprobe -q 9p
+  mkdir -p /mnt/host
+  mount -t 9p -o trans=virtio,version=9p2000.L,msize=262144 host9p /mnt/host 2>/dev/null
+fi
+
+# Package set-up that Debian's maintainer scripts would have done at install
+# time (the image is assembled without running them).
+# nsd: its postinst runs nsd-control-setup, which makes the remote-control TLS
+# keys that Debian's nsd (control-enable defaults to yes) refuses to start
+# without. nsd-control-setup makes two RSA-3072 keys, which takes minutes under
+# emulation; make the same four files with P-256 keys instead.
+if [ -x /usr/sbin/nsd ] && [ ! -f /etc/nsd/nsd_server.pem ] && command -v openssl >/dev/null; then
+  (
+    umask 077
+    cd /etc/nsd || exit 1
+    openssl ecparam -genkey -name prime256v1 -noout -out nsd_server.key
+    openssl ecparam -genkey -name prime256v1 -noout -out nsd_control.key
+    openssl req -new -x509 -key nsd_server.key -subj /CN=nsd -days 7200 -out nsd_server.pem
+    openssl req -new -key nsd_control.key -subj /CN=nsd-control -out nsd_control.csr
+    openssl x509 -req -in nsd_control.csr -CA nsd_server.pem -CAkey nsd_server.key -CAcreateserial \
+      -days 7200 -out nsd_control.pem 2>/dev/null
+    rm -f nsd_control.csr nsd_server.srl
+    chmod 644 nsd_server.pem nsd_control.pem
+  ) || echo "rc.sysinit: could not create nsd control keys" >&2
+fi
+
+hostname lab
+ip link set lo up
+mkdir -p /run/lab /run/netns /run/sshd /var/log
+chmod 700 /root
+echo ready > /run/lab/sysinit

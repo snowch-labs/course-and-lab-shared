@@ -1,0 +1,68 @@
+# Service catalogue: how to start, stop and check a daemon inside a host.
+#
+# Each command runs with `sh -c` inside the host (its own network, UTS, IPC, PID and
+# mount namespaces, with a private /run, /var/log and /tmp), as root. Pid files
+# therefore hold per-host pids.
+#   start  must return once the daemon is running in the background.
+#   stop   must stop it; it may fail harmlessly if the daemon is not running.
+#   check  exit status 0 only when the daemon is really serving (pid alive AND its port
+#          listening), so up.sh and fault scripts can wait on it. Uses `ss`.
+#   vars   optional named parameters with defaults. `{{name}}` in start/stop/check is replaced
+#          (a list is joined with spaces). A host overrides them with
+#          `services: [{name: sshd, vars: {host_key_types: [rsa]}}]`. `choices` restricts the values.
+#   config_check  optional: every value of DIRECTIVE in the host's FILE must be one of the paths
+#          produced by expanding `allowed` over a list var; the validator reports a mismatch.
+#   private_dirs  directories the host gets its own copy of (seeded from the
+#          guest's copy), so each host can have its own configuration.
+#
+# The config paths and pid files below are the contract between a scenario's
+# `files:` and the daemon. Daemon configs must write pid files to /run, which
+# is private to each host. Package names and paths are not final; adjust this
+# file (or override an entry in a scenario's `services:`) when the image changes.
+
+sshd:
+  description: OpenSSH server (config /etc/ssh/sshd_config, pid file /run/sshd.pid)
+  private_dirs: [/etc/ssh]
+  # Only the host key types asked for are generated (ed25519 takes seconds; an RSA key can take
+  # minutes in an emulated guest) and they are handed to sshd with -h, so the daemon never needs
+  # `ssh-keygen -A`. Host keys copied from the guest are deleted first, so every host has its own.
+  # Any HostKey lines in the scenario's sshd_config must agree (config_check).
+  vars:
+    host_key_types: {default: [ed25519], choices: [ed25519, ecdsa, rsa]}
+  config_check:
+    file: /etc/ssh/sshd_config
+    directive: HostKey
+    allowed: /etc/ssh/ssh_host_{{host_key_types}}_key
+  start: |-
+    rm -f /etc/ssh/ssh_host_*
+    hk=; for t in {{host_key_types}}; do
+      f=/etc/ssh/ssh_host_${t}_key
+      ssh-keygen -q -t "$t" -N '' -f "$f" || exit 1
+      hk="$hk -h $f"
+    done
+    mkdir -p /run/sshd && "$(command -v sshd || echo /usr/sbin/sshd)" -f /etc/ssh/sshd_config $hk
+  stop: 'kill "$(cat /run/sshd.pid)"'
+  check: 'kill -0 "$(cat /run/sshd.pid)" && ss -ltn "sport = :22" | grep -q LISTEN'
+
+unbound:
+  description: Unbound recursive resolver (config /etc/unbound/unbound.conf, pid file /run/unbound.pid)
+  private_dirs: [/etc/unbound]
+  start: 'unbound -c /etc/unbound/unbound.conf'
+  stop: 'kill "$(cat /run/unbound.pid)"'
+  check: 'kill -0 "$(cat /run/unbound.pid)" && ss -lnu "sport = :53" | grep -q UNCONN'
+
+nsd:
+  description: NSD authoritative DNS server (config /etc/nsd/nsd.conf, zones in /etc/nsd/zones, pid file /run/nsd.pid)
+  private_dirs: [/etc/nsd]
+  # Debian's NSD allocates about 27 MB of shared memory per instance for response rate limiting
+  # (rrl-size 1000000). The lab has no use for it, so start prepends a small rrl-size and no
+  # remote control (no nsd-control keys needed) in front of the scenario's own nsd.conf, which can
+  # still override either. The scenario's nsd.conf is included last.
+  vars:
+    rrl_size: {default: 1000}
+    control_enable: {default: 'no', choices: ['yes', 'no']}
+  start: |-
+    printf 'server:\n    rrl-size: {{rrl_size}}\nremote-control:\n    control-enable: {{control_enable}}\ninclude: "/etc/nsd/nsd.conf"\n' > /run/nsd-lab.conf &&
+    nsd -c /run/nsd-lab.conf
+  stop: 'kill "$(cat /run/nsd.pid)"'
+  check: 'kill -0 "$(cat /run/nsd.pid)" && ss -lnu "sport = :53" | grep -q UNCONN'

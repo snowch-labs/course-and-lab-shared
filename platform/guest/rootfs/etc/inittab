@@ -1,0 +1,6 @@
+# busybox init. ttyS0 is the learner's console (kernel messages also go
+# there). ttyS1 carries only the machine-layer command agent's protocol.
+::sysinit:/etc/lab/rc.sysinit
+ttyS1::respawn:/usr/local/sbin/lab-agent
+ttyS0::respawn:-/bin/sh
+::shutdown:/bin/umount -a -r

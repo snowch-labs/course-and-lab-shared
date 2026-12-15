@@ -1,0 +1,1 @@
+{"numa": {"nodes": [{"cpus": [0, 1], "memory_size": 268435456}, {"cpus": [2, 3], "memory_size": 268435456}], "distances": [[10, 21], [21, 10]]}}

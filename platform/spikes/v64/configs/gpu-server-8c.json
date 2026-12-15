@@ -1,0 +1,73 @@
+{
+ "cpu_sockets": 2,
+ "numa": {
+  "nodes": [
+   {
+    "cpus": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "memory_size": 268435456
+   },
+   {
+    "cpus": [
+     4,
+     5,
+     6,
+     7
+    ],
+    "memory_size": 268435456
+   }
+  ],
+  "distances": [
+   [
+    10,
+    21
+   ],
+   [
+    21,
+    10
+   ]
+  ]
+ },
+ "machine_type": "q35",
+ "pcie_root_ports": 2,
+ "pcie_tree": [
+  {
+   "root_port": 0,
+   "switch": {
+    "downstream": [
+     {
+      "vendor_id": 4318,
+      "device_id": 8368,
+      "class_code": 197120,
+      "revision": 161,
+      "subsystem_vendor_id": 4318,
+      "subsystem_id": 4943
+     },
+     {
+      "vendor_id": 4318,
+      "device_id": 8368,
+      "class_code": 197120,
+      "revision": 161,
+      "subsystem_vendor_id": 4318,
+      "subsystem_id": 4943
+     }
+    ]
+   }
+  },
+  {
+   "root_port": 1,
+   "endpoint": {
+    "vendor_id": 4318,
+    "device_id": 8368,
+    "class_code": 197120,
+    "revision": 161,
+    "subsystem_vendor_id": 4318,
+    "subsystem_id": 4943
+   }
+  }
+ ]
+}

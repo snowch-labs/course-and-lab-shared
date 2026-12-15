@@ -1,0 +1,347 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 13 Dec 2026 17:38:41 +0000
+Subject: [PATCH 3/6] cpu: sockets (settings.cpu_sockets) in CPUID's topology
+ leaves
+
+New option cpu_sockets (default 1): the cores are split into that many
+packages of a power-of-two number of cores. APIC IDs stay the core
+numbers, so the package is the APIC ID shifted right by
+log2(cores_per_socket). CPUID leaf 1 (logical processor count), leaf 4
+(cores sharing a cache, cores per package) and leaves 0xB/0x1F (core level
+shift and count) report the cores per package instead of all cores
+(rust: topology::apply takes the per-package count; apic.rs keeps it in
+CORES_PER_PACKAGE, registered in gen/state_layout.js so state saves it).
+The MADT is unchanged (one entry per APIC ID). Tests: a Rust test of
+two packages of four cores (topology.rs) and platform validation in
+tests/devices/acpi_tables.js.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ gen/state_layout.js             |  2 +-
+ src/browser/cpu_worker.js       |  2 +-
+ src/browser/starter.js          |  1 +
+ src/cpu.js                      | 12 +++++++++
+ src/platform.js                 | 21 +++++++++++----
+ src/rust/cpu/apic.rs            | 15 +++++++++++
+ src/rust/cpu/instructions_0f.rs |  1 +
+ src/rust/cpu/topology.rs        | 48 +++++++++++++++++++++++++--------
+ tests/devices/acpi_tables.js    | 15 +++++++++++
+ v86.d.ts                        |  9 +++++++
+ 10 files changed, 108 insertions(+), 18 deletions(-)
+
+diff --git a/gen/state_layout.js b/gen/state_layout.js
+index 720427593..15f367d21 100644
+--- a/gen/state_layout.js
++++ b/gen/state_layout.js
+@@ -364,7 +364,7 @@ export const STATICS = {
+         POSTED_IO: "scratch" },
+     // (extended RAM, P8.5: the instructions run from it)
+     "aarch64/extended.rs": { RETIRED: "debug" },
+-    "cpu/apic.rs": { APICS: "core", APIC_AUX: "core", CURRENT_CORE: "machine", CORE_COUNT: "machine", CORE_EVENTS: "machine", NMI_PENDING: "machine", SMI_PENDING: "machine" },
++    "cpu/apic.rs": { APICS: "core", APIC_AUX: "core", CURRENT_CORE: "machine", CORE_COUNT: "machine", CORES_PER_PACKAGE: "machine", CORE_EVENTS: "machine", NMI_PENDING: "machine", SMI_PENDING: "machine" },
+     "cpu/cpu.rs": {
+         INTERPRETED: "debug", INTERPRETED_OFFSETS: "debug", INTERPRETED_PAGES: "debug", INTERPRETED_VEX: "debug", INTERPRETED_WATCH: "debug",
+         INSTRUCTION_TRACE: "debug", INSTRUCTION_TRACE_NEXT: "debug", INSTRUCTION_TRACE_ENABLED: "debug",
+diff --git a/src/browser/cpu_worker.js b/src/browser/cpu_worker.js
+index 25a2f80ba..8a1a5f6ef 100644
+--- a/src/browser/cpu_worker.js
++++ b/src/browser/cpu_worker.js
+@@ -75,7 +75,7 @@ export function encode_worker_options(o, plugins = [], adapter_renderer = false)
+             new URL(o["graphics_adapter_path"] || default_graphics_adapter_path(o["graphics_adapter"]), location.href).href,
+         "extended_memory_size": o.extended_memory_size, "extended_memory_cache": o.extended_memory_cache,
+         "high_memory_size": o.high_memory_size,
+-        "boot_order": o.boot_order, "acpi": o.acpi, "machine_type": o.machine_type, "pcie_root_ports": o.pcie_root_ports, "hpet": o.hpet, "smbus": o.smbus, "cpu_cores": o.cpu_cores, "numa": o.numa,
++        "boot_order": o.boot_order, "acpi": o.acpi, "machine_type": o.machine_type, "pcie_root_ports": o.pcie_root_ports, "hpet": o.hpet, "smbus": o.smbus, "cpu_cores": o.cpu_cores, "numa": o.numa, "cpu_sockets": o.cpu_sockets,
+         "cpu_clock": o.cpu_clock, "cpu_quantum": o.cpu_quantum, "cpu_schedule_seed": o.cpu_schedule_seed,
+         "experimental_smp_jit": o.experimental_smp_jit, "disable_jit": o.disable_jit,
+         "cpu_type": machine.cpu_type, "cpu_features": o["cpu_features"], "cpu_features_unreleased": o["cpu_features_unreleased"],
+diff --git a/src/browser/starter.js b/src/browser/starter.js
+index 158765d97..d768d9d87 100644
+--- a/src/browser/starter.js
++++ b/src/browser/starter.js
+@@ -670,6 +670,7 @@ V86.prototype.continue_init = async function(emulator, options)
+     settings.ios_display = this.machine_type === "s5l8940" && !!(options.ios?.display || options.gles_backdoor);
+     settings.pcie_root_ports = options.pcie_root_ports;
+     settings.numa = options.numa;
++    settings.cpu_sockets = options.cpu_sockets;
+     settings.hpet = options.hpet;
+     settings.smbus = options.smbus;
+     settings["ahci_test_drives"] = options["ahci_test_drives"]; // (tests only, see cpu.js)
+diff --git a/src/cpu.js b/src/cpu.js
+index fd865c468..fd53fa947 100644
+--- a/src/cpu.js
++++ b/src/cpu.js
+@@ -1737,6 +1737,7 @@ CPU.prototype.setup_cores = function()
+ {
+     const count = this.platform.cores;
+     this.apic_set_core_count(count);
++    this.set_cores_per_package();
+     this.wm.exports["context_reset_all"]();
+     this.wm.exports["core_statistics_reset"]();
+     this.core_reset_state = this.save_core_state();
+@@ -1746,11 +1747,22 @@ CPU.prototype.setup_cores = function()
+         slices: 0, steps: 0 }));
+ };
+ 
++/** The cores of each package (CPUID's topology leaves), from the platform's sockets */
++CPU.prototype.set_cores_per_package = function()
++{
++    const topology = this.platform.topology;
++    if(topology.sockets > 1)
++    {
++        this.wm.exports["apic_set_cores_per_package"](topology.cores_per_socket);
++    }
++};
++
+ /** Machine reset: the BSP becomes the active core and the APs wait for a start-up IPI again */
+ CPU.prototype.reset_cores = function()
+ {
+     this.switch_core(0);
+     this.apic_set_core_count(this.cores.length);
++    this.set_cores_per_package();
+     this.wm.exports["context_reset_all"]();
+     this.wm.exports["core_statistics_reset"]();
+     this.execution_epoch++;
+diff --git a/src/platform.js b/src/platform.js
+index a71a2cc5f..fbb45123e 100644
+--- a/src/platform.js
++++ b/src/platform.js
+@@ -283,13 +283,24 @@ export function create_platform(settings, memory_size)
+     const acpi = machine_acpi(settings);
+     const q35 = machine === "q35";
+ 
+-    // One socket, `cpu_cores` cores, one thread per core. CPUID, fw_cfg, CMOS
+-    // and the MADT all read the core count from here.
++    // `cpu_sockets` sockets (default 1) of `cpu_cores` / `cpu_sockets` cores,
++    // one thread per core. CPUID, fw_cfg, CMOS and the MADT all read the core
++    // count from here.
+     const cores = settings.cpu_cores === undefined ? 1 : settings.cpu_cores;
+     if(!Number.isInteger(cores) || cores < 1 || cores > MAX_CORES)
+     {
+         throw new Error("cpu_cores must be an integer from 1 to " + MAX_CORES + ", got " + cores);
+     }
++    const sockets = settings.cpu_sockets === undefined ? 1 : settings.cpu_sockets;
++    const cores_per_socket = cores / sockets;
++    // (APIC IDs are the core numbers: with more than one socket the cores of
++    // a socket must be a power of two, so the socket is the APIC ID shifted)
++    if(!Number.isInteger(sockets) || sockets < 1 || !Number.isInteger(cores_per_socket) ||
++        sockets > 1 && (cores_per_socket & cores_per_socket - 1) !== 0)
++    {
++        throw new Error("cpu_sockets must divide cpu_cores into sockets of 1, 2, 4 or 8 cores, got " +
++            sockets + " sockets for " + cores + " cores");
++    }
+     if(cores > 1 && !acpi)
+     {
+         throw new Error("cpu_cores > 1 requires acpi: true (it enables the local APICs)");
+@@ -362,11 +373,11 @@ export function create_platform(settings, memory_size)
+     const platform = {
+         cores,
+         topology: {
+-            sockets: 1,
+-            cores_per_socket: cores,
++            sockets,
++            cores_per_socket,
+             threads_per_core: 1,
+             logical_processors: cores,
+-            package_shift: Math.ceil(Math.log2(cores)),
++            package_shift: Math.ceil(Math.log2(cores_per_socket)),
+         },
+         cpuid_profile: cores === 1 ? "legacy" : "smp32",
+         apic_ids: Array.from({ length: cores }, (_, i) => i),
+diff --git a/src/rust/cpu/apic.rs b/src/rust/cpu/apic.rs
+index bcf12bcbe..c4645f2d9 100644
+--- a/src/rust/cpu/apic.rs
++++ b/src/rust/cpu/apic.rs
+@@ -128,6 +128,9 @@ const APIC_RESET: Apic = Apic {
+ static mut APICS: [Apic; MAX_CORES] = [APIC_RESET; MAX_CORES];
+ static mut CURRENT_CORE: usize = 0;
+ static mut CORE_COUNT: usize = 1;
++/// Cores in each package (socket): CORE_COUNT unless the machine has more
++/// than one socket (src/platform.js topology); APIC IDs stay 0 to N - 1
++static mut CORES_PER_PACKAGE: usize = 1;
+ static mut CORE_EVENTS: [u32; MAX_CORES] = [0; MAX_CORES];
+ /// NMIs latched for each core until it can take one (nmi_blocked)
+ static mut NMI_PENDING: [u32; MAX_CORES] = [0; MAX_CORES];
+@@ -249,6 +252,17 @@ pub fn get_apic() -> &'static mut Apic { apic_of(current_core()) }
+ 
+ pub fn current_core() -> usize { unsafe { CURRENT_CORE } }
+ pub fn core_count() -> usize { unsafe { *parallel::machine(&raw mut CORE_COUNT) } }
++pub fn cores_per_package() -> usize { unsafe { *parallel::machine(&raw mut CORES_PER_PACKAGE) } }
++
++/// The cores of one package (after apic_set_core_count, which sets it to
++/// all of them): a power of two that divides the core count, so that the
++/// package is the APIC ID shifted right by CPUID 0BH's core shift
++#[no_mangle]
++pub unsafe fn apic_set_cores_per_package(cores: u32) {
++    let count = *parallel::machine(&raw mut CORE_COUNT);
++    dbg_assert!(cores >= 1 && cores.is_power_of_two() && count % cores as usize == 0);
++    *parallel::machine(&raw mut CORES_PER_PACKAGE) = cores as usize;
++}
+ 
+ #[no_mangle]
+ pub fn get_apic_addr() -> u32 { &raw mut *get_apic() as u32 }
+@@ -263,6 +277,7 @@ pub unsafe fn apic_set_core_count(count: u32) {
+     dbg_assert!(count >= 1 && count as usize <= MAX_CORES);
+     crate::cpu::execution::flush_core_statistics();
+     *parallel::machine(&raw mut CORE_COUNT) = count as usize;
++    *parallel::machine(&raw mut CORES_PER_PACKAGE) = count as usize;
+     CURRENT_CORE = 0;
+     for core in 0..MAX_CORES {
+         *apic_of(core) = APIC_RESET;
+diff --git a/src/rust/cpu/instructions_0f.rs b/src/rust/cpu/instructions_0f.rs
+index 10deeed79..9fa74be14 100644
+--- a/src/rust/cpu/instructions_0f.rs
++++ b/src/rust/cpu/instructions_0f.rs
+@@ -3618,6 +3618,7 @@ pub unsafe fn instr_0FA2() {
+         level,
+         read_reg32(ECX) as u32,
+         crate::cpu::apic::core_count() as u32,
++        crate::cpu::apic::cores_per_package() as u32,
+         crate::cpu::apic::current_core() as u32,
+         &mut topology,
+     );
+diff --git a/src/rust/cpu/topology.rs b/src/rust/cpu/topology.rs
+index e19f02f16..5e1ccf498 100644
+--- a/src/rust/cpu/topology.rs
++++ b/src/rust/cpu/topology.rs
+@@ -1,4 +1,7 @@
+-//! CPUID topology for one package, one thread per core, contiguous APIC IDs.
++//! CPUID topology: one or more packages of `per_package` cores each, one
++//! thread per core, contiguous APIC IDs (so `per_package` is a power of two
++//! when there is more than one package: the package is the APIC ID shifted
++//! right by the core domain's shift).
+ //!
+ //! The one-core machine keeps the historic v86 CPUID profile byte-for-byte.
+ //! Machines with 2..=8 cores use the `smp32` profile: leaf 0 advertises 1FH,
+@@ -7,13 +10,18 @@
+ //! Intel SDM Vol. 2, CPUID leaves 01H, 04H, 0BH, and 1FH.
+ 
+ /// Apply topology fields to legacy CPUID output, ordered EAX/EBX/ECX/EDX.
+-/// The caller must pass the original input ECX as `subleaf`.
+-pub fn apply(leaf: u32, subleaf: u32, cores: u32, core_id: u32, regs: &mut [u32; 4]) {
++/// The caller must pass the original input ECX as `subleaf`. `cores` is
++/// the machine's core count, `per_package` the cores of one package.
++pub fn apply(leaf: u32, subleaf: u32, cores: u32, per_package: u32, core_id: u32, regs: &mut [u32; 4]) {
+     debug_assert!((1..=8).contains(&cores));
+     debug_assert!(core_id < cores);
++    debug_assert!(per_package >= 1 && cores % per_package == 0);
++    debug_assert!(per_package == cores || per_package.is_power_of_two());
+     if cores == 1 {
+         return;
+     }
++    // (what the package's cores see: a package of `per_package` cores)
++    let cores = per_package;
+     match leaf {
+         0 => regs[0] = regs[0].max(0x1F),
+         1 => {
+@@ -52,7 +60,7 @@ mod tests {
+         for leaf in [0, 1, 4, 0xB, 0x1F] {
+             let mut regs = [0x16, 0x10203, 0x40506, 0x70809];
+             let before = regs;
+-            apply(leaf, 1, 1, 0, &mut regs);
++            apply(leaf, 1, 1, 1, 0, &mut regs);
+             assert_eq!(regs, before);
+         }
+     }
+@@ -63,11 +71,11 @@ mod tests {
+             for id in 0..cores {
+                 for leaf in [0xB, 0x1F] {
+                     let mut regs = [0; 4];
+-                    apply(leaf, 0, cores, id, &mut regs);
++                    apply(leaf, 0, cores, cores, id, &mut regs);
+                     assert_eq!(regs, [0, 1, 0x100, id]);
+-                    apply(leaf, 1, cores, id, &mut regs);
++                    apply(leaf, 1, cores, cores, id, &mut regs);
+                     assert_eq!(regs, [shift, cores, 0x201, id]);
+-                    apply(leaf, 2, cores, id, &mut regs);
++                    apply(leaf, 2, cores, cores, id, &mut regs);
+                     assert_eq!(regs, [0, 0, 2, id]);
+                     assert_eq!(id >> shift, 0, "all cores belong to package zero");
+                 }
+@@ -78,17 +86,35 @@ mod tests {
+     #[test]
+     fn legacy_package_count_and_cache_domains_agree() {
+         let mut regs = [0, 0x10800, 0, 0];
+-        apply(1, 0, 3, 2, &mut regs);
++        apply(1, 0, 3, 3, 2, &mut regs);
+         assert_eq!(regs[1], 0x02030800);
+         assert_eq!(regs[3], 1 << 28);
+         let mut l1 = [0x121, 0x1C0003F, 0x3F, 1];
+-        apply(4, 0, 3, 2, &mut l1);
++        apply(4, 0, 3, 3, 2, &mut l1);
+         assert_eq!(l1[0], 0x08000121);
+         let mut l2 = [0x143, 0x5C0003F, 0xFFF, 1];
+-        apply(4, 2, 3, 2, &mut l2);
++        apply(4, 2, 3, 3, 2, &mut l2);
+         assert_eq!(l2[0], 0x08008143);
+         let mut terminal = [0; 4];
+-        apply(4, 3, 3, 2, &mut terminal);
++        apply(4, 3, 3, 3, 2, &mut terminal);
+         assert_eq!(terminal, [0; 4]);
+     }
++
++    #[test]
++    fn two_packages_of_four_cores() {
++        for id in 0..8 {
++            let mut regs = [0, 0x10800, 0, 0];
++            apply(1, 0, 8, 4, id, &mut regs);
++            assert_eq!(regs[1] >> 16 & 0xFF, 4, "logical processors per package");
++            assert_eq!(regs[1] >> 24, id, "initial APIC ID");
++            let mut core = [0; 4];
++            apply(0xB, 1, 8, 4, id, &mut core);
++            assert_eq!(core, [2, 4, 0x201, id]);
++            assert_eq!(id >> core[0], id / 4, "package from the APIC ID");
++            let mut l2 = [0x143, 0x5C0003F, 0xFFF, 1];
++            apply(4, 2, 8, 4, id, &mut l2);
++            assert_eq!(l2[0] >> 14 & 0xFFF, 3, "the L2 is shared by the package's four cores");
++            assert_eq!(l2[0] >> 26, 3, "four cores per package");
++        }
++    }
+ }
+diff --git a/tests/devices/acpi_tables.js b/tests/devices/acpi_tables.js
+index f751c8b45..e0d08ab4e 100755
+--- a/tests/devices/acpi_tables.js
++++ b/tests/devices/acpi_tables.js
+@@ -309,6 +309,21 @@ test("numa: invalid layouts are rejected", () => {
+     assert.throws(() => make({ nodes: [node([0], 128), node([2], 128)] }), /no core 2/);
+ });
+ 
++test("cpu_sockets: the topology; invalid splits are rejected", () => {
++    const topology = (cores, sockets) => create_platform({ acpi: true, cpu_cores: cores, cpu_sockets: sockets }, 256 << 20).topology;
++    assert.deepEqual(topology(8, 2), { sockets: 2, cores_per_socket: 4, threads_per_core: 1, logical_processors: 8, package_shift: 2 });
++    assert.deepEqual(topology(6, 1), { sockets: 1, cores_per_socket: 6, threads_per_core: 1, logical_processors: 6, package_shift: 3 });
++    assert.equal(topology(2, 2).package_shift, 0, "one core per socket");
++    assert.throws(() => topology(6, 2), /sockets of 1, 2, 4 or 8 cores/, "3 cores per socket");
++    assert.throws(() => topology(4, 3), /sockets of 1, 2, 4 or 8 cores/);
++    assert.throws(() => topology(4, 0), /sockets of 1, 2, 4 or 8 cores/);
++    // the MADT is unchanged: one local APIC per core, APIC IDs 0 to cores - 1
++    const madt = install(create_platform({ acpi: true, cpu_cores: 8, cpu_sockets: 2 }, 256 << 20)).tables["APIC"].data;
++    const ids = [];
++    for(let o = 44; o < madt.length; o += madt[o + 1]) if(madt[o] === 0) ids.push(madt[o + 3]);
++    assert.deepEqual(ids, [0, 1, 2, 3, 4, 5, 6, 7]);
++});
++
+ test("Q35: invalid machine types and acpi: false are rejected", () => {
+     assert.throws(() => create_platform({ machine_type: "pc" }, 256 << 20), /machine_type/);
+     assert.throws(() => create_platform({ machine_type: "q35", acpi: false }, 256 << 20), /requires ACPI/);
+diff --git a/v86.d.ts b/v86.d.ts
+index 26533bf02..deb1c746e 100644
+--- a/v86.d.ts
++++ b/v86.d.ts
+@@ -1102,6 +1102,15 @@ export interface V86Options {
+      */
+     numa?: { nodes: { cpus: number[]; memory_size: number }[]; distances?: number[][] };
+ 
++    /**
++     * Sockets (packages) the cpu_cores are split into, as CPUID's topology
++     * leaves report them (APIC IDs stay 0 to cpu_cores - 1). With more than
++     * one socket, each has 1, 2, 4 or 8 cores. To make NUMA nodes follow
++     * the sockets, give numa one node per socket with that socket's cores.
++     * @default 1
++     */
++    cpu_sockets?: number;
++
+     /**
+      * machine_type "q35" only: ICH9's High Precision Event Timer at
+      * 0xFED00000 (three timers, 14.31818 MHz), described by the ACPI HPET

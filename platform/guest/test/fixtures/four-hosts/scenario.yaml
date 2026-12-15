@@ -1,0 +1,93 @@
+# Guest spike: four hosts on two subnets with SSH and DNS services.
+#
+#   client 10.0.1.10 --- lan --- 10.0.1.1 router 10.0.2.1 --- core --- server-a 10.0.2.10 (sshd)
+#                                                                  \-- server-b 10.0.2.20 (nsd)
+#
+# Used by the guest's tests (topology and snapshot). Compiled by
+# platform/scenario like any course scenario.
+version: 1
+name: four-hosts
+title: Guest spike, four hosts
+description: Routing, SSH with keys, DNS, and faults on four namespace hosts.
+requires: {arch: any, cpus: 1}
+
+keys:
+  alice: {type: ed25519, comment: "alice@client"}
+
+networks:
+  lan: {subnet: 10.0.1.0/24}
+  core: {subnet: 10.0.2.0/24}
+
+hosts:
+  client:
+    networks: {lan: 10.0.1.10}
+    gateway: 10.0.1.1
+    resolver: 10.0.2.20
+    etc_hosts: {10.0.2.10: server-a, 10.0.2.20: server-b}
+    users:
+      - {name: alice, uid: 2000}
+    keys:
+      - {key: alice, private: /home/alice/.ssh/id_ed25519, public: /home/alice/.ssh/id_ed25519.pub}
+  router:
+    networks: {lan: 10.0.1.1, core: 10.0.2.1}
+    forwarding: true
+  server-a:
+    networks: {core: 10.0.2.10}
+    gateway: 10.0.2.1
+    users:
+      - {name: alice, uid: 2000}
+    files:
+      /etc/ssh/sshd_config: files/sshd_config
+    keys:
+      - {key: alice, authorized_keys: /home/alice/.ssh/authorized_keys}
+    services: [sshd]
+  server-b:
+    networks: {core: 10.0.2.20}
+    gateway: 10.0.2.1
+    services: [nsd]
+    files:
+      /etc/nsd/nsd.conf: files/nsd.conf
+      /etc/nsd/zones/example.test.zone: files/example.test.zone
+
+faults:
+  server-a-no-route:
+    description: server-a loses its default route, so replies cannot get back
+    kind: route-removed
+    host: server-a
+    to: default
+  slow-core:
+    description: 300 ms delay on the router's core interface
+    kind: netem
+    host: router
+    network: core
+    delay: 300ms
+  ssh-blocked:
+    description: the router drops forwarded TCP port 22
+    apply:
+      - host: router
+        run: >-
+          nft add table inet lab &&
+          nft add chain inet lab forward '{ type filter hook forward priority 0; policy accept; }' &&
+          nft add rule inet lab forward tcp dport 22 counter drop
+    revert:
+      - {host: router, run: "nft delete table inet lab"}
+
+checks:
+  ping-server-a:
+    description: client reaches server-a through the router
+    host: client
+    run: ping -c 1 -W 2 10.0.2.10
+    expect: {regex: "1 (packets )?received"}
+  ssh-server-a:
+    description: alice logs in to server-a with her key
+    host: client
+    user: alice
+    run: >-
+      ssh -o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=no
+      -o UserKnownHostsFile=/dev/null alice@server-a hostname
+    expect: {stdout: server-a}
+  dns-www:
+    description: client resolves www.example.test at server-b
+    host: client
+    run: dig +short www.example.test
+    expect: {stdout: "10.0.2.80"}

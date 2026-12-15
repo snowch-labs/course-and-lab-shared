@@ -1,0 +1,73 @@
+#!/bin/busybox sh
+# Boot initramfs. Loads the disk and filesystem modules, mounts each squashfs
+# layer found on the emulated disks read-only, stacks them with overlayfs under
+# a tmpfs for writes, and switches to that root. Only this script, a static
+# busybox and a few modules live in RAM; the root filesystem stays on the
+# (lazily loaded) disks.
+#
+# Each layer names itself in etc/lab/layer.d/NN-name (written by build.py), and
+# the layers are stacked by NN, not by device name: with AHCI (v64's Q35) the
+# disks are probed in parallel and hda can become sdb.
+B=/bin/busybox
+$B mount -t proc proc /proc
+$B mount -t sysfs sysfs /sys
+$B mount -t devtmpfs devtmpfs /dev
+for m in /modules/*.ko; do
+  $B insmod "$m" || echo "boot: insmod $m failed"
+done
+
+# Wait for the disks: sda first, then until the count stops changing.
+i=0
+while [ ! -b /dev/sda ] && [ $i -lt 200 ]; do $B usleep 50000; i=$((i + 1)); done
+count=-1
+while :; do
+  now=$($B ls /sys/block | $B grep -c '^sd')
+  [ "$now" = "$count" ] && break
+  count=$now
+  $B usleep 300000
+done
+
+n=0
+for dev in /sys/block/sd*; do
+  disk=${dev##*/}
+  [ -b /dev/$disk ] || continue
+  $B mkdir -p /probe/$n
+  if $B mount -t squashfs -o ro /dev/$disk /probe/$n; then
+    tag=
+    for f in /probe/$n/etc/lab/layer.d/*; do [ -f "$f" ] && tag=${f##*/}; done
+    if [ -n "$tag" ]; then
+      $B mkdir -p /layers/$tag
+      $B mount --move /probe/$n /layers/$tag
+    else
+      echo "boot: /dev/$disk has no etc/lab/layer.d marker; not used"
+      $B umount /probe/$n
+    fi
+  else
+    echo "boot: /dev/$disk is not a squashfs layer"
+  fi
+  n=$((n + 1))
+done
+lower=
+for d in $($B ls /layers | $B sort); do
+  lower=/layers/$d${lower:+:$lower}
+done
+if [ -z "$lower" ]; then
+  echo "boot: no root filesystem layer found"; exec $B sh
+fi
+
+$B mount -t tmpfs -o mode=755 tmpfs /rw
+$B mkdir -p /rw/upper /rw/work
+$B mount -t overlay overlay -o "lowerdir=$lower,upperdir=/rw/upper,workdir=/rw/work" /newroot || exec $B sh
+$B mount -t tmpfs -o mode=755 tmpfs /newroot/run
+$B mkdir -p /newroot/run/lab
+echo "$lower" > /newroot/run/lab/layers
+# Keep the layers and the write layer visible for inspection (df, du).
+for d in /layers/*; do
+  $B mkdir -p /newroot/run/lab/layer-${d##*/}
+  $B mount --move "$d" /newroot/run/lab/layer-${d##*/}
+done
+$B mkdir -p /newroot/run/lab/rw
+$B mount --move /rw /newroot/run/lab/rw
+$B mount --move /dev /newroot/dev
+$B umount /proc /sys
+exec $B switch_root /newroot /init

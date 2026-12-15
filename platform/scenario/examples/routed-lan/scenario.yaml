@@ -1,0 +1,69 @@
+# Two subnets joined by a router.
+#
+#   pc-a ---- lan-a ---- router ---- lan-b ---- pc-b
+#   10.0.1.10   10.0.1.0/24  .1  .1  10.0.2.0/24   10.0.2.10
+version: 1
+name: routed-lan
+title: Routing between two subnets
+description: Two hosts on separate subnets that can only talk through a router.
+requires: {arch: any, cpus: 1}
+
+networks:
+  lan-a: {subnet: 10.0.1.0/24, description: "left-hand subnet"}
+  lan-b: {subnet: 10.0.2.0/24, description: "right-hand subnet"}
+
+hosts:
+  pc-a:
+    description: workstation on lan-a
+    networks: {lan-a: 10.0.1.10}
+    gateway: 10.0.1.1
+    etc_hosts: {10.0.2.10: pc-b}
+  router:
+    description: routes between lan-a and lan-b
+    networks: {lan-a: 10.0.1.1, lan-b: 10.0.2.1}
+    forwarding: true
+  pc-b:
+    description: workstation on lan-b
+    networks: {lan-b: 10.0.2.10}
+    gateway: 10.0.2.1
+    etc_hosts: {10.0.1.10: pc-a}
+
+faults:
+  missing-route:
+    description: pc-a loses its default route
+    kind: route-removed
+    host: pc-a
+    to: default
+  slow-link:
+    description: the router's lan-b port adds 200 ms of delay
+    kind: netem
+    host: router
+    network: lan-b
+    delay: 200ms
+  cable-pulled:
+    description: the cable between router and lan-b is unplugged
+    kind: link-down
+    host: router
+    network: lan-b
+
+checks:
+  gateway-reachable:
+    description: pc-a can reach its gateway
+    host: pc-a
+    run: ping -c 1 -W $((2 * LAB_TIMEOUT_SCALE)) 10.0.1.1
+    expect: {regex: "1 (packets )?received"}
+  reaches-pc-b:
+    description: pc-a can reach pc-b through the router
+    host: pc-a
+    run: ping -c 1 -W $((2 * LAB_TIMEOUT_SCALE)) 10.0.2.10
+    expect: {regex: "1 (packets )?received"}
+  route-via-router:
+    description: pc-a sends traffic for lan-b to the router
+    host: pc-a
+    run: ip route get 10.0.2.10 | head -n 1
+    expect: {contains: "via 10.0.1.1"}
+  forwarding-on:
+    description: the router forwards IPv4
+    host: router
+    run: sysctl -n net.ipv4.ip_forward
+    expect: {stdout: "1"}

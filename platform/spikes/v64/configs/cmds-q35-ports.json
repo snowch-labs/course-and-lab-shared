@@ -1,0 +1,1 @@
+["lscpu | grep -E \"Socket|Core|NUMA node\\\\(\"","lspci -tv","lstopo"]

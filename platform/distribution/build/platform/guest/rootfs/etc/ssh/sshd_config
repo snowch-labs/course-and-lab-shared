@@ -1,0 +1,9 @@
+# Lab sshd configuration. Key authentication only; no PAM in this image.
+Include /etc/ssh/sshd_config.d/*.conf
+PermitRootLogin prohibit-password
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+UsePAM no
+PrintMotd no
+Subsystem sftp /usr/lib/openssh/sftp-server

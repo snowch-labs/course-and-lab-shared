@@ -1,0 +1,181 @@
+{
+  "comment": "Run python3 resolve.py to refresh the v64 guest. Each course disk depends only on base.",
+  "architecture": "amd64",
+  "distribution": "Debian 12 (bookworm)",
+  "assets_comment": "No firmware assets: v64's SeaBIOS and VGA BIOS are in platform/machine/v64's build output.",
+  "assets": [],
+  "sources": [
+    {
+      "name": "bookworm-security",
+      "mirror": "https://deb.debian.org/debian-security",
+      "snapshot": "https://snapshot.debian.org/archive/debian-security",
+      "suite": "bookworm-security",
+      "component": "main"
+    },
+    {
+      "name": "bookworm-updates",
+      "mirror": "https://deb.debian.org/debian",
+      "snapshot": "https://snapshot.debian.org/archive/debian",
+      "suite": "bookworm-updates",
+      "component": "main"
+    },
+    {
+      "name": "bookworm",
+      "mirror": "https://deb.debian.org/debian",
+      "snapshot": "https://snapshot.debian.org/archive/debian",
+      "suite": "bookworm",
+      "component": "main"
+    }
+  ],
+  "kernel": "linux-image-6.1.0-58-amd64",
+  "layers": [
+    {
+      "name": "boot",
+      "description": "Static busybox for the small boot initramfs that mounts the squashfs layers. Not part of the root filesystem.",
+      "roots": [
+        "busybox-static"
+      ]
+    },
+    {
+      "name": "base",
+      "description": "Root filesystem every lab boots: shell, util-linux, tini, iproute2, nftables, ping, tcpdump, OpenSSH, PAM for su, a DNS client (drill), kmod and the kernel modules.",
+      "roots": [
+        "busybox",
+        "util-linux",
+        "mount",
+        "tini",
+        "iproute2",
+        "nftables",
+        "iputils-ping",
+        "tcpdump",
+        "openssh-client",
+        "openssh-server",
+        "openssh-sftp-server",
+        "libpam-modules",
+        "libpam-runtime",
+        "ldnsutils",
+        "kmod",
+        "libcap2-bin"
+      ]
+    },
+    {
+      "name": "gpu-infra",
+      "description": "GPU Infrastructure lab layer: topology tools (lscpu from util-linux in base, numactl, hwloc's lstopo, pciutils), procps, sysstat, Slurm (controller, node daemon, client) with Munge, runc, and a minimal Python 3. Mounted over the base layer.",
+      "roots": [
+        "numactl",
+        "hwloc-nox",
+        "pciutils",
+        "procps",
+        "sysstat",
+        "slurmctld",
+        "slurmd",
+        "slurm-client",
+        "munge",
+        "runc",
+        "python3-minimal"
+      ],
+      "links_comment": "update-alternatives links made by the Slurm packages' postinst scripts, which the build does not run. slurmd starts slurmstepd by its compiled-in path /usr/sbin/slurmstepd.",
+      "links": {
+        "usr/sbin/slurmctld": "slurmctld-wlm",
+        "usr/sbin/slurmd": "slurmd-wlm",
+        "usr/sbin/slurmstepd": "slurmstepd-wlm"
+      }
+    },
+    {
+      "name": "dns",
+      "description": "DNS course layer with NSD, Unbound and dig.",
+      "roots": ["nsd", "unbound", "bind9-dnsutils", "openssl"]
+    }
+  ],
+  "exclude": {
+    "comment": "Omit package management and services unused by these labs.",
+    "packages": [
+      "adduser",
+      "debconf",
+      "debconf-2.0",
+      "dpkg",
+      "init-system-helpers",
+      "lsb-base",
+      "sysvinit-utils",
+      "passwd",
+      "perl-base",
+      "runit-helper",
+      "sensible-utils",
+      "ucf",
+      "readline-common",
+      "libsemanage-common",
+      "tzdata",
+      "media-types",
+      "netbase",
+      "bind9-host",
+      "libdb5.3",
+      "libpython3.11-stdlib",
+      "unbound-anchor",
+      "dns-root-data",
+      "util-linux-extra"
+    ]
+  },
+  "modules": {
+    "comment": "Kernel modules copied into the image (with their dependencies). Everything else in the 183 MB Debian module tree is left out. Directories are matched as prefixes of the module path under kernel/; `exclude` removes modules a directory would otherwise bring in. Soft dependencies (modinfo softdep=) are not followed automatically; crc32c_generic is listed because libcrc32c (needed by nf_tables, nf_conntrack, openvswitch ...) cannot load without it. amd64/v64: ahci for the Q35 SATA controller; e1000 for v64's network card.",
+    "directories": [
+      "net/bridge/",
+      "net/netfilter/",
+      "net/ipv4/netfilter/",
+      "net/ipv6/netfilter/",
+      "net/sched/",
+      "net/9p/",
+      "net/802/",
+      "net/llc/",
+      "net/packet/",
+      "fs/9p/",
+      "fs/overlayfs/",
+      "fs/netfs/",
+      "fs/fscache/",
+      "fs/squashfs/",
+      "drivers/virtio/",
+      "drivers/char/hw_random/virtio-rng.ko"
+    ],
+    "names": [
+      "veth",
+      "dummy",
+      "tun",
+      "macvlan",
+      "ipvlan",
+      "vxlan",
+      "virtio_net",
+      "virtio_console",
+      "8021q",
+      "ip_gre",
+      "ipip",
+      "sit",
+      "nf_conntrack_netlink",
+      "inet_diag",
+      "tcp_diag",
+      "udp_diag",
+      "raw_diag",
+      "unix_diag",
+      "af_packet_diag",
+      "netlink_diag",
+      "ata_piix",
+      "sd_mod",
+      "crc32c_generic",
+      "ahci",
+      "libahci",
+      "e1000"
+    ],
+    "exclude": [
+      "9pnet_rdma",
+      "9pnet_xen"
+    ]
+  },
+  "boot_modules": {
+    "comment": "Modules loaded by the boot initramfs, in this order after their dependencies, to reach the squashfs layers: ata_piix (i440FX IDE) and ahci (Q35 SATA).",
+    "names": [
+      "ata_piix",
+      "ahci",
+      "sd_mod",
+      "squashfs",
+      "overlay"
+    ]
+  }
+}

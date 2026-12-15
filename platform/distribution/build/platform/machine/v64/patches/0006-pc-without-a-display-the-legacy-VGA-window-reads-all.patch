@@ -1,0 +1,119 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 13 Dec 2026 22:33:22 +0000
+Subject: [PATCH 6/6] pc: without a display, the legacy VGA window reads all
+ ones
+
+With graphics_adapter "none" nothing registered the memory-mapped range
+0xA0000-0xBFFFF, which the CPU treats as I/O (in_mapped_range), never as
+RAM. The first write to it, from firmware or from a kernel's early text
+console at 0xB8000, stopped the emulator: "TypeError:
+this.memory_map_write32[aligned_addr] is not a function". A PC without
+a VGA device decodes nothing there: register the unmapped handlers (reads
+all ones, writes dropped) when the machine has no graphics adapter.
+
+tests/devices/no_display.js (q35-device-tests) checks it on i440fx and q35;
+it fails without the change.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ Makefile                    |  1 +
+ src/cpu.js                  |  9 ++++++
+ tests/devices/no_display.js | 56 +++++++++++++++++++++++++++++++++++++
+ 3 files changed, 66 insertions(+)
+ create mode 100755 tests/devices/no_display.js
+
+diff --git a/Makefile b/Makefile
+index ea86e6569..0055de87d 100644
+--- a/Makefile
++++ b/Makefile
+@@ -702,6 +702,7 @@ q35-device-tests: build/v86-debug.wasm
+ 	./tests/devices/disk_write_cache.js
+ 	./tests/devices/pcie_root_port.js
+ 	./tests/devices/pcie_topology.js
++	./tests/devices/no_display.js
+ 	./tests/devices/hpet.js
+ 	./tests/devices/smbus.js
+ 	./tests/devices/ich9_tco.js
+diff --git a/src/cpu.js b/src/cpu.js
+index 561a7e04c..b19061a92 100644
+--- a/src/cpu.js
++++ b/src/cpu.js
+@@ -3364,6 +3364,15 @@ CPU.prototype.init = function(settings, device_bus)
+             // (tests and debugging reach into the VGA core)
+             this.devices.vga = this.devices.graphics_adapter.vga();
+         }
++        else
++        {
++            // No display: nothing decodes the legacy VGA window 0xA0000 to
++            // 0xBFFFF (the CPU treats it as memory-mapped I/O, never as RAM),
++            // as on a PC without a VGA device: reads are all ones, writes
++            // are dropped. (Firmware and kernels write to the text screen at
++            // 0xB8000 whether or not there is one.)
++            io.mmap_register(0xA0000, 0x20000, ...io.unmapped);
++        }
+ 
+         this.devices.ps2 = new PS2(this, device_bus);
+         this.devices.vmware = new VMwareMouse(this, device_bus);
+diff --git a/tests/devices/no_display.js b/tests/devices/no_display.js
+new file mode 100755
+index 000000000..20693a0c0
+--- /dev/null
++++ b/tests/devices/no_display.js
+@@ -0,0 +1,56 @@
++#!/usr/bin/env node
++
++// graphics_adapter "none" on the PC machines: the legacy VGA window 0xA0000
++// to 0xBFFFF is memory-mapped I/O that nothing decodes, so accesses read all
++// ones and writes are dropped (before, they reached a missing handler: "TypeError:
++// this.memory_map_write32[...] is not a function" when firmware or a kernel
++// wrote to the text screen at 0xB8000).
++
++import assert from "node:assert/strict";
++import url from "node:url";
++
++const __dirname = url.fileURLToPath(new URL(".", import.meta.url));
++process.on("unhandledRejection", exn => { throw exn; });
++
++const TEST_RELEASE_BUILD = +process.env.TEST_RELEASE_BUILD;
++const { V86 } = await import(TEST_RELEASE_BUILD ? "../../build/libv86.mjs" : "../../src/main.js");
++
++let failed = 0, passed = 0;
++for(const machine_type of ["i440fx", "q35"])
++{
++    const emulator = new V86({
++        graphics_adapter: "none",
++        machine_type,
++        bios: { url: __dirname + "/../../bios/seabios.bin" },
++        memory_size: 32 << 20,
++        autostart: false,
++        log_level: 0,
++    });
++    await new Promise(resolve => emulator.add_listener("emulator-loaded", resolve));
++    const cpu = emulator.v86.cpu;
++    try
++    {
++        for(const addr of [0xA0000, 0xB8000, 0xBFFFC])
++        {
++            assert.ok(cpu.in_mapped_range(addr), "0x" + addr.toString(16) + " is not RAM");
++            cpu.mmap_write32(addr, 0x07410741);
++            cpu.mmap_write8(addr, 0x41);
++            assert.equal(cpu.mmap_read32(addr), -1);
++            assert.equal(cpu.mmap_read8(addr), 0xFF);
++        }
++        // below and above the window: RAM and the ROMs, as before
++        assert.ok(!cpu.in_mapped_range(0x9FFFC));
++        assert.ok(!cpu.in_mapped_range(0xC0000));
++        passed++;
++        console.log("ok - " + machine_type + ": the VGA window without a display reads all ones, drops writes");
++    }
++    catch(e)
++    {
++        failed++;
++        console.log("FAIL - " + machine_type);
++        console.log(e);
++    }
++    emulator.destroy();
++}
++console.log((failed ? "FAIL" : "PASS") + ": " + passed + " no-display tests passed, " + failed + " failed");
++process.exit(failed ? 1 : 0);

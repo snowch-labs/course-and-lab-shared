@@ -1,0 +1,5 @@
+# Debian's default (what pam-auth-update writes).
+session	[default=1]			pam_permit.so
+session	requisite			pam_deny.so
+session	required			pam_permit.so
+session	required	pam_unix.so

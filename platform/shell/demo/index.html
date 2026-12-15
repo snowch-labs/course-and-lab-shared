@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Shell demo</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./code-runner.css">
+  <link rel="stylesheet" href="./runtime-recovery.css">
+  <link rel="stylesheet" href="./app-status.css">
+  <link rel="stylesheet" href="./manuals.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#one">Shell demo <span>App shell component</span></a>
+    <nav class="site-nav" aria-label="Course resources">
+      <button type="button" class="button" id="theme">Theme</button>
+    </nav>
+  </header>
+  <nav class="course-navigation" aria-label="Lessons"><a href="#one">Lesson one</a> · <a href="#two">Lesson two</a> · <a href="#three">Lesson three</a></nav>
+  <main id="main" tabindex="-1"><p role="status">Loading…</p></main>
+  <section class="demo-terminal" aria-label="Demo terminal"><pre id="terminal-log" hidden></pre></section>
+  <footer class="site-footer"><span id="variant">Release A</span> · <a href="./header-controls.LICENSE.txt">Material Symbols licence</a><span hidden><span class="build-info">Demo build</span></span></footer>
+</body>
+</html>

@@ -1,0 +1,8 @@
+; The private root zone. Closed world: this server is the only root.
+$TTL 3600
+.       IN SOA  a.root. hostmaster.root. 1 3600 600 86400 3600
+.       IN NS   a.root.
+a.root. IN A    10.0.0.1
+; delegation of the "test" top-level domain
+test.   IN NS   ns1.test.
+ns1.test. IN A  10.0.0.20

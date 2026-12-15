@@ -1,0 +1,84 @@
+# A closed DNS world: private root, one authoritative server, a recursive
+# resolver and a client.
+#
+#   client ---- lan ---- resolver ---- core ---- root-ns   (zone ".")
+#   10.0.1.10   10.0.1.53   10.0.0.53     |
+#                                          +----- test-ns   (zone "test.")
+#
+# www.example.test is found by: client -> resolver -> root-ns (referral to
+# test.) -> test-ns (answer).
+version: 1
+name: dns-delegation
+title: DNS delegation in a closed world
+description: Follow a name from the resolver through the root to the authoritative server.
+requires: {arch: any, cpus: 1}
+
+networks:
+  lan:  {subnet: 10.0.1.0/24, description: "client network"}
+  core: {subnet: 10.0.0.0/24, description: "where the DNS servers live"}
+
+hosts:
+  client:
+    networks: {lan: 10.0.1.10}
+    resolver: 10.0.1.53
+    search: [example.test]
+  resolver:
+    description: recursive resolver (Unbound)
+    networks: {lan: 10.0.1.53, core: 10.0.0.53}
+    resolver: 127.0.0.1
+    services: [unbound]
+    files:
+      /etc/unbound/unbound.conf: files/unbound.conf
+      /etc/unbound/root.hints: files/root.hints
+  root-ns:
+    description: the private root server (NSD)
+    networks: {core: 10.0.0.1}
+    services: [nsd]
+    files:
+      /etc/nsd/nsd.conf: files/root.nsd.conf
+      /etc/nsd/zones/root.zone: files/root.zone
+  test-ns:
+    description: authoritative server for test. (NSD)
+    networks: {core: 10.0.0.20}
+    services: [nsd]
+    files:
+      /etc/nsd/nsd.conf: files/test.nsd.conf
+      /etc/nsd/zones/test.zone: files/test.zone
+
+faults:
+  lame-delegation:
+    description: the server the root delegates test. to is not running
+    kind: service-stopped
+    host: test-ns
+    service: nsd
+  slow-link:
+    description: 400 ms of delay on the resolver's core interface
+    kind: netem
+    host: resolver
+    network: core
+    delay: 400ms
+  wrong-record:
+    description: www.example.test points at the wrong address on test-ns
+    apply:
+      - host: test-ns
+        run: sed -i 's/^www.example IN A .*/www.example IN A 10.0.0.99/' /etc/nsd/zones/test.zone && kill -HUP "$(cat /run/nsd.pid)"
+    revert:
+      - host: test-ns
+        run: sed -i 's/^www.example IN A .*/www.example IN A 10.0.0.80/' /etc/nsd/zones/test.zone && kill -HUP "$(cat /run/nsd.pid)"
+
+checks:
+  root-refers-to-test:
+    description: the root answers with a referral to test.
+    host: resolver
+    run: dig +time=$((5 * LAB_TIMEOUT_SCALE)) @10.0.0.1 +norecurse +noall +authority www.example.test
+    expect: {contains: "ns1.test."}
+  resolves:
+    description: the client resolves www.example.test through the resolver
+    host: client
+    run: dig +time=$((5 * LAB_TIMEOUT_SCALE)) +short www.example.test
+    expect: {stdout: "10.0.0.80"}
+  search-domain:
+    description: the search domain lets the client resolve "www"
+    host: client
+    run: dig +time=$((5 * LAB_TIMEOUT_SCALE)) +search +short www
+    expect: {stdout: "10.0.0.80"}

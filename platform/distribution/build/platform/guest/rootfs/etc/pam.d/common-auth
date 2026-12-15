@@ -1,0 +1,5 @@
+# Debian's default (what pam-auth-update writes), shipped here because the
+# image is assembled without running package maintainer scripts.
+auth	[success=1 default=ignore]	pam_unix.so nullok
+auth	requisite			pam_deny.so
+auth	required			pam_permit.so

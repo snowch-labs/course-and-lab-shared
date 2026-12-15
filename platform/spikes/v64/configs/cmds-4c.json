@@ -1,0 +1,6 @@
+["uname -a","lscpu","nproc","numactl -H","lstopo","lspci -tv","lspci -nn","dmesg | grep -i -E 'numa|srat|acpi|smp|apic'","ls /sys/devices/system/node/",
+"for d in /sys/bus/pci/devices/*; do echo \"$(basename $d) node=$(cat $d/numa_node) class=$(cat $d/class) $(cat $d/vendor):$(cat $d/device)\"; done",
+"lspci -s 03:00.0 -vv",
+"lstopo-no-graphics --of console -v --whole-io 2>/dev/null | grep -i -E 'PCI|Bridge|NUMA|Package' | head -40",
+"cat /sys/devices/system/cpu/cpu*/topology/physical_package_id | tr '\\n' ' '; echo; grep -E 'apicid|physical id' /proc/cpuinfo | paste - - | head -8",
+"dmesg | grep -i -E 'pci|pxm|node' | grep -v -i -E 'pnp' | tail -60"]

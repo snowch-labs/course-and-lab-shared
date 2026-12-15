@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.img
+*.bin
+*.zst
+__pycache__/
+*.pyc

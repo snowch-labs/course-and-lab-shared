@@ -1,0 +1,349 @@
+{
+  "schema": 1,
+  "component": "platform/shell",
+  "version": "0.1.0",
+  "extractedFrom": {
+    "repository": "https://github.com/snowch/cuda-python-lab",
+    "commit": "3ced65a29ad77df0ba77848019c8a0ee718bc3d7",
+    "ref": "branch cluster-device-identity; not merged into main when extracted",
+    "parent": "445a594c4a4dbb358fadfa6a56b90cc2dd6e8318, main at extraction (the revision cuda-python-lab deploys)",
+    "main": "445a594c4a4dbb358fadfa6a56b90cc2dd6e8318",
+    "note": "Every extracted source file is identical at commit and main; the two revisions differ only in src/run-worker.mjs and scripts/build.mjs, which are not extracted."
+  },
+  "designSources": {
+    "cuda-cpp-lab": {
+      "repository": "https://github.com/snowch/cuda-cpp-lab",
+      "commit": "ed30ac7274f312705c53d0de2170c8d1d4881bd1",
+      "use": "Documentation only (docs/code-runner-design.md, docs/offline-update-design.md, docs/app-status.md); no file is copied from it."
+    }
+  },
+  "newComponents": {
+    "manuals": {
+      "files": [
+        "src/manuals.mjs",
+        "src/manuals.css"
+      ],
+      "note": "Not an extraction: written for the shell, following the runner panel popover and the header icon/label contract."
+    }
+  },
+  "files": {
+    "README.md": {
+      "kind": "new",
+      "source": null,
+      "sha256": "21003c65644a2c9ce88bb742602d561c777a82eac98343e0ffb3b71487cd38e1",
+      "how": "Component README."
+    },
+    "demo/app.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "99f43dbd33ac58bf26518960859137bb4f24b71cf74b08bf8a8c0c3a36c1c605",
+      "how": "NEW: demo course: three hash-routed lessons sharing one environment, and the Manuals control."
+    },
+    "demo/build.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "7c432f898ed154392c38debf45bbbe8106aed79be678bff02b9f541c2be8e1d8",
+      "how": "NEW: builds the demo as a release."
+    },
+    "demo/demo-runtime.json": {
+      "kind": "new",
+      "source": null,
+      "sha256": "9ed8d849b89fea1a75f77f52e8d0e4302eaff2015262c8d81814ec6eb89e0658",
+      "how": "NEW: demo runtime file the worker loads."
+    },
+    "demo/demo-worker.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "464eb1db6403c4a317e5ffcd01dc9a3a6e82b32e346cca48d0c5f49cbaea05a1",
+      "how": "NEW: protocol-compatible demo worker (print, sleep, fail, crash, missing-runtime)."
+    },
+    "demo/index.html": {
+      "kind": "new",
+      "source": null,
+      "sha256": "812f6b4f3ea8cd2cb3b78d11d2b99cca745b65ac4df6d176c833e959afb73e06",
+      "how": "NEW: demo page."
+    },
+    "demo/shell.config.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "251f2ec76a322ecc0c15ac62e36ad773e91b9251653188e9ea458d81e9445bf3",
+      "how": "NEW: demo configuration, including Manuals references."
+    },
+    "demo/state.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "121e36e4bf50e627d20cd432e1ba9ff155deaddb5a863c1a507bd833e4dd481e",
+      "how": "NEW: demo restart participant."
+    },
+    "demo/status.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "623f63ea150a5ccf097835ccd6492579b612b4085676225f3d50491d5f38bacc",
+      "how": "NEW: demo App status entry module."
+    },
+    "demo/styles.css": {
+      "kind": "new",
+      "source": null,
+      "sha256": "2b5402a2ae7e525943922d96b0681bd8d752f2e401ccfb2bb184c838fee5675d",
+      "how": "NEW: demo page styles and tokens."
+    },
+    "licenses/NOTICES.md": {
+      "kind": "new",
+      "source": null,
+      "sha256": "dbfa9dd54873a3f5ff39b90b7fa0cbba2ab780a15e6f23f1cec5ab98b3514516",
+      "how": "Copyright and licence situation of the component and its icons."
+    },
+    "package.json": {
+      "kind": "new",
+      "source": null,
+      "sha256": "66244ce1ffe02bb87704a7686ce02b55389252409b1a81c8d0b8c332becc4375",
+      "how": "Package metadata for @lab-platform/shell 0.1.0; no dependencies."
+    },
+    "presets/cuda-python-lab.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "db82986b7126bc222e958e95c9f0230ce9530a04699323830f68921cefd4c46a",
+      "how": "NEW: the configuration that reproduces cuda-python-lab: its names, keys, global, introduction version, embedded test, CUDA text and snapshot exclusions."
+    },
+    "scripts/manifest.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "338d6e68a98400fce3bf6c9a8adc6969188cfe248c5fb191046601e1800f465d",
+      "how": "Generates and checks manifest.json; audits it against clones. Modelled on platform/devices/gpu/scripts/manifest.mjs, with a second clone allowed for main."
+    },
+    "src/app-status.css": {
+      "kind": "extracted",
+      "source": "src/app-status.css",
+      "sha256": "62393e7887f565be776e40e64048e265f202121ee3c66b6c9ab815d2ac54f18c",
+      "sourceSha256": "f7cb1f9dc5b33bda9f4cdb48464fb3d23921838cfe9a3f79a0f03b63d2925386",
+      "identicalToSource": false,
+      "identicalAtMainHead": true,
+      "how": "Removed the unused .restore-notice rule and two course-selector rules (.site-nav #code-runner-open, .site-nav #theme); a course keeps those in its own CSS."
+    },
+    "src/backends.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "f51cd33781d737b3aead8c10c31a510446a162719aa2b7003c3b898bc525bbc7",
+      "how": "NEW: backend factories. workerBackend(url) wraps new Worker; machineBackend(createMachine) adapts boot/restore, exec and destroy to the worker message protocol."
+    },
+    "src/build-offline.mjs": {
+      "kind": "extracted",
+      "source": "scripts/offline.mjs",
+      "sha256": "c106d9e62bbd58b2a13c74549ccb256ff159ad9b779a5729a2e9133eb7651c41",
+      "sourceSha256": "898257038179d1b28fa3a40ae60bd370b07bb34af4c84345850e1f724b8eb929",
+      "identicalToSource": false,
+      "identicalAtMainHead": true,
+      "how": "offlineConfig(): app id, app name, entry module, insertion anchor, meta names, URL parameters, recovery-page language, theme key and subtitle, and the panel text become configuration; SHELL_CONFIG is prepended to the generated service worker; panel text is escaped. Imports the shell copy of release-contract.mjs."
+    },
+    "src/code-runner-host.mjs": {
+      "kind": "extracted",
+      "source": "src/code-runner-host.mjs",
+      "sha256": "93eefa493c6535698b26064ae0d11cc49779884d123f5558c89fded45f5227ff",
+      "sourceSha256": "794f9cf8e7fd180f0212beabe254ce3d357e024b862ad2fbeee235882b5fda14",
+      "identicalToSource": false,
+      "identicalAtMainHead": true,
+      "how": "Wrapped as mountCodeRunner({...}); app id, backend factory, save hook, embedded test, global name, header targets, editor selector, Run label, introduction version, storage keys, URL parameters, timeout, messages and all panel and introduction text become configuration. Defaults are course-neutral; the course strings are in presets/cuda-python-lab.mjs. Local helper text() renamed put()."
+    },
+    "src/code-runner-settings.mjs": {
+      "kind": "extracted",
+      "source": "src/code-runner-settings.mjs",
+      "sha256": "65e375bd512156a442931060c696993896c77c7ea9984a71bc6da1e958751539",
+      "sourceSha256": "78a5245ff6e31f4bce3cfa851bfaa9bcbd2d637432668eb29e1a925cdbbddebf",
+      "identicalToSource": false,
+      "identicalAtMainHead": true,
+      "how": "The two hard-coded localStorage keys became preferenceKeys({appId, introVersion})."
+    },
+    "src/code-runner.css": {
+      "kind": "extracted",
+      "source": "src/code-runner.css",
+      "sha256": "93d0f3d6fcef13fadd3e37ea4ce375d93d2ab8ecbfdd36776d35760b86769caf",
+      "sourceSha256": "0ede553128771602a3d00de37cd5588073ba5cde5fab33163a226e3c382e8ef0",
+      "identicalToSource": false,
+      "identicalAtMainHead": true,
+      "how": "Removed the #course-navigation-status rule (a course element)."
+    },
+    "src/code-runner.mjs": {
+      "kind": "extracted",
+      "source": "src/code-runner.mjs",
+      "sha256": "88f9fa0065bc5802797d4f82549ea3fbc7c89fd82150f38d5571455518db9bd9",
+      "sourceSha256": "7ac9f26b366a057fba43e7cfbd67c730263b494b809fc0345c027077bb556b84",
+      "identicalToSource": false,
+      "identicalAtMainHead": true,
+      "how": "Added the createBackend option (makeWorker still accepted) and a messages table; the time-limit text is derived from timeoutMs. The Python-specific prepared message moved to the preset."
+    },
+    "src/config.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "1ae872ff543b95c67c6fcfe552ade8f489354239e408779c4a0ef41a63f7ef21",
+      "how": "NEW: defineShell() builds the per-section configuration from appId and appName; storageNames() lists every storage, cache, event and global name a configuration uses."
+    },
+    "src/header-controls.LICENSE.txt": {
+      "kind": "extracted",
+      "source": "src/header-controls.LICENSE.txt",
+      "sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd",
+      "sourceSha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd",
+      "identicalToSource": true,
+      "identicalAtMainHead": true,
+      "how": "Unchanged."
+    },
+    "src/header-controls.mjs": {
+      "kind": "extracted",
+      "source": "src/header-controls.mjs",
+      "sha256": "e180d47e632ee9531fc0172b2dd99e817f1465aad0493fcbf6504f282e48d440",
+      "sourceSha256": "dc5ee90140da14e6fed3b02ed92b9d8ad43fb808732339f4a2c8a6959a034ead",
+      "identicalToSource": false,
+      "identicalAtMainHead": true,
+      "how": "Wrapped as mountHeaderControls({statusOnly, baseMeta, runnerSelector, text}); visible text became configuration; the icon helper is exported; the menu_book symbol (official path from the course src/icons/material/menu_book.svg) was added for the Manuals control."
+    },
+    "src/manuals.css": {
+      "kind": "new",
+      "source": null,
+      "sha256": "f8435224b6a99b179470ae56c09a5c1845adede49349ef31d7c0b95ea9a729a1",
+      "how": "NEW COMPONENT (not an extraction): Manuals panel list styles."
+    },
+    "src/manuals.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "90a3d54a01f74630b57e90b21931f96b624567e01fb140540ef11908f715e3dd",
+      "how": "NEW COMPONENT (not an extraction): the optional Manuals header control and nonmodal panel with the reference-entry model and validation."
+    },
+    "src/media-range.mjs": {
+      "kind": "extracted",
+      "source": "src/media-range.mjs",
+      "sha256": "29905c077b74d5d15e4e4945c4b4a94b8d17190ef46c49cf8bbde876336d7b9f",
+      "sourceSha256": "29905c077b74d5d15e4e4945c4b4a94b8d17190ef46c49cf8bbde876336d7b9f",
+      "identicalToSource": true,
+      "identicalAtMainHead": true,
+      "how": "Unchanged."
+    },
+    "src/offline.mjs": {
+      "kind": "extracted",
+      "source": "src/offline.mjs",
+      "sha256": "11e6556f2dbd25dde6bbfb0b5fdf9ec3d733c83cf9e872215a2b73b2471aa081",
+      "sourceSha256": "106f0567a35b3a3ed51fdb172f0eb64fa7e49b0fc64e8a8b3e6fe65669e4b61b",
+      "identicalToSource": false,
+      "identicalAtMainHead": true,
+      "how": "Wrapped as mountAppStatus({appId, appName, baseMeta, releaseMeta, downloadParam, header, text}); cache names and download IDs derive from appId; the side-effect import of experiment-state.mjs was removed (a course imports its participant itself)."
+    },
+    "src/release-contract.mjs": {
+      "kind": "extracted",
+      "source": "src/release-contract.mjs",
+      "sha256": "62bbd0cb2f7cc50054a0f3260aab819e283b7a30a920aed6b7af56dbc4ba0e66",
+      "sourceSha256": "62bbd0cb2f7cc50054a0f3260aab819e283b7a30a920aed6b7af56dbc4ba0e66",
+      "identicalToSource": true,
+      "identicalAtMainHead": true,
+      "how": "Unchanged."
+    },
+    "src/release-metadata.mjs": {
+      "kind": "extracted",
+      "source": "src/release-metadata.mjs",
+      "sha256": "ddd2eda127f445653752c5de27ead33b1a3e415e66a49d7f37a07a0f6ad05962",
+      "sourceSha256": "ddd2eda127f445653752c5de27ead33b1a3e415e66a49d7f37a07a0f6ad05962",
+      "identicalToSource": true,
+      "identicalAtMainHead": true,
+      "how": "Unchanged."
+    },
+    "src/restart-participant.mjs": {
+      "kind": "extracted",
+      "source": "src/experiment-state.mjs",
+      "sha256": "0f7051ced5f46ef59ac2a6a0c604fa4ff730b9c860014e134405f65990c69219",
+      "sourceSha256": "da93f0e47e71e74127a305268e782d9c9ef2c5d7b7c8574526d77f30f8e8be77",
+      "identicalToSource": false,
+      "identicalAtMainHead": true,
+      "how": "Wrapped as createRestartParticipant({appId, stripParams, snapshot, text}); the sessionStorage key derives from appId; the course-specific snapshot exclusions moved to the preset; unlock() tolerates an element that was never locked."
+    },
+    "src/retain-releases.mjs": {
+      "kind": "extracted",
+      "source": "scripts/retain-releases.mjs",
+      "sha256": "8fea7146f619818648db572d726bfb3b62c13958abb101f48c5cf7958e3305e4",
+      "sourceSha256": "fce7d7c666c25c923191b7a74dfa515b525fd7815204d83ecf0aef4e992e376f",
+      "identicalToSource": false,
+      "identicalAtMainHead": true,
+      "how": "Import path of release-contract.mjs only."
+    },
+    "src/runtime-recovery.css": {
+      "kind": "extracted",
+      "source": "src/runtime-recovery.css",
+      "sha256": "b96ea3972c3a25a7f922aee074453ae111209f4e3b77af5a24056fa80f61ba3d",
+      "sourceSha256": "b96ea3972c3a25a7f922aee074453ae111209f4e3b77af5a24056fa80f61ba3d",
+      "identicalToSource": true,
+      "identicalAtMainHead": true,
+      "how": "Unchanged."
+    },
+    "src/runtime-recovery.mjs": {
+      "kind": "extracted",
+      "source": "src/runtime-recovery.mjs",
+      "sha256": "067c24e5a2d8ce45d29db979e2e38ee9efb99a9c4049014ad10413b663e20eec",
+      "sourceSha256": "a5babfec8c941b98d01e151fdbad54798687b22d5f14175b7d53140ce8833a55",
+      "identicalToSource": false,
+      "identicalAtMainHead": true,
+      "how": "Dialog title and the URL parameters removed on reload became options."
+    },
+    "src/service-worker.js": {
+      "kind": "extracted",
+      "source": "scripts/service-worker.js",
+      "sha256": "09dfcbad6af93e83e1ef7d565c77c399889dea54d8de96168c47a4c2099cd8dd",
+      "sourceSha256": "6a2df0848e5d84bbfed2bdb94b154200e868f286d8d62b6df5d366fce9cd2564",
+      "identicalToSource": false,
+      "identicalAtMainHead": true,
+      "how": "Reads SHELL_CONFIG (prepended by build-offline.mjs) for the app id, app name, download-ID prefix, URL parameters and recovery page; no other behaviour change."
+    },
+    "tests/browser.test.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "7a06f9ca9da23c37b514f88cdb43e94bbc6cc7e01ff825eaf62b68aa9a4376ea",
+      "how": "NEW: browser journeys on the demo with the preinstalled Playwright."
+    },
+    "tests/code-runner.test.mjs": {
+      "kind": "extracted",
+      "source": "tests/code-runner.test.mjs",
+      "sha256": "4c663c4c6fc379326ddbe8bf655cbe7f9d61542df575ffd6d385d4cf0878191f",
+      "sourceSha256": "b1f921f314006d49f7394231bcc87f15ee665a735af2bd4e8123a357a9e11850",
+      "identicalToSource": false,
+      "identicalAtMainHead": true,
+      "how": "Lines 1-96 are the source tests unchanged; three tests added (preset messages, time-limit text, createBackend)."
+    },
+    "tests/config.test.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "d0b71fc5d3143192d5d5ed3508e3cc2ed4304893405336e7ebb0986777feebb2",
+      "how": "NEW: configuration-isolation tests."
+    },
+    "tests/header-controls.cjs": {
+      "kind": "extracted",
+      "source": "docs/testing/header-controls.cjs",
+      "sha256": "84ae063e9bd837a4b6dc788afabb46f1d91ce6f456106e3df2bf0842094821ee",
+      "sourceSha256": "84ae063e9bd837a4b6dc788afabb46f1d91ce6f456106e3df2bf0842094821ee",
+      "identicalToSource": true,
+      "identicalAtMainHead": true,
+      "how": "Unchanged; run by hand against a served build."
+    },
+    "tests/machine-backend.test.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "ce827b1ef838aa5d5a99972c89fcf064aad3aa3b8503182c3402f80481b5b5a3",
+      "how": "NEW: machine-adapter tests with a fake machine."
+    },
+    "tests/manifest.test.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "15db11e97c0f3baa8709969e50032bd93ab3b2f2a6a05e08d361fb923140da6f",
+      "how": "NEW: manifest.json is current."
+    },
+    "tests/manuals.test.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "7412fd0fdf14d5cd4e2c14601133bfbc91240e172eef97f64921b53e3c5e98a3",
+      "how": "NEW: Manuals reference model and validation."
+    },
+    "tests/release-contract.test.mjs": {
+      "kind": "extracted",
+      "source": "tests/offline.test.mjs",
+      "sha256": "7bff8094bb5ae4e9f6c12f5e5991fe53ead468da45eb62fb13f15f9e04f276eb",
+      "sourceSha256": "c6737cefe1225d2bd12fb548e5a3c976073f1ab8b21f5b739f3b8561683cd7ea",
+      "identicalToSource": false,
+      "identicalAtMainHead": true,
+      "how": "The release test of the source file, run through build-offline.mjs with the cuda-python-lab preset; configuration, metadata-age and media-range tests added."
+    }
+  }
+}

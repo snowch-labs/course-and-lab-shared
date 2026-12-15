@@ -1,0 +1,290 @@
+{
+  "manifest_version": 1,
+  "scenario": {
+    "name": "dns-delegation",
+    "title": "DNS delegation in a closed world",
+    "description": "Follow a name from the resolver through the root to the authoritative server.",
+    "format_version": 1,
+    "requires": {
+      "arch": "any",
+      "cpus": 1
+    }
+  },
+  "state_dir": "/run/lab/dns-delegation",
+  "scripts": {
+    "up": "up.sh",
+    "down": "down.sh"
+  },
+  "keys": [],
+  "networks": [
+    {
+      "name": "lan",
+      "subnet": "10.0.1.0/24",
+      "bridge": "br-lan",
+      "description": "client network"
+    },
+    {
+      "name": "core",
+      "subnet": "10.0.0.0/24",
+      "bridge": "br-core",
+      "description": "where the DNS servers live"
+    }
+  ],
+  "hosts": [
+    {
+      "name": "client",
+      "hostname": "client",
+      "description": null,
+      "namespace": "client",
+      "forwarding": false,
+      "interfaces": [
+        {
+          "name": "eth0",
+          "network": "lan",
+          "address": "10.0.1.10",
+          "prefix": 24,
+          "veth": "v-client-0"
+        }
+      ],
+      "gateway": null,
+      "routes": [],
+      "users": [],
+      "services": [],
+      "enter": {
+        "argv": [
+          "nsenter",
+          "--net=/run/netns/client",
+          "--uts=/run/lab/dns-delegation/client.uts",
+          "--ipc=/run/lab/dns-delegation/client.ipc",
+          "--pid=/run/lab/dns-delegation/client.pid",
+          "--mount=/run/lab/dns-delegation/client.mnt",
+          "--"
+        ],
+        "command": "nsenter --net=/run/netns/client --uts=/run/lab/dns-delegation/client.uts --ipc=/run/lab/dns-delegation/client.ipc --pid=/run/lab/dns-delegation/client.pid --mount=/run/lab/dns-delegation/client.mnt --",
+        "shell": [
+          "nsenter",
+          "--net=/run/netns/client",
+          "--uts=/run/lab/dns-delegation/client.uts",
+          "--ipc=/run/lab/dns-delegation/client.ipc",
+          "--pid=/run/lab/dns-delegation/client.pid",
+          "--mount=/run/lab/dns-delegation/client.mnt",
+          "--",
+          "/bin/sh"
+        ],
+        "note": "Append the program and arguments to run inside this host. Needs root in the guest."
+      }
+    },
+    {
+      "name": "resolver",
+      "hostname": "resolver",
+      "description": "recursive resolver (Unbound)",
+      "namespace": "resolver",
+      "forwarding": false,
+      "interfaces": [
+        {
+          "name": "eth0",
+          "network": "lan",
+          "address": "10.0.1.53",
+          "prefix": 24,
+          "veth": "v-resolver-0"
+        },
+        {
+          "name": "eth1",
+          "network": "core",
+          "address": "10.0.0.53",
+          "prefix": 24,
+          "veth": "v-resolver-1"
+        }
+      ],
+      "gateway": null,
+      "routes": [],
+      "users": [],
+      "services": [
+        {
+          "name": "unbound",
+          "description": "Unbound recursive resolver (config /etc/unbound/unbound.conf, pid file /run/unbound.pid)",
+          "vars": {}
+        }
+      ],
+      "enter": {
+        "argv": [
+          "nsenter",
+          "--net=/run/netns/resolver",
+          "--uts=/run/lab/dns-delegation/resolver.uts",
+          "--ipc=/run/lab/dns-delegation/resolver.ipc",
+          "--pid=/run/lab/dns-delegation/resolver.pid",
+          "--mount=/run/lab/dns-delegation/resolver.mnt",
+          "--"
+        ],
+        "command": "nsenter --net=/run/netns/resolver --uts=/run/lab/dns-delegation/resolver.uts --ipc=/run/lab/dns-delegation/resolver.ipc --pid=/run/lab/dns-delegation/resolver.pid --mount=/run/lab/dns-delegation/resolver.mnt --",
+        "shell": [
+          "nsenter",
+          "--net=/run/netns/resolver",
+          "--uts=/run/lab/dns-delegation/resolver.uts",
+          "--ipc=/run/lab/dns-delegation/resolver.ipc",
+          "--pid=/run/lab/dns-delegation/resolver.pid",
+          "--mount=/run/lab/dns-delegation/resolver.mnt",
+          "--",
+          "/bin/sh"
+        ],
+        "note": "Append the program and arguments to run inside this host. Needs root in the guest."
+      }
+    },
+    {
+      "name": "root-ns",
+      "hostname": "root-ns",
+      "description": "the private root server (NSD)",
+      "namespace": "root-ns",
+      "forwarding": false,
+      "interfaces": [
+        {
+          "name": "eth0",
+          "network": "core",
+          "address": "10.0.0.1",
+          "prefix": 24,
+          "veth": "v-root-ns-0"
+        }
+      ],
+      "gateway": null,
+      "routes": [],
+      "users": [],
+      "services": [
+        {
+          "name": "nsd",
+          "description": "NSD authoritative DNS server (config /etc/nsd/nsd.conf, zones in /etc/nsd/zones, pid file /run/nsd.pid)",
+          "vars": {
+            "rrl_size": 1000,
+            "control_enable": "no"
+          }
+        }
+      ],
+      "enter": {
+        "argv": [
+          "nsenter",
+          "--net=/run/netns/root-ns",
+          "--uts=/run/lab/dns-delegation/root-ns.uts",
+          "--ipc=/run/lab/dns-delegation/root-ns.ipc",
+          "--pid=/run/lab/dns-delegation/root-ns.pid",
+          "--mount=/run/lab/dns-delegation/root-ns.mnt",
+          "--"
+        ],
+        "command": "nsenter --net=/run/netns/root-ns --uts=/run/lab/dns-delegation/root-ns.uts --ipc=/run/lab/dns-delegation/root-ns.ipc --pid=/run/lab/dns-delegation/root-ns.pid --mount=/run/lab/dns-delegation/root-ns.mnt --",
+        "shell": [
+          "nsenter",
+          "--net=/run/netns/root-ns",
+          "--uts=/run/lab/dns-delegation/root-ns.uts",
+          "--ipc=/run/lab/dns-delegation/root-ns.ipc",
+          "--pid=/run/lab/dns-delegation/root-ns.pid",
+          "--mount=/run/lab/dns-delegation/root-ns.mnt",
+          "--",
+          "/bin/sh"
+        ],
+        "note": "Append the program and arguments to run inside this host. Needs root in the guest."
+      }
+    },
+    {
+      "name": "test-ns",
+      "hostname": "test-ns",
+      "description": "authoritative server for test. (NSD)",
+      "namespace": "test-ns",
+      "forwarding": false,
+      "interfaces": [
+        {
+          "name": "eth0",
+          "network": "core",
+          "address": "10.0.0.20",
+          "prefix": 24,
+          "veth": "v-test-ns-0"
+        }
+      ],
+      "gateway": null,
+      "routes": [],
+      "users": [],
+      "services": [
+        {
+          "name": "nsd",
+          "description": "NSD authoritative DNS server (config /etc/nsd/nsd.conf, zones in /etc/nsd/zones, pid file /run/nsd.pid)",
+          "vars": {
+            "rrl_size": 1000,
+            "control_enable": "no"
+          }
+        }
+      ],
+      "enter": {
+        "argv": [
+          "nsenter",
+          "--net=/run/netns/test-ns",
+          "--uts=/run/lab/dns-delegation/test-ns.uts",
+          "--ipc=/run/lab/dns-delegation/test-ns.ipc",
+          "--pid=/run/lab/dns-delegation/test-ns.pid",
+          "--mount=/run/lab/dns-delegation/test-ns.mnt",
+          "--"
+        ],
+        "command": "nsenter --net=/run/netns/test-ns --uts=/run/lab/dns-delegation/test-ns.uts --ipc=/run/lab/dns-delegation/test-ns.ipc --pid=/run/lab/dns-delegation/test-ns.pid --mount=/run/lab/dns-delegation/test-ns.mnt --",
+        "shell": [
+          "nsenter",
+          "--net=/run/netns/test-ns",
+          "--uts=/run/lab/dns-delegation/test-ns.uts",
+          "--ipc=/run/lab/dns-delegation/test-ns.ipc",
+          "--pid=/run/lab/dns-delegation/test-ns.pid",
+          "--mount=/run/lab/dns-delegation/test-ns.mnt",
+          "--",
+          "/bin/sh"
+        ],
+        "note": "Append the program and arguments to run inside this host. Needs root in the guest."
+      }
+    }
+  ],
+  "faults": [
+    {
+      "name": "lame-delegation",
+      "description": "the server the root delegates test. to is not running",
+      "kind": "service-stopped",
+      "apply": "faults/lame-delegation.apply.sh",
+      "revert": "faults/lame-delegation.revert.sh",
+      "hosts": [
+        "test-ns"
+      ]
+    },
+    {
+      "name": "slow-link",
+      "description": "400 ms of delay on the resolver's core interface",
+      "kind": "netem",
+      "apply": "faults/slow-link.apply.sh",
+      "revert": "faults/slow-link.revert.sh",
+      "hosts": [
+        "resolver"
+      ]
+    },
+    {
+      "name": "wrong-record",
+      "description": "www.example.test points at the wrong address on test-ns",
+      "kind": "custom",
+      "apply": "faults/wrong-record.apply.sh",
+      "revert": "faults/wrong-record.revert.sh",
+      "hosts": [
+        "test-ns"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "name": "root-refers-to-test",
+      "description": "the root answers with a referral to test.",
+      "host": "resolver",
+      "script": "checks/root-refers-to-test.sh"
+    },
+    {
+      "name": "resolves",
+      "description": "the client resolves www.example.test through the resolver",
+      "host": "client",
+      "script": "checks/resolves.sh"
+    },
+    {
+      "name": "search-domain",
+      "description": "the search domain lets the client resolve \"www\"",
+      "host": "client",
+      "script": "checks/search-domain.sh"
+    }
+  ]
+}

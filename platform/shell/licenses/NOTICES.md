@@ -1,0 +1,51 @@
+# Licences and notices
+
+What this component contains, who holds the rights, and the licence text that
+covers it. This file reports what the source files say; it grants nothing.
+
+## Code extracted from cuda-python-lab
+
+The extracted files come from `https://github.com/snowch/cuda-python-lab` at
+`3ced65a` (see `manifest.json`). The source files that carry a header say
+"Copyright © 2026 Christopher Snow."; those headers are kept. The sources
+`src/runtime-recovery.mjs`, `src/runtime-recovery.css`, `src/experiment-state.mjs`
+(now `src/restart-participant.mjs`), `scripts/retain-releases.mjs` and
+`tests/offline.test.mjs` have no header at the top; none was added to their copies.
+
+The original cuda-python-lab snapshots at `3ced65a` and `445a594` had no
+root licence file. Christopher Snow's project code in this shared repository
+is now covered by its [MIT licence](../../../LICENSE). This grant covers
+the code here. Consult the original repositories for their own terms.
+
+The design documents in `docs/` also draw on
+`https://github.com/snowch/cuda-cpp-lab` at `ed30ac7`, whose `LICENSE` reads
+"All rights reserved". No file is copied from that repository.
+
+## New code
+
+`src/backends.mjs`, `src/config.mjs`, `src/manuals.mjs`, `src/manuals.css`,
+`presets/`, `demo/`, `scripts/manifest.mjs` and the new tests were written for
+this component. The new modules in `src/` and the preset carry the same
+copyright line as the extracted code; the demo, the manifest script and some
+tests carry none. The repository's MIT licence covers these additions.
+
+## Material Symbols
+
+`src/header-controls.mjs` embeds the path data of official Material Symbols
+Rounded icons (`terminal`, `light_mode`, `dark_mode`, `cloud_download`,
+`check`, `info` and, for the Manuals control, `menu_book`). The icons are
+© Google, Apache License 2.0. The licence text is `src/header-controls.LICENSE.txt`,
+copied unchanged from cuda-python-lab, where it is byte-identical to
+`src/icons/material/LICENSE.txt`. That directory's README records the origin:
+"Material Symbols Rounded, outlined, weight 400, grade 0. Google
+material-design-icons revision 10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7."
+The `menu_book` path matches the course's `src/icons/material/menu_book.svg`.
+
+A course that serves `header-controls.mjs` must serve
+`header-controls.LICENSE.txt` beside it; `demo/build.mjs` does, and the demo
+footer links to it.
+
+## Not included
+
+No third-party runtime, font or package is bundled. The tests use the
+Playwright package already installed on the machine; it is not a dependency.

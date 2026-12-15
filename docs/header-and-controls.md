@@ -1,0 +1,274 @@
+# Header and controls
+
+The header carries the controls that belong to the whole course rather than to
+one lesson: the code runner, the manuals, App status with offline access, and
+the theme. This document defines the header pattern, the icon and label
+contract, and the forms those controls open: the runner panel, the first-start
+introduction, the recovery dialog, the App status panel and the Manuals panel.
+
+The source is the course design guide of CUDA Python Lab ("Header and course
+row" and "Header icons and labels") and its modules, at commit `3ced65a` in
+both cases.
+Detail taken only from CUDA C++ Lab's documents is marked **(C++ Lab)**. The
+Manuals control is new in the shared shell and has no course source. The code
+is `@lab-platform/shell` in [platform/shell](../platform/shell/README.md).
+
+## Header pattern
+
+The header holds a home link with the course mark and name, a short subject
+subtitle, and the shared controls in this order:
+
+1. **Code runner**, with a terminal icon, when the course has a managed
+   execution environment.
+2. **Manuals**, with a book icon, when the course supplies tool references.
+3. **Offline**, with a cloud-download icon, when the course offers a complete
+   offline copy. It opens App status.
+4. **Theme**, with a sun or moon icon. Its action switches between light and
+   dark.
+
+Do not add a control for a capability the course does not provide. A course
+without a complete offline copy uses **App status** with an info icon instead
+of Offline; never show a control that implies an unavailable download. Keep
+subject-specific links such as Calculator or Reference where a course has them.
+
+The course navigation (contents, progress and breadcrumbs) sits in its own row
+below the header. Lesson-level output, progress and errors stay beside the
+editor, not in the header.
+
+## Icons and labels
+
+- Use bundled official Material Symbols Rounded at 24 px, followed by a short
+  visible label with an 8 px gap. Labels are Code runner, Manuals, Offline,
+  App status and Theme.
+- Keep every label visible at every width, on one line. Do not shrink text,
+  clip labels or switch to icons only. A tooltip supplements the label; it
+  does not replace it on touch screens.
+- Each control is at least 48 px tall and grows to fit its icon and label.
+- Controls have a quiet transparent surface, a visible keyboard focus outline,
+  and matching alignment and spacing.
+- The accessible name and tooltip describe the action or the full status. The
+  theme control's name is "Switch to dark theme" or "Switch to light theme".
+  Offline's name is "App status and offline access", with the current status
+  in its description and tooltip.
+
+### Status badge
+
+Code runner and Offline carry a status badge over their icon. Theme and
+Manuals carry none.
+
+- A 15 × 15 px circle, 5 px beyond the right edge and 3 px below the 24 px
+  icon, with a 2 px border in the page surface colour and an 11 px white
+  glyph.
+- The glyph, not the colour alone, carries the state:
+
+| Badge | Glyph and colour | Code runner | Offline |
+| --- | --- | --- | --- |
+| Ready | Tick, green #176b5b | Environment resident | Not used |
+| Saved | Tick, green #176b5b | Not used | A complete saved copy passed verification |
+| Busy | Activity arc, blue #175cd3 | Starting or working | Transfer or verification |
+| Update | Upward arrow, blue #175cd3 | Not used | A newer version is offered, or a verified update waits for restart |
+| Neutral | Dot, grey #52616b | Not started, or released | Not saved |
+| Unavailable | Exclamation, red #b42318 | Genuine failure to start | Genuine failure |
+| Paused | Pause, amber #925500 | Not used | A paused transfer |
+
+- The busy glyph stays recognisable without motion; its animation stops under
+  reduced motion. In forced-colours mode the badge uses system colours.
+- Do not add a second status line, a legend, a pill or a status column.
+- Drive the Offline badge from the same verified state as the App status
+  panel. Hide a stale ready badge during verification, transfer or removal.
+  Never infer readiness from a version number or from some cached files.
+- Runner availability says nothing about physical hardware. A program error
+  leaves the runner ready; a release or cancellation returns it to neutral,
+  not unavailable.
+- Announce meaningful changes through a visually hidden status region without
+  repeating telemetry.
+
+### Phones
+
+The header wraps into rows on narrow screens. Wrapping keeps the keyboard
+order and never hides the focused element. Panels anchored to a control stay
+inside the viewport and scroll on short screens.
+
+### Theme
+
+The page owns the theme preference; the header code decorates the course's
+existing theme button and keeps its handler. If a course has no theme button
+but has App status, the shell creates one and stores the choice under a key
+derived from the app's base path. A theme select becomes a button plus a
+Theme settings disclosure inside App status, so a System choice is still
+available. A new theme must cover figures, feedback, inputs and dialogs as
+well as the page background. The theme button is disabled until the page has
+loaded.
+
+## Runner panel
+
+The Code runner control opens a compact **nonmodal** popover for repeated
+resource management.
+
+- **Content:** a heading and Close; the state; WebAssembly memory allocated
+  and the last run time, with a note saying what each excludes; Keep ready
+  between runs with 5, 15, 30 and 60 minutes; and the lifecycle actions Start
+  code runner, Stop run, Stop startup and Free memory, each shown only when it
+  applies. The note "Stopping keeps your code and results." sits beside Stop.
+- **Opening the panel does not start the environment.**
+- **Dismissal:** Close and Escape close it and return focus to the control
+  that opened it. A click outside closes it without moving focus. Moving into
+  an editor frame closes it. A lesson change closes it.
+- **Focus:** opening moves focus to Close. When a focused action is hidden or
+  disabled, focus moves to the next available action or Close; status updates
+  never take focus from other content **(C++ Lab)**.
+- **Fit:** it stays inside the viewport while the page scrolls or resizes. All
+  targets are at least 44 px tall.
+- **Storage:** the idle choice is saved in browser storage and followed by
+  other tabs of the course. If storage fails, the panel says the choice
+  applies to this tab only.
+- Browsers without native popovers get the same Close, Escape and outside
+  click behaviour.
+
+The [shared environment design](shared-environment-design.md) defines the
+states, measurements and idle rules the panel shows.
+
+## First-start introduction
+
+A native modal dialog shown at the first startup in the browser, from the
+header or from Run.
+
+- Title "Code runs on your device", with the purpose and the idle policy,
+  which names the selected period and the Code runner control.
+- Actions: **Back to lesson** and **Runner settings**. Escape acknowledges and
+  closes. A backdrop click does nothing. It never expires.
+- Focus starts on the heading so a short screen starts at the explanation;
+  Tab and Shift+Tab cycle between the two actions.
+- A status line follows the work: preparing, running, ready after a header
+  start, or pointing to the result after a run.
+- Back to lesson returns focus to the control that started it. Runner settings
+  opens the runner panel from the header control.
+- Acknowledgement is stored only after an explicit choice. Before showing it
+  in an already open tab, the shell rechecks storage for another tab's
+  acknowledgement.
+
+## Recovery dialog
+
+A persistent native alert dialog for runtime files that could not be loaded.
+
+- Title "Code runner files could not be loaded" (configurable), an explanation
+  that names the course's run control, and the actions **Reload lesson** and
+  **Stay on lesson**.
+- Escape and Stay close it and return focus to the control that started the
+  run. Tab cycles between the two actions.
+- Reload shows "Saving work…", calls the course's save hook, removes the
+  release-pin and status-opening query parameters, and reloads. A failed save
+  cancels the reload and shows the reason inside the dialog.
+- If another modal is open, the dialog waits for it to close rather than
+  stacking on it.
+
+## App status panel
+
+The Offline (or App status) control opens a native modal dialog.
+
+- **Course status:** one status line combining online freshness and offline
+  availability, for example "Up to date online. Not saved for offline use."
+  or "Up to date. Downloaded and ready to use offline.", with a tick only for
+  a verified complete copy.
+- **One primary action** at a time: Save offline copy, Update offline copy,
+  Repair offline copy, Resume download in this tab, Restart to update, or
+  Retry after a failed check. Later dismisses a prepared update without
+  clearing it.
+- **Progress:** a labelled progress bar with verified file counts and Cancel
+  download.
+- **Details:** a Version and download details disclosure with the running
+  version, release detail, Check for updates, course-specific notes, and
+  Remove offline copy (or Clear saved files for a partial copy) with an
+  inline confirmation.
+- Opening it does not download anything. Only an explicit action starts a
+  save or update. The [offline and update design](offline-update-design.md)
+  defines the states behind each message.
+
+## Manuals
+
+**Manuals** is an optional header control that lists references for the tools
+used in the current lesson. It is new in the shared shell; no source course
+has it. It supports the guide's rule to
+[teach learners to use the manual](course-design-guide.md#teach-learners-to-use-the-manual).
+
+- **Optional.** A course that supplies no references gets no control and no
+  panel.
+- **Same contract as the other controls:** official Material Symbols Rounded
+  book icon at 24 px, the visible label Manuals, 48 px target, accessible name
+  and tooltip "Manuals", placed after Code runner and before Offline. It has
+  no status badge.
+- **Nonmodal popover** with the runner panel's behaviour: focus moves to Close
+  on opening; Close and Escape return focus to the Manuals control; a click
+  outside closes it; it stays inside the viewport; a lesson change closes it.
+- **Content follows the current lesson.** The panel is rebuilt for the route
+  each time it opens and on every lesson change.
+- **Phones:** the control wraps with the others; the panel fits the viewport
+  and its targets are at least 44 px tall.
+
+Each reference entry has:
+
+| Field | Required | Shown as |
+| --- | --- | --- |
+| Tool name | Yes | Entry heading |
+| Command that opens the manual or built-in help in the lab terminal | Command or link, or both | A button that sends it to the terminal, or copyable text |
+| Link to the official documentation | Command or link, or both | "Official documentation", opening in a new tab |
+| Version the lesson was checked against | Yes | "Checked against" and the version |
+| Lab implementation marker | Only for a tool the lab built itself | "Lab implementation." and the options not implemented |
+
+Typical commands are a manual page or a built-in help option:
+
+```sh
+man lscpu
+lspci --help
+```
+
+- **Lab implementation.** When the lab supplies its own version of a tool
+  rather than the real one, the entry must say so and list every option it
+  does not implement. An empty list is allowed and is shown as "Every option
+  is implemented."
+- **Terminal.** If the course has a terminal and supplies a function that runs
+  a command in it, each command is a button that sends exactly that command.
+  Otherwise the command is shown as text with a Copy button.
+- **Empty state.** A lesson without references shows "This lesson has no tool
+  references."
+- **Validation.** An entry with neither a command nor a link is rejected, as
+  is a lab implementation without an explicit list of unimplemented options.
+  A course's reference map is checked when the configuration is defined.
+
+## Keyboard and focus summary
+
+| Form | Kind | Opens with focus on | Escape | Focus after closing |
+| --- | --- | --- | --- | --- |
+| Runner panel | Nonmodal popover | Close | Closes | The opening control |
+| Manuals panel | Nonmodal popover | Close | Closes | The Manuals control |
+| First-start introduction | Native modal | Heading | Acknowledges and closes | The control that started the environment |
+| Recovery dialog | Native modal alert | Heading | Stays on the lesson | The control that started the run |
+| App status | Native modal | Close | Closes | The Offline control |
+
+### Known limitations
+
+- In the source code, the introduction returns focus to the control that
+  started the environment only if that control is still connected. A lesson's
+  Run button is often replaced by a hidden Stop button while the run is
+  active. When Escape closes the introduction during that run, focus can land
+  on the page body. The shell keeps the source behaviour; the demo's browser
+  test records it.
+
+## Verification
+
+- Both themes and widths of 320, 360, 390, 820 and 1440 px: labels visible,
+  targets at least 48 px, no horizontal scrolling, panels inside the
+  viewport. Also check 200% zoom and reduced motion.
+- Keyboard: every control reachable in order; each form opens and closes as in
+  the table above; focus returns as stated.
+- Opening and closing the runner panel does not change the runner state.
+- Theme preference persists across reload and follows the device theme until
+  chosen.
+- Offline badge states match the App status panel for a verified save, an
+  interrupted download, a newer release, a restart and a removal.
+- Manuals: absent without references; content changes with the lesson; the
+  terminal receives the exact command; copyable text without a terminal.
+
+The source course's reusable check is `tests/header-controls.cjs` in the shell
+package. It takes one or more served course addresses. The UI check does not
+prove that an offline copy is complete.

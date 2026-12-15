@@ -1,0 +1,2124 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 13 Dec 2026 21:57:16 +0000
+Subject: [PATCH 5/6] pcie: expander host bridges (settings.pcie_host_bridges);
+ endpoint BARs, links as trained
+
+New option pcie_host_bridges (q35, SeaBIOS): further PCI Express host
+bridges, each the root of its own bus number range (as QEMU's pxb-pcie
+and the PCIe stacks of a multi-socket server), with 1 to 32 root ports
+(device n of the root bus; default IDs Intel Skylake-SP root port A..,
+8086:2030 + n) and a switch, an endpoint or nothing behind each, and a
+NUMA node. An entry { bus: 0, numa_node } gives bus 0's node.
+
+- src/pci.js: further root buses (add_root_bus): configuration accesses
+  for a bus go to the root bus whose range holds it (its number up to the
+  next root bus's), then by the guest-programmed bridge bus numbers.
+- fw_cfg etc/extra-pci-roots (the count), by which SeaBIOS numbers and
+  probes the root buses above bus 0's (src/fw/pciinit.c, pcidevice.c).
+  No SeaBIOS change.
+- DSDT: a PNP0A08 host bridge PCxx per root bus with _UID/_BBN = bus,
+  _PXM = node, _OSC, and a _CRS of the bus range and the I/O and memory
+  windows SeaBIOS programmed into its root ports (read from the live
+  configuration when SeaBIOS loads the tables); PCI0 gets the bus range
+  below the first root bus, its windows without those ranges, and _PXM.
+  The DSDT now comes last in etc/acpi/tables, in room for the largest it
+  can get, so the files keep their size and the loader its commands.
+  Linux takes a PCI device's numa_node from its host bridge's _PXM, so
+  devices behind a host bridge report its node in sysfs and hwloc places
+  them under that node's package.
+- src/pcie_topology.js (new): validation of pcie_tree and
+  pcie_host_bridges with their defaults, the bus number planning (each
+  root bus above the numbers the hierarchies before it take).
+- Endpoints: optional configuration-only 32-bit memory BARs (bars: by
+  number, size, prefetchable) that SeaBIOS assigns and lspci shows;
+  nothing decodes them (unmapped memory reads all ones). Their total must
+  fit the PCI memory window.
+- Links: every port and endpoint has a link capability (link_speed 1-5,
+  link_width), LnkSta reports how the link trained (both ends' lower speed
+  and width, or less with link_trained), LnkCap2 the speeds, LnkCtl2 the
+  target speed; downstream ports report link active. Behind the ICH9 root
+  ports (2.5 GT/s x1, as ICH9's) pcie_tree links train at that.
+- Read-only bits of the capabilities keep their values (the control
+  registers are writable, MSI as pci.msi_config_written has it); the root
+  ports of host bridges have an MSI capability and optionally a slot
+  number (no hot plug).
+- tests/devices/pcie_topology.js (new, in q35-device-tests); an iasl
+  round trip of a DSDT with host bridges in tests/devices/acpi_tables.js.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ Makefile                       |   3 +-
+ src/acpi_tables.js             | 160 ++++++++++--
+ src/browser/cpu_worker.js      |   2 +-
+ src/browser/starter.js         |   1 +
+ src/cpu.js                     |  38 ++-
+ src/pci.js                     |  72 ++++-
+ src/pcie_switch.js             | 409 +++++++++++++++++++++--------
+ src/pcie_topology.js           | 461 +++++++++++++++++++++++++++++++++
+ src/platform.js                |  12 +
+ tests/devices/acpi_tables.js   |   5 +-
+ tests/devices/pcie_topology.js | 387 +++++++++++++++++++++++++++
+ v86.d.ts                       |  97 ++++++-
+ 12 files changed, 1496 insertions(+), 151 deletions(-)
+ create mode 100644 src/pcie_topology.js
+ create mode 100755 tests/devices/pcie_topology.js
+
+diff --git a/Makefile b/Makefile
+index 074f48639..ea86e6569 100644
+--- a/Makefile
++++ b/Makefile
+@@ -175,7 +175,7 @@ CARGO_FLAGS_PARALLEL=$(CARGO_FLAGS) -C target-feature=+atomics \
+ 
+ CORE_FILES=cjs.js const.js io.js machine_clock.js machine_options.js main.js lib.js buffer.js ide.js pci.js floppy.js \
+ 	   dma.js pit.js display.js device_plugin.js graphics_adapter.js ps2.js rtc.js uart.js parallel.js vmware.js \
+-	   acpi.js acpi_tables.js smbios.js pflash.js tpm/store.js platform.js q35.js ahci.js pcie_root_port.js pcie_switch.js hpet.js smbus.js ich9_tco.js state_layout.js cpu_features.js jit_switches.js iso9660.js \
++	   acpi.js acpi_tables.js smbios.js pflash.js tpm/store.js platform.js q35.js ahci.js pcie_root_port.js pcie_topology.js pcie_switch.js hpet.js smbus.js ich9_tco.js state_layout.js cpu_features.js jit_switches.js iso9660.js \
+ 	   state.js state_format.js state_io.js block_backend.js disk_options.js disk_snapshot.js disk_writeback.js disk_service.js opfs_disk.js mac_address.js virtio.js virtio_console.js virtio_net.js virtio_balloon.js \
+ 	   virtio_mmio.js virtio_blk.js virtio_rng.js virtio_input.js virtio_vsock.js virtio_snd.js \
+ 	   virtio_devices.js \
+@@ -701,6 +701,7 @@ q35-device-tests: build/v86-debug.wasm
+ 	./tests/devices/ahci_lifecycle.mjs
+ 	./tests/devices/disk_write_cache.js
+ 	./tests/devices/pcie_root_port.js
++	./tests/devices/pcie_topology.js
+ 	./tests/devices/hpet.js
+ 	./tests/devices/smbus.js
+ 	./tests/devices/ich9_tco.js
+diff --git a/src/acpi_tables.js b/src/acpi_tables.js
+index a2ea207b6..1a4910ed6 100644
+--- a/src/acpi_tables.js
++++ b/src/acpi_tables.js
+@@ -16,6 +16,7 @@ import {
+ } from "./platform.js";
+ import { CMOS_CENTURY } from "./rtc.js";
+ import { HPET_ADDRESS, HPET_BLOCK_ID, HPET_SIZE } from "./hpet.js";
++import { host_bridge_window_slots } from "./pcie_topology.js";
+ 
+ // For Types Only
+ import { Platform } from "./platform.js";
+@@ -371,13 +372,15 @@ function sleep_state_packages(platform)
+ /**
+  * @param {Platform} platform
+  * @param {number} pm_base
++ * @param {!Array<HostBridgeRanges>} assigned the further host bridges' ranges (host_bridge_windows)
++ * @param {boolean} sizing the largest the DSDT can get (host_bridge_windows)
+  * @return {!Array<number>} the DSDT body (after the table header)
+  */
+-function build_dsdt_body(platform, pm_base)
++function build_dsdt_body(platform, pm_base, assigned, sizing)
+ {
+     if(platform.machine === "q35")
+     {
+-        return build_q35_dsdt_body(platform, pm_base);
++        return build_q35_dsdt_body(platform, pm_base, assigned, sizing);
+     }
+ 
+     const LINKS = ["LNKA", "LNKB", "LNKC", "LNKD"];
+@@ -468,15 +471,106 @@ function build_dsdt_body(platform, pm_base)
+     ]);
+ }
+ 
++/**
++ * The I/O and memory ranges the firmware gave what is behind a further host
++ * bridge (its root ports' windows), [first, last] each
++ * @typedef {{io: !Array<!Array<number>>, memory: !Array<!Array<number>>}}
++ */
++export var HostBridgeRanges;
++
++/**
++ * Sorted, with adjacent and overlapping ranges merged
++ * @param {!Array<!Array<number>>} ranges [first, last] each
++ * @return {!Array<!Array<number>>}
++ */
++function merge_ranges(ranges)
++{
++    const merged = [];
++    for(const [first, last] of ranges.slice().sort((a, b) => a[0] - b[0]))
++    {
++        const top = merged[merged.length - 1];
++        if(top && first <= top[1] + 1)
++        {
++            top[1] = Math.max(top[1], last);
++        }
++        else
++        {
++            merged.push([first, last]);
++        }
++    }
++    return merged;
++}
++
++/**
++ * The parts of `windows` outside every range of `taken`
++ * @param {!Array<!Array<number>>} windows [first, last] each
++ * @param {!Array<!Array<number>>} taken
++ * @return {!Array<!Array<number>>}
++ */
++function subtract_ranges(windows, taken)
++{
++    let result = windows;
++    for(const [t_first, t_last] of taken)
++    {
++        result = [].concat(...result.map(([first, last]) =>
++            t_last < first || t_first > last ? [[first, last]] :
++                [[first, t_first - 1], [t_last + 1, last]].filter(([a, b]) => a <= b)));
++    }
++    return result;
++}
++
++/**
++ * The address ranges of the PCI host bridges' _CRS (PCI Firmware 3.3, 4.1.2):
++ * every further host bridge (platform.pcie_host_bridges) gets what the
++ * firmware gave its root ports' windows (assigned, read when SeaBIOS loads
++ * the tables), bus 0's host bridge its windows without those.
++ * For `sizing`, every host bridge has as many ranges as it can have at
++ * most (a window per root port and kind, host_bridge_window_slots; each
++ * range taken out of bus 0's windows splits at most one in two), so that
++ * the DSDT is as large as it can get (build_acpi_tables).
++ * @param {Platform} platform
++ * @param {!Array<HostBridgeRanges>} assigned by host bridge; empty: nothing yet
++ * @param {boolean} sizing
++ * @return {{root: HostBridgeRanges, bridges: !Array<HostBridgeRanges>}}
++ */
++function host_bridge_windows(platform, assigned, sizing)
++{
++    const io_windows = [[0x0000, 0x0CF7], [0x0D00, 0xFFFF]];
++    // (without the ECAM window: above it with SeaBIOS, around it with OVMF)
++    const memory_windows = [[0xA0000, 0xBFFFF]].concat(pci_memory_windows(platform));
++    const placeholders = count => new Array(count).fill([0, 0]);
++    if(sizing)
++    {
++        const slots = platform.pcie_host_bridges.map(host_bridge_window_slots);
++        const sum = kind => slots.reduce((total, slot) => total + slot[kind], 0);
++        return {
++            root: { io: placeholders(io_windows.length + sum("io")), memory: placeholders(memory_windows.length + sum("memory")) },
++            bridges: slots.map(slot => ({ io: placeholders(slot.io), memory: placeholders(slot.memory) })),
++        };
++    }
++    const bridges = platform.pcie_host_bridges.map((_, i) => {
++        const ranges = assigned[i] || { io: [], memory: [] };
++        return { io: merge_ranges(ranges.io), memory: merge_ranges(ranges.memory) };
++    });
++    const taken = kind => merge_ranges([].concat(...bridges.map(bridge => bridge[kind])));
++    return {
++        root: { io: subtract_ranges(io_windows, taken("io")), memory: subtract_ranges(memory_windows, taken("memory")) },
++        bridges,
++    };
++}
++
+ /**
+  * Q35: the PCI Express root bridge with the devices of the ICH9 LPC bridge,
+  * the eight PIRQ links in PIC mode and their GSIs 16-23 in APIC mode (the
+- * wiring of src/q35.js, which is QEMU's)
++ * wiring of src/q35.js, which is QEMU's); and the further host bridges
++ * (platform.pcie_host_bridges) with their bus numbers, NUMA node and ranges
+  * @param {Platform} platform
+  * @param {number} pm_base
++ * @param {!Array<HostBridgeRanges>} assigned the further host bridges' ranges (host_bridge_windows)
++ * @param {boolean} sizing the largest the DSDT can get (host_bridge_windows)
+  * @return {!Array<number>} the DSDT body (after the table header)
+  */
+-function build_q35_dsdt_body(platform, pm_base)
++function build_q35_dsdt_body(platform, pm_base, assigned, sizing)
+ {
+     const PIRQS = ["A", "B", "C", "D", "E", "F", "G", "H"];
+     const PIRQ_FIELDS = PIRQS.map(p => "PRQ" + p);
+@@ -533,14 +627,35 @@ function build_q35_dsdt_body(platform, pm_base)
+             res_io(0x92, 1),
+             res_memory32_fixed(ICH9_RCBA_ADDRESS, ICH9_RCBA_SIZE))));
+ 
++    // the bus numbers: up to the first further host bridge's (its _BBN)
++    const last_bus = platform.ecam.size / 0x100000 - 1;
++    const bridges = platform.pcie_host_bridges;
++    const windows = host_bridge_windows(platform, assigned, sizing);
++    const io_descriptor = ([first, last]) => res_word_io(first, last);
++    const memory_descriptor = ([first, last]) => res_dword_memory(first, last);
+     const pci_crs = aml_resources(
+-        res_word_bus(0x00, platform.ecam.size / 0x100000 - 1),
++        res_word_bus(0x00, bridges.length ? bridges[0].bus - 1 : last_bus),
+         res_io(0xCF8, 8),
+-        res_word_io(0x0000, 0x0CF7),
+-        res_word_io(0x0D00, 0xFFFF),
+-        res_dword_memory(0xA0000, 0xBFFFF),
+-        // (without the ECAM window: above it with SeaBIOS, around it with OVMF)
+-        ...pci_memory_windows(platform).map(([first, last]) => res_dword_memory(first, last)));
++        ...windows.root.io.map(io_descriptor),
++        ...windows.root.memory.map(memory_descriptor));
++    // _PXM: the node of the host bridge's devices (Linux: pcibus_to_node)
++    const pxm = node => node === -1 ? [] : aml_name_decl("_PXM", aml_int(node));
++    const host_bridges = bridges.map((bridge, i) => {
++        const id = bridge.bus.toString(16).toUpperCase().padStart(2, "0");
++        return aml_device("PC" + id,
++            aml_name_decl("_HID", aml_eisa_id("PNP0A08")),
++            aml_name_decl("_CID", aml_eisa_id("PNP0A03")),
++            aml_name_decl("_UID", aml_int(bridge.bus)),
++            aml_name_decl("_SEG", aml_int(0)),
++            aml_name_decl("_BBN", aml_int(bridge.bus)),
++            pxm(bridge.numa_node),
++            aml_name_decl("_CRS", aml_resources(
++                res_word_bus(bridge.bus, i + 1 < bridges.length ? bridges[i + 1].bus - 1 : last_bus),
++                ...windows.bridges[i].io.map(io_descriptor),
++                ...windows.bridges[i].memory.map(memory_descriptor))),
++            // (no _PRT: nothing behind it has an interrupt pin)
++            pci_host_bridge_osc());
++    });
+ 
+     const processors = platform.apic_ids.map((_, i) => aml_processor("CP" + i.toString(16).toUpperCase().padStart(2, "0"), i));
+ 
+@@ -556,6 +671,7 @@ function build_q35_dsdt_body(platform, pm_base)
+                 aml_name_decl("_UID", aml_int(0)),
+                 aml_name_decl("_SEG", aml_int(0)),
+                 aml_name_decl("_BBN", aml_int(0)),
++                pxm(platform.pci_root_numa_node),
+                 aml_name_decl("_CRS", pci_crs),
+                 aml_name_decl("PRTP", routing_table("LNK")),
+                 aml_name_decl("PRTA", routing_table("GSI")),
+@@ -573,6 +689,7 @@ function build_q35_dsdt_body(platform, pm_base)
+                         aml_name_decl("_UID", aml_int(0)),
+                         aml_name_decl("_CRS", aml_resources(res_memory32_fixed(HPET_ADDRESS, HPET_SIZE))))] : [],
+                     motherboard)),
++            ...host_bridges,
+             aml_field("PCI0.ISA.PIRQ", FIELD_BYTE_ACC | FIELD_PRESERVE, [
+                 ...PIRQ_FIELDS.slice(0, 4).map(name => ({ name, bits: 8 })),
+                 { name: undefined, bits: 32 },
+@@ -872,14 +989,25 @@ const loader_add_checksum = (file, offset, start, length) =>
+  * the checksums.
+  * @param {Platform} platform
+  * @param {number} pm_base PM I/O base as programmed in PMBA
++ * @param {!Array<HostBridgeRanges>=} assigned what the firmware gave the further
++ *     host bridges (platform.pcie_host_bridges), by host bridge: their and bus
++ *     0's _CRS (the sizes don't depend on it); none before it has
+  * @return {{ tables: !Uint8Array, rsdp: !Uint8Array, loader: !Uint8Array, tpm_log: ?Uint8Array,
+  *            layout: !Object<string, {offset: number, length: number}> }}
+  */
+-export function build_acpi_tables(platform, pm_base)
++export function build_acpi_tables(platform, pm_base, assigned = [])
+ {
++    const dsdt = table("DSDT", 1, "V86DSDT", build_dsdt_body(platform, pm_base, assigned, false));
++    // The DSDT's size depends on what the firmware assigned to the further
++    // host bridges (their _CRS), which the tables are generated again for
++    // when SeaBIOS reads them; the files must keep their size. So the DSDT
++    // comes last, in the room the largest it can get takes; the rest is
++    // zeros, which its checksum may cover (the loader's command does).
++    const dsdt_room = platform.pcie_host_bridges.length ?
++        table("DSDT", 1, "V86DSDT", build_dsdt_body(platform, pm_base, assigned, true)).length : dsdt.length;
++    dbg_assert(dsdt.length <= dsdt_room);
+     const parts = [
+         ["FACS", build_facs()],
+-        ["DSDT", table("DSDT", 1, "V86DSDT", build_dsdt_body(platform, pm_base))],
+         ["FACP", build_fadt(platform, pm_base)],
+         ["APIC", build_madt(platform)],
+         ...platform.ecam ? [["MCFG", build_mcfg(platform)]] : [],
+@@ -904,9 +1032,11 @@ export function build_acpi_tables(platform, pm_base)
+     const xsdt_offset = rsdt_offset + rsdt.length;
+     const xsdt = table("XSDT", 1, "V86XSDT", flat(listed.map(name => le(layout[name].offset, 8))));
+     layout["XSDT"] = { offset: xsdt_offset, length: xsdt.length };
+-    parts.push(["RSDT", rsdt], ["XSDT", xsdt]);
++    const dsdt_offset = xsdt_offset + xsdt.length;
++    layout["DSDT"] = { offset: dsdt_offset, length: dsdt.length };
++    parts.push(["RSDT", rsdt], ["XSDT", xsdt], ["DSDT", dsdt]);
+ 
+-    const tables = new Uint8Array(xsdt_offset + xsdt.length);
++    const tables = new Uint8Array(dsdt_offset + dsdt_room);
+     for(const [name, data] of parts)
+     {
+         tables.set(data, layout[name].offset);
+@@ -945,7 +1075,7 @@ export function build_acpi_tables(platform, pm_base)
+         ] : [],
+         // Checksums last: they cover the patched pointers
+         ...parts.filter(([name]) => name !== "FACS").map(([name]) =>
+-            loader_add_checksum(T, layout[name].offset + 9, layout[name].offset, layout[name].length)),
++            loader_add_checksum(T, layout[name].offset + 9, layout[name].offset, name === "DSDT" ? dsdt_room : layout[name].length)),
+         loader_add_checksum(ACPI_RSDP_FILE, 8, 0, 20),
+         loader_add_checksum(ACPI_RSDP_FILE, 32, 0, 36),
+     ];
+diff --git a/src/browser/cpu_worker.js b/src/browser/cpu_worker.js
+index 7e11ed11a..bee49b45a 100644
+--- a/src/browser/cpu_worker.js
++++ b/src/browser/cpu_worker.js
+@@ -75,7 +75,7 @@ export function encode_worker_options(o, plugins = [], adapter_renderer = false)
+             new URL(o["graphics_adapter_path"] || default_graphics_adapter_path(o["graphics_adapter"]), location.href).href,
+         "extended_memory_size": o.extended_memory_size, "extended_memory_cache": o.extended_memory_cache,
+         "high_memory_size": o.high_memory_size,
+-        "boot_order": o.boot_order, "acpi": o.acpi, "machine_type": o.machine_type, "pcie_root_ports": o.pcie_root_ports, "hpet": o.hpet, "smbus": o.smbus, "cpu_cores": o.cpu_cores, "numa": o.numa, "cpu_sockets": o.cpu_sockets, "pcie_tree": o.pcie_tree,
++        "boot_order": o.boot_order, "acpi": o.acpi, "machine_type": o.machine_type, "pcie_root_ports": o.pcie_root_ports, "hpet": o.hpet, "smbus": o.smbus, "cpu_cores": o.cpu_cores, "numa": o.numa, "cpu_sockets": o.cpu_sockets, "pcie_tree": o.pcie_tree, "pcie_host_bridges": o.pcie_host_bridges,
+         "cpu_clock": o.cpu_clock, "cpu_quantum": o.cpu_quantum, "cpu_schedule_seed": o.cpu_schedule_seed,
+         "experimental_smp_jit": o.experimental_smp_jit, "disable_jit": o.disable_jit,
+         "cpu_type": machine.cpu_type, "cpu_features": o["cpu_features"], "cpu_features_unreleased": o["cpu_features_unreleased"],
+diff --git a/src/browser/starter.js b/src/browser/starter.js
+index 7415dabf6..584867914 100644
+--- a/src/browser/starter.js
++++ b/src/browser/starter.js
+@@ -672,6 +672,7 @@ V86.prototype.continue_init = async function(emulator, options)
+     settings.numa = options.numa;
+     settings.cpu_sockets = options.cpu_sockets;
+     settings.pcie_tree = options.pcie_tree;
++    settings.pcie_host_bridges = options.pcie_host_bridges;
+     settings.hpet = options.hpet;
+     settings.smbus = options.smbus;
+     settings["ahci_test_drives"] = options["ahci_test_drives"]; // (tests only, see cpu.js)
+diff --git a/src/cpu.js b/src/cpu.js
+index c91d69bbc..561a7e04c 100644
+--- a/src/cpu.js
++++ b/src/cpu.js
+@@ -22,7 +22,7 @@ import { ACPI, acpi_system_states_file } from "./acpi.js";
+ import { build_e820, build_smbios } from "./smbios.js";
+ import { PFlash } from "./pflash.js";
+ import { ACPI_LOADER_FILE, ACPI_RSDP_FILE, ACPI_TABLES_FILE, TPM_LOG_FILE, build_acpi_tables, locate_acpi_tables } from "./acpi_tables.js";
+-import { ACPI_PM_BASE_DEFAULT, MACHINE_LAYOUT_VERSION, Platform, check_platform, create_platform, pci_functions } from "./platform.js";
++import { ACPI_PM_BASE_DEFAULT, MACHINE_LAYOUT_VERSION, Platform, check_platform, create_platform, pci_functions, pci_memory_windows } from "./platform.js";
+ import { CORE_STATE_RANGES, INIT_PRESERVED, STATE_OFFSETS } from "./state_layout.js";
+ import { CPU_FEATURES, CPU_FEATURE_PRESETS, X86_64_V1 } from "./cpu_features.js";
+ import { build_jit_defaults, set_jit_switches } from "./jit_switches.js";
+@@ -45,7 +45,8 @@ import { FloppyController } from "./floppy.js";
+ import { IDEController } from "./ide.js";
+ import { AHCIController } from "./ahci.js";
+ import { PCIeRootPort } from "./pcie_root_port.js";
+-import { check_pcie_tree, create_pcie_tree } from "./pcie_switch.js";
++import { create_pcie_topology } from "./pcie_switch.js";
++import { bar_total, check_pcie_tree, host_bridge_endpoints } from "./pcie_topology.js";
+ import { HPET } from "./hpet.js";
+ import { SMBus } from "./smbus.js";
+ import { VirtioNet } from "./virtio_net.js";
+@@ -3301,10 +3302,13 @@ CPU.prototype.init = function(settings, device_bus)
+             // generated when SeaBIOS reads them, after it has programmed the PM
+             // base (0x600 when the loader is present); the sizes don't depend on it.
+             const platform = /** @type {Platform} */ (this.platform);
++            // (and the ranges it has given the further host bridges' root
++            // ports by then, for the host bridges' _CRS)
+             const build_tables = () => {
+                 const pm_base = acpi.pm_base === -1 ? ACPI_PM_BASE_DEFAULT : acpi.pm_base;
+                 check_platform(platform, pm_base);
+-                return build_acpi_tables(platform, pm_base);
++                const assigned = (this.devices.pcie_host_bridges || []).map(bridge => bridge.ranges());
++                return build_acpi_tables(platform, pm_base, assigned);
+             };
+             const tables = build_tables();
+             this.option_roms.push(
+@@ -3498,13 +3502,33 @@ CPU.prototype.init = function(settings, device_bus)
+             this.devices.virtio_devices = create_virtio_devices(this, settings.virtio_devices);
+         }
+ 
+-        // switches and configuration-only endpoints behind root ports (src/pcie_switch.js)
+-        if(settings.pcie_tree)
++        // switches and configuration-only endpoints behind the ICH9 root
++        // ports, and further host bridges with root ports and theirs
++        // (src/pcie_topology.js, src/pcie_switch.js)
++        const host_bridges = this.platform.pcie_host_bridges;
++        if(settings.pcie_tree || host_bridges.length)
+         {
+             const ports = this.devices.pcie_root_ports || [];
+             const taken = new Set(ports.filter(port => port.has_card()).map(port => port.number));
+-            check_pcie_tree(settings.pcie_tree, ports.length, taken);
+-            this.devices.pcie_tree = create_pcie_tree(this, settings.pcie_tree);
++            const tree = settings.pcie_tree ? check_pcie_tree(settings.pcie_tree, ports.length, taken) : [];
++            // (the firmware stops if the BARs don't fit into the PCI memory window)
++            const bars = bar_total(tree.map(entry => entry.endpoint).concat(...tree.map(entry => entry.switch ? entry.switch.downstream : []),
++                host_bridge_endpoints(host_bridges)));
++            const window = pci_memory_windows(this.platform).reduce((sum, [first, last]) => sum + last - first + 1, 0);
++            if(bars > window)
++            {
++                throw new Error("pcie_tree, pcie_host_bridges: the endpoints' BARs (" + (bars >> 20) + " MiB) " +
++                    "don't fit into the PCI memory window (" + Math.floor(window / 0x100000) + " MiB)");
++            }
++            const topology = create_pcie_topology(this, tree, host_bridges);
++            this.devices.pcie_tree = topology.tree;
++            this.devices.pcie_host_bridges = topology.host_bridges;
++            if(host_bridges.length)
++            {
++                // the further root buses, which SeaBIOS then looks for above bus 0's
++                // (src/fw/pciinit.c, src/hw/pcidevice.c): a 64-bit count
++                this.option_roms.push({ name: "etc/extra-pci-roots", data: Uint8Array.of(host_bridges.length, 0, 0, 0, 0, 0, 0, 0) });
++            }
+         }
+ 
+         // the root ports' slots: the cards the options put behind them,
+diff --git a/src/pci.js b/src/pci.js
+index 36119994a..9fb518e4e 100644
+--- a/src/pci.js
++++ b/src/pci.js
+@@ -28,6 +28,11 @@ import { CPU } from "./cpu.js";
+ // is_bus_master, and hear of changes upstream by on_upstream_change; their I/O
+ // BARs are mapped only where the bridges forward them.
+ //
++// Further root buses (add_root_bus): the PCI Express expander host bridges of
++// a multi-socket machine (src/pcie_switch.js), each the root of its own bus
++// number range, as with QEMU's pxb-pcie. Their functions are reached like
++// bus 0's, with no bridge on the way.
++//
+ // The virt machine's generic PCIe host bridge (`generic`,
+ // docs/plan/arm64-virt-android16-plan.md P5.6, P5.10) is the same bus without the
+ // PC's parts: configuration through ECAM only (ecam_handler, no 0xCF8/0xCFC
+@@ -197,6 +202,15 @@ export function PCI(cpu, options)
+      * @type {!Array<!Array<number>|undefined>}
+      */
+     this.bridges_on = [];
++    /**
++     * Further root buses (PCI Express expander host bridges, src/pcie_switch.js),
++     * by ascending number: the bus number the guest sees (fixed, like a host
++     * bridge's _BBN) and the bus's number in pci_ids. A root bus decodes its
++     * number and the numbers up to the next root bus's; bus 0 decodes the
++     * numbers below the first.
++     * @type {!Array<{number: number, internal: number}>}
++     */
++    this.root_buses = [];
+ 
+     /** The mapped ECAM window (Q35), or -1 */
+     this.ecam_base = -1;
+@@ -628,8 +642,9 @@ PCI.prototype.config_write_cf8 = function(address, size, value)
+ 
+ /**
+  * The function a configuration access to bus:device.function (bdf) reaches,
+- * by the bus numbers the guest gave the bridges: bus 0 is the root bus; a
+- * bridge passes an access for its secondary bus to the device there (only
++ * by the bus numbers the guest gave the bridges: bus 0 is the root bus
++ * (with further root buses, add_root_bus, each the root of the numbers from
++ * its own up to the next one's); a bridge passes an access for its secondary bus to the device there (only
+  * device 0 behind a PCI Express downstream port), one for a bus up to its
+  * subordinate bus on to the bridges behind it.
+  * @param {number} bdf
+@@ -642,7 +657,22 @@ PCI.prototype.route_config = function(bdf)
+     {
+         return bdf;
+     }
+-    for(let at = 0; ;)
++    // the root bus whose bus number range holds the bus (add_root_bus)
++    let at = 0;
++    for(const root of this.root_buses)
++    {
++        if(root.number > bus)
++        {
++            break;
++        }
++        at = root.internal;
++        if(root.number === bus)
++        {
++            const pci_id = root.internal << 8 | bdf & 0xFF;
++            return this.device_spaces[pci_id] ? pci_id : -1;
++        }
++    }
++    for(;;)
+     {
+         let next = -1;
+         for(const bridge of this.bridges_on[at] || [])
+@@ -674,6 +704,33 @@ PCI.prototype.route_config = function(bdf)
+     }
+ };
+ 
++/**
++ * A further root bus (a PCI Express expander host bridge's): configuration
++ * accesses to bus `number`, and to the buses up to the next root bus's
++ * number, go to the functions on it (pci_id `internal` << 8 | devfn) and the
++ * bridges behind them, not to bus 0's bridges. Its functions are reached
++ * like bus 0's: no bridge between them and the CPU.
++ * @param {number} number the bus number the guest sees, 1-255
++ * @param {number} internal its number in pci_ids, which no bridge has behind it
++ */
++PCI.prototype.add_root_bus = function(number, internal)
++{
++    dbg_assert(!this.generic && number > 0 && number < 256 && internal > 0 && internal < 256);
++    dbg_assert(this.bridge_for_bus[internal] === undefined && !this.root_buses.some(root => root.internal === internal || root.number === number),
++        "PCI: root bus " + number + " (" + internal + ") already exists");
++    this.root_buses = this.root_buses.concat([{ number, internal }]).sort((a, b) => a.number - b.number);
++};
++
++/**
++ * Whether a bus (by its number in pci_ids) is a root bus: bus 0 or one of add_root_bus
++ * @param {number} internal
++ * @return {boolean}
++ */
++PCI.prototype.is_root_bus = function(internal)
++{
++    return internal === 0 || this.root_buses.some(root => root.internal === internal);
++};
++
+ /**
+  * Read 1, 2 or 4 bytes of the configuration space of the function at
+  * bus:device.function (route_config). Functions that don't exist, and
+@@ -1148,7 +1205,7 @@ PCI.prototype.upstream_bus_master = function(pci_id)
+ };
+ 
+ /**
+- * The bridge on whose secondary bus a function is, or -1 (bus 0)
++ * The bridge on whose secondary bus a function is, or -1 (a root bus)
+  * @param {number} pci_id
+  * @return {number}
+  */
+@@ -1574,12 +1631,13 @@ PCI.prototype.register_device = function(device)
+     {
+         // a bridge: the bus behind it (pci_secondary_bus) is reached through it
+         const behind = device.pci_secondary_bus;
+-        dbg_assert(behind > 0 && behind < 256 && this.bridge_for_bus[behind] === undefined, "PCI bridge: bad secondary bus");
++        dbg_assert(behind > 0 && behind < 256 && this.bridge_for_bus[behind] === undefined && !this.is_root_bus(behind),
++            "PCI bridge: bad secondary bus");
+         this.bridge_for_bus[behind] = device_id;
+         const bus = device_id >> 8;
+         this.bridges_on[bus] = (this.bridges_on[bus] || []).concat([device_id]);
+     }
+-    dbg_assert(device_id < 256 || this.bridge_for_bus[device_id >> 8] !== undefined,
++    dbg_assert(this.is_root_bus(device_id >> 8) || this.bridge_for_bus[device_id >> 8] !== undefined,
+         "PCI: no bridge leads to the bus of " + device.name);
+ 
+     var bar_space = space.slice(4, 10);
+@@ -1776,6 +1834,8 @@ PCI.prototype.root_pin = function(pci_id)
+ {
+     const space = this.device_spaces[pci_id];
+     dbg_assert(space);
++    // (the further root buses, add_root_bus, have no interrupt routing: their
++    // functions have no interrupt pin)
+     let pin = (space[0x3C >>> 2] >> 8 & 0xFF) - 1;
+     if(pin < 0 || pin > 3)
+     {
+diff --git a/src/pcie_switch.js b/src/pcie_switch.js
+index 4e9d63ef8..dc045321e 100644
+--- a/src/pcie_switch.js
++++ b/src/pcie_switch.js
+@@ -1,49 +1,89 @@
+-// PCI Express switches and configuration-space-only endpoints behind the Q35
+-// machine's root ports (settings.pcie_tree), for guests that only need to
+-// see a PCI Express hierarchy (lspci, hwloc's lstopo): a switch's upstream
+-// port is the card in a root port's slot, its downstream ports sit on the
+-// switch's internal bus (devices 0, 1, ...), and each downstream port has one
+-// endpoint as device 0 of its secondary bus. The endpoints have a type 0
+-// header with the configured IDs and class and a PCI Express capability, and
+-// nothing else: no BARs, no interrupt, no function. They are not hot
+-// pluggable, and the switch ports have no slots.
++// PCI Express switches, root ports and configuration-space-only endpoints
++// for guests that only need to see a PCI Express hierarchy (lspci, hwloc's
++// lstopo, sysfs), as src/pcie_topology.js validates them:
++//
++// - settings.pcie_tree, behind the ICH9 root ports of bus 0: a switch's
++//   upstream port is the card in a root port's slot, its downstream ports sit
++//   on the switch's internal bus (devices 0, 1, ...), and each downstream
++//   port has one endpoint as device 0 of its secondary bus;
++// - settings.pcie_host_bridges: further root buses (src/pci.js,
++//   add_root_bus), each with root ports (device n of the root bus) and the
++//   same switches and endpoints behind them. The firmware finds the root
++//   buses through fw_cfg's etc/extra-pci-roots; the DSDT describes each as a
++//   host bridge with its bus numbers, NUMA node (_PXM) and the ranges the
++//   firmware gave its root ports (host_bridge_ranges).
++//
++// Endpoints have a type 0 header with the configured IDs and class, a PCI
++// Express capability and optionally memory BARs that the firmware assigns
++// but nothing decodes (reads are all ones, writes go nowhere); no interrupt
++// and no function. The root ports have an MSI capability (never signalled),
++// the switch ports none; nothing is hot pluggable. Every link reports its
++// capability (LnkCap, LnkCap2) and how it trained (LnkSta: both ends' lower
++// speed and width, or less where the options degrade it).
+ //
+ // The bridges' bus numbers, windows and command registers are the generic
+-// type 1 header of src/pci.js (route_config, bridge_changed), which the root
+-// ports use too; the firmware (SeaBIOS) numbers the buses.
+-// PCI Express Base 2.0, 7.8 (the capability).
++// type 1 header of src/pci.js (route_config, bridge_changed).
++// PCI Express Base 3.0, 7.8 (the capability).
+ 
+-import { dbg_assert } from "./log.js";
++import { LOG_PCI } from "./const.js";
++import { dbg_assert, dbg_log } from "./log.js";
++import { msi_capability } from "./pci.js";
++import { PCIeEndpointConfig, PCIeHostBridgeConfig, PCIeSwitchConfig } from "./pcie_topology.js";
+ 
+ // For Types Only
+ import { CPU } from "./cpu.js";
+ 
+ const PCIE_CAP = 0x40;
++const MSI_CAP = 0x80;
+ const PCI_CAP_PCIE = 0x10;
+ 
+ // device/port types of the PCI Express capability
+ const TYPE_ENDPOINT = 0;
++const TYPE_ROOT_PORT = 4;
+ const TYPE_UPSTREAM = 5;
+ const TYPE_DOWNSTREAM = 6;
+ 
+-/** The first bus number (pci_id namespace, not the guest's) the switches use; the root ports have 1-6 */
+-const FIRST_SWITCH_BUS = 0x10;
++const PCIE_FLAGS_SLOT = 1 << 8;             // slot implemented
++const DEVCAP_RBER = 1 << 15;                // role-based error reporting; 128-byte payload
++const LNKCAP_DLLLARC = 1 << 20;             // data link layer link active reporting
++const LNKSTA_SLOT_CLOCK = 1 << 12;
++const LNKSTA_DLLLA = 1 << 13;               // data link layer link active
++const SLTCAP_PSN_SHIFT = 19;                // physical slot number
++const SLTSTA_PDS = 1 << 6;                  // presence detect state
++
++/** The first bus number (pci_id namespace, not the guest's) these use; the ICH9 root ports have 1-6 */
++const FIRST_BUS = 0x10;
+ 
+-/** A Broadcom/PLX PEX 8747, a switch found on GPU baseboards: every port has these IDs */
+-const DEFAULT_SWITCH = { vendor_id: 0x10B5, device_id: 0x8747, revision: 0xCA };
++/**
++ * The bits of the capabilities a guest may write: the control registers
++ * (device, link, root, device 2, link 2, slot) and MSI; the rest, the
++ * capability and status registers, are read-only
++ */
++const WRITABLE = new Uint8Array(256);
++WRITABLE.set([0xFF, 0x7F], PCIE_CAP + 0x08);    // device control
++WRITABLE.set([0xDB, 0x0F], PCIE_CAP + 0x10);    // link control (retrain link reads as 0)
++WRITABLE.set([0xFF, 0x1F], PCIE_CAP + 0x18);    // slot control
++WRITABLE.set([0x1F, 0x00], PCIE_CAP + 0x1C);    // root control
++WRITABLE.set([0xFF, 0xFF], PCIE_CAP + 0x28);    // device control 2
++WRITABLE.set([0xFF, 0x1F], PCIE_CAP + 0x30);    // link control 2
++WRITABLE.fill(0xFF, MSI_CAP, MSI_CAP + 14);
+ 
+ /**
+  * A function's 256 bytes of standard header and a PCI Express capability
+- * @param {!Object} ids vendor_id, device_id, class_code, revision and (endpoints)
+- *     subsystem_vendor_id, subsystem_id
+- * @param {boolean} bridge type 1 header
+- * @param {number} port_type
+- * @param {number} link_speed 1: 2.5 GT/s ... 4: 16 GT/s
+- * @param {number} link_width lanes
++ * @param {!Object} ids vendor_id, device_id, class_code, revision; an endpoint's
++ *     subsystem_vendor_id (or undefined) and subsystem_id
++ * @param {number} port_type TYPE_*
++ * @param {{link_speed: number, link_width: number}} link its link capability
++ * @param {?{speed: number, width: number}} trained how its link trained, or null: down (nothing behind a port)
++ * @param {{port: number, slot: number, msi: boolean, bars: !Array<?{size: number, prefetchable: boolean}>}} more
++ *     port: the port number (LnkCap), slot: a physical slot number or -1,
++ *     msi: an MSI capability, bars: an endpoint's memory BARs
+  * @return {!Array<number>}
+  */
+-function config_space(ids, bridge, port_type, link_speed, link_width)
++function config_space(ids, port_type, link, trained, more)
+ {
++    const bridge = port_type !== TYPE_ENDPOINT;
++    const downstream = port_type === TYPE_ROOT_PORT || port_type === TYPE_DOWNSTREAM;
+     const space = new Array(256).fill(0);
+     const put = (offset, bytes, value) => {
+         for(let i = 0; i < bytes; i++) space[offset + i] = value >>> (i << 3) & 0xFF;
+@@ -51,27 +91,44 @@ function config_space(ids, bridge, port_type, link_speed, link_width)
+     put(0x00, 2, ids.vendor_id);
+     put(0x02, 2, ids.device_id);
+     put(0x06, 2, 0x0010);                       // status: capabilities list
+-    put(0x08, 1, ids.revision || 0);
++    put(0x08, 1, ids.revision);
+     put(0x09, 3, ids.class_code);
+     space[0x0E] = bridge ? 0x01 : 0x00;
+     if(bridge)
+     {
+         space[0x24] = space[0x26] = 0x01;       // prefetchable window: 64-bit
+     }
+-    else if(ids.subsystem_vendor_id !== undefined)
++    else
+     {
+-        put(0x2C, 2, ids.subsystem_vendor_id);
+-        put(0x2E, 2, ids.subsystem_id || 0);
++        // 32-bit memory BARs, prefetchable or not
++        more.bars.forEach((bar, i) => { if(bar) space[0x10 + 4 * i] = bar.prefetchable ? 0x08 : 0x00; });
++        if(ids.subsystem_vendor_id !== undefined)
++        {
++            put(0x2C, 2, ids.subsystem_vendor_id);
++            put(0x2E, 2, ids.subsystem_id || 0);
++        }
+     }
+     space[0x34] = PCIE_CAP;
+     space[0x3D] = 0;                            // no interrupt pin
+     space[PCIE_CAP] = PCI_CAP_PCIE;
+-    space[PCIE_CAP + 1] = 0;                    // last capability
+-    put(PCIE_CAP + 0x02, 2, 2 | port_type << 4); // version 2
+-    put(PCIE_CAP + 0x04, 4, 1 << 15);           // device capabilities: role-based error reporting, 128-byte payload
+-    put(PCIE_CAP + 0x0C, 4, link_speed | link_width << 4); // link capabilities
+-    put(PCIE_CAP + 0x12, 2, link_speed | link_width << 4); // link status: trained at that speed and width
+-    put(PCIE_CAP + 0x2C, 4, (1 << link_speed + 1) - 2); // link capabilities 2: supported speeds 1 .. link_speed (bits 1 ..)
++    space[PCIE_CAP + 1] = more.msi ? MSI_CAP : 0;
++    put(PCIE_CAP + 0x02, 2, 2 | port_type << 4 | (more.slot !== -1 ? PCIE_FLAGS_SLOT : 0)); // version 2
++    put(PCIE_CAP + 0x04, 4, DEVCAP_RBER);
++    put(PCIE_CAP + 0x0C, 4, link.link_speed | link.link_width << 4 | (downstream ? LNKCAP_DLLLARC : 0) | more.port << 24);
++    // link status: the speed and width it trained at, or (down) the lowest speed and no lanes
++    put(PCIE_CAP + 0x12, 2, trained ? trained.speed | trained.width << 4 | LNKSTA_SLOT_CLOCK | (downstream ? LNKSTA_DLLLA : 0) : 1);
++    if(more.slot !== -1)
++    {
++        // a slot without hot plug (no button, indicators, power controller)
++        put(PCIE_CAP + 0x14, 4, more.slot << SLTCAP_PSN_SHIFT);
++        put(PCIE_CAP + 0x1A, 2, trained ? SLTSTA_PDS : 0);
++    }
++    put(PCIE_CAP + 0x2C, 4, (1 << link.link_speed + 1) - 2); // link capabilities 2: supported speeds 1 .. link_speed (bits 1 ..)
++    put(PCIE_CAP + 0x30, 2, link.link_speed);   // link control 2: target link speed, the highest
++    if(more.msi)
++    {
++        space.splice(MSI_CAP, 14, ...msi_capability(0));
++    }
+     return space;
+ }
+ 
+@@ -81,89 +138,131 @@ function config_space(ids, bridge, port_type, link_speed, link_width)
+  * @param {string} name
+  * @param {number} pci_id
+  * @param {!Array<number>} space
+- * @param {number=} secondary_bus a bridge: the bus behind it (pci_id namespace)
+- * @param {boolean=} downstream only device 0 behind it
++ * @param {{secondary_bus: (number|undefined), downstream: (boolean|undefined),
++ *          msi: (boolean|undefined), bars: (!Array<?{size: number, prefetchable: boolean}>|undefined)}} options
++ *     secondary_bus: a bridge's, the bus behind it (pci_id namespace);
++ *     downstream: only device 0 behind it; msi: it has the MSI capability;
++ *     bars: an endpoint's memory BARs
+  */
+-function PCIeFunction(cpu, name, pci_id, space, secondary_bus, downstream)
++function PCIeFunction(cpu, name, pci_id, space, options)
+ {
++    /** @const @type {CPU} */
++    this.cpu = cpu;
+     this.name = name;
+     this.pci_id = pci_id;
+     this.pci_space = space;
+-    this.pci_bars = [];
++    /** The read-only values of the capabilities */
++    this.template = Uint8Array.from(space);
++    this.msi = !!options.msi;
++    // memory BARs that the guest places and nothing decodes (unmapped
++    // physical memory reads as all ones)
++    this.pci_bars = (options.bars || []).map(bar => bar && { size: bar.size, on_move: () => {} });
+     this.pci_config_size = 4096;
+-    if(secondary_bus !== undefined)
++    if(options.secondary_bus !== undefined)
+     {
+-        this.pci_secondary_bus = secondary_bus;
+-        this.pci_express_downstream = !!downstream;
++        this.pci_secondary_bus = options.secondary_bus;
++        this.pci_express_downstream = !!options.downstream;
+     }
++    this.on_config_write = (offset, size) => this.config_written(offset, size);
+     cpu.devices.pci.register_device(this);
+ }
+ 
+ /**
+- * Validate settings.pcie_tree against the machine's root ports
+- *
+- *     pcie_tree: [
+- *         { root_port: 0, switch: { downstream: [gpu, gpu] } },   // a switch with two downstream ports
+- *         { root_port: 1, endpoint: gpu },                        // an endpoint directly behind a root port
+- *     ]
+- *     gpu = { vendor_id: 0x10DE, device_id: 0x20B0, class_code: 0x030200, revision: 0xA1,
+- *             subsystem_vendor_id: 0x10DE, subsystem_id: 0x134F, link_speed: 4, link_width: 16 }
+- *
+- * switch may also give vendor_id, device_id and revision (default: a PLX
+- * PEX 8747) and the link of its ports.
+- * @param {!Array<Object>} tree
+- * @param {number} root_ports
+- * @param {!Set<number>} taken root ports that already have a card
++ * After a guest write: the read-only bits of the capabilities keep their
++ * values, MSI its rules; the extended space (no extended capabilities)
++ * stays zero
++ * @param {number} offset
++ * @param {number} size
+  */
+-export function check_pcie_tree(tree, root_ports, taken)
++PCIeFunction.prototype.config_written = function(offset, size)
+ {
+-    const fail = message => { throw new Error("pcie_tree: " + message); };
+-    if(!Array.isArray(tree)) fail("must be a list");
+-    const used = new Set(taken);
+-    const check_ids = (ids, what) => {
+-        if(!ids || typeof ids !== "object") fail(what + ": missing");
+-        for(const field of ["vendor_id", "device_id"])
+-        {
+-            if(!Number.isInteger(ids[field]) || ids[field] < 0 || ids[field] > 0xFFFE) fail(what + ": " + field + " must be 0 to 0xFFFE");
+-        }
+-        if(!Number.isInteger(ids.class_code) || ids.class_code < 0 || ids.class_code > 0xFFFFFF) fail(what + ": class_code must be 24 bits");
+-        if(ids.class_code >> 8 === 0x0604) fail(what + ": a bridge class is not an endpoint");
+-    };
+-    let buses = 0;
+-    for(const [i, entry] of tree.entries())
++    const pci = this.cpu.devices.pci;
++    const bytes = pci.space_bytes(this.pci_id);
++    for(let o = Math.max(offset, 0x40); o < offset + size; o++)
+     {
+-        const port = entry.root_port;
+-        if(!Number.isInteger(port) || port < 0 || port >= root_ports) fail("entry " + i + ": root_port must be 0 to pcie_root_ports - 1 (" + root_ports + " root ports)");
+-        if(used.has(port)) fail("entry " + i + ": root port " + port + " already has a device");
+-        used.add(port);
+-        if(!!entry.switch === !!entry.endpoint) fail("entry " + i + ": give either switch or endpoint");
+-        if(entry.endpoint) check_ids(entry.endpoint, "entry " + i + " endpoint");
+-        if(entry.switch)
+-        {
+-            const downstream = entry.switch.downstream;
+-            if(!Array.isArray(downstream) || downstream.length < 1 || downstream.length > 32) fail("entry " + i + ": switch.downstream must list 1 to 32 endpoints");
+-            downstream.forEach((endpoint, j) => check_ids(endpoint, "entry " + i + " downstream port " + j));
+-            buses += 1 + downstream.length;
+-        }
++        bytes[o] = o < 0x100 ? this.template[o] & ~WRITABLE[o] | bytes[o] & WRITABLE[o] : 0;
++    }
++    if(this.msi && offset < MSI_CAP + 14 && offset + size > MSI_CAP)
++    {
++        pci.msi_config_written(this.pci_id, MSI_CAP, 0);
+     }
+-    if(FIRST_SWITCH_BUS + buses > 0x100) fail("too many switch ports");
++};
++
++/**
++ * Bus numbers of the pci_id namespace for the buses these create, one after
++ * the other
++ * @constructor
++ */
++function BusAllocator()
++{
++    this.next = FIRST_BUS;
++}
++
++/** @return {number} */
++BusAllocator.prototype.take = function()
++{
++    if(this.next > 0xFF)
++    {
++        throw new Error("PCI Express topology: more than " + (0x100 - FIRST_BUS) + " buses");
++    }
++    return this.next++;
++};
++
++/**
++ * An endpoint at pci_id
++ * @param {CPU} cpu
++ * @param {PCIeEndpointConfig} endpoint
++ * @param {number} pci_id
++ * @param {string} name
++ * @return {PCIeFunction}
++ */
++function create_endpoint(cpu, endpoint, pci_id, name)
++{
++    const space = config_space(endpoint, TYPE_ENDPOINT, endpoint, endpoint.link_trained,
++        { port: 0, slot: -1, msi: false, bars: endpoint.bars });
++    return new PCIeFunction(cpu, name, pci_id, space, { bars: endpoint.bars });
+ }
+ 
+ /**
+- * Create the switches and endpoints of settings.pcie_tree behind the root
+- * ports (before the root ports' setup, which then finds a card in each slot)
++ * A switch whose upstream port is at pci_id: its internal bus with a
++ * downstream port per endpoint, each with its endpoint behind it
+  * @param {CPU} cpu
+- * @param {!Array<Object>} tree
++ * @param {PCIeSwitchConfig} sw
++ * @param {number} pci_id
++ * @param {string} name
++ * @param {BusAllocator} buses
+  * @return {!Array<PCIeFunction>}
+  */
+-export function create_pcie_tree(cpu, tree)
++function create_switch(cpu, sw, pci_id, name, buses)
++{
++    const ids = Object.assign({}, sw, { class_code: 0x060400 });
++    const internal = buses.take();
++    const functions = [new PCIeFunction(cpu, name + "_upstream", pci_id,
++        config_space(ids, TYPE_UPSTREAM, sw, sw.link_trained, { port: 0, slot: -1, msi: false, bars: [] }),
++        { secondary_bus: internal, downstream: false })];
++    sw.downstream.forEach((endpoint, d) => {
++        const bus = buses.take();
++        // a downstream port's link to its endpoint
++        const space = config_space(ids, TYPE_DOWNSTREAM, sw, endpoint.link_trained, { port: d + 1, slot: -1, msi: false, bars: [] });
++        functions.push(new PCIeFunction(cpu, name + "_downstream" + d, internal << 8 | d << 3, space,
++            { secondary_bus: bus, downstream: true }));
++        functions.push(create_endpoint(cpu, endpoint, bus << 8, name + "_endpoint" + d));
++    });
++    return functions;
++}
++
++/**
++ * Create the switches and endpoints of settings.pcie_tree (as
++ * check_pcie_tree returns it) behind the ICH9 root ports, before the root
++ * ports' setup, which then finds a card in each slot
++ * @param {CPU} cpu
++ * @param {!Array<{root_port: number, switch: ?PCIeSwitchConfig, endpoint: ?PCIeEndpointConfig}>} tree
++ * @param {BusAllocator} buses
++ * @return {!Array<PCIeFunction>}
++ */
++function create_pcie_tree(cpu, tree, buses)
+ {
+     const functions = [];
+-    let next_bus = FIRST_SWITCH_BUS;
+-    const endpoint = (ids, pci_id, name) => {
+-        const space = config_space(ids, false, TYPE_ENDPOINT, ids.link_speed || 4, ids.link_width || 16);
+-        functions.push(new PCIeFunction(cpu, name, pci_id, space));
+-    };
+     for(const [i, entry] of tree.entries())
+     {
+         const root_port = cpu.devices.pcie_root_ports[entry.root_port];
+@@ -171,22 +270,116 @@ export function create_pcie_tree(cpu, tree)
+         const slot = root_port.card_pci_id;
+         if(entry.endpoint)
+         {
+-            endpoint(entry.endpoint, slot, "pcie_tree" + i + "_endpoint");
+-            continue;
++            functions.push(create_endpoint(cpu, entry.endpoint, slot, "pcie_tree" + i + "_endpoint"));
++        }
++        else
++        {
++            functions.push(...create_switch(cpu, /** @type {PCIeSwitchConfig} */ (entry.switch), slot, "pcie_tree" + i, buses));
+         }
+-        const ids = Object.assign({}, DEFAULT_SWITCH, entry.switch, { class_code: 0x060400 });
+-        const speed = entry.switch.link_speed || 3, width = entry.switch.link_width || 16;
+-        // the upstream port in the root port's slot; its internal bus holds the downstream ports
+-        const internal = next_bus++;
+-        functions.push(new PCIeFunction(cpu, "pcie_tree" + i + "_upstream", slot,
+-            config_space(ids, true, TYPE_UPSTREAM, speed, width), internal, false));
+-        entry.switch.downstream.forEach((device, d) => {
+-            const bus = next_bus++;
+-            const space = config_space(ids, true, TYPE_DOWNSTREAM, speed, width);
+-            // (slot implemented: no; a downstream port's link to its endpoint)
+-            functions.push(new PCIeFunction(cpu, "pcie_tree" + i + "_downstream" + d, internal << 8 | d << 3, space, bus, true));
+-            endpoint(device, bus << 8, "pcie_tree" + i + "_endpoint" + d);
+-        });
+     }
+     return functions;
+ }
++
++/**
++ * A further host bridge: its root bus and root ports
++ * @constructor
++ * @param {CPU} cpu
++ * @param {PCIeHostBridgeConfig} config
++ * @param {number} index
++ * @param {BusAllocator} buses
++ */
++function PCIeHostBridge(cpu, config, index, buses)
++{
++    this.config = config;
++    /** Its root bus in the pci_id namespace */
++    this.internal_bus = buses.take();
++    cpu.devices.pci.add_root_bus(config.bus, this.internal_bus);
++    /** @type {!Array<PCIeFunction>} */
++    this.root_ports = [];
++    /** @type {!Array<PCIeFunction>} */
++    this.functions = [];
++    for(const port of config.root_ports)
++    {
++        const name = "pcie_host_bridge" + index + "_port" + port.device;
++        const secondary = buses.take();
++        const behind = port.switch || port.endpoint;
++        const ids = Object.assign({}, port, { class_code: 0x060400 });
++        const space = config_space(ids, TYPE_ROOT_PORT, port, behind ? behind.link_trained : null,
++            { port: port.device, slot: port.slot, msi: true, bars: [] });
++        const root_port = new PCIeFunction(cpu, name, this.internal_bus << 8 | port.device << 3, space,
++            { secondary_bus: secondary, downstream: true, msi: true });
++        this.root_ports.push(root_port);
++        this.functions.push(root_port);
++        if(port.endpoint)
++        {
++            this.functions.push(create_endpoint(cpu, port.endpoint, secondary << 8, name + "_endpoint"));
++        }
++        else if(port.switch)
++        {
++            this.functions.push(...create_switch(cpu, port.switch, secondary << 8, name + "_switch", buses));
++        }
++    }
++    dbg_log("PCI Express host bridge " + index + ": bus " + config.bus + " (pci_id bus " + this.internal_bus + "), node " +
++        config.numa_node + ", " + this.root_ports.length + " root ports", LOG_PCI);
++}
++
++/**
++ * The I/O and memory ranges of its root ports' windows, as the guest
++ * (the firmware) programmed them: the ranges its _CRS has. A window is
++ * open when its base is not above its limit and not 0 (as QEMU's DSDT
++ * builder has it); a prefetchable window above 4 GiB is left out (its
++ * BARs are 32-bit, the firmware does not put it there).
++ * @return {{io: !Array<!Array<number>>, memory: !Array<!Array<number>>}}
++ */
++PCIeHostBridge.prototype.ranges = function()
++{
++    const pci = this.root_ports[0].cpu.devices.pci;
++    const io = [], memory = [];
++    for(const port of this.root_ports)
++    {
++        const bytes = pci.space_bytes(port.pci_id);
++        const u16 = o => bytes[o] | bytes[o + 1] << 8;
++        const u32 = o => (bytes[o] | bytes[o + 1] << 8 | bytes[o + 2] << 16 | bytes[o + 3] << 24) >>> 0;
++        const io_base = (bytes[0x1C] & 0xF0) << 8, io_limit = (bytes[0x1D] & 0xF0) << 8 | 0xFFF;
++        if(io_base && io_base <= io_limit)
++        {
++            io.push([io_base, io_limit]);
++        }
++        const memory_base = (u16(0x20) & 0xFFF0) * 0x10000, memory_limit = (u16(0x22) & 0xFFF0) * 0x10000 + 0xFFFFF;
++        if(memory_base && memory_base <= memory_limit)
++        {
++            memory.push([memory_base, memory_limit]);
++        }
++        const prefetch_base = (u16(0x24) & 0xFFF0) * 0x10000, prefetch_limit = (u16(0x26) & 0xFFF0) * 0x10000 + 0xFFFFF;
++        if(prefetch_base && prefetch_base <= prefetch_limit)
++        {
++            if(u32(0x28) || u32(0x2C))
++            {
++                dbg_log(port.name + ": prefetchable window above 4 GiB left out of the host bridge's ranges", LOG_PCI);
++            }
++            else
++            {
++                memory.push([prefetch_base, prefetch_limit]);
++            }
++        }
++    }
++    return { io, memory };
++};
++
++/**
++ * Create the PCI Express topology of the options, as src/pcie_topology.js
++ * validated it: settings.pcie_tree behind the ICH9 root ports, then the
++ * further host bridges (platform.pcie_host_bridges)
++ * @param {CPU} cpu
++ * @param {!Array<{root_port: number, switch: ?PCIeSwitchConfig, endpoint: ?PCIeEndpointConfig}>} tree
++ * @param {!Array<PCIeHostBridgeConfig>} host_bridges
++ * @return {{tree: !Array<PCIeFunction>, host_bridges: !Array<PCIeHostBridge>}}
++ */
++export function create_pcie_topology(cpu, tree, host_bridges)
++{
++    const buses = new BusAllocator();
++    return {
++        tree: create_pcie_tree(cpu, tree, buses),
++        host_bridges: host_bridges.map((config, i) => new PCIeHostBridge(cpu, config, i, buses)),
++    };
++}
+diff --git a/src/pcie_topology.js b/src/pcie_topology.js
+new file mode 100644
+index 000000000..d7977bc5c
+--- /dev/null
++++ b/src/pcie_topology.js
+@@ -0,0 +1,461 @@
++// The PCI Express topology options of the Q35 machine, validated and with
++// their defaults filled in (pure functions of the settings; the functions
++// themselves are src/pcie_switch.js's):
++//
++// - settings.pcie_tree: switches and configuration-only endpoints behind the
++//   ICH9 root ports (00:1c.n) of bus 0;
++// - settings.pcie_host_bridges: further PCI Express host bridges, each the
++//   root of its own bus number range (as QEMU's pxb-pcie expander bridges and
++//   the PCI Express stacks of a multi-socket server), with root ports and the
++//   same switches and endpoints behind them, and the NUMA node it belongs to
++//   (its ACPI _PXM: Linux takes a PCI device's node from its host bridge's).
++//
++// The firmware (SeaBIOS) numbers the buses: bus 0's bridges depth first from
++// 1, then, for each further root bus in ascending order, the bridges behind
++// it from its number + 1 (src/fw/pciinit.c, pci_bios_init_bus with
++// etc/extra-pci-roots). A root bus's number must lie above every bus number
++// the hierarchies before it take, which host_bridges_of checks.
++
++import { dbg_assert } from "./log.js";
++
++/** Link speeds: 1 = 2.5 GT/s, 2 = 5, 3 = 8, 4 = 16, 5 = 32 GT/s (the PCI Express capability's encoding) */
++export const LINK_SPEED_MAX = 5;
++/** Link widths (lanes) */
++const LINK_WIDTHS = [1, 2, 4, 8, 12, 16, 32];
++
++/** A Broadcom/PLX PEX 8747 (a 48-lane Gen3 switch found on GPU baseboards): every port has these IDs */
++export const DEFAULT_SWITCH = { vendor_id: 0x10B5, device_id: 0x8747, revision: 0xCA, link_speed: 3, link_width: 16 };
++/** Endpoints: a Gen4 x16 link */
++const DEFAULT_ENDPOINT_LINK = { link_speed: 4, link_width: 16 };
++/**
++ * The root ports of the host bridges: Intel Xeon Scalable (Skylake-SP)
++ * "PCI Express Root Port A" 8086:2030, a Gen3 x16 port; port n of a host
++ * bridge is device n with device ID 0x2030 + n (ports B, C, D)
++ */
++export const DEFAULT_ROOT_PORT = { vendor_id: 0x8086, device_id: 0x2030, revision: 0x04, link_speed: 3, link_width: 16 };
++/** Root ports per host bridge (devices 0 .. 31 of its root bus) */
++const ROOT_PORTS_MAX = 32;
++
++/** Configuration-only memory BARs: 32-bit, a power of two from 4 KiB to 1 GiB */
++const BAR_SIZE_MIN = 0x1000;
++const BAR_SIZE_MAX = 0x40000000;
++
++/**
++ * @typedef {{
++ *     vendor_id: number, device_id: number, class_code: number, revision: number,
++ *     subsystem_vendor_id: (number|undefined), subsystem_id: number,
++ *     link_speed: number, link_width: number,
++ *     link_trained: {speed: number, width: number},
++ *     bars: !Array<?{size: number, prefetchable: boolean}>,
++ * }}
++ */
++export var PCIeEndpointConfig;
++
++/**
++ * @typedef {{
++ *     vendor_id: number, device_id: number, revision: number,
++ *     link_speed: number, link_width: number,
++ *     link_trained: {speed: number, width: number},
++ *     downstream: !Array<PCIeEndpointConfig>,
++ * }}
++ */
++export var PCIeSwitchConfig;
++
++/**
++ * A root port of a host bridge: device `device` of its root bus
++ * @typedef {{
++ *     device: number, vendor_id: number, device_id: number, revision: number,
++ *     link_speed: number, link_width: number, slot: number,
++ *     switch: ?PCIeSwitchConfig, endpoint: ?PCIeEndpointConfig,
++ * }}
++ */
++export var PCIeRootPortConfig;
++
++/**
++ * A host bridge: its root bus `bus` (the bus numbers up to `last_bus` are
++ * its hierarchy's), its NUMA node (-1: none), its root ports
++ * @typedef {{bus: number, last_bus: number, numa_node: number, root_ports: !Array<PCIeRootPortConfig>}}
++ */
++export var PCIeHostBridgeConfig;
++
++/**
++ * @param {string} what
++ * @return {function(string)}
++ */
++function failer(what)
++{
++    return message => { throw new Error(what + ": " + message); };
++}
++
++/**
++ * @param {*} value
++ * @param {number} min
++ * @param {number} max
++ * @return {boolean}
++ */
++function is_int(value, min, max)
++{
++    return typeof value === "number" && Number.isInteger(value) && value >= min && value <= max;
++}
++
++/**
++ * The link capability of an entry (link_speed, link_width), with defaults
++ * @param {Object} entry
++ * @param {{link_speed: number, link_width: number}} defaults
++ * @param {function(string)} fail
++ * @return {{link_speed: number, link_width: number}}
++ */
++function link_of(entry, defaults, fail)
++{
++    const link_speed = entry.link_speed === undefined ? defaults.link_speed : entry.link_speed;
++    const link_width = entry.link_width === undefined ? defaults.link_width : entry.link_width;
++    if(!is_int(link_speed, 1, LINK_SPEED_MAX)) fail("link_speed must be 1 (2.5 GT/s) to " + LINK_SPEED_MAX + " (32 GT/s)");
++    if(!LINK_WIDTHS.includes(link_width)) fail("link_width must be one of " + LINK_WIDTHS.join(", "));
++    return { link_speed, link_width };
++}
++
++/**
++ * How the link between a port (upstream) and what is behind it trained: at
++ * most the lower of the two speeds and widths, or less (entry.link_trained,
++ * a degraded link)
++ * @param {!Object} entry the device behind the port
++ * @param {{link_speed: number, link_width: number}} own
++ * @param {{link_speed: number, link_width: number}} port
++ * @param {function(string)} fail
++ * @return {{speed: number, width: number}}
++ */
++function trained_of(entry, own, port, fail)
++{
++    const speed = Math.min(own.link_speed, port.link_speed);
++    const width = Math.min(own.link_width, port.link_width);
++    const trained = entry.link_trained;
++    if(trained === undefined)
++    {
++        return { speed, width };
++    }
++    if(!trained || typeof trained !== "object") fail("link_trained must be { speed, width }");
++    const result = { speed: trained.speed === undefined ? speed : trained.speed, width: trained.width === undefined ? width : trained.width };
++    if(!is_int(result.speed, 1, speed)) fail("link_trained.speed must be 1 to " + speed + " (the lower of the two ends' link_speed)");
++    if(!LINK_WIDTHS.includes(result.width) || result.width > width) fail("link_trained.width must be a link width up to x" + width);
++    return result;
++}
++
++/**
++ * IDs: vendor_id and device_id, revision (default 0)
++ * @param {Object} entry
++ * @param {!Object} defaults
++ * @param {function(string)} fail
++ * @return {{vendor_id: number, device_id: number, revision: number}}
++ */
++function ids_of(entry, defaults, fail)
++{
++    const pick = field => entry[field] === undefined ? defaults[field] : entry[field];
++    const vendor_id = pick("vendor_id"), device_id = pick("device_id"), revision = pick("revision") || 0;
++    if(!is_int(vendor_id, 0, 0xFFFE)) fail("vendor_id must be 0 to 0xFFFE");
++    if(!is_int(device_id, 0, 0xFFFF)) fail("device_id must be 0 to 0xFFFF");
++    if(!is_int(revision, 0, 0xFF)) fail("revision must be 0 to 0xFF");
++    return { vendor_id, device_id, revision };
++}
++
++/**
++ * An endpoint, validated, with its defaults
++ *
++ *     { vendor_id: 0x10DE, device_id: 0x20B0, class_code: 0x030200, revision: 0xA1,
++ *       subsystem_vendor_id: 0x10DE, subsystem_id: 0x134F,      // optional
++ *       link_speed: 4, link_width: 16,                         // default Gen4 x16
++ *       link_trained: { speed: 3, width: 8 },                  // optional: a degraded link
++ *       bars: [{ size: 16 << 20 }, { size: 64 << 20, prefetchable: true }, null, { size: 32 << 20, prefetchable: true }] }
++ *
++ * bars: configuration-only 32-bit memory BARs by number (null: none): the
++ * firmware assigns them and lspci shows them, but nothing answers there
++ * (reads are all ones, writes are dropped).
++ * @param {Object} endpoint
++ * @param {{link_speed: number, link_width: number}} port the port it is behind
++ * @param {string} what
++ * @return {PCIeEndpointConfig}
++ */
++export function endpoint_of(endpoint, port, what)
++{
++    const fail = failer(what);
++    if(!endpoint || typeof endpoint !== "object") fail("missing");
++    const ids = ids_of(endpoint, {}, fail);
++    const class_code = endpoint.class_code;
++    if(!is_int(class_code, 0, 0xFFFFFF)) fail("class_code must be 24 bits");
++    if(class_code >> 8 === 0x0604) fail("a bridge class is not an endpoint");
++    const subsystem_vendor_id = endpoint.subsystem_vendor_id;
++    const subsystem_id = endpoint.subsystem_id || 0;
++    if(subsystem_vendor_id !== undefined && !is_int(subsystem_vendor_id, 0, 0xFFFF)) fail("subsystem_vendor_id must be 16 bits");
++    if(!is_int(subsystem_id, 0, 0xFFFF)) fail("subsystem_id must be 16 bits");
++    const link = link_of(endpoint, DEFAULT_ENDPOINT_LINK, fail);
++    const bars = endpoint.bars === undefined ? [] : endpoint.bars;
++    if(!Array.isArray(bars) || bars.length > 6) fail("bars must be a list of at most 6 BARs (null: none)");
++    const checked = bars.map((bar, i) => {
++        if(bar === null) return null;
++        if(!bar || typeof bar !== "object") fail("bar " + i + " must be { size, prefetchable } or null");
++        const size = bar.size;
++        if(!is_int(size, BAR_SIZE_MIN, BAR_SIZE_MAX) || (size & size - 1)) fail("bar " + i + ": size must be a power of two from 4 KiB to 1 GiB");
++        return { size, prefetchable: !!bar.prefetchable };
++    });
++    return {
++        vendor_id: ids.vendor_id, device_id: ids.device_id, revision: ids.revision,
++        class_code, subsystem_vendor_id, subsystem_id,
++        link_speed: link.link_speed, link_width: link.link_width,
++        link_trained: trained_of(endpoint, link, port, fail),
++        bars: checked,
++    };
++}
++
++/**
++ * A switch, validated, with its defaults:
++ *
++ *     { downstream: [endpoint, ...],                          // one downstream port each, 1 to 32
++ *       vendor_id, device_id, revision,                       // default: a PLX PEX 8747
++ *       link_speed: 3, link_width: 16,                        // every port's (default Gen3 x16)
++ *       link_trained: { speed, width } }                      // optional: its link to the port above
++ *
++ * @param {Object} entry
++ * @param {{link_speed: number, link_width: number}} port the port it is behind
++ * @param {string} what
++ * @return {PCIeSwitchConfig}
++ */
++function switch_of(entry, port, what)
++{
++    const fail = failer(what);
++    if(!entry || typeof entry !== "object") fail("missing");
++    const ids = ids_of(entry, DEFAULT_SWITCH, fail);
++    const link = link_of(entry, DEFAULT_SWITCH, fail);
++    const downstream = entry.downstream;
++    if(!Array.isArray(downstream) || downstream.length < 1 || downstream.length > 32) fail("downstream must list 1 to 32 endpoints");
++    return {
++        vendor_id: ids.vendor_id, device_id: ids.device_id, revision: ids.revision,
++        link_speed: link.link_speed, link_width: link.link_width,
++        link_trained: trained_of(entry, link, port, fail),
++        downstream: downstream.map((endpoint, d) => endpoint_of(endpoint, link, what + " downstream port " + d)),
++    };
++}
++
++/**
++ * What is behind a port: a switch, an endpoint, or nothing
++ * @param {Object} entry
++ * @param {{link_speed: number, link_width: number}} port
++ * @param {string} what
++ * @return {{switch: ?PCIeSwitchConfig, endpoint: ?PCIeEndpointConfig, buses: number}} buses: the bus numbers behind the port
++ */
++function behind_port(entry, port, what)
++{
++    if(entry.switch !== undefined && entry.endpoint !== undefined) failer(what)("give either switch or endpoint");
++    if(entry.switch !== undefined)
++    {
++        const sw = switch_of(entry.switch, port, what + " switch");
++        // the port's secondary bus (the switch's upstream port), the
++        // switch's internal bus, one per downstream port
++        return { switch: sw, endpoint: null, buses: 2 + sw.downstream.length };
++    }
++    if(entry.endpoint !== undefined)
++    {
++        return { switch: null, endpoint: endpoint_of(entry.endpoint, port, what + " endpoint"), buses: 1 };
++    }
++    return { switch: null, endpoint: null, buses: 1 };
++}
++
++/**
++ * The ICH9 root ports' link (src/pcie_root_port.js): 2.5 GT/s x1, as ICH9's
++ */
++const ICH9_ROOT_PORT_LINK = { link_speed: 1, link_width: 1 };
++
++/**
++ * settings.pcie_tree, validated against the machine's ICH9 root ports
++ *
++ *     pcie_tree: [
++ *         { root_port: 0, switch: { downstream: [gpu, gpu] } },   // a switch with two downstream ports
++ *         { root_port: 1, endpoint: gpu },                        // an endpoint directly behind a root port
++ *     ]
++ *
++ * (see endpoint_of, switch_of; the links to the ICH9 root ports train at
++ * their 2.5 GT/s x1)
++ * @param {*} tree
++ * @param {number} root_ports
++ * @param {!Set<number>} taken root ports that already have a card
++ * @return {!Array<{root_port: number, switch: ?PCIeSwitchConfig, endpoint: ?PCIeEndpointConfig}>}
++ */
++export function check_pcie_tree(tree, root_ports, taken)
++{
++    const fail = failer("pcie_tree");
++    if(!Array.isArray(tree)) fail("must be a list");
++    const used = new Set(taken);
++    return tree.map((entry, i) => {
++        if(!entry || typeof entry !== "object") fail("entry " + i + " must be an object");
++        const port = entry.root_port;
++        if(!is_int(port, 0, root_ports - 1)) fail("entry " + i + ": root_port must be 0 to pcie_root_ports - 1 (" + root_ports + " root ports)");
++        if(used.has(port)) fail("entry " + i + ": root port " + port + " already has a device");
++        used.add(port);
++        if(entry.switch === undefined && entry.endpoint === undefined) fail("entry " + i + ": give either switch or endpoint");
++        const behind = behind_port(entry, ICH9_ROOT_PORT_LINK, "pcie_tree entry " + i);
++        return { root_port: port, switch: behind.switch, endpoint: behind.endpoint };
++    });
++}
++
++/**
++ * The bus numbers settings.pcie_tree takes behind the ICH9 root ports, on
++ * top of one per root port (lenient: check_pcie_tree validates the tree)
++ * @param {*} tree
++ * @return {number}
++ */
++function pcie_tree_buses(tree)
++{
++    let buses = 0;
++    for(const entry of Array.isArray(tree) ? tree : [])
++    {
++        const downstream = entry && entry.switch && entry.switch.downstream;
++        buses += Array.isArray(downstream) ? 1 + downstream.length : 0;
++    }
++    return buses;
++}
++
++/**
++ * settings.pcie_host_bridges, validated, with their defaults
++ *
++ *     pcie_host_bridges: [
++ *         { bus: 0, numa_node: 0 },                              // optional: bus 0's node (the chipset's)
++ *         { bus: 0x40, numa_node: 0, root_ports: [
++ *             { switch: { downstream: [gpu, gpu] } },            // device 0: root port A
++ *             { endpoint: nic, link_speed: 3, link_width: 16 },  // device 1: root port B
++ *         ] },
++ *         { bus: 0x80, numa_node: 1, root_ports: [ ... ] },
++ *     ]
++ *
++ * A host bridge has 1 to 32 root ports, device n of its root bus, each with
++ * a switch, an endpoint or nothing behind it, and its IDs and link
++ * (default DEFAULT_ROOT_PORT, device ID + n) and optionally a physical slot
++ * number (slot). The bus numbers must ascend, each above the ones the
++ * hierarchies before it take (bus 0's: one per ICH9 root port and switch
++ * port). numa_node: the host bridge's node (settings.numa), required when
++ * there are nodes, not allowed otherwise.
++ *
++ * Needs machine_type "q35" and SeaBIOS (the firmware finds the root buses
++ * through fw_cfg's etc/extra-pci-roots).
++ * @param {!Object} settings
++ * @param {{q35: boolean, uefi: boolean, root_ports: number, numa_nodes: number}} machine
++ * @return {{bridges: !Array<PCIeHostBridgeConfig>, root_numa_node: number}}
++ *     root_numa_node: bus 0's node, or -1
++ */
++export function host_bridges_of(settings, machine)
++{
++    const list = settings.pcie_host_bridges;
++    if(list === undefined || list === null)
++    {
++        return { bridges: [], root_numa_node: -1 };
++    }
++    const fail = failer("pcie_host_bridges");
++    if(!machine.q35) fail("requires machine_type \"q35\"");
++    if(machine.uefi) fail("requires SeaBIOS (UEFI firmware is not supported)");
++    if(!Array.isArray(list)) fail("must be a list");
++    const node_of = (entry, what) => {
++        if(machine.numa_nodes === 0)
++        {
++            if(entry.numa_node !== undefined) fail(what + ": numa_node needs settings.numa");
++            return -1;
++        }
++        if(!is_int(entry.numa_node, 0, machine.numa_nodes - 1)) fail(what + ": numa_node must be a node of settings.numa (0 to " + (machine.numa_nodes - 1) + ")");
++        return entry.numa_node;
++    };
++    let root_numa_node = -1;
++    // the last bus number taken so far: bus 0's hierarchy
++    let last = machine.root_ports + pcie_tree_buses(settings.pcie_tree);
++    const bridges = [];
++    list.forEach((entry, i) => {
++        const what = "entry " + i;
++        if(!entry || typeof entry !== "object") fail(what + " must be an object");
++        if(entry.bus === 0)
++        {
++            if(i !== 0) fail(what + ": bus 0 must be the first entry");
++            if(entry.root_ports !== undefined) fail(what + ": bus 0 has the chipset's devices, not root_ports");
++            root_numa_node = node_of(entry, what);
++            return;
++        }
++        if(!is_int(entry.bus, 1, 0xFE)) fail(what + ": bus must be 1 to 0xFE");
++        if(entry.bus <= last)
++        {
++            fail(what + ": bus 0x" + entry.bus.toString(16) + " must be above 0x" + last.toString(16) +
++                ", the last bus number the hierarchies before it take");
++        }
++        const ports = entry.root_ports;
++        if(!Array.isArray(ports) || ports.length < 1 || ports.length > ROOT_PORTS_MAX) fail(what + ": root_ports must list 1 to " + ROOT_PORTS_MAX + " root ports");
++        let buses = 0;
++        const root_ports = ports.map((port, n) => {
++            const port_what = what + " root port " + n;
++            const port_fail = failer("pcie_host_bridges " + port_what);
++            if(!port || typeof port !== "object") port_fail("must be an object");
++            const ids = ids_of(port, { vendor_id: DEFAULT_ROOT_PORT.vendor_id,
++                device_id: port.vendor_id === undefined ? DEFAULT_ROOT_PORT.device_id + n : undefined,
++                revision: DEFAULT_ROOT_PORT.revision }, port_fail);
++            const link = link_of(port, DEFAULT_ROOT_PORT, port_fail);
++            const slot = port.slot === undefined ? -1 : port.slot;
++            if(slot !== -1 && !is_int(slot, 0, 0x1FFF)) port_fail("slot must be a physical slot number, 0 to 8191");
++            const behind = behind_port(port, link, "pcie_host_bridges " + port_what);
++            buses += behind.buses;
++            return { vendor_id: ids.vendor_id, device_id: ids.device_id, revision: ids.revision,
++                device: n, link_speed: link.link_speed, link_width: link.link_width, slot,
++                switch: behind.switch, endpoint: behind.endpoint };
++        });
++        const last_bus = entry.bus + buses;
++        if(last_bus > 0xFF) fail(what + ": its hierarchy needs bus numbers up to 0x" + last_bus.toString(16) + " (at most 0xFF)");
++        last = last_bus;
++        bridges.push({ bus: entry.bus, last_bus, numa_node: node_of(entry, what), root_ports });
++    });
++    if(root_numa_node === -1 && machine.numa_nodes > 0 && bridges.length)
++    {
++        fail("with settings.numa, give bus 0's node too ({ bus: 0, numa_node })");
++    }
++    return { bridges, root_numa_node };
++}
++
++/**
++ * The address ranges a host bridge's _CRS can have at most (its fixed
++ * size): the I/O window and the two memory windows (memory, prefetchable)
++ * of each root port
++ * @param {PCIeHostBridgeConfig} bridge
++ * @return {{io: number, memory: number}}
++ */
++export function host_bridge_window_slots(bridge)
++{
++    return { io: bridge.root_ports.length, memory: 2 * bridge.root_ports.length };
++}
++
++/**
++ * The size of the configuration-only BARs of every endpoint
++ * @param {!Array<?PCIeEndpointConfig>} endpoints
++ * @return {number}
++ */
++export function bar_total(endpoints)
++{
++    let total = 0;
++    for(const endpoint of endpoints)
++    {
++        for(const bar of endpoint ? endpoint.bars : [])
++        {
++            total += bar ? bar.size : 0;
++        }
++    }
++    return total;
++}
++
++/**
++ * The endpoints of the host bridges
++ * @param {!Array<PCIeHostBridgeConfig>} bridges
++ * @return {!Array<PCIeEndpointConfig>}
++ */
++export function host_bridge_endpoints(bridges)
++{
++    const endpoints = [];
++    for(const bridge of bridges)
++    {
++        for(const port of bridge.root_ports)
++        {
++            if(port.endpoint) endpoints.push(port.endpoint);
++            if(port.switch) endpoints.push(...port.switch.downstream);
++        }
++    }
++    dbg_assert(endpoints.every(e => !!e));
++    return endpoints;
++}
+diff --git a/src/platform.js b/src/platform.js
+index fbb45123e..7df190ec8 100644
+--- a/src/platform.js
++++ b/src/platform.js
+@@ -6,6 +6,7 @@
+ import { dbg_assert } from "./log.js";
+ import { h } from "./lib.js";
+ import { MACHINE_TYPES, MAX_CORES, Q35_ROOT_PORTS_MAX } from "./machine_options.js";
++import { host_bridges_of, PCIeHostBridgeConfig } from "./pcie_topology.js";
+ 
+ 
+ export const LAPIC_ADDRESS = 0xFEE00000;
+@@ -220,6 +221,8 @@ const PARALLEL_PORTS = [
+  *     hpet: boolean,
+  *     smbus: boolean,
+  *     numa: ?{nodes: !Array<{cpus: !Array<number>, base: number, size: number}>, distances: !Array<!Array<number>>},
++ *     pcie_host_bridges: !Array<PCIeHostBridgeConfig>,
++ *     pci_root_numa_node: number,
+  * }}
+  */
+ export var Platform;
+@@ -367,6 +370,10 @@ export function create_platform(settings, memory_size)
+     // where SeaBIOS allocates the BARs; with UEFI where OVMF does, below its
+     // ECAM window (which the tables leave out of the PCI window)
+     const uefi = !!settings.firmware && settings.firmware.type === "uefi";
++
++    // further PCI Express host bridges (settings.pcie_host_bridges, src/pcie_topology.js)
++    const host_bridges = host_bridges_of(settings, { q35, uefi, root_ports, numa_nodes: numa ? numa.nodes.length : 0 });
++
+     const pci_mmio_start = q35 ? (uefi ? ovmf_pci_mmio_start(memory_size) : Q35_PCI_MMIO_START) :
+         Math.ceil(memory_size / 0x10000000) * 0x10000000;
+ 
+@@ -416,6 +423,11 @@ export function create_platform(settings, memory_size)
+         // NUMA (settings.numa): null, or the nodes with their cores and their
+         // RAM, and the distances; described by the SRAT and SLIT tables
+         numa,
++        // further PCI Express host bridges, each the root of its bus number
++        // range, with root ports and what is behind them; and bus 0's NUMA
++        // node (-1: none). The DSDT describes them (_BBN, _PXM, _CRS).
++        pcie_host_bridges: host_bridges.bridges,
++        pci_root_numa_node: host_bridges.root_numa_node,
+     };
+ 
+     check_platform(platform);
+diff --git a/tests/devices/acpi_tables.js b/tests/devices/acpi_tables.js
+index e0d08ab4e..203f5560d 100755
+--- a/tests/devices/acpi_tables.js
++++ b/tests/devices/acpi_tables.js
+@@ -386,7 +386,10 @@ function write_installed_tables(dir, settings = { uart1: true })
+ 
+ for(const [label, settings, names] of IASL ? [["", undefined, ["dsdt", "facp", "apic", "facs"]],
+     [" (Q35)", { machine_type: "q35" }, ["dsdt", "facp", "apic", "facs", "mcfg"]],
+-    [" (Q35 with the HPET)", { machine_type: "q35", hpet: true }, ["dsdt", "facp", "apic", "facs", "mcfg", "hpet"]]] : [])
++    [" (Q35 with the HPET)", { machine_type: "q35", hpet: true }, ["dsdt", "facp", "apic", "facs", "mcfg", "hpet"]],
++    [" (Q35 with further host bridges)", { machine_type: "q35", pcie_root_ports: 1, pcie_host_bridges: [
++        { bus: 0x40, root_ports: [{ endpoint: { vendor_id: 0x10DE, device_id: 0x20B0, class_code: 0x030200 } }, {}] },
++        { bus: 0x80, root_ports: [{}] }] }, ["dsdt", "facp", "apic", "facs", "mcfg"]]] : [])
+ {
+     test("iasl disassembles every table and recompiles the DSDT without errors" + label, () => {
+         const dir = fs.mkdtempSync(path.join(os.tmpdir(), "v86-acpi-"));
+diff --git a/tests/devices/pcie_topology.js b/tests/devices/pcie_topology.js
+new file mode 100755
+index 000000000..e8eba5da7
+--- /dev/null
++++ b/tests/devices/pcie_topology.js
+@@ -0,0 +1,387 @@
++#!/usr/bin/env node
++
++// The PCI Express topology options of the Q35 machine (src/pcie_topology.js,
++// src/pcie_switch.js), driven through configuration space; no guest code
++// runs: pcie_tree behind the ICH9 root ports and pcie_host_bridges, further
++// root buses with root ports, switches and endpoints. The buses are numbered
++// the way SeaBIOS does it (src/fw/pciinit.c: bus 0 depth first, then each
++// further root bus from its number), then: the hierarchy that configuration
++// routing reaches, the identities, capabilities and links, read-only bits,
++// endpoint BARs, the fw_cfg file the firmware finds the root buses by, the
++// host bridges' ACPI description (_BBN, _PXM, _CRS from the windows the
++// firmware programs) and snapshots. Validation of the options. With a guest:
++// the component tests of platform/machine/v64 (lspci, lstopo, sysfs).
++
++import assert from "node:assert/strict";
++import url from "node:url";
++
++const __dirname = url.fileURLToPath(new URL(".", import.meta.url));
++process.on("unhandledRejection", exn => { throw exn; });
++
++const TEST_RELEASE_BUILD = +process.env.TEST_RELEASE_BUILD;
++const { V86 } = await import(TEST_RELEASE_BUILD ? "../../build/libv86.mjs" : "../../src/main.js");
++const { create_platform } = await import("../../src/platform.js");
++const { build_acpi_tables } = await import("../../src/acpi_tables.js");
++
++let failed = 0, passed = 0;
++async function test(name, f)
++{
++    try
++    {
++        await f();
++        passed++;
++        console.log("ok - " + name);
++    }
++    catch(e)
++    {
++        failed++;
++        console.log("FAIL - " + name);
++        console.log(e);
++    }
++}
++
++const GPU = { vendor_id: 0x10DE, device_id: 0x20B0, class_code: 0x030200, revision: 0xA1, subsystem_vendor_id: 0x10DE, subsystem_id: 0x134F,
++    bars: [{ size: 16 << 20 }, { size: 64 << 20, prefetchable: true }, null, { size: 32 << 20, prefetchable: true }] };
++const NIC = { vendor_id: 0x15B3, device_id: 0x101B, class_code: 0x020000, link_speed: 4, link_width: 16, bars: [{ size: 32 << 20, prefetchable: true }] };
++const NVME = { vendor_id: 0x144D, device_id: 0xA808, class_code: 0x010802, link_speed: 3, link_width: 4, bars: [{ size: 16 << 10 }] };
++const node_bridge = (bus, node) => ({ bus, numa_node: node, root_ports: [
++    { switch: { downstream: [GPU, Object.assign({}, GPU, { link_trained: { width: 8 } })] }, slot: 2 * node + 1 },
++    { endpoint: NIC },
++    { endpoint: NVME, link_width: 4 },
++] });
++const SETTINGS = {
++    machine_type: "q35",
++    cpu_cores: 4,
++    cpu_sockets: 2,
++    memory_size: 64 << 20,
++    numa: { nodes: [{ cpus: [0, 1], memory_size: 32 << 20 }, { cpus: [2, 3], memory_size: 32 << 20 }] },
++    pcie_root_ports: 2,
++    pcie_tree: [{ root_port: 0, endpoint: { vendor_id: 0x8086, device_id: 0x0953, class_code: 0x010802 } }],
++    pcie_host_bridges: [{ bus: 0, numa_node: 0 }, node_bridge(0x40, 0), node_bridge(0x80, 1)],
++};
++
++const emulator = new V86(Object.assign({
++    graphics_adapter: "bochs_vga",
++    bios: { url: __dirname + "/../../bios/seabios.bin" },
++    vga_bios: { url: __dirname + "/../../bios/vgabios.bin" },
++    autostart: false,
++    log_level: 0,
++}, SETTINGS));
++await new Promise(resolve => emulator.add_listener("emulator-loaded", resolve));
++
++const cpu = emulator.v86.cpu;
++const pci = cpu.devices.pci;
++const read = (bdf, offset, size = 4) => pci.config_read(bdf, offset, size) >>> 0;
++const write = (bdf, offset, value, size = 4) => pci.config_write(bdf, offset, size, value);
++const BDF = (bus, device, fn = 0) => bus << 8 | device << 3 | fn;
++const capability = (bdf, id) => {
++    for(let at = read(bdf, 0x34, 1); at; at = read(bdf, at + 1, 1))
++    {
++        if(read(bdf, at, 1) === id) return at;
++    }
++    return 0;
++};
++
++/** The functions on a bus, as SeaBIOS's foreachbdf finds them (functions 1-7 of multi-function devices) */
++function functions_on(bus)
++{
++    const found = [];
++    for(let device = 0; device < 32; device++)
++    {
++        if((read(BDF(bus, device), 0) & 0xFFFF) === 0xFFFF) continue;
++        const functions = read(BDF(bus, device), 0x0E, 1) & 0x80 ? 8 : 1;
++        for(let fn = 0; fn < functions; fn++)
++        {
++            if((read(BDF(bus, device, fn), 0) & 0xFFFF) !== 0xFFFF) found.push(BDF(bus, device, fn));
++        }
++    }
++    return found;
++}
++
++/**
++ * SeaBIOS's bus numbering (pci_bios_init_bus): bus 0's bridges depth
++ * first, then every bus number above as a possible root (etc/extra-pci-roots)
++ */
++function number_buses()
++{
++    let pci_bus = 0;
++    const init_bus = bus => {
++        const bridges = functions_on(bus).filter(bdf => read(bdf, 0x0A, 2) === 0x0604);
++        for(const bdf of bridges)
++        {
++            write(bdf, 0x19, 255, 1);
++            write(bdf, 0x1A, 0, 1);
++        }
++        for(const bdf of bridges)
++        {
++            write(bdf, 0x18, bus, 1);
++            const secondary = ++pci_bus;
++            write(bdf, 0x19, secondary, 1);
++            write(bdf, 0x1A, 255, 1);
++            init_bus(secondary);
++            write(bdf, 0x1A, pci_bus, 1);
++        }
++    };
++    init_bus(0);
++    while(pci_bus < 0xFF)
++    {
++        pci_bus++;
++        init_bus(pci_bus);
++    }
++}
++
++/** The functions configuration routing reaches: bdf -> vendor:device */
++function scan()
++{
++    const found = {};
++    for(let bus = 0; bus < 256; bus++)
++    {
++        for(const bdf of functions_on(bus))
++        {
++            found[bdf.toString(16).padStart(4, "0")] = read(bdf, 0).toString(16).padStart(8, "0");
++        }
++    }
++    return found;
++}
++
++number_buses();
++const bus_of = bdf => read(bdf, 0x19, 1);
++// bus 0: 00:1c.0 (01, the pcie_tree endpoint), 00:1c.1 (02); host bridge 0x40:
++// root port 40:00.0 -> 41 (switch upstream) -> 42 (internal) -> 43, 44 (GPUs);
++// root port 40:01.0 -> 45 (NIC); root port 40:02.0 -> 46 (NVMe); and so for 0x80
++const EXPECTED = {
++    "0100": "09538086",
++    "4000": "20308086", "4008": "20318086", "4010": "20328086",
++    "4100": "874710b5", "4200": "874710b5", "4208": "874710b5", "4300": "20b010de", "4400": "20b010de",
++    "4500": "101b15b3", "4600": "a808144d",
++    "8000": "20308086", "8008": "20318086", "8010": "20328086",
++    "8100": "874710b5", "8200": "874710b5", "8208": "874710b5", "8300": "20b010de", "8400": "20b010de",
++    "8500": "101b15b3", "8600": "a808144d",
++};
++
++await test("the firmware's numbering reaches every function, and only there", () => {
++    const found = scan();
++    const behind_bus_0 = Object.fromEntries(Object.entries(found).filter(([bdf]) => bdf >= "0100"));
++    assert.deepEqual(behind_bus_0, EXPECTED);
++    assert.equal(bus_of(BDF(0, 0x1C, 1)), 2, "bus 0's hierarchy: 1, 2");
++    assert.deepEqual([read(BDF(0x40, 0), 0x18, 1), bus_of(BDF(0x40, 0)), read(BDF(0x40, 0), 0x1A, 1)], [0x40, 0x41, 0x44]);
++    assert.deepEqual([bus_of(BDF(0x40, 1)), bus_of(BDF(0x40, 2))], [0x45, 0x46]);
++    assert.equal(read(BDF(0x3F, 0), 0), 0xFFFFFFFF, "bus numbers between the hierarchies answer nothing");
++    assert.equal(read(BDF(0x47, 0), 0), 0xFFFFFFFF);
++    assert.equal(read(BDF(0x40, 3), 0), 0xFFFFFFFF, "three root ports");
++    assert.equal(read(BDF(0x43, 1), 0), 0xFFFFFFFF, "only device 0 behind a downstream port");
++});
++
++await test("root ports: identity, header, capabilities (PCI Express root port, MSI), link, slot", () => {
++    const port = BDF(0x40, 0);
++    assert.equal(read(port, 0x08) >>> 8, 0x060400);
++    assert.equal(read(port, 0x08) & 0xFF, 0x04, "revision");
++    assert.equal(read(port, 0x0E, 1), 0x01, "type 1 header");
++    assert.equal(read(port, 0x3D, 1), 0, "no interrupt pin");
++    const chain = [];
++    for(let at = read(port, 0x34, 1); at; at = read(port, at + 1, 1)) chain.push([at, read(port, at, 1)]);
++    assert.deepEqual(chain, [[0x40, 0x10], [0x80, 0x05]], "PCI Express, MSI");
++    assert.equal(read(port, 0x42, 2), 0x0142, "PCI Express 2, root port, slot implemented");
++    assert.equal(read(port, 0x4C) & 0x3FF, 3 | 16 << 4, "LnkCap: 8 GT/s, x16");
++    assert.ok(read(port, 0x4C) & 1 << 20, "data link layer link active reporting");
++    assert.equal(read(port, 0x52, 2) & 0x23FF, 3 | 16 << 4 | 0x2000, "LnkSta: 8 GT/s x16 (the switch's), link active");
++    assert.equal(read(port, 0x54) >>> 19, 1, "physical slot 1");
++    assert.equal(read(port, 0x5A, 2) & 0x40, 0x40, "presence detected");
++    assert.equal(read(port, 0x6C) & 0xFE, 0x0E, "LnkCap2: 2.5, 5, 8 GT/s");
++    assert.equal(read(port, 0x70, 2) & 0xF, 3, "LnkCtl2: target 8 GT/s");
++    assert.equal(read(BDF(0x40, 1), 0x42, 2), 0x0042, "port without slot");
++    assert.equal(read(BDF(0x40, 2), 0x52, 2) & 0x3FF, 3 | 4 << 4, "LnkSta of the x4 port to the x4 NVMe: 8 GT/s x4");
++    assert.equal(read(BDF(0x40, 2), 0x4C) >>> 24, 2, "port number");
++    assert.equal(read(port, 0x100), 0, "no extended capabilities");
++});
++
++await test("switch ports and endpoints: types, links as trained, BARs, no interrupt", () => {
++    assert.equal(read(BDF(0x41, 0), 0x42, 2), 0x0052, "upstream port");
++    assert.equal(read(BDF(0x42, 1), 0x42, 2), 0x0062, "downstream port");
++    const gpu = BDF(0x43, 0), slow_gpu = BDF(0x44, 0);
++    assert.equal(read(gpu, 0x42, 2), 0x0002, "endpoint");
++    assert.equal(read(gpu, 0x08), 0x030200A1, "class, revision");
++    assert.equal(read(gpu, 0x2C), 0x134F10DE, "subsystem");
++    assert.equal(read(gpu, 0x3D, 1), 0, "no interrupt pin");
++    assert.equal(read(gpu, 0x4C) & 0x3FF, 4 | 16 << 4, "GPU LnkCap: 16 GT/s x16");
++    assert.equal(read(gpu, 0x52, 2) & 0x3FF, 3 | 16 << 4, "GPU LnkSta: 8 GT/s x16 (the switch is Gen3)");
++    assert.equal(read(slow_gpu, 0x52, 2) & 0x3FF, 3 | 8 << 4, "link_trained: x8");
++    assert.equal(read(BDF(0x42, 1), 0x52, 2) & 0x3FF, 3 | 8 << 4, "and so the downstream port's");
++    assert.equal(read(BDF(0x45, 0), 0x52, 2) & 0x3FF, 3 | 16 << 4, "NIC LnkSta: the root port's 8 GT/s");
++    assert.equal(read(BDF(1, 0), 0x52, 2) & 0x3FF, 1 | 1 << 4, "behind an ICH9 root port: 2.5 GT/s x1");
++    // BARs: sizes, prefetchable, none where null, placed where the guest writes them
++    const sizes = [];
++    for(let bar = 0; bar < 6; bar++)
++    {
++        const offset = 0x10 + 4 * bar;
++        write(gpu, offset, 0xFFFFFFFF);
++        sizes.push(read(gpu, offset));
++        write(gpu, offset, 0);
++    }
++    assert.deepEqual(sizes, [0xFF000000, 0xFC000008, 0, 0xFE000008, 0, 0]);
++    write(gpu, 0x14, 0xD0000000);
++    assert.equal(read(gpu, 0x14), 0xD0000008);
++    assert.equal(cpu.mmap_read32(0xD0000000) >>> 0, 0xFFFFFFFF, "nothing answers there");
++    write(gpu, 0x14, 0);
++});
++
++await test("read-only capability bits keep their values; control registers are written", () => {
++    const gpu = BDF(0x43, 0);
++    const lnkcap = read(gpu, 0x4C), lnksta = read(gpu, 0x52, 2);
++    write(gpu, 0x4C, 0);
++    write(gpu, 0x50, 0xFFFFFFFF);
++    assert.equal(read(gpu, 0x4C), lnkcap);
++    assert.equal(read(gpu, 0x52, 2), lnksta, "link status");
++    assert.equal(read(gpu, 0x50, 2), 0x0FDB, "link control (retrain reads as 0)");
++    write(gpu, 0x50, 0, 2);
++    write(gpu, 0x48, 0x2810, 2);
++    assert.equal(read(gpu, 0x48, 2), 0x2810, "device control");
++    write(gpu, 0x48, 0, 2);
++    write(gpu, 0x40, 0xFFFFFFFF);
++    assert.equal(read(gpu, 0x40), 0x00020010, "capability header");
++    write(BDF(0x40, 0), 0x200, 0x12345678);
++    assert.equal(read(BDF(0x40, 0), 0x200), 0, "extended space");
++    const msi = capability(BDF(0x40, 0), 0x05);
++    write(BDF(0x40, 0), msi, 0xFFFFFFFF);
++    assert.equal(read(BDF(0x40, 0), msi) >>> 16, 0x81, "MSI: enable written, 64-bit, one message");
++    write(BDF(0x40, 0), msi + 2, 0, 2);
++});
++
++await test("fw_cfg: etc/extra-pci-roots counts the further root buses", () => {
++    const file = cpu.option_roms.find(rom => rom.name === "etc/extra-pci-roots");
++    assert.deepEqual(Array.from(file.data), [2, 0, 0, 0, 0, 0, 0, 0]);
++});
++
++/** The address space descriptors of a host bridge's _CRS, from the DSDT's bytes */
++function crs_of(dsdt, device)
++{
++    const at = dsdt.indexOf(device);
++    const crs = dsdt.indexOf("_CRS", at);
++    // NameOp _CRS BufferOp PkgLength BufferSize bytes... (end tag 0x79)
++    let o = crs + 5;
++    o += (dsdt[o] >> 6) + 1;
++    o += dsdt[o] === 0x0A ? 2 : dsdt[o] === 0x0B ? 3 : 1;
++    const ranges = [];
++    const le = (p, n) => { let v = 0; for(let i = n - 1; i >= 0; i--) v = v * 256 + dsdt[p + i]; return v; };
++    while(dsdt[o] !== 0x79)
++    {
++        if(dsdt[o] === 0x88) ranges.push([["memory", "io", "bus"][dsdt[o + 3]], le(o + 8, 2), le(o + 10, 2)]);
++        else if(dsdt[o] === 0x87) ranges.push(["memory", le(o + 10, 4), le(o + 14, 4)]);
++        const large = dsdt[o] & 0x80;
++        o += large ? 3 + le(o + 1, 2) : 1 + (dsdt[o] & 7);
++    }
++    return ranges;
++}
++
++const dsdt_of = assigned => {
++    const built = build_acpi_tables(cpu.platform, 0x600, assigned);
++    const { offset } = built.layout["DSDT"];
++    const length = built.tables[offset + 4] | built.tables[offset + 5] << 8 | built.tables[offset + 6] << 16;
++    return { dsdt: Buffer.from(built.tables.subarray(offset, offset + length)), built };
++};
++
++await test("the host bridges' _CRS: the windows the firmware programmed, taken out of bus 0's", () => {
++    // what SeaBIOS might program: the switch's window, the NIC's prefetchable window
++    write(BDF(0x40, 0), 0x04, 0x0006, 2);
++    write(BDF(0x40, 0), 0x20, 0xC10FC000);              // memory 0xC0000000-0xC10FFFFF
++    write(BDF(0x40, 0), 0x24, 0xC7F1C401);              // prefetchable 0xC4000000-0xC7FFFFFF
++    write(BDF(0x40, 1), 0x24, 0xD1F1D001);              // prefetchable 0xD0000000-0xD1FFFFFF
++    write(BDF(0x80, 2), 0x1C, 0x2020, 2);               // I/O 0x2000-0x2FFF
++    const ranges = cpu.devices.pcie_host_bridges.map(bridge => bridge.ranges());
++    assert.deepEqual(ranges, [
++        { io: [], memory: [[0xC0000000, 0xC10FFFFF], [0xC4000000, 0xC7FFFFFF], [0xD0000000, 0xD1FFFFFF]] },
++        { io: [[0x2000, 0x2FFF]], memory: [] },
++    ]);
++    const { dsdt } = dsdt_of(ranges);
++    assert.deepEqual(crs_of(dsdt, "PC40"), [["bus", 0x40, 0x7F],
++        ["memory", 0xC0000000, 0xC10FFFFF], ["memory", 0xC4000000, 0xC7FFFFFF], ["memory", 0xD0000000, 0xD1FFFFFF]]);
++    assert.deepEqual(crs_of(dsdt, "PC80"), [["bus", 0x80, 0xFF], ["io", 0x2000, 0x2FFF]]);
++    assert.deepEqual(crs_of(dsdt, "PCI0"), [["bus", 0, 0x3F],
++        ["io", 0, 0x0CF7], ["io", 0x0D00, 0x1FFF], ["io", 0x3000, 0xFFFF],
++        ["memory", 0xA0000, 0xBFFFF], ["memory", 0xC1100000, 0xC3FFFFFF], ["memory", 0xC8000000, 0xCFFFFFFF], ["memory", 0xD2000000, 0xFEBFFFFF]]);
++    for(const offset of [0x20, 0x24]) write(BDF(0x40, 0), offset, 0);
++    write(BDF(0x40, 1), 0x24, 0);
++    write(BDF(0x80, 2), 0x1C, 0, 2);
++});
++
++await test("the host bridges' _BBN and _PXM; the tables keep their size and loader", () => {
++    const { dsdt, built } = dsdt_of([]);
++    const name_int = (device, name) => {
++        const at = dsdt.indexOf(name, dsdt.indexOf(device));
++        return dsdt[at + 4] === 0x0A ? dsdt[at + 5] : dsdt[at + 4] === 0x01 ? 1 : dsdt[at + 4] === 0x00 ? 0 : -1;
++    };
++    assert.deepEqual([name_int("PC40", "_BBN"), name_int("PC40", "_PXM"), name_int("PC80", "_BBN"), name_int("PC80", "_PXM")], [0x40, 0, 0x80, 1]);
++    assert.equal(name_int("PCI0", "_PXM"), 0, "bus 0's node");
++    const many = dsdt_of([{ io: [[0x1000, 0x1FFF], [0x3000, 0x3FFF], [0x5000, 0x5FFF]], memory: [[0xC0000000, 0xC00FFFFF], [0xC0200000, 0xC02FFFFF],
++        [0xC0400000, 0xC04FFFFF], [0xC0600000, 0xC06FFFFF], [0xC0800000, 0xC08FFFFF], [0xC0A00000, 0xC0AFFFFF]] },
++        { io: [[0x7000, 0x7FFF]], memory: [[0xE0000000, 0xE00FFFFF]] }]);
++    assert.ok(many.dsdt.length > dsdt.length, "more ranges, a longer DSDT");
++    assert.equal(many.built.tables.length, built.tables.length, "the file keeps its size");
++    assert.deepEqual(many.built.loader, built.loader, "and the loader its commands");
++    assert.equal(crs_of(many.dsdt, "PC40").length, 1 + 3 + 6);
++});
++
++const state = await emulator.save_state();
++await test("snapshot: the hierarchy and its bus numbers come back", async () => {
++    const before = scan();
++    write(BDF(0x40, 0), 0x18, 0);
++    write(BDF(0x80, 0), 0x18, 0);
++    assert.notDeepEqual(scan(), before);
++    await emulator.restore_state(state);
++    assert.deepEqual(scan(), before);
++    assert.equal(read(BDF(0x44, 0), 0x52, 2) & 0x3FF, 3 | 8 << 4);
++});
++emulator.destroy();
++
++await test("validation of pcie_host_bridges", () => {
++    const q35 = { machine_type: "q35", pcie_root_ports: 2 };
++    const make = (host_bridges, more) => create_platform(Object.assign({}, q35, { pcie_host_bridges: host_bridges }, more), 64 << 20);
++    const port = { endpoint: GPU };
++    assert.deepEqual(make([{ bus: 0x10, root_ports: [port] }]).pcie_host_bridges.map(b => [b.bus, b.last_bus, b.numa_node]), [[0x10, 0x11, -1]]);
++    assert.throws(() => make([{ bus: 2, root_ports: [port] }]), /bus 0x2 must be above 0x2/, "bus 0's hierarchy: the two ICH9 root ports");
++    assert.throws(() => make([{ bus: 3, root_ports: [port] }], { pcie_tree: [{ root_port: 0, switch: { downstream: [GPU] } }] }), /above 0x4/);
++    assert.throws(() => make([{ bus: 0x10, root_ports: [{ switch: { downstream: [GPU, GPU] } }] }, { bus: 0x13, root_ports: [port] }]), /above 0x14/);
++    assert.throws(() => make([{ bus: 0xFE, root_ports: [port, port] }]), /up to 0x100/);
++    assert.throws(() => make([{ bus: 0x10, root_ports: [] }]), /root_ports must list 1 to 32/);
++    assert.throws(() => make([{ bus: 0x10, root_ports: [{ switch: { downstream: [GPU] }, endpoint: GPU }] }]), /either switch or endpoint/);
++    assert.throws(() => make([{ bus: 0x10, numa_node: 0, root_ports: [port] }]), /numa_node needs settings.numa/);
++    const numa = { cpu_cores: 2, numa: { nodes: [{ cpus: [0], memory_size: 32 << 20 }, { cpus: [1], memory_size: 32 << 20 }] } };
++    assert.throws(() => make([{ bus: 0x10, root_ports: [port] }], numa), /numa_node must be a node/);
++    assert.throws(() => make([{ bus: 0x10, numa_node: 2, root_ports: [port] }], numa), /numa_node must be a node/);
++    assert.throws(() => make([{ bus: 0x10, numa_node: 1, root_ports: [port] }], numa), /give bus 0's node too/);
++    assert.throws(() => make([{ bus: 0x10, numa_node: 1, root_ports: [port] }, { bus: 0, numa_node: 0 }], numa), /bus 0 must be the first entry/);
++    assert.equal(make([{ bus: 0, numa_node: 1 }, { bus: 0x10, numa_node: 0, root_ports: [port] }], numa).pci_root_numa_node, 1);
++    assert.throws(() => create_platform({ pcie_host_bridges: [{ bus: 0x10, root_ports: [port] }] }, 64 << 20), /requires machine_type "q35"/);
++    assert.throws(() => make([{ bus: 0x10, root_ports: [port] }], { firmware: { type: "uefi" } }), /requires SeaBIOS/);
++    const endpoint = more => make([{ bus: 0x10, root_ports: [{ endpoint: Object.assign({}, GPU, more) }] }]);
++    assert.throws(() => endpoint({ link_speed: 6 }), /link_speed must be 1/);
++    assert.throws(() => endpoint({ link_width: 3 }), /link_width must be one of/);
++    assert.throws(() => endpoint({ link_trained: { speed: 4 } }), /link_trained.speed must be 1 to 3/, "the root port is Gen3");
++    assert.throws(() => endpoint({ bars: [{ size: 3 << 20 }] }), /power of two/);
++    assert.throws(() => endpoint({ bars: [{ size: 2 << 30 }] }), /power of two from 4 KiB to 1 GiB/);
++    assert.throws(() => endpoint({ bars: new Array(7).fill(null) }), /at most 6/);
++    assert.throws(() => endpoint({ class_code: 0x060400 }), /bridge class/);
++    assert.throws(() => make([{ bus: 0x10, root_ports: [{ vendor_id: 0x1234 }] }]), /device_id must be/);
++});
++
++await test("the endpoints' BARs must fit into the PCI memory window", async () => {
++    const huge = Object.assign({}, GPU, { bars: [{ size: 1 << 30 }] });
++    const machine = new V86({
++        graphics_adapter: "bochs_vga",
++        bios: { url: __dirname + "/../../bios/seabios.bin" },
++        machine_type: "q35",
++        memory_size: 64 << 20,
++        pcie_host_bridges: [{ bus: 0x10, root_ports: [{ endpoint: huge }] }],
++        autostart: false,
++        log_level: 0,
++    });
++    const error = await new Promise(resolve => {
++        machine.add_listener("emulator-error", resolve);
++        machine.add_listener("emulator-loaded", () => resolve(null));
++    });
++    assert.match(String(error && error.message), /don't fit into the PCI memory window/);
++    machine.destroy();
++});
++
++console.log((failed ? "FAIL" : "PASS") + ": " + passed + " PCI Express topology tests passed, " + failed + " failed");
++process.exit(failed ? 1 : 0);
+diff --git a/v86.d.ts b/v86.d.ts
+index ecbec8014..0030504ea 100644
+--- a/v86.d.ts
++++ b/v86.d.ts
+@@ -576,10 +576,19 @@ export interface PCIeRootPortPlacement {
+ export type V86CPUFeature = "SSSE3" | "SSE4.1" | "SSE4.2" | "XSAVE" | "AVX" | "AVX2" | "FMA" | "F16C" |
+     "BMI1" | "BMI2" | "LZCNT" | "MOVBE" | "XSAVEOPT" | "XSAVEC" | "XGETBV1" | "XSAVES";
+ 
++/** How a PCI Express link trained, at most the lower of its two ends' speed and width */
++export interface PCIeLinkTrained {
++    /** 1: 2.5 GT/s ... 5: 32 GT/s */
++    speed?: number;
++    /** lanes */
++    width?: number;
++}
++
+ /**
+- * Emulator instance constructor options.
++ * A configuration-space-only PCI Express endpoint (V86Options.pcie_tree,
++ * pcie_host_bridges): a type 0 header with these IDs and class and a PCI
++ * Express capability; no interrupt and no function
+  */
+-/** A configuration-space-only PCI Express endpoint (V86Options.pcie_tree) */
+ export interface PCIeEndpoint {
+     vendor_id: number;
+     device_id: number;
+@@ -588,12 +597,58 @@ export interface PCIeEndpoint {
+     revision?: number;
+     subsystem_vendor_id?: number;
+     subsystem_id?: number;
+-    /** 1: 2.5 GT/s ... 4: 16 GT/s (default 4) */
++    /** Link capability: 1: 2.5 GT/s, 2: 5, 3: 8, 4: 16, 5: 32 GT/s (default 4) */
++    link_speed?: number;
++    /** Link capability: lanes, 1, 2, 4, 8, 12, 16 or 32 (default 16) */
++    link_width?: number;
++    /** The link to the port above trained lower than both ends could (a degraded link) */
++    link_trained?: PCIeLinkTrained;
++    /**
++     * Memory BARs by number (null: none), 32-bit, a power of two from 4 KiB
++     * to 1 GiB: the firmware assigns them and lspci -v shows them, but
++     * nothing answers there (reads are all ones, writes are dropped). They
++     * share the PCI memory window below 4 GiB (about 1 GiB on q35).
++     * @example [{ size: 16 << 20 }, { size: 64 << 20, prefetchable: true }, null, { size: 32 << 20, prefetchable: true }]
++     */
++    bars?: ({ size: number; prefetchable?: boolean } | null)[];
++}
++
++/** A PCI Express switch: an upstream port and one downstream port per endpoint */
++export interface PCIeSwitch {
++    /** 1 to 32 endpoints, one behind each downstream port */
++    downstream: PCIeEndpoint[];
++    /** Every port's IDs (default: a PLX PEX 8747, 10b5:8747 rev ca) */
++    vendor_id?: number;
++    device_id?: number;
++    revision?: number;
++    /** Every port's link capability (default 3: 8 GT/s, 16 lanes) */
+     link_speed?: number;
+-    /** lanes (default 16) */
+     link_width?: number;
++    /** The link to the port above trained lower than both ends could */
++    link_trained?: PCIeLinkTrained;
+ }
+ 
++/**
++ * A root port of a PCI Express host bridge (V86Options.pcie_host_bridges):
++ * device n of its root bus, with a switch, an endpoint or nothing behind it
++ */
++export interface PCIeRootPort {
++    switch?: PCIeSwitch;
++    endpoint?: PCIeEndpoint;
++    /** Default: an Intel Xeon Scalable root port, 8086:2030 + n rev 04 */
++    vendor_id?: number;
++    device_id?: number;
++    revision?: number;
++    /** Link capability (default 3: 8 GT/s, 16 lanes) */
++    link_speed?: number;
++    link_width?: number;
++    /** A physical slot number: the port has a slot (not hot pluggable) */
++    slot?: number;
++}
++
++/**
++ * Emulator instance constructor options.
++ */
+ export interface V86Options {
+     /** Keep CPU, JIT, RAM and synchronous devices in a dedicated browser Worker.
+      * Defaults to false for the library. The demo UI enables it by default.
+@@ -1128,22 +1183,40 @@ export interface V86Options {
+ 
+     /**
+      * machine_type "q35" only: PCI Express switches and endpoints in the
+-     * root ports' slots (pcie_root_ports). An entry puts either a switch
+-     * (an upstream port and one downstream port per endpoint, default IDs
+-     * of a PLX PEX 8747) or a single endpoint behind root port root_port.
+-     * Endpoints have the given IDs and class and a PCI Express capability
+-     * only: no BARs, no interrupt, no function (for lspci and lstopo). Not
+-     * hot pluggable. All of them are in the NUMA node of the (single) host
+-     * bridge, i.e. none.
++     * ICH9 root ports' slots (pcie_root_ports). An entry puts either a
++     * switch or a single endpoint behind root port root_port (for lspci and
++     * lstopo; see PCIeEndpoint). Not hot pluggable. Their links to the ICH9
++     * root ports train at those ports' 2.5 GT/s x1. They are on bus 0's
++     * host bridge, in its NUMA node (pcie_host_bridges' bus 0 entry, or none).
+      * @example [{ root_port: 0, switch: { downstream: [gpu, gpu] } }, { root_port: 1, endpoint: gpu }]
+      *     with gpu = { vendor_id: 0x10DE, device_id: 0x20B0, class_code: 0x030200, revision: 0xA1 }
+      */
+     pcie_tree?: {
+         root_port: number;
+-        switch?: { downstream: PCIeEndpoint[]; vendor_id?: number; device_id?: number; revision?: number; link_speed?: number; link_width?: number };
++        switch?: PCIeSwitch;
+         endpoint?: PCIeEndpoint;
+     }[];
+ 
++    /**
++     * machine_type "q35" with SeaBIOS only: further PCI Express host bridges,
++     * as the PCI Express stacks of a multi-socket server (QEMU: pxb-pcie).
++     * Each is the root of its bus number range from bus (ascending, each
++     * above the numbers the hierarchies before it take; bus 0's: one per
++     * ICH9 root port and switch port), has 1 to 32 root ports (device n of
++     * its root bus) and is in NUMA node numa_node (its ACPI _PXM, from which
++     * Linux takes its devices' numa_node). An entry { bus: 0, numa_node }
++     * first gives bus 0's (the chipset's) node. With numa, every entry needs
++     * a numa_node, without it none may have one.
++     * @example [{ bus: 0, numa_node: 0 },
++     *     { bus: 0x40, numa_node: 0, root_ports: [{ switch: { downstream: [gpu, gpu] } }, { endpoint: nic }] },
++     *     { bus: 0x80, numa_node: 1, root_ports: [{ switch: { downstream: [gpu, gpu] } }, { endpoint: nic }] }]
++     */
++    pcie_host_bridges?: {
++        bus: number;
++        numa_node?: number;
++        root_ports?: PCIeRootPort[];
++    }[];
++
+     /**
+      * machine_type "q35" only: ICH9's High Precision Event Timer at
+      * 0xFED00000 (three timers, 14.31818 MHz), described by the ACPI HPET

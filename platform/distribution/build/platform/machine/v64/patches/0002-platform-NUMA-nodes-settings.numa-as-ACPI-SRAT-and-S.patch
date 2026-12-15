@@ -1,0 +1,283 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 13 Dec 2026 17:38:40 +0000
+Subject: [PATCH 2/6] platform: NUMA nodes (settings.numa) as ACPI SRAT and
+ SLIT
+
+New option numa: { nodes: [{ cpus, memory_size }], distances }. Every
+core belongs to one node, the nodes' RAM adds up to memory_size and is
+handed out from address 0, distances default to 10/20. Validated in
+create_platform (needs ACPI; RAM above 4 GiB not covered). Tests in
+tests/devices/acpi_tables.js (tables as installed by the loader, invalid
+layouts). The SRAT has a
+local APIC affinity entry per core and a memory affinity entry per node
+with RAM; the SLIT has the distance matrix. Off (no tables) when numa is
+not given.
+
+Without cpu_sockets (next patch) the cores of all nodes still share one
+package and one L2 in CPUID; Linux then warns (topology_sane) when a node
+boundary splits that cache.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/acpi_tables.js           | 39 +++++++++++++++++++
+ src/browser/cpu_worker.js    |  2 +-
+ src/browser/starter.js       |  1 +
+ src/platform.js              | 73 ++++++++++++++++++++++++++++++++++++
+ tests/devices/acpi_tables.js | 35 +++++++++++++++++
+ v86.d.ts                     | 10 +++++
+ 6 files changed, 159 insertions(+), 1 deletion(-)
+
+diff --git a/src/acpi_tables.js b/src/acpi_tables.js
+index 80427c165..a2ea207b6 100644
+--- a/src/acpi_tables.js
++++ b/src/acpi_tables.js
+@@ -757,6 +757,44 @@ function build_madt(platform)
+     return table("APIC", 1, "V86APIC", le(LAPIC_ADDRESS, 4).concat(le(PCAT_COMPAT, 4), flat(entries)));
+ }
+ 
++/**
++ * System Resource Affinity Table (ACPI 6.6, 5.2.16): each core's local APIC
++ * and each node's RAM with its proximity domain (the node number)
++ * @param {Platform} platform
++ */
++function build_srat(platform)
++{
++    const ENABLED = 1;
++    const entries = [];
++    platform.numa.nodes.forEach((node, domain) => {
++        for(const cpu of node.cpus)
++        {
++            // processor local APIC affinity: domain bits 7:0, APIC ID, flags, SAPIC EID, domain bits 31:8, clock domain
++            entries.push([0, 16, domain & 0xFF, platform.apic_ids[cpu]].concat(le(ENABLED, 4), [0], le(domain >>> 8, 3), le(0, 4)));
++        }
++    });
++    platform.numa.nodes.forEach((node, domain) => {
++        if(node.size)
++        {
++            // memory affinity: domain, base, length, flags (enabled; not hot-pluggable, not non-volatile)
++            entries.push([1, 40].concat(le(domain, 4), le(0, 2), le(node.base, 8), le(node.size, 8), le(0, 4), le(ENABLED, 4), le(0, 8)));
++        }
++    });
++    // (reserved: 1 for compatibility, then 8 bytes)
++    return table("SRAT", 3, "V86SRAT", le(1, 4).concat(le(0, 8), flat(entries)));
++}
++
++/**
++ * System Locality Information Table (ACPI 6.6, 5.2.17): the relative
++ * distances between the nodes
++ * @param {Platform} platform
++ */
++function build_slit(platform)
++{
++    const distances = platform.numa.distances;
++    return table("SLIT", 1, "V86SLIT", le(distances.length, 8).concat(flat(distances)));
++}
++
+ /**
+  * The HPET description table (IA-PC HPET 1.0a, 3.2.4): the event timer
+  * block's ID, its address (system memory), HPET number 0, no minimum clock
+@@ -847,6 +885,7 @@ export function build_acpi_tables(platform, pm_base)
+         ...platform.ecam ? [["MCFG", build_mcfg(platform)]] : [],
+         ...platform.hpet ? [["HPET", build_hpet()]] : [],
+         ...platform.tpm ? [["TPM2", build_tpm2()]] : [],
++        ...platform.numa ? [["SRAT", build_srat(platform)], ["SLIT", build_slit(platform)]] : [],
+     ];
+ 
+     // RSDT and XSDT list every table except FACS and DSDT (the FADT points to those)
+diff --git a/src/browser/cpu_worker.js b/src/browser/cpu_worker.js
+index f5caa4772..25a2f80ba 100644
+--- a/src/browser/cpu_worker.js
++++ b/src/browser/cpu_worker.js
+@@ -75,7 +75,7 @@ export function encode_worker_options(o, plugins = [], adapter_renderer = false)
+             new URL(o["graphics_adapter_path"] || default_graphics_adapter_path(o["graphics_adapter"]), location.href).href,
+         "extended_memory_size": o.extended_memory_size, "extended_memory_cache": o.extended_memory_cache,
+         "high_memory_size": o.high_memory_size,
+-        "boot_order": o.boot_order, "acpi": o.acpi, "machine_type": o.machine_type, "pcie_root_ports": o.pcie_root_ports, "hpet": o.hpet, "smbus": o.smbus, "cpu_cores": o.cpu_cores,
++        "boot_order": o.boot_order, "acpi": o.acpi, "machine_type": o.machine_type, "pcie_root_ports": o.pcie_root_ports, "hpet": o.hpet, "smbus": o.smbus, "cpu_cores": o.cpu_cores, "numa": o.numa,
+         "cpu_clock": o.cpu_clock, "cpu_quantum": o.cpu_quantum, "cpu_schedule_seed": o.cpu_schedule_seed,
+         "experimental_smp_jit": o.experimental_smp_jit, "disable_jit": o.disable_jit,
+         "cpu_type": machine.cpu_type, "cpu_features": o["cpu_features"], "cpu_features_unreleased": o["cpu_features_unreleased"],
+diff --git a/src/browser/starter.js b/src/browser/starter.js
+index 6e3dd808d..158765d97 100644
+--- a/src/browser/starter.js
++++ b/src/browser/starter.js
+@@ -669,6 +669,7 @@ V86.prototype.continue_init = async function(emulator, options)
+     settings.machine_type = this.machine_type;
+     settings.ios_display = this.machine_type === "s5l8940" && !!(options.ios?.display || options.gles_backdoor);
+     settings.pcie_root_ports = options.pcie_root_ports;
++    settings.numa = options.numa;
+     settings.hpet = options.hpet;
+     settings.smbus = options.smbus;
+     settings["ahci_test_drives"] = options["ahci_test_drives"]; // (tests only, see cpu.js)
+diff --git a/src/platform.js b/src/platform.js
+index e7def3820..a71a2cc5f 100644
+--- a/src/platform.js
++++ b/src/platform.js
+@@ -219,6 +219,7 @@ const PARALLEL_PORTS = [
+  *     root_port_devices: !Object<string, number>,
+  *     hpet: boolean,
+  *     smbus: boolean,
++ *     numa: ?{nodes: !Array<{cpus: !Array<number>, base: number, size: number}>, distances: !Array<!Array<number>>},
+  * }}
+  */
+ export var Platform;
+@@ -348,6 +349,8 @@ export function create_platform(settings, memory_size)
+         throw new Error("smbus requires machine_type \"q35\"");
+     }
+ 
++    const numa = numa_of(settings, cores, memory_size);
++
+     // i440FX: the PCI memory window starts at the first 256 MiB boundary above
+     // RAM (OVMF allocates at or above it too). Q35: above the ECAM window,
+     // where SeaBIOS allocates the BARs; with UEFI where OVMF does, below its
+@@ -399,12 +402,82 @@ export function create_platform(settings, memory_size)
+         root_port_devices,
+         hpet,
+         smbus,
++        // NUMA (settings.numa): null, or the nodes with their cores and their
++        // RAM, and the distances; described by the SRAT and SLIT tables
++        numa,
+     };
+ 
+     check_platform(platform);
+     return platform;
+ }
+ 
++/**
++ * The NUMA layout of settings.numa, validated:
++ *
++ *     numa: {
++ *         nodes: [{ cpus: [0, 1], memory_size: 256 << 20 }, { cpus: [2, 3], memory_size: 256 << 20 }],
++ *         distances: [[10, 21], [21, 10]],     // optional (10 local, 20 remote)
++ *     }
++ *
++ * Every core (0 to cpu_cores - 1) belongs to exactly one node; the nodes'
++ * memory_size (whole MiB) add up to the RAM, which is given to them in that
++ * order from address 0 (a node may have none, as a node of CPUs only).
++ * RAM above 4 GiB (high_memory_size, extended_memory_size) is not covered.
++ * @param {Object} settings
++ * @param {number} cores
++ * @param {number} memory_size
++ * @return {?{nodes: !Array<{cpus: !Array<number>, base: number, size: number}>, distances: !Array<!Array<number>>}}
++ */
++function numa_of(settings, cores, memory_size)
++{
++    const numa = settings.numa;
++    if(!numa)
++    {
++        return null;
++    }
++    const fail = message => { throw new Error("numa: " + message); };
++    if(!settings.acpi && machine_type(settings) !== "q35")
++    {
++        fail("requires acpi: true (the SRAT and SLIT tables describe it)");
++    }
++    if(settings.high_memory_size || settings.extended_memory_size)
++    {
++        fail("RAM above 4 GiB (high_memory_size, extended_memory_size) is not supported");
++    }
++    const list = numa.nodes;
++    if(!Array.isArray(list) || list.length < 1 || list.length > 8)
++    {
++        fail("nodes must be a list of 1 to 8 nodes");
++    }
++    const owner = new Array(cores).fill(-1);
++    let base = 0;
++    const nodes = list.map((node, n) => {
++        const cpus = node.cpus || [];
++        for(const cpu of cpus)
++        {
++            if(!Number.isInteger(cpu) || cpu < 0 || cpu >= cores) fail("node " + n + ": no core " + cpu + " (cpu_cores: " + cores + ")");
++            if(owner[cpu] !== -1) fail("core " + cpu + " is in nodes " + owner[cpu] + " and " + n);
++            owner[cpu] = n;
++        }
++        const size = node.memory_size || 0;
++        if(!Number.isInteger(size) || size < 0 || size % (1 << 20)) fail("node " + n + ": memory_size must be whole MiB");
++        const entry = { cpus: cpus.slice(), base, size };
++        base += size;
++        return entry;
++    });
++    if(owner.includes(-1)) fail("core " + owner.indexOf(-1) + " is in no node");
++    if(base !== memory_size) fail("the nodes' memory_size add up to " + base + " bytes, the RAM is " + memory_size);
++    if(nodes[0].size < 1 << 20) fail("node 0 must have RAM (the firmware and the kernel start there)");
++    const distances = numa.distances || nodes.map((_, i) => nodes.map((_, j) => i === j ? 10 : 20));
++    if(distances.length !== nodes.length ||
++        distances.some((row, i) => row.length !== nodes.length || row.some((d, j) =>
++            !Number.isInteger(d) || d > 254 || (i === j ? d !== 10 : d <= 10))))
++    {
++        fail("distances must be an n x n matrix, 10 on the diagonal, 11 to 254 elsewhere");
++    }
++    return { nodes, distances };
++}
++
+ /**
+  * The GPE0 register block (status, then enable bytes) for a PM base
+  * @param {Platform} platform
+diff --git a/tests/devices/acpi_tables.js b/tests/devices/acpi_tables.js
+index 1c8215c47..f751c8b45 100755
+--- a/tests/devices/acpi_tables.js
++++ b/tests/devices/acpi_tables.js
+@@ -274,6 +274,41 @@ test("Q35 with hpet: the HPET table, a PNP0103 device with the timer block's mem
+     assert.ok(!install(create_platform({ machine_type: "q35" }, 256 << 20)).tables["HPET"], "no table without hpet");
+ });
+ 
++test("numa: the SRAT (local APIC and memory affinity) and the SLIT", () => {
++    const numa = { nodes: [{ cpus: [0, 1], memory_size: 192 << 20 }, { cpus: [2, 3], memory_size: 64 << 20 }], distances: [[10, 21], [21, 10]] };
++    for(const settings of [{ acpi: true, cpu_cores: 4, numa }, { machine_type: "q35", cpu_cores: 4, numa }])
++    {
++        const platform = create_platform(settings, 256 << 20);
++        const { tables } = install(platform, PM_BASE, ["APIC", "FACP", "SLIT", "SRAT"].concat(platform.ecam ? ["MCFG"] : []).sort());
++        const s = tables["SRAT"];
++        assert.equal(s.revision, 3);
++        assert.equal(le(s.data.subarray(36, 40)), 1, "reserved 1");
++        const entries = [];
++        for(let o = 48; o < s.data.length; o += s.data[o + 1]) entries.push(s.data.subarray(o, o + s.data[o + 1]));
++        const cpus = entries.filter(e => e[0] === 0).map(e => [e[3], e[2] | le(e.subarray(9, 12)) << 8, le(e.subarray(4, 8))]);
++        assert.deepEqual(cpus, [[0, 0, 1], [1, 0, 1], [2, 1, 1], [3, 1, 1]], "APIC ID, domain, enabled");
++        const memory = entries.filter(e => e[0] === 1).map(e => [le(e.subarray(2, 6)), le(e.subarray(8, 16)), le(e.subarray(16, 24)), le(e.subarray(28, 32))]);
++        assert.deepEqual(memory, [[0, 0, 192 << 20, 1], [1, 192 << 20, 64 << 20, 1]], "domain, base, length, enabled");
++        const slit = tables["SLIT"].data;
++        assert.equal(le(slit.subarray(36, 44)), 2);
++        assert.deepEqual([...slit.subarray(44)], [10, 21, 21, 10]);
++    }
++    assert.ok(!install(create_platform({ acpi: true, cpu_cores: 2 }, 256 << 20)).tables["SRAT"], "no tables without numa");
++});
++
++test("numa: invalid layouts are rejected", () => {
++    const node = (cpus, mib) => ({ cpus, memory_size: mib << 20 });
++    const make = (numa, more) => create_platform({ acpi: true, cpu_cores: 2, numa, ...more }, 256 << 20);
++    assert.equal(make({ nodes: [node([0], 128), node([1], 128)] }).numa.distances[0][1], 20, "default distances");
++    assert.throws(() => make({ nodes: [node([0], 128), node([1], 128)] }, { acpi: false }), /requires acpi/);
++    assert.throws(() => make({ nodes: [node([0], 128), node([0, 1], 128)] }), /core 0 is in nodes 0 and 1/);
++    assert.throws(() => make({ nodes: [node([0], 256)] }), /core 1 is in no node/);
++    assert.throws(() => make({ nodes: [node([0], 128), node([1], 64)] }), /add up to/);
++    assert.throws(() => make({ nodes: [node([0], 0), node([1], 256)] }), /node 0 must have RAM/);
++    assert.throws(() => make({ nodes: [node([0], 128), node([1], 128)], distances: [[10, 10], [10, 10]] }), /distances/);
++    assert.throws(() => make({ nodes: [node([0], 128), node([2], 128)] }), /no core 2/);
++});
++
+ test("Q35: invalid machine types and acpi: false are rejected", () => {
+     assert.throws(() => create_platform({ machine_type: "pc" }, 256 << 20), /machine_type/);
+     assert.throws(() => create_platform({ machine_type: "q35", acpi: false }, 256 << 20), /requires ACPI/);
+diff --git a/v86.d.ts b/v86.d.ts
+index 1f278ee55..26533bf02 100644
+--- a/v86.d.ts
++++ b/v86.d.ts
+@@ -1092,6 +1092,16 @@ export interface V86Options {
+      */
+     pcie_root_ports?: number;
+ 
++    /**
++     * NUMA nodes, described to the guest by the ACPI SRAT and SLIT tables
++     * (needs ACPI). Every core belongs to one node; the nodes' memory_size
++     * (whole MiB) add up to memory_size and are given out in order from
++     * address 0. RAM above 4 GiB is not supported with it. distances
++     * defaults to 10 (local) and 20 (remote).
++     * @example { nodes: [{ cpus: [0, 1], memory_size: 256 << 20 }, { cpus: [2, 3], memory_size: 256 << 20 }], distances: [[10, 21], [21, 10]] }
++     */
++    numa?: { nodes: { cpus: number[]; memory_size: number }[]; distances?: number[][] };
++
+     /**
+      * machine_type "q35" only: ICH9's High Precision Event Timer at
+      * 0xFED00000 (three timers, 14.31818 MHz), described by the ACPI HPET

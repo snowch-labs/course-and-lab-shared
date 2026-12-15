@@ -1,0 +1,611 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lab-platform.invalid/schema/scenario-1.json",
+  "title": "Lab platform scenario, format version 1",
+  "description": "Structural rules only. Cross-references (unknown network, address outside subnet, duplicate address, ...) are checked by src/validate.js.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "name",
+    "networks",
+    "hosts"
+  ],
+  "properties": {
+    "version": {
+      "const": 1,
+      "description": "Scenario format version."
+    },
+    "name": {
+      "$ref": "#/$defs/name"
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "description": {
+      "type": "string"
+    },
+    "requires": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "arch": {
+          "enum": [
+            "any",
+            "i386",
+            "x86_64",
+            "aarch64",
+            "riscv64"
+          ]
+        },
+        "cpus": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "memory_mb": {
+          "type": "integer",
+          "minimum": 16
+        }
+      }
+    },
+    "networks": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/network"
+      }
+    },
+    "services": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/service"
+      }
+    },
+    "hosts": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/host"
+      }
+    },
+    "faults": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/fault"
+      }
+    },
+    "checks": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/check"
+      }
+    },
+    "keys": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/key"
+      }
+    }
+  },
+  "$defs": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z]([a-z0-9-]{0,30}[a-z0-9])?$",
+      "description": "Lower-case letters, digits and hyphens; starts with a letter; at most 32 characters."
+    },
+    "ipv4": {
+      "type": "string",
+      "pattern": "^(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])(\\.(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])){3}$"
+    },
+    "cidr": {
+      "type": "string",
+      "pattern": "^(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])(\\.(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])){3}/(3[0-2]|[12]?[0-9])$"
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^/[A-Za-z0-9._+@/-]*$",
+      "maxLength": 200
+    },
+    "mode": {
+      "type": "string",
+      "pattern": "^[0-7]{3,4}$",
+      "description": "Octal permission bits as a quoted string, e.g. \"0600\"."
+    },
+    "command": {
+      "type": "string",
+      "minLength": 1
+    },
+    "network": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subnet"
+      ],
+      "properties": {
+        "subnet": {
+          "$ref": "#/$defs/cidr"
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "service": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "stop",
+        "check"
+      ],
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "start": {
+          "$ref": "#/$defs/command"
+        },
+        "stop": {
+          "$ref": "#/$defs/command"
+        },
+        "check": {
+          "$ref": "#/$defs/command"
+        },
+        "private_dirs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/path"
+          }
+        },
+        "vars": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "default"
+            ],
+            "properties": {
+              "default": {
+                "type": [
+                  "string",
+                  "number",
+                  "array"
+                ],
+                "pattern": "^[A-Za-z0-9._/-]+$",
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "choices": {
+                "type": "array",
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "minItems": 1
+              }
+            }
+          }
+        },
+        "config_check": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "file",
+            "directive",
+            "allowed"
+          ],
+          "properties": {
+            "file": {
+              "$ref": "#/$defs/path"
+            },
+            "directive": {
+              "type": "string",
+              "pattern": "^[A-Za-z]+$"
+            },
+            "allowed": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "host": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "networks"
+      ],
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "hostname": {
+          "$ref": "#/$defs/name"
+        },
+        "networks": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/name"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/ipv4"
+          }
+        },
+        "forwarding": {
+          "type": "boolean"
+        },
+        "gateway": {
+          "$ref": "#/$defs/ipv4"
+        },
+        "routes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "to",
+              "via"
+            ],
+            "properties": {
+              "to": {
+                "$ref": "#/$defs/cidr"
+              },
+              "via": {
+                "$ref": "#/$defs/ipv4"
+              }
+            }
+          }
+        },
+        "resolver": {
+          "type": [
+            "string",
+            "array"
+          ],
+          "pattern": "^[0-9.]+$",
+          "items": {
+            "$ref": "#/$defs/ipv4"
+          }
+        },
+        "search": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9.-]+$"
+          }
+        },
+        "etc_hosts": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/ipv4"
+          },
+          "additionalProperties": {
+            "type": [
+              "string",
+              "array"
+            ],
+            "pattern": "^[A-Za-z0-9.-]+$",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9.-]+$"
+            }
+          }
+        },
+        "users": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z_][a-z0-9_-]{0,30}$"
+              },
+              "uid": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 60000
+              },
+              "home": {
+                "$ref": "#/$defs/path"
+              },
+              "shell": {
+                "$ref": "#/$defs/path"
+              },
+              "replace_guest": {
+                "type": "boolean",
+                "description": "Allow this user to replace a guest account with the same name or uid."
+              }
+            }
+          }
+        },
+        "private_dirs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/path"
+          }
+        },
+        "files": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/path"
+          },
+          "additionalProperties": {
+            "type": [
+              "string",
+              "object"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "content": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "mode": {
+                "$ref": "#/$defs/mode"
+              },
+              "owner": {
+                "type": "string",
+                "pattern": "^([a-z_][a-z0-9_-]*|[0-9]+)(:([a-z_][a-z0-9_-]*|[0-9]+))?$"
+              }
+            }
+          }
+        },
+        "services": {
+          "type": "array",
+          "description": "Service names, or {name, vars} to override catalogue variables.",
+          "items": {
+            "type": [
+              "string",
+              "object"
+            ],
+            "pattern": "^[a-z]([a-z0-9-]{0,30}[a-z0-9])?$",
+            "additionalProperties": false,
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/name"
+              },
+              "vars": {
+                "type": "object",
+                "propertyNames": {
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                },
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "number",
+                    "array"
+                  ],
+                  "items": {
+                    "type": [
+                      "string",
+                      "number"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "keys": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "$ref": "#/$defs/name"
+              },
+              "private": {
+                "$ref": "#/$defs/path"
+              },
+              "public": {
+                "$ref": "#/$defs/path"
+              },
+              "authorized_keys": {
+                "$ref": "#/$defs/path"
+              },
+              "owner": {
+                "type": "string",
+                "pattern": "^([a-z_][a-z0-9_-]*|[0-9]+)(:([a-z_][a-z0-9_-]*|[0-9]+))?$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "host",
+        "run"
+      ],
+      "properties": {
+        "host": {
+          "$ref": "#/$defs/name"
+        },
+        "run": {
+          "$ref": "#/$defs/command"
+        },
+        "user": {
+          "type": "string",
+          "pattern": "^[a-z_][a-z0-9_-]{0,30}$"
+        }
+      }
+    },
+    "fault": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Either a built-in `kind` with its parameters, or explicit apply/revert step lists.",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "link-down",
+            "netem",
+            "service-stopped",
+            "route-removed"
+          ]
+        },
+        "host": {
+          "$ref": "#/$defs/name"
+        },
+        "network": {
+          "$ref": "#/$defs/name"
+        },
+        "service": {
+          "$ref": "#/$defs/name"
+        },
+        "to": {
+          "type": "string",
+          "description": "route-removed: a CIDR from the host's routes, or \"default\"."
+        },
+        "delay": {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]+)?(us|ms|s)$"
+        },
+        "jitter": {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]+)?(us|ms|s)$"
+        },
+        "loss": {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]+)?%$"
+        },
+        "apply": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/step"
+          }
+        },
+        "revert": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/step"
+          }
+        }
+      }
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "host",
+        "run",
+        "expect"
+      ],
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "host": {
+          "$ref": "#/$defs/name"
+        },
+        "run": {
+          "$ref": "#/$defs/command"
+        },
+        "user": {
+          "type": "string",
+          "pattern": "^[a-z_][a-z0-9_-]{0,30}$"
+        },
+        "timeout": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 300
+        },
+        "expect": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "status": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            },
+            "stdout": {
+              "type": "string"
+            },
+            "contains": {
+              "type": "string",
+              "minLength": 1
+            },
+            "regex": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "key": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Key pair generated by ssh-keygen each time up.sh runs; never stored in the scenario.",
+      "properties": {
+        "type": {
+          "enum": [
+            "ed25519",
+            "rsa",
+            "ecdsa"
+          ]
+        },
+        "bits": {
+          "type": "integer",
+          "minimum": 2048,
+          "maximum": 8192
+        },
+        "comment": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9@._ -]*$"
+        }
+      }
+    }
+  }
+}

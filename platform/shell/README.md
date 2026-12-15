@@ -1,0 +1,201 @@
+# @lab-platform/shell
+
+The app shell for browser course labs: the shared execution environment, the
+header controls and their forms, App status with the verified offline release
+and its service worker, and the optional Manuals control.
+
+Version 0.1.0. Extracted from CUDA Python Lab at `3ced65a` (identical at main,
+`445a594`, for every extracted file); see [the extraction report](../docs/extraction-shell.md)
+and `manifest.json`. The Manuals control is **new**, not extracted.
+
+Designs:
+
+- [Shared execution environment](../../docs/shared-environment-design.md)
+- [Header and controls](../../docs/header-and-controls.md)
+- [Offline copy and updates](../../docs/offline-update-design.md)
+
+## Layout
+
+| Path | Contents |
+| --- | --- |
+| `src/config.mjs` | One configuration per course; storage names a configuration uses |
+| `src/backends.mjs` | Worker and machine backend factories |
+| `src/code-runner.mjs` | The environment manager |
+| `src/code-runner-host.mjs` | Header control, runner panel, first-start introduction, recovery wiring |
+| `src/code-runner-settings.mjs` | Idle choices, preference keys, formatting |
+| `src/runtime-recovery.mjs` | The recovery dialog |
+| `src/header-controls.mjs` | Icons, labels and badges for header controls; theme button |
+| `src/offline.mjs` | App status panel and offline client |
+| `src/restart-participant.mjs` | The page side of the coordinated restart |
+| `src/service-worker.js` | Service worker source; the build prepends its configuration |
+| `src/build-offline.mjs` | Build step: release manifest, immutable copies, App status markup, `sw.js` |
+| `src/retain-releases.mjs` | Build step: keep prior releases on the host |
+| `src/release-contract.mjs`, `src/release-metadata.mjs`, `src/media-range.mjs` | Shared by page, worker and build |
+| `src/manuals.mjs`, `src/manuals.css` | **New.** The Manuals control |
+| `src/*.css` | Styles for the above; a course supplies the colour tokens |
+| `presets/cuda-python-lab.mjs` | The configuration that reproduces CUDA Python Lab |
+| `demo/` | A three-lesson hash-routed demo course used by the browser tests |
+| `tests/` | Unit and browser tests; `header-controls.cjs` is the source course's served-site check |
+| `scripts/manifest.mjs` | Checks `manifest.json` and audits it against clones |
+| `licenses/NOTICES.md` | Copyright and licences |
+
+The browser modules import each other by relative path. A course copies
+`src/` beside its own modules (the demo copies the files flat).
+
+## Configuration
+
+```js
+import {defineShell} from './config.mjs';
+
+export const shell = defineShell({
+  appId: 'network-lab',          // lowercase, digits, hyphens; names every key
+  appName: 'Network Lab',
+  runner: {runLabel: 'Run', introVersion: 1, text: {}, messages: {}},
+  appStatus: {baseMeta: 'gpu-base', releaseMeta: 'gpu-release'},
+  restart: {stripParams: ['download', 'gpu-release'], snapshot: {}},
+  offline: {entryModule: 'offline.mjs', recoveryPage: {}, text: {details: []}},
+  header: {},
+  manuals: {references: {/* route: [entry, ...] */}},   // optional
+});
+```
+
+`defineShell` copies the app id (and name) into each section, so each section
+can be passed straight to its mount function. Every storage key, cache name,
+event name, download ID and the runner's global name derive from the app id;
+`storageNames(config, baseHref)` lists them. Two courses with different app
+ids share nothing. The defaults keep CUDA Python Lab's meta names and query
+parameters; the course-specific text has neutral defaults, and the CUDA text
+is in the preset.
+
+| Section | Used by | Main options |
+| --- | --- | --- |
+| `runner` | `mountCodeRunner` | `createBackend` (required), `save`, `embedded`, `globalName`, `headerTargets`, `editorSelector`, `runLabel`, `introVersion`, `keys`, `stripParams`, `timeoutMs`, `messages`, `text` |
+| `appStatus` | `mountAppStatus` | `baseMeta`, `releaseMeta`, `downloadParam`, `header`, `text` |
+| `restart` | `createRestartParticipant` | `stripParams`, `snapshot` (`lock`, `details`, `controls`, `restoreSkip`), `text` |
+| `offline` | `buildOffline` | `entryModule`, `insertBefore`, `baseMeta`, `releaseMeta`, `releaseParam`, `downloadParam`, `recoveryPage` (`lang`, `themeKey`, `subtitle`), `text` |
+| `manuals` | `mountManuals` | `references` (map or function), `runInTerminal`, `getRoute`, `headerTargets`, `text` |
+
+A course wires them up at load:
+
+```js
+import {mountCodeRunner} from './code-runner-host.mjs';
+import {workerBackend} from './backends.mjs';
+import {createRestartParticipant} from './restart-participant.mjs';
+
+const participant = createRestartParticipant(shell.restart);
+const runner = mountCodeRunner({
+  ...shell.runner,
+  createBackend: workerBackend(new URL('./run-worker.mjs', import.meta.url)),
+  save: participant.saveReadingState,
+});
+```
+
+The App status entry module calls `mountAppStatus(shell.appStatus)`. The build
+calls this after writing the course:
+
+```js
+await buildOffline(outputDirectory, {commit, date}, shell.offline);
+```
+
+The router dispatches the lesson-change event (`appId` followed by
+`:lesson-changed`) on every route change. A lesson attaches to the runner with
+`configure`, `execute` and `detach`, as `demo/app.mjs` shows.
+
+## Backends
+
+`createBackend` is a factory that returns a port: an object with
+`postMessage(data)`, `terminate()`, and the `onmessage` and `onerror` handlers
+the manager assigns. A dedicated Worker is a port.
+
+- `workerBackend(url, options)` returns a factory for a module worker. The
+  worker protocol is CUDA Python Lab's, unchanged: a request carries a type
+  (prepare or run), the source, the run ID and the mode; the worker replies
+  with stage messages, optional trace events and telemetry, then one final
+  reply with output, error, program-error and runtime-load flags and the
+  WebAssembly memory size.
+- `machineBackend(createMachine, {stages})` adapts an emulated machine.
+  `createMachine()` returns an object with:
+
+| Method | Required | Contract |
+| --- | --- | --- |
+| `restore(context)` | One of the two | Start from a snapshot; used when present |
+| `boot(context)` | One of the two | Cold start |
+| `exec(request, context)` | Yes | Resolve with the final reply fields; reject only for an infrastructure failure |
+| `destroy()` | Yes | Release the machine; called at most once |
+| `memoryBytes()` | No | Current allocation in bytes, or null |
+
+The context holds an abort signal, a stage reporter and a crash reporter. The
+machine starts on the first request; requests run one at a time. A prepare
+request only starts the machine. A rejected start is reported as a runtime
+load failure, so the course shows the recovery dialog. Nothing is posted after
+the environment stops.
+
+## Manuals (new component)
+
+```js
+import {mountManuals} from './manuals.mjs';
+
+mountManuals({...shell.manuals, runInTerminal: command => terminal.run(command)});
+```
+
+Each reference entry has these fields:
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `tool` | Yes | Tool name |
+| `version` | Yes | The version the lesson was checked against |
+| `command` | Command or docs | One line that opens the manual or help in the lab terminal |
+| `docs` | Command or docs | Absolute http or https link to the official documentation |
+| `lab` | For a lab-built tool | An object whose `unimplemented` list names every option not implemented; an empty list is allowed |
+
+- Without references, no control or panel is mounted.
+- Without `runInTerminal`, each command is copyable text with a Copy button.
+- The panel follows the hash route by default; pass `getRoute` for another
+  router.
+- `referenceEntry` and `referencesFor` validate entries; `defineShell` checks
+  a reference map early.
+
+Verification list for Manuals (all automated, see below): absent without
+references; book icon, label, accessible name and header order; keyboard open
+with Enter, Escape and Close return focus to the control; nonmodal; lab marker
+with the exact unimplemented options; documentation link opens in a new tab;
+the terminal receives the exact command; content changes with the route; empty
+state; an open panel closes on a route change; copyable text and clipboard
+without a terminal; 360 px and desktop in light and dark themes with the panel
+inside the viewport and 44 px targets.
+
+## Tests
+
+No dependencies are installed. The browser tests use the Playwright package
+already on the machine and skip if it is missing.
+
+```sh
+npm test                       # all tests, one file at a time
+npm run test:unit              # unit tests only
+npm run test:browser           # browser tests on the demo
+npm run manifest:check         # manifest.json is current
+```
+
+Screenshots go to the directory named by the SHELL_EVIDENCE variable (default:
+a temporary directory). Keep them out of the repository.
+
+To check the manifest's source records against clones of CUDA Python Lab (the
+extraction commit is on a branch, so a clone of main may not contain it):
+
+```sh
+node scripts/manifest.mjs --audit-sources CLONE_WITH_3CED65A CLONE_WITH_MAIN
+```
+
+To run the source course's header check against the demo, build it, serve the
+build directory over HTTP, and pass the served address:
+
+```sh
+node demo/build.mjs /tmp/shell-demo
+node tests/header-controls.cjs http://127.0.0.1:8000/shell-demo/
+```
+
+## Licence
+
+The project's shell code is covered by the [MIT licence](../../LICENSE).
+The bundled Material Symbols retain their Apache-2.0 terms. See the
+[notices](licenses/NOTICES.md) for attribution and distribution instructions.

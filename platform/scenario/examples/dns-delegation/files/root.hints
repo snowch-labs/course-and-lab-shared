@@ -1,0 +1,3 @@
+; Root hints for the private root.
+.       3600000 NS  a.root.
+a.root. 3600000 A   10.0.0.1

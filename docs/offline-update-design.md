@@ -1,0 +1,270 @@
+# Offline copy and updates
+
+A lab should open current published pages when connected, keep an open lesson
+stable, and give a complete verified course when the learner explicitly saves
+it. Saving a replacement must keep the previous usable copy and all learner
+work. A metadata check, an installed shortcut or a few cached pages do not
+make a course ready offline.
+
+The source is CUDA Python Lab at commit `3ced65a`
+([offline and update design](https://github.com/snowch-labs/cuda-python-lab/blob/main/docs/offline-update-design.md)),
+which uses the mechanism of CUDA C++ Lab
+([offline and update design](https://github.com/snowch/cuda-cpp-lab/blob/main/docs/offline-update-design.md),
+[App status](https://github.com/snowch/cuda-cpp-lab/blob/main/docs/app-status.md)).
+Detail taken only from the CUDA C++ Lab documents is marked **(C++ Lab)**;
+where the CUDA Python Lab code differs, this document says so. The code is
+`@lab-platform/shell` in [platform/shell](../platform/shell/README.md).
+
+## What the learner is promised
+
+- Online visits and reloads open the published course without a full
+  download. An open lesson is never replaced automatically. Hash navigation
+  reuses the same document and release.
+- **Save offline copy** saves the whole current course, including lessons
+  never visited and every file execution needs.
+- **Downloaded and ready to use offline** appears only after every file of the
+  saved release passes a byte-count and SHA-256 check. A transfer that reached
+  100% is not enough.
+- **Update offline copy** saves a replacement through the same verified
+  transfer, then offers **Restart to update**. No second download or second
+  offline opt-in is needed.
+- **Repair offline copy** resumes an incomplete saved release, reusing files
+  that still verify.
+- A failed or cancelled update leaves the previous verified copy usable.
+  Cancelling keeps verified files for an explicit resume.
+- **Remove offline copy** deletes only this app's caches and registration. It
+  keeps drafts, preferences, predictions, completion, results and other apps.
+- Online freshness and offline completeness are separate facts. "Up to date
+  online" does not mean downloaded.
+
+The promise covers files stored in this browser profile. Eviction, removal by
+the learner or profile loss can break it. On an explicit save the page asks
+for persistent storage where supported; refusal does not block saving.
+Offline use needs HTTPS or localhost, storage access and a controlling service
+worker. External links and separately installed tools are outside the copy.
+
+## Four identities
+
+These can legitimately differ, and the interface must not conflate them
+**(C++ Lab)**:
+
+| Identity | Meaning | Changes when |
+| --- | --- | --- |
+| Running document | The version of this page and its assets | Reload, navigation to another release, or an explicit restart |
+| Published release | The last successfully checked deployment | A fresh metadata check succeeds |
+| Saved selection | The release chosen for offline use, and whether it verifies | A first save or an explicit restart selects it; missing files invalidate it |
+| Installed worker | The service worker code handling requests | The browser installs and activates a new worker |
+
+The release ID is derived from content, not from the Git head. Commit and date
+are provenance only.
+
+## Release contract
+
+The build writes one validated `release.json` beside the course, and an
+immutable copy of every file under the release's own directory.
+
+| Field | Meaning |
+| --- | --- |
+| `schema` | 1 |
+| `id` | SHA-256 of the service worker source and the sorted generated files |
+| `commit`, `date` | Provenance, or null for a build outside a clean checkout |
+| `bytes` | Total bytes of all files |
+| `files` | Sorted entries, each with an app-relative path, bytes and SHA-256 |
+| `retainedReleases` | IDs of prior releases kept on the host, when the build retains them |
+
+- Validation rejects duplicate or escaping paths, reserved lifecycle paths
+  (the worker, the manifest and the release directories), invalid hashes,
+  inconsistent totals, a missing index.html and more than 10,000 files.
+- The build fills the release ID into each HTML page and adds two metadata
+  elements (the app base and the release ID), the App status entry module and
+  the App status markup. Then it hashes the final bytes.
+- The manifest and the worker are not in their own file list.
+- Every runtime dependency is listed: lazy modules, workers, WebAssembly,
+  fonts, captions, posters, downloads. A later button must not need an
+  unlisted network file.
+- The hashes detect incomplete saves and mixed deployments. They are not a
+  signed release; authenticity rests on HTTPS and deployment access.
+- A clean checkout embeds its revision. Another build says it is a
+  development build instead of inventing one.
+
+### Publication and retention
+
+Publish the HTML routes, the stable worker file `sw.js` and the manifest
+`release.json` together with the immutable release directories. Never change
+bytes under a release URL.
+Before publishing, the build retains the **two** most recent prior releases
+with their manifests and every declared file. It reuses a local file only when
+its size and SHA-256 match, and verifies downloaded prior files before copying
+them. Retention failure stops publication. Retained releases do not count
+towards the current download. An old open tab can therefore still fetch its
+original runtime after a deployment. Archives in a release must be built
+reproducibly, so unchanged content gives identical bytes.
+
+## Routing
+
+| Request | Rule |
+| --- | --- |
+| Top-level navigation or reload | Network first with an 8 second deadline, buffering the HTML within it; on a connection failure or a server error, the selected saved release |
+| Genuine online 404 | Kept as a 404 |
+| A file under a release directory, or a request pinned to a release | That release only, verified; never unrelated live bytes |
+| The restart navigation | The exact verified target of the committed transaction |
+| `release.json` and release metadata | Network only, never from a cache |
+| A saved media file with a Range header | The correct partial response from the cached complete file |
+| A missing or corrupt saved page | A self-contained recovery page |
+
+- Release metadata is fetched with the no-store cache mode, a cache-busting query
+  and an 8 second timeout. A positive Age header is accepted only within an
+  explicit max-age of at most 600 seconds. A failed check clears the offered
+  version without hiding verified offline availability.
+- The page checks on opening, focus, reconnection and return to visibility,
+  at most once every 15 seconds, and once a minute while visible and online.
+  A manual check skips the throttle.
+- The recovery page needs no cached script, style or font. It is never cached
+  over a lesson and never served as script, style or WebAssembly. It takes
+  part in a restart.
+- Requests marked as same-document lesson navigation by a header follow the
+  navigation rules, and the response echoes the header **(C++ Lab)**. The
+  worker supports this; the hash-routed source course does not send it.
+
+## Stored state
+
+Cache names start with the app id and the exact registration base URL, so a
+sibling lab on the same origin is never touched. Selection state is separate
+from each release's file cache and from learner work.
+
+| Field | Purpose |
+| --- | --- |
+| `active`, `saved` | The selected offline release, and the intent to keep a complete copy; saved alone does not prove completeness |
+| `previous` | The previous selection, kept across a replacement |
+| `pending`, `pendingSaved` | A verified replacement waiting for restart, and its offline intent |
+| `partial` | A release with resumable files |
+| `visited` | A recently visited online release, possibly incomplete |
+| `restartToken` | Binds the selection to the exact restart navigation |
+
+A separate download request record holds its ID, release, the initiating
+version, mode, consent, stage, progress and error, so a reopened page finds the
+same request rather than starting a competing one.
+
+## Transfer
+
+1. On an explicit save, update or repair, request persistent storage where
+   supported.
+2. Reuse files that already pass size and SHA-256 checks; request only the
+   rest.
+3. Use Background Fetch when the browser has it, and import each response
+   only after verifying it. API presence is not success: if native transfer
+   fails to start, the same request continues in the page.
+4. In the page, persist progress and consent. A hidden or closed page may
+   pause; a consented request resumes on return or reconnection.
+5. After transfer, verify the whole release before marking it ready or
+   changing the selection.
+6. Select a first saved copy at once only if no other selection needs
+   keeping. Otherwise store it as pending and offer a restart.
+
+**Stalls.** A native transfer that stops reporting progress is handed to the
+page under the same request ID and consent. The CUDA Python Lab worker does
+this after 20 seconds without progress, polling every 4 seconds; CUDA C++ Lab
+documents 45 seconds. Each file in the page path has a 15 second inactivity
+deadline renewed by received bytes.
+
+**Cancel** records the withdrawn consent before aborting. A late native event
+cannot revive it or select a cancelled replacement, and cannot disturb a job
+that is already verified.
+
+Cache changes are serialised. Full verification scans are coalesced only while
+running. A file found damaged during a scan invalidates that scan.
+
+## Status presentation
+
+One Course status section and one primary action at a time:
+
+| Situation | Status and primary action |
+| --- | --- |
+| Current online, no complete saved copy | "Up to date online. Not saved for offline use." Save offline copy |
+| Complete current copy | "Up to date. Downloaded and ready to use offline." No action |
+| Current online, saved copy is another version | "Up to date online. The offline copy is a different version." Update offline copy |
+| Newer version published | "Update available", plus any verified availability. Save or Update offline copy |
+| Incomplete saved copy | "Offline download incomplete". Repair offline copy |
+| Transfer running or paused | Stage, progress and any error. Cancel download, or Resume download in this tab |
+| Verified replacement ready | "Update ready". Restart to update, with Later |
+| Metadata check failed | The failure, verified availability unchanged. Retry |
+
+The badge on the Offline control follows the same state; see the
+[header and controls design](header-and-controls.md#status-badge). Remove
+offline copy becomes Clear saved files when the copy is partial.
+
+CUDA C++ Lab also offers **Restart to use saved update** as a secondary action
+when a different, explicitly saved replacement is verified **(C++ Lab)**. The
+CUDA Python Lab code has no such action.
+
+## Coordinated restart
+
+A restart is a guarded transaction, not a reload or a worker activation.
+
+1. App status sends a restart request; the worker verifies the pending release.
+2. The worker sends a prepare message with a token to every course window.
+3. Each window saves and locks, or refuses.
+4. If every window is ready and the set of windows has not changed, the worker
+   stores the exact target with the token in the selection, then sends commit.
+   Each window reloads into the new release and restores its work.
+5. Otherwise the worker sends abort. Windows unlock and keep the current
+   release.
+
+A window refuses while its runner is busy, during text composition, before the
+page has finished loading, or when its snapshot cannot be saved. The busy
+check is an event the course's runner answers with a reason. Locks make the
+main content and navigation inert and release themselves after 12 seconds.
+
+The snapshot is stored in session storage under a key made of the app id, the
+page path and query, and a version suffix. The release-pin and status-opening
+query parameters are removed from the key, because the App status link removes
+them before reloading. The snapshot holds the hash route, scroll position,
+open sections and form values; a course can exclude controls it restores
+itself. Durable drafts stay in the course's own storage. Code is never rerun
+to recreate output.
+
+## Worker upgrades and cleanup
+
+- Never call skipWaiting unconditionally, and never treat worker activation as
+  selecting a course update.
+- Recognise an existing complete copy only by verifying it; recognition never
+  downloads, infers consent or replaces a pending selection.
+- Cleanup keeps the selected, previous, pending, resumable, visited and open
+  document releases.
+- Removal deletes only this app's caches and unregisters only this
+  registration.
+
+## What a course adapts
+
+| Setting | Source course value |
+| --- | --- |
+| App id and name | Its own id and name |
+| Base and release metadata names | Its existing names |
+| Release query parameter | Its existing pin parameter |
+| Download query parameter | Its existing parameter |
+| App status entry module and insertion point | Its existing module and its theme button |
+| Recovery page language, theme key and subtitle | Its own |
+| Course-specific notes in App status details | What the download includes |
+| Snapshot selectors and exclusions | Its lesson controls |
+
+Changing the app id changes every cache, storage and event name. Migrate an
+existing course deliberately rather than resetting installed learners.
+
+## Verification
+
+Use independently built releases, a real service worker, CacheStorage and HTTP
+responses. Block the host itself for the offline step; page-level offline
+emulation can let a cold worker reach the server and pass falsely.
+
+1. Save, refuse the host, reload: the saved release opens and runs code.
+2. Open a lesson never visited, in a new tab, with the host refused.
+3. Interrupt or cancel a save: no false readiness; verified files reused.
+4. Native transfer and the in-page path both complete.
+5. Publish a changed release: the open tab is unchanged; Update offline copy,
+   then Restart to update across two tabs with different work; both restore.
+6. A busy tab or a failed snapshot refuses the restart and unlocks.
+7. Remove the copy: drafts, preferences and sibling apps remain.
+8. Metadata timeout or a stale response: no misleading update offer.
+9. An old open tab after a deployment can still start its runtime.
+
+Automated checks do not replace testing on a physical Android or iOS device.

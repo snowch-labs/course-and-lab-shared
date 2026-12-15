@@ -1,0 +1,37 @@
+{
+  "name": "@lab-platform/shell",
+  "version": "0.1.0",
+  "description": "App shell for browser course labs: the shared execution environment, header controls, runner panel, App status and offline release with its service worker, and the Manuals control",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    "./config": "./src/config.mjs",
+    "./backends": "./src/backends.mjs",
+    "./code-runner": "./src/code-runner.mjs",
+    "./code-runner-host": "./src/code-runner-host.mjs",
+    "./code-runner-settings": "./src/code-runner-settings.mjs",
+    "./runtime-recovery": "./src/runtime-recovery.mjs",
+    "./header-controls": "./src/header-controls.mjs",
+    "./manuals": "./src/manuals.mjs",
+    "./app-status": "./src/offline.mjs",
+    "./restart-participant": "./src/restart-participant.mjs",
+    "./release-contract": "./src/release-contract.mjs",
+    "./release-metadata": "./src/release-metadata.mjs",
+    "./media-range": "./src/media-range.mjs",
+    "./build-offline": "./src/build-offline.mjs",
+    "./retain-releases": "./src/retain-releases.mjs",
+    "./presets/cuda-python-lab": "./presets/cuda-python-lab.mjs",
+    "./src/*": "./src/*"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs",
+    "test:unit": "node --test tests/code-runner.test.mjs tests/config.test.mjs tests/machine-backend.test.mjs tests/manuals.test.mjs tests/release-contract.test.mjs tests/manifest.test.mjs",
+    "test:browser": "node --test --test-concurrency=1 tests/browser.test.mjs",
+    "demo": "node demo/build.mjs",
+    "manifest": "node scripts/manifest.mjs",
+    "manifest:check": "node scripts/manifest.mjs --check"
+  }
+}

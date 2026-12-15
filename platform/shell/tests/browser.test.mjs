@@ -1,0 +1,422 @@
+// Copyright © 2026 Christopher Snow.
+// Browser journeys on the demo (demo/): a two-lesson hash-routed course with a
+// trivial protocol worker and a real multi-file release. Uses the preinstalled
+// Playwright package (require('playwright')); it is not a dependency.
+// SHELL_EVIDENCE sets where screenshots go (default: a temporary directory).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {createServer} from 'node:http';
+import {execFileSync} from 'node:child_process';
+import {mkdtemp, mkdir, readFile, rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const require = createRequire(import.meta.url);
+let chromium;
+try { ({chromium} = require('playwright')); } catch { /* Reported by the skip below. */ }
+const skip = chromium ? false : 'the playwright package is not installed';
+const root = fileURLToPath(new URL('..', import.meta.url));
+const evidence = process.env.SHELL_EVIDENCE || join(tmpdir(), 'shell-evidence');
+const prefix = '/shell-demo/';
+const types = {html: 'text/html', mjs: 'text/javascript', js: 'text/javascript', css: 'text/css', json: 'application/json', txt: 'text/plain'};
+
+// A static server for one directory at a Pages-style prefix. refuse() drops
+// every connection, so a cold worker cannot reach the host while "offline".
+async function serve(t) {
+  let directory, refusing = false;
+  const sockets = new Set();
+  const server = createServer(async (request, response) => {
+    if (refusing) { request.socket.destroy(); return; }
+    const path = new URL(request.url, 'http://localhost').pathname;
+    if (!path.startsWith(prefix)) { response.writeHead(404).end(); return; }
+    const file = decodeURIComponent(path.slice(prefix.length)) || 'index.html';
+    try {
+      const body = await readFile(join(directory, file));
+      response.writeHead(200, {'Content-Type': types[file.split('.').at(-1)] ?? 'application/octet-stream'}).end(body);
+    } catch { response.writeHead(404).end(); }
+  });
+  server.on('connection', socket => { sockets.add(socket); socket.on('close', () => sockets.delete(socket)); });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => { for (const socket of sockets) socket.destroy(); server.close(); });
+  return {
+    url: `http://127.0.0.1:${server.address().port}${prefix}`,
+    use(dir) { directory = dir; },
+    refuse(value) { refusing = value; if (value) for (const socket of sockets) socket.destroy(); },
+  };
+}
+async function buildDemo(directory, variant) {
+  const output = execFileSync(process.execPath, ['demo/build.mjs', directory, '--variant', variant], {cwd: root, encoding: 'utf8'});
+  return JSON.parse(await readFile(join(directory, 'release.json'), 'utf8')).id + (output ? '' : '');
+}
+// Full Chromium (channel "chromium", new headless), as the source course's tests
+// use: the headless-shell build accepts Background Fetch but never completes it.
+// nativeDownloads: false disables Background Fetch to exercise the foreground path.
+async function launch(t, {nativeDownloads = true} = {}) {
+  const args = nativeDownloads ? [] : ['--disable-blink-features=BackgroundFetch'];
+  let browser;
+  try { browser = await chromium.launch({channel: 'chromium', args}); }
+  catch { browser = await chromium.launch({executablePath: '/opt/pw-browsers/chromium', args}); }
+  t.after(() => browser.close());
+  return browser;
+}
+const runner = page => page.evaluate(() => {
+  const r = window.shellDemoCodeRunner;
+  return r && {state: r.state, boots: r.boots, completedRuns: r.completedRuns, wasmBytes: r.wasmBytes, reason: r.reason, idleMs: r.idleMs};
+});
+const badge = page => page.locator('#code-runner-open .lab-header-badge').getAttribute('data-badge');
+async function run(page, program) {
+  await page.locator('#source').fill(program);
+  await page.locator('#run').click();
+  await page.waitForFunction(() => !document.querySelector('#run').disabled && document.querySelector('#run-status').textContent !== 'Starting…' && !document.querySelector('#run-status').textContent.endsWith('…'), null, {timeout: 30000});
+  return page.locator('#run-output').textContent();
+}
+const focused = page => page.evaluate(() => document.activeElement?.id || document.activeElement?.tagName);
+
+let built;
+async function demo(t) {
+  if (!built) {
+    const directory = await mkdtemp(join(tmpdir(), 'shell-demo-'));
+    built = {directory, a: await buildDemo(join(directory, 'a'), 'A'), b: await buildDemo(join(directory, 'b'), 'B')};
+  }
+  return built;
+}
+test.after(async () => { if (built) await rm(built.directory, {recursive: true, force: true}); });
+
+test('header Start prepares without running; the introduction appears once; Run reuses the environment across hash routes', {skip, timeout: 120000}, async t => {
+  const {directory} = await demo(t), server = await serve(t);server.use(join(directory, 'a'));
+  const browser = await launch(t), context = await browser.newContext({viewport: {width: 1280, height: 900}});
+  const page = await context.newPage(), errors = [];page.on('pageerror', error => errors.push(error.message));
+  await page.goto(server.url + '#one');
+  await page.locator('#code-runner-open .lab-runner-label').waitFor();
+  assert.equal(await badge(page), 'neutral');
+  await page.locator('#code-runner-open').click();
+  await page.locator('#code-runner-dialog').waitFor();
+  assert.equal((await runner(page)).state, 'stopped', 'opening the panel does not start the environment');
+  await page.locator('[data-runner-start]').click();
+  const intro = page.locator('#code-runner-intro-dialog');
+  await page.waitForFunction(() => document.querySelector('#code-runner-intro-dialog').open);
+  assert.ok(await intro.evaluate(node => node.matches(':modal')), 'native modal introduction');
+  assert.match(await intro.locator('[data-intro-status]').textContent(), /Preparing the tools|ready/);
+  await page.waitForFunction(() => window.shellDemoCodeRunner.state === 'ready');
+  assert.equal(await intro.locator('[data-intro-status]').textContent(), 'The runner is ready. Choose Back to lesson, then Run in an editor.');
+  let state = await runner(page);
+  assert.equal(state.completedRuns, 0, 'preparation is not a run');assert.equal(state.reason, 'Ready to compile and run your code.');
+  assert.equal(await page.locator('#run-output').isHidden(), true, 'preparation leaves the console unchanged');
+  await page.keyboard.press('Escape');
+  assert.equal(await intro.evaluate(node => node.open), false);
+  assert.equal(await focused(page), 'code-runner-open', 'focus returns to the header control');
+  assert.equal(await page.evaluate(() => localStorage.getItem('shell-demo:code-runner-intro:1')), '1');
+  assert.equal(await badge(page), 'ready');
+  assert.equal(await run(page, 'print one'), 'one');
+  assert.equal(await intro.evaluate(node => node.open), false, 'Start → Ready → Run does not repeat the introduction');
+  await page.evaluate(() => { location.hash = '#two'; });
+  await page.locator('h1', {hasText: 'Lesson two'}).waitFor();
+  assert.equal(await run(page, 'print two\nprint'), 'two\nHello from the demo runtime');
+  state = await runner(page);
+  assert.deepEqual([state.boots, state.completedRuns, state.state], [1, 2, 'ready'], 'one environment for both lessons');
+  await page.locator('#code-runner-open').click();
+  assert.equal(await page.locator('[data-runner-memory]').textContent(), '16.0 MiB');
+  assert.match(await page.locator('[data-runner-time]').textContent(), /^\d+\.\d s$/);
+  await page.keyboard.press('Escape');
+  // A program error keeps the environment; it is not an infrastructure failure.
+  assert.equal(await run(page, 'fail bad input'), 'bad input');
+  assert.equal(await badge(page), 'ready');
+  await page.reload();
+  await page.locator('#source').waitFor();
+  assert.equal(await run(page, 'print again'), 'again');
+  assert.equal(await intro.evaluate(node => node.open), false, 'acknowledgement survives reload');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('keyboard: introduction focus cycle and return, panel Escape, recovery dialog Escape', {skip, timeout: 120000}, async t => {
+  const {directory} = await demo(t), server = await serve(t);server.use(join(directory, 'a'));
+  const browser = await launch(t), context = await browser.newContext({viewport: {width: 1280, height: 900}});
+  const page = await context.newPage();
+  await page.goto(server.url + '#one');
+  await page.locator('#source').fill('sleep 300\nprint first');
+  await page.locator('#run').focus();await page.keyboard.press('Enter');
+  const intro = page.locator('#code-runner-intro-dialog');
+  await page.waitForFunction(() => document.querySelector('#code-runner-intro-dialog').open);
+  assert.equal(await focused(page), 'runner-intro-title', 'the heading takes focus first');
+  await page.keyboard.press('Tab');assert.equal(await page.evaluate(() => document.activeElement.hasAttribute('data-intro-back')), true);
+  await page.keyboard.press('Tab');assert.equal(await page.evaluate(() => document.activeElement.hasAttribute('data-intro-settings')), true);
+  await page.keyboard.press('Tab');assert.equal(await page.evaluate(() => document.activeElement.hasAttribute('data-intro-back')), true, 'Tab stays inside the dialog');
+  await page.locator('#run-output').filter({hasText: 'first'}).waitFor();
+  assert.equal(await intro.evaluate(node => node.open), true, 'the run finished behind the open introduction');
+  await page.keyboard.press('Escape');
+  assert.equal(await intro.evaluate(node => node.open), false);
+  assert.equal(await page.evaluate(() => localStorage.getItem('shell-demo:code-runner-intro:1')), '1', 'Escape acknowledges');
+  // Known limitation kept from the source (see extraction report): the introduction
+  // returns focus to the element focused when it opened (here Stop, now hidden),
+  // checking only isConnected, so focus falls back to the document body. The
+  // source course avoids it because its editor is an iframe (focus goes to #source).
+  assert.equal(await focused(page), 'BODY');
+  await page.locator('#code-runner-open').focus();await page.keyboard.press('Enter');
+  await page.locator('#code-runner-dialog').waitFor();
+  assert.equal(await page.evaluate(() => document.activeElement.hasAttribute('data-runner-close')), true);
+  assert.equal(await page.locator('#code-runner-open').getAttribute('aria-expanded'), 'true');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#code-runner-dialog').isHidden(), true);
+  assert.equal(await focused(page), 'code-runner-open');
+  assert.equal(await page.locator('#code-runner-open').getAttribute('aria-expanded'), 'false');
+  // A missing runtime file is an infrastructure failure with its own dialog.
+  await page.locator('#source').fill('missing-runtime');await page.locator('#run').click();
+  const recovery = page.locator('#runtime-recovery-dialog');
+  await page.waitForFunction(() => document.querySelector('#runtime-recovery-dialog').open);
+  assert.equal(await recovery.getAttribute('role'), 'alertdialog');
+  assert.ok(await recovery.evaluate(node => node.matches(':modal')));
+  assert.match(await recovery.locator('#runtime-recovery-description').textContent(), /Then choose Run\.$/);
+  assert.equal(await badge(page), 'unavailable');
+  await page.keyboard.press('Escape');
+  assert.equal(await recovery.evaluate(node => node.open), false, 'Escape stays on the lesson');
+  assert.notEqual(await focused(page), 'BODY');
+  assert.equal(await run(page, 'print recovered'), 'recovered', 'the next run starts a fresh environment');
+  await context.close();
+});
+
+test('idle timeout releases the environment after the chosen interval; Free memory releases it now', {skip, timeout: 120000}, async t => {
+  const {directory} = await demo(t), server = await serve(t);server.use(join(directory, 'a'));
+  const browser = await launch(t), context = await browser.newContext();
+  await context.addInitScript(() => localStorage.setItem('shell-demo:code-runner-intro:1', '1'));
+  await context.clock.install();
+  const page = await context.newPage();
+  await page.goto(server.url + '#one');
+  assert.equal(await run(page, 'print a'), 'a');
+  await page.locator('#code-runner-open').click();
+  await page.locator('#code-runner-timeout').selectOption('5');
+  assert.equal(await page.evaluate(() => localStorage.getItem('shell-demo:code-runner-idle-minutes')), '5');
+  await page.keyboard.press('Escape');
+  await page.clock.fastForward('04:50');
+  assert.equal((await runner(page)).state, 'ready');
+  await page.clock.fastForward('00:11');
+  let state = await runner(page);
+  assert.equal(state.state, 'stopped');assert.equal(state.wasmBytes, 0);
+  assert.equal(state.reason, 'Stopped after 5 minutes without a run. Your code and results are kept.');
+  assert.equal(await badge(page), 'neutral');
+  assert.equal(await page.locator('#run-output').textContent(), 'a', 'the previous result is kept');
+  assert.equal(await run(page, 'print b'), 'b');
+  assert.equal((await runner(page)).boots, 2);
+  await page.locator('#code-runner-open').click();
+  await page.locator('[data-runner-free]').click();
+  state = await runner(page);
+  assert.equal(state.state, 'stopped');assert.equal(await page.locator('[data-runner-memory]').textContent(), '0.0 MiB');
+  assert.equal(await page.locator('[data-runner-free]').isHidden(), true);
+  assert.equal(await page.locator('[data-runner-start]').isVisible(), true);
+  assert.equal(await page.locator('#source').inputValue(), 'print b', 'freeing memory keeps the editor');
+  await context.close();
+});
+
+for (const nativeDownloads of [true, false])
+test(`save offline copy, reload with the host refused, staged update and two-tab restart, then remove (${nativeDownloads ? 'Background Fetch' : 'foreground transfer'})`, {skip, timeout: 240000}, async t => {
+  const {directory, a, b} = await demo(t), server = await serve(t);server.use(join(directory, 'a'));
+  const browser = await launch(t, {nativeDownloads}), context = await browser.newContext({viewport: {width: 1280, height: 900}});
+  await context.addInitScript(() => localStorage.setItem('shell-demo:code-runner-intro:1', '1'));
+  const one = await context.newPage();
+  await one.goto(server.url + '#one');
+  await one.waitForFunction(() => !document.querySelector('#app-status-open').disabled);
+  await one.locator('#app-status-open').click();
+  const status = one.locator('#version-status');
+  await one.locator('#download-update', {hasText: 'Save offline copy'}).waitFor({timeout: 30000});
+  await one.locator('#download-update').click();
+  await status.filter({hasText: 'Downloaded and ready to use offline.'}).waitFor({timeout: 60000});
+  assert.equal(await one.locator('#app-status-open .lab-header-badge').getAttribute('data-badge'), 'saved');
+  await one.keyboard.press('Escape');
+  assert.equal(await focused(one), 'app-status-open');
+  // Offline: the browser is offline and the host refuses connections.
+  server.refuse(true);await context.setOffline(true);
+  await one.reload();
+  await one.locator('h1', {hasText: 'Lesson one'}).waitFor();
+  assert.equal(await one.locator('meta[name="gpu-release"]').getAttribute('content'), a);
+  assert.equal(await run(one, 'print offline'), 'offline', 'a cold environment starts from the saved copy');
+  await one.evaluate(() => { location.hash = '#two'; });await one.locator('h1', {hasText: 'Lesson two'}).waitFor();
+  await one.evaluate(() => { location.hash = '#one'; });await one.locator('h1', {hasText: 'Lesson one'}).waitFor();
+  // Publish B and reconnect. Two tabs hold different work.
+  server.use(join(directory, 'b'));server.refuse(false);await context.setOffline(false);
+  await one.locator('#source').fill('print tab one work');
+  await one.locator('details#notes-one > summary').click();
+  const two = await context.newPage();
+  await two.goto(server.url + '#two');
+  await two.locator('h1', {hasText: 'Lesson two'}).waitFor();
+  assert.equal(await two.locator('#variant').textContent(), 'Release B', 'normal online visits read the published release');
+  await two.locator('#source').fill('print tab two work');
+  await one.locator('#app-status-open').click();
+  await one.locator('#app-status-details > summary').click();
+  await one.locator('#check-update').click();
+  await status.filter({hasText: 'Update available'}).waitFor({timeout: 30000});
+  assert.equal(await one.locator('#download-update').textContent(), 'Update offline copy');
+  await one.locator('#download-update').click();
+  await status.filter({hasText: 'Update downloaded and checked'}).waitFor({timeout: 60000});
+  assert.equal(await one.locator('meta[name="gpu-release"]').getAttribute('content'), a, 'staging does not replace the open lesson');
+  await one.locator('#restart-update').click();
+  for (const page of [one, two]) await page.waitForFunction(id => document.querySelector('meta[name="gpu-release"]')?.content === id && document.querySelector('#source'), b, {timeout: 30000});
+  assert.equal(await one.locator('#variant').textContent(), 'Release B');
+  assert.equal(new URL(one.url()).hash, '#one');assert.equal(new URL(two.url()).hash, '#two');
+  assert.equal(await one.locator('#source').inputValue(), 'print tab one work');
+  assert.equal(await two.locator('#source').inputValue(), 'print tab two work');
+  assert.equal(await one.locator('details#notes-one').evaluate(node => node.open), true, 'the per-tab snapshot restores disclosures');
+  assert.equal(await one.locator('#run-output').isHidden(), true, 'restart never reruns code');
+  // Remove the saved copy; learner work and preferences stay.
+  await one.locator('#app-status-open').click();
+  await one.locator('#version-status').filter({hasText: 'Downloaded and ready to use offline.'}).waitFor({timeout: 30000});
+  if (!await one.locator('#app-status-details').evaluate(node => node.open)) await one.locator('#app-status-details > summary').click();
+  await one.locator('#remove-offline').click();
+  await one.locator('#confirm-remove').click();
+  await one.locator('#app-status-error', {hasText: 'Downloaded files removed.'}).waitFor({timeout: 30000});
+  const after = await one.evaluate(async () => ({
+    caches: (await caches.keys()).filter(name => name.startsWith('shell-demo:')),
+    registration: Boolean(await navigator.serviceWorker.getRegistration()),
+    draft: localStorage.getItem('shell-demo:draft:one'),
+    intro: localStorage.getItem('shell-demo:code-runner-intro:1'),
+  }));
+  assert.deepEqual(after, {caches: [], registration: false, draft: 'print tab one work', intro: '1'});
+  await context.close();
+});
+
+test('header at 360 px and desktop, light and dark: labels, 48 px targets, no overflow; screenshots', {skip, timeout: 120000}, async t => {
+  const {directory} = await demo(t), server = await serve(t);server.use(join(directory, 'a'));
+  await mkdir(evidence, {recursive: true});
+  const browser = await launch(t);
+  for (const [width, height] of [[360, 780], [1280, 800]]) for (const theme of ['light', 'dark']) {
+    const context = await browser.newContext({viewport: {width, height}, colorScheme: theme, reducedMotion: 'reduce'});
+    await context.addInitScript(() => localStorage.setItem('shell-demo:code-runner-intro:1', '1'));
+    const page = await context.newPage();
+    await page.goto(server.url + '#one');
+    await page.waitForFunction(() => !document.querySelector('#app-status-open').disabled);
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), theme);
+    for (const [selector, label] of [['#code-runner-open', 'Code runner'], ['#manuals-open', 'Manuals'], ['#app-status-open', 'Offline'], ['#theme', 'Theme']]) {
+      const control = page.locator(selector), box = await control.boundingBox();
+      assert.ok(box.width >= 48 && box.height >= 48, `${selector} is at least 48 px`);
+      assert.equal((await control.locator('.lab-header-label,.lab-runner-label').textContent()).trim(), label);
+      assert.ok(await control.locator('.lab-header-label,.lab-runner-label').isVisible());
+    }
+    assert.equal(await page.locator('#theme').getAttribute('aria-label'), `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no horizontal page scrolling');
+    await run(page, 'print screenshot');
+    await page.screenshot({path: join(evidence, `page-${width}-${theme}.png`)});
+    await page.locator('#code-runner-open').click();
+    const panel = await page.locator('#code-runner-dialog').boundingBox();
+    assert.ok(panel.x >= 0 && panel.x + panel.width <= width, 'the runner panel fits the viewport');
+    await page.screenshot({path: join(evidence, `runner-panel-${width}-${theme}.png`)});
+    await page.keyboard.press('Escape');
+    await page.locator('#app-status-open').click();
+    await page.locator('#app-status-dialog').waitFor();
+    await page.screenshot({path: join(evidence, `app-status-${width}-${theme}.png`)});
+    await page.keyboard.press('Escape');
+    await context.close();
+  }
+});
+
+// Manuals: a NEW component (not extracted), mounted by the demo from its configuration.
+const manualsTools = page => page.locator('#manuals-dialog .manuals-list > li h3').allTextContents();
+test('Manuals: absent without references; follows the hash route; keyboard open and dismissal; runInTerminal gets the exact command', {skip, timeout: 120000}, async t => {
+  const {directory} = await demo(t), server = await serve(t);server.use(join(directory, 'a'));
+  const browser = await launch(t), context = await browser.newContext({viewport: {width: 1280, height: 900}});
+  await context.addInitScript(() => localStorage.setItem('shell-demo:code-runner-intro:1', '1'));
+  const page = await context.newPage(), errors = [];page.on('pageerror', error => errors.push(error.message));
+
+  await page.goto(server.url + '?manuals=0#one');
+  await page.waitForFunction(() => !document.querySelector('#app-status-open').disabled);
+  assert.equal(await page.locator('#manuals-open, #manuals-dialog').count(), 0, 'no control and no panel without references');
+
+  await page.goto(server.url + '#one');
+  await page.waitForFunction(() => !document.querySelector('#app-status-open').disabled);
+  const open = page.locator('#manuals-open'), panel = page.locator('#manuals-dialog');
+  assert.deepEqual(await page.locator('.site-nav > button').evaluateAll(nodes => nodes.map(node => node.id)),
+    ['code-runner-open', 'manuals-open', 'app-status-open', 'theme'], 'order: Code runner, Manuals, Offline, Theme');
+  assert.equal(await open.getAttribute('aria-label'), 'Manuals');
+  assert.equal(await open.getAttribute('aria-expanded'), 'false');
+  assert.equal(await open.locator('svg').getAttribute('data-symbol'), 'menu_book');
+
+  // Keyboard: focus the control, open with Enter, dismiss with Escape, focus returns.
+  await open.focus();
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.querySelector('#manuals-dialog').matches(':popover-open'));
+  assert.equal(await open.getAttribute('aria-expanded'), 'true');
+  assert.equal(await page.evaluate(() => document.activeElement.matches('[data-manuals-close]')), true, 'focus moves into the panel');
+  assert.equal(await panel.evaluate(node => node.matches(':modal')), false, 'nonmodal');
+  assert.deepEqual(await manualsTools(page), ['ls', 'demo-run']);
+  const lab = panel.locator('li[data-tool="demo-run"] .manuals-lab');
+  assert.equal((await lab.textContent()).trim(), 'Lab implementation. Options not implemented: --trace, --profile');
+  assert.equal(await panel.locator('li[data-tool="demo-run"] a').count(), 0, 'no documentation link when none is configured');
+  const docs = panel.locator('li[data-tool="ls"] a');
+  assert.equal(await docs.getAttribute('href'), 'https://www.gnu.org/software/coreutils/manual/html_node/ls-invocation.html');
+  assert.equal(await docs.getAttribute('target'), '_blank');
+  assert.equal(await panel.locator('li[data-tool="ls"] .runner-setting-note').textContent(), 'Checked against GNU coreutils 9.4');
+  await page.keyboard.press('Escape');
+  assert.equal(await panel.evaluate(node => node.matches(':popover-open')), false);
+  assert.equal(await open.getAttribute('aria-expanded'), 'false');
+  assert.equal(await focused(page), 'manuals-open', 'focus returns to the Manuals control');
+
+  // runInTerminal is called with the exact command.
+  await open.click();
+  await panel.locator('li[data-tool="ls"] [data-run-command]').click();
+  assert.equal(await page.locator('#terminal-log').textContent(), '$ ls --help\n');
+  await panel.locator('li[data-tool="demo-run"] [data-run-command]').click();
+  assert.equal(await page.locator('#terminal-log').textContent(), '$ ls --help\n$ demo-run --help\n');
+  await panel.locator('[data-manuals-close]').click();
+  assert.equal(await focused(page), 'manuals-open', 'Close returns focus too');
+
+  // The panel follows the route; a lesson without references shows the empty state.
+  await page.evaluate(() => { location.hash = '#two'; });
+  await page.locator('h1', {hasText: 'Lesson two'}).waitFor();
+  await open.click();
+  assert.deepEqual(await manualsTools(page), ['sleep']);
+  assert.equal(await panel.locator('li[data-tool="sleep"] [data-run-command] code').textContent(), 'man sleep');
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => { location.hash = '#three'; });
+  await page.locator('h1', {hasText: 'Lesson three'}).waitFor();
+  await open.click();
+  assert.equal(await manualsTools(page).then(list => list.length), 0);
+  assert.equal(await panel.locator('[data-manuals-empty]').textContent(), 'This lesson has no tool references.');
+  // A route change while the panel is open closes it and re-renders for the new lesson.
+  await page.evaluate(() => { location.hash = '#one'; });
+  await page.locator('h1', {hasText: 'Lesson one'}).waitFor();
+  assert.equal(await panel.evaluate(node => node.matches(':popover-open')), false);
+  await open.click();
+  assert.deepEqual(await manualsTools(page), ['ls', 'demo-run']);
+  await page.keyboard.press('Escape');
+
+  // Without runInTerminal, commands are copyable text and no command is sent.
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto(server.url + '?terminal=0#one');
+  await page.waitForFunction(() => !document.querySelector('#app-status-open').disabled);
+  await open.click();
+  assert.equal(await panel.locator('[data-run-command]').count(), 0);
+  assert.equal(await panel.locator('li[data-tool="ls"] code[data-command]').textContent(), 'ls --help');
+  await panel.locator('li[data-tool="ls"] [data-copy-command]').click();
+  await page.locator('[data-manuals-status]', {hasText: 'Copied.'}).waitFor();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'ls --help');
+  assert.equal(await page.locator('#terminal-log').isHidden(), true);
+  assert.deepEqual(errors, []);
+});
+
+test('Manuals at 360 px and desktop, light and dark: panel fits, controls wrap; screenshots', {skip, timeout: 120000}, async t => {
+  const {directory} = await demo(t), server = await serve(t);server.use(join(directory, 'a'));
+  await mkdir(evidence, {recursive: true});
+  const browser = await launch(t);
+  for (const [width, height] of [[360, 780], [1280, 800]]) for (const theme of ['light', 'dark']) {
+    const context = await browser.newContext({viewport: {width, height}, colorScheme: theme, reducedMotion: 'reduce'});
+    await context.addInitScript(() => localStorage.setItem('shell-demo:code-runner-intro:1', '1'));
+    const page = await context.newPage();
+    await page.goto(server.url + '#one');
+    await page.waitForFunction(() => !document.querySelector('#app-status-open').disabled);
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), theme);
+    const open = page.locator('#manuals-open');
+    await open.click();
+    const panel = page.locator('#manuals-dialog'), box = await panel.boundingBox();
+    assert.ok(box.x >= 0 && box.x + box.width <= width, 'the Manuals panel fits the viewport');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no horizontal page scrolling');
+    for (const control of await panel.locator('button, a').all()) {
+      const size = await control.boundingBox();
+      assert.ok(size.height >= 44, 'panel targets are at least 44 px high');
+    }
+    const colours = await panel.evaluate(node => [getComputedStyle(node).backgroundColor, getComputedStyle(node).color]);
+    assert.notEqual(colours[0], colours[1]);
+    await page.screenshot({path: join(evidence, `manuals-${width}-${theme}.png`)});
+    await page.keyboard.press('Escape');
+    await context.close();
+  }
+});

@@ -1,0 +1,277 @@
+# Shared execution environment
+
+A lab that runs learner code needs an execution environment: a compiler and
+runtime in a WebAssembly worker today, or an emulated machine restored from a
+snapshot. Starting one is slow. This design starts the environment on first
+use and shares it across every lesson in the reading window, so later runs
+skip startup. It also defines when the environment stops, what each run gets
+fresh, and what the learner is told.
+
+The source is the CUDA Python Lab code runner at commit `3ced65a`
+([code runner design](https://github.com/snowch-labs/cuda-python-lab/blob/main/docs/code-runner-design.md)).
+That course ported the contract from CUDA C++ Lab, whose
+[runner design](https://github.com/snowch/cuda-cpp-lab/blob/main/docs/code-runner-design.md)
+records the findings behind several rules below. Detail taken only from the
+CUDA C++ Lab document is marked **(C++ Lab)**. The reusable code is
+`@lab-platform/shell` in [platform/shell](../platform/shell/README.md).
+
+## Browser guests
+
+Follow the [v64 requirement](course-design-guide.md#use-v64-for-browser-guests)
+for all emulated machines. Key snapshots by the pinned emulator build,
+machine configuration and guest image hashes. If any of these change,
+discard the incompatible snapshot and start a fresh guest. Preserve the
+learner's saved work separately.
+
+## Ownership
+
+**One reading window owns one environment.** A reading window is one browser
+tab showing the course. It is not a global singleton: two tabs each own their
+own environment, run independent experiments and each use memory.
+
+- A lesson view attaches to the window's environment as a client. Leaving an
+  idle lesson detaches the view and keeps the environment.
+- Leaving a lesson while its job runs stops that job.
+- One active job owns the reply callback. Another submission while a job runs
+  is rejected; it does not replace the active job.
+- Messages from an environment that was stopped are recognised by identity
+  and dropped. A late reply cannot complete another lesson's job.
+- The environment is an optimisation, never the owner of saved learner work.
+  Drafts, results, predictions and completion marks are saved by the course.
+  Stopping, freeing or losing the environment must not lose any of them.
+
+### Why the environment survives a lesson change
+
+The source course is **hash-routed**. Every lesson is a hash route of one HTML
+page, so changing lesson does not unload the document, and the worker the
+document owns stays alive. That is the whole mechanism; nothing persists the
+environment across page loads.
+
+A course with one HTML page per lesson loses the environment on every
+navigation, because a dedicated worker belongs to its document. Caching the
+runtime files avoids a network transfer but not the startup. Such a course has
+three options:
+
+- **Hash or soft routing.** Keep one document and replace only the lesson
+  content. CUDA C++ Lab enhances ordinary links with same-document navigation
+  while the runner is resident, and falls back to a full page load for a
+  reload, a new tab, a different release or an unsupported navigation
+  **(C++ Lab)**. The shell's service worker honours that lab's navigation
+  request header; the shell has no router.
+- **Fast restore.** Accept a new environment per page and make startup cheap,
+  for example by restoring an emulated machine from a snapshot. Each page load
+  then pays the restore time.
+- **Accept cold starts.** Simple, and correct, but every lesson pays the full
+  startup.
+
+A service worker is not a home for the environment: the browser may stop it at
+any time. A SharedWorker's lifetime and support are not reliable enough on
+mobile to be the only guarantee **(C++ Lab)**.
+
+## Two kinds of environment
+
+The manager does not care what the environment is. It receives a backend
+factory and talks to the result through one message protocol.
+
+| Backend | What it is | Startup | Per run |
+| --- | --- | --- | --- |
+| Worker | A module worker holding the compiler and runtime, as in the source course | Load and instantiate the toolchain | Fresh program state in the resident toolchain |
+| Machine | An emulated machine, booted or restored from a snapshot; one per reading window, shared by every terminal and every lesson in that window | Restore the snapshot (or boot) | One command run in the machine |
+
+The worker protocol is the source course's, unchanged. A machine backend
+adapts a machine object with these methods to that protocol:
+
+| Method | Required | Meaning |
+| --- | --- | --- |
+| `restore` | One of these two | Start from a snapshot; preferred when present |
+| `boot` | One of these two | Start from nothing |
+| `exec` | Yes | Run one request; resolves to its result |
+| `destroy` | Yes | Release the machine; called at most once, when the environment stops |
+| `memoryBytes` | No | The machine's own allocation, for resource reporting |
+
+The [shell README](../platform/shell/README.md) gives the exact signatures.
+
+## Lifecycle
+
+| State | What is resident or executing | Actions offered |
+| --- | --- | --- |
+| Stopped | Nothing; lightweight configuration may remain | Run, or Start from the header |
+| Starting | The environment is loading, booting or restoring | Stop run; Stop startup for a header start |
+| Compiling | The current source is being compiled | Stop run |
+| Running | The learner's program is executing | Stop run |
+| Ready | The environment is resident with no job | Run, or Free memory |
+
+The header badge shows availability: neutral before startup and after a
+release, busy while starting or working, ready when resident, and unavailable
+only for a genuine failure to start. A program error leaves the environment
+ready. Ready means the tools are resident in this window. It does not mean the
+course is saved offline, and it says nothing about physical hardware.
+
+### Start on first use, or prepare from the header
+
+- **Run starts the environment automatically.** No separate start step is
+  needed.
+- **Start in the header prepares without running.** It sends only a prepare
+  request and never executes lesson code. Preparation leaves the console, the
+  completed-run count and the last run time unchanged. Its ready message is
+  "Ready to compile and run your code." (configurable per course).
+- **Run during preparation queues one run** behind it. Stop cancels both the
+  preparation and the queued run. A startup error reaches the waiting lesson.
+- **Opening the runner panel does not start the environment.**
+
+### Reuse across lessons
+
+After startup, every later run in the window reuses the environment,
+including runs from other lessons. The source course's browser test checks
+one worker across two lessons; the shell demo checks the same across two hash
+routes.
+
+### Fresh per run, retained between runs
+
+| Fresh for every run | Retained while ready |
+| --- | --- |
+| Program state: for the source course, a new Python namespace and a new simulated GPU device | The loaded toolchain: Pyodide, NumPy, Numba, the compiler and the compiled simulator module |
+| Program and device allocations | Nothing that a program created |
+| Output and errors | Last successful run time, in this window only |
+
+Nothing a program allocates may carry into another run as experiment state.
+For a machine backend, the course decides what "fresh" means (for example a
+new shell, a clean working directory or a restored snapshot) and states it.
+The shell cannot enforce it.
+
+### Stop, errors and timeouts
+
+| Event | Environment afterwards |
+| --- | --- |
+| Program error (the program ran and failed) | Kept and ready |
+| Stop run or Stop startup | Terminated; needs startup again |
+| Startup failure or missing runtime files | Terminated; recovery dialog |
+| Crash | Terminated |
+| Run time limit | Terminated |
+
+The run limit is 90 seconds in the source course, including startup and any
+wait for a header preparation. The message names the configured limit.
+
+### Idle release
+
+- The default idle period is 30 minutes. The runner panel offers 5, 15, 30
+  and 60 minutes.
+- The choice is saved in the browser for this course, separately from course
+  work.
+- The period counts from the end of the last operation. Changing the choice
+  counts from that same moment, so shortening an expired period releases an
+  idle environment at once **(C++ Lab; the shell implements it)**.
+- The idle policy never interrupts a running job. The run limit still applies.
+- Browsers suspend timers in hidden tabs. The deadline is checked again on
+  focus and visibility changes; it is best effort, not exact.
+
+**Free memory** terminates the environment now and keeps editor text and
+results.
+
+## Resource reporting
+
+Report only what is measured, and say what each figure excludes.
+
+- **Memory** is the WebAssembly linear memory the environment allocated, read
+  from the memory objects it declares (imports and exports). Never enumerate a
+  dynamic linker's import proxies to find them; that can change symbol
+  resolution. For a machine, report the machine's own allocation if it
+  exposes one.
+- Say **Unavailable** when the figure cannot be determined. Never estimate.
+- Report zero after Free memory or any termination.
+- The figure excludes JavaScript objects, compiled modules, other tabs and
+  browser overhead. It is not total device memory and not a CPU percentage.
+- **Last run** is wall time on the learner's device from the accepted Run
+  request to its result, including startup, any wait for a header preparation,
+  compilation and execution. It is not GPU time.
+- Preparation, failed programs and cancelled runs do not replace the last
+  successful time.
+- Do not show a CPU percentage. Browsers have no accurate per-runner API
+  **(C++ Lab)**.
+
+## First-start introduction
+
+The first startup in the browser opens one native modal introduction at once,
+whether it came from the header or from Run.
+
+- The page is dimmed and inert behind it. Startup, and any requested run,
+  continue behind the dialog. The introduction is not a second confirmation.
+- It closes only on Back to lesson, Runner settings or Escape. A backdrop
+  click does not close it, and it never expires.
+- Dismissal is stored in browser storage, so Start, then Ready, then Run does
+  not show it again. A run queued during preparation does not show it again.
+- Its text explains preparation while preparing, the next step when ready
+  after a header start, and points to the result after a run.
+- Keyboard focus returns to the control that started it. See the known
+  limitation in the [header and controls design](header-and-controls.md#known-limitations).
+
+CUDA C++ Lab replaced a corner notice shown after the first run with this
+modal at the first startup, after one learner reported on Android that the
+notice appeared late and was easy to miss **(C++ Lab)**.
+
+## Failure and recovery
+
+Missing, failed or incompatible runtime files are an infrastructure failure,
+not a fault in the learner's code. The runner reports such a failure with a
+runtime-load flag, and the course shows the recovery dialog.
+
+- A persistent native alert dialog with a dimmed backdrop. It never stacks on
+  another modal and never disappears on a timer.
+- Actions: **Reload lesson** and **Stay on lesson**. Escape stays and returns
+  focus to the control that started the run.
+- Reload first saves source, case, prediction, results, open sections and
+  scroll position through the course's save hook. A failed save cancels the
+  reload and explains how to keep the work. CUDA C++ Lab also cancels the
+  reload while a run is active **(C++ Lab)**; the shell dialog leaves that to
+  the course's save hook, which may refuse.
+- Reload needs a connection and never runs code automatically.
+- The last genuine result is kept. Ordinary program and compiler errors stay
+  in the lesson's console.
+- The same dialog serves a header start and a lesson run.
+
+## Saved work and restart
+
+The environment never owns saved work. A course keeps drafts, per-case
+programs, restore history, predictions, selections, completion and previous
+results in its own storage, with their source. Freeing memory does not clear
+results. Nothing reruns automatically after a restore or an update.
+
+A restart to apply an update asks every open tab to save a separate session
+snapshot first. A busy runner refuses the restart. See the
+[offline and update design](offline-update-design.md#coordinated-restart).
+
+## What a course supplies
+
+| Item | Example in the source course |
+| --- | --- |
+| App id and name | The values in `presets/cuda-python-lab.mjs` |
+| Backend factory | A worker built from its run worker module |
+| Save hook for the recovery dialog | The restart participant's save function |
+| Run label and course text | Run, plus CUDA-specific panel and introduction text |
+| What is fresh per run | A new namespace and device per run |
+| Embedded-view test | Lesson frames marked as workbenches do not own a runner |
+| A lesson-change event | Dispatched by the router on each route |
+
+## Verification
+
+Check each of these with real code in a real browser:
+
+1. Header Start prepares without running: no output, no run count, no run
+   time.
+2. The introduction appears once, from either entry point, and not again
+   after Start, Ready, Run.
+3. Run during preparation runs once, with one environment.
+4. Two lessons reuse one environment, with fresh program state per run.
+5. Stop during startup, compilation and execution; a crash; a timeout; a late
+   reply from a stopped environment; each recovers on the next run.
+6. Idle release after the chosen period, including a changed and a shortened
+   period, and no release during a run.
+7. Free memory reports zero and keeps editor text and results.
+8. Memory shows Unavailable when it cannot be measured.
+9. The recovery dialog: Escape and focus return, blocked reload when saving
+   fails, no automatic run after reload.
+10. Keyboard use of the panel and both dialogs, both themes, phone and desktop
+    widths.
+
+These are functional checks. They do not establish learning effectiveness or
+performance on a physical device.

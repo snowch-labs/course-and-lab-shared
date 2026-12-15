@@ -1,0 +1,113 @@
+# SSH through a jump host.
+#
+#  client ---- lan ---- jump ---- dmz ---- server
+#  10.0.1.10   10.0.1.0/24  .2    .2   10.0.2.0/24   10.0.2.10
+#
+# The client has no route to the dmz; it can only reach the server by
+# connecting through the jump host (ssh -J jump alice@server). The jump host
+# does NOT forward packets.
+version: 1
+name: ssh-jump
+title: SSH through a jump host
+description: Key authentication, ProxyJump, and two things that go wrong.
+requires: {arch: any, cpus: 1}
+
+# Key pairs are generated inside the guest by ssh-keygen each time up.sh runs;
+# no key material is stored in this repository.
+keys:
+  alice: {type: ed25519, comment: "alice@client"}
+  mallory: {type: ed25519, comment: "an unrelated key"}
+
+networks:
+  lan: {subnet: 10.0.1.0/24, description: "client side"}
+  dmz: {subnet: 10.0.2.0/24, description: "server side"}
+
+hosts:
+  client:
+    description: the learner's workstation
+    networks: {lan: 10.0.1.10}
+    etc_hosts:
+      10.0.1.2: jump
+      10.0.2.10: server
+    users:
+      - {name: alice, uid: 2000}
+    keys:
+      - {key: alice, private: /home/alice/.ssh/id_ed25519, public: /home/alice/.ssh/id_ed25519.pub}
+
+  jump:
+    description: bastion between lan and dmz
+    networks: {lan: 10.0.1.2, dmz: 10.0.2.2}
+    forwarding: false
+    etc_hosts: {10.0.2.10: server}
+    users:
+      - {name: alice, uid: 2000}
+    files:
+      /etc/ssh/sshd_config: files/sshd_config
+    keys:
+      - {key: alice, authorized_keys: /home/alice/.ssh/authorized_keys}
+    services: [sshd]
+
+  server:
+    description: the machine the learner wants to reach
+    networks: {dmz: 10.0.2.10}
+    users:
+      - {name: alice, uid: 2000}
+    files:
+      /etc/ssh/sshd_config: files/sshd_config
+      /home/alice/welcome.txt: {source: files/welcome.txt, owner: alice}
+    keys:
+      - {key: alice, authorized_keys: /home/alice/.ssh/authorized_keys}
+      # spare copies for the wrong-key fault
+      - {key: alice, authorized_keys: /opt/lab/authorized_keys.good}
+      - {key: mallory, authorized_keys: /opt/lab/authorized_keys.wrong}
+    services: [sshd]
+
+faults:
+  wrong-key:
+    description: the server only accepts a different public key for alice
+    apply:
+      - {host: server, run: "cp /opt/lab/authorized_keys.wrong /home/alice/.ssh/authorized_keys"}
+    revert:
+      - {host: server, run: "cp /opt/lab/authorized_keys.good /home/alice/.ssh/authorized_keys"}
+  port-blocked:
+    description: a firewall rule on the server silently drops TCP port 22
+    apply:
+      - host: server
+        run: >-
+          nft add table inet lab &&
+          nft add chain inet lab input '{ type filter hook input priority 0; policy accept; }' &&
+          nft add rule inet lab input tcp dport 22 drop
+    revert:
+      - {host: server, run: "nft delete table inet lab"}
+  server-sshd-stopped:
+    description: sshd is not running on the server
+    kind: service-stopped
+    host: server
+    service: sshd
+
+checks:
+  client-cannot-route-to-server:
+    description: the client has no route to the dmz
+    host: client
+    run: ip route get 10.0.2.10 2>&1
+    expect: {status: 2, contains: "unreachable"}
+  jump-login:
+    description: alice logs in to the jump host with her key
+    host: client
+    user: alice
+    timeout: 30      # network crypto is slow on emulated hardware; scaled by LAB_TIMEOUT_SCALE
+    run: >-
+      ssh -o BatchMode=yes -o ConnectTimeout=$((5 * LAB_TIMEOUT_SCALE)) -o StrictHostKeyChecking=no
+      -o UserKnownHostsFile=/dev/null alice@jump hostname
+    expect: {stdout: jump}
+  server-via-jump:
+    description: alice reaches the server through the jump host
+    host: client
+    user: alice
+    timeout: 30      # network crypto is slow on emulated hardware; scaled by LAB_TIMEOUT_SCALE
+    run: >-
+      ssh -o BatchMode=yes -o ConnectTimeout=$((5 * LAB_TIMEOUT_SCALE)) -o StrictHostKeyChecking=no
+      -o UserKnownHostsFile=/dev/null
+      -o "ProxyCommand=ssh -o BatchMode=yes -o ConnectTimeout=$((5 * LAB_TIMEOUT_SCALE)) -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -W %h:%p alice@jump"
+      alice@server cat welcome.txt
+    expect: {stdout: "hello from the server"}

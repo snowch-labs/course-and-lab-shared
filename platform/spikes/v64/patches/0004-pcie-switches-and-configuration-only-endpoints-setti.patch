@@ -1,0 +1,350 @@
+From a16d7557d5af340f5581c84ab39eb16cdd8a00be Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 13 Dec 2026 17:38:41 +0000
+Subject: [PATCH 4/4] pcie: switches and configuration-only endpoints
+ (settings.pcie_tree)
+
+New option pcie_tree (q35): per root port either a PCI Express switch
+(an upstream port, one downstream port per endpoint; default IDs PLX PEX
+8747) or a single endpoint. Endpoints are a type 0 header with the given
+vendor/device/class/revision/subsystem and a PCI Express capability
+(link speed/width); they have no BARs, no interrupt and no function: they
+exist for lspci and lstopo. The switch ports are generic type 1 bridges
+routed by src/pci.js like the root ports. Not hot pluggable.
+
+Not solved here: the NUMA locality of PCI devices. On x86 Linux takes a
+PCI device's node from its host bridge's _PXM only; there is one host
+bridge, so every device's numa_node is -1. (A _PXM on the root ports'
+ACPI devices was tried and has no effect.) Placing devices under different
+nodes needs a second host bridge (a pxb-pcie-like extra root bus), which
+this patch does not attempt.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ Makefile                  |   2 +-
+ src/browser/cpu_worker.js |   2 +-
+ src/browser/starter.js    |   1 +
+ src/cpu.js                |  10 ++
+ src/pcie_switch.js        | 192 ++++++++++++++++++++++++++++++++++++++
+ v86.d.ts                  |  33 +++++++
+ 6 files changed, 238 insertions(+), 2 deletions(-)
+ create mode 100644 src/pcie_switch.js
+
+diff --git a/Makefile b/Makefile
+index 13a083653..074f48639 100644
+--- a/Makefile
++++ b/Makefile
+@@ -175,7 +175,7 @@ CARGO_FLAGS_PARALLEL=$(CARGO_FLAGS) -C target-feature=+atomics \
+ 
+ CORE_FILES=cjs.js const.js io.js machine_clock.js machine_options.js main.js lib.js buffer.js ide.js pci.js floppy.js \
+ 	   dma.js pit.js display.js device_plugin.js graphics_adapter.js ps2.js rtc.js uart.js parallel.js vmware.js \
+-	   acpi.js acpi_tables.js smbios.js pflash.js tpm/store.js platform.js q35.js ahci.js pcie_root_port.js hpet.js smbus.js ich9_tco.js state_layout.js cpu_features.js jit_switches.js iso9660.js \
++	   acpi.js acpi_tables.js smbios.js pflash.js tpm/store.js platform.js q35.js ahci.js pcie_root_port.js pcie_switch.js hpet.js smbus.js ich9_tco.js state_layout.js cpu_features.js jit_switches.js iso9660.js \
+ 	   state.js state_format.js state_io.js block_backend.js disk_options.js disk_snapshot.js disk_writeback.js disk_service.js opfs_disk.js mac_address.js virtio.js virtio_console.js virtio_net.js virtio_balloon.js \
+ 	   virtio_mmio.js virtio_blk.js virtio_rng.js virtio_input.js virtio_vsock.js virtio_snd.js \
+ 	   virtio_devices.js \
+diff --git a/src/browser/cpu_worker.js b/src/browser/cpu_worker.js
+index 8a1a5f6ef..7e11ed11a 100644
+--- a/src/browser/cpu_worker.js
++++ b/src/browser/cpu_worker.js
+@@ -75,7 +75,7 @@ export function encode_worker_options(o, plugins = [], adapter_renderer = false)
+             new URL(o["graphics_adapter_path"] || default_graphics_adapter_path(o["graphics_adapter"]), location.href).href,
+         "extended_memory_size": o.extended_memory_size, "extended_memory_cache": o.extended_memory_cache,
+         "high_memory_size": o.high_memory_size,
+-        "boot_order": o.boot_order, "acpi": o.acpi, "machine_type": o.machine_type, "pcie_root_ports": o.pcie_root_ports, "hpet": o.hpet, "smbus": o.smbus, "cpu_cores": o.cpu_cores, "numa": o.numa, "cpu_sockets": o.cpu_sockets,
++        "boot_order": o.boot_order, "acpi": o.acpi, "machine_type": o.machine_type, "pcie_root_ports": o.pcie_root_ports, "hpet": o.hpet, "smbus": o.smbus, "cpu_cores": o.cpu_cores, "numa": o.numa, "cpu_sockets": o.cpu_sockets, "pcie_tree": o.pcie_tree,
+         "cpu_clock": o.cpu_clock, "cpu_quantum": o.cpu_quantum, "cpu_schedule_seed": o.cpu_schedule_seed,
+         "experimental_smp_jit": o.experimental_smp_jit, "disable_jit": o.disable_jit,
+         "cpu_type": machine.cpu_type, "cpu_features": o["cpu_features"], "cpu_features_unreleased": o["cpu_features_unreleased"],
+diff --git a/src/browser/starter.js b/src/browser/starter.js
+index d768d9d87..7415dabf6 100644
+--- a/src/browser/starter.js
++++ b/src/browser/starter.js
+@@ -671,6 +671,7 @@ V86.prototype.continue_init = async function(emulator, options)
+     settings.pcie_root_ports = options.pcie_root_ports;
+     settings.numa = options.numa;
+     settings.cpu_sockets = options.cpu_sockets;
++    settings.pcie_tree = options.pcie_tree;
+     settings.hpet = options.hpet;
+     settings.smbus = options.smbus;
+     settings["ahci_test_drives"] = options["ahci_test_drives"]; // (tests only, see cpu.js)
+diff --git a/src/cpu.js b/src/cpu.js
+index fd53fa947..c91d69bbc 100644
+--- a/src/cpu.js
++++ b/src/cpu.js
+@@ -45,6 +45,7 @@ import { FloppyController } from "./floppy.js";
+ import { IDEController } from "./ide.js";
+ import { AHCIController } from "./ahci.js";
+ import { PCIeRootPort } from "./pcie_root_port.js";
++import { check_pcie_tree, create_pcie_tree } from "./pcie_switch.js";
+ import { HPET } from "./hpet.js";
+ import { SMBus } from "./smbus.js";
+ import { VirtioNet } from "./virtio_net.js";
+@@ -3497,6 +3498,15 @@ CPU.prototype.init = function(settings, device_bus)
+             this.devices.virtio_devices = create_virtio_devices(this, settings.virtio_devices);
+         }
+ 
++        // switches and configuration-only endpoints behind root ports (src/pcie_switch.js)
++        if(settings.pcie_tree)
++        {
++            const ports = this.devices.pcie_root_ports || [];
++            const taken = new Set(ports.filter(port => port.has_card()).map(port => port.number));
++            check_pcie_tree(settings.pcie_tree, ports.length, taken);
++            this.devices.pcie_tree = create_pcie_tree(this, settings.pcie_tree);
++        }
++
+         // the root ports' slots: the cards the options put behind them,
+         // plugged in unless pcie_plugged is false
+         const unplugged = new Set();
+diff --git a/src/pcie_switch.js b/src/pcie_switch.js
+new file mode 100644
+index 000000000..4e9d63ef8
+--- /dev/null
++++ b/src/pcie_switch.js
+@@ -0,0 +1,192 @@
++// PCI Express switches and configuration-space-only endpoints behind the Q35
++// machine's root ports (settings.pcie_tree), for guests that only need to
++// see a PCI Express hierarchy (lspci, hwloc's lstopo): a switch's upstream
++// port is the card in a root port's slot, its downstream ports sit on the
++// switch's internal bus (devices 0, 1, ...), and each downstream port has one
++// endpoint as device 0 of its secondary bus. The endpoints have a type 0
++// header with the configured IDs and class and a PCI Express capability, and
++// nothing else: no BARs, no interrupt, no function. They are not hot
++// pluggable, and the switch ports have no slots.
++//
++// The bridges' bus numbers, windows and command registers are the generic
++// type 1 header of src/pci.js (route_config, bridge_changed), which the root
++// ports use too; the firmware (SeaBIOS) numbers the buses.
++// PCI Express Base 2.0, 7.8 (the capability).
++
++import { dbg_assert } from "./log.js";
++
++// For Types Only
++import { CPU } from "./cpu.js";
++
++const PCIE_CAP = 0x40;
++const PCI_CAP_PCIE = 0x10;
++
++// device/port types of the PCI Express capability
++const TYPE_ENDPOINT = 0;
++const TYPE_UPSTREAM = 5;
++const TYPE_DOWNSTREAM = 6;
++
++/** The first bus number (pci_id namespace, not the guest's) the switches use; the root ports have 1-6 */
++const FIRST_SWITCH_BUS = 0x10;
++
++/** A Broadcom/PLX PEX 8747, a switch found on GPU baseboards: every port has these IDs */
++const DEFAULT_SWITCH = { vendor_id: 0x10B5, device_id: 0x8747, revision: 0xCA };
++
++/**
++ * A function's 256 bytes of standard header and a PCI Express capability
++ * @param {!Object} ids vendor_id, device_id, class_code, revision and (endpoints)
++ *     subsystem_vendor_id, subsystem_id
++ * @param {boolean} bridge type 1 header
++ * @param {number} port_type
++ * @param {number} link_speed 1: 2.5 GT/s ... 4: 16 GT/s
++ * @param {number} link_width lanes
++ * @return {!Array<number>}
++ */
++function config_space(ids, bridge, port_type, link_speed, link_width)
++{
++    const space = new Array(256).fill(0);
++    const put = (offset, bytes, value) => {
++        for(let i = 0; i < bytes; i++) space[offset + i] = value >>> (i << 3) & 0xFF;
++    };
++    put(0x00, 2, ids.vendor_id);
++    put(0x02, 2, ids.device_id);
++    put(0x06, 2, 0x0010);                       // status: capabilities list
++    put(0x08, 1, ids.revision || 0);
++    put(0x09, 3, ids.class_code);
++    space[0x0E] = bridge ? 0x01 : 0x00;
++    if(bridge)
++    {
++        space[0x24] = space[0x26] = 0x01;       // prefetchable window: 64-bit
++    }
++    else if(ids.subsystem_vendor_id !== undefined)
++    {
++        put(0x2C, 2, ids.subsystem_vendor_id);
++        put(0x2E, 2, ids.subsystem_id || 0);
++    }
++    space[0x34] = PCIE_CAP;
++    space[0x3D] = 0;                            // no interrupt pin
++    space[PCIE_CAP] = PCI_CAP_PCIE;
++    space[PCIE_CAP + 1] = 0;                    // last capability
++    put(PCIE_CAP + 0x02, 2, 2 | port_type << 4); // version 2
++    put(PCIE_CAP + 0x04, 4, 1 << 15);           // device capabilities: role-based error reporting, 128-byte payload
++    put(PCIE_CAP + 0x0C, 4, link_speed | link_width << 4); // link capabilities
++    put(PCIE_CAP + 0x12, 2, link_speed | link_width << 4); // link status: trained at that speed and width
++    put(PCIE_CAP + 0x2C, 4, (1 << link_speed + 1) - 2); // link capabilities 2: supported speeds 1 .. link_speed (bits 1 ..)
++    return space;
++}
++
++/**
++ * @constructor
++ * @param {CPU} cpu
++ * @param {string} name
++ * @param {number} pci_id
++ * @param {!Array<number>} space
++ * @param {number=} secondary_bus a bridge: the bus behind it (pci_id namespace)
++ * @param {boolean=} downstream only device 0 behind it
++ */
++function PCIeFunction(cpu, name, pci_id, space, secondary_bus, downstream)
++{
++    this.name = name;
++    this.pci_id = pci_id;
++    this.pci_space = space;
++    this.pci_bars = [];
++    this.pci_config_size = 4096;
++    if(secondary_bus !== undefined)
++    {
++        this.pci_secondary_bus = secondary_bus;
++        this.pci_express_downstream = !!downstream;
++    }
++    cpu.devices.pci.register_device(this);
++}
++
++/**
++ * Validate settings.pcie_tree against the machine's root ports
++ *
++ *     pcie_tree: [
++ *         { root_port: 0, switch: { downstream: [gpu, gpu] } },   // a switch with two downstream ports
++ *         { root_port: 1, endpoint: gpu },                        // an endpoint directly behind a root port
++ *     ]
++ *     gpu = { vendor_id: 0x10DE, device_id: 0x20B0, class_code: 0x030200, revision: 0xA1,
++ *             subsystem_vendor_id: 0x10DE, subsystem_id: 0x134F, link_speed: 4, link_width: 16 }
++ *
++ * switch may also give vendor_id, device_id and revision (default: a PLX
++ * PEX 8747) and the link of its ports.
++ * @param {!Array<Object>} tree
++ * @param {number} root_ports
++ * @param {!Set<number>} taken root ports that already have a card
++ */
++export function check_pcie_tree(tree, root_ports, taken)
++{
++    const fail = message => { throw new Error("pcie_tree: " + message); };
++    if(!Array.isArray(tree)) fail("must be a list");
++    const used = new Set(taken);
++    const check_ids = (ids, what) => {
++        if(!ids || typeof ids !== "object") fail(what + ": missing");
++        for(const field of ["vendor_id", "device_id"])
++        {
++            if(!Number.isInteger(ids[field]) || ids[field] < 0 || ids[field] > 0xFFFE) fail(what + ": " + field + " must be 0 to 0xFFFE");
++        }
++        if(!Number.isInteger(ids.class_code) || ids.class_code < 0 || ids.class_code > 0xFFFFFF) fail(what + ": class_code must be 24 bits");
++        if(ids.class_code >> 8 === 0x0604) fail(what + ": a bridge class is not an endpoint");
++    };
++    let buses = 0;
++    for(const [i, entry] of tree.entries())
++    {
++        const port = entry.root_port;
++        if(!Number.isInteger(port) || port < 0 || port >= root_ports) fail("entry " + i + ": root_port must be 0 to pcie_root_ports - 1 (" + root_ports + " root ports)");
++        if(used.has(port)) fail("entry " + i + ": root port " + port + " already has a device");
++        used.add(port);
++        if(!!entry.switch === !!entry.endpoint) fail("entry " + i + ": give either switch or endpoint");
++        if(entry.endpoint) check_ids(entry.endpoint, "entry " + i + " endpoint");
++        if(entry.switch)
++        {
++            const downstream = entry.switch.downstream;
++            if(!Array.isArray(downstream) || downstream.length < 1 || downstream.length > 32) fail("entry " + i + ": switch.downstream must list 1 to 32 endpoints");
++            downstream.forEach((endpoint, j) => check_ids(endpoint, "entry " + i + " downstream port " + j));
++            buses += 1 + downstream.length;
++        }
++    }
++    if(FIRST_SWITCH_BUS + buses > 0x100) fail("too many switch ports");
++}
++
++/**
++ * Create the switches and endpoints of settings.pcie_tree behind the root
++ * ports (before the root ports' setup, which then finds a card in each slot)
++ * @param {CPU} cpu
++ * @param {!Array<Object>} tree
++ * @return {!Array<PCIeFunction>}
++ */
++export function create_pcie_tree(cpu, tree)
++{
++    const functions = [];
++    let next_bus = FIRST_SWITCH_BUS;
++    const endpoint = (ids, pci_id, name) => {
++        const space = config_space(ids, false, TYPE_ENDPOINT, ids.link_speed || 4, ids.link_width || 16);
++        functions.push(new PCIeFunction(cpu, name, pci_id, space));
++    };
++    for(const [i, entry] of tree.entries())
++    {
++        const root_port = cpu.devices.pcie_root_ports[entry.root_port];
++        dbg_assert(root_port && !cpu.devices.pci.devices[root_port.card_pci_id]);
++        const slot = root_port.card_pci_id;
++        if(entry.endpoint)
++        {
++            endpoint(entry.endpoint, slot, "pcie_tree" + i + "_endpoint");
++            continue;
++        }
++        const ids = Object.assign({}, DEFAULT_SWITCH, entry.switch, { class_code: 0x060400 });
++        const speed = entry.switch.link_speed || 3, width = entry.switch.link_width || 16;
++        // the upstream port in the root port's slot; its internal bus holds the downstream ports
++        const internal = next_bus++;
++        functions.push(new PCIeFunction(cpu, "pcie_tree" + i + "_upstream", slot,
++            config_space(ids, true, TYPE_UPSTREAM, speed, width), internal, false));
++        entry.switch.downstream.forEach((device, d) => {
++            const bus = next_bus++;
++            const space = config_space(ids, true, TYPE_DOWNSTREAM, speed, width);
++            // (slot implemented: no; a downstream port's link to its endpoint)
++            functions.push(new PCIeFunction(cpu, "pcie_tree" + i + "_downstream" + d, internal << 8 | d << 3, space, bus, true));
++            endpoint(device, bus << 8, "pcie_tree" + i + "_endpoint" + d);
++        });
++    }
++    return functions;
++}
+diff --git a/v86.d.ts b/v86.d.ts
+index deb1c746e..ecbec8014 100644
+--- a/v86.d.ts
++++ b/v86.d.ts
+@@ -579,6 +579,21 @@ export type V86CPUFeature = "SSSE3" | "SSE4.1" | "SSE4.2" | "XSAVE" | "AVX" | "A
+ /**
+  * Emulator instance constructor options.
+  */
++/** A configuration-space-only PCI Express endpoint (V86Options.pcie_tree) */
++export interface PCIeEndpoint {
++    vendor_id: number;
++    device_id: number;
++    /** 24 bits: base class, subclass, programming interface (0x030200: 3D controller) */
++    class_code: number;
++    revision?: number;
++    subsystem_vendor_id?: number;
++    subsystem_id?: number;
++    /** 1: 2.5 GT/s ... 4: 16 GT/s (default 4) */
++    link_speed?: number;
++    /** lanes (default 16) */
++    link_width?: number;
++}
++
+ export interface V86Options {
+     /** Keep CPU, JIT, RAM and synchronous devices in a dedicated browser Worker.
+      * Defaults to false for the library. The demo UI enables it by default.
+@@ -1111,6 +1126,24 @@ export interface V86Options {
+      */
+     cpu_sockets?: number;
+ 
++    /**
++     * machine_type "q35" only: PCI Express switches and endpoints in the
++     * root ports' slots (pcie_root_ports). An entry puts either a switch
++     * (an upstream port and one downstream port per endpoint, default IDs
++     * of a PLX PEX 8747) or a single endpoint behind root port root_port.
++     * Endpoints have the given IDs and class and a PCI Express capability
++     * only: no BARs, no interrupt, no function (for lspci and lstopo). Not
++     * hot pluggable. All of them are in the NUMA node of the (single) host
++     * bridge, i.e. none.
++     * @example [{ root_port: 0, switch: { downstream: [gpu, gpu] } }, { root_port: 1, endpoint: gpu }]
++     *     with gpu = { vendor_id: 0x10DE, device_id: 0x20B0, class_code: 0x030200, revision: 0xA1 }
++     */
++    pcie_tree?: {
++        root_port: number;
++        switch?: { downstream: PCIeEndpoint[]; vendor_id?: number; device_id?: number; revision?: number; link_speed?: number; link_width?: number };
++        endpoint?: PCIeEndpoint;
++    }[];
++
+     /**
+      * machine_type "q35" only: ICH9's High Precision Event Timer at
+      * 0xFED00000 (three timers, 14.31818 MHz), described by the ACPI HPET
+-- 
+2.43.0
+

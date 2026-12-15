@@ -1,0 +1,8 @@
+; The "test" zone, served by test-ns.
+$ORIGIN test.
+$TTL 300
+@       IN SOA  ns1.test. hostmaster.test. 1 3600 600 86400 300
+@       IN NS   ns1.test.
+ns1     IN A    10.0.0.20
+example IN A    10.0.0.80
+www.example IN A 10.0.0.80

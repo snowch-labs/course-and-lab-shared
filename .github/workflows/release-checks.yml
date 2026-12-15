@@ -1,0 +1,45 @@
+name: Verify v64 release inputs
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Test rejection paths and verify pinned build inputs
+        working-directory: platform/distribution
+        run: |
+          python3 -m unittest discover
+          python3 source_check.py
+          python3 release.py --preflight
+  reproduce:
+    needs: preflight
+    if: >-
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'push' && vars.V64_AUTO_REBUILD == 'true')) &&
+      github.ref == 'refs/heads/main' &&
+      github.repository == 'snowch-labs/course-and-lab-shared' &&
+      github.event.repository.private
+    environment: private-reproduction
+    runs-on: [self-hosted, linux, x64, v64-review]
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Rebuild and verify twice without retaining binaries
+        working-directory: platform/distribution
+        run: |
+          python3 release.py --review /mnt/v64/review --guest-cache /mnt/v64/cache

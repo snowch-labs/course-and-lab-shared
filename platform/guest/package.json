@@ -1,0 +1,15 @@
+{
+  "name": "@lab-platform/guest",
+  "private": true,
+  "type": "module",
+  "description": "Lab platform Linux guest: build scripts, headless harness and tests",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "python3 build.py",
+    "test": "node --test --test-concurrency=1 --test-timeout=2400000 test/*.test.mjs",
+    "measure": "node test/measure.mjs"
+  },
+  "dependencies": {
+    "v86": "0.5.494"
+  }
+}

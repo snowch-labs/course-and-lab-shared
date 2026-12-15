@@ -1,0 +1,10 @@
+#!/bin/busybox sh
+# Started by the boot initramfs (switch_root) as PID 1 on the overlay root.
+# Mount the kernel filesystems that are not already there, then hand over to
+# busybox init (reaps orphans; respawns the console shell and the command
+# agent, see /etc/inittab).
+B=/bin/busybox
+/bin/mountpoint -q /proc || $B mount -t proc proc /proc
+/bin/mountpoint -q /sys || $B mount -t sysfs sysfs /sys
+/bin/mountpoint -q /dev || $B mount -t devtmpfs devtmpfs /dev
+exec $B init

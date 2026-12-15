@@ -1,0 +1,229 @@
+{
+  "manifest_version": 1,
+  "scenario": {
+    "name": "routed-lan",
+    "title": "Routing between two subnets",
+    "description": "Two hosts on separate subnets that can only talk through a router.",
+    "format_version": 1,
+    "requires": {
+      "arch": "any",
+      "cpus": 1
+    }
+  },
+  "state_dir": "/run/lab/routed-lan",
+  "scripts": {
+    "up": "up.sh",
+    "down": "down.sh"
+  },
+  "keys": [],
+  "networks": [
+    {
+      "name": "lan-a",
+      "subnet": "10.0.1.0/24",
+      "bridge": "br-lan-a",
+      "description": "left-hand subnet"
+    },
+    {
+      "name": "lan-b",
+      "subnet": "10.0.2.0/24",
+      "bridge": "br-lan-b",
+      "description": "right-hand subnet"
+    }
+  ],
+  "hosts": [
+    {
+      "name": "pc-a",
+      "hostname": "pc-a",
+      "description": "workstation on lan-a",
+      "namespace": "pc-a",
+      "forwarding": false,
+      "interfaces": [
+        {
+          "name": "eth0",
+          "network": "lan-a",
+          "address": "10.0.1.10",
+          "prefix": 24,
+          "veth": "v-pc-a-0"
+        }
+      ],
+      "gateway": "10.0.1.1",
+      "routes": [],
+      "users": [],
+      "services": [],
+      "enter": {
+        "argv": [
+          "nsenter",
+          "--net=/run/netns/pc-a",
+          "--uts=/run/lab/routed-lan/pc-a.uts",
+          "--ipc=/run/lab/routed-lan/pc-a.ipc",
+          "--pid=/run/lab/routed-lan/pc-a.pid",
+          "--mount=/run/lab/routed-lan/pc-a.mnt",
+          "--"
+        ],
+        "command": "nsenter --net=/run/netns/pc-a --uts=/run/lab/routed-lan/pc-a.uts --ipc=/run/lab/routed-lan/pc-a.ipc --pid=/run/lab/routed-lan/pc-a.pid --mount=/run/lab/routed-lan/pc-a.mnt --",
+        "shell": [
+          "nsenter",
+          "--net=/run/netns/pc-a",
+          "--uts=/run/lab/routed-lan/pc-a.uts",
+          "--ipc=/run/lab/routed-lan/pc-a.ipc",
+          "--pid=/run/lab/routed-lan/pc-a.pid",
+          "--mount=/run/lab/routed-lan/pc-a.mnt",
+          "--",
+          "/bin/sh"
+        ],
+        "note": "Append the program and arguments to run inside this host. Needs root in the guest."
+      }
+    },
+    {
+      "name": "router",
+      "hostname": "router",
+      "description": "routes between lan-a and lan-b",
+      "namespace": "router",
+      "forwarding": true,
+      "interfaces": [
+        {
+          "name": "eth0",
+          "network": "lan-a",
+          "address": "10.0.1.1",
+          "prefix": 24,
+          "veth": "v-router-0"
+        },
+        {
+          "name": "eth1",
+          "network": "lan-b",
+          "address": "10.0.2.1",
+          "prefix": 24,
+          "veth": "v-router-1"
+        }
+      ],
+      "gateway": null,
+      "routes": [],
+      "users": [],
+      "services": [],
+      "enter": {
+        "argv": [
+          "nsenter",
+          "--net=/run/netns/router",
+          "--uts=/run/lab/routed-lan/router.uts",
+          "--ipc=/run/lab/routed-lan/router.ipc",
+          "--pid=/run/lab/routed-lan/router.pid",
+          "--mount=/run/lab/routed-lan/router.mnt",
+          "--"
+        ],
+        "command": "nsenter --net=/run/netns/router --uts=/run/lab/routed-lan/router.uts --ipc=/run/lab/routed-lan/router.ipc --pid=/run/lab/routed-lan/router.pid --mount=/run/lab/routed-lan/router.mnt --",
+        "shell": [
+          "nsenter",
+          "--net=/run/netns/router",
+          "--uts=/run/lab/routed-lan/router.uts",
+          "--ipc=/run/lab/routed-lan/router.ipc",
+          "--pid=/run/lab/routed-lan/router.pid",
+          "--mount=/run/lab/routed-lan/router.mnt",
+          "--",
+          "/bin/sh"
+        ],
+        "note": "Append the program and arguments to run inside this host. Needs root in the guest."
+      }
+    },
+    {
+      "name": "pc-b",
+      "hostname": "pc-b",
+      "description": "workstation on lan-b",
+      "namespace": "pc-b",
+      "forwarding": false,
+      "interfaces": [
+        {
+          "name": "eth0",
+          "network": "lan-b",
+          "address": "10.0.2.10",
+          "prefix": 24,
+          "veth": "v-pc-b-0"
+        }
+      ],
+      "gateway": "10.0.2.1",
+      "routes": [],
+      "users": [],
+      "services": [],
+      "enter": {
+        "argv": [
+          "nsenter",
+          "--net=/run/netns/pc-b",
+          "--uts=/run/lab/routed-lan/pc-b.uts",
+          "--ipc=/run/lab/routed-lan/pc-b.ipc",
+          "--pid=/run/lab/routed-lan/pc-b.pid",
+          "--mount=/run/lab/routed-lan/pc-b.mnt",
+          "--"
+        ],
+        "command": "nsenter --net=/run/netns/pc-b --uts=/run/lab/routed-lan/pc-b.uts --ipc=/run/lab/routed-lan/pc-b.ipc --pid=/run/lab/routed-lan/pc-b.pid --mount=/run/lab/routed-lan/pc-b.mnt --",
+        "shell": [
+          "nsenter",
+          "--net=/run/netns/pc-b",
+          "--uts=/run/lab/routed-lan/pc-b.uts",
+          "--ipc=/run/lab/routed-lan/pc-b.ipc",
+          "--pid=/run/lab/routed-lan/pc-b.pid",
+          "--mount=/run/lab/routed-lan/pc-b.mnt",
+          "--",
+          "/bin/sh"
+        ],
+        "note": "Append the program and arguments to run inside this host. Needs root in the guest."
+      }
+    }
+  ],
+  "faults": [
+    {
+      "name": "missing-route",
+      "description": "pc-a loses its default route",
+      "kind": "route-removed",
+      "apply": "faults/missing-route.apply.sh",
+      "revert": "faults/missing-route.revert.sh",
+      "hosts": [
+        "pc-a"
+      ]
+    },
+    {
+      "name": "slow-link",
+      "description": "the router's lan-b port adds 200 ms of delay",
+      "kind": "netem",
+      "apply": "faults/slow-link.apply.sh",
+      "revert": "faults/slow-link.revert.sh",
+      "hosts": [
+        "router"
+      ]
+    },
+    {
+      "name": "cable-pulled",
+      "description": "the cable between router and lan-b is unplugged",
+      "kind": "link-down",
+      "apply": "faults/cable-pulled.apply.sh",
+      "revert": "faults/cable-pulled.revert.sh",
+      "hosts": [
+        "router"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "name": "gateway-reachable",
+      "description": "pc-a can reach its gateway",
+      "host": "pc-a",
+      "script": "checks/gateway-reachable.sh"
+    },
+    {
+      "name": "reaches-pc-b",
+      "description": "pc-a can reach pc-b through the router",
+      "host": "pc-a",
+      "script": "checks/reaches-pc-b.sh"
+    },
+    {
+      "name": "route-via-router",
+      "description": "pc-a sends traffic for lan-b to the router",
+      "host": "pc-a",
+      "script": "checks/route-via-router.sh"
+    },
+    {
+      "name": "forwarding-on",
+      "description": "the router forwards IPv4",
+      "host": "router",
+      "script": "checks/forwarding-on.sh"
+    }
+  ]
+}

@@ -1,0 +1,273 @@
+{
+  "manifest_version": 1,
+  "scenario": {
+    "name": "ssh-jump",
+    "title": "SSH through a jump host",
+    "description": "Key authentication, ProxyJump, and two things that go wrong.",
+    "format_version": 1,
+    "requires": {
+      "arch": "any",
+      "cpus": 1
+    }
+  },
+  "state_dir": "/run/lab/ssh-jump",
+  "scripts": {
+    "up": "up.sh",
+    "down": "down.sh"
+  },
+  "keys": [
+    {
+      "name": "alice",
+      "type": "ed25519"
+    },
+    {
+      "name": "mallory",
+      "type": "ed25519"
+    }
+  ],
+  "networks": [
+    {
+      "name": "lan",
+      "subnet": "10.0.1.0/24",
+      "bridge": "br-lan",
+      "description": "client side"
+    },
+    {
+      "name": "dmz",
+      "subnet": "10.0.2.0/24",
+      "bridge": "br-dmz",
+      "description": "server side"
+    }
+  ],
+  "hosts": [
+    {
+      "name": "client",
+      "hostname": "client",
+      "description": "the learner's workstation",
+      "namespace": "client",
+      "forwarding": false,
+      "interfaces": [
+        {
+          "name": "eth0",
+          "network": "lan",
+          "address": "10.0.1.10",
+          "prefix": 24,
+          "veth": "v-client-0"
+        }
+      ],
+      "gateway": null,
+      "routes": [],
+      "users": [
+        {
+          "name": "alice",
+          "uid": 2000,
+          "home": "/home/alice",
+          "shell": "/bin/sh"
+        }
+      ],
+      "services": [],
+      "enter": {
+        "argv": [
+          "nsenter",
+          "--net=/run/netns/client",
+          "--uts=/run/lab/ssh-jump/client.uts",
+          "--ipc=/run/lab/ssh-jump/client.ipc",
+          "--pid=/run/lab/ssh-jump/client.pid",
+          "--mount=/run/lab/ssh-jump/client.mnt",
+          "--"
+        ],
+        "command": "nsenter --net=/run/netns/client --uts=/run/lab/ssh-jump/client.uts --ipc=/run/lab/ssh-jump/client.ipc --pid=/run/lab/ssh-jump/client.pid --mount=/run/lab/ssh-jump/client.mnt --",
+        "shell": [
+          "nsenter",
+          "--net=/run/netns/client",
+          "--uts=/run/lab/ssh-jump/client.uts",
+          "--ipc=/run/lab/ssh-jump/client.ipc",
+          "--pid=/run/lab/ssh-jump/client.pid",
+          "--mount=/run/lab/ssh-jump/client.mnt",
+          "--",
+          "/bin/sh"
+        ],
+        "note": "Append the program and arguments to run inside this host. Needs root in the guest."
+      }
+    },
+    {
+      "name": "jump",
+      "hostname": "jump",
+      "description": "bastion between lan and dmz",
+      "namespace": "jump",
+      "forwarding": false,
+      "interfaces": [
+        {
+          "name": "eth0",
+          "network": "lan",
+          "address": "10.0.1.2",
+          "prefix": 24,
+          "veth": "v-jump-0"
+        },
+        {
+          "name": "eth1",
+          "network": "dmz",
+          "address": "10.0.2.2",
+          "prefix": 24,
+          "veth": "v-jump-1"
+        }
+      ],
+      "gateway": null,
+      "routes": [],
+      "users": [
+        {
+          "name": "alice",
+          "uid": 2000,
+          "home": "/home/alice",
+          "shell": "/bin/sh"
+        }
+      ],
+      "services": [
+        {
+          "name": "sshd",
+          "description": "OpenSSH server (config /etc/ssh/sshd_config, pid file /run/sshd.pid)",
+          "vars": {
+            "host_key_types": [
+              "ed25519"
+            ]
+          }
+        }
+      ],
+      "enter": {
+        "argv": [
+          "nsenter",
+          "--net=/run/netns/jump",
+          "--uts=/run/lab/ssh-jump/jump.uts",
+          "--ipc=/run/lab/ssh-jump/jump.ipc",
+          "--pid=/run/lab/ssh-jump/jump.pid",
+          "--mount=/run/lab/ssh-jump/jump.mnt",
+          "--"
+        ],
+        "command": "nsenter --net=/run/netns/jump --uts=/run/lab/ssh-jump/jump.uts --ipc=/run/lab/ssh-jump/jump.ipc --pid=/run/lab/ssh-jump/jump.pid --mount=/run/lab/ssh-jump/jump.mnt --",
+        "shell": [
+          "nsenter",
+          "--net=/run/netns/jump",
+          "--uts=/run/lab/ssh-jump/jump.uts",
+          "--ipc=/run/lab/ssh-jump/jump.ipc",
+          "--pid=/run/lab/ssh-jump/jump.pid",
+          "--mount=/run/lab/ssh-jump/jump.mnt",
+          "--",
+          "/bin/sh"
+        ],
+        "note": "Append the program and arguments to run inside this host. Needs root in the guest."
+      }
+    },
+    {
+      "name": "server",
+      "hostname": "server",
+      "description": "the machine the learner wants to reach",
+      "namespace": "server",
+      "forwarding": false,
+      "interfaces": [
+        {
+          "name": "eth0",
+          "network": "dmz",
+          "address": "10.0.2.10",
+          "prefix": 24,
+          "veth": "v-server-0"
+        }
+      ],
+      "gateway": null,
+      "routes": [],
+      "users": [
+        {
+          "name": "alice",
+          "uid": 2000,
+          "home": "/home/alice",
+          "shell": "/bin/sh"
+        }
+      ],
+      "services": [
+        {
+          "name": "sshd",
+          "description": "OpenSSH server (config /etc/ssh/sshd_config, pid file /run/sshd.pid)",
+          "vars": {
+            "host_key_types": [
+              "ed25519"
+            ]
+          }
+        }
+      ],
+      "enter": {
+        "argv": [
+          "nsenter",
+          "--net=/run/netns/server",
+          "--uts=/run/lab/ssh-jump/server.uts",
+          "--ipc=/run/lab/ssh-jump/server.ipc",
+          "--pid=/run/lab/ssh-jump/server.pid",
+          "--mount=/run/lab/ssh-jump/server.mnt",
+          "--"
+        ],
+        "command": "nsenter --net=/run/netns/server --uts=/run/lab/ssh-jump/server.uts --ipc=/run/lab/ssh-jump/server.ipc --pid=/run/lab/ssh-jump/server.pid --mount=/run/lab/ssh-jump/server.mnt --",
+        "shell": [
+          "nsenter",
+          "--net=/run/netns/server",
+          "--uts=/run/lab/ssh-jump/server.uts",
+          "--ipc=/run/lab/ssh-jump/server.ipc",
+          "--pid=/run/lab/ssh-jump/server.pid",
+          "--mount=/run/lab/ssh-jump/server.mnt",
+          "--",
+          "/bin/sh"
+        ],
+        "note": "Append the program and arguments to run inside this host. Needs root in the guest."
+      }
+    }
+  ],
+  "faults": [
+    {
+      "name": "wrong-key",
+      "description": "the server only accepts a different public key for alice",
+      "kind": "custom",
+      "apply": "faults/wrong-key.apply.sh",
+      "revert": "faults/wrong-key.revert.sh",
+      "hosts": [
+        "server"
+      ]
+    },
+    {
+      "name": "port-blocked",
+      "description": "a firewall rule on the server silently drops TCP port 22",
+      "kind": "custom",
+      "apply": "faults/port-blocked.apply.sh",
+      "revert": "faults/port-blocked.revert.sh",
+      "hosts": [
+        "server"
+      ]
+    },
+    {
+      "name": "server-sshd-stopped",
+      "description": "sshd is not running on the server",
+      "kind": "service-stopped",
+      "apply": "faults/server-sshd-stopped.apply.sh",
+      "revert": "faults/server-sshd-stopped.revert.sh",
+      "hosts": [
+        "server"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "name": "client-cannot-route-to-server",
+      "description": "the client has no route to the dmz",
+      "host": "client",
+      "script": "checks/client-cannot-route-to-server.sh"
+    },
+    {
+      "name": "jump-login",
+      "description": "alice logs in to the jump host with her key",
+      "host": "client",
+      "script": "checks/jump-login.sh"
+    },
+    {
+      "name": "server-via-jump",
+      "description": "alice reaches the server through the jump host",
+      "host": "client",
+      "script": "checks/server-via-jump.sh"
+    }
+  ]
+}

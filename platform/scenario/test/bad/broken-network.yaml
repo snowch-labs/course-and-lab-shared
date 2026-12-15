@@ -1,0 +1,14 @@
+version: 1
+name: broken
+networks:
+  lan: {subnet: 10.0.1.0/24}
+hosts:
+  a:
+    networks: {wan: 10.0.1.5}
+  b:
+    networks: {lan: 10.0.2.9}
+faults:
+  f:
+    kind: link-down
+    host: nobody
+    network: lan
