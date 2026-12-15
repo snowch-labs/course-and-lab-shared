@@ -1,6 +1,6 @@
 # Course and lab shared
 
-[Explore the live guides](https://snowch-labs.github.io/course-and-lab-shared/) ·
+[Explore the live site on GitHub Pages](https://snowch-labs.github.io/course-and-lab-shared/) ·
 [Try the UTF-8 lab](https://snowch-labs.github.io/course-and-lab-shared/lab/) ·
 [Run Browser Linux locally](templates/browser-linux/) ·
 [Create a lab](https://snowch-labs.github.io/course-and-lab-shared/creating-a-lab.html) ·
