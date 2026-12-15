@@ -3,6 +3,7 @@ const os = require('node:os');
 const path = require('node:path');
 const {chromium} = require('playwright');
 const measure = require('./page.cjs');
+const config = require('./cold/config.cjs');
 
 async function trial(profile, variant, pair, cache) {
   const mode = {course: ['baseline','extended'].includes(variant), base: variant === 'base', probeWorker: pair > 1, variant};
@@ -21,6 +22,21 @@ async function trial(profile, variant, pair, cache) {
     const page = context.pages()[0];
     const browser = context.browser();
     result.browser = browser.version();
+    if (variant === 'resume' || variant === 'resumeCourse') {
+      mode.donor = config.donor(process.env.DONOR, result.browser);
+      result.donor = mode.donor.id;
+      if (variant === 'resumeCourse' && process.env.PART1)
+        mode.cases = require('./cold/course.cjs')(process.env.PART1);
+    }
+    if (process.env.DIAGNOSTIC) mode.diagnostic = true;
+    if (process.env.NET) {
+      const [latency, mbps] = process.env.NET.split(',').map(Number);
+      const network = await context.newCDPSession(page);
+      await network.send('Network.enable');
+      await network.send('Network.emulateNetworkConditions', {offline:false, latency,
+        downloadThroughput:mbps*125000, uploadThroughput:mbps*125000});
+      result.net = [latency, mbps];
+    }
     const cdp = await browser.newBrowserCDPSession();
     async function sample() {
       const {processInfo} = await cdp.send('SystemInfo.getProcessInfo');
@@ -44,9 +60,9 @@ async function trial(profile, variant, pair, cache) {
     mark({name:'launch', t:Date.now()-origin});
     timer = setInterval(()=>sample().catch(()=>{}),1000);
     await page.exposeFunction('report', mark);
-    await page.goto(process.env.SITE || 'http://127.0.0.1:8411/course/linux/');
-    const details = await Promise.race([page.evaluate(measure,{origin, mode, timeout:480000}),
-      new Promise((_,reject)=>{timeoutHandle=setTimeout(()=>reject(Error('Total timeout')),1100000);})]);
+    await page.goto(mode.donor ? config.url : process.env.SITE || 'http://127.0.0.1:8411/course/linux/');
+    const details = await Promise.race([page.evaluate(measure,{origin, mode, timeout:mode.cases ? 900000 : 480000}),
+      new Promise((_,reject)=>{timeoutHandle=setTimeout(()=>reject(Error('Total timeout')),mode.cases ? 2400000 : 1100000);})]);
     Object.assign(result,details);
     await Promise.all(pending);
   } catch(e) {result.error=e.message.slice(0,240);}
@@ -64,7 +80,7 @@ async function trial(profile, variant, pair, cache) {
 (async()=>{
   const [variant='baseline', count='5', start='1', caches='cold,warm'] = process.argv.slice(2);
   const variants = ['baseline', 'extended', 'base', 'minimal', 'trace', 'mounts', 'prefetch',
-    'sync', 'extract', 'early', 'snapshot', 'handoff', 'reuse', 'sparse', 'sparseHandoff'];
+    'sync', 'extract', 'early', 'snapshot', 'handoff', 'reuse', 'sparse', 'sparseHandoff', 'resume', 'resumeCourse'];
   if (!variants.includes(variant) || !['cold', 'cold,warm'].includes(caches) ||
       ![count, start].every(v => Number.isSafeInteger(+v) && +v > 0)) {
     throw Error('Expected known variant, positive count and pair number, and cold or cold,warm');

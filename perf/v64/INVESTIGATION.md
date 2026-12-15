@@ -1,5 +1,7 @@
 # Where Browser Linux startup time goes
 
+[Cold restore and multi-machine follow-up](cold/RESULTS.md)
+
 Branch `perf/v64-startup-investigation` · [Reproduce the measurements](README.md)
 
 **A clean in-session reset looks promising. A faster first visit is still

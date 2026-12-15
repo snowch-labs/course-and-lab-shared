@@ -1,0 +1,51 @@
+{
+  "branch": "perf/v64-startup-investigation",
+  "start": "a41e252612159c3764460abb70fe662d7b11923e",
+  "release": "ae73989ff76392a39b0841186f9fb68d30123b42",
+  "archive": "d4a0bf4d869dacc4edbff1065481b1fa1a72f31b7ff37e8c8a1a4913fb65882a",
+  "v64": "0937c5bde65f49e890de740040a76f2d5d80faea",
+  "course": "f2298336513007893a62746c25871af55816d7cd",
+  "disks": {
+    "runtime/guest/base.sqfs": "1ea512b1167d72310d21756446bf0bf16f7e88582d06fe96e18955b0d47d6911",
+    "runtime/guest/c-dev.sqfs": "fbaed0eda103c67090fe3643f0f864a5272cacb2b831f1d223847f76787157bf"
+  },
+  "boot": {
+    "boot.cpio": "132818fa9d9cbd768f3b0dc905032275d2601dbe1e258c6dcd004d3414bb5b76",
+    "libv86.mjs": "05e3a803ee96a6d6f39cd8ec6eac45835947633d08c3145e3e6433b770a2685a",
+    "linux.bin": "12758598eafa2156dbb7423d97a752d840f086dc1517b52738d64ea5faf3e27e",
+    "seabios.bin": "bb35ab61b9566b0d65328b0c7c3eea6adea52824a642f41b2792acc84982be15",
+    "v86.wasm": "37d5b64e3d08366e61df19bf7f8e17cb76fcb4d071f77cb67a8a901446430238",
+    "vgabios.bin": "84f1f09a4e7ce66bb203f7f569af6f1068bfb1c6fe1ff4ea35713a3cd241f4df"
+  },
+  "chunk": 262144,
+  "memoryMiB": 768,
+  "logicalHostCPUs": 5,
+  "cpuQuota": 4,
+  "containerMiB": 16384,
+  "host": "AMD EPYC 9V74 KVM Debian 13 Linux 6.18.64",
+  "browser": "Chromium 156.0.8078.79 headless",
+  "network": "loopback unless rtt and mbps are nonzero",
+  "guestCount": 1,
+  "donors": [
+    {
+      "id": "donor1",
+      "bootMs": 44363,
+      "saveMs": 1120,
+      "size": 38628785,
+      "sha": "5030c626c12fec2519e951b47f6e53cdc342b27b700e040771fa682963c840f7",
+      "fingerprint": "096b47806949684bf87c0d9589738a8fdf05c945f2cc224a8aa34e391b26463a:q35:768:1:offline:serial9p:rc2:1",
+      "browser": "156.0.8078.79",
+      "totalMs": 47156
+    },
+    {
+      "id": "donor2",
+      "bootMs": 43649,
+      "saveMs": 1023,
+      "size": 38594298,
+      "sha": "f3bce17269863d635235a2c38412257bc0e42fb918c7628715c6bb5bb1424b7a",
+      "fingerprint": "096b47806949684bf87c0d9589738a8fdf05c945f2cc224a8aa34e391b26463a:q35:768:1:offline:serial9p:rc2:1",
+      "browser": "156.0.8078.79",
+      "totalMs": 45833
+    }
+  ]
+}

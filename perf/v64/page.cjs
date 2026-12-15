@@ -5,13 +5,22 @@ module.exports = async function measure({mode, origin, timeout}) {
   performance.setResourceTimingBufferSize(6000);
   let hashes = 0, hashMs = 0, requests = 0, generated = 0, firstConsole = false;
   const marks = {};
+  let inspect, sampler;
   function mark(name, extra = {}) {
     if (marks[name]) return;
     marks[name] = now();
+    if (inspect && sampler) extra.jit = inspect();
     window.report({name, t: Math.round(marks[name]), hashMs: +hashMs.toFixed(1), hashes, requests,
       generated, ...extra});
   }
   mark('page');
+  const stalls = [];
+  let lastTick = performance.now();
+  const timer = setInterval(() => {
+    const tick = performance.now();
+    stalls.push(Math.round(tick-lastTick-50));
+    lastTick = tick;
+  }, 50);
   const digest = crypto.subtle.digest.bind(crypto.subtle);
   crypto.subtle.digest = async (alg, data) => {
     const before = performance.now();
@@ -74,15 +83,42 @@ module.exports = async function measure({mode, origin, timeout}) {
         cancel(id);
       };
     }
-    const loader = course ? 'machine' : ['base','trace','prefetch','sync','mounts','sparse'].includes(mode.variant) ? mode.variant : 'runtime';
+    const loader = mode.donor ? 'sparseRestore' : course ? 'machine' : ['base','trace','prefetch','sync','mounts','sparse'].includes(mode.variant) ? mode.variant : 'runtime';
     const module = await import('./' + loader + '.mjs');
     mark('loader');
     const url = '/v64-0.1.0-rc.2/manifest.json';
     const pin = '096b47806949684bf87c0d9589738a8fdf05c945f2cc224a8aa34e391b26463a';
-    vm = course ? await module.startMachine(message => {
+    if (mode.donor) {
+      const response = await fetch('./' + mode.donor.id + '.bin', {redirect:'error', credentials:'omit'});
+      if (response.status !== 200) throw Error('State unavailable');
+      const bytes = await response.arrayBuffer();
+      mark('downloaded');
+      const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+      if (bytes.byteLength !== mode.donor.size ||
+          Array.from(digest, x => x.toString(16).padStart(2,'0')).join('') !== mode.donor.sha)
+        throw Error('Invalid state');
+      mark('verified');
+      vm = await module.boot(url, pin, reject, bytes);
+    } else vm = course ? await module.startMachine(message => {
       if (message.startsWith('Preparing')) mark('install');
     }, reject) : await module.boot(url, pin, reject);
+    if (mode.diagnostic) {
+      let retired=0, native=0, last=0, previous=0;
+      inspect = () => {
+        const total = vm.get_instruction_counter();
+        const page = vm.get_jit_info()?.ir?.page_tier;
+        if (!page) return null;
+        retired += (total-last) >>> 0;
+        native += (page.native_instructions-previous) >>> 0;
+        last = total;
+        previous = page.native_instructions;
+        return {retired, native, functions:page.functions, activations:page.activations};
+      };
+    }
     mark('constructed');
+    if (inspect) vm.add_listener('emulator-started', () => {
+      sampler = setInterval(inspect, 200);
+    });
     for (const event of ['emulator-ready','emulator-started']) vm.add_listener(event, () => mark(event));
     vm.add_listener('serial1-output-byte', byte => {
       if (byte === 10) {
@@ -131,7 +167,8 @@ module.exports = async function measure({mode, origin, timeout}) {
       } else line += c;
       signal?.();
     });
-    await wait(course ? /LAB_READY[\s\S]*foundry:~# / : /(?:^|\n)[^\n]{0,60}# $/);
+    if (mode.donor) await new Promise(resolve => vm.add_listener('emulator-started', resolve));
+    else await wait(course ? /LAB_READY[\s\S]*foundry:~# / : /(?:^|\n)[^\n]{0,60}# $/);
     mark('prompt');
     await wait(/\nPONG\r?\n/, "echo PO''NG");
     mark('shell');
@@ -206,7 +243,7 @@ module.exports = async function measure({mode, origin, timeout}) {
       await wait(/\nRESTORED\r?\n/, "echo RES''TORED");
       mark('resume');
     }
-    if (['handoff','sparseHandoff'].includes(mode.variant)) {
+    if (['handoff','sparseHandoff','resumeCourse'].includes(mode.variant)) {
       mark('courseStart');
       const inputs = [
         ['../assets/c-foundry-browser.tar.gz','/course.tgz','a6af3b9c2c536c51c649bc47cf28863eeba8996c51d7d5c587dc5a103164a679'],
@@ -229,7 +266,7 @@ module.exports = async function measure({mode, origin, timeout}) {
       await wait(/\nSAVED\r?\n/, "cd /tmp && echo '#include <stdio.h>' >main.c && echo 'int main(void){puts(\"Hello, C!\");}' >>main.c && echo SA''VED");
       mark('minimal');
     }
-    const cmd = (course || ['handoff','sparseHandoff'].includes(mode.variant)) ? 'make example EXAMPLE=first-program-1 RUN_ONLY=1' : 'gcc main.c -o hello && ./hello';
+    const cmd = (course || ['handoff','sparseHandoff','resumeCourse'].includes(mode.variant)) ? 'make example EXAMPLE=first-program-1 RUN_ONLY=1' : 'gcc main.c -o hello && ./hello';
     for (const name of (reset ? ['first','repeat','afterReset'] : ['first','repeat'])) {
       if (name === 'afterReset') {
         await reset();
@@ -241,6 +278,29 @@ module.exports = async function measure({mode, origin, timeout}) {
         throw Error('Unexpected program output ' + name + ' ' + result.match(/FINISHED\d+/)?.[0]);
       mark(name);
     }
+    if (mode.cases) {
+      const put = (target, text) => vm.create_file('/'+target, new TextEncoder().encode(text));
+      async function command(script) {
+        const output = await wait(/\nDONE[0-9]+\r?\n/,
+          '(' + script + ") >/tmp/checklog 2>&1; rc=$?; echo B''ATCH; base64 /tmp/checklog; echo DO''NE$rc");
+        if (!output.includes('DONE0')) throw Error('Course command failed');
+        return atob(output.replaceAll('\r','').split('\nBATCH\n').at(-1).split('\nDONE')[0]);
+      }
+      await command("make check-examples PART=1 >/tmp/examples 2>&1 && test $(grep -c '^PASS native example ' /tmp/examples) = 27");
+      mark('examples', {passed:27});
+      let tests=0;
+      for (const {name, solution, expected} of mode.cases) {
+        await put(name+'.c',solution);
+        const task = 'make exercise EXERCISE='+name;
+        await command("! "+task+" >/tmp/starter 2>&1 && grep -Eq 'TRY AGAIN|Build failed' /tmp/starter");
+        const output = await command('cp /mnt/host/'+name+'.c native/exercises/'+name+'.c && '+task);
+        if (JSON.stringify(output.trimEnd().split('\n').slice(1)) !== JSON.stringify(expected))
+          throw Error('Reference checks failed');
+        tests+=expected.length;
+        mark('exercise'+tests,{passed:tests});
+      }
+      mark('part1',{passed:tests, exercises:mode.cases.length});
+    }
   }
   let error;
   try { await Promise.race([run(), failure]); }
@@ -250,5 +310,10 @@ module.exports = async function measure({mode, origin, timeout}) {
     .map(e => [new URL(e.name).pathname.split('/').slice(-2).join('/'), Math.round(e.startTime + start),
       Math.round(e.responseEnd + start), e.encodedBodySize, e.transferSize]);
   mark('end');
-  return {files, error};
+  clearInterval(timer);
+  clearInterval(sampler);
+  stalls.sort((a,b)=>a-b);
+  return {files, error, tick:{p95:stalls[Math.floor(stalls.length*.95)], max:stalls.at(-1),
+    over100:stalls.filter(x=>x>100).length}};
+
 };
