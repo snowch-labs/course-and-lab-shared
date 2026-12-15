@@ -3,7 +3,7 @@
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive PYTHONDONTWRITEBYTECODE=1 GIT_OPTIONAL_LOCKS=0
 apt-get update
-apt-get install -y --no-install-recommends ca-certificates curl git build-essential python3 \
+apt-get install -y --no-install-recommends ca-certificates curl git build-essential python3 python-is-python3 \
   dpkg-dev debian-archive-keyring sqv xz-utils openjdk-21-jre-headless libxml2 libedit2 \
   libffi8 liblzo2-2 liblz4-1 libxxhash0 libzstd1 zlib1g liblzma5 pkg-config patch bzip2 file
 mkdir /tools /work
