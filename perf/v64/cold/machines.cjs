@@ -1,5 +1,5 @@
 // One browser page, isolated VMs. Return numeric observations only.
-module.exports = async function machines({origin, donor, pin, count, strategy, shared, validation}) {
+module.exports = async function machines({origin, donor, pin, count, strategy, shared, validation, framed}) {
   const now = () => Math.round(performance.timeOrigin-origin+performance.now());
   const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
   const adapter = await import(shared ? './shared.mjs' : './sparseRestore.mjs');
@@ -41,7 +41,7 @@ module.exports = async function machines({origin, donor, pin, count, strategy, s
       reply = text => { if (text === 'P probe'+id) resolve(now()-start); };
       vm.serial_send_bytes(1,new TextEncoder().encode('P probe'+id+'\n'));
     });
-    const execute = cmd => new Promise((resolve,reject) => {
+    const consoleCommand = cmd => new Promise((resolve,reject) => {
       tty = '';
       serial = () => {
         if (!/\nEND[0-9]+\r?\n/.test(tty)) return;
@@ -52,11 +52,38 @@ module.exports = async function machines({origin, donor, pin, count, strategy, s
       };
       vm.serial0_send("echo BE''GIN; ("+cmd+"); rc=$?; echo; echo E''ND$rc\n");
     });
+    // Use the existing lab agent for exact payload boundaries on serial1.
+    // The interactive serial0 shell still must answer an independent challenge.
+    let seq = 0;
+    const exchange = (request,prefix) => new Promise(resolve=>{
+      reply = text => { if (text.startsWith(prefix)) resolve(text); };
+      vm.serial_send_bytes(1,new TextEncoder().encode(request+'\n'));
+    });
+    async function agentCommand(cmd) {
+      const key = 'cycle'+id+'x'+(++seq);
+      await exchange('S '+key+' '+btoa(cmd),'A '+key);
+      const result = await exchange('X '+key+' 60','R '+key+' ');
+      const [, ,code,expired,stdout] = result.split(' ');
+      if (code !== '0' || expired !== '0') throw Error('Agent operation failed');
+      return atob(stdout).trim();
+    }
+    const execute = framed ? agentCommand : consoleCommand;
     await new Promise(resolve => vm.add_listener('emulator-started',resolve));
     await emit(id,'snapshot-restored');
     const agent = await ping();
     await emit(id,'agent-ready');
-    if (await execute('echo ok') !== 'ok') throw Error('Serial echo failed');
+    if (framed) {
+      await new Promise(resolve=>{
+        tty = '';
+        serial = () => {
+          if (tty.replaceAll('\r','').includes('\nREADY'+id+'\n')) {
+            serial = null;
+            resolve();
+          }
+        };
+        vm.serial0_send("echo REA''DY"+id+'\n');
+      });
+    } else if (await execute('echo ok') !== 'ok') throw Error('Serial echo failed');
     const ready = now();
     await emit(id,'shell-ready');
     return {id,vm,execute,ping,start,agent,ready};

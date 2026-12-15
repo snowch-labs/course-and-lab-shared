@@ -3,11 +3,11 @@ const config = require('./config.cjs');
 const fs = require('node:fs');
 const machines = require('./machines.cjs');
 
-async function run(count,strategy,shared,validation) {
+async function run(count,strategy,shared,validation,framed) {
   if (!['sequential','staggered','concurrent','cycle'].includes(strategy) ||
       !Number.isInteger(count) || count<1 || count>(strategy==='cycle'?5:4)) throw Error('Invalid case');
   const origin = Date.now();
-  const record = {count,strategy,shared,validation,events:[],peak:0};
+  const record = {count,strategy,shared,validation,framed,events:[],peak:0};
   const browser = await chromium.launch({executablePath:config.executablePath});
   let timer,interval;
   try {
@@ -34,9 +34,9 @@ async function run(count,strategy,shared,validation) {
     });
     interval=setInterval(()=>sample().catch(()=>{}),250);
     await page.goto(config.url);
-    const params={origin,donor,pin:config.pin,count,strategy,shared,validation};
+    const params={origin,donor,pin:config.pin,count,strategy,shared,validation,framed};
     Object.assign(record,await Promise.race([page.evaluate(machines,params),
-      new Promise((_,fail)=>{timer=setTimeout(()=>fail(Error('Fleet timeout')),validation?240000:120000);})]));
+      new Promise((_,fail)=>{timer=setTimeout(()=>fail(Error('Fleet timeout')),framed?480000:validation?240000:120000);})]));
   } catch(e) { record.error=e.message.split('\n')[0].slice(0,140); }
   finally {
     clearTimeout(timer);
@@ -47,4 +47,4 @@ async function run(count,strategy,shared,validation) {
   }
 }
 const [count,strategy,cache,extra] = process.argv.slice(2);
-run(+count,strategy,cache==='shared',extra==='validate').catch(e=>{console.error(e);process.exitCode=1;});
+run(+count,strategy,cache==='shared',extra==='validate',extra==='framed').catch(e=>{console.error(e);process.exitCode=1;});

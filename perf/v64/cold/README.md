@@ -126,3 +126,29 @@ callback. Use the same events through an existing course lifecycle manager
 where possible. The only extra state held between cycles in shared mode is
 the page's verified inputs, main module, trusted donor and ordinary browser
 allocations. Destruction does not guarantee immediate garbage collection.
+
+For the follow-up transport test keep the fresh, split-token shell check
+and use the existing command agent on the second serial channel for
+structured command output, exit code and timeout status.
+
+```bash
+node perf/v64/cold/fleet.cjs 5 cycle shared framed >> "$work/framed.jsonl"
+```
+
+The saved trials use the original page runner with flags added on this
+branch. For every single-guest row, see environment.json for the shared
+release, course and donor identifiers. Trial times are cumulative ms apart
+from wasm, compile, again, stateFetch, stateCheck, restore and toShell,
+which are intervals. CPU figures are seconds. The timer columns p95 and max
+are per-run slippage in ms and over100 counts delayed ticks. SHA timings
+are summed ms and can overlap. JIT fields are available only on the
+instrumented network probes. Pair numbers 1–5 for minimal/resume identify
+local blocks. Pairs 6–8 are distinct shaped trials and excluded from the
+paired summaries. Course rows have a separate sequence. The course shell
+is courseShell, after workspace setup. Error rows are never imputed.
+
+Verify the recorded data without the private inputs or browser using
+`python3 -B perf/v64/cold/check.py`. The harness tests the operational
+guest path, not the course UI. Keep the historical failures when adding
+new evidence. Do not mix these measurements with the original report.py
+summaries, which predate the network conditions.

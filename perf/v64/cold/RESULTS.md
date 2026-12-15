@@ -275,6 +275,26 @@ browser version. Closing the isolated startup page during Wasm download
 took 22 ms. Aborting a separate in-flight body read took 1 ms. Neither
 measures cancellation while the renderer is blocked restoring RAM.
 
+A second five-cycle attempt with the same text framing reached the third
+echo, then failed the subsequent guest probe. Both errors are real harness
+failures. Text interleaving is plausible, but the data do not distinguish
+console parsing, guest behaviour or emulator lifecycle causes. For an
+independent check, the framed variant requires a fresh split-token shell
+response, then sends commands via the existing second-serial-channel
+protocol. It verifies reply ID, exit and expiration status and decodes
+the base64 payload. This changes the transport, so it is a correctness
+test rather than a direct latency comparison.
+
+The structured series **completed all five start/use/stop cycles** on one
+page with a single state fetch and one main module compilation. All five
+agent pings completed in 44–169 ms. A full no-op shell operation through
+the agent took 905–1,583 ms, including process and protocol overhead.
+Peak RSS reached 799 MiB, falling to 681 MiB at the final sample.
+The course regression shared the host in this series. The result supports
+a structured command transport for correctness, but it misses the 500 ms
+dispatch goal for full commands. It cannot prove the text failures were
+harmless or guarantee long-term isolation.
+
 ## Course regression
 
 The C Foundry test used the private commit identified in the environment
@@ -299,6 +319,14 @@ as an error. The earlier timing marks precede the error. The fix inserts
 a newline before the status delimiter even when the payload has zero bytes.
 No expected course output changed.
 
+The second fresh restore reached its shared shell at 2.62 s and its
+course shell at 42.43 s. It completed the first and second Make runs at
+86.08 and 95.94 s. Both restored course runs missed the 30 s course
+shell and 60 s first-result goals. Avoid extrapolating the 2 s minimal
+guest result to an installed course. The other lifecycle experiment
+began only after the second Make run. Its concurrency during regression
+checks makes the later correctness timings unsuitable for speed estimates.
+
 ## Download sensitivity
 
 These are single cold CDP network-emulation observations over the same
@@ -313,12 +341,132 @@ The 50 ms probes additionally sampled public emulator counters.
 | Restore | 20 / 100 | 9.00 | 33.15 | 4.47 |
 | Restore | 50 / 25 | 21.25 | 56.12 | 4.54 |
 | Restore | 100 / 10 | 40.74 | 92.50 | 4.13 |
+| Ordinary | 50 / 25 | 55.08 | 82.96 | 3.78 |
 
-## Handoff after shaped restores
+At 25 Mbps the shell difference was 33.83 s and first result difference
+26.84 s. Local preflight checks overlapped a few seconds of the ordinary
+network probe. Treat that comparison as indicative. With 100 ms and
+10 Mbps a restored shell missed the cold target. There is no matched
+ordinary result at 10 or 100 Mbps. The larger checkpoint trades fewer
+requests for a large up-front transfer. Compare measured throughput and
+device capability before a future opt-in. Do not infer a bandwidth cutoff
+from one trial or trigger a speculative state download on page load.
 
-The full response body delayed the constrained shell past 30 s. Remaining
-work is to finish the 50 ms ordinary boot comparison, recheck five cycles
-and repeat the course regression with the corrected framing. Keep all
-attempts distinct. Verify JIT counters, document recommendations and
-preserve the publication hold. The CLI in README.md reruns this work
-with a fresh private donor. No VM state belongs in Git.
+### Emulator evidence
+
+The release manifest pins upstream revision
+`0937c5bde65f49e890de740040a76f2d5d80faea` and six patches. The release
+build script targets libv86.mjs and v86.wasm with the standard release
+build, excluding an unpinned wasm-opt pass. We verified the executable
+hashes against the published archive. There was no diagnostic emulator
+rebuild and no emulator source change. Public instruction counters were
+sampled at marks and every 200 ms during the two 25 Mbps probes only.
+We accumulated unsigned 32-bit deltas to accommodate wraparound. They are
+estimates that assume fewer than 2³² instructions between samples.
+
+| 50 ms, 25 Mbps | Retired to echo | Native counter to echo | Retired to first result | Generated Wasm calls at echo / first |
+| --- | ---: | ---: | ---: | ---: |
+| Normal | 8,102,944,211 | 8,088,835,473 | 8,641,433,371 | 2,181 / 3,016 |
+| Restore | 232,922 | 18,647 | 539,451,658 | 26 / 1,410 |
+
+The first command added about 538–539 million guest instructions on
+**both** paths. Starting from a restored guest triggered 1,384 additional
+asynchronous Wasm instantiations versus 835 after normal boot. This helps
+explain why command time can increase despite skipping almost all boot
+instructions. The native page counter represents guest instructions
+executed by translated code. It is not host CPU instruction count or
+an exclusive timing breakdown. The initial compilation did not dominate.
+Additional work to isolate translation, interrupt and decode costs needs
+an instrumented emulator build and a separate licence and build review.
+
+## What to do next
+
+These are engineering priorities for review. None authorises publication
+or integration. Measured differences are whole-path observations. Product
+benefits without a direct A/B test remain hypotheses.
+
+| Order and owner | Evidence and expected impact | Confidence, work and upkeep | Compatibility, memory, download and release implications |
+| --- | --- | --- | --- |
+| 1. Course owners, independently | Start explicitly, preserve the live guest across lessons, distinguish shell, workspace and tool readiness. Repeating the same C build takes about 4 s. A second Python process took 1.34 s. | High for reuse, medium for UX benefit. Low integration cost, ongoing lifecycle tests. | No release or new assets. RAM remains occupied while live. Suspend on idle and expose stop. Retain current notices and source links. |
+| 2. Shared loader using existing release | Add per-machine events and cancellation, coalesce verified immutable downloads. Two guests saved 38.6 MB in the measured case. No speed claim. | Medium. Moderate work to scope caches, handle failures and avoid blocking the UI. | Cache master buffers within one version and page, budget RAM and evict on teardown. Existing release assets and their terms remain applicable. |
+| 3. Guest and course workspace | Profile smaller module sets, pre-index required files, test lazy upload and resize services and defer duplicate starter copies. The earlier copy cost 1.73 s and the native worker was still loading after prompt. | Medium attribution, uncertain speedup. Moderate effort and per-course maintenance. | Course changes can be independent. Kernel or guest changes require a separately reviewed reproducible build with equivalent drivers and tools, corresponding sources and notices. |
+| 4. Emulator | Prototype a supported selective RAM reset and isolate startup work from the course paint loop. The earlier reset reached a clean echo in 1.20 s. Worst main-thread pauses grew materially on restore. | Medium for reset, worker benefit untested. High regression and maintenance cost. | Guard memory size and dirty pages, test 9p and all devices. Review any worker, isolation-header and browser requirements. Emulator changes need a reviewed upstream patch and release. |
+| 5. Future fast-start asset | Over 42 s off median shell wait locally. Require reproducibility, reset, safety, provenance, fallback and network gates together. | High for local feasibility, low for safe distribution. High build and maintenance cost. | Adds 38.63 MB raw state before displaced assets. Hold deployment. Requires source and licensing review and a new version, never a replacement for rc.2. |
+| 6. Multiple independent machines | Start a second guest on request. Assess an isolated executor per VM, explicit network topology and bounded concurrency. | Single exploratory cases. High compatibility and support burden. | Budget each writable image separately. Share verified immutable components only. No evidence of network or device support here. |
+
+### How courses would use it
+
+- **C Foundry** should treat the first correct Make output as the primary
+  milestone. Keep the shell usable independently of optional services and
+  report native example readiness separately. An already running guest is
+  preferable for edits. Avoid a competing interpreter startup on the first
+  command until a scheduled-versus-lazy test covers both terminal and GUI
+  requests. Require a fresh agent challenge after restore because the
+  original boot banner will not replay.
+- **CUDA Python Lab** should distinguish Linux ready, Python ready,
+  simulator ready and first correct kernel result. Keep the guest and
+  interpreter live across edits with explicit state reset. Reconnect the
+  9p bridge per session. Never clone a pending GPU request or shared
+  result queue. The supplied external figures are context only. No CUDA
+  code or simulator was imported or run.
+- **Networking, GPU infrastructure, Slurm and distributed systems** need
+  independent identities, clocks, secrets, ports, shares, devices and
+  teardown. The tests cover isolated local VMs only. A cloned controller
+  or node identity is unacceptable. Check peer reachability, safe link
+  removal and scheduler registration before teaching a cluster exercise.
+  For an additional machine, favour sequential startup when a first
+  shell should remain usable. Four simultaneous restores delayed the
+  event loop by more than three seconds.
+
+### Lifecycle and architecture
+
+Use a single versioned, verified runtime with explicit profile manifests
+pinning compatible boot assets, base and optional read-only tools. Give
+each guest its own writable overlay, session-specific course share and
+independent device handles. Store learner work as separately versioned
+files with consent and export, outside any reusable system image. Never
+start a hidden guest before the learner asks. For offline use, only
+advertise what was completely fetched, verified and tested offline. An
+HTTP cache hit does not guarantee persistence. Use a fresh verified
+fetch after eviction or corruption. Fail closed if no verified input is
+available. No mandatory network proxy, service worker or special host
+headers are needed for the measured endpoints.
+
+Extend the existing course lifecycle rather than introducing another
+controller. In the harness the observer receives machineId, stage and
+elapsedMs in a run-scoped callback. A UI should attach an ephemeral run
+ID, distinguish restore from boot, and ignore late events from a cancelled
+run. Show only observed milestones, such as verifying the runtime,
+starting Linux, responding to a command, installing course files and
+checking the first build. Use actual bytes only for known-length transfers.
+Distinguish guest readiness from course-owned milestones. Offer cancel,
+retry and a verified normal boot after restore failure. An interrupted
+learner session needs a separate save path. Do not silently erase work.
+
+### Decision and remaining gaps
+
+**No release recommended yet.** The best demonstrated initial time depends
+on a pre-existing machine image that failed byte reproducibility and
+retained stale time. Matching hashes verify exact bytes, not safe contents.
+Machine state may include protected executable pages, firmware, libraries
+and transient private data. Before any distribution, review every embedded
+component, verify source access and retention, preserve copyright notices,
+supply matching build scripts and check that no identities or sensitive
+state remain. The investigation keeps the original rc.2 exporter and both
+source trees. Moving to another host would not resolve these issues.
+
+Follow-up work needs an independently reproducible, sanitised capture
+boundary or an alternative that avoids shipping live RAM. Test clock
+and entropy renewal, actual worker and UI responsiveness, more devices
+and browsers, storage refusal, offline loss, persistence and recovery.
+Check after long idle and sustained multi-guest workloads. Memory was
+sampled for a short window. Production cache eviction, shared-memory
+accounting, real network links, firmware-only CPU, JIT cache invalidations,
+interrupt timing and cross-platform portability remain unmeasured.
+
+### Handoff at the structured-command checkpoint
+
+The remaining in-flight item is the full C Foundry Part 1 rerun with
+corrected output framing. Record its example, exercise and reference
+counts, re-run evidence checks and confirm the remote branch and clean
+tree. Keep the original failure. Do not merge PR #11 or publish anything.
