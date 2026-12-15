@@ -5,8 +5,9 @@ covers it. This file reports what the source files say; it grants nothing.
 
 ## Code extracted from cuda-python-lab
 
-The extracted files come from `https://github.com/snowch/cuda-python-lab` at
-`3ced65a` (see `manifest.json`). The source files that carry a header say
+The [manifest](../manifest.json) identifies the private source as
+`snowch/cuda-python-lab` at `3ced65a` and records the original file hashes.
+The source files that carry a header say
 "Copyright © 2026 Christopher Snow."; those headers are kept. The sources
 `src/runtime-recovery.mjs`, `src/runtime-recovery.css`, `src/experiment-state.mjs`
 (now `src/restart-participant.mjs`), `scripts/retain-releases.mjs` and
@@ -14,12 +15,12 @@ The extracted files come from `https://github.com/snowch/cuda-python-lab` at
 
 The original cuda-python-lab snapshots at `3ced65a` and `445a594` had no
 root licence file. Christopher Snow's project code in this shared repository
-is now covered by its [MIT licence](../../../LICENSE). This grant covers
-the code here. Consult the original repositories for their own terms.
+is now covered by its [MIT licence](../../../LICENSE). Third-party materials
+retain their own terms, including the Material Symbols terms below.
 
-The design documents in `docs/` also draw on
-`https://github.com/snowch/cuda-cpp-lab` at `ed30ac7`, whose `LICENSE` reads
-"All rights reserved". No file is copied from that repository.
+The [extraction report](../../docs/extraction-shell.md) identifies
+`snowch/cuda-cpp-lab` at `ed30ac7` as a design reference. Its licence
+at that revision read "All rights reserved". No file was copied from it.
 
 ## New code
 

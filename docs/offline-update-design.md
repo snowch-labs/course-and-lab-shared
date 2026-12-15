@@ -6,11 +6,10 @@ it. Saving a replacement must keep the previous usable copy and all learner
 work. A metadata check, an installed shortcut or a few cached pages do not
 make a course ready offline.
 
-The source is CUDA Python Lab at commit `3ced65a`
-([offline and update design](https://github.com/snowch-labs/cuda-python-lab/blob/main/docs/offline-update-design.md)),
-which uses the mechanism of CUDA C++ Lab
-([offline and update design](https://github.com/snowch/cuda-cpp-lab/blob/main/docs/offline-update-design.md),
-[App status](https://github.com/snowch/cuda-cpp-lab/blob/main/docs/app-status.md)).
+This design draws on CUDA Python Lab at `3ced65a` and the CUDA C++ Lab
+documents `docs/offline-update-design.md` and `docs/app-status.md` at
+`ed30ac7`. The [extraction report](../platform/docs/extraction-shell.md)
+records the original revisions of both private sources.
 Detail taken only from the CUDA C++ Lab documents is marked **(C++ Lab)**;
 where the CUDA Python Lab code differs, this document says so. The code is
 `@lab-platform/shell` in [platform/shell](../platform/shell/README.md).

@@ -49,7 +49,7 @@ synthetic UUIDs. Both revisions are recorded in `manifest.json`
 
 Every file carries its source path, its sha256 and the source's sha256 in
 `manifest.json` under `files`: `identicalToSource`, `identicalAtMainHead`, or
-`how` for new files. Source repository: https://github.com/snowch/cuda-python-lab.
+`how` for new files. The original private source was `snowch/cuda-python-lab`.
 
 ## 2. Old path to new path
 

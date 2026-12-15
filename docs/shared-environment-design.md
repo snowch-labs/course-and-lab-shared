@@ -7,11 +7,10 @@ use and shares it across every lesson in the reading window, so later runs
 skip startup. It also defines when the environment stops, what each run gets
 fresh, and what the learner is told.
 
-The source is the CUDA Python Lab code runner at commit `3ced65a`
-([code runner design](https://github.com/snowch-labs/cuda-python-lab/blob/main/docs/code-runner-design.md)).
-That course ported the contract from CUDA C++ Lab, whose
-[runner design](https://github.com/snowch/cuda-cpp-lab/blob/main/docs/code-runner-design.md)
-records the findings behind several rules below. Detail taken only from the
+The CUDA Python Lab runner at `3ced65a` adopted the contract described
+in CUDA C++ Lab's `docs/code-runner-design.md` at `ed30ac7`. The
+[extraction report](../platform/docs/extraction-shell.md) records the
+original revisions of both private sources. Detail taken only from the
 CUDA C++ Lab document is marked **(C++ Lab)**. The reusable code is
 `@lab-platform/shell` in [platform/shell](../platform/shell/README.md).
 
