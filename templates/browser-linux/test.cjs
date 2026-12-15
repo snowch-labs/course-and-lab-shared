@@ -14,6 +14,9 @@ const assert = require('node:assert/strict');
   try {
     await page.goto(process.argv[2]);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const button = await page.locator('#send').boundingBox();
+    const input = await page.locator('#cmd').boundingBox();
+    assert.ok(button.height < input.height + 5, 'Run label should fit on one line');
     assert.equal(parts, 0);
     async function run(selector) {
       await page.click(selector);

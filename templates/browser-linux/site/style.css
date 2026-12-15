@@ -12,6 +12,7 @@ button { margin:.2rem 0; }
 button:enabled,summary { cursor:pointer; }
 #start:enabled,#check:enabled,#send:enabled { background:#006755; color:white; }
 a,summary,#feedback,#status { color:var(--accent); font-weight:bold; }
+#send { flex:none; }
 input,textarea { min-width:0; width:100%; box-sizing:border-box; }
 pre,textarea,input,[data-command] { font:1rem/1.5 monospace; }
 pre { background:#0b2229; color:#adf3cf; height:16rem; overflow:auto; white-space:pre-wrap; padding:.75rem; }
