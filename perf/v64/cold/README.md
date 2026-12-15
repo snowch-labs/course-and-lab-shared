@@ -111,3 +111,18 @@ loader, binaries and source trees. The generated adapters derive from
 the MIT loader. See the [distribution terms](../../../platform/distribution/rc2/NOTICE.md).
 No guest, firmware, third-party source, dependency or private lab payload
 is imported by this change.
+
+### Lifecycle confirmation
+
+To repeat the five-cycle check after a failed serial response, record a
+second independent run. Keep the original row, including its error.
+
+```bash
+node perf/v64/cold/fleet.cjs 5 cycle shared >> "$work/repeated.jsonl"
+```
+
+The experimental harness observes and reports progress through a per-page
+callback. Use the same events through an existing course lifecycle manager
+where possible. The only extra state held between cycles in shared mode is
+the page's verified inputs, main module, trusted donor and ordinary browser
+allocations. Destruction does not guarantee immediate garbage collection.

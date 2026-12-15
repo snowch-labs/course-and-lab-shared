@@ -212,18 +212,73 @@ so only the final two reruns are used for comparison. All attempts are
 retained. Reruns took place while the stalled negative case waited, so CPU
 contention and comparisons at subsecond precision are uncertain.
 
-## Handoff after the 20-run comparison
+| Restore schedule | First / all ready (s) | Aggregate RSS at last echo / peak / after stop (MiB) | Renderer CPU to last echo (s) | Worst timer slip (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| One, validation workload | 3.34 / 3.34 | 461 / 1,131 / 1,056 | 6.70 | 1,059 |
+| Two concurrent, separate inputs | 4.87 / 5.14 | 605 / 697 / 653 | 10.70 | 1,653 |
+| Two concurrent, shared | 5.50 / 5.59 | 639 / 735 / 710 | 11.12 | 1,699 |
+| Two sequential, shared | 3.64 / 6.02 | 631 / 737 / 693 | 11.88 | 1,039 |
+| Two staggered by 750 ms, shared | 6.09 / 6.57 | 638 / 738 / 694 | 13.58 | 1,381 |
+| Four concurrent, shared | 9.40 / 9.78 | 999 / 1,151 / 1,081 | 19.17 | 3,221 |
 
-The paired measurements, their summaries, negative probes and harness are
-saved here. The two-guest clock lag exceeded 1,000 s, close to the age of
-the state. This is a correctness failure for time-dependent workloads.
-The first corrected concurrent pair completed both echoes in 5.59 s with
-shared inputs and 5.14 s separately. Four echoes completed by 9.78 s in
-a pilot. Validate file isolation before interpreting that result.
+Each schedule ran once in a fresh browser. Only the one-guest validation
+row ran compilers and Python after startup. Do not compare its peak
+directly to the simple machine checks. These exploratory measurements
+beat the two and four machine time targets even without a warm browser.
+One additional VM cost roughly 170–180 MiB at readiness comparing shared
+rows. The four-guest case is a poor interactive experience during startup.
+The first guest in the sequential case answered a concurrent agent ping
+in 34 ms. After startup the two-guest shell round trips took 208–281 ms,
+four-guest 415–483 ms. Starting one additional guest on request looks
+preferable to starting every VM together.
 
-Remaining work includes recording full multi-guest and lifecycle results,
-clock correction, toolchain and private course regressions and shaped
-network probes. See extra.sh for the exact queue. Use the reproduction
-instructions if scratch state is unavailable. Do not distribute states,
-open a PR, merge or publish. The modular profiles PR is separate and on
-hold for licensing review.
+The separate concurrent pair requested the state twice and transferred
+82,174,073 bytes across 15 requests. Shared mode transferred 43,545,967
+bytes across eight requests, with one state verification, one main Wasm
+compile and six further verified inputs reused by the second machine.
+Four shared machines used the same transfer. Bytes fell about 47% for
+two. No speed or peak RSS advantage was demonstrated. The shared cache
+retains master buffers. Clearing references, destroying machines and
+waiting 1.5 seconds did not promptly return RSS to the launch level.
+The renderer may retain code and allocation pools. This does not establish
+a memory leak. The first cycle series failed its fifth echo after four
+successful stops. Repository checks overlapped part of that exploratory
+series. Do not claim dependable restart yet.
+
+### Clock, isolation and toolchain
+
+All completed multi-guest probes passed independent 9p and guest file
+checks. No equal boot IDs or random samples were observed within those
+runs. Clock offsets tracked donor age. The one-guest validation saw
+1,166 seconds of skew and set guest UTC from the browser's wall clock,
+bringing the observed error to 1 s. This privileged test does not repair
+monotonic timers, prove entropy independence or establish a trusted time
+source. Require per-instance reseeding and identity renewal, fresh shares,
+clock and timer reconciliation, and no captured credentials, pending jobs
+or learner material before considering any deployment. Distributed clocks,
+network addresses and external devices were not validated.
+
+The corrected guest rejected invalid C with diagnostics, then built and
+ran corrected code under GCC and Clang and invoked Make and pkg-config.
+Python printing 42 took 7.08 s first and 1.34 s on repeat with a new
+interpreter process. Suspend and resume returned an agent reply. The
+renderer consumed 3.25 CPU seconds during a 3 s pause after Python,
+consistent with ongoing background work. Later idle cost 0.08 CPU seconds
+in 3 s. For two shared guests, the first 2 seconds after commands consumed
+5.92 CPU seconds. A paused VM does not guarantee idle browser threads.
+
+[Machine events](evidence/fleet.jsonl) include per-machine timestamps,
+RSS and CPU. [Failure tests](evidence/failures.jsonl) exercised bad
+manifest and part digests, missing files, incorrect part lengths, a
+cancelled body stream, wrong state digest, missing state and a mismatched
+browser version. Closing the isolated startup page during Wasm download
+took 22 ms. Aborting a separate in-flight body read took 1 ms. Neither
+measures cancellation while the renderer is blocked restoring RAM.
+
+## Remaining work at the machine checkpoint
+
+Complete and record the optional private Part 1 regression, network-shaped
+probes, JIT counters and a second lifecycle series. Keep failed observations
+in the evidence. The remaining product decisions include state safety,
+reproducibility, memory reclamation, responsiveness and legal review.
+Keep all artifacts local. No change to release, hosting, PR #11 or courses.
