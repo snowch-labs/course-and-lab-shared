@@ -1,5 +1,7 @@
 // Private Chromium integration test. Intercept every request in this context.
 // No server, host file share or external network is needed.
+const {diskPart} = require('./parts.cjs');
+const chunkSize = 256 * 1024;
 const {chromium} = require('playwright');
 const {readFileSync} = require('node:fs');
 const {join} = require('node:path');
@@ -24,42 +26,51 @@ for (const [path, hash] of pins) {
   if (path.startsWith('runtime/v64/') || /^runtime\/guest\/(base\.sqfs|linux\.bin|boot\.cpio)$/.test(path))
     add(runtime, path, hash);
 }
-add(layer, 'c-dev.sqfs', 'c921e859885dbb6489305f141724cdb8fad66187358fb504db7bb3e1696752a5');
+add(layer, 'c-dev.sqfs', '1a86bd41536fdaed3cdca966333ed4925120880436298ac3f2eb773c32d51456');
 
 async function test() {
   const browser = await chromium.launch({channel: 'chromium'});
   try {
     const page = await browser.newPage({serviceWorkers: 'block'});
-    page.on('console', msg => console.log(msg.text().slice(0, 300)));
+    let transferred = 0, requests = 0;
+    page.on('console', msg => console.log(msg.text().slice(0, 300),
+      '| C disk', transferred, 'bytes', requests, 'requests'));
     page.on('pageerror', console.error);
     const origin = 'https://guest.invalid';
+    // Guard byte counts, not wall times that vary with host load.
+    await page.exposeFunction('checkDiskBudget', limitMiB => {
+      assert(transferred > 0 && transferred <= limitMiB * 1024 * 1024,
+        `C disk transferred ${transferred} bytes, budget ${limitMiB} MiB`);
+    });
     await page.route('**/*', route => {
       const url = new URL(route.request().url());
       if (url.origin !== origin) return route.abort();
       const path = url.pathname;
       if (path === '/') return route.fulfill({contentType: 'text/html', body: '<title>C lab</title>'});
+      if (path.startsWith('/c-dev-')) {
+        const body = diskPart(assets.get('/c-dev.sqfs'), path, chunkSize);
+        requests++;
+        transferred += body.length;
+        return route.fulfill({body, contentType: 'application/octet-stream'});
+      }
+      if (path === '/c-dev.sqfs') return route.abort();
       const bytes = assets.get(path);
       if (!bytes) return route.abort();
       const contentType = path.endsWith('.wasm') ? 'application/wasm' :
         path.endsWith('js') ? 'text/javascript' : 'application/octet-stream';
-      const offset = Number(url.searchParams.get('offset'));
-      const body = url.searchParams.has('offset') ? bytes.subarray(offset, offset + 4194304) : bytes;
-      return route.fulfill({body, contentType});
+      return route.fulfill({body: bytes, contentType});
     });
     await page.goto(origin);
     console.log('Chromium', browser.version());
-    await page.evaluate(async size => {
+    await page.evaluate(async ({size, chunkSize}) => {
       const {V86} = await import('/libv86.mjs');
       const file = async path => ({buffer: await (await fetch(path)).arrayBuffer()});
-      const disk = new Uint8Array(size);
-      for (let pos = 0; pos < size; pos += 4194304) {
-        const chunk = await file('/c-dev.sqfs?offset=' + pos);
-        disk.set(new Uint8Array(chunk.buffer), pos);
-      }
+      const started = performance.now();
       const opts = {
         wasm_path: '/v86.wasm', memory_size: 768 * 1024 * 1024,
         bios: await file('/seabios.bin'), vga_bios: await file('/vgabios.bin'),
-        hda: await file('/base.sqfs'), hdb: {buffer: disk.buffer},
+        hda: await file('/base.sqfs'),
+        hdb: {url: '/c-dev.sqfs', size, async: true, use_parts: true, fixed_chunk_size: chunkSize},
         machine_type: 'q35', cpu_type: 'x86_64', cpu_cores: 1, acpi: true,
         graphics_adapter: 'none', audio_device: 'none', uart1: true,
         disable_keyboard: true, disable_mouse: true, disable_speaker: true, autostart: true,
@@ -108,7 +119,8 @@ async function test() {
       }
       console.log('Starting guest');
       await start();
-      console.log('Guest agent ready');
+      console.log('Guest agent ready', Math.round(performance.now() - started), 'ms');
+      await window.checkDiskBudget(2);
       await run('amd64, Make, GCC and archives', `cat > value.c <<'C'
 int value(void) {
     return 42;
@@ -138,19 +150,36 @@ int main(void) {
     return 0;
 }
 C
-echo 'all: ; gcc -g -c value.c && ar rcs libvalue.a value.o && cc -pthread -g main.c -L. -lvalue -o lab' > Makefile
+cat > Makefile <<'MAKE'
+CC = gcc
+CFLAGS = -pthread -g
+lab: main.o libvalue.a
+\t$(CC) -pthread $^ -o $@
+libvalue.a: value.o
+\tar rcs $@ $<
+MAKE
 make
 ./lab`, /^42$/m);
+      await window.checkDiskBudget(96);
       await run('Clang and POSIX headers', 'clang -pthread main.c value.c -o second\n./second', /^42$/m);
       await run('GDB breakpoint', 'gdb -nx -batch -ex "break value" -ex run -ex continue ./lab', /Breakpoint 1, value/);
       await run('diagnostic', 'echo "int x = ;" >bad.c\nif gcc -c bad.c 2>errors; then exit 1; fi\ncat errors', /bad.c:1:.*error:/);
       await run('edit', "sed -i 's/42/73/' value.c\ncat value.c", /return 73/);
+      const saving = performance.now();
       const state = await vm.save_state();
+      console.log('Snapshot', state.byteLength, 'bytes in', Math.round(performance.now() - saving), 'ms');
       await vm.destroy();
+      const restoring = performance.now();
       await start(state);
+      console.log('Restored in', Math.round(performance.now() - restoring), 'ms');
       await run('edit survives restore and rebuild', 'make -B\n./lab', /^73$/m);
+      await run('incremental rebuild', `sed -i 's/73/81/' value.c
+make > commands
+if grep -q 'main.c' commands; then exit 1; fi
+./lab`, /^81$/m);
+      await window.checkDiskBudget(160);
       await vm.destroy();
-    }, assets.get('/c-dev.sqfs').length);
+    }, {size: assets.get('/c-dev.sqfs').length, chunkSize});
   } finally {
     await browser.close();
   }

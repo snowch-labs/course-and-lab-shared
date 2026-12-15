@@ -83,7 +83,7 @@ def assemble(packages, cache):
     return image
 
 
-INVENTORY_SHA = '99c33179a3b536ae8cd365ce212c0040afb90da1cb3b58be229867cd1ff25786'
+INVENTORY_SHA = '8e9ed08cb6ddb3039b9461cc19ca3ebe289406b4b75af75c476b4ce4a975b80b'
 LOCK = HERE / 'debian.lock.json'
 LOCK_SHA = '474ecaa082b134e45f5f74583da0c9a18c4d98aeb08319c23ccf870c56747e90'
 
@@ -197,7 +197,7 @@ def prepare(data, runtime, cache, offline, output):
     for name in ('stdio.h', 'pthread.h', 'sys/socket.h'):
         require(build.resolve([image], 'usr/include/' + name) or
                 build.resolve([image], 'usr/include/x86_64-linux-gnu/' + name), name)
-    build.write_squashfs(image, output / 'c-dev.sqfs', 'gzip')
+    build.write_squashfs(image, output / 'c-dev.sqfs', 'lz4')
     shutil.copyfile(LOCK, output / LOCK.name)
     files = {str(p.relative_to(output)): build.sha256(p) for p in output.rglob('*') if p.is_file()}
     (output / 'SHA256SUMS').write_bytes(bundle.checksums(files))

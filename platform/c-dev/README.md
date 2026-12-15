@@ -7,9 +7,9 @@ development headers and nano. The base remains unchanged. This is a
 private build for evaluation. **Binary publication is on hold.** The disk
 is outside the current release inventory.
 
-The current gzip SquashFS disk is 179,949,568 bytes (about 172 MiB).
+The current LZ4 SquashFS disk is 215,568,384 bytes (about 206 MiB).
 Its SHA-256 is
-`c921e859885dbb6489305f141724cdb8fad66187358fb504db7bb3e1696752a5`.
+`1a86bd41536fdaed3cdca966333ed4925120880436298ac3f2eb773c32d51456`.
 Only the disk from this layer is mounted at runtime. Keep its companion files for
 review and eventual distribution.
 
@@ -45,13 +45,14 @@ With Playwright and its Chromium installation available to Node.js
 (tested with Node 24 and Playwright 1.62.1), run
 
 ```sh
+node --test parts.test.cjs
 node smoke.cjs "$RUNTIME" "$work/second"
 ```
 
 The harness verifies the companion inventory, hashes each runtime asset
-and intercepts browser requests locally. It preloads the disks into memory
-and boots one x86-64 vCPU with 768 MiB of guest RAM. Attach `base.sqfs`
-as `hda` and `c-dev.sqfs` as `hdb`. The guest overlays the read-only disks
+and intercepts browser requests locally. It boots one x86-64 vCPU with
+768 MiB of guest RAM. It preloads `base.sqfs` as `hda` and loads
+`c-dev.sqfs` on demand as `hdb`. The guest overlays the read-only disks
 with writable temporary storage. Allow several minutes for a cold run.
 
 The test builds a static library and a threaded program with Make, GCC
@@ -59,8 +60,68 @@ and ar. It checks 64-bit pointers, a local socket pair and output of 42,
 then repeats the program with Clang. It checks a GDB breakpoint and a
 compiler error with a source location. It edits the answer to 73, saves
 the VM, destroys it and restores it with both disks before rebuilding.
-That checks an in-memory handoff. Reloading a page still needs application
+A second edit changes 73 to 81. This time Make rebuilds the library
+and relinks the program. The test fails if it recompiles unchanged
+`main.c`. Keep the VM alive and use ordinary `make` during editing.
+Reserve forced builds for checking a clean result.
+
+The restore test checks an in-memory handoff. Reloading a page still needs application
 storage. Never reuse a snapshot across machine or disk changes.
+
+## Loading the C disk on demand
+
+The browser uses v64's part reader. The trusted local test process
+keeps the verified full image in memory and slices it as requested.
+For this disk the v64 configuration is
+
+```js
+const hdb = {
+  url: '/c-dev.sqfs',
+  size: 215568384,
+  async: true,
+  use_parts: true,
+  fixed_chunk_size: 262144,
+};
+```
+
+The first request for offset zero uses `/c-dev-0-262144.sqfs`. The
+end offset is exclusive and the last response may be shorter.
+[parts.cjs](parts.cjs) validates offsets and returns a view of the
+verified bytes. The harness rejects a whole-disk request. Its
+cumulative transfer guards allow 2 MiB by guest readiness, 96 MiB
+through the GCC exercise and 160 MiB through the entire test.
+Counts include repeated requests and exclude the base, emulator,
+firmware and kernel. Logged times include local request handling.
+A real network adds latency to each uncached request.
+
+This private harness does not establish trust in a remote server.
+Before remote delivery, bind the parts to the approved disk with a
+reviewed digest manifest and verify each part before use. Never mix
+parts or snapshots across disk revisions. The complete LZ4 disk takes
+more storage than the previous gzip image. Compare the full offline
+cost separately from the bytes read in a browser session.
+
+### Local measurements
+
+One Chromium 156 run with a four-CPU quota with no concurrent builds gave
+the following results. The clock starts after importing v64, before
+fetching the guest assets. Host-side verification is outside the timer.
+Times are per step and C-disk reads are cumulative.
+
+| Step | Seconds | C disk MiB | Requests |
+| --- | ---: | ---: | ---: |
+| Cold boot to guest agent | 40.8 | 0.58 | 3 |
+| Make, GCC, library and program | 27.0 | 64.6 | 259 |
+| Clang and program | 19.8 | 83.3 | 334 |
+| GDB breakpoint | 27.8 | 100.3 | 402 |
+| Restore after editing | 5.9 | 100.3 | 402 |
+| Forced rebuild after restore | 26.2 | 100.4 | 403 |
+| Next edit and incremental rebuild | 5.5 | 100.4 | 403 |
+
+The incremental step benefits from a warm VM as well as the Makefile.
+Do not assume a 5.5-second first build. The in-memory snapshot took
+3.0 seconds to save and occupied 117 MiB. Measure local storage and
+network costs separately before designing lesson persistence.
 
 ## Provenance and licence review
 
