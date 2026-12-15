@@ -24,13 +24,6 @@ zstd to unpack compressed records. It exports aggregate counts only.
 See the [original environment](../cold/evidence/environment.json) for
 release pins and [prior results](../cold/RESULTS.md) for the motivation.
 
-## Remaining work
-
-Compare two fixed virtual clock boots with synchronous translation.
-Test fresh time, entropy and identity provisioning before exposing a
-restored shell. Verify isolation across guests, time after suspension and
-failure handling. Keep all raw captures outside Git and dispose of them.
-
 ## Boundary experiment
 
 With one deterministic virtual CPU at 100,000 instructions/ms, synchronous
@@ -48,11 +41,30 @@ browser processes. No bytes were edited after capture. This checks the
 serializer and construction boundary on one host. It saves no Linux boot
 work and cannot justify shipping a live image. Never freeze the learner clock.
 
-Reproduce using the [cold setup](../cold/README.md) through server startup,
-with a private empty work directory, the same NODE_PATH and zstd installed.
-From the repository root run the following with d set to that directory.
+## Reproduction
 
-```sh
+Use the [cold prerequisites](../cold/README.md) including its locked
+Playwright installation. Install zstd and set archive to the local rc.2
+tar file. Use Bash from the repository root on a trusted isolated machine.
+All RAM is sensitive. Keep the private directory outside Git, serve only
+on loopback, close the server and discard the directory after testing.
+The loader generator checks the original loader hash before changing
+options in the private copy. Keep the normal runtime for restore tests.
+
+```bash
+set -eu
+umask 077
+d=$(mktemp -d)
+lab=$PWD/perf/v64
+export NODE_PATH="$PWD/templates/minimal-lab/tests/node_modules"
+python3 platform/c-dev/site_export.py "$archive" "$(cut -d' ' -f1 platform/distribution/rc2/SHA256SUMS)" "$d/sites"
+python3 "$lab/stage.py" "$d/sites"
+python3 "$lab/variants.py" "$d/sites"
+(cd "$d/sites" && exec python3 "$lab/server.py" 8422) >"$d/server.log" 2>&1 &
+server=$!
+trap 'kill "$server" 2>/dev/null || true' EXIT
+sleep 1
+kill -0 "$server"
 python3 perf/v64/identity/prepare.py "$d/sites"
 for pair in '1 normal' '2 normal' '3 fixed' '4 fixed' '5 early' '6 early' '7 epoch' '8 epoch'
 do
@@ -67,3 +79,34 @@ done
 ```
 
 Next check the second fixed run and test a fail-closed restore protocol.
+
+## Admission experiment
+
+Run in the same shell with the server still running and a normal donor.
+
+```bash
+node perf/v64/identity/gate.cjs "$d" invalid
+node perf/v64/identity/gate.cjs "$d"
+```
+
+The negative run expects exit 21 from the guest and no shell-ready event.
+The other run restores the same verified donor twice in one Chromium page
+and pauses guest one for 4.5 seconds. The harness keeps both consoles private.
+It does not release a machine to a course. A failed check ends the browser
+session. The guest receives per-instance Web Crypto input via a fresh 9p
+share. It overwrites and removes the input file, mixes 64 bytes via urandom,
+requests a kernel reseed, and uses a separate 16 bytes for machine identity.
+It does not claim entropy credit. Overwriting a file cannot guarantee removal
+of copies in browser or kernel memory. Never capture the provisioned guest.
+
+[Initial observations](pilot.jsonl) include a zero-filled input rejection,
+two distinct hostnames and machine IDs, distinct boot IDs and random samples,
+and successful independent 9p and /tmp marker checks. With other probes
+running, shells took 23.75 and 32.51 seconds from their respective starts.
+Browser wall time minus guest time in whole seconds went from 281 and 305 to
+an absolute error of one second each. After resuming, the measured gap went
+from six seconds to zero. This tests Linux realtime only. It cannot establish
+that RTC, pending timers, monotonic time or pre-existing kernel secrets are safe.
+
+Remaining work includes repeating without contention, reducing Python startup
+cost, testing repeatable guest time and checking the second fixed-clock run.

@@ -1,5 +1,5 @@
 // One browser page, isolated VMs. Return numeric observations only.
-module.exports = async function machines({origin, donor, pin, count, strategy, shared, validation, framed}) {
+module.exports = async function machines({origin, donor, pin, count, strategy, shared, validation, framed, gated = false}) {
   const now = () => Math.round(performance.timeOrigin-origin+performance.now());
   const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
   const adapter = await import(shared ? './shared.mjs' : './sparseRestore.mjs');
@@ -64,7 +64,7 @@ module.exports = async function machines({origin, donor, pin, count, strategy, s
       await exchange('S '+key+' '+btoa(cmd),'A '+key);
       const result = await exchange('X '+key+' 60','R '+key+' ');
       const [, ,code,expired,stdout] = result.split(' ');
-      if (code !== '0' || expired !== '0') throw Error('Agent operation failed');
+      if (code !== '0' || expired !== '0') throw Error('Agent operation failed '+Number(code));
       return atob(stdout).trim();
     }
     const execute = framed ? agentCommand : consoleCommand;
@@ -72,6 +72,7 @@ module.exports = async function machines({origin, donor, pin, count, strategy, s
     await emit(id,'snapshot-restored');
     const agent = await ping();
     await emit(id,'agent-ready');
+    if (gated) await window.prepareGuest(vm,agentCommand,id);
     if (framed) {
       await new Promise(resolve=>{
         tty = '';
@@ -146,6 +147,15 @@ module.exports = async function machines({origin, donor, pin, count, strategy, s
         }
       }
       await use(guests);
+      if (gated) {
+        const g = guests[0];
+        await g.vm.stop();
+        await delay(4500);
+        await g.vm.run();
+        await g.ping();
+        await window.checkResume(g.execute);
+        await Promise.all(guests.map(window.checkGuest));
+      }
       if (validation) {
         const g = guests[0];
         const begin = now();

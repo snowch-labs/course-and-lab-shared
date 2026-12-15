@@ -489,3 +489,5 @@ to restoring live kernel state. Independently, investigate the two
 intermittent console failures and run a longer teardown and memory test
 with isolated workers. Recheck the full course UI before any migration.
 Release approval, licensing review and deployment remain separate.
+
+See [checkpoint reproducibility and isolation](../identity/README.md) for follow-up measurements and open blockers.
