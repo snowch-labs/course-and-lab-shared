@@ -1,0 +1,26 @@
+{
+  "clock": "deterministic",
+  "identical": true,
+  "sizes": [
+    10362269,
+    10362269
+  ],
+  "stableStopped": [
+    true,
+    true
+  ],
+  "bootMs": [
+    160,
+    103
+  ],
+  "clockChanged": false,
+  "metadataSlotsChanged": 0,
+  "otherBuffersChanged": 0,
+  "populatedPages": [
+    3130,
+    3130
+  ],
+  "presenceChanged": 0,
+  "sameAddressChanged": 0,
+  "sameAddressIdentical": 3130
+}
