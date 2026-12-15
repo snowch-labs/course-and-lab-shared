@@ -1,5 +1,11 @@
 # Course and lab shared
 
+[Explore the live guides](https://snowch-labs.github.io/course-and-lab-shared/) ·
+[Try the UTF-8 lab](https://snowch-labs.github.io/course-and-lab-shared/lab/) ·
+[Run Browser Linux locally](templates/browser-linux/) ·
+[Create a lab](https://snowch-labs.github.io/course-and-lab-shared/creating-a-lab.html) ·
+[Migrate a lab](https://snowch-labs.github.io/course-and-lab-shared/migrating-a-lab.html)
+
 Start with one working lesson, then verify what learners can do independently.
 
 - [Create a lab](docs/creating-a-lab.md) from the [working template](templates/minimal-lab/) or [migrate an existing lab](docs/migrating-a-lab.md).
@@ -7,11 +13,10 @@ Start with one working lesson, then verify what learners can do independently.
 - [Review learning and accessibility](docs/lab-acceptance.md) and [verify licences](docs/licensing-checklist.md) before delivery. CI checks the example and its file inventory. Human review covers learning outcomes and redistribution rights.
 - [Contributor and agent instructions](AGENTS.md) include local verification commands.
 
-## Try the UTF-8 lab
+## Two example labs
 
-[Build and test the Pages site locally](pages/README.md) to browse the guides
-and run the [starter](templates/minimal-lab/) in a browser. The site uses the same
-lesson and exercises as the template. The Pages deployment is separate from v64 releases.
+- **[Text lab](templates/minimal-lab/)** runs directly in a browser. Predict a UTF-8 byte count and test it with the browser encoder. [Build the Pages site locally](pages/README.md).
+- **[From C source to executable](templates/browser-linux/)** runs real GCC in a v64 Linux guest. Edit a C program and see why saving and compiling have different effects. This example requires a local export of rc.2. The public site does not serve the guest or its disks.
 
 ## Teaching and interaction standards
 

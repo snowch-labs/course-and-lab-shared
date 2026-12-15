@@ -43,6 +43,10 @@ page('index', 'Course and lab guides', `
 <figcaption>UTF-8 <span>01 BYTE</span></figcaption>
 <strong>A</strong><div class="bits" aria-hidden="true">${[...'01000001'].map(bit => `<b class="bit${bit}">${bit}</b>`).join('')}</div>
 </figure></section>
+<section><h2>From C source to executable</h2>
+<p>Run GCC in a Linux guest and discover why editing the source leaves the old program unchanged.
+This example runs locally and needs the 1.41 GB release archive.</p>
+<a href="${repo}/tree/main/templates/browser-linux">Set up the Browser Linux terminal</a></section>
 <section id="guides"><h2>Guides for lab authors</h2>
 <div class="groups">${['Get started', 'Design the lesson', 'Before you share'].map((label, i) =>
   `<section><small>0${i+1} / ${label}</small><ul>${links.slice([0,3,5][i], [3,5,7][i]).join('')}</ul></section>`).join('')}</div></section>`);
