@@ -35,6 +35,21 @@ node_modules/.bin/playwright-core install --with-deps chromium
 export NODE_PATH=/tools/node_modules
 export PATH="/tools/usr/lib/llvm-18/bin:/tools/usr/bin:$PATH"
 export LD_LIBRARY_PATH=/tools/usr/lib/x86_64-linux-gnu
+# Maven Central rate-limits shared runner addresses. Route this single
+# download through Google's mirror and keep the audited builder's SHA check.
+curl() {
+  local url
+  local -a args=()
+  for url in "$@"; do
+    case "$url" in
+      https://repo1.maven.org/maven2/com/google/javascript/closure-compiler/*)
+        url="https://maven-central.storage-download.googleapis.com/${url#https://repo1.maven.org/}" ;;
+    esac
+    args+=("$url")
+  done
+  command curl "${args[@]}"
+}
+export -f curl
 git config --global --add safe.directory /source
 cd /source
 python3 /ci/inputs.py /work
