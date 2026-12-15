@@ -3,7 +3,7 @@
   "component": "platform/shell",
   "version": "0.1.0",
   "extractedFrom": {
-    "repository": "https://github.com/snowch/cuda-python-lab",
+    "repository": "snowch/cuda-python-lab",
     "commit": "3ced65a29ad77df0ba77848019c8a0ee718bc3d7",
     "ref": "branch cluster-device-identity; not merged into main when extracted",
     "parent": "445a594c4a4dbb358fadfa6a56b90cc2dd6e8318, main at extraction (the revision cuda-python-lab deploys)",
@@ -12,7 +12,7 @@
   },
   "designSources": {
     "cuda-cpp-lab": {
-      "repository": "https://github.com/snowch/cuda-cpp-lab",
+      "repository": "snowch/cuda-cpp-lab",
       "commit": "ed30ac7274f312705c53d0de2170c8d1d4881bd1",
       "use": "Documentation only (docs/code-runner-design.md, docs/offline-update-design.md, docs/app-status.md); no file is copied from it."
     }
@@ -90,7 +90,7 @@
     "licenses/NOTICES.md": {
       "kind": "new",
       "source": null,
-      "sha256": "dbfa9dd54873a3f5ff39b90b7fa0cbba2ab780a15e6f23f1cec5ab98b3514516",
+      "sha256": "4c201515837dabb472652104c1f67ce5ff55632c77fa8df7ac4211638add2101",
       "how": "Copyright and licence situation of the component and its icons."
     },
     "package.json": {

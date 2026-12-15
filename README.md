@@ -32,10 +32,10 @@ courses and interactive labs.
 The reusable code for these three designs is `@lab-platform/shell` in
 [platform/shell](platform/shell/README.md).
 
-Course-specific implementation and audit evidence stays in the respective
-repositories. The [CUDA Python Lab guide](https://github.com/snowch-labs/cuda-python-lab/blob/main/docs/course-design-guide.md)
-and [audit register](https://github.com/snowch-labs/cuda-python-lab/blob/main/docs/course-audit/review-index.md)
-provide the original domain-specific reference and examples.
+The CUDA Python Lab guide and audit register informed this work. The
+course-specific evidence is private. See the [opening lesson example](docs/course-design-guide.md#cuda-python-example)
+and the [learning review framework](docs/learning-review.md) for guidance
+you can use without access to the course.
 
 ## Release verification
 

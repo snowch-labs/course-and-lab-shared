@@ -136,9 +136,10 @@ idea allows, so that the learner spends their effort on that one idea.
   legitimately need more room, and padding or cutting text to reach a
   number does not lower the tax.
 
-**Example — the opening lessons of CUDA Python Lab.** Its
-[first four lessons](https://github.com/snowch-labs/cuda-python-lab/blob/main/src/course.mjs)
-each add one idea to the same small program:
+<a id="cuda-python-example"></a>
+
+**Example — the opening lessons of CUDA Python Lab.** The first four
+lessons in `src/course.mjs` each add one idea to the same small program.
 
 1. *Write your first GPU value*: one thread writes one value, and the CPU
    copies it back.

@@ -17,12 +17,15 @@ quoted; **inferred** means it was read from code or documents and not run.
 
 ## 1. Which revision was extracted
 
+The repository names below identify private sources at the time of extraction.
+The [shell manifest](../shell/manifest.json) records source file hashes.
+
 | Item | Value |
 | --- | --- |
-| Repository | `https://github.com/snowch/cuda-python-lab` |
+| Repository | `snowch/cuda-python-lab` |
 | Extraction commit | `3ced65a29ad77df0ba77848019c8a0ee718bc3d7` (branch cluster-device-identity) |
 | Main at extraction | `445a594c4a4dbb358fadfa6a56b90cc2dd6e8318` |
-| Design-only source | `https://github.com/snowch/cuda-cpp-lab` at `ed30ac7274f312705c53d0de2170c8d1d4881bd1`; no file copied |
+| Design-only source | `snowch/cuda-cpp-lab` at `ed30ac7274f312705c53d0de2170c8d1d4881bd1`; no file copied |
 
 The newer commit, `3ced65a`, was used. The two revisions differ only in
 `src/run-worker.mjs` and `scripts/build.mjs`, neither of which is extracted.
