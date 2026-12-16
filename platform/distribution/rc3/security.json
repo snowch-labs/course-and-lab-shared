@@ -1,0 +1,9 @@
+{
+  "pool/updates/main/l/linux-signed-amd64/linux-image-6.1.0-59-amd64_6.1.195-1_amd64.deb": "4bd81d4e0e2e02b8c8e2f25ba9bbc63aa1636d6fb878752d471ce0a490c0bdbb",
+  "pool/updates/main/l/linux-signed-amd64/linux-signed-amd64_6.1.195+1.dsc": "bf5f9834cd27cde2d9349b31202c8db9a56bd0c0b3c00d2b1053b321d4bf5cf1",
+  "pool/updates/main/l/linux-signed-amd64/linux-signed-amd64_6.1.195+1.tar.xz": "fc7e8c645c0927e4d7b24b3b345db309650f06edefc703de093c77389bd02884",
+  "pool/updates/main/l/linux/linux-libc-dev_6.1.195-1_amd64.deb": "e2dd66e58a10e9596a62698c6ada0b7b8ed37f81ea251448524b1c0c091651cb",
+  "pool/updates/main/l/linux/linux_6.1.195-1.debian.tar.xz": "bcd3ce96db9394fea2d35e2c5b7efbefecaf6a1de8951164b657a8b2a6a26b25",
+  "pool/updates/main/l/linux/linux_6.1.195-1.dsc": "a9d37af2fdc423145f620618f19c709851221f9a39c0fc1de92517004f6dab6a",
+  "pool/updates/main/l/linux/linux_6.1.195.orig.tar.xz": "4fc0d60867bad992a0e23f419bb9957b45b5f6d4710c32f69d75b5a3f106e9dc"
+}

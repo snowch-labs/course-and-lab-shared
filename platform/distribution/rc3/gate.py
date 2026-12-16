@@ -47,6 +47,8 @@ def verify(root, pin):
             check_recipe(archive, expected)
     site = root/'site'
     require(json.loads((site/'packages.json').read_bytes())==packages(),'Unexpected coverage')
+    import refresh
+    refresh.verify(site)
     loader = (site/'profiles.mjs').read_text()
     for name in ('base','c-dev'):
         path = site/(name+'.json')

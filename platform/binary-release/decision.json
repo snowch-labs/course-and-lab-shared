@@ -4,7 +4,7 @@
     "base",
     "c-dev"
   ],
-  "inventory_sha256": "378e524fad923b7b5af691478e21078df637b9a9b93b84e920d35c2b8a380c43",
+  "inventory_sha256": "d92b04f0f41b64ce2eaa9f769095ca500f8febcf8635165804814d19e23e19e8",
   "reviewed_controls_sha256": null,
   "maintainer": null,
   "evidence_sha256": {
@@ -25,8 +25,8 @@
     "source_release_commit": null,
     "anonymous_source_access_review_sha256": null
   },
-  "input_sha256": "b28362ed0c79d34ebd2e3f355e41e517fa22b2c45afe1510fcce0c21c28168d4",
-  "assembly_obligations_sha256": "c8e367a159f6507afadd350d52690caed569971568a36c24f894fc9bb76d690f",
+  "input_sha256": "6c8255b28262e4a28185d858228c436333e92273642d0e60b6aeb0cb695f9c89",
+  "assembly_obligations_sha256": "083d1d6a9a3648936b6b7cc0179d90f7059e8d315aecb387cad763fca3013eaa",
   "resolutions": {
     "Independent candidate review of linked code, notices, GCC exceptions, documentation and actual communications": "pending",
     "Resolve historical rights and prior recipient correction separately": "pending",

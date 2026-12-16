@@ -9,7 +9,7 @@ Replace example details when adapting. All decisions start pending.
   [course-and-lab-shared](https://github.com/snowch-labs/course-and-lab-shared)
   at the exported shared revision. Copyright 2026 Christopher Snow.
   [MIT terms](site/LICENSE). [Site hashes](SITE.sha256) cover all shipped files.
-- Test only, Microsoft Playwright Core 1.62.1 under Apache-2.0.
+- Test only, Microsoft Playwright Core 1.66.0 under Apache-2.0.
   [Locked npm source and integrity](tests/package-lock.json).
   CI only, [GitHub checkout](https://github.com/actions/checkout) under MIT,
   pinned in .github/workflows/lab.yml. Neither ships with the lab.

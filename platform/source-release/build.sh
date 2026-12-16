@@ -14,6 +14,19 @@ test "$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)" = "$GITHUB_SHA"
 test -z "$(git -C "$GITHUB_WORKSPACE" status --porcelain)"
 dist="$GITHUB_WORKSPACE/platform/distribution"
 correction="$GITHUB_WORKSPACE/platform/corrections"
+# The earlier correction embeds the then-current recipe. Reconstruct its
+# original inputs separately so future rc.3 changes cannot alter that tar.
+frozen=e8376b484d5257b3335ac2a6a81ba2315a4d3c8a
+if ! git -C "$GITHUB_WORKSPACE" cat-file -e "$frozen^{commit}" 2>/dev/null; then
+    git -C "$GITHUB_WORKSPACE" fetch --no-tags --depth=1 origin "$frozen"
+fi
+mkdir frozen
+git -C "$GITHUB_WORKSPACE" archive "$frozen" -- LICENSE platform/distribution platform/c-dev \
+    platform/profiles platform/correspondence platform/experiments/musl-boot templates/browser-linux \
+    platform/corrections | tar -xf - -C frozen
+git -C frozen init -q
+git -C frozen add -f .
+python3 -B frozen/platform/distribution/source_check.py
 python3 -B "$dist/source_check.py"
 python3 -B "$dist/rc3/recipe.py" "$PWD/recipient"
 mkdir release-out historical
@@ -32,11 +45,11 @@ grep -Fq "$image bash /ci/build.sh" "$dist/ci/run.sh"
 docker run --rm -e "STAGE_RC3=$stage" --shm-size=1g \
     -v "$PWD/recipient:/source:ro" -v "$PWD/recipient/platform/distribution/ci:/ci:ro" \
     -v "$GITHUB_WORKSPACE/platform/binary-release:/delivery:ro" \
-    -v "$correction:/correction:ro" -v "$PWD/historical:/historical:ro" \
+    -v "$PWD/frozen:/frozen:ro" -v "$PWD/frozen/platform/corrections:/correction:ro" -v "$PWD/historical:/historical:ro" \
     -v "$PWD/release-out:/out" "$image" bash -euc '
         bash /ci/build.sh
-        cd /source
-        git config --global --add safe.directory /source
+        cd /frozen
+        git config --global --add safe.directory /frozen
         python3 -B -m unittest discover -s /correction -v
         python3 -B /correction/prepare.py /work/history /historical \
             /work/intermediate/v64-c-dev-0.1.0-rc.2.tar /work/correction

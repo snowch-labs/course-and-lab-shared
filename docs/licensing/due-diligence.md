@@ -89,3 +89,11 @@ digest alongside the offline archive. Review both release descriptions,
 including acknowledgements, recovery and licence links. No Pages route
 is enabled or cleared by this procedure. The historical corrective source
 and current private guest build retain their own review boundaries.
+
+## Security refresh
+
+The [rc.3 security inputs](../../platform/distribution/rc3/SECURITY.md)
+identify the kernel, matching development headers, emulator correction and
+builder versions. Use the latest private assembly and delivery inventories.
+The previous backup covers different bytes. The historical correction uses
+its original recipe and keeps its existing digest and separate decisions.

@@ -19,6 +19,7 @@ in ci/build.sh. Use the same Playwright installation via NODE_PATH.
 set -eu
 cd platform/distribution/rc3
 bash history.sh "$ARCHIVE" "$UPSTREAM" "$WORK/history"
+export C_CACHE=/absolute/path/to/verified/c-dev/package-cache
 bash verify.sh "$ARCHIVE" "$WORK/history" "$WORK/cache" "$WORK/new"
 ```
 
@@ -26,8 +27,8 @@ The history step checks five original correction archives and a local site.
 The successor uses the reviewed complete source input and the new guest
 materials. Scripts under platform/experiments/musl-boot are pinned production
 dependencies. The verified guest transformation removes static tini and both
-BusyBox binaries and replaces the original init scripts. The C disk stays
-byte-identical. The manifests, loader and source records have a new identity.
+BusyBox binaries and replaces the original init scripts. The [security refresh](SECURITY.md) then rebuilds the kernel, modules,
+C layer with matching headers and patched WebAssembly core. The manifests, loader and source records have a new identity.
 
 Extract complete-offline-release.tar in an empty directory. Serve the
 extracted root only on loopback and open site/. Keep sources/ alongside

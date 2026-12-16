@@ -189,3 +189,28 @@ recovery drill or Pages deployment occurred. The [procedure](../../platform/bina
 records the remaining public candidate work. The owner retains rights,
 delivery, custody and approval decisions. Record hosted CI, skips and
 independent findings on the exact PR head. Both stages remain on hold.
+
+## 2026-12-16 · Private security rebuild of both rc.3 profiles
+
+Based on e8376b4. The maintainer checked the signed Debian indexes and
+all seven [kernel and header inputs](../../platform/distribution/rc3/SECURITY.md).
+The two copyright records match the prior text. Preserve the signed
+kernel descriptor, Linux source, configurations, packaging and module
+coverage. The WebAssembly core now includes the upstream Zstandard BSD
+fix, its exact patch and unchanged copyright and licence records.
+Rust path evidence and library labels matched. Node, Chrome and Playwright
+are builder inputs only. The archived recipe for prior recipients stays
+at e8376b4. Two local historical correction assemblies reproduced the
+existing 851ce564 digest prefix. No old release was modified.
+
+See the [updated inventory and private results](../../platform/distribution/rc3/RESULTS.md).
+Record CI, any skipped checks and fresh independent review on the PR.
+The maintainer must retest recovery for the new bytes. Owner decisions on
+earlier recipients, rights, exceptions, distribution channels and separate
+custody remain open. No public access or publication was exercised.
+
+The first hosted attempt checked the browser digest and stopped before
+extraction because the destination parent was missing. The revised CI
+recipe creates it in clean containers. I checked that the staged guest
+bytes stayed identical and repeated packaging for the changed build
+script. The prior review and recovery kit cannot clear the revised files.

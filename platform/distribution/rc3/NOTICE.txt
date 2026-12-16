@@ -25,6 +25,8 @@ cyrus-sasl2. See licences/c-dev/notices/libdb5.3 for the conditions.
 Keep these source access instructions with any downstream distribution.
 
 Emulator and linked runtime files
+The emulator includes modified Zstandard under BSD terms. See
+licences/emulator/Zstandard-LICENSE and sources/zstd.patch.
 Keep the additional Rust compiler-builtins, libm and core_arch terms and
 file notices under licences/incorporated/rust-* with the Rust inventory.
 The GCC soft-fp source headers carry a separate linking permission.

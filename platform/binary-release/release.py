@@ -58,7 +58,7 @@ def clearance(doc):
     raw = (RC3/'obligations.json').read_bytes()
     record = json.loads(raw)
     require(hashlib.sha256(raw).hexdigest() == doc['assembly_obligations_sha256']
-            == 'c8e367a159f6507afadd350d52690caed569971568a36c24f894fc9bb76d690f'
+            == '083d1d6a9a3648936b6b7cc0179d90f7059e8d315aecb387cad763fca3013eaa'
             and record['approved'] is False and record['open'], 'Changed assembly obligations')
     require(doc['resolutions'] == {item:'resolved' for item in record['open']},
             'Outstanding licence hold')
