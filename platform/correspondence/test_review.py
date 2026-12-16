@@ -1,0 +1,110 @@
+"""Negative release gates. No network access or uploads."""
+import copy
+import io
+import json
+import os
+from pathlib import Path
+from unittest import TestCase, mock
+from urllib.request import Request
+
+import assets
+import delivery
+
+
+class Response(io.BytesIO):
+    status = 200
+
+
+class Delivery(TestCase):
+    def setUp(self):
+        self.record = json.loads(Path('review-lock.json').read_text())
+
+    def test_wrong_release(self):
+        delivery.check(self.record)
+        for key in ['release','runtime']:
+            changed = copy.deepcopy(self.record)
+            changed[key] = 'other'
+            with self.assertRaises(ValueError):
+                delivery.check(changed)
+        for key in ['url','sha256','bytes']:
+            changed = copy.deepcopy(self.record)
+            item = changed['assets']['complete']
+            item[key] = item[key]+1 if key=='bytes' else '0'*64
+            with self.assertRaises(ValueError):
+                delivery.check(changed)
+
+    def test_redirects(self):
+        handler = delivery.Redirects()
+        req = Request(self.record['assets']['base']['url'])
+        allowed = 'https://release-assets.githubusercontent.com/path?temporary=1'
+        self.assertEqual(handler.redirect_request(req,None,302,'',{},allowed).full_url,allowed)
+        for url in ['https://github.com.example.org/a','http://github.com/a','https://user@github.com/a']:
+            with self.assertRaises(ValueError):
+                handler.redirect_request(req,None,302,'',{},url)
+
+    def test_simulated_anonymous(self):
+        payload = b'local archive fixture'
+        for entry in self.record['assets'].values():
+            entry.update(bytes=len(payload),sha256=assets.digest(payload))
+        with mock.patch.object(delivery,'check') as guard:
+            opener = mock.Mock()
+            opener.open.side_effect = lambda url,timeout:Response(payload)
+            delivery.anonymous(self.record,opener)
+            guard.assert_called_once_with(self.record)
+            self.assertEqual(opener.open.call_count,5)
+            for code in [401,403,404,200]:
+                bad = Response(b'login page')
+                bad.status = code
+                opener.open.side_effect = [Response(payload),bad]
+                with self.assertRaises(ValueError):
+                    delivery.anonymous(self.record,opener)
+
+    def test_coverage(self):
+        root = Path('inventories')
+        files = {name:pin for pin,name in (line.split('  ',1) for line in
+                 (root/'complete-corresponding-source.tar.inventory').read_text().splitlines())}
+        def read(name):
+            if name.startswith('review/'):
+                return Path(name[7:]).read_bytes()
+            return b'Checksums-Sha256:\n '+b'0'*64+b' 1 part.tar.xz\n'
+        changes = ['review/relink.sh','review/busybox.sh','build/firmware.py','review/obligations.json',
+                   'licences/common-licenses/LGPL-2.1','licences/notices/tini',
+                   'licences/sources/glibc_2.36-9+deb12u12.dsc',
+                   'licences/sources/glibc_2.36-9+deb12u14.debian.tar.xz']
+        for key in changes:
+            damaged = files.copy()
+            del damaged[key]
+            with self.assertRaisesRegex(ValueError, 'Missing'):
+                assets.validate(damaged,read,'complete')
+        for key in changes[-2:]:
+            damaged = files.copy()
+            damaged[key] = files['licences/sources/glibc_2.36-9+deb12u15.dsc']
+            with self.assertRaisesRegex(ValueError,'historical component'):
+                assets.validate(damaged,read,'complete')
+        with self.assertRaisesRegex(ValueError,'Source part mismatch'):
+            assets.validate(files,read,'complete')
+        with self.assertRaisesRegex(ValueError,'acknowledgement'):
+            assets.validate(files,lambda _:b'','complete')
+
+    def test_real_archives(self):
+        if not os.environ.get('ASSETS'):
+            self.skipTest('Set ASSETS for full local readback')
+        root = Path(os.environ['ASSETS'])
+        delivery.check(delivery.describe(root))
+        for layer,filename in delivery.names().items():
+            with assets.tarfile.open(root/filename,'r:') as bundle:
+                index = (Path('inventories')/(filename+'.inventory')).read_bytes()
+                self.assertEqual(bundle.extractfile('SHA256SUMS').read(),index)
+                files = {name:pin for pin,name in (line.split('  ',1) for line in index.decode().splitlines())}
+                self.assertEqual(set(bundle.getnames()),set(files)|{'SHA256SUMS'})
+                self.assertEqual(len(bundle.getnames()),len(files)+1)
+                if layer!='offline':
+                    self.assertFalse(any(key.startswith('runtime/') for key in files))
+                for name,pin in files.items():
+                    info = bundle.getmember(name)
+                    if info.islnk():
+                        self.assertEqual(files[info.linkname],pin)
+                    else:
+                        self.assertTrue(info.isfile())
+                        self.assertEqual(assets.hashlib.file_digest(bundle.extractfile(info),'sha256').hexdigest(),pin)
+                assets.validate(files,lambda n:bundle.extractfile(n).read(),layer)
