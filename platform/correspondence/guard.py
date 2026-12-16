@@ -18,7 +18,7 @@ def check_site(root):
     original = json.loads((HERE.parent/'profiles/rc2.lock.json').read_text())
     record = json.loads((root/'sources.json').read_text())
     check(record)
-    if stage.digest(root/'SHA256SUMS')!='28644e08c1440ba357e93573a297415a6f610ef2be35d1ca9214e903488923cd':
+    if stage.digest(root/'SHA256SUMS')!='04b15b1cc0f198022e59e2beadff90405fc74175372424df511226131427fb12':
         raise ValueError('Unreviewed site inventory')
     if (original['archive']!=PIN or stage.inventory(root)!=(root/'SHA256SUMS').read_text()
             or stage.digest(root/'profiles.mjs')!=original['loader']):
@@ -28,6 +28,9 @@ def check_site(root):
     import rights
     rights.validate({p.relative_to(root).as_posix():stage.digest(p)
                      for p in (root/'licences/incorporated').glob('*.txt')})
+    for path,(_,_,pin) in rights.notices().items():
+        if f'href="{path}"' not in info or stage.digest(root/path)!=pin:
+            raise ValueError('Missing upstream notice '+path)
     for _,_,path in rights.sources():
         if f'href="{path}"' not in info:
             raise ValueError('Unlinked copyright '+path)
@@ -72,10 +75,52 @@ def retained(records, verifier=anonymous):
         verifier(record)
 
 
+COMPONENTS = {
+    'Berkeley DB',
+    'Build tooling',
+    'Cyrus SASL',
+    'Documentation',
+    'GCC and binutils',
+    'Kerberos',
+    'LLVM and Clang',
+    'Linux and BusyBox',
+    'Rust library',
+    'SASL optional files',
+    'SeaBIOS',
+    'Shared libraries',
+    'TCP wrappers',
+    'glibc',
+    'libbsd',
+    'libtirpc',
+    'pkgconf',
+    'runc',
+    'tini',
+    'v64',
+}
+
+
+def validate_register(rows):
+    if not isinstance(rows,list) or len(rows)!=len(COMPONENTS):
+        raise ValueError('Incomplete obligations register')
+    for row in rows:
+        if (not isinstance(row,list) or len(row)!=5
+                or not all(isinstance(cell,str) and cell.strip() for cell in row)
+                or not row[4].startswith(('open: ', 'assessed: '))
+                or not row[4].partition(':')[2].strip()):
+            raise ValueError('Invalid obligations register row')
+    if {row[0] for row in rows}!=COMPONENTS:
+        raise ValueError('Changed obligations register scope')
+
+
 def release_gate(record):
     check(record)
     rows = json.loads((HERE/'obligations.json').read_text())
-    if not record['approved'] or any(row[4].startswith('open:') for row in rows):
+    validate_register(rows)
+    from reconcile import inventory
+    pins = inventory((HERE/'inventories/complete-corresponding-source.tar.inventory').read_text())
+    if digest((HERE/'obligations.json').read_bytes())!=pins['review/obligations.json']:
+        raise ValueError('Unreviewed obligations register')
+    if record['approved'] is not True or any(row[4].startswith('open:') for row in rows):
         raise ValueError('Publication on hold pending independent review')
 
 

@@ -225,3 +225,66 @@ class Delivery(TestCase):
         self.assertNotEqual(rows['busybox']['installed'],rows['busybox']['rebuilt'])
         self.assertEqual(rows['busybox']['excluding_build_id_and_debuglink'],
                          '5501f0fada31cad04f8f9ffff481dbc54a423e58d2f36527d6e193f2202cc266')
+
+    def test_register_scope(self):
+        import guard
+        rows = json.loads(Path('obligations.json').read_text())
+        guard.validate_register(rows)
+        for last in ([], [rows[0]], [rows[-1][:4]], [rows[-1][:4]+['opne: pending']]):
+            with self.assertRaisesRegex(ValueError,'register'):
+                guard.validate_register(rows[:-1]+last)
+        with mock.patch.object(guard,'check'):
+            with self.assertRaisesRegex(ValueError,'pending independent'):
+                guard.release_gate(dict(self.record,approved=True))
+
+    def test_dependency_coverage(self):
+        from reconcile import inventory
+        def load(key):
+            return json.loads(Path(key+'.json').read_text())
+        def projection(key):
+            return inventory(Path('inventories',key+'-corresponding-source.tar.inventory').read_text())
+        layers = {key:projection(key) for key in ('base','c-dev')}
+        packages = {(disk,r['package']):r for r in load('packages') for disk in r['disk'].split(' + ')}
+        info = load('dependencies')
+        files = info['files']
+        self.assertEqual(set(files),{r['layer']+'/'+r['path'] for r in load('elf')
+                                     if r['kind']=='dynamic' or '.so.' in r['path']})
+        providers = {(path.split('/')[0],soname) for path,row in files.items() for soname in row['soname']}
+        clients = set()
+        for path,row in files.items():
+            disk = path.split('/')[0]
+            self.assertEqual(len(row['owners']),1,path)
+            owner = row['owners'][0]
+            package = packages[disk,owner]
+            for key in ('descriptor','notice'):
+                self.assertIn(package[key],layers['c-dev' if disk=='c-dev' else 'base'])
+            for dep in row['needed']:
+                self.assertTrue((disk,dep) in providers or ('base',dep) in providers,(path,dep))
+                if dep=='libdb-5.3.so':
+                    clients.add(owner)
+        self.assertEqual(clients,{'libpython3.11-stdlib','libsasl2-modules-db'})
+        notices = {pin for name,pin in projection('complete').items()
+                   if name.startswith(('licences/notices/','licences/c-dev/notices/'))}
+        self.assertEqual(len(info['documentation']),179)
+        for path,pin in info['documentation'].items():
+            self.assertTrue(path.endswith('/copyright'))
+            self.assertIn(pin,notices)
+
+    def test_upstream_notices(self):
+        import rights
+        from reconcile import inventory
+        results = json.loads(Path('upstream-notices.json').read_text())
+        self.assertEqual(len(results),44)
+        self.assertEqual({(name,path,pin) for name,entries in results.items() for path,pin in entries.items()},
+                         set(rights.notices().values()))
+        self.assertEqual(len(rights.notices()),2)
+        files = inventory(Path('inventories/complete-corresponding-source.tar.inventory').read_text())
+        for key in rights.notices():
+            for replacement in (None,'0'*64):
+                damaged = files.copy()
+                if replacement:
+                    damaged[key] = replacement
+                else:
+                    del damaged[key]
+                with self.assertRaisesRegex(ValueError,'upstream NOTICE'):
+                    assets.validate(damaged,lambda name:Path(name[7:]).read_bytes(),'complete')

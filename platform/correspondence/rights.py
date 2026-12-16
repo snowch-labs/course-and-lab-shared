@@ -51,3 +51,28 @@ def validate(files):
     for name,pin in pins.items():
         if files.get(name)!=pin:
             raise ValueError('Missing or changed copyright '+name)
+
+
+def notices():
+    """Exact Apache notice paths in the authenticated original-source tarballs."""
+    index = json.loads((HERE/'upstream-notices.json').read_text())
+    return {f'licences/incorporated/{name.split("_")[0]}-NOTICE.txt': (name,member,pin)
+            for name,members in index.items() for member,pin in members.items()}
+
+
+def upstream(read):
+    pins = notices()
+    if len(pins)!=2:
+        raise ValueError('Unexpected upstream NOTICE set')
+    result = {}
+    for path,(name,member,pin) in pins.items():
+        raw = read('licences/sources/'+name)
+        with tarfile.open(fileobj=io.BytesIO(raw)) as tar:
+            item = tar.getmember(member)
+            if not item.isfile():
+                raise ValueError(member)
+            body = tar.extractfile(item).read()
+        if hashlib.sha256(body).hexdigest()!=pin:
+            raise ValueError('Changed upstream NOTICE '+name)
+        result[path] = body
+    return result

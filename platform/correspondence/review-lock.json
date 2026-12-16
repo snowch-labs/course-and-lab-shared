@@ -2,28 +2,28 @@
   "approved": false,
   "assets": {
     "base": {
-      "bytes": 528506880,
-      "sha256": "f615a1f6824e27aa2fb982b27aad35b1c69b7f726c8b88819d94c3bf77f65752",
+      "bytes": 528701440,
+      "sha256": "7051dedc86c8b2866ad0362d3e4ecbff53017717d7aa407ebb01d36e7ffc00d0",
       "url": "https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.2-sources.1/base-corresponding-source.tar"
     },
     "c-dev": {
-      "bytes": 684308480,
-      "sha256": "916349567895575dbfaf6123aef8a8eb1e75b083f2171f7e2c0f31ccf7ee4d66",
+      "bytes": 684503040,
+      "sha256": "73f400055c029aa1c3fe7c95ceed02970a90adcbc9a2e267b4d1b2dce8bf39db",
       "url": "https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.2-sources.1/c-dev-corresponding-source.tar"
     },
     "complete": {
-      "bytes": 856422400,
-      "sha256": "8a6bc37767bff603278a7049dfbca71bbddf567c4f8dd5de5d879dae25047a13",
+      "bytes": 856627200,
+      "sha256": "21c29d87dca61ff6289b6d515c4c3f0b87cb1cda72be742c4ab79178a71f7085",
       "url": "https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.2-sources.1/complete-corresponding-source.tar"
     },
     "offline": {
-      "bytes": 1137592320,
-      "sha256": "fb7d21f538981bf29ac5134d3bbd1d224a99d871301407230debb09d9829aab1",
+      "bytes": 1137786880,
+      "sha256": "11b0d4379d64d90b5bdc6e99381985894eb905b75e0d6ef1dbee079811e1f37d",
       "url": "https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.2-sources.1/complete-offline-release.tar"
     },
     "supplement": {
-      "bytes": 80855040,
-      "sha256": "e09c27dbaa5a9ab7cb4ff87b836ae317382802b7a98770bd20003ab56916f1fa",
+      "bytes": 81049600,
+      "sha256": "0ce1871647aeea6fa12a50ca3200d300233f3d054c32dc027f72e620be606b06",
       "url": "https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.2-sources.1/supplement-corresponding-source.tar"
     }
   },

@@ -25,3 +25,14 @@ historical glibc revisions and all 21 runc inputs. The C supplement uses
 these records from base. See review/ for file evidence and open questions.
 The original offline index and NOTICE describe only the historical inputs.
 Use this notice and the top-level SHA256SUMS for the corrected review tree.
+
+Optional infrastructure disk
+Read the original runc and CoreOS go-systemd NOTICE files in
+licences/incorporated/ with licences/common-licenses/Apache-2.0.
+
+C development and offline distribution
+For Berkeley DB, Python's _dbm module and the SASL database plugin,
+extract the complete source download. The descriptors and all associated
+parts are in licences/c-dev/sources/ under db5.3, python3.11 and
+cyrus-sasl2. See licences/c-dev/notices/libdb5.3 for the conditions.
+Keep these source access instructions with any downstream distribution.

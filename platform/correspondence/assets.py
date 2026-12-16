@@ -13,7 +13,8 @@ from inventory import PIN, fingerprint
 HERE = Path(__file__).resolve().parent
 REV = '0937c5bde65f49e890de740040a76f2d5d80faea'
 LAYERS = ['base','c-dev','complete','offline','supplement']
-REVIEW = ['compare.sh','rebuild.py','rebuild.json','archive-inventory.sha256','rights.py','copyright-lock.json','static-evidence.json','go-evidence.json',
+REVIEW = ['scan_notices.py','scan_dependencies.py','upstream-notices.json','dependencies.json','ASSESSMENT.md',
+          'compare.sh','rebuild.py','rebuild.json','archive-inventory.sha256','rights.py','copyright-lock.json','static-evidence.json','go-evidence.json',
           'wasm-evidence.json','attribution.json','RETENTION.md','historic.json','extra.json','dev.json','history.py','dev.py','extras.py','relink.sh','busybox.sh',
           'packages.json','obligations.json','elf.json','inventory.py','scan.py','assets.py','NOTICE.txt','BUILD.txt','delivery.py','launch.mjs']
 ACK = ('NetBSD Foundation, Inc. and its contributors.', 'developed by Bill Paul.',
@@ -43,6 +44,11 @@ def validate(files, data, layer):
         raise ValueError('Required acknowledgement missing')
     if layer!='c-dev':
         rights.validate(files)
+        for name,(_,_,pin) in rights.notices().items():
+            if files.get(name)!=pin:
+                raise ValueError('Missing or changed upstream NOTICE '+name)
+        for record in ('dependencies.json','upstream-notices.json','ASSESSMENT.md'):
+            require('review/'+record)
         for name in ('review/compare.sh','review/rebuild.py','review/rebuild.json','review/archive-inventory.sha256',
                      'review/rights.py','review/copyright-lock.json','review/go-evidence.json',
                      'review/static-evidence.json','review/wasm-evidence.json','review/attribution.json',
@@ -112,6 +118,7 @@ def build(archive, work, repo, out, layers=LAYERS):
                     tar.extractfile('SHA256SUMS').read().decode().splitlines())}
         def data(name):
             return addition[name] if name in addition else tar.extractfile(name).read()
+        addition.update(rights.upstream(data))
         for name in addition.keys() & original.keys():
             if digest(addition[name])!=original[name]:
                 raise ValueError('Conflicting source '+name)

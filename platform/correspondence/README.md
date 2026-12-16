@@ -1,9 +1,9 @@
 # Browser Linux source correction, private review
 
-Base c551413180a5d572c84c0bae7aab056d59a0895c is the modular staging
-proposal in PR #11. Keep rc.2, PR #10, PR #11 and hosting unchanged.
-The investigation branch is a separate worktree. Nothing here clears a
-release. No guest binaries or third-party sources are committed here.
+The original investigation used the modular staging proposal in PR #11.
+This follow-up starts at 9779fea on main. See the [three outstanding
+review questions](ASSESSMENT.md). No release or hosting change is approved.
+Only evidence and tooling are tracked here.
 
 Start with the [ranked review and archive digests](REVIEW.md). The checkpoints below are chronological.
 
@@ -57,11 +57,11 @@ NOTICE remain unchanged. Review assets are separate and **not approved**.
 
 | Asset | Tar bytes | Entries before checksums | Unique data members |
 | --- | ---: | ---: | ---: |
-| Base | 528,506,880 | 625 | 574 |
-| C supplement | 684,308,480 | 350 | 300 |
-| Complete sources | 856,422,400 | 890 | 720 |
-| Offline | 1,137,592,320 | 905 | 735 |
-| Corrective supplement | 80,855,040 | 351 | 300 |
+| Base | 528,701,440 | 632 | 581 |
+| C supplement | 684,503,040 | 355 | 305 |
+| Complete sources | 856,627,200 | 897 | 727 |
+| Offline | 1,137,786,880 | 912 | 742 |
+| Corrective supplement | 81,049,600 | 358 | 307 |
 
 Hardlinks preserve conventional descriptor-relative filenames for identical
 bytes with matching modes. The original offline runtime members appear only
@@ -95,7 +95,7 @@ distinguish clauses requiring more evidence. No copyright finding follows
 just from a keyword in a package notice. The raw package notices and
 licence texts stay available on the local review site.
 
-The local modular preview is 259,575,660 bytes. Chromium keyboard access
+The local modular preview is 259,579,562 bytes. Chromium keyboard access
 to the notices and both direct download links passed before any boot.
 All twelve local acceptance tests passed, including synthetic responses
 and real archive readback. The links target unpublished assets. Anonymous
@@ -104,7 +104,7 @@ classification, delivery approval and retention remain unresolved.
 
 ## Reproduce privately
 
-Use the integrated PR #11 revision. Debian amd64, Python 3.12,
+Use this review revision. Debian amd64, Python 3.12,
 Debian archive keyring and sqv, curl, xz, dpkg-dev, make, GCC, binutils,
 unsquashfs, zstd, Git, Node 22+ and Chromium were used. Install the existing
 locked Playwright dependency from templates/minimal-lab/tests. The original
@@ -132,6 +132,12 @@ python3 provenance.py "$archive" "$checkout"
 tar -xf "$archive" -C "$work" runtime/guest/{dns,c-dev}.sqfs
 python3 scan.py "$work"
 cmp elf.json "$work/elf.json"
+mkdir "$work/audit"
+tar -xf "$archive" -C "$work/audit" --wildcards 'runtime/guest/*.sqfs' SHA256SUMS
+python3 scan_dependencies.py "$work/audit" "$guest_cache" "$c_cache" > "$work/deps.json"
+cmp dependencies.json "$work/deps.json"
+python3 scan_notices.py "$work" "$archive" > "$work/notices.json"
+cmp upstream-notices.json "$work/notices.json"
 src=$work/sites/v64-base-sources-0.1.0-rc.2/licences/sources
 tar -xOf "$archive" SHA256SUMS > "$work/archive-SHA256SUMS"
 # Use a combined content-addressed cache of the guest and C package inputs.
@@ -173,8 +179,8 @@ index. Existing sibling exporter and original release notices are untouched.
   the local built files, and both firmware ROMs rebuilt byte-for-byte from
   supplied SeaBIOS sources. Independently rebuilding the entire Wasm and
   Debian toolchain remains outside this evidence.
-- Fast single-thread Zstandard level 1 compressed the 856,422,400-byte
-  complete tar to 830,771,449 bytes. Retain plain tar for this draft.
+- Fast single-thread Zstandard level 1 compressed the 856,627,200-byte
+  complete tar to 830,778,802 bytes. Retain plain tar for this draft.
 - [Operating policy, correction plan and wording](RETENTION.md) requires
   owner and legal decisions. The guard rejects release while the record
   is unapproved or classifications remain open. These local checks are
