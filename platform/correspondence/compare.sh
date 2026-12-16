@@ -9,7 +9,7 @@ if [[ $1 == tini-static ]]; then
       -e 's/@tini_VERSION_PATCH@/0/' -e 's/@tini_VERSION_GIT@//' \
       source/src/tiniConfig.h.in >tiniConfig.h
 flags=(--sysroot="$x" -B"$x/usr/bin/" -B"$x/usr/lib/x86_64-linux-gnu/" -O2 -g -fstack-protector-strong -Wformat -Werror=format-security -Wall -pedantic -D_FORTIFY_SOURCE=2 -std=gnu99 -Werror -Wextra -Wall -pedantic-errors -O2 -fstack-protector --param=ssp-buffer-size=4 -Wformat)
-gcc-12 "${flags[@]}" -I. -c "$x/source/src/tini.c" -o tini.o
+gcc-12 "${flags[@]}" -I. -c "$x/source/src/tini.c" -MD -MF tini.d -o tini.o
 gcc-12 "${flags[@]}" -Wl,-z,relro -Wl,-z,now -Wl,-Bsymbolic-functions -Wl,-z,relro -Wl,-s -Wl,--no-export-dynamic -static tini.o -Wl,-Map=map -o rebuilt
 strip --remove-section=.comment --remove-section=.note rebuilt
   exit 0

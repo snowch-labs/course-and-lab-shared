@@ -1,0 +1,162 @@
+{
+  "busybox": {
+    "headers": {
+      "limits.h": {
+        "sha256": "c77dc1f3c14d43ce826f1f4e5d3d9683e92c4ae07d398003d553bd6a06cc4d74",
+        "terms": "GCC-exception-3.1"
+      },
+      "stdarg.h": {
+        "sha256": "6e286946d75ea3241b6e2141a6754b1d873e126ea3c6ac93d7ffeb2e7ec5e0b9",
+        "terms": "GCC-exception-3.1"
+      },
+      "stdbool.h": {
+        "sha256": "7f5de1e983dece54634d1b05b669ea49133f435a3d50c13f92ee43f2a4ac3905",
+        "terms": "GCC-exception-3.1"
+      },
+      "stddef.h": {
+        "sha256": "192c28ec66b877fbfdceb84b28aceda2577e5dd46e32370f0c27be10dc0291ad",
+        "terms": "GCC-exception-3.1"
+      },
+      "stdint.h": {
+        "sha256": "86a7914ab7d6a18465a6fb9a7b54f945cad604fdbf3ca0d10e4e0254e0037911",
+        "terms": "forwarding header, retain GCC package terms"
+      },
+      "syslimits.h": {
+        "sha256": "22dd0ab81baadd5a8d455b445855f341d419c7b0267beca235de00b7ec78e529",
+        "terms": "forwarding header, retain GCC package terms"
+      }
+    },
+    "startup": {
+      "crt1.o": {
+        "candidates": [
+          "sysdeps/x86_64/start.S",
+          "csu/init.c",
+          "csu/static-reloc.c",
+          "sysdeps/x86/abi-note.c",
+          "csu/abi-note.c"
+        ],
+        "path": "usr/lib/x86_64-linux-gnu/crt1.o",
+        "sha256": "4b46dce59ad3ab304d3f98fd370048b20c1569d6d0a9176623a6bbb0dc6d3513"
+      },
+      "crtbeginT.o": {
+        "candidates": [
+          "libgcc/crtstuff.c"
+        ],
+        "path": "usr/lib/gcc/x86_64-linux-gnu/12/crtbeginT.o",
+        "sha256": "28d42fe29af04c8bbe4bd8f8debf427c80303c162aebca748da4bb34d7f1c4c7"
+      },
+      "crtend.o": {
+        "candidates": [
+          "libgcc/crtstuff.c"
+        ],
+        "path": "usr/lib/gcc/x86_64-linux-gnu/12/crtend.o",
+        "sha256": "96d81f92f663e0cf892cf0c83c4cf8ddfbbc1b32996d39c20843583cf91a26cc"
+      },
+      "crti.o": {
+        "candidates": [
+          "sysdeps/x86_64/crti.S"
+        ],
+        "path": "usr/lib/x86_64-linux-gnu/crti.o",
+        "sha256": "78acef26a7007f5320c98633376f2903e33895e694fbc2b91d189b38addbca8a"
+      },
+      "crtn.o": {
+        "candidates": [
+          "sysdeps/x86_64/crtn.S"
+        ],
+        "path": "usr/lib/x86_64-linux-gnu/crtn.o",
+        "sha256": "121f2a5f12b13471dd8c7dabe3ff334df08540c270564d1a2b3c47ecbd8d3101"
+      }
+    }
+  },
+  "sources": {
+    "csu/abi-note.c": {
+      "sha256": "8f470b188a5e49c6877a14d7abb4d12872340de7a72b7717fc20841af46a60c9",
+      "terms": "LGPL-2.1-or-later with linking permission"
+    },
+    "csu/init.c": {
+      "sha256": "03ef9ca46cb369cd431025c0aa99ba5943abdd85c671635aa058ce19b5c1f47d",
+      "terms": "LGPL-2.1-or-later"
+    },
+    "csu/static-reloc.c": {
+      "sha256": "ddea2b5bcf1df686972ac34b18fd139a4a7a22a49dd822fe6dcb2b10dfc704cc",
+      "terms": "LGPL-2.1-or-later"
+    },
+    "libgcc/crtstuff.c": {
+      "sha256": "564c9d0c375a494203d6885cd37b8fc22e21fa609dc511497dfb07d44639bf4f",
+      "terms": "GCC-exception-3.1"
+    },
+    "sysdeps/x86/abi-note.c": {
+      "sha256": "68dcc0088abd9be99f93e037b389e710d1cd95c2a1efb7702865d80be4b10901",
+      "terms": "LGPL-2.1-or-later with linking permission"
+    },
+    "sysdeps/x86_64/crti.S": {
+      "sha256": "8199377446025c231d6962b16d74f14bbcdd0094f42947ae956dfc3178f103ed",
+      "terms": "LGPL-2.1-or-later with linking permission"
+    },
+    "sysdeps/x86_64/crtn.S": {
+      "sha256": "8a2dad61572ad1e9e30177b1ac50e6a9d1d93046d1ced8063facb52668fcefed",
+      "terms": "LGPL-2.1-or-later with linking permission"
+    },
+    "sysdeps/x86_64/start.S": {
+      "sha256": "8b3187d30b9b603821a4115ff392efaf396c366c64bd61ecd212baf8c2dfe1e5",
+      "terms": "LGPL-2.1-or-later with linking permission"
+    }
+  },
+  "tini-static": {
+    "headers": {
+      "stdarg.h": {
+        "sha256": "6e286946d75ea3241b6e2141a6754b1d873e126ea3c6ac93d7ffeb2e7ec5e0b9",
+        "terms": "GCC-exception-3.1"
+      },
+      "stdbool.h": {
+        "sha256": "7f5de1e983dece54634d1b05b669ea49133f435a3d50c13f92ee43f2a4ac3905",
+        "terms": "GCC-exception-3.1"
+      },
+      "stddef.h": {
+        "sha256": "192c28ec66b877fbfdceb84b28aceda2577e5dd46e32370f0c27be10dc0291ad",
+        "terms": "GCC-exception-3.1"
+      }
+    },
+    "startup": {
+      "crt1.o": {
+        "candidates": [
+          "sysdeps/x86_64/start.S",
+          "csu/init.c",
+          "csu/static-reloc.c",
+          "sysdeps/x86/abi-note.c",
+          "csu/abi-note.c"
+        ],
+        "path": "usr/lib/x86_64-linux-gnu/crt1.o",
+        "sha256": "4b46dce59ad3ab304d3f98fd370048b20c1569d6d0a9176623a6bbb0dc6d3513"
+      },
+      "crtbeginT.o": {
+        "candidates": [
+          "libgcc/crtstuff.c"
+        ],
+        "path": "usr/lib/gcc/x86_64-linux-gnu/12/crtbeginT.o",
+        "sha256": "28d42fe29af04c8bbe4bd8f8debf427c80303c162aebca748da4bb34d7f1c4c7"
+      },
+      "crtend.o": {
+        "candidates": [
+          "libgcc/crtstuff.c"
+        ],
+        "path": "usr/lib/gcc/x86_64-linux-gnu/12/crtend.o",
+        "sha256": "96d81f92f663e0cf892cf0c83c4cf8ddfbbc1b32996d39c20843583cf91a26cc"
+      },
+      "crti.o": {
+        "candidates": [
+          "sysdeps/x86_64/crti.S"
+        ],
+        "path": "usr/lib/x86_64-linux-gnu/crti.o",
+        "sha256": "78acef26a7007f5320c98633376f2903e33895e694fbc2b91d189b38addbca8a"
+      },
+      "crtn.o": {
+        "candidates": [
+          "sysdeps/x86_64/crtn.S"
+        ],
+        "path": "usr/lib/x86_64-linux-gnu/crtn.o",
+        "sha256": "121f2a5f12b13471dd8c7dabe3ff334df08540c270564d1a2b3c47ecbd8d3101"
+      }
+    }
+  }
+}

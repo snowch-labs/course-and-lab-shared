@@ -19,8 +19,11 @@ The [assessment](ASSESSMENT.md) describes the evidence and limitations.
 Technical dispositions apply only to this exact scope and require review.
 The independent reviewer should record conclusions against the five digests
 below. The owner still needs to address previous recipients and approve
-the delivery model. The offline gate checks the register and rejects this
-draft. It does not control GitHub permissions or the existing release workflow.
+the delivery model. The protected publisher in this revision checks the register
+and rejects this draft even after owner approval. It also requires the
+reviewed offline archive to match the publisher pin. This takes effect
+on main only after merge. Manual uploads outside Actions remain governed
+by GitHub permissions.
 
 The [installed dependency scan](dependencies.json) matched 662 ELF files
 to package contents and found two direct Berkeley DB clients. It also
@@ -31,7 +34,7 @@ The C supplement relies on base for them.
 
 ## Technical review scope
 
-The second pass used a separate [inventory comparison](reconcile.py) that does not call the archive writer. It reconciled the two profile sets with the complete source inventory and all 936 members of the offline projection against the original plus the corrective supplement. Both sets of tar files were generated from the same verified inputs on one host. This tests deterministic generation and coverage of known files. It cannot prove absence of unidentified incorporated code.
+The second pass used a separate [inventory comparison](reconcile.py) that does not call the archive writer. It reconciled the two profile sets with the complete source inventory and all 938 members of the offline projection against the original plus the corrective supplement. Both sets of tar files were generated from the same verified inputs on one host. This tests deterministic generation and coverage of known files. It cannot prove absence of unidentified incorporated code.
 
 Fresh checks matched all 210 package pins and three installed executables, the 34 archive indexes, Go names, Wasm evidence, both firmware rebuilds and both static rebuild probes. All 23 additional Debian copyright records were extracted directly from the authenticated packaging tarballs. The Go set also matched the earlier per-package digests. The revised site exposes these records and correction build instructions without starting a VM.
 
@@ -134,13 +137,13 @@ Proposed identifier `v0.1.0-rc.2-sources.1`. Nothing uploaded. Two local builds 
 
 | Archive | Bytes | SHA-256 |
 | --- | ---: | --- |
-| [base-corresponding-source.tar](./inventories/base-corresponding-source.tar.inventory) | 528,926,720 | `83a41660486d70c2fe4c3c5f73523501dc141dfbe359dd6fdf2390d5450e52ef` |
-| [c-dev-corresponding-source.tar](./inventories/c-dev-corresponding-source.tar.inventory) | 684,656,640 | `59ae7acfee48edaf56c84434270d8f2cdd9cec8f7c9baf608fdd3e026b1f00d3` |
-| [complete-corresponding-source.tar](./inventories/complete-corresponding-source.tar.inventory) | 856,852,480 | `63e1be4fc87e4ac3dee3e5bce399e525c56a4c2f93defdde7a66e00cb10bce8e` |
-| [complete-offline-release.tar](./inventories/complete-offline-release.tar.inventory) | 1,138,012,160 | `c50a2d0b075b6490adf9e97e7c66c6e206a6002a2ffa57bed01ea1006808ed06` |
-| [supplement-corresponding-source.tar](./inventories/supplement-corresponding-source.tar.inventory) | 81,274,880 | `ce850ca1d439304bb6aedf5c729b07add4b44223ffb91afa9e30575773cd39f7` |
+| [base-corresponding-source.tar](./inventories/base-corresponding-source.tar.inventory) | 528,947,200 | `fd73c74b859980acd6ad3482f6ddc32932ae0c179271e4bda6c78f11a374dfb1` |
+| [c-dev-corresponding-source.tar](./inventories/c-dev-corresponding-source.tar.inventory) | 684,666,880 | `e5a57f87dd8691b3317d1dcb2f7904bd34db04870c60bbc14f8ae54d28d2c1f3` |
+| [complete-corresponding-source.tar](./inventories/complete-corresponding-source.tar.inventory) | 856,862,720 | `ae3a7ceffeb1a70bf0828da0d6e9c87d7a98b9f3c986d64a24cc417d63043dca` |
+| [complete-offline-release.tar](./inventories/complete-offline-release.tar.inventory) | 1,138,032,640 | `a2b52808e370e0cf23039f405f533a4a76b90f9a6d190b1166a4adaa58f31a2c` |
+| [supplement-corresponding-source.tar](./inventories/supplement-corresponding-source.tar.inventory) | 81,295,360 | `b5ec73766330f453c237371c28172bdd88949d9deefe8652c10373351370148a` |
 
-Extract into separate empty directories using a hardlink-aware tar. Run `sha256sum -c SHA256SUMS` within each directory. Preserve conventional Debian filenames, including shared original tarballs. Copy a linked file separately before editing. Zstandard level 1 reduced the complete source tar to 830,817,235 bytes. Plain tar keeps the proposed extraction simpler.
+Extract into separate empty directories using a hardlink-aware tar. Run `sha256sum -c SHA256SUMS` within each directory. Preserve conventional Debian filenames, including shared original tarballs. Copy a linked file separately before editing. Zstandard level 1 reduced the complete source tar to 830,822,216 bytes. Plain tar keeps the proposed extraction simpler.
 
 ## Component register
 
@@ -175,9 +178,9 @@ See [the correction sequence, retention responsibilities and proposed public wor
 
 ## Verification status
 
-All 22 local review tests passed with the generated assets and website. Negative cases covered historical substitutions, missing source parts, missing licence or build materials, profile coverage, wrong links, changes to the site even after regenerating checksums and loss of retained sources. Redirect and future anonymous download checks used fixtures. The real original release download and local browser tests are separate checks. No new public downloads exist.
+All 25 local review tests passed with the generated assets and website. Negative cases covered historical substitutions, missing source parts, missing licence or build materials, profile coverage, wrong links, changes to the site even after regenerating checksums and loss of retained sources. Redirect and future anonymous download checks used fixtures. The real original release download and local browser tests are separate checks. No new public downloads exist.
 
-The local preflight suite ran 18 distribution tests, five CI tests including the offline review suite, ten C layer tests, six Node tests and the minimal browser exercise. The two review tests requiring local assets and the private site skip in fixture-only CI. Those two passed in the full local run. No protected release workflow was dispatched.
+The local preflight suite ran 18 distribution tests, seven CI tests including the offline review suite, ten C layer tests, six Node tests and the minimal browser exercise. The two review tests requiring local assets and the private site skip in fixture-only CI. Those two passed in the full local run. No protected release workflow was dispatched.
 
 ## Reproduction and evidence links
 

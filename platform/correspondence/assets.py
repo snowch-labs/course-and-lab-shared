@@ -15,7 +15,7 @@ from inventory import PIN, fingerprint
 HERE = Path(__file__).resolve().parent
 REV = '0937c5bde65f49e890de740040a76f2d5d80faea'
 LAYERS = ['base','c-dev','complete','offline','supplement']
-FOLLOWUP = ['builder_evidence.py','builder-evidence.json','disk_replacement.cjs','disk_replacement.py',
+FOLLOWUP = ['link_scope.py','link-scope.json','builder_evidence.py','builder-evidence.json','disk_replacement.cjs','disk_replacement.py',
             'document_scan.py','document-evidence.json','historical-summary.json',
             'boot_replacement.py','boot_replacement.cjs']
 REVIEW = FOLLOWUP + ['sasl_check.py','sasl-evidence.json','rust_terms.py','rust-terms.json','object_terms.py','object-terms.json',
@@ -24,7 +24,20 @@ REVIEW = FOLLOWUP + ['sasl_check.py','sasl-evidence.json','rust_terms.py','rust-
           'compare.sh','rebuild.py','rebuild.json','archive-inventory.sha256','rights.py','copyright-lock.json','static-evidence.json','go-evidence.json',
           'wasm-evidence.json','attribution.json','RETENTION.md','historic.json','extra.json','dev.json','history.py','dev.py','extras.py','relink.sh','busybox.sh',
           'packages.json','obligations.json','elf.json','inventory.py','scan.py','assets.py','NOTICE.txt','BUILD.txt','delivery.py','launch.mjs']
-ACK = ('derived from the RSA Data Security, Inc. MD5 Message-Digest Algorithm.',
+STATIC_TERMS = {
+    'licences/common-licenses/GPL-2': '8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643',
+    'licences/common-licenses/GPL-3': '3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986',
+    'licences/common-licenses/LGPL-2.1': 'dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551',
+    'licences/notices/libc6': '40c7e1f2118531f038ca22999bd976901254e1bc5cd1b0f0211bdd064c599987',
+    'licences/notices/tini': '9ca2a5573a28634de8972806ef43634c8718d17eb58fb2d820c1f29f8c5a4267',
+    'licences/notices/libgcc-s1': 'da8191658b3452ce9caf31638ba61dab31a38c619fa39df119812e050f592fd3',
+    'licences/notices/busybox-static': '336d995e819d3a7a3fdbf3f5041c07094f75ee849acb3bb742b7503d45786329',
+}
+ACK = ('BusyBox in boot.cpio uses static glibc 2.36-9+deb12u14.',
+       'tini-static uses static glibc 2.36-9+deb12u12.',
+       'The GNU C Library and its use are covered by GNU LGPL 2.1 or later',
+       'GCC Runtime Library Exception 3.1 appear',
+       'derived from the RSA Data Security, Inc. MD5 Message-Digest Algorithm.',
        'Kungliga Tekniska Högskolan and its contributors.',
        'NetBSD Foundation, Inc. and its contributors.', 'developed by Bill Paul.',
        'Computing Services at Carnegie Mellon University (http://www.cmu.edu/computing/).')
@@ -58,6 +71,9 @@ def validate(files, data, layer):
     document_scan.validate(files,layer)
     if layer!='c-dev':
         rights.validate(files)
+        for name,pin in STATIC_TERMS.items():
+            if files.get(name)!=pin:
+                raise ValueError('Missing or altered static licence '+name)
         for path,pin in rust_terms.pins().items():
             if files.get(path)!=pin:
                 raise ValueError('Missing or changed Rust terms '+path)

@@ -92,6 +92,47 @@ target appeared in the scanned Debian patch headers. Source names and
 local link maps cannot establish which headers, preprocessed code or
 compiler plugins the original builders used.
 
+### Startup files and compiler headers
+
+The eight archive members above are only part of the link. link-scope.json
+records five separate startup objects per program, their actual hashes
+and upstream source candidates. GCC's libgcc/Makefile.in builds crtbeginT.o
+and crtend.o from crtstuff.c, which explicitly cites Exception 3.1.
+Both programs used stdarg.h, stdbool.h and stddef.h from GCC. BusyBox
+also used limits.h and the forwarding headers stdint.h and syslimits.h.
+The four substantive headers cite the exception. Retain the full GCC
+source and terms. Dependency listings show inclusion, not what survived
+optimization. They do not cover every internal header used to build GCC.
+
+The glibc csu/Makefile rule for crt1.o names start, abi-note, init and
+static-reloc. The x86 ABI note includes the generic source. Startup
+assembly, ABI notes and the crti/crtn candidates carry specific linking
+permissions. csu/init.c and csu/static-reloc.c cite LGPL 2.1 or later
+without that additional paragraph. Applying a linking permission to all
+of glibc or treating all of crt1.o as exempt would be unsupported.
+
+### Two decisions for the independent reviewer
+
+1. For the static BusyBox combination, evaluate LGPL 2.1 sections 5 and 6
+   with GPLv2 sections 2, 3 and 6. The proposed route retains original
+   terms, states modification and debugging rights, and supplies library
+   and application sources with relinking scripts under section 6(a).
+   For network delivery also examine equivalent access under section 6(d)
+   and GPLv2 section 3. Confirm the notice placement and whether any
+   component imposes contradictory restrictions. No section 3 conversion
+   or written offer has been made. Review the separate MIT tini combination
+   and dynamic library replacement rights independently.
+2. For GCC Runtime Library Exception 3.1, decide whether the application
+   and library modules meet the Independent Module definition and whether
+   all relevant Target Code was produced by Eligible Compilation Processes.
+   The byte-identical builds and compiler metadata support a GCC route.
+   The exception concerns combining target code. It does not license tools
+   or standalone runtime archives generally. Retain the individual terms
+   for the four soft-fp sources. If the original process cannot be
+   established to the reviewer's satisfaction, consider a successor
+   built exclusively from audited inputs with recorded compiler invocations.
+   That decision cannot resolve earlier distribution retroactively.
+
 ## B. Generated and embedded code
 
 Node and Closure are host build tools for the emulator. The guest toolchain

@@ -4,7 +4,7 @@ import rust_terms
 from pathlib import Path
 import sys
 
-from assets import HERE, ACK, digest, PIN
+from assets import STATIC_TERMS, HERE, ACK, digest, PIN
 from delivery import anonymous, check, LABEL, names, stage
 
 
@@ -19,7 +19,7 @@ def check_site(root):
     original = json.loads((HERE.parent/'profiles/rc2.lock.json').read_text())
     record = json.loads((root/'sources.json').read_text())
     check(record)
-    if stage.digest(root/'SHA256SUMS')!='4bdce277762c8ac22c05dc9777523022a419ec24fe23543887afb50b51c18b8b':
+    if stage.digest(root/'SHA256SUMS')!='857355082c832e2d439b747fa1026d58fb47c43eef212961447a75409f3385eb':
         raise ValueError('Unreviewed site inventory')
     if (original['archive']!=PIN or stage.inventory(root)!=(root/'SHA256SUMS').read_text()
             or stage.digest(root/'profiles.mjs')!=original['loader']):
@@ -29,6 +29,9 @@ def check_site(root):
     import rights
     rights.validate({p.relative_to(root).as_posix():stage.digest(p)
                      for p in (root/'licences/incorporated').glob('*.txt')})
+    for path,pin in STATIC_TERMS.items():
+        if f'href="{path}"' not in info or stage.digest(root/path)!=pin:
+            raise ValueError('Missing static terms '+path)
     for path,pin in rust_terms.pins().items():
         if f'href="{path}"' not in info or stage.digest(root/path)!=pin:
             raise ValueError('Missing Rust terms '+path)
@@ -128,6 +131,22 @@ def release_gate(record):
         raise ValueError('Publication on hold pending independent review')
 
 
+def publication():
+    """Separate review of the corrective drafts cannot authorize the original tar."""
+    from reconcile import preflight
+    preflight()
+    record = json.loads((HERE/'review-lock.json').read_text())
+    release_gate(record)
+    pin,name = (HERE.parent/'distribution/rc2/SHA256SUMS').read_text().split()
+    if name!=names()['offline'] or pin!=record['assets']['offline']['sha256']:
+        raise ValueError('Publication candidate is outside the reviewed distribution')
+
+
 if __name__=='__main__':
-    check_site(Path(sys.argv[1]))
-    print('Local profile, licence and source-link checks passed')
+    if sys.argv[1:]==['--publication']:
+        publication()
+    elif len(sys.argv)==2:
+        check_site(Path(sys.argv[1]))
+        print('Local profile, licence and source-link checks passed')
+    else:
+        raise SystemExit('guard.py SITE | --publication')

@@ -33,7 +33,13 @@ The summary records the [expected SHA-256](rc2/SHA256SUMS) after success.
 
 ## Publication requires a separate decision
 
-After owner authorisation, dispatch from main with **publish** selected.
+**Publication is blocked.** The [licence guard](../correspondence/guard.py)
+runs after owner verification. Open decisions, an unapproved review or
+a mismatch with the pinned offline archive prevent transfer. Keep rc.2
+immutable. A successor needs reviewed assets and a publisher targeting
+that exact new version and digest.
+
+Only after clearance and owner authorisation, dispatch from main with **publish** selected.
 Review the verification summary, workflow revision, [notes](ci/release-notes.md)
 and [archive digest](rc2/SHA256SUMS) before approving **release** in Actions. Approval permits public
 artifact transfer as well as publication. Reject or cancel to stop.

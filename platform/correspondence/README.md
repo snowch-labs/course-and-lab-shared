@@ -64,11 +64,11 @@ NOTICE remain unchanged. Review assets are separate and **not approved**.
 
 | Asset | Tar bytes | Entries before checksums | Unique data members |
 | --- | ---: | ---: | ---: |
-| Base | 528,926,720 | 656 | 605 |
-| C supplement | 684,656,640 | 374 | 324 |
-| Complete sources | 856,852,480 | 921 | 751 |
-| Offline | 1,138,012,160 | 936 | 766 |
-| Corrective supplement | 81,274,880 | 382 | 331 |
+| Base | 528,947,200 | 658 | 607 |
+| C supplement | 684,666,880 | 376 | 326 |
+| Complete sources | 856,862,720 | 923 | 753 |
+| Offline | 1,138,032,640 | 938 | 768 |
+| Corrective supplement | 81,295,360 | 384 | 333 |
 
 Hardlinks preserve conventional descriptor-relative filenames for identical
 bytes with matching modes. The original offline runtime members appear only
@@ -102,9 +102,9 @@ distinguish clauses requiring more evidence. No copyright finding follows
 just from a keyword in a package notice. The raw package notices and
 licence texts stay available on the local review site.
 
-The local modular preview is 259,654,547 bytes. Chromium keyboard access
+The local modular preview is 259,658,309 bytes. Chromium keyboard access
 to the notices and both direct download links passed before any boot.
-All 22 local acceptance tests passed, including synthetic responses
+All 25 local acceptance tests passed, including synthetic responses
 and real archive readback. The links target unpublished assets. Anonymous
 public source availability, independent reproducibility, static object
 classification, delivery approval and retention remain unresolved.
@@ -190,6 +190,8 @@ node ../profiles/browser.cjs http://127.0.0.1:8432/
 # Fresh rebuild.py trees only. Use a scratch path without spaces.
 tini_root=$(dirname "$work"/exact/compare-*/tini.o)
 busy_root=$(dirname "$work"/exact/compare-*/source/b/static/busybox_unstripped.map)
+python3 -B link_scope.py "$src" "$tini_root" "${busy_root%/source/b/static}" > "$work/link-scope.json"
+cmp link-scope.json "$work/link-scope.json"
 python3 replacement.py "$tini_root" "${busy_root%/source/b/static}" \
   "$work/audit/runtime/guest/base.sqfs" "$work/probes"
 node replacement.cjs "$work/probes"
@@ -235,12 +237,12 @@ space for the expanded C disk. Avoid spaces in the build path.
   the local built files, and both firmware ROMs rebuilt byte-for-byte from
   supplied SeaBIOS sources. Independently rebuilding the entire Wasm and
   Debian toolchain remains outside this evidence.
-- Fast single-thread Zstandard level 1 compressed the 856,852,480-byte
-  complete tar to 830,817,235 bytes. Retain plain tar for this draft.
+- Fast single-thread Zstandard level 1 compressed the 856,862,720-byte
+  complete tar to 830,822,216 bytes. Retain plain tar for this draft.
 - [Operating policy, correction plan and wording](RETENTION.md) requires
   owner and legal decisions. The guard rejects release while the record
-  is unapproved or classifications remain open. These local checks are
-  separate from protected release CI. Never treat them as publication approval.
+  is unapproved or classifications remain open. The protected publisher invokes the guard
+  after owner verification. Never treat them as publication approval.
   The retained-release verifier is pinned to this one proposed asset set.
   Validate each additional release against its own reviewed lock and URLs.
   Anonymous delivery of future files is simulated only. No weekly check

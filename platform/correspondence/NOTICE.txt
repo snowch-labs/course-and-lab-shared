@@ -4,6 +4,21 @@ Upstream authors retain their rights. The project MIT licence covers only
 original project code. See the package inventories, notices and complete
 licence texts in licences/ and licences/c-dev/.
 
+GNU C Library (glibc)
+BusyBox in boot.cpio uses static glibc 2.36-9+deb12u14.
+The base guest's tini-static uses static glibc 2.36-9+deb12u12.
+The shared libc and C development files use glibc 2.36-9+deb12u15.
+The GNU C Library and its use are covered by GNU LGPL 2.1 or later
+for applicable files. Keep all file-specific grants and exceptions.
+See licences/common-licenses/LGPL-2.1, licences/notices/libc6 and
+the historical glibc records under licences/incorporated/.
+BusyBox is distributed under GPL version 2. See licences/notices/busybox-static
+and licences/common-licenses/GPL-2. See licences/notices/tini for tini.
+GCC runtime terms and the GCC Runtime Library Exception 3.1 appear
+in licences/notices/libgcc-s1. Retain licences/common-licenses/GPL-3.
+See BUILD.txt for application and library source, relinking and testing
+instructions. In extracted archives the instructions are in review/BUILD.txt.
+
 This product includes software developed by the NetBSD Foundation, Inc. and its contributors.
 This product includes software developed by Bill Paul.
 This product includes software developed by Computing Services at Carnegie Mellon University (http://www.cmu.edu/computing/).

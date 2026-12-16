@@ -411,3 +411,47 @@ class Delivery(TestCase):
                 with self.assertRaisesRegex(ValueError,'Unexpected'):
                     disk_replacement.install(root,path,h,data)
             self.assertEqual(lib.read_bytes(),b'original')
+
+    def test_tracked_projections_and_publication(self):
+        import guard
+        import reconcile
+        count = reconcile.preflight()
+        self.assertEqual(count,len(Path('inventories/complete-offline-release.tar.inventory').read_text().splitlines()))
+        with self.assertRaisesRegex(ValueError,'hold pending independent review'):
+            guard.publication()
+        # Approving a future source correction must never authorize the published rc.2 tar.
+        with mock.patch.object(guard,'release_gate'):
+            with self.assertRaisesRegex(ValueError,'outside the reviewed'):
+                guard.publication()
+
+    def test_static_licence_materials(self):
+        from reconcile import inventory
+        files = inventory(Path('inventories/base-corresponding-source.tar.inventory').read_text())
+        def read(name):
+            return Path(name.removeprefix('review/')).read_bytes()
+        for name,pin in assets.STATIC_TERMS.items():
+            self.assertEqual(files[name],pin)
+            bad = files.copy()
+            bad[name] = '0'*64
+            with self.assertRaisesRegex(ValueError,'(static licence|documentation input) '+name):
+                assets.validate(bad,read,'base')
+        notice = read('review/NOTICE.txt')
+        for credit in assets.ACK:
+            with self.assertRaisesRegex(ValueError,'acknowledgement'):
+                assets.validate(files,lambda _:notice.replace(credit.encode(),b''),'base')
+
+    def test_non_archive_link_scope(self):
+        import link_scope
+        report = json.loads(Path('link-scope.json').read_text())
+        self.assertEqual(set(report['sources']),{v for row in link_scope.START.values() for v in row})
+        for program in ('busybox','tini-static'):
+            row = report[program]
+            self.assertEqual(set(row['startup']),{'crt1.o','crti.o','crtn.o','crtbeginT.o','crtend.o'})
+            for key,entry in row['startup'].items():
+                self.assertEqual(entry['candidates'],link_scope.START[key])
+                self.assertRegex(entry['sha256'],r'^[0-9a-f]{64}$')
+            self.assertEqual({k for k,v in row['headers'].items() if v['terms']=='GCC-exception-3.1'},
+                             {'stdarg.h','stdbool.h','stddef.h'} | ({'limits.h'} if program=='busybox' else set()))
+        self.assertEqual(report['sources']['libgcc/crtstuff.c']['terms'],'GCC-exception-3.1')
+        for p in ('csu/init.c','csu/static-reloc.c'):
+            self.assertEqual(report['sources'][p]['terms'],'LGPL-2.1-or-later')

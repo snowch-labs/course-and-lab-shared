@@ -11,7 +11,7 @@ import sys
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, build_opener, HTTPSHandler
 
-from assets import ACK, HERE, LAYERS, PIN, fingerprint
+from assets import STATIC_TERMS, ACK, HERE, LAYERS, PIN, fingerprint
 
 sys.path.insert(0,str(HERE.parent/'profiles'))
 import stage
@@ -100,6 +100,11 @@ section{padding-block:1rem;border-top:1px solid #888}pre{white-space:pre-wrap;ov
                 raise ValueError(name)
             (root/name).write_bytes(data)
             local += f'<li><a href="{name}">{escape(Path(name).stem)}</a></li>'
+    local += '</ul><h2>Static programs and library terms</h2><ul>'
+    for path,pin in STATIC_TERMS.items():
+        if stage.digest(root/path)!=pin:
+            raise ValueError('Missing or changed terms '+path)
+        local += f'<li><a href="{path}">{escape(Path(path).name)}</a></li>'
     local += '</ul>'
     (root/'BUILD.txt').write_bytes((HERE/'BUILD.txt').read_bytes())
     local += '<a href="BUILD.txt">Correction build and relinking instructions</a>'

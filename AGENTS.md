@@ -11,6 +11,11 @@ CUDA implementation files. Follow [licence review](docs/licensing-checklist.md) 
 anything. Preserve upstream notices and check all changed files including test inputs.
 Never refresh a hash just to make CI green.
 
+Required preflight checks tracked inventories and review evidence. For changes to
+distribution materials, run the [full private checks](platform/correspondence/README.md)
+with ASSETS and PREVIEW and report any skips. Passing preflight does not clear
+[open licensing decisions](platform/correspondence/REVIEW.md) or authorise publication.
+
 After staging intended files, run from this root on Linux with Node 22+, Python 3 and Chrome
 (set CHROMIUM to the Chromium executable if needed).
 

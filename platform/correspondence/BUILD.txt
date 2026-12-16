@@ -123,3 +123,14 @@ Update its readback and functional expectations for your replacement.
 Keep original input checks. The example recreates both disk images,
 chunk inventories and trusted local manifest pins. It does not grant
 permission to redistribute a new combination or replace public assets.
+
+Audit the exact links before modifying the build trees. Use the two new
+compare-* directories from builder_evidence.py, identified by tini.o and
+source/b/static. Run in review/ with the same Debian source folder.
+
+  python3 -B link_scope.py ../licences/sources "$tini_root" "$busy_root" > "$work/link-scope.json"
+  cmp link-scope.json "$work/link-scope.json"
+
+Keep the build records, compiler dependency files and linker maps in
+private scratch. This check records the separate startup objects in
+addition to the archive members compared by builder_evidence.py.
