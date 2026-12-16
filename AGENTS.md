@@ -11,6 +11,13 @@ CUDA implementation files. Follow [licence review](docs/licensing-checklist.md) 
 anything. Preserve upstream notices and check all changed files including test inputs.
 Never refresh a hash just to make CI green.
 
+Before changing dependencies, build inputs, linking, distribution, hosting or
+source access, read the [licensing due diligence](docs/licensing/due-diligence.md).
+Update affected evidence and decisions in the same change and append a dated
+[review entry](docs/licensing/review-history.md). Record checks, skips, risks,
+responsible parties and pending approvals. Revisit these records on a material
+licence finding or correction. Keep confidential case details outside Git.
+
 For reports, failed licence checks or missing source, follow the
 [compliance and remediation policy](docs/licence-compliance-and-remediation.md).
 Preserve evidence privately and escalate affected distribution to the owner.

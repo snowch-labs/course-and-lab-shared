@@ -66,6 +66,8 @@ Keep both profiles private pending review. See [release verification](platform/d
 [Report a licence concern or request missing source](docs/licence-compliance-and-remediation.md#report-a-concern).
 The [compliance and remediation policy](docs/licence-compliance-and-remediation.md)
 explains how maintainers investigate and correct problems.
+See [licensing due diligence](docs/licensing/due-diligence.md) for the
+evidence, hosting alternatives and decisions still awaiting review.
 
 The [MIT licence](LICENSE) covers the project's own work. Third-party
 material retains its original terms. See the [shell notices](platform/shell/licenses/NOTICES.md),
