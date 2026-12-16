@@ -19,6 +19,8 @@ trials. Reliability, licence review and a learner-ready guest remain open.
 
 See the [compile-time investigation](COMPILATION.md) for first-build costs,
 read-ahead, repeated compilation, diagnostics and private reproduction.
+The [Clang and linker investigation](INITIALISATION.md) separates tool
+launch costs and tests ways to shorten the edit and run cycle.
 
 ## What the learner could do
 

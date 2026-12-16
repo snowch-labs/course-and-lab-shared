@@ -10,7 +10,7 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 // Only match the start of a line in the fixed, controlled command transcript.
 const prompt = /^# /m;
 
-async function measure({diskPin, bridge, chunk, skipFloppy, prefetch, onCompile, debug, prompt, trial, jit, sectors}) {
+async function measure({diskPin, bridge, chunk, skipFloppy, prefetch, onCompile, debug, prompt, trial, jit, sectors, probes}) {
   performance.setResourceTimingBufferSize(10000);
   const start = performance.now();
   const seconds = () => Math.round(performance.now() - start) / 1000;
@@ -18,6 +18,7 @@ async function measure({diskPin, bridge, chunk, skipFloppy, prefetch, onCompile,
   const fail = error => { fatal = error; };
   // Union of intervals between a guest read and its completion. Exclude
   // speculative requests. This is an upper bound on I/O stalls.
+  let offsets;
   let reads = 0, active = 0, since = 0, readMs = 0, readBytes = 0;
   const mark = () => {
     const resources = performance.getEntriesByType('resource').filter(e => e.initiatorType === 'fetch');
@@ -65,6 +66,7 @@ async function measure({diskPin, bridge, chunk, skipFloppy, prefetch, onCompile,
     const serve = sectors
       ? (await moduleFrom(sectors)).sectorReader(get, cd.size, chunk) : get;
     disk.get = (offset, length, done) => {
+      if (offsets) offsets.push([offset, length]);
       reads++;
       readBytes += length;
       if (!active++) since = performance.now();
@@ -148,21 +150,32 @@ async function measure({diskPin, bridge, chunk, skipFloppy, prefetch, onCompile,
     result.source = mark();
     if (onCompile) startReadAhead();
     const steps = result.steps = [];
-    async function step(label, line, expected) {
+    async function step(label, line, expected, contains, status = 0) {
+      if (probes) offsets = [];
       const before = mark(), count = vm.get_instruction_counter();
       const log = await command(line + '; echo EXIT=$?');
       const after = mark();
-      if (!/\nEXIT=0\n/.test(log) || (expected && !log.includes('\n' + expected + '\nEXIT=0\n')))
+      if (!log.includes('\nEXIT=' + status + '\n') || (expected && !log.includes('\n' + expected + '\nEXIT=0\n')))
         throw Error(label + ': ' + log);
+      if (contains && !log.includes(contains)) throw Error(label + ': ' + log);
+      if (label === 'recipe' && !log.split('\n').some(line => line.trim() === contains))
+        throw Error('Linker command differs from the pinned recipe');
       const tier = vm.get_jit_info()?.ir?.page_tier;
       const data = {label, jitFunctions: tier?.functions, ms: Math.round((after.s - before.s) * 1000),
         instructions: (vm.get_instruction_counter() - count) >>> 0,
         reads: after.reads - before.reads, readBytes: after.readBytes - before.readBytes,
         readMs: after.readMs - before.readMs, bytes: after.bytes - before.bytes,
         chunks: after.chunks - before.chunks, elapsed: after.s};
+      if (offsets) {
+        data.disk = offsets;
+        offsets = null;
+      }
       steps.push(data);
-      if (debug) console.debug(JSON.stringify(data));
+      if (debug) console.debug(JSON.stringify({...data, disk: undefined}));
       return after;
+    }
+    if (probes) {
+      for (const probe of probes) await step(...probe);
     }
     if (trial === 'init') {
       await step('version', 'cc --version');
@@ -233,7 +246,10 @@ async function main([site, ...guests]) {
   const trial = process.env.TRIAL || 'normal';
   const jit = process.env.JIT || undefined;
   if (jit && jit !== 'x64_recompile_misses=4096') throw Error('Unknown JIT trial');
-  if (!['normal', 'split', 'init', 'prepare', 'lesson'].includes(trial)) throw Error('Unknown trial');
+  const plans = require('./initialisation.cjs');
+  const probes = Object.hasOwn(plans, trial) ? plans[trial] : null;
+  if (probes && (guests.length !== 1 || guests[0] !== 'direct')) throw Error('Expected one direct CD');
+  if (!probes && !['normal', 'split', 'init', 'prepare', 'lesson'].includes(trial)) throw Error('Unknown trial');
   const compress = process.env.HTTP_GZIP === '1';
   const server = http.createServer((req, res) => {
     res.setHeader('Cache-Control', 'no-store');
@@ -287,9 +303,17 @@ async function main([site, ...guests]) {
         const direct = guest === 'direct' || guest === 'small';
         const bridge = direct ? fs.readFileSync(path.join(__dirname, 'multiboot.mjs'), 'utf8') : null;
         const result = await page.evaluate(measure, {
-          diskPin: manifests[guest], bridge, prompt, trial, jit, sectors, chunk: guest === 'small' ? 65536 : 262144,
+          diskPin: manifests[guest], bridge, prompt, trial, jit, sectors, probes, chunk: guest === 'small' ? 65536 : 262144,
           skipFloppy: direct && skipFloppy, prefetch, onCompile, debug: Boolean(process.env.DEBUG_GUEST)
         });
+        if (probes) {
+          if (process.env.READS) {
+            const trace = JSON.stringify(result.steps.map(({label, disk}) => ({label, disk})));
+            record.readsHash = hash(trace);
+            fs.writeFileSync(process.env.READS, trace, {flag: 'wx', mode: 0o600});
+          }
+          for (const step of result.steps) delete step.disk;
+        }
         if (process.env.TRACE) {
           const trace = JSON.stringify({pin: manifests[guest], order: result.chunks});
           record.traceHash = hash(trace);

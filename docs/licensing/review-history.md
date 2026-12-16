@@ -278,3 +278,29 @@ unavailable. All 12 OpenBSD unit tests passed, including the real kernel
 test. Both chunk sizes with compression and the optional cache rejected
 tampered input, loader, manifest, kernel, disk and invalid trace cases.
 No public workflow or distribution was triggered for these measurements.
+
+## 2026-12-16 · Private OpenBSD tool launch study
+
+The [scope and evidence](../../platform/experiments/openbsd/REVIEW.md#tool-initialisation)
+cover original probes, tests and trace analysis on the same pinned
+guest. The direct link diagnostic keeps the cc driver's original CRT,
+compiler-rt, libc and interpreter. No new third-party code or binary
+inputs were added. The signed sets, rc.3 private kit, both layouts,
+evidence files and complete CDs passed private readback before testing.
+The analyser checked the cc and ld executable hashes against the
+inspected extents. Transcripts and images stay outside version control.
+
+The maintainer still needs to trace incorporated components and
+finish upstream notices, firmware, build and source review. The owner
+retains rights and distribution decisions. This experiment changes no
+release materials or public offer. Release CI, independent candidate
+review and public-host checks remain outside this private study.
+All distribution and historical remediation holds continue.
+
+Local preflight and private preview checks passed with one skip.
+The historical Linux test_real_archives requires the full ASSETS set,
+which was unavailable. All 19 OpenBSD tests passed with the real kernel.
+Both layouts rejected missing and replaced inputs, signature changes,
+altered loader, disk, manifest and kernel bytes and invalid read-ahead
+traces. A separate repeat confirmed the full driver link command. See
+[measurements and remaining work](../../platform/experiments/openbsd/INITIALISATION.md).

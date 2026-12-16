@@ -108,3 +108,21 @@ objects and libraries as before. The temporary files and binaries stay
 in the private guest. Never distribute these sites, the kit, prepared
 guest state or generated programs from this test. The direct boot review
 and distribution hold above still apply.
+
+## Tool initialisation
+
+The [launch study](INITIALISATION.md) reuses the exact private direct
+image and signed inputs above. The measurement code, analysis, fixtures
+and small C examples are project-authored. Host isoinfo and readelf were
+inspection tools only. The trace analysis records file locations, sizes
+and hashes. It reads the initialisation tables privately. Neither tool,
+guest executables, table bytes nor private logs belong in the repository.
+
+One diagnostic checks a fixed command against the link line from the
+guest's own cc driver. It uses the same startup objects, dynamic loader,
+compiler runtime and libc. It only links the study's example inside the
+guest. Loader tracing lists dependencies of the two verified tools.
+The study neither substitutes libraries nor changes the normal build.
+Any proposal to rebuild or re-link Clang or LLD, import a different
+compiler, or ship prebuilt learner objects needs fresh component and
+distribution review. The distribution hold and open items above apply.
