@@ -1,6 +1,6 @@
 # GitHub Pages
 
-The landing page at `/course-and-lab-shared/` links to seven guides and the
+The landing page at `/course-and-lab-shared/` links to nine guides and the
 [UTF-8 exercise](../templates/minimal-lab/) at `lab/`. The site renders the
 Markdown in docs and copies the starter directly. Edit the originals.
 
@@ -21,7 +21,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory "$work/web"
 Visit http://127.0.0.1:8000/course-and-lab-shared/ and follow **Try the UTF-8 lab**.
 Check focus, reading order, theme and the transfer exercise before deployment.
 The automated checks cover local links, fragment targets, narrow and desktop
-viewports and the template's real browser tests. External GitHub links point
+viewports and the template's real browser tests. The licensing policy links to the private email contact, GNU licence texts and the kernel enforcement statement. External GitHub links point
 to the repository. The localhost link in the creation guide opens the reader's
 own development server.
 

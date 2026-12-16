@@ -14,6 +14,11 @@ from source_check import screen
 def verify(site):
     files = sorted(str(p.relative_to(site)) for p in site.rglob("*")
                    if p.is_symlink() or not p.is_dir())
+    allowed = {"style.css", "licence.txt", "lab/LICENSE", "lab/app.mjs",
+               "lab/index.html", "lab/style.css"}
+    for name in files:
+        if name not in allowed and not ("/" not in name and name.endswith(".html")):
+            raise ValueError("Unexpected Pages asset " + name)
     screen(site, files)
     inventory = ""
     for name in files:

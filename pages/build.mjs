@@ -6,6 +6,13 @@ const output = process.argv[2];
 mkdirSync(output);
 mkdirSync(output + '/lab');
 const repo = 'https://github.com/snowch-labs/course-and-lab-shared';
+const policyLinks = new Set([
+  'mailto:chsnow123@gmail.com',
+  repo + '/issues/new',
+  'https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html#section4',
+  'https://www.gnu.org/licenses/gpl-3.0.en.html#section8',
+  'https://docs.kernel.org/process/kernel-enforcement-statement.html',
+]);
 const guides = new Map([
   ['creating-a-lab', 'Create a lab'],
   ['migrating-a-lab', 'Migrate a lab'],
@@ -13,6 +20,8 @@ const guides = new Map([
   ['course-design-guide', 'Teaching standards'],
   ['learning-review', 'Review a lesson'],
   ['lab-acceptance', 'Check readiness'],
+  ['site-licensing', 'Licences and source access'],
+  ['licence-compliance-and-remediation', 'Report a concern or request source'],
   ['licensing-checklist', 'Review licences'],
 ]);
 function page(file, title, body) {
@@ -43,13 +52,12 @@ page('index', 'Course and lab guides', `
 <figcaption>UTF-8 <span>01 BYTE</span></figcaption>
 <strong>A</strong><div class="bits" aria-hidden="true">${[...'01000001'].map(bit => `<b class="bit${bit}">${bit}</b>`).join('')}</div>
 </figure></section>
-<section><h2>From C source to executable</h2>
-<p>Run GCC in a Linux guest and discover why editing the source leaves the old program unchanged.
-This example runs locally and needs the 1.41 GB release archive.</p>
-<a href="${repo}/tree/main/templates/browser-linux">Set up the Browser Linux terminal</a></section>
 <section id="guides"><h2>Guides for lab authors</h2>
 <div class="groups">${['Get started', 'Design the lesson', 'Before you share'].map((label, i) =>
-  `<section><small>0${i+1} / ${label}</small><ul>${links.slice([0,3,5][i], [3,5,7][i]).join('')}</ul></section>`).join('')}</div></section>`);
+  `<section><small>0${i+1} / ${label}</small><ul>${links.slice([0,3,5][i], [3,5,links.length][i]).join('')}</ul></section>`).join('')}</div></section>
+<section><h2>Browser Linux is on hold</h2>
+<p>Earlier downloads have been withdrawn. The UTF-8 lab runs entirely in your browser.</p>
+<a href="./licence-compliance-and-remediation.html#report-a-concern">Request source for an earlier release</a></section>`);
 
 for (const [name, title] of guides) {
   const source = readFileSync('docs/' + name + '.md', 'utf8');
@@ -60,6 +68,8 @@ for (const [name, title] of guides) {
         throw Error('Unexpected HTML ' + token.raw);
       if (token.type === 'image') throw Error('Review images before including them');
       if (token.type !== 'link' || token.href === 'http://127.0.0.1:8000/') return;
+      if (name === 'licence-compliance-and-remediation' && policyLinks.has(token.href)) return;
+      if (token.href === '../LICENSE') { token.href = './licence.txt'; return; }
       const [path, anchor] = token.href.split('#');
       const target = relative('.', resolve('docs', path));
       if (target.startsWith('../') || !/^[\w./-]+$/.test(path)) throw Error(path);
