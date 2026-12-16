@@ -11,6 +11,11 @@ CUDA implementation files. Follow [licence review](docs/licensing-checklist.md) 
 anything. Preserve upstream notices and check all changed files including test inputs.
 Never refresh a hash just to make CI green.
 
+For reports, failed licence checks or missing source, follow the
+[compliance and remediation policy](docs/licence-compliance-and-remediation.md).
+Preserve evidence privately and escalate affected distribution to the owner.
+Do not contact others or resume distribution without explicit authority.
+
 Required preflight checks tracked inventories and review evidence. For changes to
 distribution materials, run the [full private checks](platform/correspondence/README.md)
 with ASSETS and PREVIEW and report any skips. Passing preflight does not clear

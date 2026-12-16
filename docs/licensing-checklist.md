@@ -1,5 +1,8 @@
 # Licence review before import and distribution
 
+For a missing source, suspected violation or failed check, follow the
+[licence compliance and remediation policy](licence-compliance-and-remediation.md).
+
 - Inspect names and intended sources first. Exclude secrets, private history,
   generated binaries and unverified CUDA interfaces. Resolve unknown rights
   before copying. Public availability alone grants no redistribution permission.
