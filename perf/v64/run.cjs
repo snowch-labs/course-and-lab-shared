@@ -81,7 +81,7 @@ async function trial(profile, variant, pair, cache) {
 }
 (async()=>{
   const [variant='baseline', count='5', start='1', caches='cold,warm'] = process.argv.slice(2);
-  const variants = ['baseline', 'extended', 'base', 'minimal', 'trace', 'mounts', 'prefetch', 'planned', 'candidate', 'courseCandidate',
+  const variants = ['combined','boot','gcc','baseline', 'extended', 'base', 'minimal', 'trace', 'mounts', 'prefetch', 'planned', 'candidate', 'courseCandidate',
     'sync', 'extract', 'early', 'snapshot', 'handoff', 'reuse', 'sparse', 'sparseHandoff', 'resume', 'resumeCourse'];
   if (!variants.includes(variant) || !['cold', 'cold,warm'].includes(caches) ||
       ![count, start].every(v => Number.isSafeInteger(+v) && +v > 0)) {

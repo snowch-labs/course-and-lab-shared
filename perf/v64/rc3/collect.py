@@ -7,7 +7,7 @@ folder = Path(sys.argv[1])
 target = Path(__file__).parent
 kind = sys.argv[2]
 names = {'profile':['stock','single','sync','control'],
-         'matrix':[f'pair{n}' for n in range(1,6)],
+         'matrix':[f'{a}{n}' for n in range(1,6) for a in ['minimal','combined']]+['boot','gcc'],
          'course':['course1','course2']}[kind]
 rows = []
 for case in names:
@@ -18,7 +18,7 @@ for case in names:
         row.update(case=case, passed=not bool(trial.get('error')), marks={})
         for stage,m in trial['marks'].items():
             record = {k:v for k,v in m.items() if k in ('t','rss','cpu','hashes','requests','generated',
-                                                        'jit','passed','exercises')}
+                                                        'jit','parts','passed','exercises')}
             if stage in ('shell','first','repeat'):
                 files = [f for f in trial.get('files',[]) if f[2]<=m['t']]
                 record['body'] = sum(f[3] for f in files if f[4])

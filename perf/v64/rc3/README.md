@@ -52,3 +52,17 @@ This is technical evidence only. The independent licence decision stays open.
 
 Next compare five cold/warm pairs per arm, split read-ahead by workload,
 measure actual page use, exercise multiple guests and verify the course.
+
+## Expanded validation in progress
+
+First eight observations saved in the private run directory. At 80 ms /
+50 Mbps the first cold result fell from 70.381 to 59.779 s while shell
+time increased from 45.859 to 46.812 s. On loopback the second cold pair
+favoured demand loading by 4.205 s through shell. Across both candidate
+pairs all 139 scheduled parts had been requested by first GCC output.
+Historical metadata downloads and archive verification overlapped this
+expanded matrix. Do not interpret its small differences as causal.
+
+Still to complete the matrix, boot-only and GCC-only arms, course
+regression, shared cache and teardown probes. Keep both hosting PRs
+and all publication blocked during the separate source correction.

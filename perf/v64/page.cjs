@@ -83,7 +83,8 @@ module.exports = async function measure({mode, origin, timeout}) {
         cancel(id);
       };
     }
-    const loader = mode.donor ? 'sparseRestore' : mode.variant === 'courseCandidate' ? 'courseCandidate' : course ? 'machine' : ['base','trace','prefetch','planned','candidate','sync','mounts','sparse'].includes(mode.variant) ? mode.variant : 'runtime';
+    const profiled = ['combined','boot','gcc'].includes(mode.variant);
+    const loader = profiled ? 'profiles' : mode.donor ? 'sparseRestore' : mode.variant === 'courseCandidate' ? 'courseCandidate' : course ? 'machine' : ['base','trace','prefetch','planned','candidate','sync','mounts','sparse'].includes(mode.variant) ? mode.variant : 'runtime';
     const module = await import('./' + loader + '.mjs');
     mark('loader');
     const url = '/v64-0.1.0-rc.2/manifest.json';
@@ -101,7 +102,7 @@ module.exports = async function measure({mode, origin, timeout}) {
       vm = await module.boot(url, pin, reject, bytes);
     } else vm = course ? await module.startMachine(message => {
       if (message.startsWith('Preparing')) mark('install');
-    }, reject) : await module.boot(url, pin, reject);
+    }, reject) : await module.boot(url, pin, reject, profiled ? mode.variant : undefined);
     if (mode.diagnostic) {
       let retired=0, native=0, last=0, previous=0;
       inspect = () => {
@@ -171,7 +172,7 @@ module.exports = async function measure({mode, origin, timeout}) {
     else await wait(course ? /LAB_READY[\s\S]*foundry:~# / : /(?:^|\n)[^\n]{0,60}# $/);
     mark('prompt');
     await wait(/\nPONG\r?\n/, "echo PO''NG");
-    mark('shell');
+    mark('shell', vm.readStats ? {parts:vm.readStats()} : {});
     if (mode.base) return;
     if (mode.variant === 'extract') {
       const input = await (await fetch('../assets/c-foundry-browser.tar.gz')).arrayBuffer();
@@ -266,7 +267,7 @@ module.exports = async function measure({mode, origin, timeout}) {
       await wait(/\nSAVED\r?\n/, "cd /tmp && echo '#include <stdio.h>' >main.c && echo 'int main(void){puts(\"Hello, C!\");}' >>main.c && echo SA''VED");
       mark('minimal');
     }
-    if (['planned','candidate','courseCandidate'].includes(mode.variant)) vm.prepareGcc();
+    if (profiled || ['planned','candidate','courseCandidate'].includes(mode.variant)) vm.prepareGcc();
     const cmd = (course || ['handoff','sparseHandoff','resumeCourse'].includes(mode.variant)) ? 'make example EXAMPLE=first-program-1 RUN_ONLY=1' : 'gcc main.c -o hello && ./hello';
     for (const name of (reset ? ['first','repeat','afterReset'] : ['first','repeat'])) {
       if (name === 'afterReset') {
@@ -277,7 +278,7 @@ module.exports = async function measure({mode, origin, timeout}) {
       const encoded = result.replace(/\r/g, '').split('\nBEGIN\n').at(-1).split('\nFINISHED')[0].replaceAll('\n','');
       if (!result.includes('FINISHED0') || !atob(encoded).trimEnd().endsWith('Hello, C!'))
         throw Error('Unexpected program output ' + name + ' ' + result.match(/FINISHED\d+/)?.[0]);
-      mark(name);
+      mark(name, vm.readStats ? {parts:vm.readStats()} : {});
     }
     if (mode.cases) {
       const put = (target, text) => vm.create_file('/'+target, new TextEncoder().encode(text));

@@ -1,8 +1,20 @@
 // One browser page, isolated VMs. Return numeric observations only.
-module.exports = async function machines({origin, donor, pin, count, strategy, shared, validation, framed, gated = false, compile = false}) {
+module.exports = async function machines({origin, donor, pin, count, strategy, shared, validation, framed, gated = false, compile = false, fresh = false}) {
   const now = () => Math.round(performance.timeOrigin-origin+performance.now());
   const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
-  const adapter = await import(shared ? './shared.mjs' : './sparseRestore.mjs');
+  const adapter = await import(fresh ? './profiles.mjs' : shared ? './shared.mjs' : './sparseRestore.mjs');
+  const pool = fresh && shared ? adapter.newPool() : undefined;
+  let hashes = 0, modules = 0;
+  if (fresh) {
+    performance.setResourceTimingBufferSize(5000);
+    const digest = crypto.subtle.digest.bind(crypto.subtle);
+    crypto.subtle.digest = (...args) => { hashes++; return digest(...args); };
+    const compileModule = WebAssembly.compile;
+    WebAssembly.compile = bytes => {
+      if (bytes.byteLength > 1000000) modules++;
+      return compileModule(bytes);
+    };
+  }
   const emit = async (machineId, stage) => window.observe({machineId, stage, elapsedMs:now()});
   let accesses = 0, state, failed, previous = now(), worst = 0;
   const failure = new Promise((_,reject) => failed=reject);
@@ -24,9 +36,9 @@ module.exports = async function machines({origin, donor, pin, count, strategy, s
   async function launch(id) {
     const start = now();
     await emit(id,'startup-requested');
-    const bytes = shared ? (await (state ??= verified())).slice(0) : await verified();
-    await emit(id,'snapshot-verified');
-    const vm = await adapter.boot('/v64-0.1.0-rc.2/manifest.json',pin,failed,bytes);
+    const bytes = fresh ? 'boot' : shared ? (await (state ??= verified())).slice(0) : await verified();
+    if (!fresh) await emit(id,'snapshot-verified');
+    const vm = await adapter.boot('/v64-0.1.0-rc.2/manifest.json',pin,failed,bytes,pool);
     let line = '', tty = '', serial, reply;
     vm.add_listener('serial0-output-byte', b => {
       tty = (tty + String.fromCharCode(b)).slice(-3000);
@@ -69,7 +81,15 @@ module.exports = async function machines({origin, donor, pin, count, strategy, s
     }
     const execute = framed ? agentCommand : consoleCommand;
     await new Promise(resolve => vm.add_listener('emulator-started',resolve));
-    await emit(id,'snapshot-restored');
+    if (fresh) {
+      await emit(id,'emulator-started');
+      await new Promise(resolve=>{
+        let agent = false;
+        const ready = ()=>{ if (agent && /# $/.test(tty)) resolve(); };
+        reply = text=>{ if (text.includes('AGENT-READY')) agent=true; ready(); };
+        serial = ready;
+      });
+    } else await emit(id,'snapshot-restored');
     const agent = await ping();
     await emit(id,'agent-ready');
     if (gated) await window.prepareGuest(vm,agentCommand,id);
@@ -208,7 +228,10 @@ module.exports = async function machines({origin, donor, pin, count, strategy, s
     await delay(1500);
     await emit(0,'settled');
     const files=performance.getEntriesByType('resource');
-    return {records,duplicateIds,duplicateRandom,clockError,correctedClockError,activity,worst,accesses,
+    const disks = files.filter(x=>/\/(base|c-dev)\/\d+\.bin$/.test(x.name));
+    if (fresh && (duplicateIds || duplicateRandom)) throw Error('Duplicate guest probe');
+    return {freshStats:fresh ? {hashes,modules,reads:disks.length,unique:new Set(disks.map(x=>x.name)).size,
+      transfers:disks.filter(x=>x.transferSize).length} : undefined, records,duplicateIds,duplicateRandom,clockError,correctedClockError,activity,worst,accesses,
       counts:adapter.counts, requests:files.length,
       bytes:files.reduce((n,x)=>n+(x.transferSize ? x.encodedBodySize:0),0)};
   }
