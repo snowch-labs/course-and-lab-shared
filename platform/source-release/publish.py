@@ -113,13 +113,17 @@ def write(method, path, fields):
 
 
 def upload(release_id, path):
+    upload_asset(release_id, path, recovery.FILES[path.name][0])
+
+
+def upload_asset(release_id, path, size):
     connection = http.client.HTTPSConnection('uploads.github.com', timeout=300)
     try:
         with path.open('rb') as data:
             connection.request('POST', f'/repos/{gate.REPO}/releases/{release_id}/assets?name={path.name}',
                                data, headers={'Authorization': 'Bearer '+os.environ['GH_TOKEN'],
                                               'Content-Type': 'application/octet-stream',
-                                              'Content-Length': str(recovery.FILES[path.name][0])})
+                                              'Content-Length': str(size)})
             require(connection.getresponse().status == 201, 'Upload failed. Inspect draft.')
     finally:
         connection.close()

@@ -174,3 +174,18 @@ is claimed. Record full CI and the separate reviewer verdict at the
 exact PR head. The owner retains the rights, recipient, retention and
 publication decisions. The [source gate](../../platform/source-release/decision.json)
 remains closed.
+
+## 2026-12-16 — Protected rc.3 release preparation
+
+Based on 85c8506. The private inventory remains
+`b28362ed0c79d34ebd2e3f355e41e517fa22b2c45afe1510fcce0c21c28168d4`.
+The separate delivery inventory is
+`378e524fad923b7b5af691478e21078df637b9a9b93b84e920d35c2b8a380c43`.
+The maintainer checked the six staged files, embedded complete source,
+offline records and simulated full downloads locally. All 25 private
+correspondence checks passed with ASSETS and PREVIEW. Publication tests
+use synthetic API responses. No public release, live token test, external
+recovery drill or Pages deployment occurred. The [procedure](../../platform/binary-release/README.md)
+records the remaining public candidate work. The owner retains rights,
+delivery, custody and approval decisions. Record hosted CI, skips and
+independent findings on the exact PR head. Both stages remain on hold.

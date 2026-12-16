@@ -23,7 +23,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Audit and reproduce without uploading artifacts
-        run: bash platform/source-release/build.sh
+        run: bash platform/source-release/build.sh --stage-rc3
       - name: Exercise backup and restore in isolated runner storage
         run: |
           set -euo pipefail

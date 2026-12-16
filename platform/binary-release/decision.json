@@ -1,0 +1,36 @@
+{
+  "version": "0.1.0-rc.3",
+  "profiles": [
+    "base",
+    "c-dev"
+  ],
+  "inventory_sha256": "378e524fad923b7b5af691478e21078df637b9a9b93b84e920d35c2b8a380c43",
+  "reviewed_controls_sha256": null,
+  "maintainer": null,
+  "evidence_sha256": {
+    "historical_rights_and_recipient_remediation": null,
+    "independent_technical_review": null,
+    "licences_linkage_and_notices": null,
+    "delivery_terms": null,
+    "security_review": null,
+    "separate_backup_restore": null
+  },
+  "sources": {
+    "status": "hold",
+    "owner_authorisation_sha256": null
+  },
+  "binary": {
+    "status": "hold",
+    "owner_authorisation_sha256": null,
+    "source_release_commit": null,
+    "anonymous_source_access_review_sha256": null
+  },
+  "input_sha256": "b28362ed0c79d34ebd2e3f355e41e517fa22b2c45afe1510fcce0c21c28168d4",
+  "assembly_obligations_sha256": "c8e367a159f6507afadd350d52690caed569971568a36c24f894fc9bb76d690f",
+  "resolutions": {
+    "Independent candidate review of linked code, notices, GCC exceptions, documentation and actual communications": "pending",
+    "Resolve historical rights and prior recipient correction separately": "pending",
+    "Review delivery terms, anonymous access and retention recovery evidence": "pending",
+    "Security review of pinned packages and separate owner authorisation": "pending"
+  }
+}
