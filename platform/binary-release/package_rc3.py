@@ -8,7 +8,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(Path.cwd()/'platform/distribution/rc3'))
 from assemble import digest, pack, require, sums
 
-INPUT = 'b28362ed0c79d34ebd2e3f355e41e517fa22b2c45afe1510fcce0c21c28168d4'
+INPUT = 'aa57d52019c38cd3cd599a8f59b7f9c8a34d17a85ec5cd59077a39e24fec399c'
 COMPLETE = 'complete-corresponding-source.tar'
 OFFLINE = 'complete-offline-release.tar'
 

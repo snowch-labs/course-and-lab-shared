@@ -8,6 +8,30 @@ import gate
 
 
 class Review(unittest.TestCase):
+    def test_kernel_and_header_pair(self):
+        from refresh import KERNEL, HEADERS, VERSION, PINS, deb
+        rows = {p['package']:p for p in a.packages()}
+        self.assertNotIn('linux-image-6.1.0-58-amd64',rows)
+        for name in (KERNEL, HEADERS):
+            self.assertEqual(rows[name]['version'],VERSION)
+            self.assertEqual(rows[name]['sha256'],PINS[deb(name)])
+        self.assertEqual(rows[KERNEL]['incorporated'],{'Built-Using':'linux (= '+VERSION+')'})
+        self.assertTrue(rows[HEADERS]['descriptor'].endswith('/linux_'+VERSION+'.dsc'))
+
+    def test_untrusted_refresh_inputs(self):
+        import refresh
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in [*refresh.PINS,'zstd.patch']:
+                (root/name).write_bytes(b'changed')
+            with self.assertRaisesRegex(ValueError,'Unverified input'):
+                refresh.inputs(root)
+            for name in ('base','c-dev'):
+                (root/(name+'.json')).write_text('{"files":{}}')
+            (root/'v86.wasm').write_bytes(b'old')
+            with self.assertRaises((ValueError,KeyError)):
+                refresh.verify(root)
+
     def test_lock(self):
         gate.policy()
         self.assertRegex((a.HERE/'output.sha256').read_text().strip(),r'^[0-9a-f]{64}$')

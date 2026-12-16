@@ -11,6 +11,7 @@ import tarfile
 
 import libraries
 import recipe
+import refresh
 
 HERE = Path(__file__).resolve().parent
 PLATFORM = HERE.parents[1]
@@ -105,6 +106,7 @@ def packages():
             for key in ('static','elf','installed'):
                 del row[key]
             row['installed'] = 'usr/bin/tini'
+        refresh.update_record(row)
         rows.append(row)
     lock = json.loads((GUEST/'inputs.json').read_bytes())
     for name,entry in lock['packages'].items():
@@ -136,13 +138,14 @@ def validate(rows, items):
     require(rows==packages(), 'Wrong package coverage')
     library_terms(items)
     for name in ['sources/musl_1.2.3.orig.tar.gz','INIT-NOTICES.txt','review/v64-source.tar',
-                 'licences/sources/linux_6.1.194-1.dsc','licences/common-licenses/GPL-2',
+                 'licences/sources/linux_6.1.195-1.dsc','licences/common-licenses/GPL-2',
+                 'sources/zstd.patch','licences/emulator/Zstandard-LICENSE',
                  'licences/common-licenses/LGPL-2.1','licences/common-licenses/GPL-3',
                  'licences/emulator/seabios/seabios-rel-1.16.2.tar.gz','NOTICE.txt','BUILD.txt']:
         require(name in items, name)
 
 
-def materials(original, supplement, rust):
+def materials(original, supplement, rust, disk=None, cache=None):
     require(digest(original)==SOURCE and digest(supplement)==SUPPLEMENT,'Source input mismatch')
     rows = packages()
     items = {}
@@ -156,11 +159,33 @@ def materials(original, supplement, rust):
                     'review/static-evidence.json','review/wasm-evidence.json'):
                 items[name] = read(name)
         for row in rows:
-            if row['descriptor'].startswith('licences/'):
+            if row['package'] in (refresh.KERNEL,refresh.HEADERS):
+                items[row['notice']] = (disk/row['package']).read_bytes()
+                require(digest(items[row['notice']])==refresh.NOTICE,'Changed Linux terms')
+                descriptor(items,row['descriptor'],lambda key: (cache/Path(key).name).read_bytes())
+            elif row['descriptor'].startswith('licences/'):
                 items[row['notice']] = read(row['notice'])
                 if row['descriptor'] not in items:
                     descriptor(items,row['descriptor'],read)
-        descriptor(items,'licences/sources/linux_6.1.194-1.dsc',read)
+    # Both standalone and supplemental archives retain conventional .dsc layout.
+    descriptor(items,'licences/sources/linux_6.1.195-1.dsc',lambda key: (cache/Path(key).name).read_bytes())
+    for filename,pin in refresh.PINS.items():
+        if filename.endswith('.deb'):
+            continue
+        require(digest(items['licences/sources/'+filename])==pin,filename)
+    items['sources/zstd.patch'] = (cache/'zstd.patch').read_bytes()
+    require(digest(items['sources/zstd.patch'])==refresh.FIX,'Changed Zstandard fix')
+    with tarfile.open(fileobj=io.BytesIO(items['review/v64-source.tar'])) as tar:
+        require(items['licences/emulator/Zstandard-LICENSE']==tar.extractfile('lib/zstd/LICENSE').read(),
+                'Changed Zstandard licence')
+    key = 'licences/emulator/manifest.json'
+    manifest = json.loads(items[key])
+    manifest['outputs']['v86.wasm'] = dict(sha256=refresh.WASM,bytes=(disk/'refreshed/v86.wasm').stat().st_size)
+    manifest['patches']['zstd.patch'] = refresh.FIX
+    manifest['toolchain']['node'] = json.loads((HERE/'node.json').read_text())
+    items[key] = encode(manifest)
+    evidence = 'review/wasm-evidence.json'
+    items[evidence] = encode(dict(json.loads(items[evidence]),wasm=refresh.WASM))
     with tarfile.open(supplement,'r:') as archive:
         for name in archive.getnames():
             if name=='SHA256SUMS':
@@ -198,11 +223,13 @@ def promote(web, site):
     (site/'profiles.mjs').write_text(loader.replace(OLD,VERSION))
 
 
-def build(original, disk, rust, out):
+def build(original, disk, rust, out, cache):
     out.mkdir()
     site = out/'site'
-    promote(disk/'web',site)
-    items,rows = materials(original,disk/'new-sources.tar',rust)
+    refresh.inputs(cache)
+    refresh.verify(disk/'refreshed')
+    promote(disk/'refreshed',site)
+    items,rows = materials(original,disk/'new-sources.tar',rust,disk,cache)
     for key,value in items.items():
         if key.startswith(('licences/common-licenses/','licences/emulator/','licences/incorporated/',
                            'licences/notices/','licences/c-dev/notices/','notices/','common-licenses/')) or key in (
@@ -212,6 +239,10 @@ def build(original, disk, rust, out):
             path = site/key
             path.parent.mkdir(parents=True,exist_ok=True)
             path.write_bytes(value)
+    sys.path.insert(0,str(REVIEW))
+    import wasm_trace
+    require(wasm_trace.evidence(site)==json.loads(items['review/wasm-evidence.json']),
+            'Changed Rust library or notice coverage')
     (site/'packages.json').write_bytes(encode(rows))
     clients = libraries.records(site)
     (site/'libraries.json').write_bytes(encode(clients))

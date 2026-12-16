@@ -5,7 +5,7 @@ export DEBIAN_FRONTEND=noninteractive PYTHONDONTWRITEBYTECODE=1 GIT_OPTIONAL_LOC
 apt-get update
 apt-get install -y --no-install-recommends ca-certificates curl git jq build-essential python3 python-is-python3 \
   dpkg-dev debian-archive-keyring sqv xz-utils openjdk-21-jre-headless libxml2 libedit2 \
-  libffi8 liblzo2-2 liblz4-1 libxxhash0 libzstd1 zlib1g liblzma5 pkg-config patch bzip2 file
+  libffi8 liblzo2-2 liblz4-1 libxxhash0 libzstd1 zlib1g liblzma5 pkg-config patch bzip2 file unzip
 mkdir /tools /work
 cd /tools
 download() { curl -fsSL --proto '=https' --retry 4 "$1" -o "$2"; }
@@ -20,22 +20,29 @@ download https://deb.debian.org/debian/pool/main/s/squashfs-tools/squashfs-tools
 sha256sum -c /ci/tools.sha256
 for package in *.deb; do dpkg-deb -x "$package" /tools; done
 download https://static.rust-lang.org/rustup/archive/1.29.3/x86_64-unknown-linux-gnu/rustup-init rustup-init
-download https://nodejs.org/dist/v24.17.0/node-v24.17.0-linux-x64.tar.xz node.tar.xz
+node_lock=/source/platform/distribution/rc3/node.json
+download "$(jq -er .url "$node_lock")" node.tar.xz
+echo "$(jq -er .sha256 "$node_lock")  node.tar.xz" | sha256sum -c -
 sha256sum -c - <<'HASHES'
 b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55  rustup-init
-ab343a1b747c7cbf3630dfd7dbf818c5423fab2eb4f5ad1afc896f6bd121a917  node.tar.xz
 HASHES
 chmod +x rustup-init
 ./rustup-init -y --no-modify-path --default-toolchain 1.97.0 --profile minimal --component rust-docs --target wasm32-unknown-unknown
 tar xf node.tar.xz
-export PATH="/tools/node-v24.17.0-linux-x64/bin:$HOME/.cargo/bin:$PATH"
+export PATH="/tools/node-v$(jq -er .version "$node_lock")-linux-x64/bin:$HOME/.cargo/bin:$PATH"
 cp /ci/package*.json .
 npm ci --ignore-scripts --no-audit --no-fund
-node_modules/.bin/playwright-core install --with-deps chromium
+node_modules/.bin/playwright-core install-deps chromium
+# Pin the full browser used by channel chromium, including the historical smoke test.
+export PLAYWRIGHT_BROWSERS_PATH=/tools/browsers
+download https://storage.googleapis.com/chrome-for-testing-public/160.0.8195.19/linux64/chrome-linux64.zip chrome.zip
+echo 'ba295919382ff9695960754ef033405f1143183b7e2801aeafa73371850e7e88  chrome.zip' | sha256sum -c -
+unzip -q chrome.zip -d "$PLAYWRIGHT_BROWSERS_PATH/chromium-1259"
 export NODE_PATH=/tools/node_modules
 CHROMIUM=$(node -p "require('playwright').chromium.executablePath()")
 export CHROMIUM
 test -x "$CHROMIUM"
+"$CHROMIUM" --version | grep -F 160.0.8195.19
 export PATH="/tools/usr/lib/llvm-18/bin:/tools/usr/bin:$PATH"
 export LD_LIBRARY_PATH=/tools/usr/lib/x86_64-linux-gnu
 # Maven Central rate-limits shared runner addresses. Route this single

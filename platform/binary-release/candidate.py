@@ -8,20 +8,20 @@ import tarfile
 
 HERE = Path(__file__).resolve().parent
 RC3 = Path.cwd()/'platform/distribution/rc3' if HERE == Path('/delivery') else HERE.parent/'distribution/rc3'
-INPUT = 'b28362ed0c79d34ebd2e3f355e41e517fa22b2c45afe1510fcce0c21c28168d4'
+INPUT = 'aa57d52019c38cd3cd599a8f59b7f9c8a34d17a85ec5cd59077a39e24fec399c'
 VERSION = '0.1.0-rc.3'
-PIN = '378e524fad923b7b5af691478e21078df637b9a9b93b84e920d35c2b8a380c43'
+PIN = '5afb5426d1bd59dcf086efba0572d5a9e86df953cf81e4233a2f371e818e06b6'
 COMPLETE = 'complete-corresponding-source.tar'
 OFFLINE = 'complete-offline-release.tar'
 SOURCES = {
-    'base-corresponding-source.tar': (419133440, 'a66153d63b6749290a00d6de6ac42094a8b19c8f9bb979d178d1bc19428e0876'),
-    'c-dev-corresponding-source.tar': (658155520, '6b158daf62d924e323aabd036bb4274bb46ffd31efeb87357c074e58b1ca0374'),
-    COMPLETE: (816220160, '65ca11617dff69bbe576cf9a4b9e4a4dd39a079e33a922814442a311e223c20c'),
+    'base-corresponding-source.tar': (419184640, 'e45e96507abd4550a552e108e7efd3e63b4a15c1c5d5718406378f7c1b1c3012'),
+    'c-dev-corresponding-source.tar': (658176000, '9eee64f56e50a4ccb39b15666c1388a8ea77924428f7289b8b451051048a11bc'),
+    COMPLETE: (816271360, '20f28a800b7cd161bba46823f44fc3b7c4fbdb9ced596bb67b6d5a4206a805d8'),
 }
 BINARY = {
     'SHA256SUMS': (388, PIN),
-    'output.sha256': (65, '7d262d6dae0d2a5443d24607ce0365b119a1ce03da19b83b3631e6381eb5b40b'),
-    OFFLINE: (1072005120, 'e6b71a98cab105845e668b441a1e558b7b66e5131f0784919612a3146f625580'),
+    'output.sha256': (65, 'eb5945bdf2f96dd3db77d75fb40def3286d0edd2ca81a5be9d3bcc889880fdd4'),
+    OFFLINE: (1072066560, '7185eb3c794ef099acadc1d5269278813cd38b99f4fb85e1c11cb9595cceddb3'),
 }
 SOURCES.update({k:BINARY[k] for k in ('SHA256SUMS','output.sha256')})
 FILES = SOURCES | BINARY

@@ -10,7 +10,7 @@ its external SHA256SUMS, byte-identical to [expected.sha256](expected.sha256).
 
 From a clean checkout on Linux amd64 with Bash, Docker, Git and Python 3.11+
 run the read-only [production job](../../.github/workflows/v64-release.yml)
-or run the frozen checksum-only variant locally with upstream access.
+or run the current wrapper locally with upstream access.
 
 ```bash
 set -eu
@@ -18,7 +18,7 @@ export GITHUB_WORKSPACE="$PWD"
 export GITHUB_SHA="$(git rev-parse HEAD)"
 export RUNNER_TEMP="$(mktemp -d)"
 export GITHUB_STEP_SUMMARY="$RUNNER_TEMP/summary"
-bash platform/corrections/verify.sh
+bash platform/source-release/build.sh
 ```
 
 The wrapper retains the production Docker image, curated recipient
@@ -70,3 +70,8 @@ upstream source package consists solely of plain text.
 
 A successful build does not determine whether rights continue, establish
 delivery to earlier recipients or authorise a successor release.
+
+For security rebuilds after e8376b4, use the current wrapper above.
+It mounts the frozen recipe for assembling the historical tar separately
+from the current production build. The original verify.sh is retained
+for recipients reproducing that frozen tree only.

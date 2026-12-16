@@ -1,4 +1,20 @@
 # Production integration evidence
+## 2026-12-16 · rc.3 security refresh
+
+The [reviewed security inputs](SECURITY.md) replace the previous private
+runtime. Base and C development booted locally under Chrome for Testing
+160.0.8195.19. The base made no requests to the development layer. Both
+passed shell editing and service recovery. C passed 9p import, pkg-config,
+shared and static linking and Hello, C! Two fresh WebAssembly builds matched
+b43a4c824d0c6f08965de0f2eb679e7da0a2d52c39617f76f4f6ccc131203b35.
+The local private assembly inventory is
+`aa57d52019c38cd3cd599a8f59b7f9c8a34d17a85ec5cd59077a39e24fec399c`.
+The separate six-file delivery inventory is
+`5afb5426d1bd59dcf086efba0572d5a9e86df953cf81e4233a2f371e818e06b6`.
+Use the new head's PR evidence for full production CI and independent
+assessment. The earlier records below refer to superseded inputs.
+All distribution decisions remain on hold.
+
 
 Branch integration/v64-busybox-free starts at 1f0804b, the verified Bash
 guest experiment. Only the private verification path may consume the

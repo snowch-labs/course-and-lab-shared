@@ -100,6 +100,13 @@ def build(root, review, cache):
         shutil.copytree(cache, work / "cache")
     subprocess.run([sys.executable, guest / "build.py", "--build-dir", work,
                     *(["--offline"] if cache else [])], check=True)
+    # preflight copied the verified historical files into disposable storage.
+    # Use a patched build tool without changing the original archive recipe,
+    # its expected output bytes or any of the six emulator patches.
+    manifest = emulator / "manifest.json"
+    settings = json.loads(manifest.read_bytes())
+    settings["toolchain"]["node"] = json.loads((bundle.HERE/"rc3/node.json").read_bytes())
+    manifest.write_text(json.dumps(settings))
     v64 = root / "v64"
     subprocess.run(["bash", emulator / "build.sh", v64], check=True)
     subprocess.run(["node", emulator / "scripts/check.mjs", v64], check=True)

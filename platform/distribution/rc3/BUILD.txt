@@ -9,7 +9,12 @@ parts. Retain Debian patches, packaging rules, configurations and notices.
 See recipe/platform/distribution/rc3/README.md for the build sequence.
 The build/ directory records original assembly inputs. The corresponding
 v64 source export is review/v64-source.tar. Apply the ordered patches under
-build/platform/machine/v64. Preserve the firmware source, configuration
+build/platform/machine/v64. Then apply sources/zstd.patch to the
+amalgamation as shown in recipe/platform/distribution/rc3/wasm.sh.
+See SECURITY.md in that recipe directory for the exact pins and provenance.
+Use the updated Linux and signed Linux descriptors under licences/sources
+for the shipping kernel. The rc.2 materials in build/ are historical.
+Preserve the firmware source, configuration
 and notices under licences/emulator. The new guest overlay recipe is
 under recipe/platform/experiments/musl-boot. See debian/files.json and
 inputs.json there. The init source is minimal/init.c. To relink either
