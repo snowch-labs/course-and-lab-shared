@@ -108,3 +108,19 @@ class Delivery(TestCase):
                         self.assertTrue(info.isfile())
                         self.assertEqual(assets.hashlib.file_digest(bundle.extractfile(info),'sha256').hexdigest(),pin)
                 assets.validate(files,lambda n:bundle.extractfile(n).read(),layer)
+
+    def test_profile_scope_and_retention(self):
+        import guard
+        guard.check_profile('base','base',self.record)
+        guard.check_profile('c-dev','complete',self.record)
+        for pair in [('c-dev','c-dev'),('c-dev','base'),('base','supplement'),('x','complete')]:
+            with self.assertRaisesRegex(ValueError,'coverage'):
+                guard.check_profile(*pair,self.record)
+        with self.assertRaisesRegex(ValueError,'hold'):
+            guard.release_gate(self.record)
+        with self.assertRaises(ValueError):
+            guard.retained([])
+        verifier = mock.Mock(side_effect=[None,ValueError('old asset lost')])
+        with self.assertRaisesRegex(ValueError,'lost'):
+            guard.retained([self.record,copy.deepcopy(self.record)],verifier)
+        self.assertEqual(verifier.call_count,2)

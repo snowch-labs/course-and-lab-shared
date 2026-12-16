@@ -99,3 +99,82 @@ All five local acceptance groups passed, including synthetic responses
 and real archive readback. The links target unpublished assets. Anonymous
 public source availability, independent reproducibility, static object
 classification, delivery approval and retention remain unresolved.
+
+## Reproduce privately
+
+Use the branch fix/v64-source-remediation. Debian amd64, Python 3.12,
+Debian archive keyring and sqv, curl, xz, dpkg-dev, make, GCC, binutils,
+unsquashfs, zstd, Git, Node 22+ and Chromium were used. Install the existing
+locked Playwright dependency from templates/minimal-lab/tests. The original
+build caches are content-addressed by .deb SHA-256. The checkout argument
+is the matching patched v64 checkout with the upstream commit available and
+its five built JS and Wasm outputs. Use private scratch outside the repository.
+From platform/correspondence with archive, guest_cache, c_cache and checkout
+set, run the following. Keep all generated outputs private.
+
+```bash
+set -eu
+umask 077
+export PYTHONDONTWRITEBYTECODE=1
+work=$(mktemp -d)
+printf '%s  %s\n' d4a0bf4d869dacc4edbff1065481b1fa1a72f31b7ff37e8c8a1a4913fb65882a "$archive" | sha256sum -c -
+python3 inventory.py "$archive" "$work" "$guest_cache" "$c_cache"
+cmp packages.json "$work/packages.json"
+python3 history.py "$work"
+python3 dev.py "$work"
+python3 ../c-dev/site_export.py "$archive" "$(cut -d' ' -f1 ../distribution/rc2/SHA256SUMS)" "$work/sites"
+python3 extras.py "$work" "$work/sites/v64-0.1.0-rc.2" "$guest_cache"
+for name in historic dev extra; do cmp "$name.json" "$work/$name.json"; done
+python3 trace.py "$work" "$guest_cache"
+python3 provenance.py "$archive" "$checkout"
+tar -xf "$archive" -C "$work" runtime/guest/{dns,c-dev}.sqfs
+python3 scan.py "$work"
+cmp elf.json "$work/elf.json"
+src=$work/sites/v64-base-sources-0.1.0-rc.2/licences/sources
+bash relink.sh "$work" "$src"
+bash busybox.sh "$work" "$src" "$c_cache/74a9d4063a3f3a6d1851b0d7fb894b5612a5ec2f10cae48a7733ba9ab2e2dfe1"
+for i in 1 2; do python3 assets.py "$archive" "$work" "$checkout" "$work/set$i"; done
+cmp "$work/set1/SHA256SUMS" "$work/set2/SHA256SUMS"
+ASSETS="$work/set1" python3 -m unittest -v
+python3 delivery.py "$archive" "$work/set1" "$work/preview"
+python3 guard.py "$work/preview"
+export NODE_PATH="$PWD/../../templates/minimal-lab/tests/node_modules"
+export CHROMIUM=/usr/bin/chromium
+python3 -m http.server 8432 --directory "$work/preview" --bind 127.0.0.1 &
+pid=$!
+trap 'kill "$pid" 2>/dev/null || true' EXIT
+sleep 1
+node browser.cjs
+node ../profiles/browser.cjs http://127.0.0.1:8432/
+```
+
+The first verification of rc.2 also streamed the actual public URL through
+curl -fsSL with --proto '=https' and --proto-redir '=https' into sha256sum.
+The calculated digest matched the private copy exactly. Site staging uses
+the original Pages proposal's inventory guard before adding the local review
+index. Existing sibling exporter and original release notices are untouched.
+
+## Additional evidence and blockers
+
+- The signed Debian 12.14 index matches the three exact package hashes.
+  Inside the authenticated tini package, changelog.Debian.amd64.gz
+  independently states it was rebuilt against glibc 2.36-9+deb12u12.
+  The separate buildinfo signature was not independently authenticated.
+  This does not affect the signed binary changelog evidence.
+- The scenario compiler runs exec tini by name.
+  Its namespace tests expect PID 1 and signal behaviour. Retain dynamic
+  tini even if static removal is eventually approved.
+- All seven final output digests matched the emulator manifest, five matched
+  the local built files, and both firmware ROMs rebuilt byte-for-byte from
+  supplied SeaBIOS sources. Independently rebuilding the entire Wasm and
+  Debian toolchain remains outside this evidence.
+- Fast single-thread Zstandard level 1 compressed the 856,104,960-byte
+  complete tar to 830,642,339 bytes. Retain plain tar for this draft.
+- [Operating policy, correction plan and wording](RETENTION.md) requires
+  owner and legal decisions. The guard rejects release while the record
+  is unapproved or classifications remain open. These local checks are
+  separate from protected release CI. Never treat them as publication approval.
+  The retained-release verifier is pinned to this one proposed asset set.
+  Validate each additional release against its own reviewed lock and URLs.
+  Anonymous delivery of future files is simulated only. No weekly check
+  has been scheduled.
