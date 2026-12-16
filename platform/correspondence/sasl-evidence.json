@@ -1,0 +1,14 @@
+{
+  "c-dev/usr/lib/x86_64-linux-gnu/libsasl2.so.2.0.25": [
+    "_sasl_MD5Final",
+    "_sasl_MD5Init",
+    "_sasl_MD5Update"
+  ],
+  "c-dev/usr/lib/x86_64-linux-gnu/sasl2/libsasldb.so.2.0.25": [],
+  "compatibility_targets": [
+    "libntlm",
+    "libpassdss",
+    "libsrp"
+  ],
+  "generated_header": "3cc424db99ce0f13bec132ce7d2f2da3d667837a673b1cd6614f8626845c56be"
+}

@@ -22,8 +22,9 @@ terms even when no additional advertising statement is proposed.
   libc does not cover those two historical builds. Review the combination
   under the applicable GPLv2 and LGPL provisions, including the possible
   LGPL 2.1 section 3 route for covered files and section 6 relinking options.
-  Do not elect a different licence on behalf of recipients. Test a modified
-  library in a locally rebuilt guest before relying on replacement rights.
+  Do not elect a different licence on behalf of recipients. The private guest test below demonstrates a
+  local relink without changing the verified boot disk. It does not
+  replace initramfs testing of a modified PID 1.
 - Both static link maps use libgcc and libgcc_eh. See rebuild.json and the
   GCC source descriptor. The Debian GCC notice lists libgcc, libatomic,
   libgomp, libitm, libssp, libstdc++ and libobjc among runtime families.
@@ -46,15 +47,50 @@ terms even when no additional advertising statement is proposed.
   Do not treat the read-only public disk or its production checksum as
   the only way to use a modified version.
 
+### Replacement results and GCC source terms
+
+replacement.py adds a constructor to a copy of libc-start.o in each
+historical libc.a, relinks the rebuilt application objects, checks the
+link maps and exercises both outputs on the host. In private Chromium,
+replacement.cjs supplied the files over virtio-9p. The verified base guest
+printed both markers, ran BusyBox echo and reported the tini version.
+The original dynamic BusyBox diagnostic changed only for the invocation
+using the modified u15 libc.so.6 through LD_LIBRARY_PATH. Controls before
+and after used the original diagnostic. This covers ordinary process-local
+replacement, leaving other libraries, plugins, privileged execution and
+boot image replacement for separate review.
+
+object-terms.json maps the eight distinct static libgcc and libgcc_eh
+member names to candidate source files in the pinned GCC 12 tar. addtf3,
+letf2, multf3 and unordtf2 have LGPL 2.1-or-later terms with express
+permission for linked combinations. Keep the remaining conditions for
+standalone redistribution or modification. sfp-exceptions and three unwind
+sources refer to GCC Runtime Library Exception 3.1. No matching patch
+target appeared in the scanned Debian patch headers. Source names and
+local link maps cannot establish which headers, preprocessed code or
+compiler plugins the original builders used.
+
 ## B. Generated and embedded code
 
 Node and Closure are host build tools for the emulator. The guest toolchain
 is distributed separately. Six patches, five local output comparisons and
 two rebuilt SeaBIOS ROMs document provenance. Retain both v64 licences,
-SoftFloat and Zstandard notices. Inspect helper code emitted by Closure and
-the Wasm link for compiler-builtins, libm, stdarch and exception scope.
-The dlmalloc and hashbrown version markers match the supplied Rust notices.
-Code paths and an application lockfile alone cannot establish completeness.
+SoftFloat and Zstandard notices. With Closure v20210601,
+disabling library injection and polyfill rewriting reproduced all four
+shipped JS hashes. See closure-evidence.json. This comparison addresses
+the two compiler features only. Retain all input licences.
+
+Wasm contains compiler-builtins, libm and core_arch path markers for
+the recorded compiler revision. dlmalloc and hashbrown markers match
+the existing Rust inventory. The additional compiler-builtins and libm
+texts include the LLVM exception and individual math attributions.
+Retain both core_arch licences. rust_terms.py also collects marked
+comment blocks from 72 files in the two builtins source trees and
+the wasm32 core_arch scan. This deliberately includes more than a
+function-level link analysis would identify. It cannot establish a
+complete object graph. Keep the original Rust copyright inventory.
+The Rust source package digest comes from the local rustup toolchain
+manifest. This check does not independently authenticate that manifest.
 
 For the optional infrastructure disk, retain all 21 runc Built-Using source
 sets, including go-md2man, blackfriday and netns. The other 18 have matching
@@ -66,13 +102,21 @@ The dedicated scan does not classify every vendored file by filename.
 
 ## C. Attribution and documentation
 
-- The C guest ships the SASL database plugin and core library. Neither
-  declares a direct dependency on libcrypto or libssl. The build uses a
-  KTH generator for md5global.h and conditionally links crypto-compat.
-  Verify generated material, static inclusions and actual promotional text
-  before selecting KTH, historical OpenSSL, Eric Young or Tim Hudson wording.
-  Preserve CMU, NetBSD and Bill Paul acknowledgements as described in
-  obligations.json. OpenSSL 3 alone does not resolve these older conditions.
+- Both shipped SASL libraries lack direct libcrypto and libssl dependencies.
+  Debian-patched plugin rules reference CRYPTO_COMPAT_OBJS for NTLM,
+  PASSDSS and SRP, none installed. The implementation is guarded below
+  OpenSSL 1.1.0. Synthetic version checks at 1.1.0 and 3.0 produced no
+  code. These probes do not attest to the original build flags. Preserve
+  the complete historical OpenSSL and SSLeay terms in the source records.
+  Review Eric Young, Tim Hudson and OpenSSL clauses before advertising
+  those source components or adding plugins.
+- The installed core exports the three functions from the implementation
+  derived from the RSA Data Security, Inc. MD5 Message-Digest Algorithm.
+  Debian build rules include that file and the KTH-derived generator for
+  its type header. The local generator emitted typedefs and macros.
+  Keep RSA identification and KTH credit for the bundled source and
+  generator. This does not imply that the generator itself is installed.
+  Keep CMU, NetBSD and Bill Paul acknowledgements.
 - The libbsd Provos manual is absent. libwrap imports strcasecmp from glibc.
   Selected USC notices occur in ksu, which is absent. Kerberos DB2 is
   separate from the installed Berkeley DB library. Preserve original
@@ -92,7 +136,7 @@ The dedicated scan does not classify every vendored file by filename.
 
 ## Owner and independent review
 
-Review the three questions above against the exact locked artifacts and
+Review the three evidence sections above against the exact locked artifacts and
 actual communications. Record the reviewer, evidence, scope, outcome and
 remaining limits. Decide separately how to correct prior distribution and
 whether anonymous Pages plus Releases delivery gives equivalent access.

@@ -1,8 +1,8 @@
 # Browser Linux source correction, private review
 
 The original investigation used the modular staging proposal in PR #11.
-This follow-up starts at 9779fea on main. See the [three outstanding
-review questions](ASSESSMENT.md). No release or hosting change is approved.
+This follow-up starts at 9779fea on main. See the [technical assessment and
+remaining decisions](ASSESSMENT.md). No release or hosting change is approved.
 Only evidence and tooling are tracked here.
 
 Start with the [ranked review and archive digests](REVIEW.md). The checkpoints below are chronological.
@@ -57,11 +57,11 @@ NOTICE remain unchanged. Review assets are separate and **not approved**.
 
 | Asset | Tar bytes | Entries before checksums | Unique data members |
 | --- | ---: | ---: | ---: |
-| Base | 528,701,440 | 632 | 581 |
-| C supplement | 684,503,040 | 355 | 305 |
-| Complete sources | 856,627,200 | 897 | 727 |
-| Offline | 1,137,786,880 | 912 | 742 |
-| Corrective supplement | 81,049,600 | 358 | 307 |
+| Base | 528,814,080 | 647 | 596 |
+| C supplement | 684,533,760 | 365 | 315 |
+| Complete sources | 856,729,600 | 912 | 742 |
+| Offline | 1,137,899,520 | 927 | 757 |
+| Corrective supplement | 81,162,240 | 373 | 322 |
 
 Hardlinks preserve conventional descriptor-relative filenames for identical
 bytes with matching modes. The original offline runtime members appear only
@@ -95,9 +95,9 @@ distinguish clauses requiring more evidence. No copyright finding follows
 just from a keyword in a package notice. The raw package notices and
 licence texts stay available on the local review site.
 
-The local modular preview is 259,579,562 bytes. Chromium keyboard access
+The local modular preview is 259,652,234 bytes. Chromium keyboard access
 to the notices and both direct download links passed before any boot.
-All twelve local acceptance tests passed, including synthetic responses
+All nineteen local acceptance tests passed, including synthetic responses
 and real archive readback. The links target unpublished assets. Anonymous
 public source availability, independent reproducibility, static object
 classification, delivery approval and retention remain unresolved.
@@ -144,11 +144,25 @@ tar -xOf "$archive" SHA256SUMS > "$work/archive-SHA256SUMS"
 python3 rebuild.py "$work" "$src" "$cache"
 bash relink.sh "$work" "$src"
 bash busybox.sh "$work" "$src" "$c_cache/74a9d4063a3f3a6d1851b0d7fb894b5612a5ec2f10cae48a7733ba9ab2e2dfe1"
+# Pinned with the Rust 1.97.0 x86_64 Linux rustup component manifest.
+rust="$work/rust-src-1.97.0.tar.xz"
+curl --fail --location --proto '=https' --proto-redir '=https' -o "$rust" \
+  https://static.rust-lang.org/dist/2026-07-09/rust-src-1.97.0.tar.xz
+python3 rust_terms.py "$rust" > "$work/rust-terms.json"
+cmp rust-terms.json "$work/rust-terms.json"
+python3 object_terms.py "$src" > "$work/object-terms.json"
+cmp object-terms.json "$work/object-terms.json"
+tar -xf "$archive" -C "$work/audit" --wildcards 'licences/c-dev/sources/cyrus-sasl2_*'
+python3 sasl_check.py "$work/audit" > "$work/sasl-evidence.json"
+cmp sasl-evidence.json "$work/sasl-evidence.json"
 for i in 1 2; do python3 assets.py "$archive" "$work" "$checkout" "$work/set$i"; done
 cmp "$work/set1/SHA256SUMS" "$work/set2/SHA256SUMS"
 ASSETS="$work/set1" python3 -m unittest -v
 python3 delivery.py "$archive" "$work/set1" "$work/preview"
 python3 guard.py "$work/preview"
+# The trusted, patched checkout needs its pinned Closure jar and Java.
+python3 closure_check.py "$checkout" "$work/preview" > "$work/closure-evidence.json"
+cmp closure-evidence.json "$work/closure-evidence.json"
 export NODE_PATH="$PWD/../../templates/minimal-lab/tests/node_modules"
 export CHROMIUM=/usr/bin/chromium
 python3 -m http.server 8432 --directory "$work/preview" --bind 127.0.0.1 &
@@ -157,6 +171,14 @@ trap 'kill "$pid" 2>/dev/null || true' EXIT
 sleep 1
 node browser.cjs
 node ../profiles/browser.cjs http://127.0.0.1:8432/
+# Fresh rebuild.py trees only. Use a scratch path without spaces.
+tini_root=$(dirname "$work"/compare-*/tini.o)
+busy_root=$(dirname "$work"/compare-*/source/b/static/busybox_unstripped.map)
+python3 replacement.py "$tini_root" "${busy_root%/source/b/static}" \
+  "$work/audit/runtime/guest/base.sqfs" "$work/probes"
+node replacement.cjs "$work/probes"
+python3 ../profiles/stage.py "$archive" "$work/original-site"
+python3 boot_replacement.py "$work/original-site" "$work/probes/busybox"
 ```
 
 The first verification of rc.2 also streamed the actual public URL through
@@ -164,6 +186,13 @@ curl -fsSL with --proto '=https' and --proto-redir '=https' into sha256sum.
 The calculated digest matched the private copy exactly. Site staging uses
 the original Pages proposal's inventory guard before adding the local review
 index. Existing sibling exporter and original release notices are untouched.
+
+The replacement checks use purpose-built, private binaries. The first
+supplies files over virtio-9p and the second runs a separate loopback
+server with a temporary initramfs and matching local pins. It verifies
+the original profile first. Neither output belongs in a release or
+public site. Only the first probe is bundled in the review archives.
+The boot integration check lives in this checkout.
 
 ## Additional evidence and blockers
 
@@ -179,8 +208,8 @@ index. Existing sibling exporter and original release notices are untouched.
   the local built files, and both firmware ROMs rebuilt byte-for-byte from
   supplied SeaBIOS sources. Independently rebuilding the entire Wasm and
   Debian toolchain remains outside this evidence.
-- Fast single-thread Zstandard level 1 compressed the 856,627,200-byte
-  complete tar to 830,778,802 bytes. Retain plain tar for this draft.
+- Fast single-thread Zstandard level 1 compressed the 856,729,600-byte
+  complete tar to 830,785,877 bytes. Retain plain tar for this draft.
 - [Operating policy, correction plan and wording](RETENTION.md) requires
   owner and legal decisions. The guard rejects release while the record
   is unapproved or classifications remain open. These local checks are

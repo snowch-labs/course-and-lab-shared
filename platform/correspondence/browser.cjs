@@ -29,6 +29,12 @@ async function main() {
       assert.equal(await page.locator('a[href="'+entry.url+'"]').count(),1);
     }
     for (const text of ['Bill Paul','NetBSD','Carnegie Mellon','sha256sum']) assert(body.includes(text));
+    for (const [name,digest] of Object.entries(require('./rust-terms.json'))) {
+      assert.equal(await page.locator('a[href="'+name+'"]').count(),1);
+      const response = await page.request.get(site+name,{maxRedirects:0});
+      assert.equal(response.status(),200);
+      assert.equal(require('node:crypto').createHash('sha256').update(await response.body()).digest('hex'),digest);
+    }
     const notices = page.locator('a[href$="-NOTICE.txt"]');
     assert.equal(await notices.count(),2);
     const pins = Object.values(require('./upstream-notices.json')).flatMap(Object.values);

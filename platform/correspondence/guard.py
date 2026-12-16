@@ -1,5 +1,6 @@
 """Read-only review checks. Publication is not an operation of this module."""
 import json
+import rust_terms
 from pathlib import Path
 import sys
 
@@ -18,7 +19,7 @@ def check_site(root):
     original = json.loads((HERE.parent/'profiles/rc2.lock.json').read_text())
     record = json.loads((root/'sources.json').read_text())
     check(record)
-    if stage.digest(root/'SHA256SUMS')!='04b15b1cc0f198022e59e2beadff90405fc74175372424df511226131427fb12':
+    if stage.digest(root/'SHA256SUMS')!='35a848ed930e70166a0dab90a2036b63fe2bf400f10b4234464a0a3a7e98aa82':
         raise ValueError('Unreviewed site inventory')
     if (original['archive']!=PIN or stage.inventory(root)!=(root/'SHA256SUMS').read_text()
             or stage.digest(root/'profiles.mjs')!=original['loader']):
@@ -28,6 +29,9 @@ def check_site(root):
     import rights
     rights.validate({p.relative_to(root).as_posix():stage.digest(p)
                      for p in (root/'licences/incorporated').glob('*.txt')})
+    for path,pin in rust_terms.pins().items():
+        if f'href="{path}"' not in info or stage.digest(root/path)!=pin:
+            raise ValueError('Missing Rust terms '+path)
     for path,(_,_,pin) in rights.notices().items():
         if f'href="{path}"' not in info or stage.digest(root/path)!=pin:
             raise ValueError('Missing upstream notice '+path)

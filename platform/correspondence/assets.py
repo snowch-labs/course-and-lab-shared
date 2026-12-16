@@ -2,6 +2,7 @@
 import hashlib
 import io
 import json
+import rust_terms
 from pathlib import Path
 import re
 import subprocess
@@ -13,11 +14,15 @@ from inventory import PIN, fingerprint
 HERE = Path(__file__).resolve().parent
 REV = '0937c5bde65f49e890de740040a76f2d5d80faea'
 LAYERS = ['base','c-dev','complete','offline','supplement']
-REVIEW = ['scan_notices.py','scan_dependencies.py','upstream-notices.json','dependencies.json','ASSESSMENT.md',
+REVIEW = ['sasl_check.py','sasl-evidence.json','rust_terms.py','rust-terms.json','object_terms.py','object-terms.json',
+          'replacement.py','replacement.cjs','closure_check.py','closure-evidence.json',
+          'scan_notices.py','scan_dependencies.py','upstream-notices.json','dependencies.json','ASSESSMENT.md',
           'compare.sh','rebuild.py','rebuild.json','archive-inventory.sha256','rights.py','copyright-lock.json','static-evidence.json','go-evidence.json',
           'wasm-evidence.json','attribution.json','RETENTION.md','historic.json','extra.json','dev.json','history.py','dev.py','extras.py','relink.sh','busybox.sh',
           'packages.json','obligations.json','elf.json','inventory.py','scan.py','assets.py','NOTICE.txt','BUILD.txt','delivery.py','launch.mjs']
-ACK = ('NetBSD Foundation, Inc. and its contributors.', 'developed by Bill Paul.',
+ACK = ('derived from the RSA Data Security, Inc. MD5 Message-Digest Algorithm.',
+       'Kungliga Tekniska Högskolan and its contributors.',
+       'NetBSD Foundation, Inc. and its contributors.', 'developed by Bill Paul.',
        'Computing Services at Carnegie Mellon University (http://www.cmu.edu/computing/).')
 
 
@@ -44,12 +49,16 @@ def validate(files, data, layer):
         raise ValueError('Required acknowledgement missing')
     if layer!='c-dev':
         rights.validate(files)
+        for path,pin in rust_terms.pins().items():
+            if files.get(path)!=pin:
+                raise ValueError('Missing or changed Rust terms '+path)
         for name,(_,_,pin) in rights.notices().items():
             if files.get(name)!=pin:
                 raise ValueError('Missing or changed upstream NOTICE '+name)
         for record in ('dependencies.json','upstream-notices.json','ASSESSMENT.md'):
             require('review/'+record)
-        for name in ('review/compare.sh','review/rebuild.py','review/rebuild.json','review/archive-inventory.sha256',
+        for name in ('review/replacement.py','review/replacement.cjs','review/object-terms.json',
+                     'review/closure-evidence.json','review/rust-terms.json','review/compare.sh','review/rebuild.py','review/rebuild.json','review/archive-inventory.sha256',
                      'review/rights.py','review/copyright-lock.json','review/go-evidence.json',
                      'review/static-evidence.json','review/wasm-evidence.json','review/attribution.json',
                      'review/relink.sh','review/busybox.sh','review/dev.py','review/history.py','review/BUILD.txt','review/v64-source.tar',
@@ -97,6 +106,7 @@ def build(archive, work, repo, out, layers=LAYERS):
     out.mkdir(exist_ok=True)
     addition = {'review/'+p:(HERE/p).read_bytes() for p in REVIEW}
     addition.update(rights.collect(work))
+    addition.update(rust_terms.collect(work/'rust-src-1.97.0.tar.xz'))
     addition['review/v64-source.tar'] = source_tree(repo)
     if digest(addition['review/v64-source.tar']) != '598bba2e87ab53733704e8b672c33e20f8554c6f38c69767f4359f73cc756a83':
         raise ValueError('Unrecognised source export')

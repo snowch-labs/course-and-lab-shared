@@ -2,6 +2,7 @@
 import hashlib
 from html import escape
 import json
+import rust_terms
 from pathlib import Path
 import ssl
 import tarfile
@@ -88,6 +89,7 @@ section{padding-block:1rem;border-top:1px solid #888}pre{white-space:pre-wrap;ov
     # Read only exact reviewed members from the already digest-checked base asset.
     pins = json.loads((HERE/'copyright-lock.json').read_text())
     rights.validate(pins)
+    pins.update(rust_terms.pins())
     pins.update({path:entry[2] for path,entry in rights.notices().items()})
     (root/'licences/incorporated').mkdir()
     local = '<h2>Additional copyright records</h2><ul>'

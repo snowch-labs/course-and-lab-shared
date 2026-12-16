@@ -288,3 +288,73 @@ class Delivery(TestCase):
                     del damaged[key]
                 with self.assertRaisesRegex(ValueError,'upstream NOTICE'):
                     assets.validate(damaged,lambda name:Path(name[7:]).read_bytes(),'complete')
+
+    def test_rust_materials(self):
+        import rust_terms
+        import tempfile
+        from reconcile import inventory
+        pins = rust_terms.pins()
+        self.assertEqual(set(pins),{rust_terms.PREFIX+n+'.txt'
+                                   for n in [*rust_terms.FILES.values(),'file-credits']})
+        with tempfile.TemporaryDirectory() as folder:
+            archive = Path(folder)/'wrong.tar.xz'
+            archive.write_bytes(b'untrusted')
+            with self.assertRaisesRegex(ValueError,'Wrong rust-src'):
+                rust_terms.collect(archive)
+        for prefix in ('base-corresponding-source','complete-corresponding-source',
+                       'complete-offline-release','supplement-corresponding-source'):
+            files = inventory(Path('inventories',prefix+'.tar.inventory').read_text())
+            for key,pin in pins.items():
+                self.assertEqual(files[key],pin)
+                for value in (None,'0'*64):
+                    bad = files.copy()
+                    if value:
+                        bad[key] = value
+                    else:
+                        del bad[key]
+                    with self.assertRaisesRegex(ValueError,'Rust terms'):
+                        assets.validate(bad,lambda name:Path(name[7:]).read_bytes(),'complete')
+
+    def test_linked_members(self):
+        import object_terms
+        expected = object_terms.sources()
+        entries = json.loads(Path('object-terms.json').read_text())
+        self.assertEqual(set(entries),set(expected))
+        self.assertEqual(len(entries),8)
+        for name,row in entries.items():
+            for key,value in expected[name].items():
+                self.assertEqual(row[key],value)
+            self.assertRegex(row['sha256'],r'^[0-9a-f]{64}$')
+            if name.startswith('libgcc/soft-fp/'):
+                self.assertIn('LGPL-2.1-or-later',row['terms'])
+            else:
+                self.assertIn('GCC-exception-3.1',row['terms'])
+
+    def test_scoped_evidence(self):
+        from reconcile import inventory
+        files = inventory(Path('inventories/complete-corresponding-source.tar.inventory').read_text())
+        for name in ('replacement.py','replacement.cjs','closure-evidence.json','rust-terms.json',
+                     'object-terms.json','sasl-evidence.json','obligations.json','NOTICE.txt','BUILD.txt'):
+            self.assertEqual(files['review/'+name],assets.digest(Path(name).read_bytes()))
+        links = json.loads(Path('closure-evidence.json').read_text())
+        self.assertEqual(len(links),4)
+        offline = inventory(Path('inventories/complete-offline-release.tar.inventory').read_text())
+        self.assertEqual(links,{'build/'+Path(k).name:v for k,v in offline.items()
+                                if k.startswith('runtime/v64/') and k.endswith(('.js','.mjs'))})
+        sasl = json.loads(Path('sasl-evidence.json').read_text())
+        self.assertEqual(sasl['compatibility_targets'],['libntlm','libpassdss','libsrp'])
+        self.assertEqual(sasl['c-dev/usr/lib/x86_64-linux-gnu/libsasl2.so.2.0.25'],
+                         ['_sasl_MD5Final','_sasl_MD5Init','_sasl_MD5Update'])
+
+    def test_private_boot_rejection(self):
+        from boot_replacement import repack
+        with self.assertRaisesRegex(ValueError,'Missing BusyBox'):
+            repack(b'',b'')
+        if os.environ.get('PREVIEW'):
+            image = (Path(os.environ['PREVIEW'])/'boot.cpio').read_bytes()
+            with self.assertRaisesRegex(ValueError,'private relink'):
+                repack(image,b'unrelated')
+            offset = image.index(b'\x7fELF')
+            damaged = image[:offset]+b'!'+image[offset+1:]
+            with self.assertRaisesRegex(ValueError,'Wrong original BusyBox'):
+                repack(damaged,b'')
