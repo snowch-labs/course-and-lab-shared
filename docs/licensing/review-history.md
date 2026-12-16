@@ -214,3 +214,19 @@ extraction because the destination parent was missing. The revised CI
 recipe creates it in clean containers. I checked that the staged guest
 bytes stayed identical and repeated packaging for the changed build
 script. The prior review and recovery kit cannot clear the revised files.
+
+## 2026-12-16 · Combined offline recovery and distribution checks
+
+Based on b105df2. Both backup identities and all delivery pins are unchanged.
+New project-authored checks use the Python standard library and existing
+local recovery tools. No third-party code, guest changes or binary imports.
+The kmod comparison used only the verified source set in disposable builds.
+Disabling OpenSSL lost signature details for 382 modules. See the
+[findings and decisions](release-readiness.md).
+
+The maintainer verified both recovery kits locally, including 1,177 historical
+and 2,973 rc.3 internal checksums. All 25 private correspondence tests passed.
+Record exact CI and independent findings in the PR. The owner still needs
+qualified advice on historical and continuing rights, linking, exceptions,
+communications and delivery. Separate retrieval, public access, recipient
+delivery, deployment and publication were not performed. All holds remain.

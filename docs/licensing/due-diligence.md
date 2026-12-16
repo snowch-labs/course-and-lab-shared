@@ -97,3 +97,11 @@ identify the kernel, matching development headers, emulator correction and
 builder versions. Use the latest private assembly and delivery inventories.
 The previous backup covers different bytes. The historical correction uses
 its original recipe and keeps its existing digest and separate decisions.
+
+## Combined verification of historical and successor materials
+
+The [release decisions](release-readiness.md) record the measured kmod
+trade-off, scope of the compiler exceptions, outstanding rights questions
+and order of operations. Keep both release decisions held. The offline
+recovery test exercises both separate backup identities. A private pass
+cannot establish independent custody or anonymous access.

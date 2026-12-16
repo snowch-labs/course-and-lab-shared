@@ -120,3 +120,55 @@ Never overwrite, delete, retag or retry automatically. A post-publication
 failure requires prompt owner action. Do not enable downstream traffic.
 PR simulations establish rejection behaviour only. Live permissions and
 anonymous access require an authorised run.
+
+## Combined recovery drill
+
+Keep the historical correction and rc.3 backups in separate versioned
+objects. Never attach them to a PR. The [rehearsal](rehearse.py) runs
+offline without signing in, changing decisions or opening a release.
+The production verification job checks the staged rc.3 archives and
+proposed links. The following additional drill requires both private
+backups, including the separately retrieved copies for a retention check.
+
+Use a trusted clean checkout, Python 3.11+, Linux, GNU tar and Zstandard
+with long-window support. Allocate 4 GB free in a private temporary
+directory and allow for the decoder's 2 GiB window. Set TMPDIR to that
+directory. Set OLD and KIT to absolute paths for the historical ZIP
+and rc.3 tar.zst. Verify their identities against separately retained
+digests. Run from the repository root.
+
+```sh
+umask 077
+python3 -B platform/binary-release/rehearse.py restore "$OLD" "$KIT"
+```
+
+The command restores and verifies the two historical files, removes its
+temporary extraction, then verifies the six rc.3 files, four internal
+inventories, licence markers, embedded source and proposed download links.
+After success keep the log, commit, store version IDs, verification date,
+custodian and independent retrieval evidence privately. Never include keys,
+signed URLs or credentials. On failure retain the original objects, stop
+distribution and follow the remediation policy.
+
+To recreate the rc.3 backup from a verified six-file stage, set STAGE to
+its absolute directory and KIT to an unused absolute output path. The
+reviewed backup used GNU tar and Zstandard 1.5.7. A different compressor
+can produce different bytes. Investigate any mismatch without changing
+the trusted pin. The historical ZIP uses its own recovery.py procedure.
+
+```bash
+set -euo pipefail
+umask 077
+python3 -B platform/binary-release/rehearse.py stage "$STAGE"
+(
+  cd "$STAGE"
+  tar --format=gnu --owner=0 --group=0 --numeric-owner --mode=600 --mtime=@0 -cf - \
+    SHA256SUMS output.sha256 base-corresponding-source.tar c-dev-corresponding-source.tar \
+    complete-corresponding-source.tar complete-offline-release.tar |
+    zstd -q --check -T1 -3 --long=31 -o "$KIT"
+)
+python3 -B platform/binary-release/rehearse.py restore "$OLD" "$KIT"
+```
+
+A local pass does not demonstrate separate custody, anonymous downloads
+or permission to distribute. See the [decision sequence](../../docs/licensing/release-readiness.md).

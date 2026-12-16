@@ -24,6 +24,8 @@ jobs:
           persist-credentials: false
       - name: Audit and reproduce without uploading artifacts
         run: bash platform/source-release/build.sh --stage-rc3
+      - name: Verify all rc.3 archive members and proposed download links offline
+        run: python3 -B platform/binary-release/rehearse.py stage "$RUNNER_TEMP/release-out/rc3"
       - name: Exercise backup and restore in isolated runner storage
         run: |
           set -euo pipefail
