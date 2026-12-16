@@ -19,7 +19,7 @@ where required by licence terms or existing commitments. Preserve superseded
 versions. The [archived procedure](../../platform/correspondence/RETENTION.md)
 describes the retention controls as proposed at the time of packaging.
 This decision approves those controls. Implementation and recovery evidence
-remain outstanding. The rc.2 correction plan and proposed public wording
+remain outstanding. The [historical correction](historical-source.md) and proposed public wording
 still need separate decisions.
 
 ## Engineering choices
@@ -36,7 +36,7 @@ still need separate decisions.
 
 | Responsible party | Open question | Evidence to record |
 |---|---|---|
-| Owner and qualified reviewer | How should prior rc.2 recipients receive corrections, and what rights remain or require reinstatement? | Exact files, historical linkage and exception analysis, affected channels, approved correction and notification plan |
+| Owner and qualified reviewer | How should prior rc.1 and rc.2 recipients receive corrections, and what rights remain or require reinstatement? | Exact files, historical linkage and exception analysis, affected channels, approved correction and notification plan |
 | Independent licensing subagent | Are actual linked components, notices, documentation, advertising statements and exceptions covered for each proposed profile? | File-specific assessment against the [obligations register](../../platform/distribution/rc3/obligations.json), including GCC eligibility and library replacement rights |
 | Owner and qualified reviewer | Does the proposed network route satisfy every applicable licence, particularly GPLv2 §3? | Reviewed URLs, screens, licence route, access terms and fallback decision |
 | Release maintainer | Is delivery reliable and supported? | Security review of pinned versions, anonymous checks, named maintainer, retention records and recovery drill |

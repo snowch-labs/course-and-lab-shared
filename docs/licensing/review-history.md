@@ -143,3 +143,21 @@ and summary. The private site now links the external inventory,
 detached digest and reporting address. Offline recipients also need
 those external verification files. See PR #14 for the replacement
 candidate, fresh independent review, checks and remaining decisions.
+
+## 2026-12-16 — Historical source correction for both withdrawn versions
+
+The maintainer verified both original archive digests and compared their
+769 and 780 inventory entries. The three affected images match byte for
+byte. The C disks differ. The [proposed package](historical-source.md)
+extends the original rc.2 source remediation to rc.1 with a verified
+seven-file overlay. The packaging job retains the historical verification
+and the reviewed rc.3 build. The [correction procedure](../../platform/corrections/README.md)
+defines the release boundary and checks.
+
+Available records do not establish the number or identity of recipients.
+A search for public references cannot exclude private copies or mirrors.
+The owner retains the decisions on continuing rights, qualification of
+the corrective distribution and recipient outreach. No public delivery,
+external contact or independent recovery drill is claimed. Record the
+independent verdict and full CI against the exact PR head. Keep distribution
+on hold pending the [open decisions](decisions.md).

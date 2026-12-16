@@ -18,6 +18,7 @@ The earlier Browser Linux downloads were withdrawn. This site serves no
 guest, compiler, disk chunks or runtime archives. The UTF-8 lab uses your
 browser's text encoder and works without those files.
 
+For rc.1 or rc.2, [identify your version and check the correction status](licensing/historical-source.md).
 If you received an earlier release, you can
 [request corresponding source or report a concern](licence-compliance-and-remediation.md#report-a-concern).
 Include the version or original download address if you have it.
