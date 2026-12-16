@@ -1,0 +1,7743 @@
+{
+  "documentation": {
+    "base/usr/share/doc/busybox/copyright": "336d995e819d3a7a3fdbf3f5041c07094f75ee849acb3bb742b7503d45786329",
+    "base/usr/share/doc/gcc-12-base/copyright": "da8191658b3452ce9caf31638ba61dab31a38c619fa39df119812e050f592fd3",
+    "base/usr/share/doc/iproute2/copyright": "64dd431de658b1c6b7f32e4e8ad63270adb3b2b325e45db48f6f313ee6a0fe1b",
+    "base/usr/share/doc/iputils-ping/copyright": "98d9db67583be21fcd3695b30fde55d9334e83ac07921ee0efc47efffa4e49a1",
+    "base/usr/share/doc/ldnsutils/copyright": "8df05eadeb2c8aba30ebff0093c9464e9ccaf5142f431822e1d15dc3ff522367",
+    "base/usr/share/doc/libaudit-common/copyright": "6c7011e93f643b112c4cc3622131e28a30477afad6c4f5efe466b13aa7f603cc",
+    "base/usr/share/doc/libaudit1/copyright": "6c7011e93f643b112c4cc3622131e28a30477afad6c4f5efe466b13aa7f603cc",
+    "base/usr/share/doc/libblkid1/copyright": "30539a2df6a89d844f43c727505a3193a60515f8ec6cdede8cc515ed22941d1c",
+    "base/usr/share/doc/libbpf1/copyright": "3ea54ea6d9464e208a8011e5cdebbb2ddcd8cf3f8954606f60ff2b168d9a4c22",
+    "base/usr/share/doc/libbsd0/copyright": "00fd7be5d907a6bcc409a80f2d565f508673db4761d54623691f89ae3aa20fc7",
+    "base/usr/share/doc/libc6/copyright": "40c7e1f2118531f038ca22999bd976901254e1bc5cd1b0f0211bdd064c599987",
+    "base/usr/share/doc/libcap-ng0/copyright": "49b5db19990a3e3cc1a9ed716aed231f6f3c1c217e58f62ae4dc2818c6d3e9cc",
+    "base/usr/share/doc/libcap2-bin/copyright": "e60a5642e12e340060e4e519a65b2eb0330be2917854841c644e36268f607d54",
+    "base/usr/share/doc/libcap2/copyright": "e60a5642e12e340060e4e519a65b2eb0330be2917854841c644e36268f607d54",
+    "base/usr/share/doc/libcbor0.8/copyright": "1745c3131e3594b3dab29db61e65b9efa0d654cbf2e4bad9f6b446caeb454b8f",
+    "base/usr/share/doc/libcom-err2/copyright": "1ca415a294c0e56958c4f795b3f1f69ea3479bca53d7811f5cdd020a258949db",
+    "base/usr/share/doc/libcrypt1/copyright": "5a5e7ca0e9f3f9679977e3a3e9ede45ad92885a3297ea78e766979f9866c5a16",
+    "base/usr/share/doc/libdbus-1-3/copyright": "4cfc9f33368f3b95429992704c96fa598818ec796046426a9979ce4d9b8b1900",
+    "base/usr/share/doc/libedit2/copyright": "2b53671050f6319be6fcdcafa434e8ccb8af629359b4afc83185867204f3927d",
+    "base/usr/share/doc/libelf1/copyright": "d754a0edec1a510561aa643040456266536e3ec26bdb22e69a11c3f7b5de2339",
+    "base/usr/share/doc/libfido2-1/copyright": "c05201a77c4ac0cab4b8abd8daded4dbaeb460b393d44fed45da7fd4e5ad8652",
+    "base/usr/share/doc/libgcrypt20/copyright": "95db2f9da663f2bfe2aabe9c72fce9d6c9ae767b912f397d7823f50bd55a1a7d",
+    "base/usr/share/doc/libgmp10/copyright": "7d366aef5ba325150246de1d7820c4c9926cd27ca61a69948492b26cd3b61601",
+    "base/usr/share/doc/libgpg-error0/copyright": "8760fd36efa1d7186f8769d4e76a3e678045b94d54465bf6f2db5eb871c7c27f",
+    "base/usr/share/doc/libgssapi-krb5-2/copyright": "936728f4181718f42951b881c1e8f1386bf6b2723c4fbc533c374d6f42c71816",
+    "base/usr/share/doc/libidn2-0/copyright": "41702469f28e8ff406345e3d1dd0c741f11bdfca319264f67036efd6aaa79e4b",
+    "base/usr/share/doc/libjansson4/copyright": "29347e2528ab31d20e8582b09aa89cd878d306c59a273541141c9aede1903cb8",
+    "base/usr/share/doc/libk5crypto3/copyright": "936728f4181718f42951b881c1e8f1386bf6b2723c4fbc533c374d6f42c71816",
+    "base/usr/share/doc/libkeyutils1/copyright": "c62fe37d22203046611112bc10a9e03a39a7f73bec1b061e7c615326166d9ff5",
+    "base/usr/share/doc/libkmod2/copyright": "e8b534ea455c397714900d701cbdaf20154f02e970607c5bb4d71c4b3d499055",
+    "base/usr/share/doc/libkrb5-3/copyright": "936728f4181718f42951b881c1e8f1386bf6b2723c4fbc533c374d6f42c71816",
+    "base/usr/share/doc/libkrb5support0/copyright": "936728f4181718f42951b881c1e8f1386bf6b2723c4fbc533c374d6f42c71816",
+    "base/usr/share/doc/libldns3/copyright": "8df05eadeb2c8aba30ebff0093c9464e9ccaf5142f431822e1d15dc3ff522367",
+    "base/usr/share/doc/liblz4-1/copyright": "d3be0f43fe14da244f97c451bbae789c0acf868612598a69f5f22a289abeca40",
+    "base/usr/share/doc/liblzma5/copyright": "a2dc8fac0f496e1c58aff67018cf0c6b88336316afa5642f9335b71642e28aa8",
+    "base/usr/share/doc/libmd0/copyright": "4365ef6255ad553fce69dd4bc0e093472c5d0e41b8ea493a545cc926ce171aa6",
+    "base/usr/share/doc/libmnl0/copyright": "62d24d881d6d292869b7627fec8e6403bcc83e2268d3e93ee4ad1d26c00cd3f8",
+    "base/usr/share/doc/libmount1/copyright": "30539a2df6a89d844f43c727505a3193a60515f8ec6cdede8cc515ed22941d1c",
+    "base/usr/share/doc/libnftables1/copyright": "b5498c0fcbc1365229d6b0be883e2827c3b0444577fb83ff8cae35a7808610a4",
+    "base/usr/share/doc/libnftnl11/copyright": "04504e56793a5499dbb92a072196d2c4f6cc70e8514747543df19774e46bcc6c",
+    "base/usr/share/doc/libnsl2/copyright": "7d9c79b73fd956319a90cd210441498b225e00960352c4c6d447436481bb0eec",
+    "base/usr/share/doc/libpam-modules-bin/copyright": "9596b9028339d66c285422237728d6170e1e29d0b0d9adf0e9f1bda82e2391ce",
+    "base/usr/share/doc/libpam-modules/copyright": "9596b9028339d66c285422237728d6170e1e29d0b0d9adf0e9f1bda82e2391ce",
+    "base/usr/share/doc/libpam-runtime/copyright": "9596b9028339d66c285422237728d6170e1e29d0b0d9adf0e9f1bda82e2391ce",
+    "base/usr/share/doc/libpam0g/copyright": "9596b9028339d66c285422237728d6170e1e29d0b0d9adf0e9f1bda82e2391ce",
+    "base/usr/share/doc/libpcap0.8/copyright": "6b0e609cf98f7abd39d3b81100fdb2bed24dcaee6656b500fcecb392db70dc60",
+    "base/usr/share/doc/libpcre2-8-0/copyright": "030511beb4d9d620ad09914c369c36ec0528dcf301d1923cc643c948ee7c6a38",
+    "base/usr/share/doc/libproc2-0/copyright": "90a66617c36d83068b52bbb77cbfef1234f526bfa287156d9d05f7df4d339539",
+    "base/usr/share/doc/libselinux1/copyright": "641806738b0c6a3d03168c2649e6b94205198bb66cd557e6bae3a20b71c9bb0b",
+    "base/usr/share/doc/libsmartcols1/copyright": "30539a2df6a89d844f43c727505a3193a60515f8ec6cdede8cc515ed22941d1c",
+    "base/usr/share/doc/libssl3/copyright": "6a7da622fe0637a334d2a8fc470852d2ffb77d9a2b2f930f854e32a41ad6ef35",
+    "base/usr/share/doc/libsystemd0/copyright": "a7d06854714a1ca99f6dbd1a1641dde5bcf28635be149f6554449618f8f427f3",
+    "base/usr/share/doc/libtinfo6/copyright": "f0974fb41778e23c94111ff90da0546de8971f8270c58877283d372e6bd7f17e",
+    "base/usr/share/doc/libtirpc-common/copyright": "401dcf98d8ef2b712ec6ab310dbf727fc2cdce290bfde5b6d0b609a927530217",
+    "base/usr/share/doc/libtirpc3/copyright": "401dcf98d8ef2b712ec6ab310dbf727fc2cdce290bfde5b6d0b609a927530217",
+    "base/usr/share/doc/libudev1/copyright": "a7d06854714a1ca99f6dbd1a1641dde5bcf28635be149f6554449618f8f427f3",
+    "base/usr/share/doc/libunistring2/copyright": "0035f89e5317f3cec389383e8727788521b0fde3e75cea881fa0e92e1d48cb57",
+    "base/usr/share/doc/libuuid1/copyright": "30539a2df6a89d844f43c727505a3193a60515f8ec6cdede8cc515ed22941d1c",
+    "base/usr/share/doc/libwrap0/copyright": "3433ea51eb4b9272c97d159c5ae5e0d3f592bbf9fc946dac813e1594aa6fa16f",
+    "base/usr/share/doc/libxtables12/copyright": "0ee8d65c982acb051d709d3128e8413bf1a15194fddbde3ece711d2f8f295a95",
+    "base/usr/share/doc/libzstd1/copyright": "35e85e8e9bbb71492c5f5dddf39ed65b68775a02ad8d710c25d097b497f06c49",
+    "base/usr/share/doc/mount/copyright": "30539a2df6a89d844f43c727505a3193a60515f8ec6cdede8cc515ed22941d1c",
+    "base/usr/share/doc/nftables/copyright": "b5498c0fcbc1365229d6b0be883e2827c3b0444577fb83ff8cae35a7808610a4",
+    "base/usr/share/doc/openssh-client/copyright": "b6be93136b065505bf4fa315914a8c31c2a07865e7b5152dc1cbca324d86c860",
+    "base/usr/share/doc/procps/copyright": "90a66617c36d83068b52bbb77cbfef1234f526bfa287156d9d05f7df4d339539",
+    "base/usr/share/doc/tcpdump/copyright": "3e640f444358d031690de4c8fb040fb866386460dd9c51f3ffb875bbfb2342e2",
+    "base/usr/share/doc/tini/copyright": "9ca2a5573a28634de8972806ef43634c8718d17eb58fb2d820c1f29f8c5a4267",
+    "base/usr/share/doc/util-linux/copyright": "30539a2df6a89d844f43c727505a3193a60515f8ec6cdede8cc515ed22941d1c",
+    "base/usr/share/doc/zlib1g/copyright": "9e5b96d63773a5d177ba264254390f792be07e41748ebd94730981c6cac31cc6",
+    "c-dev/usr/share/doc/binutils-common/copyright": "a81bdd422c2c015deca84bf6ad249bf0d7d19885fc01d1894463291b0b7313e1",
+    "c-dev/usr/share/doc/binutils/copyright": "a81bdd422c2c015deca84bf6ad249bf0d7d19885fc01d1894463291b0b7313e1",
+    "c-dev/usr/share/doc/clang-14/copyright": "dc2a171c75ca72818f7f4312602f27cb0e4bf6d010a86e7073a3797cb228ddff",
+    "c-dev/usr/share/doc/cpp/copyright": "156004744edbf17a975f0004ac4a9295b160ab403d646c445235711255ca9ff8",
+    "c-dev/usr/share/doc/gdb/copyright": "754a2734fed113aacaace7822ce6968ca5d0f1a5667fe0f5a886d7ed589093cd",
+    "c-dev/usr/share/doc/libbabeltrace1/copyright": "7248e28acc68570e17c71dff6b7090ba48f7f5d603982b5bcc358d2a212792b9",
+    "c-dev/usr/share/doc/libboost-regex1.74.0/copyright": "a5b14e71f8c30e113a41b09109a08a0c6371f9085aaeeff53c764eb4f6fa19b9",
+    "c-dev/usr/share/doc/libbrotli1/copyright": "24a64e5bb83d0960d1835696a1e23c0896ad6055b0ca47c66ab0eb9a766324b1",
+    "c-dev/usr/share/doc/libbz2-1.0/copyright": "832ed535ff3c3d025a8d2348eb1b697b89addcf2eaadbc17650262040b9145e2",
+    "c-dev/usr/share/doc/libc-dev-bin/copyright": "40c7e1f2118531f038ca22999bd976901254e1bc5cd1b0f0211bdd064c599987",
+    "c-dev/usr/share/doc/libc6-dev/copyright": "40c7e1f2118531f038ca22999bd976901254e1bc5cd1b0f0211bdd064c599987",
+    "c-dev/usr/share/doc/libclang-common-14-dev/copyright": "dc2a171c75ca72818f7f4312602f27cb0e4bf6d010a86e7073a3797cb228ddff",
+    "c-dev/usr/share/doc/libclang-cpp14/copyright": "dc2a171c75ca72818f7f4312602f27cb0e4bf6d010a86e7073a3797cb228ddff",
+    "c-dev/usr/share/doc/libclang1-14/copyright": "dc2a171c75ca72818f7f4312602f27cb0e4bf6d010a86e7073a3797cb228ddff",
+    "c-dev/usr/share/doc/libcrypt-dev/copyright": "5a5e7ca0e9f3f9679977e3a3e9ede45ad92885a3297ea78e766979f9866c5a16",
+    "c-dev/usr/share/doc/libctf-nobfd0/copyright": "a81bdd422c2c015deca84bf6ad249bf0d7d19885fc01d1894463291b0b7313e1",
+    "c-dev/usr/share/doc/libcurl3-gnutls/copyright": "a7c131b21e6e73b3b085a7d9f1637b68f5f92b832cc6f462e0c978fbe7841ccb",
+    "c-dev/usr/share/doc/libdb5.3/copyright": "8b53da37d73289d9df7317b3a2dbe16491f1fa9fec8b77b86d69704b40ce2c26",
+    "c-dev/usr/share/doc/libdebuginfod-common/copyright": "d754a0edec1a510561aa643040456266536e3ec26bdb22e69a11c3f7b5de2339",
+    "c-dev/usr/share/doc/libdebuginfod1/copyright": "d754a0edec1a510561aa643040456266536e3ec26bdb22e69a11c3f7b5de2339",
+    "c-dev/usr/share/doc/libdw1/copyright": "d754a0edec1a510561aa643040456266536e3ec26bdb22e69a11c3f7b5de2339",
+    "c-dev/usr/share/doc/libexpat1/copyright": "60919fe1a156395ff14511bb6ff79756c50ade2fff59ac60c9bae1d8a7fe6292",
+    "c-dev/usr/share/doc/libffi8/copyright": "f83d2ecba1ea4d99957e81c50bebbd076a128194288a3ec22cc8ccdb77c43087",
+    "c-dev/usr/share/doc/libgc1/copyright": "b076c9d513a8fe345d003464684d1b502c348ff94ee8d109078a23aaaf25374d",
+    "c-dev/usr/share/doc/libglib2.0-0/copyright": "03cbcd6142c92bb14c997af557b8c73b1534710c34fe7f69788f8e8fc5fd941d",
+    "c-dev/usr/share/doc/libgnutls30/copyright": "bb7e5c24b3e27bbba5671dd710d159a0066833bda4caa1d55d8027ffed539337",
+    "c-dev/usr/share/doc/libhogweed6/copyright": "ca2ca597320220c00ef6dc0fe5d0d82025548d6d4ba80e85615eb691f9021f93",
+    "c-dev/usr/share/doc/libicu72/copyright": "5bbff5f646ce750ac0a347e7f91793279b7422a1119820b5f75d98879c201c68",
+    "c-dev/usr/share/doc/libipt2/copyright": "26476781d1992ed84358d76ee69d2d1bcbb9dddf3182ea97179f5605561a3e8d",
+    "c-dev/usr/share/doc/libisl23/copyright": "fb1ea085945df53c756939eecf5d9bf4072316538bc3b314a5408350b679a637",
+    "c-dev/usr/share/doc/libldap-2.5-0/copyright": "b4081907f0d9a4110736fa6540dc8ca9d7d60a20878b5d78f84916cc04907bdc",
+    "c-dev/usr/share/doc/libllvm14/copyright": "dc2a171c75ca72818f7f4312602f27cb0e4bf6d010a86e7073a3797cb228ddff",
+    "c-dev/usr/share/doc/libmpc3/copyright": "80763e4cca3963670637b98abff467ee09b83d1737d683ad5ccfb1e919bea94b",
+    "c-dev/usr/share/doc/libmpfr6/copyright": "c434a44e656a89e72b5cee13bba6719011e0899bfc626ab9c08205010ab2dbbe",
+    "c-dev/usr/share/doc/libnettle8/copyright": "ca2ca597320220c00ef6dc0fe5d0d82025548d6d4ba80e85615eb691f9021f93",
+    "c-dev/usr/share/doc/libnghttp2-14/copyright": "a34ae32a5eba61e535835a8de7c398f47e420247d339bc400a3b9c618ba29a3d",
+    "c-dev/usr/share/doc/libnsl-dev/copyright": "7d9c79b73fd956319a90cd210441498b225e00960352c4c6d447436481bb0eec",
+    "c-dev/usr/share/doc/libp11-kit0/copyright": "ed139379f7c874f0ee75f3ddcc2e01091dd828d84ee1a0bdff6a1c5673ee6e58",
+    "c-dev/usr/share/doc/libpkgconf3/copyright": "676c75e54ff7e3b9892940fbf1b31763cb6f2a6527a5607a3640ac59a2441fba",
+    "c-dev/usr/share/doc/libpsl5/copyright": "bbafb0cf52d34465fc69f5ffd22d724224f6a2f28402c88b045c69d88af06aaf",
+    "c-dev/usr/share/doc/libpython3.11-minimal/copyright": "f1cbf908e1daa8789b389fdcf17811ed36b675d736b39a103591399861350382",
+    "c-dev/usr/share/doc/libreadline8/copyright": "3591a8e4de849d910c5ee9045388344ef151c23b10cf8c6b1950f89f1ba1569c",
+    "c-dev/usr/share/doc/librtmp1/copyright": "4302abcc1ea1b6cbe8d19c79b892acf78878030220210707c19006828866207c",
+    "c-dev/usr/share/doc/libsasl2-2/copyright": "5e77ddcac7fb682d696bc4b034dc2869e5a9011e8c2ed3c570ab8db0f4506931",
+    "c-dev/usr/share/doc/libsasl2-modules-db/copyright": "5e77ddcac7fb682d696bc4b034dc2869e5a9011e8c2ed3c570ab8db0f4506931",
+    "c-dev/usr/share/doc/libsource-highlight-common/copyright": "f8305da6853fc5ef976007d88526130c2f011ea100010fecf4c7e6100911e073",
+    "c-dev/usr/share/doc/libsource-highlight4v5/copyright": "f8305da6853fc5ef976007d88526130c2f011ea100010fecf4c7e6100911e073",
+    "c-dev/usr/share/doc/libsqlite3-0/copyright": "78e9df8f8153c91c762ec970b82d224ac4d30f05aa7773e7e17e268141e53873",
+    "c-dev/usr/share/doc/libssh2-1/copyright": "98978241c573785aa7c8504e399bb66cfb3c40c1f20507a0d3c7580bfbf9d8d4",
+    "c-dev/usr/share/doc/libtasn1-6/copyright": "572ad60ad184d8f52c6dc66d83a61a68f137db560b3452ce00588c9ecf128a65",
+    "c-dev/usr/share/doc/libtirpc-dev/copyright": "401dcf98d8ef2b712ec6ab310dbf727fc2cdce290bfde5b6d0b609a927530217",
+    "c-dev/usr/share/doc/libxml2/copyright": "ee746b96cfa5be73c3ea3e4cfb1285e9b315d4c9267f99b2ee9c5d911d9fe3f4",
+    "c-dev/usr/share/doc/libxxhash0/copyright": "a123c93b07e781919ae996276ac02bb1c8b19dfde88176cd1240ab277c14a4ce",
+    "c-dev/usr/share/doc/libz3-4/copyright": "807f874c81a0dbce7d4e32b1a4e1ef1e094b9a3fe8579f34e60fda4f2077289c",
+    "c-dev/usr/share/doc/linux-libc-dev/copyright": "b747c37629e008bbb10bf2d44c5bb6e014ce2dde36b9ef1dc81e1425417c24bf",
+    "c-dev/usr/share/doc/llvm-14-linker-tools/copyright": "dc2a171c75ca72818f7f4312602f27cb0e4bf6d010a86e7073a3797cb228ddff",
+    "c-dev/usr/share/doc/make/copyright": "16deb73e706ec72758ce5e079a80d1aab17f3834449da9b718c4a4b60eb1f6ec",
+    "c-dev/usr/share/doc/media-types/copyright": "5ded7c53199b6a1d089b0b7e231d77e5c84081c7156b372b3f11ad9c1c2c5cc7",
+    "c-dev/usr/share/doc/nano/copyright": "b7d0fd5f3f8805f62b2e67fc8d9f97699ab921b03b3d0d79f402548ad2f5e80e",
+    "c-dev/usr/share/doc/pkgconf-bin/copyright": "676c75e54ff7e3b9892940fbf1b31763cb6f2a6527a5607a3640ac59a2441fba",
+    "c-dev/usr/share/doc/pkgconf/copyright": "676c75e54ff7e3b9892940fbf1b31763cb6f2a6527a5607a3640ac59a2441fba",
+    "c-dev/usr/share/doc/python3-minimal/copyright": "5b274dbb44b28a54b795b9471c07ab045054d6b8a86273cb9feb632b6fd2760d",
+    "c-dev/usr/share/doc/python3.11-minimal/copyright": "f1cbf908e1daa8789b389fdcf17811ed36b675d736b39a103591399861350382",
+    "c-dev/usr/share/doc/readline-common/copyright": "3591a8e4de849d910c5ee9045388344ef151c23b10cf8c6b1950f89f1ba1569c",
+    "c-dev/usr/share/doc/rpcsvc-proto/copyright": "824b5da9d19adbc33463cc298cbcb3f8dfeb8016c68845b0d1fa4a8bc6ba0816",
+    "dns/usr/share/doc/bind9-dnsutils/copyright": "fdc344548623105885017a34801922e376d919ae1c13f2ebc31096898a3fd5fa",
+    "dns/usr/share/doc/bind9-libs/copyright": "fdc344548623105885017a34801922e376d919ae1c13f2ebc31096898a3fd5fa",
+    "dns/usr/share/doc/libevent-2.1-7/copyright": "d32d223a2f96bb222faa1f6d2b4573b512465b2b234f56e040a4d7daab060d69",
+    "dns/usr/share/doc/libexpat1/copyright": "60919fe1a156395ff14511bb6ff79756c50ade2fff59ac60c9bae1d8a7fe6292",
+    "dns/usr/share/doc/libfstrm0/copyright": "42ff2c150c1459069ef82826bafc980eb6e9b985080ddcd519b76a301ff680d5",
+    "dns/usr/share/doc/libicu72/copyright": "5bbff5f646ce750ac0a347e7f91793279b7422a1119820b5f75d98879c201c68",
+    "dns/usr/share/doc/libjemalloc2/copyright": "89130bbbc7e4e15c8467bedb738a3c98b97a109b116610ea356680f6add9cb2a",
+    "dns/usr/share/doc/libjson-c5/copyright": "17c4a26a5995911064bdfb8af6a5dacd2c29b2648da47045fe25c746dee23b2d",
+    "dns/usr/share/doc/liblmdb0/copyright": "5b8381b0015534dfcccf4dc4410d0a4b5daec71177d8fd48b7f028e34fa3eb65",
+    "dns/usr/share/doc/libmaxminddb0/copyright": "33e034d37ba537df4ad70642f6a231436077af15167dcdab63617347d0a9c09b",
+    "dns/usr/share/doc/libnghttp2-14/copyright": "a34ae32a5eba61e535835a8de7c398f47e420247d339bc400a3b9c618ba29a3d",
+    "dns/usr/share/doc/libprotobuf-c1/copyright": "606bc4c317643d4acd4ea6b8ae35d2bb0a0757a3a2b2556feac98f61851942a3",
+    "dns/usr/share/doc/libuv1/copyright": "0272d95e62eb096d3ed3f5b8d8e450b48514e04cccf89ec7cf39e7ba5e86fee6",
+    "dns/usr/share/doc/libxml2/copyright": "ee746b96cfa5be73c3ea3e4cfb1285e9b315d4c9267f99b2ee9c5d911d9fe3f4",
+    "dns/usr/share/doc/nsd/copyright": "8de0cdd6d1d8ac47cb66756fa5c9b4a7fbd6481b80a784b62644e9f3c09af38a",
+    "dns/usr/share/doc/openssl/copyright": "6a7da622fe0637a334d2a8fc470852d2ffb77d9a2b2f930f854e32a41ad6ef35",
+    "dns/usr/share/doc/unbound/copyright": "0b5b139b5e9e089960dcf6a7f09c4941ab41a762b9603c44b7644b6b4f810040",
+    "gpu-infra/usr/share/doc/hwloc-nox/copyright": "ef9d59c01a1296041369997b7c684867fe58473d02ae575aca6454c9db2297fc",
+    "gpu-infra/usr/share/doc/libbz2-1.0/copyright": "832ed535ff3c3d025a8d2348eb1b697b89addcf2eaadbc17650262040b9145e2",
+    "gpu-infra/usr/share/doc/libexpat1/copyright": "60919fe1a156395ff14511bb6ff79756c50ade2fff59ac60c9bae1d8a7fe6292",
+    "gpu-infra/usr/share/doc/libhwloc15/copyright": "ef9d59c01a1296041369997b7c684867fe58473d02ae575aca6454c9db2297fc",
+    "gpu-infra/usr/share/doc/libjson-c5/copyright": "17c4a26a5995911064bdfb8af6a5dacd2c29b2648da47045fe25c746dee23b2d",
+    "gpu-infra/usr/share/doc/liblua5.1-0/copyright": "5179584838544496197fe38229c48a0b585c158dbad4302f3eafda2df989767d",
+    "gpu-infra/usr/share/doc/libmunge2/copyright": "d8b6e8abc0659c57ab92bade490c1c8877a96b51d7df33a1c226661304f6efd9",
+    "gpu-infra/usr/share/doc/libnuma1/copyright": "179c34f5e56cd0b6b73dd7970a97357ee784e2236e8293826656c7ebb3bface7",
+    "gpu-infra/usr/share/doc/libpci3/copyright": "4da6bc6430fc6604ebe37acd50a7b73fcd92e03d61a29d4326348aac211668c6",
+    "gpu-infra/usr/share/doc/libpython3.11-minimal/copyright": "f1cbf908e1daa8789b389fdcf17811ed36b675d736b39a103591399861350382",
+    "gpu-infra/usr/share/doc/libreadline8/copyright": "3591a8e4de849d910c5ee9045388344ef151c23b10cf8c6b1950f89f1ba1569c",
+    "gpu-infra/usr/share/doc/libseccomp2/copyright": "6da0653a365b80ab31478dbfe9e7c358e80d58b6d2b52b4e16b4dbb42d7d9f5c",
+    "gpu-infra/usr/share/doc/libsensors-config/copyright": "36df1f6d732ef306eba85489352b2afe329f7b54c6850c3e2094f7c5df1bc46b",
+    "gpu-infra/usr/share/doc/libsensors5/copyright": "36df1f6d732ef306eba85489352b2afe329f7b54c6850c3e2094f7c5df1bc46b",
+    "gpu-infra/usr/share/doc/libyaml-0-2/copyright": "64609fa7e24f1daa7c78a84e571d5c385350534ead8830158e0744c64f0497b6",
+    "gpu-infra/usr/share/doc/munge/copyright": "d8b6e8abc0659c57ab92bade490c1c8877a96b51d7df33a1c226661304f6efd9",
+    "gpu-infra/usr/share/doc/numactl/copyright": "179c34f5e56cd0b6b73dd7970a97357ee784e2236e8293826656c7ebb3bface7",
+    "gpu-infra/usr/share/doc/pci.ids/copyright": "1ab84371aae54065c087b6d684cb3f221b4829a0269771e156428c5db13d24c9",
+    "gpu-infra/usr/share/doc/pciutils/copyright": "4da6bc6430fc6604ebe37acd50a7b73fcd92e03d61a29d4326348aac211668c6",
+    "gpu-infra/usr/share/doc/python3-minimal/copyright": "5b274dbb44b28a54b795b9471c07ab045054d6b8a86273cb9feb632b6fd2760d",
+    "gpu-infra/usr/share/doc/python3.11-minimal/copyright": "f1cbf908e1daa8789b389fdcf17811ed36b675d736b39a103591399861350382",
+    "gpu-infra/usr/share/doc/runc/copyright": "e6f6088f09358ba8eec59d683b7eb2d45193e28b6d3ba8195e75ace78075736e",
+    "gpu-infra/usr/share/doc/slurm-client/copyright": "b8efe8efc7900830f7194c3d7647025d3c44e9e1040bd06427829300164edc31",
+    "gpu-infra/usr/share/doc/slurm-wlm-basic-plugins/copyright": "b8efe8efc7900830f7194c3d7647025d3c44e9e1040bd06427829300164edc31",
+    "gpu-infra/usr/share/doc/slurmctld/copyright": "b8efe8efc7900830f7194c3d7647025d3c44e9e1040bd06427829300164edc31",
+    "gpu-infra/usr/share/doc/slurmd/copyright": "b8efe8efc7900830f7194c3d7647025d3c44e9e1040bd06427829300164edc31",
+    "gpu-infra/usr/share/doc/sysstat/copyright": "6471c06d9e4fc986b7c27d5fc3fdcb9d1c586372c3b9ed176e1f3d967d0c6308",
+    "gpu-infra/usr/share/doc/xz-utils/copyright": "a2dc8fac0f496e1c58aff67018cf0c6b88336316afa5642f9335b71642e28aa8"
+  },
+  "files": {
+    "base/bin/busybox": {
+      "needed": [
+        "libc.so.6",
+        "libresolv.so.2"
+      ],
+      "owners": [
+        "busybox"
+      ],
+      "soname": []
+    },
+    "base/bin/dmesg": {
+      "needed": [
+        "libc.so.6",
+        "libtinfo.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/bin/findmnt": {
+      "needed": [
+        "libblkid.so.1",
+        "libc.so.6",
+        "libmount.so.1",
+        "libsmartcols.so.1",
+        "libudev.so.1"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/bin/ip": {
+      "needed": [
+        "libbpf.so.1",
+        "libbsd.so.0",
+        "libc.so.6",
+        "libcap.so.2",
+        "libelf.so.1",
+        "libmnl.so.0"
+      ],
+      "owners": [
+        "iproute2"
+      ],
+      "soname": []
+    },
+    "base/bin/kill": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "procps"
+      ],
+      "soname": []
+    },
+    "base/bin/kmod": {
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3",
+        "liblzma.so.5",
+        "libzstd.so.1"
+      ],
+      "owners": [
+        "kmod"
+      ],
+      "soname": []
+    },
+    "base/bin/lsblk": {
+      "needed": [
+        "libblkid.so.1",
+        "libc.so.6",
+        "libmount.so.1",
+        "libsmartcols.so.1",
+        "libudev.so.1"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/bin/more": {
+      "needed": [
+        "libc.so.6",
+        "libtinfo.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/bin/mount": {
+      "needed": [
+        "libc.so.6",
+        "libmount.so.1",
+        "libselinux.so.1"
+      ],
+      "owners": [
+        "mount"
+      ],
+      "soname": []
+    },
+    "base/bin/mountpoint": {
+      "needed": [
+        "libc.so.6",
+        "libmount.so.1"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/bin/ping": {
+      "needed": [
+        "libc.so.6",
+        "libcap.so.2",
+        "libidn2.so.0"
+      ],
+      "owners": [
+        "iputils-ping"
+      ],
+      "soname": []
+    },
+    "base/bin/ps": {
+      "needed": [
+        "libc.so.6",
+        "libproc2.so.0"
+      ],
+      "owners": [
+        "procps"
+      ],
+      "soname": []
+    },
+    "base/bin/ss": {
+      "needed": [
+        "libbsd.so.0",
+        "libc.so.6",
+        "libcap.so.2",
+        "libmnl.so.0",
+        "libselinux.so.1",
+        "libtirpc.so.3"
+      ],
+      "owners": [
+        "iproute2"
+      ],
+      "soname": []
+    },
+    "base/bin/su": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0",
+        "libpam_misc.so.0"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/bin/umount": {
+      "needed": [
+        "libc.so.6",
+        "libmount.so.1"
+      ],
+      "owners": [
+        "mount"
+      ],
+      "soname": []
+    },
+    "base/bin/wdctl": {
+      "needed": [
+        "libc.so.6",
+        "libsmartcols.so.1"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2": {
+      "needed": [],
+      "owners": [
+        "libc6"
+      ],
+      "soname": [
+        "ld-linux-x86-64.so.2"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libBrokenLocale.so.1": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libc6"
+      ],
+      "soname": [
+        "libBrokenLocale.so.1"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libanl.so.1": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libc6"
+      ],
+      "soname": [
+        "libanl.so.1"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libaudit.so.1.0.0": {
+      "needed": [
+        "libc.so.6",
+        "libcap-ng.so.0"
+      ],
+      "owners": [
+        "libaudit1"
+      ],
+      "soname": [
+        "libaudit.so.1"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libc.so.6": {
+      "needed": [
+        "ld-linux-x86-64.so.2"
+      ],
+      "owners": [
+        "libc6"
+      ],
+      "soname": [
+        "libc.so.6"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libc_malloc_debug.so.0": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6"
+      ],
+      "owners": [
+        "libc6"
+      ],
+      "soname": [
+        "libc_malloc_debug.so.0"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libcap-ng.so.0.0.0": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6"
+      ],
+      "owners": [
+        "libcap-ng0"
+      ],
+      "soname": [
+        "libcap-ng.so.0"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libcap.so.2.66": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libcap2"
+      ],
+      "soname": [
+        "libcap.so.2"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libcom_err.so.2.1": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6"
+      ],
+      "owners": [
+        "libcom-err2"
+      ],
+      "soname": [
+        "libcom_err.so.2"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libcrypt.so.1.1.0": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libcrypt1"
+      ],
+      "soname": [
+        "libcrypt.so.1"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libdbus-1.so.3.32.4": {
+      "needed": [
+        "libc.so.6",
+        "libsystemd.so.0"
+      ],
+      "owners": [
+        "libdbus-1-3"
+      ],
+      "soname": [
+        "libdbus-1.so.3"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libdl.so.2": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libc6"
+      ],
+      "soname": [
+        "libdl.so.2"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libdrop_ambient.so.0.0.0": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libcap-ng0"
+      ],
+      "soname": [
+        "libdrop_ambient.so.0"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libgcc_s.so.1": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libgcc-s1"
+      ],
+      "soname": [
+        "libgcc_s.so.1"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libgpg-error.so.0.33.1": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libgpg-error0"
+      ],
+      "soname": [
+        "libgpg-error.so.0"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libkeyutils.so.1.10": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libkeyutils1"
+      ],
+      "soname": [
+        "libkeyutils.so.1"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/liblzma.so.5.4.1": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "liblzma5"
+      ],
+      "soname": [
+        "liblzma.so.5"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libm.so.6": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6"
+      ],
+      "owners": [
+        "libc6"
+      ],
+      "soname": [
+        "libm.so.6"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libmemusage.so": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6"
+      ],
+      "owners": [
+        "libc6"
+      ],
+      "soname": [
+        "libmemusage.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libmvec.so.1": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6",
+        "libm.so.6"
+      ],
+      "owners": [
+        "libc6"
+      ],
+      "soname": [
+        "libmvec.so.1"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libncursesw.so.6.4": {
+      "needed": [
+        "libc.so.6",
+        "libtinfo.so.6"
+      ],
+      "owners": [
+        "libncursesw6"
+      ],
+      "soname": [
+        "libncursesw.so.6"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libnsl.so.1": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libc6"
+      ],
+      "soname": [
+        "libnsl.so.1"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libnss_compat.so.2": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libc6"
+      ],
+      "soname": [
+        "libnss_compat.so.2"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libnss_dns.so.2": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libc6"
+      ],
+      "soname": [
+        "libnss_dns.so.2"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libnss_files.so.2": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libc6"
+      ],
+      "soname": [
+        "libnss_files.so.2"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libnss_hesiod.so.2": {
+      "needed": [
+        "libc.so.6",
+        "libresolv.so.2"
+      ],
+      "owners": [
+        "libc6"
+      ],
+      "soname": [
+        "libnss_hesiod.so.2"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libpam.so.0.85.1": {
+      "needed": [
+        "libaudit.so.1",
+        "libc.so.6"
+      ],
+      "owners": [
+        "libpam0g"
+      ],
+      "soname": [
+        "libpam.so.0"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libpam_misc.so.0.82.1": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam0g"
+      ],
+      "soname": [
+        "libpam_misc.so.0"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libpamc.so.0.82.1": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libpam0g"
+      ],
+      "soname": [
+        "libpamc.so.0"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libpcprofile.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libc6"
+      ],
+      "soname": [
+        "libpcprofile.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libproc2.so.0.0.1": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6",
+        "libsystemd.so.0"
+      ],
+      "owners": [
+        "libproc2-0"
+      ],
+      "soname": [
+        "libproc2.so.0"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libpsx.so.2.66": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libcap2"
+      ],
+      "soname": [
+        "libpsx.so.2"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libpthread.so.0": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libc6"
+      ],
+      "soname": [
+        "libpthread.so.0"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libresolv.so.2": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libc6"
+      ],
+      "soname": [
+        "libresolv.so.2"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/librt.so.1": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libc6"
+      ],
+      "soname": [
+        "librt.so.1"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libselinux.so.1": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6",
+        "libpcre2-8.so.0"
+      ],
+      "owners": [
+        "libselinux1"
+      ],
+      "soname": [
+        "libselinux.so.1"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libthread_db.so.1": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libc6"
+      ],
+      "soname": [
+        "libthread_db.so.1"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libtinfo.so.6.4": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libtinfo6"
+      ],
+      "soname": [
+        "libtinfo.so.6"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libtirpc.so.3.0.0": {
+      "needed": [
+        "libc.so.6",
+        "libgssapi_krb5.so.2"
+      ],
+      "owners": [
+        "libtirpc3"
+      ],
+      "soname": [
+        "libtirpc.so.3"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libutil.so.1": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libc6"
+      ],
+      "soname": [
+        "libutil.so.1"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/libz.so.1.2.13": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "zlib1g"
+      ],
+      "soname": [
+        "libz.so.1"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_access.so": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_access.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_debug.so": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_debug.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_echo.so": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_echo.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_env.so": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_env.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_exec.so": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_exec.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_faildelay.so": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_faildelay.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_faillock.so": {
+      "needed": [
+        "libaudit.so.1",
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_faillock.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_filter.so": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_filter.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_ftp.so": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_ftp.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_group.so": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_group.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_issue.so": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_issue.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_keyinit.so": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_keyinit.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_lastlog.so": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_lastlog.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_limits.so": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_limits.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_listfile.so": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_listfile.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_localuser.so": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_localuser.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_loginuid.so": {
+      "needed": [
+        "libaudit.so.1",
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_loginuid.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_mail.so": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_mail.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_mkhomedir.so": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_mkhomedir.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_motd.so": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_motd.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_namespace.so": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0",
+        "libselinux.so.1"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_namespace.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_nologin.so": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_nologin.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_permit.so": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_permit.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_pwhistory.so": {
+      "needed": [
+        "libc.so.6",
+        "libcrypt.so.1",
+        "libpam.so.0",
+        "libselinux.so.1"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_pwhistory.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_rhosts.so": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_rhosts.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_rootok.so": {
+      "needed": [
+        "libaudit.so.1",
+        "libc.so.6",
+        "libpam.so.0",
+        "libselinux.so.1"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_rootok.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_securetty.so": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_securetty.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_selinux.so": {
+      "needed": [
+        "libaudit.so.1",
+        "libc.so.6",
+        "libpam.so.0",
+        "libselinux.so.1"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_selinux.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_sepermit.so": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0",
+        "libselinux.so.1"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_sepermit.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_setquota.so": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_setquota.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_shells.so": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_shells.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_stress.so": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_stress.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_succeed_if.so": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_succeed_if.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_time.so": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_time.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_timestamp.so": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_timestamp.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_tty_audit.so": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_tty_audit.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_umask.so": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_umask.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_unix.so": {
+      "needed": [
+        "libc.so.6",
+        "libcrypt.so.1",
+        "libpam.so.0",
+        "libselinux.so.1"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_unix.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_usertype.so": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_usertype.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_warn.so": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_warn.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_wheel.so": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_wheel.so"
+      ]
+    },
+    "base/lib/x86_64-linux-gnu/security/pam_xauth.so": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0",
+        "libselinux.so.1"
+      ],
+      "owners": [
+        "libpam-modules"
+      ],
+      "soname": [
+        "pam_xauth.so"
+      ]
+    },
+    "base/sbin/agetty": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/sbin/blkdiscard": {
+      "needed": [
+        "libblkid.so.1",
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/sbin/blkid": {
+      "needed": [
+        "libblkid.so.1",
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/sbin/blkzone": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/sbin/blockdev": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/sbin/bridge": {
+      "needed": [
+        "libc.so.6",
+        "libcap.so.2",
+        "libmnl.so.0"
+      ],
+      "owners": [
+        "iproute2"
+      ],
+      "soname": []
+    },
+    "base/sbin/capsh": {
+      "needed": [
+        "libc.so.6",
+        "libcap.so.2"
+      ],
+      "owners": [
+        "libcap2-bin"
+      ],
+      "soname": []
+    },
+    "base/sbin/chcpu": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/sbin/ctrlaltdel": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/sbin/findfs": {
+      "needed": [
+        "libblkid.so.1",
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/sbin/fsck": {
+      "needed": [
+        "libblkid.so.1",
+        "libc.so.6",
+        "libmount.so.1"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/sbin/fsck.cramfs": {
+      "needed": [
+        "libc.so.6",
+        "libz.so.1"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/sbin/fsck.minix": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/sbin/fsfreeze": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/sbin/fstrim": {
+      "needed": [
+        "libc.so.6",
+        "libmount.so.1"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/sbin/getcap": {
+      "needed": [
+        "libc.so.6",
+        "libcap.so.2"
+      ],
+      "owners": [
+        "libcap2-bin"
+      ],
+      "soname": []
+    },
+    "base/sbin/getpcaps": {
+      "needed": [
+        "libc.so.6",
+        "libcap.so.2"
+      ],
+      "owners": [
+        "libcap2-bin"
+      ],
+      "soname": []
+    },
+    "base/sbin/isosize": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/sbin/losetup": {
+      "needed": [
+        "libc.so.6",
+        "libsmartcols.so.1"
+      ],
+      "owners": [
+        "mount"
+      ],
+      "soname": []
+    },
+    "base/sbin/mkfs": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/sbin/mkfs.bfs": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/sbin/mkfs.cramfs": {
+      "needed": [
+        "libc.so.6",
+        "libz.so.1"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/sbin/mkfs.minix": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/sbin/mkhomedir_helper": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules-bin"
+      ],
+      "soname": []
+    },
+    "base/sbin/mkswap": {
+      "needed": [
+        "libblkid.so.1",
+        "libc.so.6",
+        "libselinux.so.1",
+        "libuuid.so.1"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/sbin/pivot_root": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/sbin/pwhistory_helper": {
+      "needed": [
+        "libc.so.6",
+        "libcrypt.so.1"
+      ],
+      "owners": [
+        "libpam-modules-bin"
+      ],
+      "soname": []
+    },
+    "base/sbin/rtacct": {
+      "needed": [
+        "libc.so.6",
+        "libm.so.6"
+      ],
+      "owners": [
+        "iproute2"
+      ],
+      "soname": []
+    },
+    "base/sbin/rtmon": {
+      "needed": [
+        "libc.so.6",
+        "libcap.so.2",
+        "libmnl.so.0"
+      ],
+      "owners": [
+        "iproute2"
+      ],
+      "soname": []
+    },
+    "base/sbin/runuser": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0",
+        "libpam_misc.so.0"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/sbin/setcap": {
+      "needed": [
+        "libc.so.6",
+        "libcap.so.2"
+      ],
+      "owners": [
+        "libcap2-bin"
+      ],
+      "soname": []
+    },
+    "base/sbin/sulogin": {
+      "needed": [
+        "libc.so.6",
+        "libcrypt.so.1",
+        "libselinux.so.1"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/sbin/swaplabel": {
+      "needed": [
+        "libblkid.so.1",
+        "libc.so.6",
+        "libuuid.so.1"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/sbin/swapoff": {
+      "needed": [
+        "libblkid.so.1",
+        "libc.so.6",
+        "libmount.so.1"
+      ],
+      "owners": [
+        "mount"
+      ],
+      "soname": []
+    },
+    "base/sbin/swapon": {
+      "needed": [
+        "libblkid.so.1",
+        "libc.so.6",
+        "libmount.so.1",
+        "libsmartcols.so.1"
+      ],
+      "owners": [
+        "mount"
+      ],
+      "soname": []
+    },
+    "base/sbin/switch_root": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/sbin/sysctl": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "procps"
+      ],
+      "soname": []
+    },
+    "base/sbin/tc": {
+      "needed": [
+        "libbpf.so.1",
+        "libbsd.so.0",
+        "libc.so.6",
+        "libcap.so.2",
+        "libelf.so.1",
+        "libm.so.6",
+        "libmnl.so.0",
+        "libxtables.so.12"
+      ],
+      "owners": [
+        "iproute2"
+      ],
+      "soname": []
+    },
+    "base/sbin/unix_chkpwd": {
+      "needed": [
+        "libaudit.so.1",
+        "libc.so.6",
+        "libcrypt.so.1",
+        "libselinux.so.1"
+      ],
+      "owners": [
+        "libpam-modules-bin"
+      ],
+      "soname": []
+    },
+    "base/sbin/unix_update": {
+      "needed": [
+        "libc.so.6",
+        "libcrypt.so.1",
+        "libselinux.so.1"
+      ],
+      "owners": [
+        "libpam-modules-bin"
+      ],
+      "soname": []
+    },
+    "base/sbin/wipefs": {
+      "needed": [
+        "libblkid.so.1",
+        "libc.so.6",
+        "libsmartcols.so.1"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/sbin/zramctl": {
+      "needed": [
+        "libc.so.6",
+        "libsmartcols.so.1"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/addpart": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/choom": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/chrt": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/delpart": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/drill": {
+      "needed": [
+        "libc.so.6",
+        "libldns.so.3"
+      ],
+      "owners": [
+        "ldnsutils"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/fallocate": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/flock": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/free": {
+      "needed": [
+        "libc.so.6",
+        "libproc2.so.0"
+      ],
+      "owners": [
+        "procps"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/getopt": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/hardlink": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/ionice": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/ipcmk": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/ipcrm": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/ipcs": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/last": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/ldns-chaos": {
+      "needed": [
+        "libc.so.6",
+        "libldns.so.3"
+      ],
+      "owners": [
+        "ldnsutils"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/ldns-compare-zones": {
+      "needed": [
+        "libc.so.6",
+        "libldns.so.3"
+      ],
+      "owners": [
+        "ldnsutils"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/ldns-dane": {
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3",
+        "libldns.so.3",
+        "libssl.so.3"
+      ],
+      "owners": [
+        "ldnsutils"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/ldns-dpa": {
+      "needed": [
+        "libc.so.6",
+        "libldns.so.3",
+        "libpcap.so.0.8"
+      ],
+      "owners": [
+        "ldnsutils"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/ldns-gen-zone": {
+      "needed": [
+        "libc.so.6",
+        "libldns.so.3"
+      ],
+      "owners": [
+        "ldnsutils"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/ldns-key2ds": {
+      "needed": [
+        "libc.so.6",
+        "libldns.so.3"
+      ],
+      "owners": [
+        "ldnsutils"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/ldns-keyfetcher": {
+      "needed": [
+        "libc.so.6",
+        "libldns.so.3"
+      ],
+      "owners": [
+        "ldnsutils"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/ldns-keygen": {
+      "needed": [
+        "libc.so.6",
+        "libldns.so.3"
+      ],
+      "owners": [
+        "ldnsutils"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/ldns-mx": {
+      "needed": [
+        "libc.so.6",
+        "libldns.so.3"
+      ],
+      "owners": [
+        "ldnsutils"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/ldns-notify": {
+      "needed": [
+        "libc.so.6",
+        "libldns.so.3"
+      ],
+      "owners": [
+        "ldnsutils"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/ldns-nsec3-hash": {
+      "needed": [
+        "libc.so.6",
+        "libldns.so.3"
+      ],
+      "owners": [
+        "ldnsutils"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/ldns-read-zone": {
+      "needed": [
+        "libc.so.6",
+        "libldns.so.3"
+      ],
+      "owners": [
+        "ldnsutils"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/ldns-resolver": {
+      "needed": [
+        "libc.so.6",
+        "libldns.so.3"
+      ],
+      "owners": [
+        "ldnsutils"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/ldns-revoke": {
+      "needed": [
+        "libc.so.6",
+        "libldns.so.3"
+      ],
+      "owners": [
+        "ldnsutils"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/ldns-rrsig": {
+      "needed": [
+        "libc.so.6",
+        "libldns.so.3"
+      ],
+      "owners": [
+        "ldnsutils"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/ldns-signzone": {
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3",
+        "libldns.so.3"
+      ],
+      "owners": [
+        "ldnsutils"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/ldns-test-edns": {
+      "needed": [
+        "libc.so.6",
+        "libldns.so.3"
+      ],
+      "owners": [
+        "ldnsutils"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/ldns-testns": {
+      "needed": [
+        "libc.so.6",
+        "libldns.so.3"
+      ],
+      "owners": [
+        "ldnsutils"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/ldns-update": {
+      "needed": [
+        "libc.so.6",
+        "libldns.so.3"
+      ],
+      "owners": [
+        "ldnsutils"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/ldns-verify-zone": {
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3",
+        "libldns.so.3"
+      ],
+      "owners": [
+        "ldnsutils"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/ldns-version": {
+      "needed": [
+        "libc.so.6",
+        "libldns.so.3"
+      ],
+      "owners": [
+        "ldnsutils"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/ldns-walk": {
+      "needed": [
+        "libc.so.6",
+        "libldns.so.3"
+      ],
+      "owners": [
+        "ldnsutils"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/ldns-zcat": {
+      "needed": [
+        "libc.so.6",
+        "libldns.so.3"
+      ],
+      "owners": [
+        "ldnsutils"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/ldns-zsplit": {
+      "needed": [
+        "libc.so.6",
+        "libldns.so.3"
+      ],
+      "owners": [
+        "ldnsutils"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/ldnsd": {
+      "needed": [
+        "libc.so.6",
+        "libldns.so.3"
+      ],
+      "owners": [
+        "ldnsutils"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/lnstat": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "iproute2"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/lscpu": {
+      "needed": [
+        "libc.so.6",
+        "libsmartcols.so.1"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/lsipc": {
+      "needed": [
+        "libc.so.6",
+        "libsmartcols.so.1"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/lslocks": {
+      "needed": [
+        "libc.so.6",
+        "libmount.so.1",
+        "libsmartcols.so.1"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/lslogins": {
+      "needed": [
+        "libc.so.6",
+        "libselinux.so.1",
+        "libsmartcols.so.1",
+        "libsystemd.so.0"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/lsmem": {
+      "needed": [
+        "libc.so.6",
+        "libsmartcols.so.1"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/lsns": {
+      "needed": [
+        "libc.so.6",
+        "libmount.so.1",
+        "libsmartcols.so.1"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/mcookie": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/mesg": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/namei": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/nsenter": {
+      "needed": [
+        "libc.so.6",
+        "libselinux.so.1"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/nstat": {
+      "needed": [
+        "libbsd.so.0",
+        "libc.so.6",
+        "libcap.so.2",
+        "libm.so.6",
+        "libmnl.so.0"
+      ],
+      "owners": [
+        "iproute2"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/partx": {
+      "needed": [
+        "libblkid.so.1",
+        "libc.so.6",
+        "libsmartcols.so.1"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/pgrep": {
+      "needed": [
+        "libc.so.6",
+        "libproc2.so.0"
+      ],
+      "owners": [
+        "procps"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/pidwait": {
+      "needed": [
+        "libc.so.6",
+        "libproc2.so.0"
+      ],
+      "owners": [
+        "procps"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/pmap": {
+      "needed": [
+        "libc.so.6",
+        "libproc2.so.0"
+      ],
+      "owners": [
+        "procps"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/prlimit": {
+      "needed": [
+        "libc.so.6",
+        "libsmartcols.so.1"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/pwdx": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "procps"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/rename.ul": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/resizepart": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/rev": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/scp": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "openssh-client"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/setarch": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/setpriv": {
+      "needed": [
+        "libc.so.6",
+        "libcap-ng.so.0"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/setsid": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/setterm": {
+      "needed": [
+        "libc.so.6",
+        "libtinfo.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/sftp": {
+      "needed": [
+        "libc.so.6",
+        "libedit.so.2"
+      ],
+      "owners": [
+        "openssh-client"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/skill": {
+      "needed": [
+        "libc.so.6",
+        "libproc2.so.0"
+      ],
+      "owners": [
+        "procps"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/slabtop": {
+      "needed": [
+        "libc.so.6",
+        "libncursesw.so.6",
+        "libproc2.so.0",
+        "libtinfo.so.6"
+      ],
+      "owners": [
+        "procps"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/ssh": {
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3",
+        "libgssapi_krb5.so.2",
+        "libselinux.so.1",
+        "libz.so.1"
+      ],
+      "owners": [
+        "openssh-client"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/ssh-add": {
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3",
+        "libselinux.so.1"
+      ],
+      "owners": [
+        "openssh-client"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/ssh-agent": {
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3"
+      ],
+      "owners": [
+        "openssh-client"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/ssh-keygen": {
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3",
+        "libselinux.so.1"
+      ],
+      "owners": [
+        "openssh-client"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/ssh-keyscan": {
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3",
+        "libselinux.so.1",
+        "libz.so.1"
+      ],
+      "owners": [
+        "openssh-client"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/taskset": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/tcpdump": {
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3",
+        "libpcap.so.0.8"
+      ],
+      "owners": [
+        "tcpdump"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/tini": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "tini"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/tload": {
+      "needed": [
+        "libc.so.6",
+        "libproc2.so.0"
+      ],
+      "owners": [
+        "procps"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/top": {
+      "needed": [
+        "libc.so.6",
+        "libproc2.so.0",
+        "libtinfo.so.6"
+      ],
+      "owners": [
+        "procps"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/uclampset": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/unshare": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/uptime": {
+      "needed": [
+        "libc.so.6",
+        "libproc2.so.0"
+      ],
+      "owners": [
+        "procps"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/utmpdump": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/vmstat": {
+      "needed": [
+        "libc.so.6",
+        "libproc2.so.0"
+      ],
+      "owners": [
+        "procps"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/w": {
+      "needed": [
+        "libc.so.6",
+        "libproc2.so.0"
+      ],
+      "owners": [
+        "procps"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/watch": {
+      "needed": [
+        "libc.so.6",
+        "libncursesw.so.6",
+        "libtinfo.so.6"
+      ],
+      "owners": [
+        "procps"
+      ],
+      "soname": []
+    },
+    "base/usr/bin/whereis": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/lib/openssh/sftp-server": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "openssh-sftp-server"
+      ],
+      "soname": []
+    },
+    "base/usr/lib/openssh/ssh-keysign": {
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3",
+        "libz.so.1"
+      ],
+      "owners": [
+        "openssh-client"
+      ],
+      "soname": []
+    },
+    "base/usr/lib/openssh/ssh-pkcs11-helper": {
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3"
+      ],
+      "owners": [
+        "openssh-client"
+      ],
+      "soname": []
+    },
+    "base/usr/lib/openssh/ssh-sk-helper": {
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3",
+        "libfido2.so.1"
+      ],
+      "owners": [
+        "openssh-client"
+      ],
+      "soname": []
+    },
+    "base/usr/lib/x86_64-linux-gnu/engines-3/afalg.so": {
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3"
+      ],
+      "owners": [
+        "libssl3"
+      ],
+      "soname": []
+    },
+    "base/usr/lib/x86_64-linux-gnu/engines-3/loader_attic.so": {
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3"
+      ],
+      "owners": [
+        "libssl3"
+      ],
+      "soname": []
+    },
+    "base/usr/lib/x86_64-linux-gnu/engines-3/padlock.so": {
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3"
+      ],
+      "owners": [
+        "libssl3"
+      ],
+      "soname": []
+    },
+    "base/usr/lib/x86_64-linux-gnu/krb5/plugins/preauth/spake.so": {
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3",
+        "libk5crypto.so.3",
+        "libkrb5.so.3",
+        "libkrb5support.so.0"
+      ],
+      "owners": [
+        "libkrb5-3"
+      ],
+      "soname": [
+        "spake.so.0"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libblkid.so.1.1.0": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6"
+      ],
+      "owners": [
+        "libblkid1"
+      ],
+      "soname": [
+        "libblkid.so.1"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libbpf.so.1.1.2": {
+      "needed": [
+        "libc.so.6",
+        "libelf.so.1",
+        "libz.so.1"
+      ],
+      "owners": [
+        "libbpf1"
+      ],
+      "soname": [
+        "libbpf.so.1"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libbsd.so.0.11.7": {
+      "needed": [
+        "libc.so.6",
+        "libmd.so.0"
+      ],
+      "owners": [
+        "libbsd0"
+      ],
+      "soname": [
+        "libbsd.so.0"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libcbor.so.0.8.0": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libcbor0.8"
+      ],
+      "soname": [
+        "libcbor.so.0.8"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libcrypto.so.3": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libssl3"
+      ],
+      "soname": [
+        "libcrypto.so.3"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libedit.so.2.0.70": {
+      "needed": [
+        "libbsd.so.0",
+        "libc.so.6",
+        "libtinfo.so.6"
+      ],
+      "owners": [
+        "libedit2"
+      ],
+      "soname": [
+        "libedit.so.2"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libelf-0.188.so": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6",
+        "libz.so.1"
+      ],
+      "owners": [
+        "libelf1"
+      ],
+      "soname": [
+        "libelf.so.1"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libfido2.so.1.12.0": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6",
+        "libcbor.so.0.8",
+        "libcrypto.so.3",
+        "libudev.so.1",
+        "libz.so.1"
+      ],
+      "owners": [
+        "libfido2-1"
+      ],
+      "soname": [
+        "libfido2.so.1"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libformw.so.6.4": {
+      "needed": [
+        "libc.so.6",
+        "libncursesw.so.6",
+        "libtinfo.so.6"
+      ],
+      "owners": [
+        "libncursesw6"
+      ],
+      "soname": [
+        "libformw.so.6"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libgcrypt.so.20.4.1": {
+      "needed": [
+        "libc.so.6",
+        "libgpg-error.so.0"
+      ],
+      "owners": [
+        "libgcrypt20"
+      ],
+      "soname": [
+        "libgcrypt.so.20"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libgmp.so.10.4.1": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libgmp10"
+      ],
+      "soname": [
+        "libgmp.so.10"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libgssapi_krb5.so.2.2": {
+      "needed": [
+        "libc.so.6",
+        "libcom_err.so.2",
+        "libk5crypto.so.3",
+        "libkrb5.so.3",
+        "libkrb5support.so.0"
+      ],
+      "owners": [
+        "libgssapi-krb5-2"
+      ],
+      "soname": [
+        "libgssapi_krb5.so.2"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libidn2.so.0.3.8": {
+      "needed": [
+        "libc.so.6",
+        "libunistring.so.2"
+      ],
+      "owners": [
+        "libidn2-0"
+      ],
+      "soname": [
+        "libidn2.so.0"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libjansson.so.4.14.0": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libjansson4"
+      ],
+      "soname": [
+        "libjansson.so.4"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libk5crypto.so.3.1": {
+      "needed": [
+        "libc.so.6",
+        "libkrb5support.so.0"
+      ],
+      "owners": [
+        "libk5crypto3"
+      ],
+      "soname": [
+        "libk5crypto.so.3"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libkmod.so.2.4.0": {
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3",
+        "liblzma.so.5",
+        "libzstd.so.1"
+      ],
+      "owners": [
+        "libkmod2"
+      ],
+      "soname": [
+        "libkmod.so.2"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libkrb5.so.3.3": {
+      "needed": [
+        "libc.so.6",
+        "libcom_err.so.2",
+        "libk5crypto.so.3",
+        "libkeyutils.so.1",
+        "libkrb5support.so.0",
+        "libresolv.so.2"
+      ],
+      "owners": [
+        "libkrb5-3"
+      ],
+      "soname": [
+        "libkrb5.so.3"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libkrb5support.so.0.1": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libkrb5support0"
+      ],
+      "soname": [
+        "libkrb5support.so.0"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libldns.so.3.5.0": {
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3",
+        "libssl.so.3"
+      ],
+      "owners": [
+        "libldns3"
+      ],
+      "soname": [
+        "libldns.so.3"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/liblz4.so.1.9.4": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "liblz4-1"
+      ],
+      "soname": [
+        "liblz4.so.1"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libmd.so.0.0.5": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libmd0"
+      ],
+      "soname": [
+        "libmd.so.0"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libmenuw.so.6.4": {
+      "needed": [
+        "libc.so.6",
+        "libncursesw.so.6",
+        "libtinfo.so.6"
+      ],
+      "owners": [
+        "libncursesw6"
+      ],
+      "soname": [
+        "libmenuw.so.6"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libmnl.so.0.2.0": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libmnl0"
+      ],
+      "soname": [
+        "libmnl.so.0"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libmount.so.1.1.0": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libblkid.so.1",
+        "libc.so.6",
+        "libselinux.so.1"
+      ],
+      "owners": [
+        "libmount1"
+      ],
+      "soname": [
+        "libmount.so.1"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libnftables.so.1.1.0": {
+      "needed": [
+        "libc.so.6",
+        "libgmp.so.10",
+        "libjansson.so.4",
+        "libmnl.so.0",
+        "libnftnl.so.11",
+        "libxtables.so.12"
+      ],
+      "owners": [
+        "libnftables1"
+      ],
+      "soname": [
+        "libnftables.so.1"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libnftnl.so.11.6.0": {
+      "needed": [
+        "libc.so.6",
+        "libmnl.so.0"
+      ],
+      "owners": [
+        "libnftnl11"
+      ],
+      "soname": [
+        "libnftnl.so.11"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libnsl.so.2.0.1": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6",
+        "libtirpc.so.3"
+      ],
+      "owners": [
+        "libnsl2"
+      ],
+      "soname": [
+        "libnsl.so.2"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libpanelw.so.6.4": {
+      "needed": [
+        "libc.so.6",
+        "libncursesw.so.6",
+        "libtinfo.so.6"
+      ],
+      "owners": [
+        "libncursesw6"
+      ],
+      "soname": [
+        "libpanelw.so.6"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libpcap.so.1.10.3": {
+      "needed": [
+        "libc.so.6",
+        "libdbus-1.so.3"
+      ],
+      "owners": [
+        "libpcap0.8"
+      ],
+      "soname": [
+        "libpcap.so.0.8"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libpcre2-8.so.0.11.2": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libpcre2-8-0"
+      ],
+      "soname": [
+        "libpcre2-8.so.0"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libsmartcols.so.1.1.0": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6"
+      ],
+      "owners": [
+        "libsmartcols1"
+      ],
+      "soname": [
+        "libsmartcols.so.1"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libssl.so.3": {
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3"
+      ],
+      "owners": [
+        "libssl3"
+      ],
+      "soname": [
+        "libssl.so.3"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libsystemd.so.0.35.0": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6",
+        "libcap.so.2",
+        "libgcrypt.so.20",
+        "liblz4.so.1",
+        "liblzma.so.5",
+        "libzstd.so.1"
+      ],
+      "owners": [
+        "libsystemd0"
+      ],
+      "soname": [
+        "libsystemd.so.0"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libtic.so.6.4": {
+      "needed": [
+        "libc.so.6",
+        "libtinfo.so.6"
+      ],
+      "owners": [
+        "libtinfo6"
+      ],
+      "soname": [
+        "libtic.so.6"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libudev.so.1.7.5": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6"
+      ],
+      "owners": [
+        "libudev1"
+      ],
+      "soname": [
+        "libudev.so.1"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libunistring.so.2.2.0": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libunistring2"
+      ],
+      "soname": [
+        "libunistring.so.2"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libuuid.so.1.3.0": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6"
+      ],
+      "owners": [
+        "libuuid1"
+      ],
+      "soname": [
+        "libuuid.so.1"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libwrap.so.0.7.6": {
+      "needed": [
+        "libc.so.6",
+        "libnsl.so.2"
+      ],
+      "owners": [
+        "libwrap0"
+      ],
+      "soname": [
+        "libwrap.so.0"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libxtables.so.12.7.0": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libxtables12"
+      ],
+      "soname": [
+        "libxtables.so.12"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/libzstd.so.1.5.4": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libzstd1"
+      ],
+      "soname": [
+        "libzstd.so.1"
+      ]
+    },
+    "base/usr/lib/x86_64-linux-gnu/ossl-modules/legacy.so": {
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3"
+      ],
+      "owners": [
+        "libssl3"
+      ],
+      "soname": []
+    },
+    "base/usr/lib/x86_64-linux-gnu/tc/m_xt.so": {
+      "needed": [
+        "libc.so.6",
+        "libxtables.so.12"
+      ],
+      "owners": [
+        "iproute2"
+      ],
+      "soname": []
+    },
+    "base/usr/sbin/chmem": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/sbin/faillock": {
+      "needed": [
+        "libaudit.so.1",
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules-bin"
+      ],
+      "soname": []
+    },
+    "base/usr/sbin/genl": {
+      "needed": [
+        "libbsd.so.0",
+        "libc.so.6",
+        "libcap.so.2",
+        "libmnl.so.0"
+      ],
+      "owners": [
+        "iproute2"
+      ],
+      "soname": []
+    },
+    "base/usr/sbin/ldattach": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/sbin/nft": {
+      "needed": [
+        "libc.so.6",
+        "libedit.so.2",
+        "libnftables.so.1"
+      ],
+      "owners": [
+        "nftables"
+      ],
+      "soname": []
+    },
+    "base/usr/sbin/pam_timestamp_check": {
+      "needed": [
+        "libc.so.6",
+        "libpam.so.0"
+      ],
+      "owners": [
+        "libpam-modules-bin"
+      ],
+      "soname": []
+    },
+    "base/usr/sbin/readprofile": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/sbin/rtcwake": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "util-linux"
+      ],
+      "soname": []
+    },
+    "base/usr/sbin/sshd": {
+      "needed": [
+        "libaudit.so.1",
+        "libc.so.6",
+        "libcom_err.so.2",
+        "libcrypt.so.1",
+        "libcrypto.so.3",
+        "libgssapi_krb5.so.2",
+        "libkrb5.so.3",
+        "libpam.so.0",
+        "libselinux.so.1",
+        "libsystemd.so.0",
+        "libwrap.so.0",
+        "libz.so.1"
+      ],
+      "owners": [
+        "openssh-server"
+      ],
+      "soname": []
+    },
+    "c-dev/bin/nano": {
+      "needed": [
+        "libc.so.6",
+        "libncursesw.so.6",
+        "libtinfo.so.6"
+      ],
+      "owners": [
+        "nano"
+      ],
+      "soname": []
+    },
+    "c-dev/lib/x86_64-linux-gnu/libbz2.so.1.0.4": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libbz2-1.0"
+      ],
+      "soname": [
+        "libbz2.so.1.0"
+      ]
+    },
+    "c-dev/lib/x86_64-linux-gnu/libexpat.so.1.8.10": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libexpat1"
+      ],
+      "soname": [
+        "libexpat.so.1"
+      ]
+    },
+    "c-dev/lib/x86_64-linux-gnu/libhistory.so.8.2": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libreadline8"
+      ],
+      "soname": [
+        "libhistory.so.8"
+      ]
+    },
+    "c-dev/lib/x86_64-linux-gnu/libreadline.so.8.2": {
+      "needed": [
+        "libc.so.6",
+        "libtinfo.so.6"
+      ],
+      "owners": [
+        "libreadline8"
+      ],
+      "soname": [
+        "libreadline.so.8"
+      ]
+    },
+    "c-dev/usr/bin/gdb": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libbabeltrace-ctf.so.1",
+        "libbabeltrace.so.1",
+        "libc.so.6",
+        "libdebuginfod.so.1",
+        "libexpat.so.1",
+        "libgcc_s.so.1",
+        "libgmp.so.10",
+        "libipt.so.2",
+        "liblzma.so.5",
+        "libm.so.6",
+        "libmpfr.so.6",
+        "libncursesw.so.6",
+        "libpython3.11.so.1.0",
+        "libreadline.so.8",
+        "libsource-highlight.so.4",
+        "libstdc++.so.6",
+        "libtinfo.so.6",
+        "libxxhash.so.0",
+        "libz.so.1",
+        "libzstd.so.1"
+      ],
+      "owners": [
+        "gdb"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/bin/gencat": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libc-dev-bin"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/bin/make": {
+      "needed": [
+        "libc.so.6",
+        "libdl.so.2"
+      ],
+      "owners": [
+        "make"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/bin/pkgconf": {
+      "needed": [
+        "libc.so.6",
+        "libpkgconf.so.3"
+      ],
+      "owners": [
+        "pkgconf-bin"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/bin/python3.11": {
+      "needed": [
+        "libc.so.6",
+        "libexpat.so.1",
+        "libm.so.6",
+        "libz.so.1"
+      ],
+      "owners": [
+        "python3.11-minimal"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/bin/rpcgen": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "rpcsvc-proto"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/bin/x86_64-linux-gnu-addr2line": {
+      "needed": [
+        "libbfd-2.40-system.so",
+        "libc.so.6"
+      ],
+      "owners": [
+        "binutils-x86-64-linux-gnu"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/bin/x86_64-linux-gnu-ar": {
+      "needed": [
+        "libbfd-2.40-system.so",
+        "libc.so.6"
+      ],
+      "owners": [
+        "binutils-x86-64-linux-gnu"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/bin/x86_64-linux-gnu-as": {
+      "needed": [
+        "libbfd-2.40-system.so",
+        "libc.so.6",
+        "libz.so.1",
+        "libzstd.so.1"
+      ],
+      "owners": [
+        "binutils-x86-64-linux-gnu"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/bin/x86_64-linux-gnu-c++filt": {
+      "needed": [
+        "libbfd-2.40-system.so",
+        "libc.so.6"
+      ],
+      "owners": [
+        "binutils-x86-64-linux-gnu"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/bin/x86_64-linux-gnu-cpp-12": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6"
+      ],
+      "owners": [
+        "cpp-12"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/bin/x86_64-linux-gnu-dwp": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libz.so.1",
+        "libzstd.so.1"
+      ],
+      "owners": [
+        "binutils-x86-64-linux-gnu"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/bin/x86_64-linux-gnu-elfedit": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "binutils-x86-64-linux-gnu"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/bin/x86_64-linux-gnu-gcc-12": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6"
+      ],
+      "owners": [
+        "gcc-12"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/bin/x86_64-linux-gnu-gcc-ar-12": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "gcc-12"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/bin/x86_64-linux-gnu-gcc-nm-12": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "gcc-12"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/bin/x86_64-linux-gnu-gcc-ranlib-12": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "gcc-12"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/bin/x86_64-linux-gnu-gcov-12": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6",
+        "libz.so.1"
+      ],
+      "owners": [
+        "gcc-12"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/bin/x86_64-linux-gnu-gcov-dump-12": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6"
+      ],
+      "owners": [
+        "gcc-12"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/bin/x86_64-linux-gnu-gcov-tool-12": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6"
+      ],
+      "owners": [
+        "gcc-12"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/bin/x86_64-linux-gnu-gp-archive": {
+      "needed": [
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libgprofng.so.0",
+        "libstdc++.so.6"
+      ],
+      "owners": [
+        "binutils-x86-64-linux-gnu"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/bin/x86_64-linux-gnu-gp-collect-app": {
+      "needed": [
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libgprofng.so.0",
+        "libstdc++.so.6"
+      ],
+      "owners": [
+        "binutils-x86-64-linux-gnu"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/bin/x86_64-linux-gnu-gp-display-src": {
+      "needed": [
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libgprofng.so.0",
+        "libstdc++.so.6"
+      ],
+      "owners": [
+        "binutils-x86-64-linux-gnu"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/bin/x86_64-linux-gnu-gp-display-text": {
+      "needed": [
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libgprofng.so.0",
+        "libstdc++.so.6"
+      ],
+      "owners": [
+        "binutils-x86-64-linux-gnu"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/bin/x86_64-linux-gnu-gprof": {
+      "needed": [
+        "libbfd-2.40-system.so",
+        "libc.so.6"
+      ],
+      "owners": [
+        "binutils-x86-64-linux-gnu"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/bin/x86_64-linux-gnu-gprofng": {
+      "needed": [
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libgprofng.so.0",
+        "libstdc++.so.6"
+      ],
+      "owners": [
+        "binutils-x86-64-linux-gnu"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/bin/x86_64-linux-gnu-ld.bfd": {
+      "needed": [
+        "libbfd-2.40-system.so",
+        "libc.so.6",
+        "libctf.so.0",
+        "libjansson.so.4"
+      ],
+      "owners": [
+        "binutils-x86-64-linux-gnu"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/bin/x86_64-linux-gnu-ld.gold": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libjansson.so.4",
+        "libz.so.1",
+        "libzstd.so.1"
+      ],
+      "owners": [
+        "binutils-x86-64-linux-gnu"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/bin/x86_64-linux-gnu-lto-dump-12": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6",
+        "libgmp.so.10",
+        "libisl.so.23",
+        "libm.so.6",
+        "libmpc.so.3",
+        "libmpfr.so.6",
+        "libz.so.1",
+        "libzstd.so.1"
+      ],
+      "owners": [
+        "gcc-12"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/bin/x86_64-linux-gnu-nm": {
+      "needed": [
+        "libbfd-2.40-system.so",
+        "libc.so.6"
+      ],
+      "owners": [
+        "binutils-x86-64-linux-gnu"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/bin/x86_64-linux-gnu-objcopy": {
+      "needed": [
+        "libbfd-2.40-system.so",
+        "libc.so.6"
+      ],
+      "owners": [
+        "binutils-x86-64-linux-gnu"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/bin/x86_64-linux-gnu-objdump": {
+      "needed": [
+        "libbfd-2.40-system.so",
+        "libc.so.6",
+        "libctf.so.0",
+        "libopcodes-2.40-system.so",
+        "libsframe.so.0"
+      ],
+      "owners": [
+        "binutils-x86-64-linux-gnu"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/bin/x86_64-linux-gnu-ranlib": {
+      "needed": [
+        "libbfd-2.40-system.so",
+        "libc.so.6"
+      ],
+      "owners": [
+        "binutils-x86-64-linux-gnu"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/bin/x86_64-linux-gnu-readelf": {
+      "needed": [
+        "libc.so.6",
+        "libctf-nobfd.so.0",
+        "libsframe.so.0",
+        "libz.so.1",
+        "libzstd.so.1"
+      ],
+      "owners": [
+        "binutils-x86-64-linux-gnu"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/bin/x86_64-linux-gnu-size": {
+      "needed": [
+        "libbfd-2.40-system.so",
+        "libc.so.6"
+      ],
+      "owners": [
+        "binutils-x86-64-linux-gnu"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/bin/x86_64-linux-gnu-strings": {
+      "needed": [
+        "libbfd-2.40-system.so",
+        "libc.so.6"
+      ],
+      "owners": [
+        "binutils-x86-64-linux-gnu"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/bin/x86_64-linux-gnu-strip": {
+      "needed": [
+        "libbfd-2.40-system.so",
+        "libc.so.6"
+      ],
+      "owners": [
+        "binutils-x86-64-linux-gnu"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/gcc/x86_64-linux-gnu/12/cc1": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6",
+        "libgmp.so.10",
+        "libisl.so.23",
+        "libm.so.6",
+        "libmpc.so.3",
+        "libmpfr.so.6",
+        "libz.so.1",
+        "libzstd.so.1"
+      ],
+      "owners": [
+        "cpp-12"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/gcc/x86_64-linux-gnu/12/collect2": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6"
+      ],
+      "owners": [
+        "gcc-12"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/gcc/x86_64-linux-gnu/12/liblto_plugin.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "gcc-12"
+      ],
+      "soname": [
+        "liblto_plugin.so"
+      ]
+    },
+    "c-dev/usr/lib/gcc/x86_64-linux-gnu/12/lto-wrapper": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6"
+      ],
+      "owners": [
+        "gcc-12"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/gcc/x86_64-linux-gnu/12/lto1": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6",
+        "libgmp.so.10",
+        "libisl.so.23",
+        "libm.so.6",
+        "libmpc.so.3",
+        "libmpfr.so.6",
+        "libz.so.1",
+        "libzstd.so.1"
+      ],
+      "owners": [
+        "gcc-12"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/gcc/x86_64-linux-gnu/12/plugin/libcc1plugin.so.0.0.0": {
+      "needed": [
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libstdc++.so.6"
+      ],
+      "owners": [
+        "gcc-12"
+      ],
+      "soname": [
+        "libcc1plugin.so.0"
+      ]
+    },
+    "c-dev/usr/lib/gcc/x86_64-linux-gnu/12/plugin/libcp1plugin.so.0.0.0": {
+      "needed": [
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libstdc++.so.6"
+      ],
+      "owners": [
+        "gcc-12"
+      ],
+      "soname": [
+        "libcp1plugin.so.0"
+      ]
+    },
+    "c-dev/usr/lib/llvm-14/bin/clang": {
+      "needed": [
+        "libLLVM-14.so.1",
+        "libc.so.6",
+        "libclang-cpp.so.14",
+        "libgcc_s.so.1",
+        "libm.so.6",
+        "libstdc++.so.6"
+      ],
+      "owners": [
+        "clang-14"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/llvm-14/lib/LLVMPolly.so": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libm.so.6",
+        "libstdc++.so.6"
+      ],
+      "owners": [
+        "llvm-14-linker-tools"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/llvm-14/lib/LLVMgold.so": {
+      "needed": [
+        "libLLVM-14.so.1",
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libm.so.6",
+        "libstdc++.so.6"
+      ],
+      "owners": [
+        "llvm-14-linker-tools"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/llvm-14/lib/libLTO.so.14": {
+      "needed": [
+        "libLLVM-14.so.1",
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libm.so.6",
+        "libstdc++.so.6"
+      ],
+      "owners": [
+        "llvm-14-linker-tools"
+      ],
+      "soname": [
+        "libLTO.so.14"
+      ]
+    },
+    "c-dev/usr/lib/llvm-14/lib/libclang-cpp.so.14": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libLLVM-14.so.1",
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libm.so.6",
+        "libstdc++.so.6"
+      ],
+      "owners": [
+        "libclang-cpp14"
+      ],
+      "soname": [
+        "libclang-cpp.so.14"
+      ]
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/_asyncio.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libpython3.11-stdlib"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/_bz2.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libbz2.so.1.0",
+        "libc.so.6"
+      ],
+      "owners": [
+        "libpython3.11-stdlib"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/_codecs_cn.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libpython3.11-stdlib"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/_codecs_hk.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libpython3.11-stdlib"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/_codecs_iso2022.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libpython3.11-stdlib"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/_codecs_jp.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libpython3.11-stdlib"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/_codecs_kr.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libpython3.11-stdlib"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/_codecs_tw.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libpython3.11-stdlib"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/_crypt.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6",
+        "libcrypt.so.1"
+      ],
+      "owners": [
+        "libpython3.11-stdlib"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/_ctypes.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6",
+        "libffi.so.8"
+      ],
+      "owners": [
+        "libpython3.11-stdlib"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/_ctypes_test.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6",
+        "libm.so.6"
+      ],
+      "owners": [
+        "libpython3.11-stdlib"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/_curses.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6",
+        "libncursesw.so.6",
+        "libtinfo.so.6"
+      ],
+      "owners": [
+        "libpython3.11-stdlib"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/_curses_panel.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libpanelw.so.6"
+      ],
+      "owners": [
+        "libpython3.11-stdlib"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/_dbm.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6",
+        "libdb-5.3.so"
+      ],
+      "owners": [
+        "libpython3.11-stdlib"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/_decimal.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6",
+        "libm.so.6"
+      ],
+      "owners": [
+        "libpython3.11-stdlib"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/_hashlib.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3"
+      ],
+      "owners": [
+        "libpython3.11-minimal"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/_lzma.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6",
+        "liblzma.so.5"
+      ],
+      "owners": [
+        "libpython3.11-stdlib"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/_multibytecodec.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libpython3.11-stdlib"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/_multiprocessing.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libpython3.11-stdlib"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/_posixshmem.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libpython3.11-stdlib"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/_sqlite3.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6",
+        "libsqlite3.so.0"
+      ],
+      "owners": [
+        "libpython3.11-stdlib"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/_ssl.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3",
+        "libssl.so.3"
+      ],
+      "owners": [
+        "libpython3.11-minimal"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/_testbuffer.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libpython3.11-stdlib"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/_testcapi.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libpython3.11-stdlib"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/_testclinic.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libpython3.11-stdlib"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/_testinternalcapi.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libpython3.11-stdlib"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/_uuid.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6",
+        "libuuid.so.1"
+      ],
+      "owners": [
+        "libpython3.11-stdlib"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/_xxsubinterpreters.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libpython3.11-stdlib"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/_xxtestfuzz.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libpython3.11-stdlib"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/_zoneinfo.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libpython3.11-stdlib"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/audioop.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6",
+        "libm.so.6"
+      ],
+      "owners": [
+        "libpython3.11-stdlib"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/mmap.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libpython3.11-stdlib"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/nis.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6",
+        "libnsl.so.2",
+        "libtirpc.so.3"
+      ],
+      "owners": [
+        "libpython3.11-stdlib"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/ossaudiodev.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libpython3.11-stdlib"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/readline.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6",
+        "libreadline.so.8"
+      ],
+      "owners": [
+        "libpython3.11-stdlib"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/resource.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libpython3.11-stdlib"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/python3.11/lib-dynload/termios.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libpython3.11-stdlib"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/bfd-plugins/libdep.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "binutils-x86-64-linux-gnu"
+      ],
+      "soname": [
+        "libdep.so"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/gconv/UTF-32.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libc6"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/glib-2.0/gio-launch-desktop": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libglib2.0-0"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/glib-2.0/gio-querymodules": {
+      "needed": [
+        "libc.so.6",
+        "libgio-2.0.so.0",
+        "libglib-2.0.so.0",
+        "libgmodule-2.0.so.0",
+        "libgobject-2.0.so.0"
+      ],
+      "owners": [
+        "libglib2.0-0"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/glib-2.0/glib-compile-schemas": {
+      "needed": [
+        "libc.so.6",
+        "libgio-2.0.so.0",
+        "libglib-2.0.so.0",
+        "libgmodule-2.0.so.0",
+        "libgobject-2.0.so.0"
+      ],
+      "owners": [
+        "libglib2.0-0"
+      ],
+      "soname": []
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/gprofng/libgp-collector.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libgprofng0"
+      ],
+      "soname": [
+        "libgp-collector.so"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/gprofng/libgp-collectorAPI.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libgprofng0"
+      ],
+      "soname": [
+        "libgp-collectorAPI.so"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/gprofng/libgp-heap.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libgprofng0"
+      ],
+      "soname": [
+        "libgp-heap.so"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/gprofng/libgp-iotrace.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libgprofng0"
+      ],
+      "soname": [
+        "libgp-iotrace.so"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/gprofng/libgp-sync.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libgprofng0"
+      ],
+      "soname": [
+        "libgp-sync.so"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libLLVM-14.so.1": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6",
+        "libedit.so.2",
+        "libffi.so.8",
+        "libgcc_s.so.1",
+        "libm.so.6",
+        "libstdc++.so.6",
+        "libtinfo.so.6",
+        "libxml2.so.2",
+        "libz.so.1",
+        "libz3.so.4"
+      ],
+      "owners": [
+        "libllvm14"
+      ],
+      "soname": [
+        "libLLVM-14.so.1"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libasan.so.8.0.0": {
+      "needed": [
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libm.so.6"
+      ],
+      "owners": [
+        "libasan8"
+      ],
+      "soname": [
+        "libasan.so.8"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libatomic.so.1.2.0": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libatomic1"
+      ],
+      "soname": [
+        "libatomic.so.1"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libbabeltrace-ctf-metadata.so.1.0.0": {
+      "needed": [
+        "libbabeltrace.so.1",
+        "libc.so.6",
+        "libglib-2.0.so.0"
+      ],
+      "owners": [
+        "libbabeltrace1"
+      ],
+      "soname": [
+        "libbabeltrace-ctf-metadata.so.1"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libbabeltrace-ctf-text.so.1.0.0": {
+      "needed": [
+        "libbabeltrace-ctf.so.1",
+        "libbabeltrace.so.1",
+        "libc.so.6",
+        "libdw.so.1",
+        "libelf.so.1",
+        "libglib-2.0.so.0"
+      ],
+      "owners": [
+        "libbabeltrace1"
+      ],
+      "soname": [
+        "libbabeltrace-ctf-text.so.1"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libbabeltrace-ctf.so.1.0.0": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libbabeltrace.so.1",
+        "libc.so.6",
+        "libdw.so.1",
+        "libelf.so.1",
+        "libglib-2.0.so.0",
+        "libuuid.so.1"
+      ],
+      "owners": [
+        "libbabeltrace1"
+      ],
+      "soname": [
+        "libbabeltrace-ctf.so.1"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libbabeltrace-dummy.so.1.0.0": {
+      "needed": [
+        "libbabeltrace.so.1",
+        "libc.so.6",
+        "libglib-2.0.so.0"
+      ],
+      "owners": [
+        "libbabeltrace1"
+      ],
+      "soname": [
+        "libbabeltrace-dummy.so.1"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libbabeltrace-lttng-live.so.1.0.0": {
+      "needed": [
+        "libbabeltrace-ctf.so.1",
+        "libbabeltrace.so.1",
+        "libc.so.6",
+        "libglib-2.0.so.0"
+      ],
+      "owners": [
+        "libbabeltrace1"
+      ],
+      "soname": [
+        "libbabeltrace-lttng-live.so.1"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libbabeltrace.so.1.0.0": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6",
+        "libglib-2.0.so.0"
+      ],
+      "owners": [
+        "libbabeltrace1"
+      ],
+      "soname": [
+        "libbabeltrace.so.1"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libbfd-2.40-system.so": {
+      "needed": [
+        "libc.so.6",
+        "libsframe.so.0",
+        "libz.so.1",
+        "libzstd.so.1"
+      ],
+      "owners": [
+        "libbinutils"
+      ],
+      "soname": [
+        "libbfd-2.40-system.so"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libboost_regex.so.1.74.0": {
+      "needed": [
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libicui18n.so.72",
+        "libicuuc.so.72",
+        "libstdc++.so.6"
+      ],
+      "owners": [
+        "libboost-regex1.74.0"
+      ],
+      "soname": [
+        "libboost_regex.so.1.74.0"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libbrotlicommon.so.1.0.9": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libbrotli1"
+      ],
+      "soname": [
+        "libbrotlicommon.so.1"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libbrotlidec.so.1.0.9": {
+      "needed": [
+        "libbrotlicommon.so.1",
+        "libc.so.6"
+      ],
+      "owners": [
+        "libbrotli1"
+      ],
+      "soname": [
+        "libbrotlidec.so.1"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libbrotlienc.so.1.0.9": {
+      "needed": [
+        "libbrotlicommon.so.1",
+        "libc.so.6",
+        "libm.so.6"
+      ],
+      "owners": [
+        "libbrotli1"
+      ],
+      "soname": [
+        "libbrotlienc.so.1"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libcc1.so.0.0.0": {
+      "needed": [
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libstdc++.so.6"
+      ],
+      "owners": [
+        "libcc1-0"
+      ],
+      "soname": [
+        "libcc1.so.0"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libclang-14.so.14.0.6": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libLLVM-14.so.1",
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libm.so.6",
+        "libstdc++.so.6"
+      ],
+      "owners": [
+        "libclang1-14"
+      ],
+      "soname": [
+        "libclang-14.so.13"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libctf-nobfd.so.0.0.0": {
+      "needed": [
+        "libc.so.6",
+        "libz.so.1"
+      ],
+      "owners": [
+        "libctf-nobfd0"
+      ],
+      "soname": [
+        "libctf-nobfd.so.0"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libctf.so.0.0.0": {
+      "needed": [
+        "libbfd-2.40-system.so",
+        "libc.so.6",
+        "libz.so.1"
+      ],
+      "owners": [
+        "libctf0"
+      ],
+      "soname": [
+        "libctf.so.0"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libcurl-gnutls.so.4.8.0": {
+      "needed": [
+        "libbrotlidec.so.1",
+        "libc.so.6",
+        "libgnutls.so.30",
+        "libgssapi_krb5.so.2",
+        "libidn2.so.0",
+        "liblber-2.5.so.0",
+        "libldap-2.5.so.0",
+        "libnettle.so.8",
+        "libnghttp2.so.14",
+        "libpsl.so.5",
+        "librtmp.so.1",
+        "libssh2.so.1",
+        "libz.so.1",
+        "libzstd.so.1"
+      ],
+      "owners": [
+        "libcurl3-gnutls"
+      ],
+      "soname": [
+        "libcurl-gnutls.so.4"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libdb-5.3.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libdb5.3"
+      ],
+      "soname": [
+        "libdb-5.3.so"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libdebuginfod-0.188.so": {
+      "needed": [
+        "libc.so.6",
+        "libcurl-gnutls.so.4",
+        "libelf.so.1"
+      ],
+      "owners": [
+        "libdebuginfod1"
+      ],
+      "soname": [
+        "libdebuginfod.so.1"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libdw-0.188.so": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libbz2.so.1.0",
+        "libc.so.6",
+        "libelf.so.1",
+        "liblzma.so.5",
+        "libz.so.1"
+      ],
+      "owners": [
+        "libdw1"
+      ],
+      "soname": [
+        "libdw.so.1"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libexpatw.so.1.8.10": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libexpat1"
+      ],
+      "soname": [
+        "libexpatw.so.1"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libffi.so.8.1.2": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libffi8"
+      ],
+      "soname": [
+        "libffi.so.8"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libgc.so.1.5.1": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6"
+      ],
+      "owners": [
+        "libgc1"
+      ],
+      "soname": [
+        "libgc.so.1"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libgccpp.so.1.5.0": {
+      "needed": [
+        "libgc.so.1",
+        "libstdc++.so.6"
+      ],
+      "owners": [
+        "libgc1"
+      ],
+      "soname": [
+        "libgccpp.so.1"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libgctba.so.1.5.0": {
+      "needed": [
+        "libstdc++.so.6"
+      ],
+      "owners": [
+        "libgc1"
+      ],
+      "soname": [
+        "libgctba.so.1"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libgio-2.0.so.0.7400.6": {
+      "needed": [
+        "libc.so.6",
+        "libglib-2.0.so.0",
+        "libgmodule-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libmount.so.1",
+        "libselinux.so.1",
+        "libz.so.1"
+      ],
+      "owners": [
+        "libglib2.0-0"
+      ],
+      "soname": [
+        "libgio-2.0.so.0"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libglib-2.0.so.0.7400.6": {
+      "needed": [
+        "libc.so.6",
+        "libm.so.6",
+        "libpcre2-8.so.0"
+      ],
+      "owners": [
+        "libglib2.0-0"
+      ],
+      "soname": [
+        "libglib-2.0.so.0"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libgmodule-2.0.so.0.7400.6": {
+      "needed": [
+        "libc.so.6",
+        "libglib-2.0.so.0"
+      ],
+      "owners": [
+        "libglib2.0-0"
+      ],
+      "soname": [
+        "libgmodule-2.0.so.0"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libgnutls.so.30.34.3": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6",
+        "libgmp.so.10",
+        "libhogweed.so.6",
+        "libidn2.so.0",
+        "libnettle.so.8",
+        "libp11-kit.so.0",
+        "libtasn1.so.6",
+        "libunistring.so.2"
+      ],
+      "owners": [
+        "libgnutls30"
+      ],
+      "soname": [
+        "libgnutls.so.30"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libgobject-2.0.so.0.7400.6": {
+      "needed": [
+        "libc.so.6",
+        "libffi.so.8",
+        "libglib-2.0.so.0"
+      ],
+      "owners": [
+        "libglib2.0-0"
+      ],
+      "soname": [
+        "libgobject-2.0.so.0"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libgomp.so.1.0.0": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libgomp1"
+      ],
+      "soname": [
+        "libgomp.so.1"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libgprofng.so.0.0.0": {
+      "needed": [
+        "libbfd-2.40-system.so",
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libopcodes-2.40-system.so",
+        "libstdc++.so.6",
+        "libz.so.1"
+      ],
+      "owners": [
+        "libgprofng0"
+      ],
+      "soname": [
+        "libgprofng.so.0"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libgthread-2.0.so.0.7400.6": {
+      "needed": [
+        "libc.so.6",
+        "libglib-2.0.so.0"
+      ],
+      "owners": [
+        "libglib2.0-0"
+      ],
+      "soname": [
+        "libgthread-2.0.so.0"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libhogweed.so.6.6": {
+      "needed": [
+        "libc.so.6",
+        "libgmp.so.10",
+        "libnettle.so.8"
+      ],
+      "owners": [
+        "libhogweed6"
+      ],
+      "soname": [
+        "libhogweed.so.6"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libicudata.so.72.1": {
+      "needed": [],
+      "owners": [
+        "libicu72"
+      ],
+      "soname": [
+        "libicudata.so.72"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libicui18n.so.72.1": {
+      "needed": [
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libicuuc.so.72",
+        "libm.so.6",
+        "libstdc++.so.6"
+      ],
+      "owners": [
+        "libicu72"
+      ],
+      "soname": [
+        "libicui18n.so.72"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libicuio.so.72.1": {
+      "needed": [
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libicui18n.so.72",
+        "libicuuc.so.72",
+        "libstdc++.so.6"
+      ],
+      "owners": [
+        "libicu72"
+      ],
+      "soname": [
+        "libicuio.so.72"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libicutest.so.72.1": {
+      "needed": [
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libicutu.so.72",
+        "libicuuc.so.72",
+        "libstdc++.so.6"
+      ],
+      "owners": [
+        "libicu72"
+      ],
+      "soname": [
+        "libicutest.so.72"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libicutu.so.72.1": {
+      "needed": [
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libicui18n.so.72",
+        "libicuuc.so.72",
+        "libstdc++.so.6"
+      ],
+      "owners": [
+        "libicu72"
+      ],
+      "soname": [
+        "libicutu.so.72"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libicuuc.so.72.1": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libicudata.so.72",
+        "libm.so.6",
+        "libstdc++.so.6"
+      ],
+      "owners": [
+        "libicu72"
+      ],
+      "soname": [
+        "libicuuc.so.72"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libipt.so.2.0.5": {
+      "needed": [
+        "libc.so.6",
+        "libpthread.so.0"
+      ],
+      "owners": [
+        "libipt2"
+      ],
+      "soname": [
+        "libipt.so.2"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libisl.so.23.2.0": {
+      "needed": [
+        "libc.so.6",
+        "libgmp.so.10"
+      ],
+      "owners": [
+        "libisl23"
+      ],
+      "soname": [
+        "libisl.so.23"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libitm.so.1.0.0": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libitm1"
+      ],
+      "soname": [
+        "libitm.so.1"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/liblber-2.5.so.0.1.8": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libldap-2.5-0"
+      ],
+      "soname": [
+        "liblber-2.5.so.0"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libldap-2.5.so.0.1.8": {
+      "needed": [
+        "libc.so.6",
+        "libgnutls.so.30",
+        "liblber-2.5.so.0",
+        "libsasl2.so.2"
+      ],
+      "owners": [
+        "libldap-2.5-0"
+      ],
+      "soname": [
+        "libldap-2.5.so.0"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/liblsan.so.0.0.0": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6",
+        "libgcc_s.so.1"
+      ],
+      "owners": [
+        "liblsan0"
+      ],
+      "soname": [
+        "liblsan.so.0"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libmpc.so.3.3.1": {
+      "needed": [
+        "libc.so.6",
+        "libgmp.so.10",
+        "libm.so.6",
+        "libmpfr.so.6"
+      ],
+      "owners": [
+        "libmpc3"
+      ],
+      "soname": [
+        "libmpc.so.3"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libmpfr.so.6.2.0": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6",
+        "libgmp.so.10"
+      ],
+      "owners": [
+        "libmpfr6"
+      ],
+      "soname": [
+        "libmpfr.so.6"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libnettle.so.8.6": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libnettle8"
+      ],
+      "soname": [
+        "libnettle.so.8"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libnghttp2.so.14.24.1": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libnghttp2-14"
+      ],
+      "soname": [
+        "libnghttp2.so.14"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libobjc.so.4.0.0": {
+      "needed": [
+        "libc.so.6",
+        "libgcc_s.so.1"
+      ],
+      "owners": [
+        "libobjc4"
+      ],
+      "soname": [
+        "libobjc.so.4"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libobjc_gc.so.4.0.0": {
+      "needed": [
+        "libc.so.6",
+        "libgc.so.1",
+        "libgcc_s.so.1"
+      ],
+      "owners": [
+        "libobjc4"
+      ],
+      "soname": [
+        "libobjc_gc.so.4"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libopcodes-2.40-system.so": {
+      "needed": [
+        "libbfd-2.40-system.so",
+        "libc.so.6"
+      ],
+      "owners": [
+        "libbinutils"
+      ],
+      "soname": [
+        "libopcodes-2.40-system.so"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libp11-kit.so.0.3.0": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6",
+        "libffi.so.8"
+      ],
+      "owners": [
+        "libp11-kit0"
+      ],
+      "soname": [
+        "libp11-kit.so.0"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libpkgconf.so.3.0.0": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libpkgconf3"
+      ],
+      "soname": [
+        "libpkgconf.so.3"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libpsl.so.5.3.4": {
+      "needed": [
+        "libc.so.6",
+        "libidn2.so.0",
+        "libunistring.so.2"
+      ],
+      "owners": [
+        "libpsl5"
+      ],
+      "soname": [
+        "libpsl.so.5"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libpython3.11.so.1.0": {
+      "needed": [
+        "libc.so.6",
+        "libexpat.so.1",
+        "libm.so.6",
+        "libz.so.1"
+      ],
+      "owners": [
+        "libpython3.11"
+      ],
+      "soname": [
+        "libpython3.11.so.1.0"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libquadmath.so.0.0.0": {
+      "needed": [
+        "libc.so.6",
+        "libm.so.6"
+      ],
+      "owners": [
+        "libquadmath0"
+      ],
+      "soname": [
+        "libquadmath.so.0"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/librtmp.so.1": {
+      "needed": [
+        "libc.so.6",
+        "libgmp.so.10",
+        "libgnutls.so.30",
+        "libhogweed.so.6",
+        "libnettle.so.8",
+        "libz.so.1"
+      ],
+      "owners": [
+        "librtmp1"
+      ],
+      "soname": [
+        "librtmp.so.1"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libsasl2.so.2.0.25": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libsasl2-2"
+      ],
+      "soname": [
+        "libsasl2.so.2"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libsframe.so.0.0.0": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libbinutils"
+      ],
+      "soname": [
+        "libsframe.so.0"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libsource-highlight.so.4.0.1": {
+      "needed": [
+        "libboost_regex.so.1.74.0",
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libstdc++.so.6"
+      ],
+      "owners": [
+        "libsource-highlight4v5"
+      ],
+      "soname": [
+        "libsource-highlight.so.4"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libsqlite3.so.0.8.6": {
+      "needed": [
+        "libc.so.6",
+        "libm.so.6"
+      ],
+      "owners": [
+        "libsqlite3-0"
+      ],
+      "soname": [
+        "libsqlite3.so.0"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libssh2.so.1.0.1": {
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3",
+        "libz.so.1"
+      ],
+      "owners": [
+        "libssh2-1"
+      ],
+      "soname": [
+        "libssh2.so.1"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.30": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libm.so.6"
+      ],
+      "owners": [
+        "libstdc++6"
+      ],
+      "soname": [
+        "libstdc++.so.6"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libtasn1.so.6.6.3": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libtasn1-6"
+      ],
+      "soname": [
+        "libtasn1.so.6"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libtsan.so.2.0.0": {
+      "needed": [
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libm.so.6"
+      ],
+      "owners": [
+        "libtsan2"
+      ],
+      "soname": [
+        "libtsan.so.2"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libubsan.so.1.0.0": {
+      "needed": [
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libstdc++.so.6"
+      ],
+      "owners": [
+        "libubsan1"
+      ],
+      "soname": [
+        "libubsan.so.1"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libxml2.so.2.9.14": {
+      "needed": [
+        "libc.so.6",
+        "libicuuc.so.72",
+        "liblzma.so.5",
+        "libm.so.6",
+        "libz.so.1"
+      ],
+      "owners": [
+        "libxml2"
+      ],
+      "soname": [
+        "libxml2.so.2"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libxxhash.so.0.8.1": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libxxhash0"
+      ],
+      "soname": [
+        "libxxhash.so.0"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libz3.so.4": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libm.so.6",
+        "libstdc++.so.6"
+      ],
+      "owners": [
+        "libz3-4"
+      ],
+      "soname": [
+        "libz3.so.4"
+      ]
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/sasl2/libsasldb.so.2.0.25": {
+      "needed": [
+        "libc.so.6",
+        "libdb-5.3.so"
+      ],
+      "owners": [
+        "libsasl2-modules-db"
+      ],
+      "soname": [
+        "libsasldb.so.2"
+      ]
+    },
+    "dns/lib/x86_64-linux-gnu/libexpat.so.1.8.10": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libexpat1"
+      ],
+      "soname": [
+        "libexpat.so.1"
+      ]
+    },
+    "dns/usr/bin/delv": {
+      "needed": [
+        "libc.so.6",
+        "libdns-9.18.49-1~deb12u3-Debian.so",
+        "libirs-9.18.49-1~deb12u3-Debian.so",
+        "libisc-9.18.49-1~deb12u3-Debian.so",
+        "libisccfg-9.18.49-1~deb12u3-Debian.so",
+        "libjemalloc.so.2"
+      ],
+      "owners": [
+        "bind9-dnsutils"
+      ],
+      "soname": []
+    },
+    "dns/usr/bin/dig": {
+      "needed": [
+        "libbind9-9.18.49-1~deb12u3-Debian.so",
+        "libc.so.6",
+        "libdns-9.18.49-1~deb12u3-Debian.so",
+        "libidn2.so.0",
+        "libirs-9.18.49-1~deb12u3-Debian.so",
+        "libisc-9.18.49-1~deb12u3-Debian.so",
+        "libisccfg-9.18.49-1~deb12u3-Debian.so",
+        "libjemalloc.so.2"
+      ],
+      "owners": [
+        "bind9-dnsutils"
+      ],
+      "soname": []
+    },
+    "dns/usr/bin/dnstap-read": {
+      "needed": [
+        "libc.so.6",
+        "libdns-9.18.49-1~deb12u3-Debian.so",
+        "libisc-9.18.49-1~deb12u3-Debian.so",
+        "libjemalloc.so.2",
+        "libprotobuf-c.so.1"
+      ],
+      "owners": [
+        "bind9-dnsutils"
+      ],
+      "soname": []
+    },
+    "dns/usr/bin/mdig": {
+      "needed": [
+        "libbind9-9.18.49-1~deb12u3-Debian.so",
+        "libc.so.6",
+        "libdns-9.18.49-1~deb12u3-Debian.so",
+        "libisc-9.18.49-1~deb12u3-Debian.so",
+        "libjemalloc.so.2"
+      ],
+      "owners": [
+        "bind9-dnsutils"
+      ],
+      "soname": []
+    },
+    "dns/usr/bin/nslookup": {
+      "needed": [
+        "libbind9-9.18.49-1~deb12u3-Debian.so",
+        "libc.so.6",
+        "libdns-9.18.49-1~deb12u3-Debian.so",
+        "libedit.so.2",
+        "libidn2.so.0",
+        "libirs-9.18.49-1~deb12u3-Debian.so",
+        "libisc-9.18.49-1~deb12u3-Debian.so",
+        "libisccfg-9.18.49-1~deb12u3-Debian.so",
+        "libjemalloc.so.2"
+      ],
+      "owners": [
+        "bind9-dnsutils"
+      ],
+      "soname": []
+    },
+    "dns/usr/bin/nsupdate": {
+      "needed": [
+        "libbind9-9.18.49-1~deb12u3-Debian.so",
+        "libc.so.6",
+        "libdns-9.18.49-1~deb12u3-Debian.so",
+        "libedit.so.2",
+        "libirs-9.18.49-1~deb12u3-Debian.so",
+        "libisc-9.18.49-1~deb12u3-Debian.so",
+        "libisccfg-9.18.49-1~deb12u3-Debian.so",
+        "libjemalloc.so.2",
+        "libkrb5.so.3"
+      ],
+      "owners": [
+        "bind9-dnsutils"
+      ],
+      "soname": []
+    },
+    "dns/usr/bin/openssl": {
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3",
+        "libssl.so.3"
+      ],
+      "owners": [
+        "openssl"
+      ],
+      "soname": []
+    },
+    "dns/usr/lib/x86_64-linux-gnu/libbind9-9.18.49-1~deb12u3-Debian.so": {
+      "needed": [
+        "libc.so.6",
+        "libdns-9.18.49-1~deb12u3-Debian.so",
+        "libisc-9.18.49-1~deb12u3-Debian.so",
+        "libisccfg-9.18.49-1~deb12u3-Debian.so",
+        "libns-9.18.49-1~deb12u3-Debian.so"
+      ],
+      "owners": [
+        "bind9-libs"
+      ],
+      "soname": [
+        "libbind9-9.18.49-1~deb12u3-Debian.so"
+      ]
+    },
+    "dns/usr/lib/x86_64-linux-gnu/libdns-9.18.49-1~deb12u3-Debian.so": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6",
+        "libcrypto.so.3",
+        "libfstrm.so.0",
+        "libgssapi_krb5.so.2",
+        "libisc-9.18.49-1~deb12u3-Debian.so",
+        "libjemalloc.so.2",
+        "libjson-c.so.5",
+        "libkrb5.so.3",
+        "liblmdb.so.0",
+        "libmaxminddb.so.0",
+        "libprotobuf-c.so.1",
+        "libuv.so.1",
+        "libxml2.so.2"
+      ],
+      "owners": [
+        "bind9-libs"
+      ],
+      "soname": [
+        "libdns-9.18.49-1~deb12u3-Debian.so"
+      ]
+    },
+    "dns/usr/lib/x86_64-linux-gnu/libevent-2.1.so.7.0.1": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libevent-2.1-7"
+      ],
+      "soname": [
+        "libevent-2.1.so.7"
+      ]
+    },
+    "dns/usr/lib/x86_64-linux-gnu/libexpatw.so.1.8.10": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libexpat1"
+      ],
+      "soname": [
+        "libexpatw.so.1"
+      ]
+    },
+    "dns/usr/lib/x86_64-linux-gnu/libfstrm.so.0.1.0": {
+      "needed": [
+        "libc.so.6",
+        "libpthread.so.0"
+      ],
+      "owners": [
+        "libfstrm0"
+      ],
+      "soname": [
+        "libfstrm.so.0"
+      ]
+    },
+    "dns/usr/lib/x86_64-linux-gnu/libicudata.so.72.1": {
+      "needed": [],
+      "owners": [
+        "libicu72"
+      ],
+      "soname": [
+        "libicudata.so.72"
+      ]
+    },
+    "dns/usr/lib/x86_64-linux-gnu/libicui18n.so.72.1": {
+      "needed": [
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libicuuc.so.72",
+        "libm.so.6",
+        "libstdc++.so.6"
+      ],
+      "owners": [
+        "libicu72"
+      ],
+      "soname": [
+        "libicui18n.so.72"
+      ]
+    },
+    "dns/usr/lib/x86_64-linux-gnu/libicuio.so.72.1": {
+      "needed": [
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libicui18n.so.72",
+        "libicuuc.so.72",
+        "libstdc++.so.6"
+      ],
+      "owners": [
+        "libicu72"
+      ],
+      "soname": [
+        "libicuio.so.72"
+      ]
+    },
+    "dns/usr/lib/x86_64-linux-gnu/libicutest.so.72.1": {
+      "needed": [
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libicutu.so.72",
+        "libicuuc.so.72",
+        "libstdc++.so.6"
+      ],
+      "owners": [
+        "libicu72"
+      ],
+      "soname": [
+        "libicutest.so.72"
+      ]
+    },
+    "dns/usr/lib/x86_64-linux-gnu/libicutu.so.72.1": {
+      "needed": [
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libicui18n.so.72",
+        "libicuuc.so.72",
+        "libstdc++.so.6"
+      ],
+      "owners": [
+        "libicu72"
+      ],
+      "soname": [
+        "libicutu.so.72"
+      ]
+    },
+    "dns/usr/lib/x86_64-linux-gnu/libicuuc.so.72.1": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libicudata.so.72",
+        "libm.so.6",
+        "libstdc++.so.6"
+      ],
+      "owners": [
+        "libicu72"
+      ],
+      "soname": [
+        "libicuuc.so.72"
+      ]
+    },
+    "dns/usr/lib/x86_64-linux-gnu/libirs-9.18.49-1~deb12u3-Debian.so": {
+      "needed": [
+        "libc.so.6",
+        "libisc-9.18.49-1~deb12u3-Debian.so"
+      ],
+      "owners": [
+        "bind9-libs"
+      ],
+      "soname": [
+        "libirs-9.18.49-1~deb12u3-Debian.so"
+      ]
+    },
+    "dns/usr/lib/x86_64-linux-gnu/libisc-9.18.49-1~deb12u3-Debian.so": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6",
+        "libcrypto.so.3",
+        "libjemalloc.so.2",
+        "libjson-c.so.5",
+        "libnghttp2.so.14",
+        "libssl.so.3",
+        "libuv.so.1",
+        "libxml2.so.2",
+        "libz.so.1"
+      ],
+      "owners": [
+        "bind9-libs"
+      ],
+      "soname": [
+        "libisc-9.18.49-1~deb12u3-Debian.so"
+      ]
+    },
+    "dns/usr/lib/x86_64-linux-gnu/libisccc-9.18.49-1~deb12u3-Debian.so": {
+      "needed": [
+        "libc.so.6",
+        "libisc-9.18.49-1~deb12u3-Debian.so",
+        "libjemalloc.so.2"
+      ],
+      "owners": [
+        "bind9-libs"
+      ],
+      "soname": [
+        "libisccc-9.18.49-1~deb12u3-Debian.so"
+      ]
+    },
+    "dns/usr/lib/x86_64-linux-gnu/libisccfg-9.18.49-1~deb12u3-Debian.so": {
+      "needed": [
+        "libc.so.6",
+        "libdns-9.18.49-1~deb12u3-Debian.so",
+        "libisc-9.18.49-1~deb12u3-Debian.so"
+      ],
+      "owners": [
+        "bind9-libs"
+      ],
+      "soname": [
+        "libisccfg-9.18.49-1~deb12u3-Debian.so"
+      ]
+    },
+    "dns/usr/lib/x86_64-linux-gnu/libjemalloc.so.2": {
+      "needed": [
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libm.so.6",
+        "libstdc++.so.6"
+      ],
+      "owners": [
+        "libjemalloc2"
+      ],
+      "soname": [
+        "libjemalloc.so.2"
+      ]
+    },
+    "dns/usr/lib/x86_64-linux-gnu/libjson-c.so.5.2.0": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6"
+      ],
+      "owners": [
+        "libjson-c5"
+      ],
+      "soname": [
+        "libjson-c.so.5"
+      ]
+    },
+    "dns/usr/lib/x86_64-linux-gnu/liblmdb.so.0.0.0": {
+      "needed": [
+        "libc.so.6",
+        "libpthread.so.0"
+      ],
+      "owners": [
+        "liblmdb0"
+      ],
+      "soname": [
+        "liblmdb.so.0"
+      ]
+    },
+    "dns/usr/lib/x86_64-linux-gnu/libmaxminddb.so.0.0.7": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libmaxminddb0"
+      ],
+      "soname": [
+        "libmaxminddb.so.0"
+      ]
+    },
+    "dns/usr/lib/x86_64-linux-gnu/libnghttp2.so.14.24.1": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libnghttp2-14"
+      ],
+      "soname": [
+        "libnghttp2.so.14"
+      ]
+    },
+    "dns/usr/lib/x86_64-linux-gnu/libns-9.18.49-1~deb12u3-Debian.so": {
+      "needed": [
+        "libc.so.6",
+        "libdns-9.18.49-1~deb12u3-Debian.so",
+        "libisc-9.18.49-1~deb12u3-Debian.so",
+        "libjemalloc.so.2",
+        "libuv.so.1"
+      ],
+      "owners": [
+        "bind9-libs"
+      ],
+      "soname": [
+        "libns-9.18.49-1~deb12u3-Debian.so"
+      ]
+    },
+    "dns/usr/lib/x86_64-linux-gnu/libprotobuf-c.so.1.0.0": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libprotobuf-c1"
+      ],
+      "soname": [
+        "libprotobuf-c.so.1"
+      ]
+    },
+    "dns/usr/lib/x86_64-linux-gnu/libpython3.11.so.1.0": {
+      "needed": [
+        "libc.so.6",
+        "libexpat.so.1",
+        "libm.so.6",
+        "libz.so.1"
+      ],
+      "owners": [
+        "libpython3.11"
+      ],
+      "soname": [
+        "libpython3.11.so.1.0"
+      ]
+    },
+    "dns/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.30": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libm.so.6"
+      ],
+      "owners": [
+        "libstdc++6"
+      ],
+      "soname": [
+        "libstdc++.so.6"
+      ]
+    },
+    "dns/usr/lib/x86_64-linux-gnu/libuv.so.1.0.0": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libuv1"
+      ],
+      "soname": [
+        "libuv.so.1"
+      ]
+    },
+    "dns/usr/lib/x86_64-linux-gnu/libxml2.so.2.9.14": {
+      "needed": [
+        "libc.so.6",
+        "libicuuc.so.72",
+        "liblzma.so.5",
+        "libm.so.6",
+        "libz.so.1"
+      ],
+      "owners": [
+        "libxml2"
+      ],
+      "soname": [
+        "libxml2.so.2"
+      ]
+    },
+    "dns/usr/sbin/nsd": {
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3",
+        "libevent-2.1.so.7",
+        "libfstrm.so.0",
+        "libprotobuf-c.so.1",
+        "libssl.so.3",
+        "libsystemd.so.0"
+      ],
+      "owners": [
+        "nsd"
+      ],
+      "soname": []
+    },
+    "dns/usr/sbin/nsd-checkconf": {
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3"
+      ],
+      "owners": [
+        "nsd"
+      ],
+      "soname": []
+    },
+    "dns/usr/sbin/nsd-checkzone": {
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3",
+        "libevent-2.1.so.7",
+        "libfstrm.so.0",
+        "libprotobuf-c.so.1",
+        "libssl.so.3",
+        "libsystemd.so.0"
+      ],
+      "owners": [
+        "nsd"
+      ],
+      "soname": []
+    },
+    "dns/usr/sbin/nsd-control": {
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3",
+        "libssl.so.3"
+      ],
+      "owners": [
+        "nsd"
+      ],
+      "soname": []
+    },
+    "dns/usr/sbin/unbound": {
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3",
+        "libevent-2.1.so.7",
+        "libnghttp2.so.14",
+        "libprotobuf-c.so.1",
+        "libpython3.11.so.1.0",
+        "libssl.so.3",
+        "libsystemd.so.0"
+      ],
+      "owners": [
+        "unbound"
+      ],
+      "soname": []
+    },
+    "dns/usr/sbin/unbound-checkconf": {
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3",
+        "libevent-2.1.so.7",
+        "libnghttp2.so.14",
+        "libprotobuf-c.so.1",
+        "libpython3.11.so.1.0",
+        "libssl.so.3",
+        "libsystemd.so.0"
+      ],
+      "owners": [
+        "unbound"
+      ],
+      "soname": []
+    },
+    "dns/usr/sbin/unbound-control": {
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3",
+        "libevent-2.1.so.7",
+        "libnghttp2.so.14",
+        "libprotobuf-c.so.1",
+        "libpython3.11.so.1.0",
+        "libssl.so.3",
+        "libsystemd.so.0"
+      ],
+      "owners": [
+        "unbound"
+      ],
+      "soname": []
+    },
+    "gpu-infra/lib/x86_64-linux-gnu/libbz2.so.1.0.4": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libbz2-1.0"
+      ],
+      "soname": [
+        "libbz2.so.1.0"
+      ]
+    },
+    "gpu-infra/lib/x86_64-linux-gnu/libexpat.so.1.8.10": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libexpat1"
+      ],
+      "soname": [
+        "libexpat.so.1"
+      ]
+    },
+    "gpu-infra/lib/x86_64-linux-gnu/libhistory.so.8.2": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libreadline8"
+      ],
+      "soname": [
+        "libhistory.so.8"
+      ]
+    },
+    "gpu-infra/lib/x86_64-linux-gnu/libreadline.so.8.2": {
+      "needed": [
+        "libc.so.6",
+        "libtinfo.so.6"
+      ],
+      "owners": [
+        "libreadline8"
+      ],
+      "soname": [
+        "libreadline.so.8"
+      ]
+    },
+    "gpu-infra/usr/bin/cifsiostat": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "sysstat"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/hwloc-annotate": {
+      "needed": [
+        "libc.so.6",
+        "libhwloc.so.15"
+      ],
+      "owners": [
+        "hwloc-nox"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/hwloc-bind": {
+      "needed": [
+        "libc.so.6",
+        "libhwloc.so.15"
+      ],
+      "owners": [
+        "hwloc-nox"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/hwloc-calc": {
+      "needed": [
+        "libc.so.6",
+        "libhwloc.so.15"
+      ],
+      "owners": [
+        "hwloc-nox"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/hwloc-diff": {
+      "needed": [
+        "libc.so.6",
+        "libhwloc.so.15"
+      ],
+      "owners": [
+        "hwloc-nox"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/hwloc-distrib": {
+      "needed": [
+        "libc.so.6",
+        "libhwloc.so.15"
+      ],
+      "owners": [
+        "hwloc-nox"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/hwloc-gather-cpuid": {
+      "needed": [
+        "libc.so.6",
+        "libhwloc.so.15"
+      ],
+      "owners": [
+        "hwloc-nox"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/hwloc-info": {
+      "needed": [
+        "libc.so.6",
+        "libhwloc.so.15"
+      ],
+      "owners": [
+        "hwloc-nox"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/hwloc-patch": {
+      "needed": [
+        "libc.so.6",
+        "libhwloc.so.15"
+      ],
+      "owners": [
+        "hwloc-nox"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/hwloc-ps": {
+      "needed": [
+        "libc.so.6",
+        "libhwloc.so.15"
+      ],
+      "owners": [
+        "hwloc-nox"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/iostat": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "sysstat"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/lspci": {
+      "needed": [
+        "libc.so.6",
+        "libkmod.so.2",
+        "libpci.so.3"
+      ],
+      "owners": [
+        "pciutils"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/lstopo-no-graphics": {
+      "needed": [
+        "libc.so.6",
+        "libhwloc.so.15",
+        "libm.so.6",
+        "libtinfo.so.6"
+      ],
+      "owners": [
+        "hwloc-nox"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/lzmainfo": {
+      "needed": [
+        "libc.so.6",
+        "liblzma.so.5"
+      ],
+      "owners": [
+        "xz-utils"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/memhog": {
+      "needed": [
+        "libc.so.6",
+        "libnuma.so.1"
+      ],
+      "owners": [
+        "numactl"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/migratepages": {
+      "needed": [
+        "libc.so.6",
+        "libnuma.so.1"
+      ],
+      "owners": [
+        "numactl"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/migspeed": {
+      "needed": [
+        "libc.so.6",
+        "libnuma.so.1"
+      ],
+      "owners": [
+        "numactl"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/mpstat": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "sysstat"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/munge": {
+      "needed": [
+        "libc.so.6",
+        "libmunge.so.2"
+      ],
+      "owners": [
+        "munge"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/numactl": {
+      "needed": [
+        "libc.so.6",
+        "libnuma.so.1"
+      ],
+      "owners": [
+        "numactl"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/numastat": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "numactl"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/pidstat": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "sysstat"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/python3.11": {
+      "needed": [
+        "libc.so.6",
+        "libexpat.so.1",
+        "libm.so.6",
+        "libz.so.1"
+      ],
+      "owners": [
+        "python3.11-minimal"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/remunge": {
+      "needed": [
+        "libc.so.6",
+        "libmunge.so.2"
+      ],
+      "owners": [
+        "munge"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/sacct": {
+      "needed": [
+        "libc.so.6",
+        "libslurmfull.so"
+      ],
+      "owners": [
+        "slurm-client"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/sacctmgr": {
+      "needed": [
+        "libc.so.6",
+        "libreadline.so.8",
+        "libslurmfull.so"
+      ],
+      "owners": [
+        "slurm-client"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/sadf": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "sysstat"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/salloc": {
+      "needed": [
+        "libc.so.6",
+        "libslurmfull.so"
+      ],
+      "owners": [
+        "slurm-client"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/sar.sysstat": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "sysstat"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/sattach": {
+      "needed": [
+        "libc.so.6",
+        "libslurmfull.so"
+      ],
+      "owners": [
+        "slurm-client"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/sbatch": {
+      "needed": [
+        "libc.so.6",
+        "libslurmfull.so"
+      ],
+      "owners": [
+        "slurm-client"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/sbcast": {
+      "needed": [
+        "libc.so.6",
+        "liblz4.so.1",
+        "libslurmfull.so"
+      ],
+      "owners": [
+        "slurm-client"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/scancel": {
+      "needed": [
+        "libc.so.6",
+        "libslurmfull.so"
+      ],
+      "owners": [
+        "slurm-client"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/scontrol": {
+      "needed": [
+        "libc.so.6",
+        "libreadline.so.8",
+        "libslurmfull.so"
+      ],
+      "owners": [
+        "slurm-client"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/sdiag": {
+      "needed": [
+        "libc.so.6",
+        "libslurmfull.so"
+      ],
+      "owners": [
+        "slurm-client"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/setpci": {
+      "needed": [
+        "libc.so.6",
+        "libpci.so.3"
+      ],
+      "owners": [
+        "pciutils"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/sinfo": {
+      "needed": [
+        "libc.so.6",
+        "libslurmfull.so"
+      ],
+      "owners": [
+        "slurm-client"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/sprio": {
+      "needed": [
+        "libc.so.6",
+        "libslurmfull.so"
+      ],
+      "owners": [
+        "slurm-client"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/squeue": {
+      "needed": [
+        "libc.so.6",
+        "libslurmfull.so"
+      ],
+      "owners": [
+        "slurm-client"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/sreport": {
+      "needed": [
+        "libc.so.6",
+        "libreadline.so.8",
+        "libslurmfull.so"
+      ],
+      "owners": [
+        "slurm-client"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/srun": {
+      "needed": [
+        "libc.so.6",
+        "liblz4.so.1",
+        "libslurmfull.so"
+      ],
+      "owners": [
+        "slurm-client"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/sshare": {
+      "needed": [
+        "libc.so.6",
+        "libslurmfull.so"
+      ],
+      "owners": [
+        "slurm-client"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/sstat": {
+      "needed": [
+        "libc.so.6",
+        "libslurmfull.so"
+      ],
+      "owners": [
+        "slurm-client"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/strigger": {
+      "needed": [
+        "libc.so.6",
+        "libslurmfull.so"
+      ],
+      "owners": [
+        "slurm-client"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/tapestat": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "sysstat"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/unmunge": {
+      "needed": [
+        "libc.so.6",
+        "libmunge.so.2"
+      ],
+      "owners": [
+        "munge"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/bin/xz": {
+      "needed": [
+        "libc.so.6",
+        "liblzma.so.5"
+      ],
+      "owners": [
+        "xz-utils"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/lib/python3.11/lib-dynload/_hashlib.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3"
+      ],
+      "owners": [
+        "libpython3.11-minimal"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/lib/python3.11/lib-dynload/_ssl.cpython-311-x86_64-linux-gnu.so": {
+      "needed": [
+        "libc.so.6",
+        "libcrypto.so.3",
+        "libssl.so.3"
+      ],
+      "owners": [
+        "libpython3.11-minimal"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/lib/sysstat/sadc": {
+      "needed": [
+        "libc.so.6",
+        "libsensors.so.5"
+      ],
+      "owners": [
+        "sysstat"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/libexpatw.so.1.8.10": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libexpat1"
+      ],
+      "soname": [
+        "libexpatw.so.1"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/libhwloc.so.15.6.1": {
+      "needed": [
+        "libc.so.6",
+        "libm.so.6",
+        "libudev.so.1"
+      ],
+      "owners": [
+        "libhwloc15"
+      ],
+      "soname": [
+        "libhwloc.so.15"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/libjson-c.so.5.2.0": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6"
+      ],
+      "owners": [
+        "libjson-c5"
+      ],
+      "soname": [
+        "libjson-c.so.5"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/liblua5.1-c++.so.0.0.0": {
+      "needed": [
+        "libc.so.6",
+        "libdl.so.2",
+        "libm.so.6",
+        "libstdc++.so.6"
+      ],
+      "owners": [
+        "liblua5.1-0"
+      ],
+      "soname": [
+        "liblua5.1-c++.so.0"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/liblua5.1.so.0.0.0": {
+      "needed": [
+        "libc.so.6",
+        "libdl.so.2",
+        "libm.so.6"
+      ],
+      "owners": [
+        "liblua5.1-0"
+      ],
+      "soname": [
+        "liblua5.1.so.0"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/libmunge.so.2.0.0": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libmunge2"
+      ],
+      "soname": [
+        "libmunge.so.2"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/libnuma.so.1.0.0": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6"
+      ],
+      "owners": [
+        "libnuma1"
+      ],
+      "soname": [
+        "libnuma.so.1"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/libpci.so.3.9.0": {
+      "needed": [
+        "libc.so.6",
+        "libudev.so.1",
+        "libz.so.1"
+      ],
+      "owners": [
+        "libpci3"
+      ],
+      "soname": [
+        "libpci.so.3"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/libseccomp.so.2.5.4": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libseccomp2"
+      ],
+      "soname": [
+        "libseccomp.so.2"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/libsensors.so.5.0.0": {
+      "needed": [
+        "libc.so.6",
+        "libm.so.6"
+      ],
+      "owners": [
+        "libsensors5"
+      ],
+      "soname": [
+        "libsensors.so.5"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.30": {
+      "needed": [
+        "ld-linux-x86-64.so.2",
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libm.so.6"
+      ],
+      "owners": [
+        "libstdc++6"
+      ],
+      "soname": [
+        "libstdc++.so.6"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/libyaml-0.so.2.0.9": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "libyaml-0-2"
+      ],
+      "soname": [
+        "libyaml-0.so.2"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/accounting_storage_slurmdbd.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "accounting_storage_slurmdbd.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/acct_gather_energy_gpu.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "acct_gather_energy_gpu.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/acct_gather_energy_ibmaem.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "acct_gather_energy_ibmaem.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/acct_gather_energy_pm_counters.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "acct_gather_energy_pm_counters.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/acct_gather_energy_rapl.so": {
+      "needed": [
+        "libc.so.6",
+        "libm.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "acct_gather_energy_rapl.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/acct_gather_filesystem_lustre.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "acct_gather_filesystem_lustre.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/acct_gather_interconnect_sysfs.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "acct_gather_interconnect_sysfs.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/auth_munge.so": {
+      "needed": [
+        "libc.so.6",
+        "libmunge.so.2"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "auth_munge.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/auth_none.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "auth_none.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/burst_buffer_datawarp.so": {
+      "needed": [
+        "libc.so.6",
+        "libjson-c.so.5"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "burst_buffer_datawarp.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/burst_buffer_lua.so": {
+      "needed": [
+        "libc.so.6",
+        "liblua5.1.so.0"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "burst_buffer_lua.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/cgroup_v1.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "cgroup_v1.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/cgroup_v2.so": {
+      "needed": [
+        "libc.so.6",
+        "libdbus-1.so.3"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "cgroup_v2.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/cli_filter_lua.so": {
+      "needed": [
+        "libc.so.6",
+        "liblua5.1.so.0"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "cli_filter_lua.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/cli_filter_syslog.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "cli_filter_syslog.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/cli_filter_user_defaults.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "cli_filter_user_defaults.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/core_spec_cray_aries.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "core_spec_cray_aries.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/cred_munge.so": {
+      "needed": [
+        "libc.so.6",
+        "libmunge.so.2"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "cred_munge.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/cred_none.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "cred_none.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/gpu_generic.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "gpu_generic.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/gres_gpu.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "gres_gpu.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/gres_mps.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "gres_mps.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/gres_nic.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "gres_nic.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/gres_shard.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "gres_shard.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/hash_k12.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "hash_k12.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/job_container_cncu.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "job_container_cncu.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/job_container_tmpfs.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "job_container_tmpfs.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/job_submit_cray_aries.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "job_submit_cray_aries.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/job_submit_lua.so": {
+      "needed": [
+        "libc.so.6",
+        "liblua5.1.so.0"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "job_submit_lua.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/job_submit_pbs.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "job_submit_pbs.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/job_submit_throttle.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "job_submit_throttle.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/jobacct_gather_cgroup.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "jobacct_gather_cgroup.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/jobacct_gather_linux.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "jobacct_gather_linux.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/jobcomp_filetxt.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "jobcomp_filetxt.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/jobcomp_lua.so": {
+      "needed": [
+        "libc.so.6",
+        "liblua5.1.so.0"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "jobcomp_lua.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/jobcomp_script.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "jobcomp_script.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/launch_slurm.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "launch_slurm.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/libslurm_pmi.so": {
+      "needed": [
+        "libc.so.6",
+        "libm.so.6",
+        "libresolv.so.2"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "libslurm_pmi.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/libslurmfull.so": {
+      "needed": [
+        "libc.so.6",
+        "libm.so.6",
+        "libresolv.so.2"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "libslurmfull.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/mcs_account.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "mcs_account.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/mcs_group.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "mcs_group.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/mcs_user.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "mcs_user.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/mpi_cray_shasta.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "mpi_cray_shasta.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/mpi_pmi2.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "mpi_pmi2.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/mpi_pmix_v4.so": {
+      "needed": [
+        "libc.so.6",
+        "libhwloc.so.15"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "mpi_pmix_v4.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/node_features_helpers.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "node_features_helpers.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/node_features_knl_cray.so": {
+      "needed": [
+        "libc.so.6",
+        "libjson-c.so.5"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "node_features_knl_cray.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/node_features_knl_generic.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "node_features_knl_generic.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/openapi_dbv0_0_36.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "openapi_dbv0_0_36.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/openapi_dbv0_0_37.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "openapi_dbv0_0_37.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/openapi_dbv0_0_38.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "openapi_dbv0_0_38.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/openapi_v0_0_36.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "openapi_v0_0_36.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/openapi_v0_0_37.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "openapi_v0_0_37.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/openapi_v0_0_38.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "openapi_v0_0_38.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/power_cray_aries.so": {
+      "needed": [
+        "libc.so.6",
+        "libjson-c.so.5"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "power_cray_aries.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/power_none.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "power_none.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/preempt_none.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "preempt_none.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/preempt_partition_prio.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "preempt_partition_prio.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/preempt_qos.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "preempt_qos.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/prep_script.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "prep_script.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/priority_basic.so": {
+      "needed": [
+        "libc.so.6",
+        "libm.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "priority_basic.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/priority_multifactor.so": {
+      "needed": [
+        "libc.so.6",
+        "libm.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "priority_multifactor.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/proctrack_cgroup.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "proctrack_cgroup.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/proctrack_linuxproc.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "proctrack_linuxproc.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/proctrack_pgid.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "proctrack_pgid.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/rest_auth_jwt.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "rest_auth_jwt.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/rest_auth_local.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "rest_auth_local.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/route_topology.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "route_topology.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/sched_backfill.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "sched_backfill.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/sched_builtin.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "sched_builtin.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/select_cons_res.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "select_cons_res.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/select_cons_tres.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "select_cons_tres.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/select_cray_aries.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "select_cray_aries.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/select_linear.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "select_linear.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/serializer_json.so": {
+      "needed": [
+        "libjson-c.so.5"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "serializer_json.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/serializer_url_encoded.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "serializer_url_encoded.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/serializer_yaml.so": {
+      "needed": [
+        "libc.so.6",
+        "libyaml-0.so.2"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "serializer_yaml.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/slurmctld_nonstop.so": {
+      "needed": [
+        "libc.so.6",
+        "libmunge.so.2"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "slurmctld_nonstop.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/spank_pbs.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "spank_pbs.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/switch_cray_aries.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "switch_cray_aries.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/switch_none.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "switch_none.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/task_affinity.so": {
+      "needed": [
+        "libc.so.6",
+        "libnuma.so.1"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "task_affinity.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/task_cgroup.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "task_cgroup.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/task_cray_aries.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "task_cray_aries.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/topology_hypercube.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "topology_hypercube.so"
+      ]
+    },
+    "gpu-infra/usr/lib/x86_64-linux-gnu/slurm-wlm/topology_tree.so": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "slurm-wlm-basic-plugins"
+      ],
+      "soname": [
+        "topology_tree.so"
+      ]
+    },
+    "gpu-infra/usr/sbin/hwloc-dump-hwdata": {
+      "needed": [
+        "libc.so.6"
+      ],
+      "owners": [
+        "hwloc-nox"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/sbin/munged": {
+      "needed": [
+        "libbz2.so.1.0",
+        "libc.so.6",
+        "libgcrypt.so.20",
+        "libmunge.so.2",
+        "libz.so.1"
+      ],
+      "owners": [
+        "munge"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/sbin/mungekey": {
+      "needed": [
+        "libc.so.6",
+        "libgcrypt.so.20",
+        "libmunge.so.2"
+      ],
+      "owners": [
+        "munge"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/sbin/runc": {
+      "needed": [
+        "libc.so.6",
+        "libseccomp.so.2"
+      ],
+      "owners": [
+        "runc"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/sbin/slurmctld-wlm": {
+      "needed": [
+        "libc.so.6",
+        "libslurmfull.so"
+      ],
+      "owners": [
+        "slurmctld"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/sbin/slurmd-wlm": {
+      "needed": [
+        "libc.so.6",
+        "libhwloc.so.15",
+        "liblz4.so.1",
+        "libm.so.6",
+        "libnuma.so.1",
+        "libpam.so.0",
+        "libpam_misc.so.0",
+        "libresolv.so.2",
+        "libslurmfull.so"
+      ],
+      "owners": [
+        "slurmd"
+      ],
+      "soname": []
+    },
+    "gpu-infra/usr/sbin/slurmstepd-wlm": {
+      "needed": [
+        "libc.so.6",
+        "libhwloc.so.15",
+        "libpam.so.0",
+        "libpam_misc.so.0",
+        "libslurmfull.so"
+      ],
+      "owners": [
+        "slurmd"
+      ],
+      "soname": []
+    }
+  }
+}

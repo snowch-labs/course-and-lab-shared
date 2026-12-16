@@ -1,0 +1,20 @@
+{
+  "version": "0.1.0-rc.3",
+  "approved": false,
+  "scope": ["base", "c-dev"],
+  "materials": {
+    "init and supervisor": "MIT project files and musl 1.2.3. Preserve INIT-NOTICES.txt including qsort and x86_64 assembly credits. Rebuild both from source and check link inputs.",
+    "shell": "Bash and bundled Readline GPL-3+. Preserve source, parser exception, Debian patches and build rules. Dash BSD-3-Clause and public domain. Preserve source generator terms.",
+    "utilities": "Toybox 0BSD with separate source tool terms. mawk GPL-2. GNU coreutils, gzip and diffutils primarily GPL-3+. Preserve notices including file-specific exceptions. See notices/ and recipe/platform/experiments/musl-boot/debian/inputs.json.",
+    "shared libraries": "Retain libacl1, libattr1 and libc notices, LGPL texts, replacement, debugging and relinking rights. Dynamic tini only. See BUILD.txt.",
+    "kernel": "Linux GPL-2.0-only with file exceptions. Keep linux-signed-amd64 and linux 6.1.194-1 descriptors, Debian configurations and patches with kernel and modules.",
+    "emulator and firmware": "Keep BSD, MIT, SoftFloat, Zstandard, Rust, LLVM exception and SeaBIOS terms. Preserve firmware sources, configs, v64 export and patches, and Rust source.",
+    "C development": "C supplement depends on base. Include all 34 archive records, original toolchain source, exceptions, Python, Berkeley DB and SASL terms and acknowledgements. Do not assume GCC exceptions for standalone tools.",
+    "records": "packages.json maps binary packages to descriptors and individual notices. Preserve all file-specific terms and original documentation in source packages."
+  },
+  "open": [
+    "Independent review of linked code, exceptions, documentation and actual communications",
+    "Owner decision on source availability, retention and prior recipients",
+    "Security review of pinned packages and approval for distribution"
+  ]
+}

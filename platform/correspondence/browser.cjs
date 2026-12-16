@@ -29,6 +29,24 @@ async function main() {
       assert.equal(await page.locator('a[href="'+entry.url+'"]').count(),1);
     }
     for (const text of ['Bill Paul','NetBSD','Carnegie Mellon','sha256sum']) assert(body.includes(text));
+    for (const [name,digest] of Object.entries(require('./rust-terms.json'))) {
+      assert.equal(await page.locator('a[href="'+name+'"]').count(),1);
+      const response = await page.request.get(site+name,{maxRedirects:0});
+      assert.equal(response.status(),200);
+      assert.equal(require('node:crypto').createHash('sha256').update(await response.body()).digest('hex'),digest);
+    }
+    const notices = page.locator('a[href$="-NOTICE.txt"]');
+    assert.equal(await notices.count(),2);
+    const pins = Object.values(require('./upstream-notices.json')).flatMap(Object.values);
+    for (const href of await notices.evaluateAll(links=>links.map(a=>a.href))) {
+      assert(href.startsWith(site+'licences/incorporated/'));
+      const response = await page.request.get(href,{maxRedirects:0});
+      assert.equal(response.status(),200);
+      const hash = require('node:crypto').createHash('sha256').update(await response.body()).digest('hex');
+      assert(pins.includes(hash));
+      pins.splice(pins.indexOf(hash),1);
+    }
+    assert.equal(pins.length,0);
     assert(requests.every(url=>url.startsWith(site)));
     assert(!requests.some(url=>url.endsWith('.bin') || url.endsWith('.wasm')));
     console.log('Keyboard, pre-boot access and proposed link metadata passed');

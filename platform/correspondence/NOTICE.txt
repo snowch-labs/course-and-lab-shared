@@ -4,6 +4,21 @@ Upstream authors retain their rights. The project MIT licence covers only
 original project code. See the package inventories, notices and complete
 licence texts in licences/ and licences/c-dev/.
 
+GNU C Library (glibc)
+BusyBox in boot.cpio uses static glibc 2.36-9+deb12u14.
+The base guest's tini-static uses static glibc 2.36-9+deb12u12.
+The shared libc and C development files use glibc 2.36-9+deb12u15.
+The GNU C Library and its use are covered by GNU LGPL 2.1 or later
+for applicable files. Keep all file-specific grants and exceptions.
+See licences/common-licenses/LGPL-2.1, licences/notices/libc6 and
+the historical glibc records under licences/incorporated/.
+BusyBox is distributed under GPL version 2. See licences/notices/busybox-static
+and licences/common-licenses/GPL-2. See licences/notices/tini for tini.
+GCC runtime terms and the GCC Runtime Library Exception 3.1 appear
+in licences/notices/libgcc-s1. Retain licences/common-licenses/GPL-3.
+See BUILD.txt for application and library source, relinking and testing
+instructions. In extracted archives the instructions are in review/BUILD.txt.
+
 This product includes software developed by the NetBSD Foundation, Inc. and its contributors.
 This product includes software developed by Bill Paul.
 This product includes software developed by Computing Services at Carnegie Mellon University (http://www.cmu.edu/computing/).
@@ -25,3 +40,26 @@ historical glibc revisions and all 21 runc inputs. The C supplement uses
 these records from base. See review/ for file evidence and open questions.
 The original offline index and NOTICE describe only the historical inputs.
 Use this notice and the top-level SHA256SUMS for the corrected review tree.
+
+Optional infrastructure disk
+Read the original runc and CoreOS go-systemd NOTICE files in
+licences/incorporated/ with licences/common-licenses/Apache-2.0.
+
+C development and offline distribution
+For Berkeley DB, Python's _dbm module and the SASL database plugin,
+extract the complete source download. The descriptors and all associated
+parts are in licences/c-dev/sources/ under db5.3, python3.11 and
+cyrus-sasl2. See licences/c-dev/notices/libdb5.3 for the conditions.
+Keep these source access instructions with any downstream distribution.
+
+Emulator and linked runtime files
+Keep the additional Rust compiler-builtins, libm and core_arch terms and
+file notices under licences/incorporated/rust-* with the Rust inventory.
+The GCC soft-fp source headers carry a separate linking permission.
+See review/object-terms.json and the corresponding GCC 12 sources.
+
+Cyrus SASL
+The library contains software derived from the RSA Data Security, Inc. MD5 Message-Digest Algorithm.
+Its source package includes the build tool that generates md5global.h.
+This product includes software developed by Kungliga Tekniska Högskolan and its contributors.
+See licences/c-dev/notices/libsasl2-2 for the full terms.

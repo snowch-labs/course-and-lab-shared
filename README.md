@@ -58,11 +58,20 @@ you can use without access to the course.
 Browser Linux downloads have been withdrawn. The terminal lab and binary
 distribution remain on hold. The UTF-8 lab works independently.
 
+Maintainers can review the [private rc.3 build](platform/distribution/rc3/README.md)
+and [verification procedure](platform/distribution/RELEASE.md). Check the
+[output inventory](platform/distribution/rc3/output.sha256) before testing
+the base and C development profiles. Keep matching sources alongside the
+site on loopback. The C supplement requires the base source archive.
+The complete source archive covers both profiles.
+
 ## Licence
 
 [Report a licence concern or request missing source](docs/licence-compliance-and-remediation.md#report-a-concern).
 See [licences and source access](docs/site-licensing.md) and the
 [compliance and remediation policy](docs/licence-compliance-and-remediation.md).
+The [licensing due diligence record](docs/licensing/due-diligence.md)
+covers the evidence, hosting options and outstanding decisions.
 
 The [MIT licence](LICENSE) covers the project's own work. Third-party
 material retains its original terms. See the [shell notices](platform/shell/licenses/NOTICES.md),

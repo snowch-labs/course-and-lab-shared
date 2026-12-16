@@ -9,7 +9,39 @@ permissions:
   contents: read
 
 jobs:
+  scope:
+    runs-on: ubuntu-24.04
+    outputs:
+      production: ${{ steps.scope.outputs.production }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - id: scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          production=false
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            test "$(git rev-parse HEAD^1)" = "$BASE"
+            git diff --no-renames --name-only -z "$BASE" HEAD > "$RUNNER_TEMP/changed"
+            while IFS= read -r -d '' path; do
+              case "$path" in
+                .github/workflows/*|platform/distribution/*|platform/experiments/musl-boot/*|platform/correspondence/*|platform/profiles/*|platform/c-dev/*|templates/browser-linux/*|templates/minimal-lab/tests/package*.json|LICENSE)
+                  production=true ;;
+              esac
+            done < "$RUNNER_TEMP/changed"
+          fi
+          echo "production=$production" >> "$GITHUB_OUTPUT"
+  production:
+    needs: scope
+    if: needs.scope.outputs.production == 'true' && github.event.pull_request.head.repo.full_name == github.repository
+    uses: ./.github/workflows/v64-release.yml
   preflight:
+    needs: [scope, production]
+    if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -17,6 +49,14 @@ jobs:
         with:
           fetch-depth: 1
           persist-credentials: false
+      - name: Require full verification for production changes
+        env:
+          SCOPE: ${{ needs.scope.result }}
+          REQUIRED: ${{ needs.scope.outputs.production }}
+          VERIFIED: ${{ needs.production.result }}
+        run: |
+          test "$SCOPE" = success
+          [[ "$REQUIRED" == false || ( "$REQUIRED" == true && "$VERIFIED" == success ) ]]
       - name: Test rejection paths and verify pinned build inputs
         working-directory: platform/distribution
         run: |
@@ -25,6 +65,13 @@ jobs:
           for script in ci/*.sh rc2/*.sh ../c-dev/warm-library.sh; do bash -n "$script"; done
           python3 source_check.py
           python3 release.py --preflight
+      - name: Check production guest recipes and licensing hold
+        working-directory: platform/distribution/rc3
+        run: |
+          python3 -B -m unittest -v
+          for script in *.sh; do bash -n "$script"; done
+          node --check links.cjs
+          node --check ../../experiments/musl-boot/debian/browser.cjs
       - name: Check the optional C development layer lock and packaging policy
         working-directory: platform/c-dev
         run: |

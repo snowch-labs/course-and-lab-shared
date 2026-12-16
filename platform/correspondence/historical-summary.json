@@ -1,0 +1,16 @@
+{
+  "busybox": {
+    "debug": "440ddddddbc22667355c080a9a2689e612f52f0c947d3369be42750e25c6ca00",
+    "excluding_build_id_and_debuglink": "5501f0fada31cad04f8f9ffff481dbc54a423e58d2f36527d6e193f2202cc266",
+    "installed": "3d9f2889d6782537624a4e1a10e68a2ddd53e0ee8bac02676f27308f42ec6bf6",
+    "libc_dev": "0218fc2befcd784c1b0c6292c0a137ce89fad054efaa579ad083bee0f2c01aae",
+    "linux-libc-dev": "117349f98e0d9c4522bf1b8f33c6239ab9c4c5904c56f6379be3eb790a97e7dc",
+    "rebuilt": "3d9f2889d6782537624a4e1a10e68a2ddd53e0ee8bac02676f27308f42ec6bf6"
+  },
+  "tini-static": {
+    "installed": "91d7ee6af31b344e16231ff242cc643dcc3a7b6812ce095ab1ae4075c12c967b",
+    "libc_dev": "3e4ccb27411be8d18e5e4a0389f3b4cc14096c726157478f9d65b68f68beda14",
+    "linux-libc-dev": "0fc664e6e81677598e8bfa41cf377ebd353a6e50ad2099bc4603b9f66c9b854b",
+    "rebuilt": "91d7ee6af31b344e16231ff242cc643dcc3a7b6812ce095ab1ae4075c12c967b"
+  }
+}

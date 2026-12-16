@@ -1,0 +1,80 @@
+{
+  "libgcc/config/i386/sfp-exceptions.c": {
+    "archive": "libgcc.a",
+    "member": "sfp-exceptions.o",
+    "programs": [
+      "busybox",
+      "tini-static"
+    ],
+    "sha256": "92eedd86256ef9ed784f0560d012dd2516931752785c26be488d029d730b6815",
+    "terms": "GPL-3.0-or-later WITH GCC-exception-3.1"
+  },
+  "libgcc/soft-fp/addtf3.c": {
+    "archive": "libgcc.a",
+    "member": "addtf3.o",
+    "programs": [
+      "busybox"
+    ],
+    "sha256": "e052d909acd2124b733d8b20e1d630fc6469d9fb56dfdaa490c5b02502173519",
+    "terms": "LGPL-2.1-or-later with file-specific linking permission"
+  },
+  "libgcc/soft-fp/letf2.c": {
+    "archive": "libgcc.a",
+    "member": "letf2.o",
+    "programs": [
+      "busybox",
+      "tini-static"
+    ],
+    "sha256": "1cc4733982c57310cf95a590e41b56b1294885aaeefb4512fb72e3265e003312",
+    "terms": "LGPL-2.1-or-later with file-specific linking permission"
+  },
+  "libgcc/soft-fp/multf3.c": {
+    "archive": "libgcc.a",
+    "member": "multf3.o",
+    "programs": [
+      "busybox"
+    ],
+    "sha256": "67f3e0c444c6744bb94efa681dc9a40e8d6b2ec3186b1e7cc2c6022dc3fd55d2",
+    "terms": "LGPL-2.1-or-later with file-specific linking permission"
+  },
+  "libgcc/soft-fp/unordtf2.c": {
+    "archive": "libgcc.a",
+    "member": "unordtf2.o",
+    "programs": [
+      "busybox",
+      "tini-static"
+    ],
+    "sha256": "9c9a36907b851cbc0a86b5e86b70ee20d6c1fe599d9e9d5a4ec864e136ac3d47",
+    "terms": "LGPL-2.1-or-later with file-specific linking permission"
+  },
+  "libgcc/unwind-c.c": {
+    "archive": "libgcc_eh.a",
+    "member": "unwind-c.o",
+    "programs": [
+      "busybox",
+      "tini-static"
+    ],
+    "sha256": "d47f6da4549b1ed9f6ec2f4b9b98af842d94f45578e69f827424b5288551a196",
+    "terms": "GPL-3.0-or-later WITH GCC-exception-3.1"
+  },
+  "libgcc/unwind-dw2-fde-dip.c": {
+    "archive": "libgcc_eh.a",
+    "member": "unwind-dw2-fde-dip.o",
+    "programs": [
+      "busybox",
+      "tini-static"
+    ],
+    "sha256": "c99f7c475bb81ed6bd824ed95f6517e84021168865c4b179888be196847aa749",
+    "terms": "GPL-3.0-or-later WITH GCC-exception-3.1"
+  },
+  "libgcc/unwind-dw2.c": {
+    "archive": "libgcc_eh.a",
+    "member": "unwind-dw2.o",
+    "programs": [
+      "busybox",
+      "tini-static"
+    ],
+    "sha256": "0e6fbc64814f82e4d6ad044e81bd70411f1aef06bef5b79fe52fa5e9f3df0c65",
+    "terms": "GPL-3.0-or-later WITH GCC-exception-3.1"
+  }
+}

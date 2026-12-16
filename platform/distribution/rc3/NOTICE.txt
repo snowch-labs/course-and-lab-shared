@@ -1,0 +1,37 @@
+Browser Linux v64 0.1.0-rc.3 • private candidate
+Only base Linux and optional C development are included. No distribution
+is approved. Original project code is MIT. Preserve upstream terms.
+See packages.json for binary, descriptor and copyright mappings.
+The independent MIT init and supervisor link musl 1.2.3. Preserve
+INIT-NOTICES.txt, including the additional file-level acknowledgements.
+Interactive Bash includes GNU Readline. Keep its GPLv3+ terms, parser
+exception, source and Debian packaging. Scripts use dash. Keep dynamic
+tini and the shared glibc 2.36-9+deb12u15 notices and corresponding sources.
+The GNU C Library and its use are covered by GNU LGPL 2.1 or later
+for applicable files. Keep library modification, replacement, local
+relinking and reverse engineering for debugging those changes available.
+See licences/notices/libgcc-s1 for GCC Runtime Library Exception 3.1.
+Eligibility depends on the actual compilation. No blanket exception
+applies to distributed tools or archives. Retain all individual terms.
+This product includes software developed by the NetBSD Foundation, Inc. and its contributors.
+This product includes software developed by Bill Paul.
+This product includes software developed by Computing Services at Carnegie Mellon University (http://www.cmu.edu/computing/).
+
+C development and offline distribution
+For Berkeley DB, Python's _dbm module and the SASL database plugin,
+extract the complete source download. The descriptors and all associated
+parts are in licences/c-dev/sources/ under db5.3, python3.11 and
+cyrus-sasl2. See licences/c-dev/notices/libdb5.3 for the conditions.
+Keep these source access instructions with any downstream distribution.
+
+Emulator and linked runtime files
+Keep the additional Rust compiler-builtins, libm and core_arch terms and
+file notices under licences/incorporated/rust-* with the Rust inventory.
+The GCC soft-fp source headers carry a separate linking permission.
+See review/object-terms.json and the corresponding GCC 12 sources.
+
+Cyrus SASL
+The library contains software derived from the RSA Data Security, Inc. MD5 Message-Digest Algorithm.
+Its source package includes the build tool that generates md5global.h.
+This product includes software developed by Kungliga Tekniska Högskolan and its contributors.
+See licences/c-dev/notices/libsasl2-2 for the full terms.

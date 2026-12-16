@@ -1,0 +1,7 @@
+{
+  "licences/incorporated/rust-compiler-builtins.txt": "ab6eec6caf0fa5775e411c7a8bc6a45c4ef2956b0980b157ab74fc5cd62a928b",
+  "licences/incorporated/rust-core-arch-Apache.txt": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+  "licences/incorporated/rust-core-arch-MIT.txt": "29662666b44dff84977b46e05642cdef910bc3a93a17b5fd86e632bafa59cf21",
+  "licences/incorporated/rust-file-credits.txt": "3e7b89b43c7dec46e016f8f9fb28f81f5598d407b82f444e0201dbe771ad7631",
+  "licences/incorporated/rust-libm.txt": "3823dda7cf046602f4b4e77ec8e227863dc4736037cc85bb33d9f19febe16bb7"
+}

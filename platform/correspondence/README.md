@@ -1,11 +1,18 @@
 # Browser Linux source correction, private review
 
-Base c551413180a5d572c84c0bae7aab056d59a0895c is the modular staging
-proposal in PR #11. Keep rc.2, PR #10, PR #11 and hosting unchanged.
-The investigation branch is a separate worktree. Nothing here clears a
-release. No guest binaries or third-party sources are committed here.
+The original investigation used the modular staging proposal in PR #11.
+This follow-up starts at 9779fea on main. See the [technical assessment and
+remaining decisions](ASSESSMENT.md). No release or hosting change is approved.
+Only evidence and tooling are tracked here.
 
 Start with the [ranked review and archive digests](REVIEW.md). The checkpoints below are chronological.
+
+## Current verification
+
+The [historical rebuild](builder_evidence.py) matched all installed bytes
+of BusyBox and tini-static and the separate BusyBox debug file. The older
+diagnostic differences below refer to the baseline using newer headers.
+See the [two outstanding decisions](REVIEW.md) before any distribution.
 
 ## First audit checkpoint
 
@@ -57,11 +64,11 @@ NOTICE remain unchanged. Review assets are separate and **not approved**.
 
 | Asset | Tar bytes | Entries before checksums | Unique data members |
 | --- | ---: | ---: | ---: |
-| Base | 528,506,880 | 625 | 574 |
-| C supplement | 684,308,480 | 350 | 300 |
-| Complete sources | 856,422,400 | 890 | 720 |
-| Offline | 1,137,592,320 | 905 | 735 |
-| Corrective supplement | 80,855,040 | 351 | 300 |
+| Base | 528,947,200 | 658 | 607 |
+| C supplement | 684,666,880 | 376 | 326 |
+| Complete sources | 856,862,720 | 923 | 753 |
+| Offline | 1,138,032,640 | 938 | 768 |
+| Corrective supplement | 81,295,360 | 384 | 333 |
 
 Hardlinks preserve conventional descriptor-relative filenames for identical
 bytes with matching modes. The original offline runtime members appear only
@@ -95,16 +102,16 @@ distinguish clauses requiring more evidence. No copyright finding follows
 just from a keyword in a package notice. The raw package notices and
 licence texts stay available on the local review site.
 
-The local modular preview is 259,575,660 bytes. Chromium keyboard access
+The local modular preview is 259,658,309 bytes. Chromium keyboard access
 to the notices and both direct download links passed before any boot.
-All twelve local acceptance tests passed, including synthetic responses
+All 25 local acceptance tests passed, including synthetic responses
 and real archive readback. The links target unpublished assets. Anonymous
 public source availability, independent reproducibility, static object
 classification, delivery approval and retention remain unresolved.
 
 ## Reproduce privately
 
-Use the integrated PR #11 revision. Debian amd64, Python 3.12,
+Use this review revision. Debian amd64, Python 3.12,
 Debian archive keyring and sqv, curl, xz, dpkg-dev, make, GCC, binutils,
 unsquashfs, zstd, Git, Node 22+ and Chromium were used. Install the existing
 locked Playwright dependency from templates/minimal-lab/tests. The original
@@ -132,17 +139,46 @@ python3 provenance.py "$archive" "$checkout"
 tar -xf "$archive" -C "$work" runtime/guest/{dns,c-dev}.sqfs
 python3 scan.py "$work"
 cmp elf.json "$work/elf.json"
+mkdir "$work/audit"
+tar -xf "$archive" -C "$work/audit" --wildcards 'runtime/guest/*.sqfs' SHA256SUMS
+python3 scan_dependencies.py "$work/audit" "$guest_cache" "$c_cache" > "$work/deps.json"
+cmp dependencies.json "$work/deps.json"
+python3 document_scan.py "$archive" > "$work/document-evidence.json"
+cmp document-evidence.json "$work/document-evidence.json"
+python3 scan_notices.py "$work" "$archive" > "$work/notices.json"
+cmp upstream-notices.json "$work/notices.json"
 src=$work/sites/v64-base-sources-0.1.0-rc.2/licences/sources
 tar -xOf "$archive" SHA256SUMS > "$work/archive-SHA256SUMS"
 # Use a combined content-addressed cache of the guest and C package inputs.
+# Use a dedicated work directory for the exact rebuild and relink tests.
+# Leave the baseline comparison in the original work directory.
 python3 rebuild.py "$work" "$src" "$cache"
+mkdir "$work/exact"
+cp "$work"/{archive-SHA256SUMS,tini-static,busybox,libc6-dev_*.deb} "$work/exact/"
+LC_ALL=C python3 builder_evidence.py "$work/exact" "$src" "$cache"
+cmp builder-evidence.json "$work/exact/builder-evidence.json"
+cmp historical-summary.json "$work/exact/historical-summary.json"
 bash relink.sh "$work" "$src"
 bash busybox.sh "$work" "$src" "$c_cache/74a9d4063a3f3a6d1851b0d7fb894b5612a5ec2f10cae48a7733ba9ab2e2dfe1"
+# Pinned with the Rust 1.97.0 x86_64 Linux rustup component manifest.
+rust="$work/rust-src-1.97.0.tar.xz"
+curl --fail --location --proto '=https' --proto-redir '=https' -o "$rust" \
+  https://static.rust-lang.org/dist/2026-07-09/rust-src-1.97.0.tar.xz
+python3 rust_terms.py "$rust" > "$work/rust-terms.json"
+cmp rust-terms.json "$work/rust-terms.json"
+python3 object_terms.py "$src" > "$work/object-terms.json"
+cmp object-terms.json "$work/object-terms.json"
+tar -xf "$archive" -C "$work/audit" --wildcards 'licences/c-dev/sources/cyrus-sasl2_*'
+python3 sasl_check.py "$work/audit" > "$work/sasl-evidence.json"
+cmp sasl-evidence.json "$work/sasl-evidence.json"
 for i in 1 2; do python3 assets.py "$archive" "$work" "$checkout" "$work/set$i"; done
 cmp "$work/set1/SHA256SUMS" "$work/set2/SHA256SUMS"
 ASSETS="$work/set1" python3 -m unittest -v
 python3 delivery.py "$archive" "$work/set1" "$work/preview"
 python3 guard.py "$work/preview"
+# The trusted, patched checkout needs its pinned Closure jar and Java.
+python3 closure_check.py "$checkout" "$work/preview" > "$work/closure-evidence.json"
+cmp closure-evidence.json "$work/closure-evidence.json"
 export NODE_PATH="$PWD/../../templates/minimal-lab/tests/node_modules"
 export CHROMIUM=/usr/bin/chromium
 python3 -m http.server 8432 --directory "$work/preview" --bind 127.0.0.1 &
@@ -151,6 +187,25 @@ trap 'kill "$pid" 2>/dev/null || true' EXIT
 sleep 1
 node browser.cjs
 node ../profiles/browser.cjs http://127.0.0.1:8432/
+# Fresh rebuild.py trees only. Use a scratch path without spaces.
+tini_root=$(dirname "$work"/exact/compare-*/tini.o)
+busy_root=$(dirname "$work"/exact/compare-*/source/b/static/busybox_unstripped.map)
+python3 -B link_scope.py "$src" "$tini_root" "${busy_root%/source/b/static}" > "$work/link-scope.json"
+cmp link-scope.json "$work/link-scope.json"
+python3 replacement.py "$tini_root" "${busy_root%/source/b/static}" \
+  "$work/audit/runtime/guest/base.sqfs" "$work/probes"
+node replacement.cjs "$work/probes"
+kill "$pid"
+trap - EXIT
+mkdir "$work/web"
+python3 ../profiles/stage.py "$archive" "$work/web/site"
+python3 boot_replacement.py "$work/web/site" "$work/probes/busybox"
+python3 disk_replacement.py "$work/web/site" "$work/web/private"
+python3 -m http.server 8432 --directory "$work/web" --bind 127.0.0.1 &
+pid=$!
+trap 'kill "$pid" 2>/dev/null || true' EXIT
+sleep 1
+node disk_replacement.cjs
 ```
 
 The first verification of rc.2 also streamed the actual public URL through
@@ -158,6 +213,15 @@ curl -fsSL with --proto '=https' and --proto-redir '=https' into sha256sum.
 The calculated digest matched the private copy exactly. Site staging uses
 the original Pages proposal's inventory guard before adding the local review
 index. Existing sibling exporter and original release notices are untouched.
+
+The replacement checks use purpose-built, private binaries. The first
+supplies files over virtio-9p and the second runs a separate loopback
+server with a temporary initramfs and matching local pins. It verifies
+the original profile first. Neither output belongs in a release or
+public site. The review archives include the test scripts and the
+[private disk example](disk_replacement.py), with no test binaries.
+The latter needs mksquashfs with XZ and LZ4 support. Allow scratch
+space for the expanded C disk. Avoid spaces in the build path.
 
 ## Additional evidence and blockers
 
@@ -173,12 +237,12 @@ index. Existing sibling exporter and original release notices are untouched.
   the local built files, and both firmware ROMs rebuilt byte-for-byte from
   supplied SeaBIOS sources. Independently rebuilding the entire Wasm and
   Debian toolchain remains outside this evidence.
-- Fast single-thread Zstandard level 1 compressed the 856,422,400-byte
-  complete tar to 830,771,449 bytes. Retain plain tar for this draft.
+- Fast single-thread Zstandard level 1 compressed the 856,862,720-byte
+  complete tar to 830,822,216 bytes. Retain plain tar for this draft.
 - [Operating policy, correction plan and wording](RETENTION.md) requires
   owner and legal decisions. The guard rejects release while the record
-  is unapproved or classifications remain open. These local checks are
-  separate from protected release CI. Never treat them as publication approval.
+  is unapproved or classifications remain open. The protected publisher invokes the guard
+  after owner verification. Never treat them as publication approval.
   The retained-release verifier is pinned to this one proposed asset set.
   Validate each additional release against its own reviewed lock and URLs.
   Anonymous delivery of future files is simulated only. No weekly check

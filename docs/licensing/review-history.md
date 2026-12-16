@@ -1,0 +1,96 @@
+# Licensing review history
+
+## 2026-12-16 — Browser Linux technical review
+
+**Scope.** Technical evidence for the rc.2 correction, private rc.3
+candidate and proposed hosting. Independent legal review and owner
+distribution approval remain pending. These entries record the evidence
+reviewed on this date, including earlier work.
+
+| Evidence | Finding and action |
+|---|---|
+| [rc.2 assessment](../../platform/correspondence/ASSESSMENT.md) and [review lock](../../platform/correspondence/review-lock.json) | The withdrawn archive remains immutable. Historical glibc and runc material was assembled privately. Rebuilt all five locked archives and ran all 25 correspondence tests with ASSETS and PREVIEW on this review date. No correction was sent. |
+| [Initial production run](https://github.com/snowch-labs/course-and-lab-shared/actions/runs/49775578472) at 6c6e940 | Hosted base disk differed. Reproduced the mismatch with five inherited set-ID flags. Normalised those modes and added rejection tests while retaining the original disk pin. |
+| [Production verification](https://github.com/snowch-labs/course-and-lab-shared/actions/runs/49779544317) at edbe4ea | Passed after correction. Two clean assemblies matched the local inventory. Chromium verified both profiles and local source links. See [archive sizes, hashes and test limits](../../platform/distribution/rc3/RESULTS.md). No binary artifacts were uploaded. |
+| [Policy preflight](https://github.com/snowch-labs/course-and-lab-shared/actions/runs/49785890152) at ef103d9 | Passed on the [remediation policy](../licence-compliance-and-remediation.md) branch. No distribution approval followed. |
+| [Public package comparison](source-distribution.md) and [enforcement review](enforcement.md) | Checked Arch and Ubuntu package versions and archive hashes. Reviewed published licence texts and enforcement positions. Keep cross-host delivery pending a specific assessment. |
+
+The reviewed rc.3 [output inventory](../../platform/distribution/rc3/output.sha256)
+has SHA-256 `07fe35d5fcd7a76054adbb98bd9c5705603ef9619ba1946731987066c3c3d377`.
+It identifies the full inventory. Individual archive digests differ.
+See [outstanding decisions](decisions.md) before changing the hold.
+
+## Recording the next review
+
+Append a dated entry with reviewer and role, scope, revision, profile,
+evidence links and digests, verification method, results and skips.
+Separate observations from interpretations. Identify the corrective action,
+remaining risk, responsible party and next review trigger. For approvals,
+record the authorised scope, decision maker, date and decision reference,
+or mark the decision pending. Keep private incident details outside Git.
+
+## 2026-12-16 — Consolidated rc.3 technical cross-check
+
+**Reviewer and scope.** Automated engineering review in [draft PR #12](https://github.com/snowch-labs/course-and-lab-shared/pull/12)
+at 904a0ee, covering base and C development against the inventory above.
+Separate local checks used the original rc.2 archive, pinned Debian packages
+and rebuilt guest inputs. They did not rely solely on the archive writer's
+package validator. Independent human sign-off is still pending.
+
+### File and source evidence
+
+- Reassembled both layer images from chunks and compared the chunks with
+  the locked inventory. Used unsquashfs and compared regular files beginning
+  with ELF or ar signatures against SHA-256 indexes of files streamed from
+  digest-checked Debian packages with `dpkg-deb --fsys-tarfile`. Of 754 base
+  and 242 C files, 995 matched package contents. The other file, base
+  `/init`, matched the rebuilt project supervisor. The Debian kernel image
+  and all 14 early boot modules also matched the pinned kernel package.
+- Independently reconstructed the 172 package records and matched the site
+  inventory digest for packages.json and each notice. There are 171 distinct
+  names because both layers reference the same libc6 bytes. Checked the
+  sizes and SHA-256 of 251 archive parts from 110 descriptor paths, including
+  the Linux source identified by the signed kernel package.
+  These counts refer to paths across both layers, before deduplication.
+- Compared all 34 C archive member lists with
+  [static evidence](../../platform/correspondence/static-evidence.json).
+  All 4,843 entries matched in order. Six archives
+  were empty. Preserve file-specific GCC, LLVM, glibc and other terms.
+  The GCC runtime exception does not apply to the whole toolchain.
+  The new init and supervisor link directly with musl startup objects and
+  libc.a. Their maps selected 129 and 92 distinct member names respectively.
+  Neither map listed libgcc or glibc. Keep the musl and project notices.
+- Checked the [guest package terms](../../platform/experiments/musl-boot/debian/README.md)
+  against installed notices. Bash and coreutils retain Berkeley attribution
+  and non-endorsement clauses. Their cited UC texts omit the advertising
+  condition. Retain the separate NetBSD, Bill Paul, CMU, KTH and RSA credits
+  in [NOTICE.txt](../../platform/distribution/rc3/NOTICE.txt). The C disk
+  still has two direct Berkeley DB clients, Python _dbm and the SASL database
+  plugin. Provide the complete source for C. Revisit advertising conditions
+  for actual public copy and review adapted manuals separately.
+
+### Library replacement in Chromium 156 on Linux
+
+Rebuilt upstream attr 2.5.1 and acl 2.3.1 from the pinned original tarballs
+with local constructors writing distinct markers to stderr. Used the C
+guest's glibc headers for acl because the host headers introduced a
+GLIBC_2.38 dependency unavailable in the guest. Passed the modified
+libattr.so.1 and libacl.so.1 through virtio-9p to each fresh profile over
+loopback. Ran `/bin/cp -p` before, during and after setting
+`LD_LIBRARY_PATH=/mnt/host` for one invocation. Only the middle invocation
+emitted both markers. All three copies matched the input in both guests.
+No production hash changed. This exercises ordinary dynamic replacement
+for those two libraries. It does not test privileged execution, every ABI,
+every LGPL component or any historical static combination.
+
+### Decision
+
+Keep distribution blocked. The check does not identify every inlined
+source fragment, independently rebuild all Debian packages or verify a
+public download route. The [open decisions](decisions.md) still apply.
+The owner and qualified reviewer must address previous recipients,
+applicable exceptions, intended communications and delivery terms.
+Retain sibling source access for private testing. Review the complete
+source with the matching checkout, which supplies the historical tests
+and output pin. Repeat the review if files, build inputs or destinations
+change. See the PR checks for the final production run.

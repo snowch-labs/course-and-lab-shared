@@ -7,10 +7,8 @@ test -z "$(git -C "$GITHUB_WORKSPACE" status --porcelain)"
 dist="$GITHUB_WORKSPACE/platform/distribution"
 docker run --rm --shm-size=1g -v "$GITHUB_WORKSPACE:/source:ro" -v "$dist/ci:/ci:ro" -v "$PWD/release-out:/out" \
   debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 bash /ci/build.sh
-cd release-out/candidate
-test ! -L "$PWD"
-for file in SHA256SUMS v64-c-dev-0.1.0-rc.2.tar; do test -f "$file" && test ! -L "$file" || exit 1; done
-cmp "$dist/rc2/SHA256SUMS" SHA256SUMS
-sha256sum -c SHA256SUMS
-echo 'Two byte-identical builds passed licence, inventory, HTTP delivery and Chromium checks.' >> "$GITHUB_STEP_SUMMARY"
-cat SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
+cd release-out
+test -f output.sha256 && test ! -L output.sha256
+cmp "$dist/rc3/output.sha256" output.sha256
+echo 'Verified both rc.3 profiles, matching sources, reproducibility and Chromium. Publication disabled.' >> "$GITHUB_STEP_SUMMARY"
+cat output.sha256 >> "$GITHUB_STEP_SUMMARY"

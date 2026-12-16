@@ -1,0 +1,70 @@
+import tempfile
+import unittest
+from pathlib import Path
+from hashlib import sha256
+
+import assemble as a
+import gate
+
+
+class Review(unittest.TestCase):
+    def test_lock(self):
+        gate.policy()
+        self.assertRegex((a.HERE/'output.sha256').read_text().strip(),r'^[0-9a-f]{64}$')
+
+    def test_coverage(self):
+        rows = a.packages()
+        self.assertEqual(len(rows),172)
+        self.assertEqual(sum(r['disk']=='c-dev' for r in rows),89)
+        self.assertFalse(any(r.get('static') or 'busybox' in r['package'] for r in rows))
+        for pkg in ('busybox','busybox-static'):
+            with self.assertRaisesRegex(ValueError,'Removed'):
+                a.validate([dict(package=pkg)],{})
+
+    def test_missing_or_substituted_part(self):
+        dsc = b'Checksums-Sha256:\n '+sha256(b'original').hexdigest().encode()+b' 8 x.orig.tar.gz\n'
+        for value in (None,b'modified'):
+            data = {'x.dsc':dsc}
+            if value:
+                data['x.orig.tar.gz'] = value
+            with self.assertRaises((KeyError,ValueError)):
+                a.descriptor({},'x.dsc',data.__getitem__)
+
+    def test_rehash_cannot_replace_review(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root/'NOTICE.txt'
+            path.write_text('reviewed')
+            pin = a.digest(a.sums({'NOTICE.txt':path}))
+            path.write_text('changed')
+            (root/'SHA256SUMS').write_bytes(a.sums({'NOTICE.txt':path}))
+            with self.assertRaisesRegex(ValueError,'Unreviewed'):
+                gate.verify(root,pin)
+
+    def test_no_symlink(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root/'licences').symlink_to('missing')
+            with self.assertRaises(ValueError):
+                a.files(root)
+
+    def test_original_profile_is_not_a_successor(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root/'original').mkdir()
+            (root/'original/profiles.mjs').write_text('no reviewed version')
+            with self.assertRaisesRegex(ValueError,'loader'):
+                a.promote(root/'original',root/'copy')
+
+    def test_incomplete_attribution(self):
+        # Test notice exclusion separately from source and inventory corruption.
+        row = a.packages()[0]
+        with self.assertRaisesRegex(ValueError, row['package']):
+            a.validate([row],{row['descriptor']:b'present'})
+
+    def test_historical_pin_cannot_be_a_supplement(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            file = Path(tmp)/'source'
+            file.write_bytes(b'changed')
+            with self.assertRaisesRegex(ValueError,'Source input'):
+                a.materials(file,file,file)

@@ -1,19 +1,17 @@
-# Verify a v64 release candidate
+# Verify the production profiles
 
-**Publication is on hold.** [Build and release v64 C](../../.github/workflows/v64-release.yml)
-targets the [intact rc.2 bundle](rc2/NOTICE.md) and [static export](rc2/README.md).
-The workflow builds the checked-out revision with pinned C and base build
-trees. A changed product requires separate review of its sources, licences
-and digest. The published rc.1 release and tag are independent.
+**Publication is on hold.** [Verify v64 production profiles](../../.github/workflows/v64-release.yml)
+builds [0.1.0-rc.3](rc3/README.md) with base and C development from
+a verified, private rc.2 intermediate. Published release identities stay
+immutable. Never ship the intermediate, which still contains BusyBox.
 
 ## Verify without publishing
 
-Run the workflow on main with **publish** unchecked. Same-repository pull
-requests changing C development, distribution, the licence or release
-workflow also run verification. The hosted runner mounts the checked-out
-source read-only in a
-disposable container. There is no binary upload, cache export or tag.
-The summary records the [expected SHA-256](rc2/SHA256SUMS) after success.
+Run the read-only workflow on the review branch. Same-repository pull
+requests changing the guest, correspondence, profiles, distribution,
+C development, licence or workflow also trigger it. The container gets
+a read-only checkout and returns only the reviewed SHA-256 of the full
+[output inventory](rc3/output.sha256). There is no binary upload or tag.
 
 - Verify signed archived Debian indices and match binary packages and source
   parts to the locks. Reconstruct copyright notices, licence texts and
@@ -21,7 +19,7 @@ The summary records the [expected SHA-256](rc2/SHA256SUMS) after success.
 - Rebuild twice in separate directories using the same verified inputs.
   Compare each tar to the reviewed digest and both tars byte for byte.
   Verify the extracted inventory and run the Chromium C guest smoke test.
-- Export the three sites in temporary storage. Check the files and source
+- Export the three historical sites in temporary storage. Check the files and source
   links over loopback HTTP, test rejection of damaged data and boot the
   static guest in Chromium. Exercise pkg-config, compilation, linking and
   execution without any course checkout. Course fixtures remain local.
@@ -31,24 +29,20 @@ The summary records the [expected SHA-256](rc2/SHA256SUMS) after success.
   hashes establish identity with reviewed inputs, not legal clearance for
   a new component.
 
+- Run the real historical archive and site tests. Build and inspect both
+  successor disks, including the new init, tools and corresponding source.
+  Compare complete outputs from two clean assemblies. Verify the final
+  manifests, byte inventories and local source links. Boot both final
+  profiles in Chromium and test the agent, shell, isolation and C tooling.
+
 ## Publication requires a separate decision
 
-After owner authorisation, dispatch from main with **publish** selected.
-Review the verification summary, workflow revision, [notes](ci/release-notes.md)
-and [archive digest](rc2/SHA256SUMS) before approving **release** in Actions. Approval permits public
-artifact transfer as well as publication. Reject or cancel to stop.
-
-The workflow checks the main SHA, environment ID, main-only branch rule,
-disabled admin bypass and the approval from snowch for this run. It repeats
-verification on a fresh runner before transferring the two files via an
-Actions artifact with one-day retention. A separate job with write access
-uses the built-in GitHub token. It refuses any existing rc.2 tag, release
-or draft. It creates an empty prerelease draft at the verified main SHA,
-checks the notes, uploads by draft ID and verifies both asset digests
-before publishing. The workflow never deploys websites.
-It then checks the public downloads. A failure after publication requires
-manual investigation. Inspect partial uploads before starting a new run.
-Reruns cannot publish. Protect main and require review for workflow changes.
+This verification workflow has no upload, approval or publication path.
+Historical publisher scripts and their denial checks remain for reference.
+The protected environment must stay in place. A future publisher needs
+independent review, owner authorisation, protected branch and environment
+checks, the exact approved inventory and a tested retention and recovery
+policy. Neither a successful run nor a branch commit grants permission.
 
 ## Base runtime checks
 

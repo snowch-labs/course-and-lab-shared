@@ -2,6 +2,8 @@
 import json
 import os
 import subprocess
+import sys
+from pathlib import Path
 
 REPO = 'snowch-labs/course-and-lab-shared'
 ENVIRONMENT = 30863883682
@@ -46,5 +48,13 @@ def environment(read=api):
             'Require snowch as sole reviewer')
 
 
+def authorize(context, read=api):
+    verify(context, read)
+    guard = Path(__file__).resolve().parents[2] / 'correspondence' / 'guard.py'
+    result = subprocess.run([sys.executable, '-B', guard, '--publication'],
+                            capture_output=True, text=True)
+    require(result.returncode == 0, 'Licence gate blocked publication. ' + result.stderr.strip())
+
+
 if __name__ == '__main__':
-    verify(os.environ)
+    authorize(os.environ)

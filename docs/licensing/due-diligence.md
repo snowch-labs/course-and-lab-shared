@@ -1,0 +1,53 @@
+# Browser Linux licensing due diligence
+
+**Distribution remains on hold.** This record covers the withdrawn rc.2
+and the private rc.3 base and C development profiles. It grants no
+permission to ship a course, mirror, runtime or source supplement.
+[Report a concern or request source](../licence-compliance-and-remediation.md#report-a-concern).
+
+| Question | Record |
+|---|---|
+| What was tested and when? | [Review history and evidence](review-history.md) |
+| Where should source be offered? | [Licence provisions, distribution examples and tests](source-distribution.md) |
+| What happens if we make a mistake? | [Enforcement and reinstatement](enforcement.md) |
+| Who still needs to decide what? | [Decisions and open risks](decisions.md) |
+
+## Verified technical findings
+
+**rc.2.** The original archive supplied glibc 2.36-9+deb12u15. Static
+BusyBox incorporated u14 and static tini incorporated u12. The offline
+infrastructure disk also needed a review of runc's 21 Built-Using inputs.
+The [historical assessment](../../platform/correspondence/ASSESSMENT.md)
+and [correction inventory](../../platform/correspondence/review-lock.json)
+cover the exact rebuilds, relinking tests, extra materials and remaining
+questions. Withdrawal and a privately tested supplement leave delivery
+to previous recipients unresolved.
+
+**rc.3.** The runtime replaces both BusyBox executables with an MIT
+init and supervisor linked with musl, Bash with bundled Readline, dash
+and selected utilities. Only dynamic tini remains. The historical build
+intermediate still contains the original programs. Never distribute it.
+Linux, GNU tools and other third-party works retain their own terms.
+Review the [component obligations](../../platform/distribution/rc3/obligations.json)
+and [build results](../../platform/distribution/rc3/RESULTS.md). The
+83 base and 89 additional C package records map to source descriptors
+and notices. The checks reproduce assembly from pinned inputs. They do
+not establish the rights to every incorporated file or independently
+compile every Debian package.
+
+## Project controls
+
+Follow the [import checklist](../licensing-checklist.md) and the
+[remediation policy](../licence-compliance-and-remediation.md).
+[Preflight](../../.github/workflows/release-checks.yml) requires successful
+production verification for pull requests touching the listed production
+paths. The [read-only build](../../.github/workflows/v64-release.yml)
+checks signed inputs, source correspondence, reproducibility, integrity
+and real browser behaviour. Documentation-only preflight can pass without
+running that build. Record the actual checks, skips and evidence for each
+change. A green workflow cannot clear the [open decisions](decisions.md).
+
+When updating this record, distinguish a measured result from an
+interpretation, an engineering proposal from an approved decision, and
+a project safeguard from a licence condition. Preserve earlier findings
+and explain what new evidence changes the assessment.

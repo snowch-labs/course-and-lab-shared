@@ -60,3 +60,77 @@ executables, not the original .deb files. The tini-static check requires
 all bytes to match. For BusyBox the full file digests are reported and
 comparison copies omit .gnu_debuglink and .note.gnu.build-id. Never use
 those copies or comparison digests to verify or distribute a release.
+
+Private replacement demonstration on Linux amd64
+Use fresh trusted rebuild.py output directories from the preceding step.
+Set tini_root to the compare-* directory containing tini.o and busy_root
+to the one containing source/b/static. Extract runtime/guest/base.sqfs
+from the verified rc.2 tar and set base to the extracted file path.
+Use a new output path on an executable filesystem.
+
+  python3 -B replacement.py "$tini_root" "$busy_root" "$base" "$work/probes"
+
+This links the application objects against test copies of libc.a with
+a constructor added to libc-start.o. For a personal rebuild, substitute
+the locally built ABI-compatible library and remove the marker assertions.
+The dynamic example changes one diagnostic in a copy of libc.so.6.
+Use the test files only in your own guest. No original disk or loader
+changes are needed. With a trusted private staged profile site served
+on 127.0.0.1 port 8432, Node, Playwright and CHROMIUM set, run
+
+  node replacement.cjs "$work/probes"
+
+The test selects the modified dynamic library for a single invocation
+using LD_LIBRARY_PATH. No physical installation or upload is necessary.
+
+Exact historical rebuild of the two installed executable files
+Use the working directory, installed references, original inventory,
+u12 and u14 development packages and package cache from the static test.
+Run on Debian amd64 in fresh private scratch with HTTPS access.
+
+  LC_ALL=C python3 -B builder_evidence.py "$work" ../licences/sources "$cache"
+  cmp builder-evidence.json "$work/builder-evidence.json"
+  cmp historical-summary.json "$work/historical-summary.json"
+
+This path fetches snapshot header packages, dwz and detached debug data.
+It checks signed archive metadata independently of the historical build
+records. Never configure a live system to trust an old suite. The dated
+Linux userspace headers and debug tools are build inputs only. The exact
+binary checks apply to original inputs. Test your own modifications in
+a separate tree. Keep the original comparison records.
+
+Private disk and boot tests
+Start from a private site produced by the pinned profiles/stage.py and
+a fresh scratch directory. Set CHROMIUM and make Playwright available to
+Node as described in the repository. Use squashfs-tools with LZ4 and XZ.
+From review/ set archive to the verified original tar and run
+
+  mkdir "$work/web"
+  python3 -B profiles/stage.py "$archive" "$work/web/site"
+  python3 -B boot_replacement.py "$work/web/site" "$work/probes/busybox"
+  python3 -B disk_replacement.py "$work/web/site" "$work/web/private"
+  python3 -m http.server 8432 --bind 127.0.0.1 --directory "$work/web"
+
+In another terminal with the same Node environment run
+
+  node disk_replacement.cjs
+
+Stop the server after testing. It serves local tests only. To use an
+ABI-compatible library built from modified source, change the example
+path in a personal copy of disk_replacement.py and supply the locally
+built ELF bytes to install() instead of changing the example string.
+Update its readback and functional expectations for your replacement.
+Keep original input checks. The example recreates both disk images,
+chunk inventories and trusted local manifest pins. It does not grant
+permission to redistribute a new combination or replace public assets.
+
+Audit the exact links before modifying the build trees. Use the two new
+compare-* directories from builder_evidence.py, identified by tini.o and
+source/b/static. Run in review/ with the same Debian source folder.
+
+  python3 -B link_scope.py ../licences/sources "$tini_root" "$busy_root" > "$work/link-scope.json"
+  cmp link-scope.json "$work/link-scope.json"
+
+Keep the build records, compiler dependency files and linker maps in
+private scratch. This check records the separate startup objects in
+addition to the archive members compared by builder_evidence.py.

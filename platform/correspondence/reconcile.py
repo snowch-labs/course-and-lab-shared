@@ -60,3 +60,28 @@ def run(site):
 
 if __name__=='__main__':
     run(Path(sys.argv[1]))
+
+
+def preflight():
+    """Reconstruct the pinned rc.2 inventory from the five tracked projections."""
+    from delivery import names
+    from assets import REVIEW
+    layers = {key:inventory((HERE/'inventories'/(filename+'.inventory')).read_text())
+              for key,filename in names().items()}
+    extra = set()
+    for record in ('historic.json','extra.json'):
+        doc = json.loads((HERE/record).read_text())
+        for parts in doc.get('files',doc).values():
+            for part in parts:
+                extra.add('licences/sources/'+Path(part['path']).name)
+    # The original u15 package and both historical revisions use this same upstream tar.
+    extra.remove('licences/sources/glibc_2.36.orig.tar.xz')
+    original = {path:pin for path,pin in layers['offline'].items()
+                if path not in extra and not path.startswith(('review/','licences/incorporated/'))}
+    raw = ''.join(f'{pin}  {name}\n' for name,pin in sorted(original.items()))
+    if sha256(raw.encode()).hexdigest()!=(HERE/'archive-inventory.sha256').read_text().strip():
+        raise ValueError('Original inventory drift')
+    for label in REVIEW:
+        if 'review/'+label not in layers['complete']:
+            raise ValueError('Missing review material '+label)
+    return compare(original,[layers[k] for k in ('base','c-dev','complete','offline','supplement')])

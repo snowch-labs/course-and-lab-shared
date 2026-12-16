@@ -225,3 +225,233 @@ class Delivery(TestCase):
         self.assertNotEqual(rows['busybox']['installed'],rows['busybox']['rebuilt'])
         self.assertEqual(rows['busybox']['excluding_build_id_and_debuglink'],
                          '5501f0fada31cad04f8f9ffff481dbc54a423e58d2f36527d6e193f2202cc266')
+
+    def test_register_scope(self):
+        import guard
+        rows = json.loads(Path('obligations.json').read_text())
+        guard.validate_register(rows)
+        for last in ([], [rows[0]], [rows[-1][:4]], [rows[-1][:4]+['opne: pending']]):
+            with self.assertRaisesRegex(ValueError,'register'):
+                guard.validate_register(rows[:-1]+last)
+        with mock.patch.object(guard,'check'):
+            with self.assertRaisesRegex(ValueError,'pending independent'):
+                guard.release_gate(dict(self.record,approved=True))
+
+    def test_dependency_coverage(self):
+        from reconcile import inventory
+        def load(key):
+            return json.loads(Path(key+'.json').read_text())
+        def projection(key):
+            return inventory(Path('inventories',key+'-corresponding-source.tar.inventory').read_text())
+        layers = {key:projection(key) for key in ('base','c-dev')}
+        packages = {(disk,r['package']):r for r in load('packages') for disk in r['disk'].split(' + ')}
+        info = load('dependencies')
+        files = info['files']
+        self.assertEqual(set(files),{r['layer']+'/'+r['path'] for r in load('elf')
+                                     if r['kind']=='dynamic' or '.so.' in r['path']})
+        providers = {(path.split('/')[0],soname) for path,row in files.items() for soname in row['soname']}
+        clients = set()
+        for path,row in files.items():
+            disk = path.split('/')[0]
+            self.assertEqual(len(row['owners']),1,path)
+            owner = row['owners'][0]
+            package = packages[disk,owner]
+            for key in ('descriptor','notice'):
+                self.assertIn(package[key],layers['c-dev' if disk=='c-dev' else 'base'])
+            for dep in row['needed']:
+                self.assertTrue((disk,dep) in providers or ('base',dep) in providers,(path,dep))
+                if dep=='libdb-5.3.so':
+                    clients.add(owner)
+        self.assertEqual(clients,{'libpython3.11-stdlib','libsasl2-modules-db'})
+        notices = {pin for name,pin in projection('complete').items()
+                   if name.startswith(('licences/notices/','licences/c-dev/notices/'))}
+        self.assertEqual(len(info['documentation']),179)
+        for path,pin in info['documentation'].items():
+            self.assertTrue(path.endswith('/copyright'))
+            self.assertIn(pin,notices)
+
+    def test_upstream_notices(self):
+        import rights
+        from reconcile import inventory
+        results = json.loads(Path('upstream-notices.json').read_text())
+        self.assertEqual(len(results),44)
+        self.assertEqual({(name,path,pin) for name,entries in results.items() for path,pin in entries.items()},
+                         set(rights.notices().values()))
+        self.assertEqual(len(rights.notices()),2)
+        files = inventory(Path('inventories/complete-corresponding-source.tar.inventory').read_text())
+        for key in rights.notices():
+            for replacement in (None,'0'*64):
+                damaged = files.copy()
+                if replacement:
+                    damaged[key] = replacement
+                else:
+                    del damaged[key]
+                with self.assertRaisesRegex(ValueError,'upstream NOTICE'):
+                    assets.validate(damaged,lambda name:Path(name[7:]).read_bytes(),'complete')
+
+    def test_rust_materials(self):
+        import rust_terms
+        import tempfile
+        from reconcile import inventory
+        pins = rust_terms.pins()
+        self.assertEqual(set(pins),{rust_terms.PREFIX+n+'.txt'
+                                   for n in [*rust_terms.FILES.values(),'file-credits']})
+        with tempfile.TemporaryDirectory() as folder:
+            archive = Path(folder)/'wrong.tar.xz'
+            archive.write_bytes(b'untrusted')
+            with self.assertRaisesRegex(ValueError,'Wrong rust-src'):
+                rust_terms.collect(archive)
+        for prefix in ('base-corresponding-source','complete-corresponding-source',
+                       'complete-offline-release','supplement-corresponding-source'):
+            files = inventory(Path('inventories',prefix+'.tar.inventory').read_text())
+            for key,pin in pins.items():
+                self.assertEqual(files[key],pin)
+                for value in (None,'0'*64):
+                    bad = files.copy()
+                    if value:
+                        bad[key] = value
+                    else:
+                        del bad[key]
+                    with self.assertRaisesRegex(ValueError,'Rust terms'):
+                        assets.validate(bad,lambda name:Path(name[7:]).read_bytes(),'offline' if 'offline' in prefix else prefix.split('-')[0])
+
+    def test_linked_members(self):
+        import object_terms
+        expected = object_terms.sources()
+        entries = json.loads(Path('object-terms.json').read_text())
+        self.assertEqual(set(entries),set(expected))
+        self.assertEqual(len(entries),8)
+        for name,row in entries.items():
+            for key,value in expected[name].items():
+                self.assertEqual(row[key],value)
+            self.assertRegex(row['sha256'],r'^[0-9a-f]{64}$')
+            if name.startswith('libgcc/soft-fp/'):
+                self.assertIn('LGPL-2.1-or-later',row['terms'])
+            else:
+                self.assertIn('GCC-exception-3.1',row['terms'])
+
+    def test_scoped_evidence(self):
+        from reconcile import inventory
+        files = inventory(Path('inventories/complete-corresponding-source.tar.inventory').read_text())
+        for name in ('replacement.py','replacement.cjs','closure-evidence.json','rust-terms.json',
+                     'object-terms.json','sasl-evidence.json','obligations.json','NOTICE.txt','BUILD.txt'):
+            self.assertEqual(files['review/'+name],assets.digest(Path(name).read_bytes()))
+        links = json.loads(Path('closure-evidence.json').read_text())
+        self.assertEqual(len(links),4)
+        offline = inventory(Path('inventories/complete-offline-release.tar.inventory').read_text())
+        self.assertEqual(links,{'build/'+Path(k).name:v for k,v in offline.items()
+                                if k.startswith('runtime/v64/') and k.endswith(('.js','.mjs'))})
+        sasl = json.loads(Path('sasl-evidence.json').read_text())
+        self.assertEqual(sasl['compatibility_targets'],['libntlm','libpassdss','libsrp'])
+        self.assertEqual(sasl['c-dev/usr/lib/x86_64-linux-gnu/libsasl2.so.2.0.25'],
+                         ['_sasl_MD5Final','_sasl_MD5Init','_sasl_MD5Update'])
+
+    def test_private_boot_rejection(self):
+        from boot_replacement import repack
+        with self.assertRaisesRegex(ValueError,'Missing BusyBox'):
+            repack(b'',b'')
+        if os.environ.get('PREVIEW'):
+            image = (Path(os.environ['PREVIEW'])/'boot.cpio').read_bytes()
+            with self.assertRaisesRegex(ValueError,'private relink'):
+                repack(image,b'unrelated')
+            offset = image.index(b'\x7fELF')
+            damaged = image[:offset]+b'!'+image[offset+1:]
+            with self.assertRaisesRegex(ValueError,'Wrong original BusyBox'):
+                repack(damaged,b'')
+
+    def test_historical_reproduction(self):
+        import builder_evidence as builder
+        evidence = json.loads(Path('builder-evidence.json').read_text())
+        exact = json.loads(Path('historical-summary.json').read_text())
+        baseline = json.loads(Path('rebuild.json').read_text())
+        tools = {r['package']:r['version'] for r in json.loads(Path('packages.json').read_text())}
+        for package,program,revision in [('busybox-static','busybox','14'),('tini','tini-static','12')]:
+            record = evidence[package]
+            self.assertEqual(exact[program]['installed'],baseline[program]['installed'])
+            self.assertEqual(exact[program]['rebuilt'],baseline[program]['installed'])
+            self.assertEqual(exact[program]['linux-libc-dev'],record['headers']['sha256'])
+            self.assertEqual(record['tools']['libc6-dev'],'2.36-9+deb12u'+revision)
+            self.assertEqual(record['tools']['linux-libc-dev'],record['headers']['version'])
+            for key in ('binutils-x86-64-linux-gnu','gcc-12','libgcc-12-dev'):
+                self.assertEqual(record['tools'][key],tools[key])
+        self.assertEqual(exact['busybox']['debug'],evidence['symbols']['sha256'])
+        self.assertEqual(evidence['symbols']['producer_records'],456)
+        self.assertTrue(evidence['symbols']['producer'].startswith('GNU C99 12.2.0 '))
+        with self.assertRaisesRegex(ValueError,'output mismatch'):
+            builder.read_toolchain(b'','tini','0'*64,'unknown')
+
+    def test_document_preservation(self):
+        import document_scan
+        from reconcile import inventory
+        data = json.loads(Path('document-evidence.json').read_text())
+        self.assertEqual(len(data),17)
+        self.assertEqual(sum(len(r['notices']) for r in data.values()),50)
+        self.assertEqual(sum(len(r['signals']) for r in data.values()),264)
+        for package,name in zip(('nftables','glib2.0','libuv1'),document_scan.TARGETS):
+            self.assertTrue(any(k.endswith('/'+name) and 'named' in v['signals']
+                                for k,v in data[package]['signals'].items()))
+        for profile in ('base','c-dev','complete'):
+            files = inventory(Path('inventories',profile+'-corresponding-source.tar.inventory').read_text())
+            document_scan.validate(files,profile)
+            for key in list(files):
+                if key.endswith(('/GFDL-1.2','/GFDL-1.3','/libuv1','/libglib2.0-0')) or '/nftables_' in key:
+                    with self.assertRaisesRegex(ValueError,'Missing or altered'):
+                        document_scan.validate(dict(files,**{key:'0'*64}),profile)
+
+    def test_replacement_input_checks(self):
+        import disk_replacement
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            lib = root/'file'
+            lib.write_bytes(b'original')
+            (root/'link').symlink_to(lib)
+            pin = assets.digest(lib.read_bytes())
+            for path,h,data in [('file','0'*64,b'\x7fELF'),('file',pin,b'wrong'),('link',pin,b'\x7fELF')]:
+                with self.assertRaisesRegex(ValueError,'Unexpected'):
+                    disk_replacement.install(root,path,h,data)
+            self.assertEqual(lib.read_bytes(),b'original')
+
+    def test_tracked_projections_and_publication(self):
+        import guard
+        import reconcile
+        count = reconcile.preflight()
+        self.assertEqual(count,len(Path('inventories/complete-offline-release.tar.inventory').read_text().splitlines()))
+        with self.assertRaisesRegex(ValueError,'hold pending independent review'):
+            guard.publication()
+        # Approving a future source correction must never authorize the published rc.2 tar.
+        with mock.patch.object(guard,'release_gate'):
+            with self.assertRaisesRegex(ValueError,'outside the reviewed'):
+                guard.publication()
+
+    def test_static_licence_materials(self):
+        from reconcile import inventory
+        files = inventory(Path('inventories/base-corresponding-source.tar.inventory').read_text())
+        def read(name):
+            return Path(name.removeprefix('review/')).read_bytes()
+        for name,pin in assets.STATIC_TERMS.items():
+            self.assertEqual(files[name],pin)
+            bad = files.copy()
+            bad[name] = '0'*64
+            with self.assertRaisesRegex(ValueError,'(static licence|documentation input) '+name):
+                assets.validate(bad,read,'base')
+        notice = read('review/NOTICE.txt')
+        for credit in assets.ACK:
+            with self.assertRaisesRegex(ValueError,'acknowledgement'):
+                assets.validate(files,lambda _:notice.replace(credit.encode(),b''),'base')
+
+    def test_non_archive_link_scope(self):
+        import link_scope
+        report = json.loads(Path('link-scope.json').read_text())
+        self.assertEqual(set(report['sources']),{v for row in link_scope.START.values() for v in row})
+        for program in ('busybox','tini-static'):
+            row = report[program]
+            self.assertEqual(set(row['startup']),{'crt1.o','crti.o','crtn.o','crtbeginT.o','crtend.o'})
+            for key,entry in row['startup'].items():
+                self.assertEqual(entry['candidates'],link_scope.START[key])
+                self.assertRegex(entry['sha256'],r'^[0-9a-f]{64}$')
+            self.assertEqual({k for k,v in row['headers'].items() if v['terms']=='GCC-exception-3.1'},
+                             {'stdarg.h','stdbool.h','stddef.h'} | ({'limits.h'} if program=='busybox' else set()))
+        self.assertEqual(report['sources']['libgcc/crtstuff.c']['terms'],'GCC-exception-3.1')
+        for p in ('csu/init.c','csu/static-reloc.c'):
+            self.assertEqual(report['sources'][p]['terms'],'LGPL-2.1-or-later')

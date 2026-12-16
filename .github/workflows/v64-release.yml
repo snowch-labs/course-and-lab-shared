@@ -1,17 +1,7 @@
-name: Build and release v64 C
+name: Verify v64 production profiles
 on:
-  pull_request:
-    paths:
-      - .github/workflows/v64-release.yml
-      - platform/distribution/**
-      - platform/c-dev/**
-      - LICENSE
+  workflow_call:
   workflow_dispatch:
-    inputs:
-      publish:
-        description: Request approval to publish v0.1.0-rc.2 after verification
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -25,7 +15,7 @@ jobs:
     if: >-
       github.repository_id == '1497718558' &&
       ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
-       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+       (github.event_name == 'workflow_dispatch'))
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
@@ -34,69 +24,3 @@ jobs:
           persist-credentials: false
       - name: Audit and reproduce without uploading artifacts
         run: bash platform/distribution/ci/run.sh
-
-  approved:
-    needs: verify
-    if: >-
-      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
-      inputs.publish && github.run_attempt == '1'
-    environment: release
-    runs-on: ubuntu-24.04
-    timeout-minutes: 120
-    permissions:
-      actions: read
-      deployments: read
-      contents: read
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - name: Verify owner approval
-        env: &gate
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_REQUESTED: ${{ inputs.publish }}
-        run: python3 platform/distribution/ci/gate.py
-      - name: Reproduce on a fresh runner
-        run: bash platform/distribution/ci/run.sh
-      - name: Confirm approval before artifact transfer
-        env: *gate
-        run: python3 platform/distribution/ci/gate.py
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        id: upload
-        with:
-          name: reviewed-v64
-          compression-level: 0
-          retention-days: 1
-          if-no-files-found: error
-          path: |
-            ${{ runner.temp }}/release-out/candidate/v64-c-dev-0.1.0-rc.2.tar
-            ${{ runner.temp }}/release-out/candidate/SHA256SUMS
-    outputs:
-      artifact: ${{ steps.upload.outputs.artifact-id }}
-
-  publish:
-    needs: approved
-    if: >-
-      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
-      inputs.publish && github.run_attempt == '1' && needs.approved.outputs.artifact != ''
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    permissions:
-      actions: read
-      deployments: read
-      contents: write
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          artifact-ids: ${{ needs.approved.outputs.artifact }}
-          merge-multiple: true
-          path: ${{ runner.temp }}/candidate
-      - name: Verify exact files and publish reviewed prerelease
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_REQUESTED: ${{ inputs.publish }}
-          OUT: ${{ runner.temp }}/candidate
-        run: bash platform/distribution/ci/publish.sh

@@ -23,7 +23,7 @@ def checked(path, pin):
     return path
 
 
-def run(work, sources, cache):
+def run(work, sources, cache, historical=False):
     records = {r['package']:r for r in json.loads((HERE/'packages.json').read_text())}
     dev = json.loads((HERE/'dev.json').read_text())
     result = {}
@@ -33,6 +33,13 @@ def run(work, sources, cache):
         pin = dev[libc]
         sysroot = Path(tempfile.mkdtemp(dir=work,prefix='compare-'))
         packages = [checked(cache/records[key]['sha256'],records[key]['sha256']) for key in TOOLS]
+        if historical:
+            headers = {'tini-static':('137.deb','0fc664e6e81677598e8bfa41cf377ebd353a6e50ad2099bc4603b9f66c9b854b'),
+                       'busybox':('159.deb','117349f98e0d9c4522bf1b8f33c6239ab9c4c5904c56f6379be3eb790a97e7dc')}
+            filename,header_pin = headers[program]
+            packages[TOOLS.index('linux-libc-dev')] = checked(work/filename,header_pin)
+            if program=='busybox':
+                packages.append(checked(work/'dwz.deb','f0195c15a88006df2b64e027a33a9b63b51d4c0d19b59a557d5694ab4f7f0cd7'))
         packages.append(checked(work/Path(pin['url']).name,pin['sha256']))
         for deb in packages:
             subprocess.run(['dpkg-deb','-x',deb,sysroot],check=True)
@@ -51,7 +58,7 @@ def run(work, sources, cache):
                 raise ValueError(file)
             checked(sources/file,sha)
         subprocess.run(['dpkg-source','--no-check','-x',dsc,'source'],cwd=sysroot,check=True)
-        subprocess.run(['bash',HERE/'compare.sh',program,original],cwd=sysroot,check=True)
+        subprocess.run(['bash',HERE/'compare.sh',program,original,'historical' if historical else 'standard'],cwd=sysroot,check=True)
         rebuilt = sysroot/'rebuilt'
         if program=='tini-static' and original.read_bytes()!=rebuilt.read_bytes():
             raise ValueError('tini differs')
@@ -72,8 +79,15 @@ def run(work, sources, cache):
         if not {'libc.a','libgcc.a','libgcc_eh.a'} <= set(inputs):
             raise ValueError('Incomplete static link map')
         info['archive_members'] = {k:sorted(v) for k,v in inputs.items()}
+        if historical:
+            if original.read_bytes()!=rebuilt.read_bytes():
+                raise ValueError('Historical output differs '+program)
+            if program=='busybox':
+                symbol, = sysroot.glob('*.debug')
+                info['debug'] = digest(checked(symbol,'440ddddddbc22667355c080a9a2689e612f52f0c947d3369be42750e25c6ca00'))
+            info['linux-libc-dev'] = header_pin
         result[program] = info
-    (work/'rebuild.json').write_text(json.dumps(result,sort_keys=True,indent=2)+'\n')
+    (work/('historical-rebuild.json' if historical else 'rebuild.json')).write_text(json.dumps(result,sort_keys=True,indent=2)+'\n')
 
 
 if __name__=='__main__':

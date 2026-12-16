@@ -33,6 +33,9 @@ cp /ci/package*.json .
 npm ci --ignore-scripts --no-audit --no-fund
 node_modules/.bin/playwright-core install --with-deps chromium
 export NODE_PATH=/tools/node_modules
+CHROMIUM=$(node -p "require('playwright').chromium.executablePath()")
+export CHROMIUM
+test -x "$CHROMIUM"
 export PATH="/tools/usr/lib/llvm-18/bin:/tools/usr/bin:$PATH"
 export LD_LIBRARY_PATH=/tools/usr/lib/x86_64-linux-gnu
 # Maven Central rate-limits shared runner addresses. Route this single
@@ -53,7 +56,16 @@ export -f curl
 git config --global --add safe.directory /source
 cd /source
 python3 /ci/inputs.py /work
-export REVIEW=/work/review GUEST_CACHE=/work/guest C_CACHE=/work/cache INDEX_DIR=/work/index OUT=/out/candidate
+export REVIEW=/work/review GUEST_CACHE=/work/guest C_CACHE=/work/cache INDEX_DIR=/work/index OUT=/work/intermediate
 bash /ci/verify.sh
-chmod 755 "$OUT"
-chmod 644 "$OUT"/*.tar "$OUT/SHA256SUMS"
+rc3=platform/distribution/rc3
+archive="$OUT/v64-c-dev-0.1.0-rc.2.tar"
+# The two legacy integration tests previously fetched the withdrawn release.
+python3 platform/profiles/check.py "$archive"
+python3 templates/browser-linux/prepare.py --test "$archive" /work/legacy-terminal
+rm -r -- /work/legacy-terminal
+bash "$rc3/history.sh" "$archive" /work/upstream /work/history
+bash "$rc3/verify.sh" "$archive" /work/history /work/new-inputs /work/production
+# Only the verified inventory fingerprint may leave the disposable container.
+sha256sum /work/production/result2/SHA256SUMS | cut -d' ' -f1 > /out/output.sha256
+chmod 644 /out/output.sha256

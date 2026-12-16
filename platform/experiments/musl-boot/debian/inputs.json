@@ -1,0 +1,250 @@
+{
+  "index": {
+    "InRelease": "7733619f41f413ed7a2d62cecdabd659dd4e597fffa8e00bbaca1b4d27b1ea23",
+    "pins": {
+      "main/binary-amd64/Packages.xz": "62d555a3a8be1d6de520fcd497ae85f2317c6dbb1249976e07720043e77b85d8",
+      "main/source/Sources.xz": "0c6d2ee5ebec81f15283130bc2560e46715a65e21ba69ca58e0617dd8293326c"
+    },
+    "url": "https://snapshot.debian.org/archive/debian/20260615T000000Z/dists/bookworm/"
+  },
+  "packages": {
+    "bash": {
+      "path": "pool/main/b/bash/bash_5.2.15-2+b13_amd64.deb",
+      "sha256": "82130bb6a560cd2a7234d8018baf73f188f5dd56413d5aa0accc987b2197a6a1",
+      "size": 1490652,
+      "source": "bash 5.2.15-2",
+      "version": "5.2.15-2+b13"
+    },
+    "coreutils": {
+      "path": "pool/main/c/coreutils/coreutils_9.1-1_amd64.deb",
+      "sha256": "61038f857e346e8500adf53a2a0a20859f4d3a3b51570cc876b153a2d51a3091",
+      "size": 2896560,
+      "source": "coreutils 9.1-1",
+      "version": "9.1-1"
+    },
+    "dash": {
+      "path": "pool/main/d/dash/dash_0.5.12-2_amd64.deb",
+      "sha256": "33ea40061da2f1a861ec46212b2b6a34f0776a049b1a3f0abce2fb8cb994258f",
+      "size": 91848,
+      "source": "dash 0.5.12-2",
+      "version": "0.5.12-2"
+    },
+    "diffutils": {
+      "path": "pool/main/d/diffutils/diffutils_3.8-4_amd64.deb",
+      "sha256": "8bdfedc14c1035e3750e9f055ac9c1ecd9b5d05d9e6dc6466c4e9237eef407dd",
+      "size": 351740,
+      "source": "diffutils 1:3.8-4",
+      "version": "1:3.8-4"
+    },
+    "gzip": {
+      "path": "pool/main/g/gzip/gzip_1.12-1_amd64.deb",
+      "sha256": "eabec1dde2834f72540d7b93fc5df2625f52611c06d93d61f5cdb12480e0e6a3",
+      "size": 140364,
+      "source": "gzip 1.12-1",
+      "version": "1.12-1"
+    },
+    "libacl1": {
+      "path": "pool/main/a/acl/libacl1_2.3.1-3_amd64.deb",
+      "sha256": "8be9df5795114bfe90e2be3d208ef47a5edd3fc7b3e20d387a597486d444e5e2",
+      "size": 31488,
+      "source": "acl 2.3.1-3",
+      "version": "2.3.1-3"
+    },
+    "libattr1": {
+      "path": "pool/main/a/attr/libattr1_2.5.1-4_amd64.deb",
+      "sha256": "c4945123d66d0503ba42e2fc0585abc76d0838978c6d277b9cc37a4da25d1a34",
+      "size": 22164,
+      "source": "attr 1:2.5.1-4",
+      "version": "1:2.5.1-4"
+    },
+    "mawk": {
+      "path": "pool/main/m/mawk/mawk_1.3.4.20200120-3.1_amd64.deb",
+      "sha256": "bcbc83f391854ea9d50ce2a4101aacf330de3b8b71d81a798faadba14a157f78",
+      "size": 119144,
+      "source": "mawk 1.3.4.20200120-3.1",
+      "version": "1.3.4.20200120-3.1"
+    },
+    "toybox": {
+      "path": "pool/main/t/toybox/toybox_0.8.9+dfsg-1_amd64.deb",
+      "sha256": "205566740aebc33d20cc061278da8ee444bfa4a93ce6225284851eb66e131ee5",
+      "size": 2703120,
+      "source": "toybox 0.8.9+dfsg-1",
+      "version": "0.8.9+dfsg-1"
+    }
+  },
+  "sources": {
+    "acl 2.3.1-3": [
+      {
+        "path": "pool/main/a/acl/acl_2.3.1-3.dsc",
+        "sha256": "7820eee88cce7244e0b8eb25cc4f51bdf10aff7a6c1a497f3d18c36bdce712cc",
+        "size": 2508
+      },
+      {
+        "path": "pool/main/a/acl/acl_2.3.1.orig.tar.xz",
+        "sha256": "c0234042e17f11306c23c038b08e5e070edb7be44bef6697fb8734dcff1c66b1",
+        "size": 355676
+      },
+      {
+        "path": "pool/main/a/acl/acl_2.3.1.orig.tar.xz.asc",
+        "sha256": "54fb8fcd6ae6901f2257e18d503e5e18ad956babf8d80d2ea29f280fc7264662",
+        "size": 833
+      },
+      {
+        "path": "pool/main/a/acl/acl_2.3.1-3.debian.tar.xz",
+        "sha256": "2eb052bba784a4b873e951b1f91af2abef62e4bf4b83c93f9821eea26f66c8e2",
+        "size": 30968
+      }
+    ],
+    "attr 1:2.5.1-4": [
+      {
+        "path": "pool/main/a/attr/attr_2.5.1-4.dsc",
+        "sha256": "0e1486bff1649602cb5cbb6224dbb641436dc8cd28d5c336ad85d650e07d23dd",
+        "size": 2477
+      },
+      {
+        "path": "pool/main/a/attr/attr_2.5.1.orig.tar.xz",
+        "sha256": "db448a626f9313a1a970d636767316a8da32aede70518b8050fa0de7947adc32",
+        "size": 318188
+      },
+      {
+        "path": "pool/main/a/attr/attr_2.5.1.orig.tar.xz.asc",
+        "sha256": "67bc632e754efbadba846d0b40138b3fc3e306c3b909a9ba868c6dba1e2689d0",
+        "size": 833
+      },
+      {
+        "path": "pool/main/a/attr/attr_2.5.1-4.debian.tar.xz",
+        "sha256": "aea02a3c980a82804a5a333bf02e9e2737a8c5808671625595511290863d6791",
+        "size": 32152
+      }
+    ],
+    "bash 5.2.15-2": [
+      {
+        "path": "pool/main/b/bash/bash_5.2.15-2.dsc",
+        "sha256": "f51753e946af43eb58549c81e03b35a47af9fe6c6364179ccd4ef862b7c3b2d3",
+        "size": 2317
+      },
+      {
+        "path": "pool/main/b/bash/bash_5.2.15.orig.tar.gz",
+        "sha256": "7a315bc0e9d90713159e4390ec1096a41e4f33cd8cc3d1a749a8e5ad56600f51",
+        "size": 9997221
+      },
+      {
+        "path": "pool/main/b/bash/bash_5.2.15-2.debian.tar.xz",
+        "sha256": "998f8ea5b754a734ae7d8306e149c43d713ddfcf49623a036004b729237dbcca",
+        "size": 97380
+      }
+    ],
+    "coreutils 9.1-1": [
+      {
+        "path": "pool/main/c/coreutils/coreutils_9.1-1.dsc",
+        "sha256": "2f2fca0a07a1a3f38e3ebeb4cbd97e97e675e77bed84f3e9d0b7e5da4cde75fc",
+        "size": 1848
+      },
+      {
+        "path": "pool/main/c/coreutils/coreutils_9.1.orig.tar.xz",
+        "sha256": "61a1f410d78ba7e7f37a5a4f50e6d1320aca33375484a3255eddf17a38580423",
+        "size": 5712104
+      },
+      {
+        "path": "pool/main/c/coreutils/coreutils_9.1-1.debian.tar.xz",
+        "sha256": "45d4ae88d933a7d713ef038943e818a2488e759b6196a409788744cbc6df1832",
+        "size": 30624
+      }
+    ],
+    "dash 0.5.12-2": [
+      {
+        "path": "pool/main/d/dash/dash_0.5.12-2.dsc",
+        "sha256": "25c0fb805c735fdb7470ce485ce76dae1a7b6c04efdfb0fdac5eab921cbd78a5",
+        "size": 1520
+      },
+      {
+        "path": "pool/main/d/dash/dash_0.5.12.orig.tar.gz",
+        "sha256": "6a474ac46e8b0b32916c4c60df694c82058d3297d8b385b74508030ca4a8f28a",
+        "size": 246054
+      },
+      {
+        "path": "pool/main/d/dash/dash_0.5.12-2.debian.tar.xz",
+        "sha256": "bddd9129215eb60f4cc43a0ffdcc42d8f25e0bd09730520d599a2b7bc492e375",
+        "size": 38512
+      }
+    ],
+    "diffutils 1:3.8-4": [
+      {
+        "path": "pool/main/d/diffutils/diffutils_3.8-4.dsc",
+        "sha256": "783af1a151c2a0f42a8a427693cc4bb16037c0d17282d28672d906f2eab424b8",
+        "size": 1705
+      },
+      {
+        "path": "pool/main/d/diffutils/diffutils_3.8.orig.tar.xz",
+        "sha256": "a6bdd7d1b31266d11c4f4de6c1b748d4607ab0231af5188fc2533d0ae2438fec",
+        "size": 1585120
+      },
+      {
+        "path": "pool/main/d/diffutils/diffutils_3.8.orig.tar.xz.asc",
+        "sha256": "500f423d0ffa8d28966d916ed5fc6b79fb160a20ed5cb74eeb1c94a30c340311",
+        "size": 833
+      },
+      {
+        "path": "pool/main/d/diffutils/diffutils_3.8-4.debian.tar.xz",
+        "sha256": "36abe3a3174c32c3646ca6bad212169a322409086c4a98f967bb9ad58f11c8d4",
+        "size": 14428
+      }
+    ],
+    "gzip 1.12-1": [
+      {
+        "path": "pool/main/g/gzip/gzip_1.12-1.dsc",
+        "sha256": "49a287787a0b4fc816eb576c011c472d1f630ec1778dfa120bd7fce4a844c253",
+        "size": 2009
+      },
+      {
+        "path": "pool/main/g/gzip/gzip_1.12.orig.tar.xz",
+        "sha256": "ce5e03e519f637e1f814011ace35c4f87b33c0bbabeec35baf5fbd3479e91956",
+        "size": 825548
+      },
+      {
+        "path": "pool/main/g/gzip/gzip_1.12.orig.tar.xz.asc",
+        "sha256": "3ed9ab54452576e0be0d477c772c9f47baa36415133fef7dd1fcf7b15480ba32",
+        "size": 833
+      },
+      {
+        "path": "pool/main/g/gzip/gzip_1.12-1.debian.tar.xz",
+        "sha256": "fcf2317e8eeddd66766ec5f3853025b109bd13815ec86ed6563e1af68d17193a",
+        "size": 18736
+      }
+    ],
+    "mawk 1.3.4.20200120-3.1": [
+      {
+        "path": "pool/main/m/mawk/mawk_1.3.4.20200120-3.1.dsc",
+        "sha256": "ed0543e3111f718e918a73033292fe2616760c8791c13efa0da3818ca835cdc1",
+        "size": 1776
+      },
+      {
+        "path": "pool/main/m/mawk/mawk_1.3.4.20200120.orig.tar.gz",
+        "sha256": "7fd4cd1e1fae9290fe089171181bbc6291dfd9bca939ca804f0ddb851c8b8237",
+        "size": 468855
+      },
+      {
+        "path": "pool/main/m/mawk/mawk_1.3.4.20200120-3.1.debian.tar.xz",
+        "sha256": "7850d7c44aa826635c79a6666b0d457a03524bcb0307697b062dd717d6d9d491",
+        "size": 14080
+      }
+    ],
+    "toybox 0.8.9+dfsg-1": [
+      {
+        "path": "pool/main/t/toybox/toybox_0.8.9+dfsg-1.dsc",
+        "sha256": "921f0c8b74bc6a65e00e3aa720f429bb2f3910dc168bb438c1b9f2ef67e8416c",
+        "size": 1776
+      },
+      {
+        "path": "pool/main/t/toybox/toybox_0.8.9+dfsg.orig.tar.xz",
+        "sha256": "16fb5967531e88ca33b8c9142376987617ebe52e34e2b3f3a779603674b7d07c",
+        "size": 3260736
+      },
+      {
+        "path": "pool/main/t/toybox/toybox_0.8.9+dfsg-1.debian.tar.xz",
+        "sha256": "ad9e9e36614fc77cb718a322e5bc3acd7d233630154e913dee7b0397a4c3f637",
+        "size": 8144
+      }
+    ]
+  }
+}

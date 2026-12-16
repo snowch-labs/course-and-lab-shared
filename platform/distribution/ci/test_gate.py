@@ -1,5 +1,7 @@
 import unittest
 import gate
+import subprocess
+from unittest import mock
 
 
 class Approval(unittest.TestCase):
@@ -25,6 +27,17 @@ class Approval(unittest.TestCase):
 
     def test_owner(self):
         self.check()
+
+    def test_owner_cannot_override_licence_hold(self):
+        with self.assertRaisesRegex(SystemExit, 'hold pending independent review'):
+            gate.authorize(self.context,self.responses.__getitem__)
+
+    def test_owner_required_before_licence_check(self):
+        self.approval['state'] = 'rejected'
+        with mock.patch.object(subprocess,'run') as run:
+            with self.assertRaises(SystemExit):
+                gate.authorize(self.context,self.responses.__getitem__)
+            run.assert_not_called()
 
     def test_fail_closed(self):
         for obj, key, value in [
