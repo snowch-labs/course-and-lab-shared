@@ -33,6 +33,35 @@ class Evidence(unittest.TestCase):
             self.assertEqual(a['marks'][key]['disk'],m[key]['disk'])
             self.assertEqual(sum(p['unused'] for p in m[key]['parts']),0)
 
+    def test_fleet(self):
+        trials = load('fleet')
+        self.assertIn([t['case'] for t in trials if not t['passed']], ([], ['initial-stall']))
+        cycle,separate,pair,four = [t for t in trials if t['passed']]
+        for trial in (cycle,separate,pair,four):
+            self.assertTrue(trial['fresh'])
+            self.assertFalse(trial['duplicateIds'] or trial['duplicateRandom'])
+            self.assertEqual(len(trial['records']),trial['count'])
+            if trial['shared']:
+                stats = trial['freshStats']
+                self.assertEqual(stats['modules'],1)
+                self.assertEqual(stats['reads'],stats['unique'])
+        self.assertEqual([t['count'] for t in (cycle,separate,pair,four)],[2,2,2,4])
+        self.assertEqual({e['stage'] for e in cycle['events']} & {'recovered','clean'},
+                         {'recovered','clean'})
+        self.assertLess(pair['freshStats']['hashes'],separate['freshStats']['hashes'])
+
+    def test_breakdown(self):
+        row, = load('breakdown')
+        self.assertTrue(row['passed'])
+        m = row['marks']
+        order = ('launch','manifest','wasmStart','wasmEnd','emulator-started','kernel',
+                 'init','moduleStart','moduleEnd','mountStart','demand','mountEnd',
+                 'switchRoot','shell','first','repeat')
+        times = [m[key]['t'] for key in order]
+        self.assertEqual(times,sorted(times))
+        self.assertLess(m['firstNonHeader']['t'],m['demand']['t'])
+        self.assertEqual(m['kernel']['requests'],m['shell']['requests'])
+
     def test_matrix(self):
         rows = load('matrix')
         for r in rows:

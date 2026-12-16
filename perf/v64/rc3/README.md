@@ -221,4 +221,81 @@ review checks does not establish a speed or memory win. Both guest pairs
 passed identity, sampled randomness, host file and guest file probes.
 These observations are regression checks, not a security boundary.
 
-Remaining work includes the four-guest trial and boot stage timeline.
+Four simultaneous guests in a shared page answered in 172.69–174.16 s,
+using 38 reads, 38 transfers, 48 hashes, one compiled module and
+27,215,713 response bytes. Peak RSS was 1,655 MiB and 1,516 remained
+at the final observation. No duplicate identifiers or random samples
+were seen. The four independent file probes passed. Maximum difference
+between sampled guest time and host time at collection was 2 seconds,
+including command and collection delays. This is not a clock accuracy
+guarantee. Four simultaneous trivial commands took 1.97–2.06 s each.
+Sharing helps repeated work, but emulator CPU time and page contention
+remain. Prefer explicit or staggered starts for multi-machine exercises.
+
+[Numeric observations](fleet.jsonl) include the interrupted first attempt.
+Use `python3 perf/v64/rc3/fleet_results.py "$d"` to emit observations.
+An optional initial-stall.json records the stopped original attempt.
+Do not induce a stall to recreate it. All boot experiments ran on shared
+hardware, with local verification work during some trials.
+
+## Where boot time went
+
+[One additional cold trace](breakdown.jsonl), 80 ms / 50 Mbps, boot
+read-ahead only, detailed logging, initramfs markers and CPU sampling.
+This measures a new run. It cannot retroactively decompose the earlier
+40.78 s result. Time includes browser launch. Values in seconds.
+
+| Milestone | Elapsed | Since prior milestone |
+| --- | ---: | ---: |
+| Browser launched | 0.410 | 0.410 |
+| Manifest verified | 0.922 | 0.512 |
+| Runtime inputs ready and Wasm call begins | 5.429 | 4.507 |
+| Wasm call returns | 5.437 | 0.008 |
+| Emulator starts | 5.689 | 0.252 |
+| Linux version line | 15.136 | 9.447 |
+| Kernel starts /init | 32.535 | 17.399 |
+| Module loading starts | 33.627 | 1.092 |
+| Module loading ends | 38.166 | 4.539 |
+| Disk mount loop begins | 38.893 | 0.727 |
+| Disk mount loop ends | 39.820 | 0.927 |
+| Switching root | 40.526 | 0.706 |
+| Prompt | 48.917 | 8.391 |
+| Agent banner | 48.994 | 0.077 |
+| Interactive echo | 49.062 | 0.068 |
+
+Prompt and agent run concurrently and can arrive in either order.
+The first host request beyond disk headers at 5.428 s was speculative.
+The first nonzero part needed by the guest arrived in the read path at
+39.051 s. The overlay call took 59 ms. The mount interval includes
+filesystem work and cannot isolate SquashFS decompression. The kernel
+line follows firmware, early startup and decompression. Likewise the
+Wasm API interval excludes deferred JIT work. These boundaries do not
+measure pure CPU, decompression, network or intrinsic kernel time.
+
+All 37 disk requests had started by the kernel line. Cumulative digest
+time was 52.2 ms by then and did not increase through shell. By shell
+the renderer had spent 123.61 CPU seconds across threads and the VM
+counter recorded about 8.10 billion guest instructions, including 5.87
+billion by /init. These counters include translation, logging and browser
+work. The first C result was at 73.81 s, repeat 3.48 s and peak 835 MiB.
+The largest interval is early emulated execution, before course setup.
+Faster storage alone cannot deliver a 30 s shell here.
+
+## Decision
+
+Keep the published release unchanged. Do not enable combined read-ahead
+by default for rc.3. Offer compiler hints only as an explicit experiment
+after measuring real build intent. Recheck on otherwise idle hosts and
+different browsers before changing defaults. Expose progress as manifest
+verified, runtime loaded, kernel started, filesystems ready, agent ready,
+shell responsive and workspace ready. Require an actual guest response.
+Avoid synthetic percentages and do not use the speculative read as a
+proxy for kernel progress.
+
+The hint table and loader can be versioned with the host integration
+without rebuilding the immutable guest. Preserve all applicable loader
+notices and publish its matching changes only after review. A different
+profile manifest or disk requires regenerated hints and independent
+verification. The archive audit covers the old release and is separate
+from source completeness. Refer to the dedicated source remediation
+branch for blockers. No release, deployment or checkpoint is recommended.
