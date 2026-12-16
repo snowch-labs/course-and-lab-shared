@@ -6,7 +6,7 @@ const measure = require('./page.cjs');
 const config = require('./cold/config.cjs');
 
 async function trial(profile, variant, pair, cache) {
-  const mode = {course: ['baseline','extended'].includes(variant), base: variant === 'base', probeWorker: pair > 1, variant};
+  const mode = {course: ['baseline','extended','courseCandidate'].includes(variant), base: variant === 'base', probeWorker: pair > 1, variant};
   const result = {variant, pair, cache, marks: {}, peak: 0};
   const usage = () => Object.fromEntries(fs.readFileSync('/sys/fs/cgroup/cpu.stat','utf8').trim().split('\n')
     .map(line => line.split(' ')).filter(([k]) => ['usage_usec','throttled_usec'].includes(k)));
@@ -28,6 +28,8 @@ async function trial(profile, variant, pair, cache) {
       if (variant === 'resumeCourse' && process.env.PART1)
         mode.cases = require('./cold/course.cjs')(process.env.PART1);
     }
+    if (variant === 'courseCandidate' && process.env.PART1)
+      mode.cases = require('./cold/course.cjs')(process.env.PART1);
     if (process.env.DIAGNOSTIC) mode.diagnostic = true;
     if (process.env.NET) {
       const [latency, mbps] = process.env.NET.split(',').map(Number);
@@ -79,7 +81,7 @@ async function trial(profile, variant, pair, cache) {
 }
 (async()=>{
   const [variant='baseline', count='5', start='1', caches='cold,warm'] = process.argv.slice(2);
-  const variants = ['baseline', 'extended', 'base', 'minimal', 'trace', 'mounts', 'prefetch', 'planned',
+  const variants = ['baseline', 'extended', 'base', 'minimal', 'trace', 'mounts', 'prefetch', 'planned', 'candidate', 'courseCandidate',
     'sync', 'extract', 'early', 'snapshot', 'handoff', 'reuse', 'sparse', 'sparseHandoff', 'resume', 'resumeCourse'];
   if (!variants.includes(variant) || !['cold', 'cold,warm'].includes(caches) ||
       ![count, start].every(v => Number.isSafeInteger(+v) && +v > 0)) {

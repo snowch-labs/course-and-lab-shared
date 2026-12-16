@@ -83,7 +83,7 @@ module.exports = async function measure({mode, origin, timeout}) {
         cancel(id);
       };
     }
-    const loader = mode.donor ? 'sparseRestore' : course ? 'machine' : ['base','trace','prefetch','planned','sync','mounts','sparse'].includes(mode.variant) ? mode.variant : 'runtime';
+    const loader = mode.donor ? 'sparseRestore' : mode.variant === 'courseCandidate' ? 'courseCandidate' : course ? 'machine' : ['base','trace','prefetch','planned','candidate','sync','mounts','sparse'].includes(mode.variant) ? mode.variant : 'runtime';
     const module = await import('./' + loader + '.mjs');
     mark('loader');
     const url = '/v64-0.1.0-rc.2/manifest.json';
@@ -266,7 +266,7 @@ module.exports = async function measure({mode, origin, timeout}) {
       await wait(/\nSAVED\r?\n/, "cd /tmp && echo '#include <stdio.h>' >main.c && echo 'int main(void){puts(\"Hello, C!\");}' >>main.c && echo SA''VED");
       mark('minimal');
     }
-    if (mode.variant === 'planned') vm.prepareGcc();
+    if (['planned','candidate','courseCandidate'].includes(mode.variant)) vm.prepareGcc();
     const cmd = (course || ['handoff','sparseHandoff','resumeCourse'].includes(mode.variant)) ? 'make example EXAMPLE=first-program-1 RUN_ONLY=1' : 'gcc main.c -o hello && ./hello';
     for (const name of (reset ? ['first','repeat','afterReset'] : ['first','repeat'])) {
       if (name === 'afterReset') {
