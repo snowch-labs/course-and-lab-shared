@@ -94,3 +94,20 @@ Retain sibling source access for private testing. Review the complete
 source with the matching checkout, which supplies the historical tests
 and output pin. Repeat the review if files, build inputs or destinations
 change. See the PR checks for the final production run.
+
+## Owner decisions for rc.3
+
+On 2026-12-16 the repository owner explicitly approved the engineering
+direction, the GitHub Pages plus GitHub Releases hosting preference and
+the retention policy. The [decision register](decisions.md#owner-decisions-for-rc3)
+defines their scope. The owner instructed that independent human licensing
+sign-off remain pending and binary publication stay on hold.
+
+The [production verification on main](https://github.com/snowch-labs/course-and-lab-shared/actions/runs/49801994189)
+at 1f74bef reproduced the reviewed inventory twice, including the real
+archive and private site checks. The owner decisions change no build
+inputs or distribution permissions. They do not authorise rc.2 corrective
+delivery, recipient contact, rc.3 publication or runtime deployment.
+The maintainer still needs to demonstrate retention and recovery. The
+owner and qualified reviewer must resolve the outstanding licensing and
+source access questions before any separate distribution decision.

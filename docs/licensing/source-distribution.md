@@ -1,8 +1,10 @@
 # Offering corresponding source
 
-**Proposal under review.** The private rc.3 exporter places site/ and
-sources/ alongside each other. The proposed Pages and Releases split
-has not been deployed or approved. See the [decision record](decisions.md).
+**Hosting preference approved. Deployment remains on hold.** On
+2026-12-16 the owner selected GitHub Pages plus GitHub Releases as the
+preferred delivery model. Independent human licensing review of the
+proposed route is pending. The private rc.3 exporter still places site/
+and sources/ alongside each other. See the [decision record](decisions.md).
 
 ## What the licences say
 
