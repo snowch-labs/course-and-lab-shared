@@ -7,6 +7,13 @@ Only evidence and tooling are tracked here.
 
 Start with the [ranked review and archive digests](REVIEW.md). The checkpoints below are chronological.
 
+## Current verification
+
+The [historical rebuild](builder_evidence.py) matched all installed bytes
+of BusyBox and tini-static and the separate BusyBox debug file. The older
+diagnostic differences below refer to the baseline using newer headers.
+See the [two outstanding decisions](REVIEW.md) before any distribution.
+
 ## First audit checkpoint
 
 The anonymous HTTPS release download streamed to SHA-256
@@ -57,11 +64,11 @@ NOTICE remain unchanged. Review assets are separate and **not approved**.
 
 | Asset | Tar bytes | Entries before checksums | Unique data members |
 | --- | ---: | ---: | ---: |
-| Base | 528,814,080 | 647 | 596 |
-| C supplement | 684,533,760 | 365 | 315 |
-| Complete sources | 856,729,600 | 912 | 742 |
-| Offline | 1,137,899,520 | 927 | 757 |
-| Corrective supplement | 81,162,240 | 373 | 322 |
+| Base | 528,926,720 | 656 | 605 |
+| C supplement | 684,656,640 | 374 | 324 |
+| Complete sources | 856,852,480 | 921 | 751 |
+| Offline | 1,138,012,160 | 936 | 766 |
+| Corrective supplement | 81,274,880 | 382 | 331 |
 
 Hardlinks preserve conventional descriptor-relative filenames for identical
 bytes with matching modes. The original offline runtime members appear only
@@ -95,9 +102,9 @@ distinguish clauses requiring more evidence. No copyright finding follows
 just from a keyword in a package notice. The raw package notices and
 licence texts stay available on the local review site.
 
-The local modular preview is 259,652,234 bytes. Chromium keyboard access
+The local modular preview is 259,654,547 bytes. Chromium keyboard access
 to the notices and both direct download links passed before any boot.
-All nineteen local acceptance tests passed, including synthetic responses
+All 22 local acceptance tests passed, including synthetic responses
 and real archive readback. The links target unpublished assets. Anonymous
 public source availability, independent reproducibility, static object
 classification, delivery approval and retention remain unresolved.
@@ -136,12 +143,21 @@ mkdir "$work/audit"
 tar -xf "$archive" -C "$work/audit" --wildcards 'runtime/guest/*.sqfs' SHA256SUMS
 python3 scan_dependencies.py "$work/audit" "$guest_cache" "$c_cache" > "$work/deps.json"
 cmp dependencies.json "$work/deps.json"
+python3 document_scan.py "$archive" > "$work/document-evidence.json"
+cmp document-evidence.json "$work/document-evidence.json"
 python3 scan_notices.py "$work" "$archive" > "$work/notices.json"
 cmp upstream-notices.json "$work/notices.json"
 src=$work/sites/v64-base-sources-0.1.0-rc.2/licences/sources
 tar -xOf "$archive" SHA256SUMS > "$work/archive-SHA256SUMS"
 # Use a combined content-addressed cache of the guest and C package inputs.
+# Use a dedicated work directory for the exact rebuild and relink tests.
+# Leave the baseline comparison in the original work directory.
 python3 rebuild.py "$work" "$src" "$cache"
+mkdir "$work/exact"
+cp "$work"/{archive-SHA256SUMS,tini-static,busybox,libc6-dev_*.deb} "$work/exact/"
+LC_ALL=C python3 builder_evidence.py "$work/exact" "$src" "$cache"
+cmp builder-evidence.json "$work/exact/builder-evidence.json"
+cmp historical-summary.json "$work/exact/historical-summary.json"
 bash relink.sh "$work" "$src"
 bash busybox.sh "$work" "$src" "$c_cache/74a9d4063a3f3a6d1851b0d7fb894b5612a5ec2f10cae48a7733ba9ab2e2dfe1"
 # Pinned with the Rust 1.97.0 x86_64 Linux rustup component manifest.
@@ -172,13 +188,22 @@ sleep 1
 node browser.cjs
 node ../profiles/browser.cjs http://127.0.0.1:8432/
 # Fresh rebuild.py trees only. Use a scratch path without spaces.
-tini_root=$(dirname "$work"/compare-*/tini.o)
-busy_root=$(dirname "$work"/compare-*/source/b/static/busybox_unstripped.map)
+tini_root=$(dirname "$work"/exact/compare-*/tini.o)
+busy_root=$(dirname "$work"/exact/compare-*/source/b/static/busybox_unstripped.map)
 python3 replacement.py "$tini_root" "${busy_root%/source/b/static}" \
   "$work/audit/runtime/guest/base.sqfs" "$work/probes"
 node replacement.cjs "$work/probes"
-python3 ../profiles/stage.py "$archive" "$work/original-site"
-python3 boot_replacement.py "$work/original-site" "$work/probes/busybox"
+kill "$pid"
+trap - EXIT
+mkdir "$work/web"
+python3 ../profiles/stage.py "$archive" "$work/web/site"
+python3 boot_replacement.py "$work/web/site" "$work/probes/busybox"
+python3 disk_replacement.py "$work/web/site" "$work/web/private"
+python3 -m http.server 8432 --directory "$work/web" --bind 127.0.0.1 &
+pid=$!
+trap 'kill "$pid" 2>/dev/null || true' EXIT
+sleep 1
+node disk_replacement.cjs
 ```
 
 The first verification of rc.2 also streamed the actual public URL through
@@ -191,8 +216,10 @@ The replacement checks use purpose-built, private binaries. The first
 supplies files over virtio-9p and the second runs a separate loopback
 server with a temporary initramfs and matching local pins. It verifies
 the original profile first. Neither output belongs in a release or
-public site. Only the first probe is bundled in the review archives.
-The boot integration check lives in this checkout.
+public site. The review archives include the test scripts and the
+[private disk example](disk_replacement.py), with no test binaries.
+The latter needs mksquashfs with XZ and LZ4 support. Allow scratch
+space for the expanded C disk. Avoid spaces in the build path.
 
 ## Additional evidence and blockers
 
@@ -208,8 +235,8 @@ The boot integration check lives in this checkout.
   the local built files, and both firmware ROMs rebuilt byte-for-byte from
   supplied SeaBIOS sources. Independently rebuilding the entire Wasm and
   Debian toolchain remains outside this evidence.
-- Fast single-thread Zstandard level 1 compressed the 856,729,600-byte
-  complete tar to 830,785,877 bytes. Retain plain tar for this draft.
+- Fast single-thread Zstandard level 1 compressed the 856,852,480-byte
+  complete tar to 830,817,235 bytes. Retain plain tar for this draft.
 - [Operating policy, correction plan and wording](RETENTION.md) requires
   owner and legal decisions. The guard rejects release while the record
   is unapproved or classifications remain open. These local checks are

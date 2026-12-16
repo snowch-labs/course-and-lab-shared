@@ -313,7 +313,7 @@ class Delivery(TestCase):
                     else:
                         del bad[key]
                     with self.assertRaisesRegex(ValueError,'Rust terms'):
-                        assets.validate(bad,lambda name:Path(name[7:]).read_bytes(),'complete')
+                        assets.validate(bad,lambda name:Path(name[7:]).read_bytes(),'offline' if 'offline' in prefix else prefix.split('-')[0])
 
     def test_linked_members(self):
         import object_terms
@@ -358,3 +358,56 @@ class Delivery(TestCase):
             damaged = image[:offset]+b'!'+image[offset+1:]
             with self.assertRaisesRegex(ValueError,'Wrong original BusyBox'):
                 repack(damaged,b'')
+
+    def test_historical_reproduction(self):
+        import builder_evidence as builder
+        evidence = json.loads(Path('builder-evidence.json').read_text())
+        exact = json.loads(Path('historical-summary.json').read_text())
+        baseline = json.loads(Path('rebuild.json').read_text())
+        tools = {r['package']:r['version'] for r in json.loads(Path('packages.json').read_text())}
+        for package,program,revision in [('busybox-static','busybox','14'),('tini','tini-static','12')]:
+            record = evidence[package]
+            self.assertEqual(exact[program]['installed'],baseline[program]['installed'])
+            self.assertEqual(exact[program]['rebuilt'],baseline[program]['installed'])
+            self.assertEqual(exact[program]['linux-libc-dev'],record['headers']['sha256'])
+            self.assertEqual(record['tools']['libc6-dev'],'2.36-9+deb12u'+revision)
+            self.assertEqual(record['tools']['linux-libc-dev'],record['headers']['version'])
+            for key in ('binutils-x86-64-linux-gnu','gcc-12','libgcc-12-dev'):
+                self.assertEqual(record['tools'][key],tools[key])
+        self.assertEqual(exact['busybox']['debug'],evidence['symbols']['sha256'])
+        self.assertEqual(evidence['symbols']['producer_records'],456)
+        self.assertTrue(evidence['symbols']['producer'].startswith('GNU C99 12.2.0 '))
+        with self.assertRaisesRegex(ValueError,'output mismatch'):
+            builder.read_toolchain(b'','tini','0'*64,'unknown')
+
+    def test_document_preservation(self):
+        import document_scan
+        from reconcile import inventory
+        data = json.loads(Path('document-evidence.json').read_text())
+        self.assertEqual(len(data),17)
+        self.assertEqual(sum(len(r['notices']) for r in data.values()),50)
+        self.assertEqual(sum(len(r['signals']) for r in data.values()),264)
+        for package,name in zip(('nftables','glib2.0','libuv1'),document_scan.TARGETS):
+            self.assertTrue(any(k.endswith('/'+name) and 'named' in v['signals']
+                                for k,v in data[package]['signals'].items()))
+        for profile in ('base','c-dev','complete'):
+            files = inventory(Path('inventories',profile+'-corresponding-source.tar.inventory').read_text())
+            document_scan.validate(files,profile)
+            for key in list(files):
+                if key.endswith(('/GFDL-1.2','/GFDL-1.3','/libuv1','/libglib2.0-0')) or '/nftables_' in key:
+                    with self.assertRaisesRegex(ValueError,'Missing or altered'):
+                        document_scan.validate(dict(files,**{key:'0'*64}),profile)
+
+    def test_replacement_input_checks(self):
+        import disk_replacement
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            lib = root/'file'
+            lib.write_bytes(b'original')
+            (root/'link').symlink_to(lib)
+            pin = assets.digest(lib.read_bytes())
+            for path,h,data in [('file','0'*64,b'\x7fELF'),('file',pin,b'wrong'),('link',pin,b'\x7fELF')]:
+                with self.assertRaisesRegex(ValueError,'Unexpected'):
+                    disk_replacement.install(root,path,h,data)
+            self.assertEqual(lib.read_bytes(),b'original')

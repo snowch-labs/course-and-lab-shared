@@ -11,7 +11,7 @@ import tempfile
 from threading import Thread
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0,str(HERE.parent/'profiles'))
+sys.path.insert(0,str(HERE/'profiles' if (HERE/'profiles').is_dir() else HERE.parent/'profiles'))
 import stage
 
 

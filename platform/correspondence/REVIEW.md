@@ -5,12 +5,18 @@ The current offline release has known source omissions. The immediate decision i
 
 ## Decisions still needed
 
-Eleven of the original sixteen open entries now have technical assessments.
-The [five remaining entries](obligations.json) concern the GPL/LGPL route
-for Linux and BusyBox, historical glibc relinking, eligibility for GCC
-exceptions, replacement of shared libraries and plugins, and documentation.
-See the [evidence and limits](ASSESSMENT.md). Independent review must
-also cover the proposed dispositions, including the new Rust and SASL notices.
+Fourteen of the original sixteen open entries now have technical assessments.
+Two [component decisions](obligations.json) remain open.
+
+1. Review the static GPLv2 BusyBox and glibc u14 combination. Identify
+   applicable file exceptions, the licensing route and the sufficiency of
+   source, relinking materials and notices. Include the u12 and u15 cases
+   in the assessment of library rights.
+2. Confirm the GCC exception analysis for the original compilation process
+   and incorporated header code. Distinguish the four soft-fp permissions.
+
+The [assessment](ASSESSMENT.md) describes the evidence and limitations.
+Technical dispositions apply only to this exact scope and require review.
 The independent reviewer should record conclusions against the five digests
 below. The owner still needs to address previous recipients and approve
 the delivery model. The offline gate checks the register and rejects this
@@ -25,7 +31,7 @@ The C supplement relies on base for them.
 
 ## Technical review scope
 
-The second pass used a separate [inventory comparison](reconcile.py) that does not call the archive writer. It reconciled the two profile sets with the complete source inventory and all 927 members of the offline projection against the original plus the corrective supplement. Both sets of tar files were generated from the same verified inputs on one host. This tests deterministic generation and coverage of known files. It cannot prove absence of unidentified incorporated code.
+The second pass used a separate [inventory comparison](reconcile.py) that does not call the archive writer. It reconciled the two profile sets with the complete source inventory and all 936 members of the offline projection against the original plus the corrective supplement. Both sets of tar files were generated from the same verified inputs on one host. This tests deterministic generation and coverage of known files. It cannot prove absence of unidentified incorporated code.
 
 Fresh checks matched all 210 package pins and three installed executables, the 34 archive indexes, Go names, Wasm evidence, both firmware rebuilds and both static rebuild probes. All 23 additional Debian copyright records were extracted directly from the authenticated packaging tarballs. The Go set also matched the earlier per-package digests. The revised site exposes these records and correction build instructions without starting a VM.
 
@@ -44,7 +50,25 @@ The anonymous rc.2 download matched SHA-256 `d4a0bf4d869dacc4edbff1065481b1fa1a7
 
 The static BusyBox probe built using authenticated historical development inputs and Debian configuration with the pinned kernel headers. The link map selected u14. The tini probe relinked one object twice per libc revision and verified repeatable outputs and version reporting. These probes demonstrate a replacement route. Keep dynamic tini and test PID 1, signals and reaping before removing anything.
 
-### Additional executable comparisons
+### Exact rebuild with historical inputs
+
+Two builds in separate scratch directories matched **every installed byte**
+of both programs. The second fetched the inputs afresh from the pinned
+historical indexes, reusing the verified application sources, package cache,
+glibc development packages and reference files. [Compiler evidence](builder-evidence.json)
+includes the input digests. [Exact output hashes](historical-summary.json)
+include the BusyBox detached symbols, which also matched Debian byte for
+byte. The scripts compare those files without copying metadata from the
+reference executables. Signed snapshot indexes independently identified
+the historical header packages, dwz and the detached symbols.
+The separate buildinfo signatures remain unverified.
+
+BusyBox used linux-libc-dev 6.1.159-1, tini used 6.1.137-1. The BusyBox
+build also reproduced Debian's compiler flags, remapped sysroot paths,
+ran dwz and generated the debug link from the local build ID. No full
+Debian package or general cross-host reproducibility claim follows.
+
+### Baseline comparison with newer headers
 
 [Reproduction code](rebuild.py) and [linker member evidence](rebuild.json)
 use the verified package cache, historical sysroots and GCC 12 with
@@ -63,7 +87,21 @@ include rc.2 Linux headers, so this does not recreate the builder host.
   descriptor and matching parts. The GCC Runtime Library Exception
   still requires review for the specific objects and compilation process.
 
-### Follow-up probes
+### Private disk replacement and documentation
+
+The [loopback Chromium test](disk_replacement.cjs) ran Python against
+unchanged disks and [repacked copies](disk_replacement.py). It observed
+GMP 6.2.1 and then the test marker 6.2.X, and the imported _lzma extension
+returned the modified diagnostic only on the private disks. Both passed
+a compression round trip with default library paths. The source review
+includes the scripts, never the experimental images.
+
+[Documentation records](document-evidence.json) link 50 Debian notices
+to 17 source families. The gate checks the corresponding original source
+parts and notices in each applicable projection plus GFDL 1.2 and 1.3.
+No separate upstream manual distribution or adaptation is proposed.
+
+### Earlier follow-up probes
 
 - [Static and dynamic library replacement](replacement.py) ran successfully
   [inside the guest](replacement.cjs). The u14 BusyBox full rebuild digest
@@ -96,13 +134,13 @@ Proposed identifier `v0.1.0-rc.2-sources.1`. Nothing uploaded. Two local builds 
 
 | Archive | Bytes | SHA-256 |
 | --- | ---: | --- |
-| [base-corresponding-source.tar](./inventories/base-corresponding-source.tar.inventory) | 528,814,080 | `dc6ab7bea2483164889f1a17e51e341875fd17a0723088bedc775255ed2f96ea` |
-| [c-dev-corresponding-source.tar](./inventories/c-dev-corresponding-source.tar.inventory) | 684,533,760 | `769a99134400fd3c96918a97cf3505ecf594b672aff2cb70ef25418eba434ee7` |
-| [complete-corresponding-source.tar](./inventories/complete-corresponding-source.tar.inventory) | 856,729,600 | `b20f891f1cc9deaa0eff3c3fe41759213c2fad9be7f091ad473e6665dc779ce7` |
-| [complete-offline-release.tar](./inventories/complete-offline-release.tar.inventory) | 1,137,899,520 | `0780ca567f4fc032bdb67a2b4f3af8449915525cb7eba43f7b8f5d469d03b854` |
-| [supplement-corresponding-source.tar](./inventories/supplement-corresponding-source.tar.inventory) | 81,162,240 | `179fc2bd601f0573a0098eab0d41a442afc7c07a6924793474ff8d3b224c3726` |
+| [base-corresponding-source.tar](./inventories/base-corresponding-source.tar.inventory) | 528,926,720 | `83a41660486d70c2fe4c3c5f73523501dc141dfbe359dd6fdf2390d5450e52ef` |
+| [c-dev-corresponding-source.tar](./inventories/c-dev-corresponding-source.tar.inventory) | 684,656,640 | `59ae7acfee48edaf56c84434270d8f2cdd9cec8f7c9baf608fdd3e026b1f00d3` |
+| [complete-corresponding-source.tar](./inventories/complete-corresponding-source.tar.inventory) | 856,852,480 | `63e1be4fc87e4ac3dee3e5bce399e525c56a4c2f93defdde7a66e00cb10bce8e` |
+| [complete-offline-release.tar](./inventories/complete-offline-release.tar.inventory) | 1,138,012,160 | `c50a2d0b075b6490adf9e97e7c66c6e206a6002a2ffa57bed01ea1006808ed06` |
+| [supplement-corresponding-source.tar](./inventories/supplement-corresponding-source.tar.inventory) | 81,274,880 | `ce850ca1d439304bb6aedf5c729b07add4b44223ffb91afa9e30575773cd39f7` |
 
-Extract into separate empty directories using a hardlink-aware tar. Run `sha256sum -c SHA256SUMS` within each directory. Preserve conventional Debian filenames, including shared original tarballs. Copy a linked file separately before editing. Zstandard level 1 reduced the complete source tar to 830,785,877 bytes. Plain tar keeps the proposed extraction simpler.
+Extract into separate empty directories using a hardlink-aware tar. Run `sha256sum -c SHA256SUMS` within each directory. Preserve conventional Debian filenames, including shared original tarballs. Copy a linked file separately before editing. Zstandard level 1 reduced the complete source tar to 830,817,235 bytes. Plain tar keeps the proposed extraction simpler.
 
 ## Component register
 
@@ -111,13 +149,13 @@ The table captures review decisions and remaining questions. The evidence above 
 | Component | Terms to check | Evidence | Action | Review status |
 | --- | --- | --- | --- | --- |
 | Linux and BusyBox | GPL-2.0 and file-level exceptions | boot.cpio, linux.bin and modules | Keep original sources, Debian patches, configs, scripts and terms together. Include linux 6.1.194-1 alongside linux-signed-amd64. BusyBox also incorporates u14. | open: A. Confirm GPLv2 and LGPL route for the static u14 build, retaining original hashes |
-| glibc | LGPL-2.1 and component exceptions | loader, shared libraries, development archives and static copies | Include glibc u12, u14 and u15. Allow library changes, debugging and relinking. Provide reusable objects or corresponding application source and scripts as applicable. | open: A. Static and dynamic replacement probes passed. Review the applicable terms and sufficiency of the supplied materials |
+| glibc | LGPL-2.1 and component exceptions | loader, shared libraries, development archives and static copies | Include glibc u12, u14 and u15. Allow library changes, debugging and relinking. Provide reusable objects or corresponding application source and scripts as applicable. | assessed: Both historical static programs rebuilt exactly and modified links ran. Process-local replacement worked for u15. Review legal sufficiency with the combination in A |
 | tini | MIT plus incorporated glibc | usr/bin/tini and usr/bin/tini-static | Keep copyright and permission notice. Ship u12 and instructions for relinking the static variant. | assessed: Reproduced installed u12 static file byte for byte. Original builder signature unverified. See A for LGPL terms |
 | SeaBIOS | LGPL-3.0 with component GPL terms | both replacement ROMs | Retain source, both configurations, scripts and terms. Preserve replacement and debugging rights. | assessed: Both ROMs reproduced from supplied source and configuration |
 | v64 | BSD-2-Clause, MIT and bundled terms | libv86.mjs and v86.wasm | Keep both licences, SoftFloat and Zstandard notices, generators and local changes. Reference the exact upstream revision. | assessed: All four shipped JS digests reproduced with Closure runtime injection and polyfill rewriting disabled. See B for separate Wasm evidence |
 | Rust library | MIT, Apache-2.0 with LLVM exception and file-specific terms | Wasm code compiled with Rust 1.97.0 | Retain existing crate notices plus compiler-builtins, libm, core_arch and the collected source notices in licences/incorporated/rust-* | assessed: Preserved terms from the pinned Rust 1.97.0 sources for observed path families. No inference about individual linked functions |
 | runc | Apache-2.0 and dependency-specific terms | gpu-infra usr/sbin/runc | Retain Apache text, runc and go-systemd NOTICE files, Debian notices and all 21 exact source sets, including tool candidates. | assessed: All 21 declared source sets and Debian copyright records retained. Two original NOTICE files exposed. No exclusion by symbol absence |
-| GCC and binutils | GPL-3.0, GCC Runtime Library Exception and file-specific terms | C tools and runtime archives | Include source and toolchain build files. Apply the exception only to covered runtime files and eligible compilation processes. | open: A. Check original compilation eligibility for four exception candidates and included headers. Four soft-fp sources have distinct linking permission |
+| GCC and binutils | GPL-3.0, GCC Runtime Library Exception and file-specific terms | C tools and runtime archives | Include source and toolchain build files. Apply the exception only to covered runtime files and eligible compilation processes. | open: A. Both outputs reproduced with GCC 12.2.0. Review eligibility of original process and incorporated headers for the four exception candidates |
 | LLVM and Clang | Apache-2.0 with LLVM exceptions and component terms | C compiler and shared libraries | Retain licence, applicable notices, modifications and file-specific terms. Exceptions are scoped. | assessed: Retain full notices and sources for installed tools. No reliance on the embedded-output exception for redistribution of the compiler |
 | Berkeley DB | Sleepycat and file-specific terms | libdb-5.3.so, Python _dbm and SASL libsasldb in C development | Retain copyright and conditions. Check source availability for programs using the library including SASL database modules. | assessed: Both direct consumers identified and mapped to complete source. Recheck plugin users and downstream additions before redistribution |
 | Cyrus SASL | CMU BSD-4-Clause and file-specific terms | libsasl2.so.2.0.25 exports sasl_client_init and sasl_server_init | Retain CMU statement for every redistribution. Check the separate plugin and utility terms. | assessed: Retain CMU acknowledgement with every copy. See C for optional code |
@@ -127,8 +165,8 @@ The table captures review decisions and remaining questions. The evidence above 
 | TCP wrappers | TCP wrappers and BSD | Berkeley clause on strcasecmp.c | The installed libwrap imports strcasecmp from glibc. Preserve the file terms in the source. Check other Berkeley files separately. | assessed: libwrap imports glibc strcasecmp. Preserve upstream wording and apply communications review C |
 | SASL optional files | KTH BSD-4-Clause, RSA-MD, OpenSSL and SSLeay | include/makemd5.c and common/crypto-compat.c | Preserve original notices, KTH generator credit and RSA identification. Recheck historical crypto conditions if adding plugins or promoting the bundled sources | assessed: Patched plugin rules, guarded implementation and symbol checks support excluding crypto-compat from the two installed libraries. Review source promotion separately |
 | Kerberos | MIT and component terms | libkrb5 and GSSAPI notices include USC and Berkeley conditions | Check USC and Berkeley source files against actual linked objects and documentation before selecting acknowledgements. | assessed: No ksu or DB2 plugin found. Preserve source notices. Review source communications under C |
-| Shared libraries | LGPL-2.0, LGPL-2.1 and LGPL-3.0 as individually specified | per-package copyright files | Ship applicable texts and matching source. Permit modifications for own use and reverse engineering to debug modifications. Keep local rebuild and replacement paths usable. | open: A. Verify replacement rights and paths per LGPL-covered library, including runtime-loaded plugins |
-| Documentation | GFDL, Creative Commons and package-specific grants | manuals, original documentation and notices | Keep attribution, applicable texts, history and invariant section information where required. Review manuals separately from executables. | open: C. Guest standard doc directories carry copyright records only. Check source manuals and any adapted documentation separately |
+| Shared libraries | LGPL-2.0, LGPL-2.1 and LGPL-3.0 as individually specified | per-package copyright files | Ship applicable texts and matching source. Permit modifications for own use and reverse engineering to debug modifications. Keep local rebuild and replacement paths usable. | assessed: Original source and notice mappings retained. Tested private disk replacement of GMP and a Python extension. Other plugins and optional disks require individual review before expanded use |
+| Documentation | GFDL, Creative Commons and package-specific grants | manuals, original documentation and notices | Keep attribution, applicable texts, history and invariant section information where required. Review manuals separately from executables. | assessed: Original Debian source parts and notices preserved for the reviewed profiles. No standalone manual export. Reassess separate copies, adaptations and extracted assets |
 | Build tooling | tool-specific terms | Node, GCC, Closure, Rust compiler and development tools | Record versions and inputs. A build-only tool does not itself establish incorporation. Review emitted runtime helpers separately. | assessed: Host tools excluded as executables from this scope. Emitted helpers remain in B, linked runtimes in A |
 
 ## Correction and proposed wording
@@ -137,7 +175,7 @@ See [the correction sequence, retention responsibilities and proposed public wor
 
 ## Verification status
 
-Nineteen local review tests passed with the generated assets and website. Negative cases covered historical substitutions, missing source parts, missing licence or build materials, profile coverage, wrong links, changes to the site even after regenerating checksums and loss of retained sources. Redirect and future anonymous download checks used fixtures. The real original release download and local browser tests are separate checks. No new public downloads exist.
+All 22 local review tests passed with the generated assets and website. Negative cases covered historical substitutions, missing source parts, missing licence or build materials, profile coverage, wrong links, changes to the site even after regenerating checksums and loss of retained sources. Redirect and future anonymous download checks used fixtures. The real original release download and local browser tests are separate checks. No new public downloads exist.
 
 The local preflight suite ran 18 distribution tests, five CI tests including the offline review suite, ten C layer tests, six Node tests and the minimal browser exercise. The two review tests requiring local assets and the private site skip in fixture-only CI. Those two passed in the full local run. No protected release workflow was dispatched.
 

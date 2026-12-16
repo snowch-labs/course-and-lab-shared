@@ -1,0 +1,1969 @@
+{
+  "binutils": {
+    "notices": {
+      "licences/c-dev/notices/binutils": "a81bdd422c2c015deca84bf6ad249bf0d7d19885fc01d1894463291b0b7313e1",
+      "licences/c-dev/notices/binutils-common": "a81bdd422c2c015deca84bf6ad249bf0d7d19885fc01d1894463291b0b7313e1",
+      "licences/c-dev/notices/binutils-x86-64-linux-gnu": "a81bdd422c2c015deca84bf6ad249bf0d7d19885fc01d1894463291b0b7313e1",
+      "licences/c-dev/notices/libbinutils": "a81bdd422c2c015deca84bf6ad249bf0d7d19885fc01d1894463291b0b7313e1",
+      "licences/c-dev/notices/libctf-nobfd0": "a81bdd422c2c015deca84bf6ad249bf0d7d19885fc01d1894463291b0b7313e1",
+      "licences/c-dev/notices/libctf0": "a81bdd422c2c015deca84bf6ad249bf0d7d19885fc01d1894463291b0b7313e1",
+      "licences/c-dev/notices/libgprofng0": "a81bdd422c2c015deca84bf6ad249bf0d7d19885fc01d1894463291b0b7313e1"
+    },
+    "signals": {
+      "binutils-2.40/bfd/doc/ChangeLog-0415": {
+        "sha256": "7ecfc9f1f195c6445d7d5b483bd78486fcd80077f4d83528da3a8481df1b120f",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "binutils-2.40/bfd/doc/ChangeLog-9103": {
+        "sha256": "ea3bd757caf8b0f31d38c42362bc3dc14db607adb7344ac10db84e4927091cb1",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "binutils-2.40/bfd/doc/bfd.texi": {
+        "sha256": "6fdb52a8b7cd19bfc8bf10f804f326c4750eb8842fc72926be3cd60cc9108b32",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "binutils-2.40/bfd/doc/bfdint.texi": {
+        "sha256": "9fe4932069ac41f6f22e610990d424074544e79b593e801e406022ee7ef58002",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "binutils-2.40/bfd/doc/fdl.texi": {
+        "sha256": "a7e43ea88ee8fc4722d38482fd1a14c12bfbe2f0512d61980c810627b19cdce5",
+        "signals": [
+          "CC",
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "binutils-2.40/binutils/doc/addr2line.1": {
+        "sha256": "58230f192da4d1543971c5eb5b76910675e78870a5a5bb9221f0b72b55ce5422",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "binutils-2.40/binutils/doc/ar.1": {
+        "sha256": "0c60cc284fe314ccd9eefa9d62c0a3cae805e51baa81d5f15e969da29f3e54af",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "binutils-2.40/binutils/doc/binutils.info": {
+        "sha256": "7fffa6d553d04c5c59b3fdfe0b9800fac3c7e78549b39402b83f3a89f93d581b",
+        "signals": [
+          "CC",
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "binutils-2.40/binutils/doc/binutils.texi": {
+        "sha256": "fbeb9799081dbe7e5255eabe0dd03959de8e1b004a92910ce7b2d6f894f2354b",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "binutils-2.40/binutils/doc/c++filt.1": {
+        "sha256": "73ec792559649640c11671daea49f7d9ccb427d3201aa11acff20f66aec57521",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "binutils-2.40/binutils/doc/cxxfilt.man": {
+        "sha256": "bfdb959c46df1a385e5a7e10cc77b9932e05d69da0a2090f7462bc2c0e7cb3d7",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "binutils-2.40/binutils/doc/dlltool.1": {
+        "sha256": "3d0d061cb7bae113f3f618bcbfd9eab3968506eee07e0a96bab8e1c041d34227",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "binutils-2.40/binutils/doc/elfedit.1": {
+        "sha256": "7651ef376a5a259e4c557d85254ac2b251751bd68b6eb37c67d00547f1c06b1a",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "binutils-2.40/binutils/doc/fdl.texi": {
+        "sha256": "a7e43ea88ee8fc4722d38482fd1a14c12bfbe2f0512d61980c810627b19cdce5",
+        "signals": [
+          "CC",
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "binutils-2.40/binutils/doc/nm.1": {
+        "sha256": "d96935a196f626c4b762d447227505089cc560bdad6a817095fe05d8c42d3edf",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "binutils-2.40/binutils/doc/objcopy.1": {
+        "sha256": "f2d88a48691974da328a9d1785b6645f6fe671129bffa77f925ed4f9dc510824",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "binutils-2.40/binutils/doc/objdump.1": {
+        "sha256": "1ba213793e45940eb8fe55f9f0bdde41897bf227eeae9032b2bec4e42668a812",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "binutils-2.40/binutils/doc/ranlib.1": {
+        "sha256": "ecfcdc60366ac688a8e8a08edabbb5640a8d97d5fd72a8fe070680afc15562f6",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "binutils-2.40/binutils/doc/readelf.1": {
+        "sha256": "2629acdb19dfaf4acb2ad68129176a4b1be0afe306472c68327ef8017933519c",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "binutils-2.40/binutils/doc/size.1": {
+        "sha256": "2d087702d20fe9b5399f09efe4e77b75f0b8f796aeea56605531bc2ac356b37e",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "binutils-2.40/binutils/doc/strings.1": {
+        "sha256": "f296167f9800b2dd816d80bd92bfe85798b2a8e742641dc3dbdf3fef42ca0e1a",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "binutils-2.40/binutils/doc/strip.1": {
+        "sha256": "781f9ce03a2074330433fe34afe1f210a98e7bca464f040aa8c4074b889febdc",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "binutils-2.40/binutils/doc/windmc.1": {
+        "sha256": "a225b8a6facb5f671b26ff11eeabcd7299fb9afd40a518f760f3b35fc5a2bbd7",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "binutils-2.40/binutils/doc/windres.1": {
+        "sha256": "c053d8443a00e6fba4bc763000c1260a9d756b99fac551015026bf9652e83a66",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "binutils-2.40/gas/doc/as.1": {
+        "sha256": "2835f7e0ad9fa9a20a732a7277b918efb106920f6c13f3170935b0c13d559f8d",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "binutils-2.40/gas/doc/as.info": {
+        "sha256": "b8a2c29b5b5b38290f41249ce55e62b9d75056befc239bd8a6d98b727e4240d4",
+        "signals": [
+          "CC",
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "binutils-2.40/gas/doc/as.texi": {
+        "sha256": "deef8b05e37d176c26fcff5d44f064073e4f1fb485c812aafbe383aad70713fe",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "binutils-2.40/gas/doc/fdl.texi": {
+        "sha256": "a7e43ea88ee8fc4722d38482fd1a14c12bfbe2f0512d61980c810627b19cdce5",
+        "signals": [
+          "CC",
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "binutils-2.40/gprof/fdl.texi": {
+        "sha256": "a7e43ea88ee8fc4722d38482fd1a14c12bfbe2f0512d61980c810627b19cdce5",
+        "signals": [
+          "CC",
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "binutils-2.40/gprof/gprof.info": {
+        "sha256": "db926014cec19ca056f1852f2c58355b236743976ca3cb94ac302581e666b90f",
+        "signals": [
+          "CC",
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "binutils-2.40/gprof/gprof.texi": {
+        "sha256": "f5c3fa5b179484adf40810423d2af402c4ea2c4cb905f096c3beb4ea74d1ee00",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "binutils-2.40/gprofng/doc/fdl.texi": {
+        "sha256": "a7e43ea88ee8fc4722d38482fd1a14c12bfbe2f0512d61980c810627b19cdce5",
+        "signals": [
+          "CC",
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "binutils-2.40/gprofng/doc/gprofng.info": {
+        "sha256": "c45be4aa2367c4261212bc8c0ee9b32fabc7be0794d977233e63a3ba111c7657",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "binutils-2.40/gprofng/doc/gprofng.texi": {
+        "sha256": "16f6311d5fefc2ca3c52808847d95da68687b338af453fd5093186ce79a4438a",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "binutils-2.40/gprofng/doc/texinfo.tex": {
+        "sha256": "e592110418cfc34c36b10b56d5f13f81abbe1a16612f5b41c3dcd848340df60b",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "binutils-2.40/ld/fdl.texi": {
+        "sha256": "051ad061ee36be5a2b5378f765f71f426efcdad5bffc3f246d12f5ddb6d68388",
+        "signals": [
+          "CC",
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "binutils-2.40/ld/ld.info": {
+        "sha256": "8d75a65b50d90cadee9224778f98db60624bd901f35d1eb7bf1faa1f387df025",
+        "signals": [
+          "CC",
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "binutils-2.40/ld/ld.texi": {
+        "sha256": "979117bd5f6e89c2f2b13f26d203f097c2b5cec0821bcdd2da63af0f8b83f422",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "binutils-2.40/ld/ldint.texi": {
+        "sha256": "1663ec0ecd10c99057bda4873f2ff4ebbd687f14b643a57c6781a9b8afd60c41",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "binutils-2.40/libiberty/libiberty.texi": {
+        "sha256": "b001d9cb3acb39dbd3cfbbbbb1e5b16e9e87825d92a67023f68d6c911f6c7c50",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      }
+    },
+    "sources": {
+      "licences/c-dev/sources/binutils_2.40-2.debian.tar.xz": "a71c03e51d7ac2be8d97daa29dc02e578978c8eeddfd51045502fd008cec8adc",
+      "licences/c-dev/sources/binutils_2.40-2.dsc": "cd75da7829d819189ba6154d408666373b307e222b393223804c4c4a7156f421",
+      "licences/c-dev/sources/binutils_2.40.orig.tar.xz": "d78c2d2eb24a9be1e02f8854cb1bd435556d7f584fb6bfb6b07e6527d43fc41d"
+    }
+  },
+  "elfutils": {
+    "notices": {
+      "licences/c-dev/notices/libdebuginfod-common": "d754a0edec1a510561aa643040456266536e3ec26bdb22e69a11c3f7b5de2339",
+      "licences/c-dev/notices/libdebuginfod1": "d754a0edec1a510561aa643040456266536e3ec26bdb22e69a11c3f7b5de2339",
+      "licences/c-dev/notices/libdw1": "d754a0edec1a510561aa643040456266536e3ec26bdb22e69a11c3f7b5de2339",
+      "licences/notices/libelf1": "d754a0edec1a510561aa643040456266536e3ec26bdb22e69a11c3f7b5de2339"
+    },
+    "signals": {
+      "elfutils-0.188/doc/COPYING-GFDL": {
+        "sha256": "62b0aef0fcad4d041e9de52278b2dcbbf999fe0650fa162f37a25cfd969cf4dd",
+        "signals": [
+          "CC",
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "elfutils-0.188/doc/ChangeLog": {
+        "sha256": "3e91199f1aa25ed369f3379c7138f3950cee6f926b39183069261ba7ee1e2297",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "elfutils-0.188/doc/Makefile.am": {
+        "sha256": "3ed8ce0e9886a536fbff7e629c77b9622f0e04fadc6060b887ff52c3db9765e1",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "elfutils-0.188/doc/Makefile.in": {
+        "sha256": "6fd42e6c3e30057e78eb1cf26cc2bb5ff7d3fc8594211cdca20db56b35e9f5d6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "elfutils-0.188/doc/readelf.1": {
+        "sha256": "10fc9c8233727805421d1fdc2e2540b8b41bef7fa7b0398b4441c8b96d81139f",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      }
+    },
+    "sources": {
+      "licences/c-dev/sources/elfutils_0.188-2.1.debian.tar.xz": "dac77dc13f8f3bb2c541d631faf75216fc6640a359143a4545129ee096bc35ff",
+      "licences/c-dev/sources/elfutils_0.188-2.1.dsc": "2e73c5bfe9d0ddbf837742d638c43b049590ae1de8f6e3d9c2740c28e2550760",
+      "licences/c-dev/sources/elfutils_0.188.orig.tar.bz2": "fb8b0e8d0802005b9a309c60c1d8de32dd2951b56f0c3a3cb56d21ce01595dff",
+      "licences/c-dev/sources/elfutils_0.188.orig.tar.bz2.asc": "061bb59801b8a23de4b129acb242210889be2c25b43ad2bcc2eb04966a1823e6",
+      "licences/sources/elfutils_0.188-2.1.debian.tar.xz": "dac77dc13f8f3bb2c541d631faf75216fc6640a359143a4545129ee096bc35ff",
+      "licences/sources/elfutils_0.188-2.1.dsc": "2e73c5bfe9d0ddbf837742d638c43b049590ae1de8f6e3d9c2740c28e2550760",
+      "licences/sources/elfutils_0.188.orig.tar.bz2": "fb8b0e8d0802005b9a309c60c1d8de32dd2951b56f0c3a3cb56d21ce01595dff",
+      "licences/sources/elfutils_0.188.orig.tar.bz2.asc": "061bb59801b8a23de4b129acb242210889be2c25b43ad2bcc2eb04966a1823e6"
+    }
+  },
+  "gcc-12": {
+    "notices": {
+      "licences/c-dev/notices/cpp-12": "da8191658b3452ce9caf31638ba61dab31a38c619fa39df119812e050f592fd3",
+      "licences/c-dev/notices/gcc-12": "da8191658b3452ce9caf31638ba61dab31a38c619fa39df119812e050f592fd3",
+      "licences/c-dev/notices/libasan8": "da8191658b3452ce9caf31638ba61dab31a38c619fa39df119812e050f592fd3",
+      "licences/c-dev/notices/libatomic1": "da8191658b3452ce9caf31638ba61dab31a38c619fa39df119812e050f592fd3",
+      "licences/c-dev/notices/libcc1-0": "da8191658b3452ce9caf31638ba61dab31a38c619fa39df119812e050f592fd3",
+      "licences/c-dev/notices/libgcc-12-dev": "da8191658b3452ce9caf31638ba61dab31a38c619fa39df119812e050f592fd3",
+      "licences/c-dev/notices/libgomp1": "da8191658b3452ce9caf31638ba61dab31a38c619fa39df119812e050f592fd3",
+      "licences/c-dev/notices/libitm1": "da8191658b3452ce9caf31638ba61dab31a38c619fa39df119812e050f592fd3",
+      "licences/c-dev/notices/liblsan0": "da8191658b3452ce9caf31638ba61dab31a38c619fa39df119812e050f592fd3",
+      "licences/c-dev/notices/libobjc-12-dev": "da8191658b3452ce9caf31638ba61dab31a38c619fa39df119812e050f592fd3",
+      "licences/c-dev/notices/libobjc4": "da8191658b3452ce9caf31638ba61dab31a38c619fa39df119812e050f592fd3",
+      "licences/c-dev/notices/libquadmath0": "da8191658b3452ce9caf31638ba61dab31a38c619fa39df119812e050f592fd3",
+      "licences/c-dev/notices/libstdc++-12-dev": "da8191658b3452ce9caf31638ba61dab31a38c619fa39df119812e050f592fd3",
+      "licences/c-dev/notices/libstdc++6": "da8191658b3452ce9caf31638ba61dab31a38c619fa39df119812e050f592fd3",
+      "licences/c-dev/notices/libtsan2": "da8191658b3452ce9caf31638ba61dab31a38c619fa39df119812e050f592fd3",
+      "licences/c-dev/notices/libubsan1": "da8191658b3452ce9caf31638ba61dab31a38c619fa39df119812e050f592fd3",
+      "licences/notices/gcc-12-base": "da8191658b3452ce9caf31638ba61dab31a38c619fa39df119812e050f592fd3",
+      "licences/notices/libgcc-s1": "da8191658b3452ce9caf31638ba61dab31a38c619fa39df119812e050f592fd3",
+      "licences/notices/libstdc++6": "da8191658b3452ce9caf31638ba61dab31a38c619fa39df119812e050f592fd3"
+    },
+    "signals": {
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/ada/doc/gnat_rm.rst": {
+        "sha256": "e993b82159c93dd22b26d7adf1e48882d46e28591d846b08fb4d12ec12d734cd",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/ada/doc/gnat_ugn.rst": {
+        "sha256": "3c6b618cd7ec20d14cb39285d2d73173ffdc044cb6f9902c236c5da2f0d16092",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/ada/doc/share/copyright.tex": {
+        "sha256": "c0a2678e14049ef3d4ba0d9dd7abf8b0dbb8335d6e2311b2d2f568035321f2b7",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/ada/doc/share/gnu_free_documentation_license.rst": {
+        "sha256": "e1c24b9f8545fe967f839a98bda32478fa1939f45aab4ec31c3d0ad2d10ed47e",
+        "signals": [
+          "CC",
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/ada/gnat-style.texi": {
+        "sha256": "3261300c5620b0b0b6704e81a352236d6f33bb2b94d1aabb5ff4262e1e398512",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/ada/gnat_rm.texi": {
+        "sha256": "0299b03cf2d3a62b709ac5d4199b94be175af57ab81813983120171bade6e47b",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/ada/gnat_ugn.texi": {
+        "sha256": "13e3c9cbabf2342edaa5723f6f9a4768e16567d1958255dcbbc56d21bb75fee7",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/d/gdc.texi": {
+        "sha256": "29795c0a129dac1cb5b2fbcc1720e792532765db3ddbd4561a1f62cc2dc066c9",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/analyzer.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/avr-mmcu.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/bugreport.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/cfg.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/collect2.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/compat.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/configfiles.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/configterms.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/contrib.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/contribute.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/cpp.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/cppdiropts.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/cppenv.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/cppinternals.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/cppopts.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/cppwarnopts.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/extend.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/fragments.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/frontends.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/gcc.texi": {
+        "sha256": "bf2b8f76680333b4710bb00dee6c6be54c66aa6240ca6ebd8e99fbab469f828b",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/gccint.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/gcov-dump.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/gcov-tool.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/gcov.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/generic.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/gfdl.7": {
+        "sha256": "59353a6b4cd8fd65f22169a6dd944816c903a7e90ef218ae558f6ce81ff6d511",
+        "signals": [
+          "CC",
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/gimple.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/gnu.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/gpl.7": {
+        "sha256": "3784d5acb5c0ef66e160554b63c2a94a8b335fc49b112e0a24afe80a48b3f5de",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/gty.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/headerdirs.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/hostconfig.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/implement-c.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/implement-cxx.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/include/fdl.texi": {
+        "sha256": "8f0b18f103cc8d6a680b1205c5047f6ab440202da2284a66a41301c268681e3e",
+        "signals": [
+          "CC",
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/include/funding.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/include/gpl_v3.texi": {
+        "sha256": "947cd11d6da82a845f0841ce779c5a7f9f2eb84fc3e39ff785450340dfb72c6f",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/install-old.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/install.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/install.texi2html": {
+        "sha256": "8124f857f33a49cb5e1d359e830a0dd49050b12731cd197954b0b81660b2e173",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/interface.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/invoke.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/languages.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/libgcc.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/loop.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/lto-dump.texi": {
+        "sha256": "f41288904a7e14ae65de0b8296a4e73a9f7c45861313b01ef9b95cc3b3f6cf3e",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/lto.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/makefile.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/match-and-simplify.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/md.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/objc.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/optinfo.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/options.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/passes.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/plugins.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/poly-int.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/portability.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/rtl.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/service.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/sourcebuild.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/standards.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/tm.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/tm.texi.in": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/tree-ssa.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/trouble.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/doc/ux.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/fortran/gfc-internals.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/fortran/gfortran.texi": {
+        "sha256": "aa876b1c9b4af680992412e956a9d08a90c6aca76d66df270d3b28fcc08facdc",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/fortran/intrinsic.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/fortran/invoke.texi": {
+        "sha256": "f9928f6bdcd43f18a7c67b1a16e6725713f4f95848d3f46ed607f0c906e3ffe6",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/gcc/go/gccgo.texi": {
+        "sha256": "b1568d3daa249c537176b5915159d38279c34b328edefb2ef37d823563848510",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/libgomp/libgomp.texi": {
+        "sha256": "713bd4bd62182b623f1d238287ff269a2ff6271cc4fa6669aaf4590acd4a41e5",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/libiberty/libiberty.texi": {
+        "sha256": "4435eb231c0dbcf78c5441b3276677602105f1800358d3e612e01fe4f170628a",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/libitm/libitm.info": {
+        "sha256": "22abc1204ebe7673cd3d7b5d5e06e5c7b2b909a90d7fa4968c6a3703e4b50c25",
+        "signals": [
+          "CC",
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/libitm/libitm.texi": {
+        "sha256": "fad0a4db5b417149a80564d5c3787747d0fe8c71193d0454000382ce211462d9",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/libquadmath/libquadmath.info": {
+        "sha256": "3fd82751e5dae2fe00e29c0770065f3259e36fa8b5aceab2d7750aebe1595426",
+        "signals": [
+          "CC",
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/libquadmath/libquadmath.texi": {
+        "sha256": "7ba29bc43edeb44eb6f57f5741dd27ba390ff42762ecf5afca556d99f5d39c1f",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/libstdc++-v3/doc/html/index.html": {
+        "sha256": "4d8970f17cfd13dac6044a2b33e520afa68f67e619853beeb2f5f44056e08424",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/libstdc++-v3/doc/html/manual/appendix.html": {
+        "sha256": "4261db04ba6164f1b4d0cd76f9767cefde83f2e6084197421fdb4b0d75e8d45b",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/libstdc++-v3/doc/html/manual/appendix_gfdl.html": {
+        "sha256": "1919a307c65bfd15395bac0c40a4e228034eb7146e023a71c5bbcf1a887855d7",
+        "signals": [
+          "CC",
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/libstdc++-v3/doc/html/manual/appendix_gpl.html": {
+        "sha256": "d02871cf2129f710362b83d001c80f7cd93e66d818fea60a18d077a2912992f1",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/libstdc++-v3/doc/html/manual/index.html": {
+        "sha256": "791a1e9fa76eb90da292248bc252caca5632597828ee3b3a627cb3829682548b",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/libstdc++-v3/doc/html/manual/license.html": {
+        "sha256": "2906eca1abfe0c78daea99197a6eb130603c2dac4aa8cd7863526ea52cd3f030",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/libstdc++-v3/doc/xml/gnu/fdl-1.3.xml": {
+        "sha256": "bb8b47d381e7dfc9c05d777e00d0263be476b7c9d8fe291e14a109f49770d82d",
+        "signals": [
+          "CC",
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "gcc-12-12.2.0/gcc-12.2.0-dfsg.tar.xz!gcc-12.2.0/libstdc++-v3/doc/xml/manual/intro.xml": {
+        "sha256": "c337490051a7a9d5657baf2704c52a7d8f8f087c086bc8b4f895632848522ab9",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      }
+    },
+    "sources": {
+      "licences/c-dev/sources/gcc-12_12.2.0-14+deb12u1.debian.tar.xz": "59f7f7763a0c355e3f27ff9e7ac80d06382b29939361a87e7b139226bfe7402e",
+      "licences/c-dev/sources/gcc-12_12.2.0-14+deb12u1.dsc": "3aed0b189189c744dc9f4b74798a51d3e512ea85e492568db788a927c88e20ba",
+      "licences/c-dev/sources/gcc-12_12.2.0.orig.tar.gz": "b8298be16aeeb96a889c6afed0a8e2241b47452e89cc81fe65ea849d5c740fcb",
+      "licences/sources/gcc-12_12.2.0-14+deb12u1.debian.tar.xz": "59f7f7763a0c355e3f27ff9e7ac80d06382b29939361a87e7b139226bfe7402e",
+      "licences/sources/gcc-12_12.2.0-14+deb12u1.dsc": "3aed0b189189c744dc9f4b74798a51d3e512ea85e492568db788a927c88e20ba",
+      "licences/sources/gcc-12_12.2.0.orig.tar.gz": "b8298be16aeeb96a889c6afed0a8e2241b47452e89cc81fe65ea849d5c740fcb"
+    }
+  },
+  "gdb": {
+    "notices": {
+      "licences/c-dev/notices/gdb": "754a2734fed113aacaace7822ce6968ca5d0f1a5667fe0f5a886d7ed589093cd"
+    },
+    "signals": {
+      "gdb-13.1/bfd/doc/ChangeLog-0415": {
+        "sha256": "7ecfc9f1f195c6445d7d5b483bd78486fcd80077f4d83528da3a8481df1b120f",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gdb-13.1/bfd/doc/ChangeLog-9103": {
+        "sha256": "ea3bd757caf8b0f31d38c42362bc3dc14db607adb7344ac10db84e4927091cb1",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gdb-13.1/gdb/doc/ChangeLog-1991-2021": {
+        "sha256": "519f8524147fd40804f4a422d5076ea83215357cfe919d7655f7d63e7480c507",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gdb-13.1/gnulib/doc/gendocs_template": {
+        "sha256": "11aeddd957b8562b1f2eab7e353678e07ce8e1ffd06ad5ed9e7d6b6dda5fe92d",
+        "signals": [
+          "CC"
+        ]
+      },
+      "gdb-13.1/gnulib/doc/gendocs_template_min": {
+        "sha256": "161284d15c0b20dff70c260729bfac8ee909998476b68e1b1a006b6f7ab45f35",
+        "signals": [
+          "CC"
+        ]
+      }
+    },
+    "sources": {
+      "licences/c-dev/sources/gdb_13.1-3.debian.tar.xz": "a677ebb1971b6b9b0e2f45aef2c7cdcd016cb7adaf4eca7ef5c12b22c3e2cf17",
+      "licences/c-dev/sources/gdb_13.1-3.dsc": "b5438d2eec4cdc660777d64d9d04cdf799fa82f1bf802ac80272f1004f6bbe30",
+      "licences/c-dev/sources/gdb_13.1.orig.tar.xz": "d861181d5fa473787ed647895ec22d6ab001bb0a2354d76537fc0d6e244f5a15",
+      "licences/c-dev/sources/gdb_13.1.orig.tar.xz.asc": "f5edd0db60453dce0dc4ff1393f48539db9a8355a6fd5a99ee41f73ee177e1a3"
+    }
+  },
+  "glib2.0": {
+    "notices": {
+      "licences/c-dev/notices/libglib2.0-0": "03cbcd6142c92bb14c997af557b8c73b1534710c34fe7f69788f8e8fc5fd941d"
+    },
+    "signals": {
+      "glib-2.74.6/docs/reference/gio/menu-model.png": {
+        "sha256": "8e53e5f9ba854592a3b52f41fa89e84f74051070c0c83123fe9e85b901a11272",
+        "signals": [
+          "named",
+          "CC"
+        ]
+      }
+    },
+    "sources": {
+      "licences/c-dev/sources/glib2.0_2.74.6-2+deb12u9.debian.tar.xz": "ccfe76a05463099331f31fc2fde1677ce3c5e0d054112890541b511c0b3321ff",
+      "licences/c-dev/sources/glib2.0_2.74.6-2+deb12u9.dsc": "bd8e8cd8d251c2365a02258bf4d6c44721289ac44c3a2477c140ce253bdb4b41",
+      "licences/c-dev/sources/glib2.0_2.74.6.orig-unicode-data.tar.xz": "dabcaff9298aa111a94e580561d2f29371f3e61b356c925ec5e0792df2b11ff2",
+      "licences/c-dev/sources/glib2.0_2.74.6.orig.tar.xz": "069cf7e51cd261eb163aaf06c8d1754c6835f31252180aff5814e5afc7757fbc"
+    }
+  },
+  "gmp": {
+    "notices": {
+      "licences/notices/libgmp10": "7d366aef5ba325150246de1d7820c4c9926cd27ca61a69948492b26cd3b61601"
+    },
+    "signals": {},
+    "sources": {
+      "licences/sources/gmp_6.2.1+dfsg1-1.1.debian.tar.xz": "4e3e324d72fe688e409c716d33b35aa8657f6016cc1aabd5d9c7ec137412e5ef",
+      "licences/sources/gmp_6.2.1+dfsg1-1.1.dsc": "2831ed4f83bc3304c2403474b335652ab2dc507cd517de44414d9142171748f0",
+      "licences/sources/gmp_6.2.1+dfsg1.orig.tar.xz": "471b9e463e04362a0124f215afc5f0a4b99caedeeb62634c61bbc12988efa64c"
+    }
+  },
+  "gnutls28": {
+    "notices": {
+      "licences/c-dev/notices/libgnutls30": "bb7e5c24b3e27bbba5671dd710d159a0066833bda4caa1d55d8027ffed539337"
+    },
+    "signals": {
+      "gnutls-3.7.9/build-aux/texinfo.tex": {
+        "sha256": "e592110418cfc34c36b10b56d5f13f81abbe1a16612f5b41c3dcd848340df60b",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gnutls-3.7.9/doc/cha-copying.texi": {
+        "sha256": "02e34d9aef924707000316d10328f7d3350e4b2032cfcbb843cc24b473af235b",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "gnutls-3.7.9/doc/fdl-1.3.texi": {
+        "sha256": "297ad42928811894f3abc955526431b1e7856e6766eecb7de2a5a0aa2915e5cf",
+        "signals": [
+          "CC",
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "gnutls-3.7.9/doc/gnutls-guile.html": {
+        "sha256": "9234243875497f5868a2b2f630155db1da842c21c07efdfcf63e1f8669e2b3dd",
+        "signals": [
+          "CC",
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "gnutls-3.7.9/doc/gnutls-guile.info": {
+        "sha256": "c3e46aabc49c8235c078bd313377b540996a2e1e8a2d56e43ac28ccd3056cf4d",
+        "signals": [
+          "CC",
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "gnutls-3.7.9/doc/gnutls-guile.texi": {
+        "sha256": "748d671682cf607787ff879d2e99433f2bce50f0a7d85f1b60915a97124313d3",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "gnutls-3.7.9/doc/gnutls.html": {
+        "sha256": "b1595eb3a42730af9f77f2dc0631689fc494e79c8e43140131b81507ff9aaafa",
+        "signals": [
+          "CC",
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "gnutls-3.7.9/doc/gnutls.info": {
+        "sha256": "5bc98b20e62f7e1fb44387e75f8b1f9bcfe07e416d541b95b364934be934745a",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "gnutls-3.7.9/doc/gnutls.info-1": {
+        "sha256": "e797951d03d15f88bf7aa37590cf6ffdc81f1345e3d0f744aeae24cc131de1f6",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "gnutls-3.7.9/doc/gnutls.info-2": {
+        "sha256": "7498e7ebaae95e05507e8099365527f79c6a4afac92ae912845af61fb28378ed",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "gnutls-3.7.9/doc/gnutls.info-3": {
+        "sha256": "b1719c01e8ddb828ce470e44cbbf2be29ceb2bacf9de6d5dd11eed7dcac5784a",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "gnutls-3.7.9/doc/gnutls.info-4": {
+        "sha256": "1fa19df88bdc6b5c5306e5363dd9a28d1b0294ce81f4b7770632990a06066fa5",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "gnutls-3.7.9/doc/gnutls.info-5": {
+        "sha256": "8f7781dc8c07c40831382379b331fbf49dacd13f98f54a3fe69495b9370582bc",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "gnutls-3.7.9/doc/gnutls.info-6": {
+        "sha256": "72154514ec045bd4d75bdc9cee14357bfd93c7e729aa24c77998bc9a87aa2b2b",
+        "signals": [
+          "CC",
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "gnutls-3.7.9/doc/gnutls.info-7": {
+        "sha256": "2bfcc6d7c9381d3d44ac4d68e8e25f31d955ecadfb4ff520f4fcaf71546472c0",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "gnutls-3.7.9/doc/gnutls.texi": {
+        "sha256": "938c00860c8fd56511a86e2b3d603ca29d786068bf3ddb08f58530955ab3fb76",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      }
+    },
+    "sources": {
+      "licences/c-dev/sources/gnutls28_3.7.9-2+deb12u7.debian.tar.xz": "bcfcf396482ce7635df255abeff1c811321a84f016c95677db28f56908b25595",
+      "licences/c-dev/sources/gnutls28_3.7.9-2+deb12u7.dsc": "027b2f60e38add78ee611d099dbf34e977a6600d446cc39673534b736a182cb6",
+      "licences/c-dev/sources/gnutls28_3.7.9.orig.tar.xz": "aaa03416cdbd54eb155187b359e3ec3ed52ec73df4df35a0edd49429ff64d844",
+      "licences/c-dev/sources/gnutls28_3.7.9.orig.tar.xz.asc": "da4a96b14edd3cd44971a36ba1e976af1057e57a2d6c21b0cc7025c983ee84cc"
+    }
+  },
+  "krb5": {
+    "notices": {
+      "licences/notices/libgssapi-krb5-2": "936728f4181718f42951b881c1e8f1386bf6b2723c4fbc533c374d6f42c71816",
+      "licences/notices/libk5crypto3": "936728f4181718f42951b881c1e8f1386bf6b2723c4fbc533c374d6f42c71816",
+      "licences/notices/libkrb5-3": "936728f4181718f42951b881c1e8f1386bf6b2723c4fbc533c374d6f42c71816",
+      "licences/notices/libkrb5support0": "936728f4181718f42951b881c1e8f1386bf6b2723c4fbc533c374d6f42c71816"
+    },
+    "signals": {
+      "krb5-1.20.1/doc/html/mitK5license.html": {
+        "sha256": "3050ecf4c794aa2575db641c3187d14b892e30439f47282c07cd3dffcbc819b0",
+        "signals": [
+          "CC"
+        ]
+      },
+      "krb5-1.20.1/doc/notice.rst": {
+        "sha256": "e12680adc10efa83bd0ccdfdc55c5e626aabdaf629bb65856cfd313ba9987150",
+        "signals": [
+          "CC"
+        ]
+      }
+    },
+    "sources": {
+      "licences/sources/krb5_1.20.1-2+deb12u5.debian.tar.xz": "195842a66252dfee21b3402b5048f8dea11ea92056742aedf71b356e26f4513f",
+      "licences/sources/krb5_1.20.1-2+deb12u5.dsc": "643c1e56f5d2022f7685f5d5490a4fc348adc68a4bb42adbc1780e4a5b1bb05e",
+      "licences/sources/krb5_1.20.1.orig.tar.gz": "704aed49b19eb5a7178b34b2873620ec299db08752d6a8574f95d41879ab8851",
+      "licences/sources/krb5_1.20.1.orig.tar.gz.asc": "2afeec5dbc586cc40b7975645e02b4c41c4d719dd02213e828c72d8239d55666"
+    }
+  },
+  "libgcrypt20": {
+    "notices": {
+      "licences/notices/libgcrypt20": "95db2f9da663f2bfe2aabe9c72fce9d6c9ae767b912f397d7823f50bd55a1a7d"
+    },
+    "signals": {},
+    "sources": {
+      "licences/sources/libgcrypt20_1.10.1-3+deb12u1.debian.tar.xz": "a827828973467fe4469729c51124a2b8a8682911369840f66842816190bd7e6c",
+      "licences/sources/libgcrypt20_1.10.1-3+deb12u1.dsc": "1bd12e7e03f5c60177a65ba4b838466033eaeca191111c570d444104d0d6e6d3",
+      "licences/sources/libgcrypt20_1.10.1.orig.tar.bz2": "ef14ae546b0084cd84259f61a55e07a38c3b53afc0f546bffcef2f01baffe9de",
+      "licences/sources/libgcrypt20_1.10.1.orig.tar.bz2.asc": "9da6ae5e8b1c253607be7e951b568932740c143ee519f6b3392ece8211e84e33"
+    }
+  },
+  "libmaxminddb": {
+    "notices": {
+      "licences/notices/libmaxminddb0": "33e034d37ba537df4ad70642f6a231436077af15167dcdab63617347d0a9c09b"
+    },
+    "signals": {
+      "libmaxminddb-1.7.1/README.md": {
+        "sha256": "137dfd292e4536fc4081193978b1baf80b125eaea952cafe223bbb20a25d66d3",
+        "signals": [
+          "CC"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/.gitattributes": {
+        "sha256": "34ed9c2420be9e5dc640ac9abae682747c0573acabc51154ae7d6b008a36951f",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/.gitconfig": {
+        "sha256": "31e7c3122f98ab2126dfccc6d4d05378c4715755a883909731573dddfc99d6ce",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/.gitignore": {
+        "sha256": "bf8014126a04be74154ba1ad4c1f066a3d0287910b2bbcaf65fbf8cb9392f107",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/.perltidyallrc": {
+        "sha256": "88a8afd6db91e83cc19f457008f02f837dc0b24dcb01811fba7ab732136b4400",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/.tidyallrc": {
+        "sha256": "b79909efd52c3c9b343bff1c317741a91dd0c633816ded7fb32ae9b391bea2df",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/LICENSE": {
+        "sha256": "bfee06753068397e716bd0c2b168d0962ee347c2baf6151f22cdbb5dd0e09175",
+        "signals": [
+          "test-data",
+          "CC"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/MaxMind-DB-spec.md": {
+        "sha256": "c962ef92ee5dafbc0cf12909bc8ebcab896fbe0efecae1245c0ce9354931b031",
+        "signals": [
+          "test-data",
+          "CC"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/README.md": {
+        "sha256": "eaeba77e4c78c2c078deccc37af38993bbbc928279a8a49b5e9ec70e1297581e",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/bad-data/README.md": {
+        "sha256": "374ca09756d7dcee6ff812f093607931e27afa1c90b8ae0155f778ebee3fce5c",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/bad-data/libmaxminddb/libmaxminddb-offset-integer-overflow.mmdb": {
+        "sha256": "18bccbe3b4120212973926f8544b37659a28efff28599cefe079641558d974e7",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/bad-data/maxminddb-golang/cyclic-data-structure.mmdb": {
+        "sha256": "0e68e22cccf36654d78cf3a155e89728b0ea34ca6fea0767e17842df2bc6cc0c",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/bad-data/maxminddb-golang/invalid-bytes-length.mmdb": {
+        "sha256": "9273e22ba24f9a04ba6bb37cfb8af9dfaa62a34572bf2516c101aa0bd8d168e2",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/bad-data/maxminddb-golang/invalid-data-record-offset.mmdb": {
+        "sha256": "589a73821e54fb1b23171bc6bb8fad0bf17de78a3df56308c40e8f0f846890cc",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/bad-data/maxminddb-golang/invalid-map-key-length.mmdb": {
+        "sha256": "2014c7924ace0d2767321b3c9934a5d9a61c70672a0af18948040a881735b118",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/bad-data/maxminddb-golang/invalid-string-length.mmdb": {
+        "sha256": "257c20a3041697f052ff6bfacae1a61702ff2325f4ac78628f29a35efab02872",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/bad-data/maxminddb-golang/metadata-is-an-uint128.mmdb": {
+        "sha256": "b9b380edbf509f1b702f8830adb1d6b68bd4326307e3bac43884837f5f79da17",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/bad-data/maxminddb-golang/unexpected-bytes.mmdb": {
+        "sha256": "e32117c47725f213a02e1310a79b9c3a0bc279b26b41c70ab46d88b79ee0bc57",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/perltidyrc": {
+        "sha256": "312214277262f190a7d7c36dbf2f2ee2f10faf33b8b7d5ad3be18b586403ffe2",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/source-data/GeoIP2-Anonymous-IP-Test.json": {
+        "sha256": "b3ce721c06ccdee4e09be0e87ccea9d7a0736e69b4eec0998a8dc253657d1617",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/source-data/GeoIP2-City-Test.json": {
+        "sha256": "02d4feea8abc93cd0b36d657564b7f479e2d8821c38e6f3ee059a5bfb7094a6a",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/source-data/GeoIP2-Connection-Type-Test.json": {
+        "sha256": "64564bd382fb97af1907335fb1edbf0f619e0635bff0771291e914798db885f0",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/source-data/GeoIP2-Country-Test.json": {
+        "sha256": "e583ac45138ff1274078c27a190834e466ea026240cb85db6f6874d779d55d76",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/source-data/GeoIP2-DensityIncome-Test.json": {
+        "sha256": "991ac6b15ce83069410d8c07cc73bce63d9d74d903448d507bb5af297bb4c0c9",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/source-data/GeoIP2-Domain-Test.json": {
+        "sha256": "4cf3a419c5bb520f67e22a28af2c18c321b4a636265b0ab92af102ff19918ccd",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/source-data/GeoIP2-Enterprise-Test.json": {
+        "sha256": "800594b8faa399e93bff1b297a4af006d0dbe85a2764409e9ba24d1dd587b822",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/source-data/GeoIP2-ISP-Test.json": {
+        "sha256": "3d226c46794ad81ae2e6aad7952c22edc9d6668f370dfd94c05b6ec5a9604e12",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/source-data/GeoIP2-Precision-Enterprise-Test.json": {
+        "sha256": "25effbb72964cc33407beae3dd97c0b12255b0996c559c2a6894945d9352ad08",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/source-data/GeoLite2-ASN-Test.json": {
+        "sha256": "87a3df24653295ad388cc472e40029240beec5f337d04bfd607e58048cc597c4",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/source-data/README": {
+        "sha256": "90d4005f62071b0993dee74c374e80db50df2e62df6f968776a66ec2a0636c04",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/test-data/GeoIP2-Anonymous-IP-Test.mmdb": {
+        "sha256": "504a01af55f45e93fc0bfa34ff3fe380264a62e0283d056f75df5952bf011a6e",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/test-data/GeoIP2-City-Test-Broken-Double-Format.mmdb": {
+        "sha256": "ffd7f97e0b4d20f703395587b9089b7f39c57aa28be18896e3d61bc83640d3ec",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/test-data/GeoIP2-City-Test-Invalid-Node-Count.mmdb": {
+        "sha256": "6fb49944fdf4fe5273f243803687f9e352a1c9f77914470176b98509a749a96b",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/test-data/GeoIP2-City-Test.mmdb": {
+        "sha256": "11582cdf01d2477263eea63b516da79fedaa03823c5d9512c4f2f789e1885045",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/test-data/GeoIP2-Connection-Type-Test.mmdb": {
+        "sha256": "ff329b362e3ca73fd418a3eb6a328c67047b2c870ee792643e9b42abacf1c9d2",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/test-data/GeoIP2-Country-Test.mmdb": {
+        "sha256": "303a322d4688bc548dc2168199550cdb49d1a7df9b64345bef264de542a70a36",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/test-data/GeoIP2-DensityIncome-Test.mmdb": {
+        "sha256": "612717dfced7ca33f571095af198170a24d4ed21394ea2e8057977daddbb8808",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/test-data/GeoIP2-Domain-Test.mmdb": {
+        "sha256": "abd95c5021bf417c116040b94943bc0fab783e6dd1adb6fd20511853608bbf51",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/test-data/GeoIP2-Enterprise-Test.mmdb": {
+        "sha256": "1a289fefef158915404c6eb65982b7bfb801a6906a9117f4e0a648a99a0225e0",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/test-data/GeoIP2-ISP-Test.mmdb": {
+        "sha256": "7eb20961e09a628dc3a97c7154af4f79b6c23af2514f98dadb3375f4a931c984",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/test-data/GeoIP2-Precision-Enterprise-Test.mmdb": {
+        "sha256": "6299682f1185f756e6c835d48632597271d4fba5eda569053764ee33157ca929",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/test-data/GeoLite2-ASN-Test.mmdb": {
+        "sha256": "4259253907adea727f995e478fdcdd4ed676e676047caf08468267a7b58c6db6",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/test-data/MaxMind-DB-no-ipv4-search-tree.mmdb": {
+        "sha256": "52bc07d544f2c8f630bdf6a07953a4984f9117783478b31acf7124a14e54f964",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/test-data/MaxMind-DB-string-value-entries.mmdb": {
+        "sha256": "fed056a70dd46f54f4bbcc99d1b6b93e65c0163e7909040f22818192108d609e",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/test-data/MaxMind-DB-test-broken-pointers-24.mmdb": {
+        "sha256": "31434b797aeae56fd0313c21fc00049e37e8d739445ec0c871fe9cfad91e53b3",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/test-data/MaxMind-DB-test-broken-search-tree-24.mmdb": {
+        "sha256": "cfe9c225022618f8922149d8f3986d4582154a4b93a804d179614c220dae65a9",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/test-data/MaxMind-DB-test-decoder.mmdb": {
+        "sha256": "f78659533347256396db96a6ddc484882cedc8f99319abddffd3ef3005c71c9e",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/test-data/MaxMind-DB-test-ipv4-24.mmdb": {
+        "sha256": "b150ca8edfec67cd7a6a179413f791d9e34bcfdaac23da5d8f293fddd87bef53",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/test-data/MaxMind-DB-test-ipv4-28.mmdb": {
+        "sha256": "dffbc00cff75a75c41845b83799092d2f8fd9319fadf4b8cfb79c35e2aad2248",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/test-data/MaxMind-DB-test-ipv4-32.mmdb": {
+        "sha256": "dad5264f0f512fa8429d9f3c5a15ab69062fc7add5d4d853f4351a61322c0edd",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/test-data/MaxMind-DB-test-ipv6-24.mmdb": {
+        "sha256": "c90f48c8ce6d82841b339e7103a51838304ed2b2a37329a9eab68876d87528f5",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/test-data/MaxMind-DB-test-ipv6-28.mmdb": {
+        "sha256": "2107913dc5f2e5607f85121f7ffc364ca16d19d413be7f03376a027723a3ddf8",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/test-data/MaxMind-DB-test-ipv6-32.mmdb": {
+        "sha256": "b05bcda9222f2b09697e53f08079788c6c2a7ff9c813c407c876c8bb3ea04766",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/test-data/MaxMind-DB-test-metadata-pointers.mmdb": {
+        "sha256": "d339e6e8842f5e21ce920076ba816e848b7563c9e7d9e7321eb86fba927f2047",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/test-data/MaxMind-DB-test-mixed-24.mmdb": {
+        "sha256": "de3f92676292e0bfbb2946391a09d2410d131fafb3634ae4567825e83d2e9536",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/test-data/MaxMind-DB-test-mixed-28.mmdb": {
+        "sha256": "783664a06fbab3ca74ccfc4c728a32e19a14938a12c468e85eaf2d7a78999d3f",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/test-data/MaxMind-DB-test-mixed-32.mmdb": {
+        "sha256": "e76ddbbb25156a7a2242a6a4ea7c9024a22138bcd45a1db7aa02f0db4d4bb847",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/test-data/MaxMind-DB-test-nested.mmdb": {
+        "sha256": "b1019c78981e86541b731815540fe7dea17ffa9595fc4bf8a1271dc7524cc412",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/test-data/README.md": {
+        "sha256": "60b7f3e6232825059796ee17408be17ce2e82dffda3fe1e4d8e44131dbdd30af",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/test-data/maps-with-pointers.raw": {
+        "sha256": "fef65a8e4747a54d6ae2a96aba34f1a5c88ef696b3e34fffe84c1925618ce3f9",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/test-data/write-test-data.pl": {
+        "sha256": "2612b7d19b4f46fcb06504d04094a639bf4b5a6943b8305a505e2115ca1d4ce5",
+        "signals": [
+          "test-data"
+        ]
+      },
+      "libmaxminddb-1.7.1/t/maxmind-db/tidyall.ini": {
+        "sha256": "8124fa3e98d4c5bebe0246ad9e873c7a90261f9d73f7588f0e496f05202bebef",
+        "signals": [
+          "test-data"
+        ]
+      }
+    },
+    "sources": {
+      "licences/sources/libmaxminddb_1.7.1-1.debian.tar.xz": "1f0d476717e84095da59f9b1f9b693fdecead8ea4b564dc4c85a9bf321c01247",
+      "licences/sources/libmaxminddb_1.7.1-1.dsc": "2b644c068739179907df3be7728d39f823aacc1f3d295788b8439a09fe222556",
+      "licences/sources/libmaxminddb_1.7.1.orig.tar.gz": "fae04c5b681e7fcadb8443635a7ca01f6ebf921fbb2bd7babda0fdc6dac7c711"
+    }
+  },
+  "libtasn1-6": {
+    "notices": {
+      "licences/c-dev/notices/libtasn1-6": "572ad60ad184d8f52c6dc66d83a61a68f137db560b3452ce00588c9ecf128a65"
+    },
+    "signals": {
+      "libtasn1-4.19.0/build-aux/texinfo.tex": {
+        "sha256": "dd1543cdf60adafe20358d5ea76d61eaadda371ce7dd45983bcfb8d876e52d62",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "libtasn1-4.19.0/doc/fdl-1.3.texi": {
+        "sha256": "68e8f1849dace8bdaae71cbfd5c4b87f491f7f218a47442b82a431d9486fe3e4",
+        "signals": [
+          "CC",
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "libtasn1-4.19.0/doc/libtasn1.info": {
+        "sha256": "8b752f0e3438291190edafe9f8fe80d58dbd706221dbd108dc06ce295cf8799c",
+        "signals": [
+          "CC",
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "libtasn1-4.19.0/doc/libtasn1.texi": {
+        "sha256": "8398983d1c2ed832c9a216b1a8ab81526850a73138363419e8bd35d6ad7f9d8e",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      }
+    },
+    "sources": {
+      "licences/c-dev/sources/libtasn1-6_4.19.0-2+deb12u1.debian.tar.xz": "878db2aeeb04e43a70750480a4f17498b7ed46fb5fe433acb6721b3e6d38088c",
+      "licences/c-dev/sources/libtasn1-6_4.19.0-2+deb12u1.dsc": "54eabe8526f590a52771d99ce8c592d3edd549e98d84ea6649db473d528cc6ec",
+      "licences/c-dev/sources/libtasn1-6_4.19.0.orig.tar.gz": "1613f0ac1cf484d6ec0ce3b8c06d56263cc7242f1c23b30d82d23de345a63f7a",
+      "licences/c-dev/sources/libtasn1-6_4.19.0.orig.tar.gz.asc": "8410c0c004f3509c218a98b276b3308b9c46f48068e8b1a6d9ebfd61ea9f357a"
+    }
+  },
+  "libunistring": {
+    "notices": {
+      "licences/notices/libunistring2": "0035f89e5317f3cec389383e8727788521b0fde3e75cea881fa0e92e1d48cb57"
+    },
+    "signals": {
+      "libunistring-1.0/build-aux/texinfo.tex": {
+        "sha256": "8f2f4a1997f56fcabb9b521e3d438d8db5059befdb01800fdf38edc92d821840",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "libunistring-1.0/doc/fdl.texi": {
+        "sha256": "69c7e482859498bd4e06d0420f90c4c4a74ad1152ddfff8f13f9bcc892da35c5",
+        "signals": [
+          "CC",
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "libunistring-1.0/doc/libunistring.info": {
+        "sha256": "5a77b3ce63815186807b6ceabb166220ae1dd7f590062551cd3b7779165ec4d0",
+        "signals": [
+          "CC",
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "libunistring-1.0/doc/libunistring.texi": {
+        "sha256": "63c0e79549031bb8eb499faba43fcdc8a52a63ea567db490e6516b02d9164661",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "libunistring-1.0/doc/libunistring_20.html": {
+        "sha256": "dec53d9debff84134dd302965191a2379385a95cf720e26576c205e0bffe9532",
+        "signals": [
+          "CC",
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "libunistring-1.0/doc/libunistring_21.html": {
+        "sha256": "1e57f447716ec0977b619f31357ce88bd11b8064f2260ccb7a364fc7b39dfadb",
+        "signals": [
+          "GFDL"
+        ]
+      },
+      "libunistring-1.0/doc/libunistring_toc.html": {
+        "sha256": "c33b6d6989104af0f442ca7c25f9bad9c9d1e318c679ab4f677e5f18bbcaa522",
+        "signals": [
+          "GFDL"
+        ]
+      }
+    },
+    "sources": {
+      "licences/sources/libunistring_1.0-2.debian.tar.xz": "e550d94935cd06eafb0defd7b5d7c914c7bb80a8e818a49efcf7675206572450",
+      "licences/sources/libunistring_1.0-2.dsc": "9b9a9d9d4cd1c2118df8cf5ca0dfb787d89afcd99400d7cd01b4c4e9b0bc1ae5",
+      "licences/sources/libunistring_1.0.orig.tar.xz": "5bab55b49f75d77ed26b257997e919b693f29fd4a1bc22e0e6e024c246c72741",
+      "licences/sources/libunistring_1.0.orig.tar.xz.asc": "c1c2ae60eb971593da92e65384a5f1b181717e7b9654854f139f350c6cbe235d"
+    }
+  },
+  "libuv1": {
+    "notices": {
+      "licences/notices/libuv1": "0272d95e62eb096d3ed3f5b8d8e450b48514e04cccf89ec7cf39e7ba5e86fee6"
+    },
+    "signals": {
+      "libuv1-1.44.2/README.md": {
+        "sha256": "f25e464d95642053764d0d2e3497c40b0f3722cc9cc8185d14ac961e3c9620fe",
+        "signals": [
+          "named"
+        ]
+      }
+    },
+    "sources": {
+      "licences/sources/libuv1_1.44.2-1+deb12u1.debian.tar.xz": "14fc605e7d1520137416fd8c097b58a191be9b07bdbb406f7b39c7894b7d66a5",
+      "licences/sources/libuv1_1.44.2-1+deb12u1.dsc": "798be0a2bcbcd40bb85302f6ccbf02b240e1958d4ad9cf153b8101c3a82f21b9",
+      "licences/sources/libuv1_1.44.2.orig.tar.gz": "d79b4b06ef04be85fb890bf39d55942cc64c2e15fd14eaa32dae5dce94485484"
+    }
+  },
+  "mpfr4": {
+    "notices": {
+      "licences/c-dev/notices/libmpfr6": "c434a44e656a89e72b5cee13bba6719011e0899bfc626ab9c08205010ab2dbbe"
+    },
+    "signals": {
+      "mpfr-4.2.0/doc/fdl.texi": {
+        "sha256": "b5325f1fb8dfa228b53755d7637601d3c3caa2b0399ba80e87b7705badf02c92",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "mpfr-4.2.0/doc/mpfr.info": {
+        "sha256": "ce9759d789036d7a6906b482900512a6d335c23b3bb6e609ab4795995aa06f55",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "mpfr-4.2.0/doc/mpfr.texi": {
+        "sha256": "502cbae8845869eb60fcd407da59762f6f598bdc0cbef4e0c7ad101348f5d791",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "mpfr-4.2.0/doc/texinfo.tex": {
+        "sha256": "98cc551f81f5d49076bfcc975b99800c0179dfc679d1f9cd6039c1e897129263",
+        "signals": [
+          "GFDL"
+        ]
+      }
+    },
+    "sources": {
+      "licences/c-dev/sources/mpfr4_4.2.0-1.debian.tar.xz": "05faf305be60659d8db47e1925fa4062be8fb89e5fcd70fb0e5444554b1625a8",
+      "licences/c-dev/sources/mpfr4_4.2.0-1.dsc": "bfd38815d4d79f9ea3f14d94f61a075a0914ecbe4ef9666b7f6597340a60c250",
+      "licences/c-dev/sources/mpfr4_4.2.0.orig.tar.xz": "06a378df13501248c1b2db5aa977a2c8126ae849a9d9b7be2546fb4a9c26d993"
+    }
+  },
+  "nano": {
+    "notices": {
+      "licences/c-dev/notices/nano": "b7d0fd5f3f8805f62b2e67fc8d9f97699ab921b03b3d0d79f402548ad2f5e80e"
+    },
+    "signals": {
+      "nano-7.2/doc/nano.1": {
+        "sha256": "e6aa6a2da698e735b36366ddd1494b3c888b6218f57916a6779f4cf83fa7ea73",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "nano-7.2/doc/nano.texi": {
+        "sha256": "d6b92e80fb275db73dd7436145a2bef1dd0ce731cc2510d3676da5195be6f516",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "nano-7.2/doc/nanorc.5": {
+        "sha256": "3fc49d42291acc8e85b96e6eed15ae0439f573d3a42b506fa91f8ab43476c19f",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "nano-7.2/doc/rnano.1": {
+        "sha256": "c02dbed55739d93034abf88aec9b7ef91d8498562be8c8548729ff947881a209",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "nano-7.2/doc/texinfo.tex": {
+        "sha256": "2269410de4e4a6054f501ddc541e10c9deae7b19055cba8e80291b13584c41ce",
+        "signals": [
+          "GFDL"
+        ]
+      }
+    },
+    "sources": {
+      "licences/c-dev/sources/nano_7.2-1+deb12u1.debian.tar.xz": "bb02c9104a6c6ca4d6a1cf1b987d76d6baf9fc3ad584c0b695782024583a015b",
+      "licences/c-dev/sources/nano_7.2-1+deb12u1.dsc": "e7ec15144ec5b984681d079ea4e3a0f6f17eb92895376511df6822bd770e7281",
+      "licences/c-dev/sources/nano_7.2.orig.tar.xz": "86f3442768bd2873cec693f83cdf80b4b444ad3cc14760b74361474fc87a4526",
+      "licences/c-dev/sources/nano_7.2.orig.tar.xz.asc": "5f91bf5bd4edfe2540cd1927e9f5eef46e655d4bfb2fdb22ceb0ffe67b4bedad"
+    }
+  },
+  "nftables": {
+    "notices": {
+      "licences/notices/libnftables1": "b5498c0fcbc1365229d6b0be883e2827c3b0444577fb83ff8cae35a7808610a4",
+      "licences/notices/nftables": "b5498c0fcbc1365229d6b0be883e2827c3b0444577fb83ff8cae35a7808610a4"
+    },
+    "signals": {
+      "nftables-1.0.6/doc/nft.8": {
+        "sha256": "6aeafb4196f7adf3470ce1e4c8cf8712945ba97f24208e5feb0f02eab3c0a792",
+        "signals": [
+          "CC"
+        ]
+      },
+      "nftables-1.0.6/doc/nft.txt": {
+        "sha256": "ff0872745c17d833e3da21559da0f7b4d2ad8aacde7942eff4d404c5643e4b1b",
+        "signals": [
+          "named",
+          "CC"
+        ]
+      }
+    },
+    "sources": {
+      "licences/sources/nftables_1.0.6-2+deb12u2.debian.tar.xz": "529dcfde172cfc9fc33b1efa2a19b35ddf82b13aab8cd5b233d81e4008a95edf",
+      "licences/sources/nftables_1.0.6-2+deb12u2.dsc": "413d0a649ec540b6a296673ccc66a45498bcb6e6d7eae7ac5f8e3ceac4107291",
+      "licences/sources/nftables_1.0.6.orig.tar.xz": "2407430ddd82987670e48dc2fda9e280baa8307abec04ab18d609df3db005e4c"
+    }
+  },
+  "readline": {
+    "notices": {
+      "licences/c-dev/notices/libreadline8": "3591a8e4de849d910c5ee9045388344ef151c23b10cf8c6b1950f89f1ba1569c",
+      "licences/c-dev/notices/readline-common": "3591a8e4de849d910c5ee9045388344ef151c23b10cf8c6b1950f89f1ba1569c",
+      "licences/notices/libreadline8": "3591a8e4de849d910c5ee9045388344ef151c23b10cf8c6b1950f89f1ba1569c"
+    },
+    "signals": {
+      "readline-8.2/doc/fdl.texi": {
+        "sha256": "a7e43ea88ee8fc4722d38482fd1a14c12bfbe2f0512d61980c810627b19cdce5",
+        "signals": [
+          "CC",
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "readline-8.2/doc/history.dvi": {
+        "sha256": "bde1704a30f83a3cec4677375fb5a5d0882a4f1d1f7bfcd8510b3ce5c61f85b6",
+        "signals": [
+          "CC"
+        ]
+      },
+      "readline-8.2/doc/history.html": {
+        "sha256": "1e66d525e762887c8f77f3b0b7746b54e6be6cd1a94dfe12df3f853d81a23b86",
+        "signals": [
+          "CC",
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "readline-8.2/doc/history.info": {
+        "sha256": "8b5ada1697abc91d4ebd07b70c383e34acab67d33c84855ec11f3a5e44a0711f",
+        "signals": [
+          "CC",
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "readline-8.2/doc/history.ps": {
+        "sha256": "5e5f4e8a7ba8e12f96220f4c5f7d51815c63b981f940c440ba231b35e3b06db6",
+        "signals": [
+          "CC"
+        ]
+      },
+      "readline-8.2/doc/history.texi": {
+        "sha256": "df822353d5e2ad0c507abfaf5f29de6f8ea49f205e5df3603ba24c1699811844",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "readline-8.2/doc/readline.dvi": {
+        "sha256": "e7f6b38b2a8421715a48787454fd23fb5293b40f6585124f9c1b8e0a3893c8a7",
+        "signals": [
+          "CC"
+        ]
+      },
+      "readline-8.2/doc/readline.html": {
+        "sha256": "ab28f4f5b81000adba4cbdd1c88bc0acd1df242d6dd4e5fb94559916a032e387",
+        "signals": [
+          "CC",
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "readline-8.2/doc/readline.info": {
+        "sha256": "fe2b54b34a356a3fe82aa61f76c43e3a8a1ebe9173ba8b5640fe091b9331a5bc",
+        "signals": [
+          "CC",
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "readline-8.2/doc/readline.ps": {
+        "sha256": "6d7f8ce29bdb964cbcecd3b64653f7c7ddbb302b5c283b157954cdc400b9243c",
+        "signals": [
+          "CC"
+        ]
+      },
+      "readline-8.2/doc/rlman.texi": {
+        "sha256": "ec4a6a6cca4dce71b4d8099476b79c81baacb709bd7b15da1bf576cb465dcc5f",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "readline-8.2/doc/rluserman.dvi": {
+        "sha256": "9a0d5c8341a67aeb071805f396ed1d924d26c4aae06d8b9847177d15c58631e4",
+        "signals": [
+          "CC"
+        ]
+      },
+      "readline-8.2/doc/rluserman.html": {
+        "sha256": "b2fd1802c803a27187b9f8657418eedcd436af9661b9cec14c7584a00d859f22",
+        "signals": [
+          "CC",
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "readline-8.2/doc/rluserman.info": {
+        "sha256": "6d64db954627199edad6bf6cea65a026455a9dd72a342c3ce7e071d482ab4bf0",
+        "signals": [
+          "CC",
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "readline-8.2/doc/rluserman.ps": {
+        "sha256": "d65dbd4b7596cfd5323f63e9f373ae448ed415e9c05aeb23976e3d41e2bbd80d",
+        "signals": [
+          "CC"
+        ]
+      },
+      "readline-8.2/doc/rluserman.texi": {
+        "sha256": "00639d5a3cfd313945e0353f136894f0f6b83e451e6d3f6b90d89036d5211506",
+        "signals": [
+          "GFDL",
+          "no-invariant-wording"
+        ]
+      },
+      "readline-8.2/doc/texinfo.tex": {
+        "sha256": "3eacfb921698df52d73d669082fd54b209ce9f24360bae1e36ab65c91514f578",
+        "signals": [
+          "GFDL"
+        ]
+      }
+    },
+    "sources": {
+      "licences/c-dev/sources/readline_8.2-1.3.debian.tar.xz": "8cd3c02d6c07b4cf57da607de168a9e347ee05c31857f0f6236fe3df4fc207d9",
+      "licences/c-dev/sources/readline_8.2-1.3.dsc": "05497ea99bef3f14b8d502cbe3f84fe7bbc0bce1c4f139ca32f0fd60dcac977e",
+      "licences/c-dev/sources/readline_8.2.orig.tar.gz": "3feb7171f16a84ee82ca18a36d7b9be109a52c04f492a053331d7d1095007c35",
+      "licences/sources/readline_8.2-1.3.debian.tar.xz": "8cd3c02d6c07b4cf57da607de168a9e347ee05c31857f0f6236fe3df4fc207d9",
+      "licences/sources/readline_8.2-1.3.dsc": "05497ea99bef3f14b8d502cbe3f84fe7bbc0bce1c4f139ca32f0fd60dcac977e",
+      "licences/sources/readline_8.2.orig.tar.gz": "3feb7171f16a84ee82ca18a36d7b9be109a52c04f492a053331d7d1095007c35"
+    }
+  }
+}

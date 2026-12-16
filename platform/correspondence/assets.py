@@ -9,12 +9,16 @@ import subprocess
 import sys
 import tarfile
 import rights
+import document_scan
 from inventory import PIN, fingerprint
 
 HERE = Path(__file__).resolve().parent
 REV = '0937c5bde65f49e890de740040a76f2d5d80faea'
 LAYERS = ['base','c-dev','complete','offline','supplement']
-REVIEW = ['sasl_check.py','sasl-evidence.json','rust_terms.py','rust-terms.json','object_terms.py','object-terms.json',
+FOLLOWUP = ['builder_evidence.py','builder-evidence.json','disk_replacement.cjs','disk_replacement.py',
+            'document_scan.py','document-evidence.json','historical-summary.json',
+            'boot_replacement.py','boot_replacement.cjs']
+REVIEW = FOLLOWUP + ['sasl_check.py','sasl-evidence.json','rust_terms.py','rust-terms.json','object_terms.py','object-terms.json',
           'replacement.py','replacement.cjs','closure_check.py','closure-evidence.json',
           'scan_notices.py','scan_dependencies.py','upstream-notices.json','dependencies.json','ASSESSMENT.md',
           'compare.sh','rebuild.py','rebuild.json','archive-inventory.sha256','rights.py','copyright-lock.json','static-evidence.json','go-evidence.json',
@@ -47,6 +51,11 @@ def validate(files, data, layer):
         require(name)
     if any(s.encode() not in data('review/NOTICE.txt') for s in ACK):
         raise ValueError('Required acknowledgement missing')
+    for label in FOLLOWUP:
+        path = 'review/'+label
+        if files.get(path)!=digest((HERE/label).read_bytes()):
+            raise ValueError('Missing or altered review material '+path)
+    document_scan.validate(files,layer)
     if layer!='c-dev':
         rights.validate(files)
         for path,pin in rust_terms.pins().items():

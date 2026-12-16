@@ -27,9 +27,26 @@ cat debian/config/os/linux debian/config/pkg/static >b/static/.config
 yes '' | make HOSTCC='gcc -static' -C b/static -f "$PWD/Makefile" KBUILD_SRC="$PWD" silentoldconfig
 diff -u debian/config/pkg/static b/static/.config
 cflags="-g -ffile-prefix-map=$PWD=. -fstack-protector-strong -Wformat -Werror=format-security"
+# Map the local sysroot to the original system include paths in debug information.
+if [[ ${3:-} == historical ]]; then
+  cflags="-fdebug-prefix-map=$x= $cflags"
+  export CFLAGS="$cflags" CPPFLAGS="-Wdate-time -D_FORTIFY_SOURCE=2"
+fi
 make HOSTCC='gcc -static' -j3 -C b/static all SKIP_STRIP=y BB_EXTRA_VERSION='Debian 1:1.35.0-4+deb12u1+b1' CONFIG_EXTRA_CFLAGS="$cflags -Wdate-time -D_FORTIFY_SOURCE=2" CONFIG_EXTRA_LDFLAGS="$cflags -Wl,-z,relro -Wl,-z,now"
 cd b/static
-strip --remove-section=.comment --remove-section=.note -o "$x/rebuilt" busybox
+if [[ ${3:-} == historical ]]; then
+  # Recreate Debian's detached symbols. Derive the link filename from our own build ID.
+  cp busybox_unstripped "$x/linked"
+  "$x/usr/bin/dwz" "$x/linked"
+  id=$(readelf -n "$x/linked" | awk '/Build ID:/ {print $3}')
+  [[ $id =~ ^[0-9a-f]{40}$ ]]
+  debug="$x/${id:2}.debug"
+  objcopy --only-keep-debug --compress-debug-sections "$x/linked" "$debug"
+  strip --remove-section=.comment --remove-section=.note -o "$x/rebuilt" "$x/linked"
+  objcopy --add-gnu-debuglink="$debug" "$x/rebuilt"
+else
+  strip --remove-section=.comment --remove-section=.note -o "$x/rebuilt" busybox
+fi
 cp busybox_unstripped.map "$x/map"
 cd "$x"
 objcopy -R .gnu_debuglink -R .note.gnu.build-id "$2" original.compare

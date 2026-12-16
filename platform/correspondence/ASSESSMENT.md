@@ -17,14 +17,16 @@ terms even when no additional advertising statement is proposed.
   technical provenance without relying on the historical buildinfo signature.
   We have not authenticated that separate signature. It remains a supply-chain
   limitation. Keep the original static and dynamic files unchanged.
-- BusyBox in the boot archive differs from the u14 rebuild in diagnostic
-  metadata. Never use the comparison hash in the loader. The ordinary u15
-  libc does not cover those two historical builds. Review the combination
-  under the applicable GPLv2 and LGPL provisions, including the possible
-  LGPL 2.1 section 3 route for covered files and section 6 relinking options.
-  Do not elect a different licence on behalf of recipients. The private guest test below demonstrates a
-  local relink without changing the verified boot disk. It does not
-  replace initramfs testing of a modified PID 1.
+- The baseline u14 BusyBox comparison omitted diagnostic fields. The
+  historical rebuild matches every byte including those fields and the
+  separate Debian debug file. The ordinary u15 libc does not cover the
+  two historical builds. Keep all three source revisions and build scripts.
+  BusyBox's package notice specifies GPLv2. Review the static combination
+  under GPLv2 and LGPL 2.1, including the possible section 3 conversion
+  route for eligible files, exceptions and section 6 relinking obligations.
+  No licence election is made here. Keep this decision distinct from the
+  kernel, which loads separate programs. The modified BusyBox also booted
+  to a shell as the interpreter of /init in a private initramfs.
 - Both static link maps use libgcc and libgcc_eh. See rebuild.json and the
   GCC source descriptor. The Debian GCC notice lists libgcc, libatomic,
   libgomp, libitm, libssp, libstdc++ and libobjc among runtime families.
@@ -56,9 +58,29 @@ replacement.cjs supplied the files over virtio-9p. The verified base guest
 printed both markers, ran BusyBox echo and reported the tini version.
 The original dynamic BusyBox diagnostic changed only for the invocation
 using the modified u15 libc.so.6 through LD_LIBRARY_PATH. Controls before
-and after used the original diagnostic. This covers ordinary process-local
-replacement, leaving other libraries, plugins, privileged execution and
-boot image replacement for separate review.
+and after used the original diagnostic. A separate boot test repacked both verified SquashFS
+images. In a guest without path overrides, Python loaded the changed
+base GMP library via ctypes and a changed C-layer _lzma extension via
+import. The observed version and diagnostic both changed. Compression
+and decompression passed on original and modified disks. The test
+replaced files at their original paths, with fresh private pins. It did
+not exercise privileged execution, every ABI, DNS or GPU infrastructure.
+Keep library sources, terms and scripts available, including for libraries
+loaded at runtime. No restriction on debugging modifications is intended.
+
+### Original compiler evidence
+
+builder-evidence.json records the two buildinfo digests and the results
+of matching their output hashes against the known packages. The buildinfo
+signatures remain unauthenticated. Independently signed Debian archive
+indexes identify both historical Linux header packages, the debug tool
+and BusyBox debug package. Its build ID, debug filename and CRC agree with
+the installed executable. All 456 DWARF producer entries report GNU C99
+12.2.0. The clean historical route uses GCC and GNU binutils with no
+third-party compiler plugin. historical-summary.json records exact output
+hashes. Both link member lists matched the original comparison.
+This supports a GCC-only route. It cannot attest to all intermediate
+processing by Debian or grant an exception for unexamined material.
 
 object-terms.json maps the eight distinct static libgcc and libgcc_eh
 member names to candidate source files in the pinned GCC 12 tar. addtf3,
@@ -133,6 +155,35 @@ The dedicated scan does not classify every vendored file by filename.
   packaging. Provide source access information with all copies, including
   plugin users. Review applications using them indirectly. The base-only
   profile does not mount this disk.
+
+### Documentation scope
+
+document-evidence.json indexes 50 package notices across 17 source families.
+It records source descriptors and parts plus 264 candidate members in
+original tarballs, including the nested GCC tar. Detection covers selected
+document paths, extensions and named assets, with licence terms as signals.
+It does not decide applicability from keywords. The unchanged outer packages
+retain copyright notices, title pages, images, history and source formats
+where supplied. Preserve both GFDL texts. Do not infer that a missing phrase
+means a manual has no invariant sections.
+
+- GMP's package notice explains the cover-text omission. GCC cpp.texi is
+  a placeholder and gcc.texi points readers to separately distributed
+  manuals. The GDB packaging identifies stripped documentation. These
+  findings do not extend to all Texinfo files. Keep the original binutils,
+  elfutils, GnuTLS, libtasn1, libunistring, MPFR, nano and readline packages
+  with their individual grants and any dual-licensing terms.
+- Retain original CC attribution, licence URLs and share-alike conditions
+  for Kerberos documentation, the GLib menu-model image, MaxMind test
+  material and nftables doc/nft.txt. libuv's README has a CC BY grant.
+  The GLib notice leaves the creator unspecified. Preserve its metadata
+  and obtain a separate review before reusing that image. The libgcrypt
+  notice references Creative Commons in a definition of eligible licences.
+  This alone establishes no specific CC work.
+- No adaptation, standalone export or new manual is proposed. Review
+  volume, cover, history, attribution and transparent-copy requirements
+  again before publishing separate manuals or adapting upstream material.
+  The supplemental correction depends on the pinned original distribution.
 
 ## Owner and independent review
 

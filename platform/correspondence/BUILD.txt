@@ -82,3 +82,44 @@ on 127.0.0.1 port 8432, Node, Playwright and CHROMIUM set, run
 
 The test selects the modified dynamic library for a single invocation
 using LD_LIBRARY_PATH. No physical installation or upload is necessary.
+
+Exact historical rebuild of the two installed executable files
+Use the working directory, installed references, original inventory,
+u12 and u14 development packages and package cache from the static test.
+Run on Debian amd64 in fresh private scratch with HTTPS access.
+
+  LC_ALL=C python3 -B builder_evidence.py "$work" ../licences/sources "$cache"
+  cmp builder-evidence.json "$work/builder-evidence.json"
+  cmp historical-summary.json "$work/historical-summary.json"
+
+This path fetches snapshot header packages, dwz and detached debug data.
+It checks signed archive metadata independently of the historical build
+records. Never configure a live system to trust an old suite. The dated
+Linux userspace headers and debug tools are build inputs only. The exact
+binary checks apply to original inputs. Test your own modifications in
+a separate tree. Keep the original comparison records.
+
+Private disk and boot tests
+Start from a private site produced by the pinned profiles/stage.py and
+a fresh scratch directory. Set CHROMIUM and make Playwright available to
+Node as described in the repository. Use squashfs-tools with LZ4 and XZ.
+From review/ set archive to the verified original tar and run
+
+  mkdir "$work/web"
+  python3 -B profiles/stage.py "$archive" "$work/web/site"
+  python3 -B boot_replacement.py "$work/web/site" "$work/probes/busybox"
+  python3 -B disk_replacement.py "$work/web/site" "$work/web/private"
+  python3 -m http.server 8432 --bind 127.0.0.1 --directory "$work/web"
+
+In another terminal with the same Node environment run
+
+  node disk_replacement.cjs
+
+Stop the server after testing. It serves local tests only. To use an
+ABI-compatible library built from modified source, change the example
+path in a personal copy of disk_replacement.py and supply the locally
+built ELF bytes to install() instead of changing the example string.
+Update its readback and functional expectations for your replacement.
+Keep original input checks. The example recreates both disk images,
+chunk inventories and trusted local manifest pins. It does not grant
+permission to redistribute a new combination or replace public assets.

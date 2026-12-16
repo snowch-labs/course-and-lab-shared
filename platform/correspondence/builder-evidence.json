@@ -1,0 +1,59 @@
+{
+  "busybox-static": {
+    "buildinfo": "https://buildinfos.debian.net/buildinfo-pool/b/busybox/busybox_1.35.0-4+deb12u1+b1_amd64.buildinfo",
+    "headers": {
+      "InRelease": "b5c149281c1fe8ff18b1385d9fcbc3bc6663f33f0baa027de49c48da73b5ea7f",
+      "index": "74ba52142a25572b51596f22e6652dbcdd59ce29477e91f0bfdd491e1ecd046f",
+      "sha256": "117349f98e0d9c4522bf1b8f33c6239ab9c4c5904c56f6379be3eb790a97e7dc",
+      "url": "https://snapshot.debian.org/archive/debian/20260508T000000Z/pool/main/l/linux/linux-libc-dev_6.1.159-1_amd64.deb",
+      "version": "6.1.159-1"
+    },
+    "sha256": "9d845c24f1ad4f9815e24b439df22bc30d57600f6c664a357391a8127da6ac5e",
+    "tools": {
+      "binutils-x86-64-linux-gnu": "2.40-2",
+      "gcc-12": "12.2.0-14+deb12u1",
+      "libc6-dev": "2.36-9+deb12u14",
+      "libgcc-12-dev": "12.2.0-14+deb12u1",
+      "linux-libc-dev": "6.1.159-1"
+    }
+  },
+  "debug": {
+    "InRelease": "b9c92629b9816d06f89a0a30b404cf1b950f4ec4de0efc1b3aee85d2f98f6dd0",
+    "index": "cd37aecee79b7858904fdb6a658bc13a71d5ea0dc8929776dd2ab41b2324921f",
+    "sha256": "0b40e4b5d3fe3385e1011e692e94aa1226c590017448500ee277d9b473f26f11",
+    "url": "https://snapshot.debian.org/archive/debian-debug/20260801T000000Z/pool/main/b/busybox/busybox-static-dbgsym_1.35.0-4+deb12u1+b1_amd64.deb",
+    "version": "1:1.35.0-4+deb12u1+b1"
+  },
+  "dwz": {
+    "InRelease": "b5c149281c1fe8ff18b1385d9fcbc3bc6663f33f0baa027de49c48da73b5ea7f",
+    "index": "74ba52142a25572b51596f22e6652dbcdd59ce29477e91f0bfdd491e1ecd046f",
+    "sha256": "f0195c15a88006df2b64e027a33a9b63b51d4c0d19b59a557d5694ab4f7f0cd7",
+    "url": "https://snapshot.debian.org/archive/debian/20260508T000000Z/pool/main/d/dwz/dwz_0.15-1_amd64.deb",
+    "version": "0.15-1"
+  },
+  "symbols": {
+    "build_id": "0daa1a3855d8d19053684e2a8bd73d647939376e",
+    "crc32": "59b584b6",
+    "producer": "GNU C99 12.2.0 -malign-data=abi -mtune=generic -march=x86-64 -g -g -Os -std=gnu99 -fstack-protector-strong -finline-limit=0 -fno-builtin-strlen -fomit-frame-pointer -ffunction-sections -fdata-sections -fno-guess-branch-probability -funsigned-char -falign-functions=1 -falign-jumps=1 -falign-labels=1 -falign-loops=1 -fno-unwind-tables -fno-asynchronous-unwind-tables -fno-builtin-printf -fstack-protector-strong",
+    "producer_records": 456,
+    "sha256": "440ddddddbc22667355c080a9a2689e612f52f0c947d3369be42750e25c6ca00"
+  },
+  "tini": {
+    "buildinfo": "https://buildinfos.debian.net/buildinfo-pool/t/tini/tini_0.19.0-1+b3_amd64.buildinfo",
+    "headers": {
+      "InRelease": "919b6d130d8afa68a8680a24db6a09a9ccdc9226188b42079cd3a3d6fad028de",
+      "index": "c9bb33f1dc3e679fead4b8c53cac7a1ef99a26b06f48f56ba84510b9c4bc6625",
+      "sha256": "0fc664e6e81677598e8bfa41cf377ebd353a6e50ad2099bc4603b9f66c9b854b",
+      "url": "https://snapshot.debian.org/archive/debian/20250606T000000Z/pool/main/l/linux/linux-libc-dev_6.1.137-1_amd64.deb",
+      "version": "6.1.137-1"
+    },
+    "sha256": "9ba8f9d5fde1926d52ee787637a7b1107fae26ca4f771496452014a4518960c1",
+    "tools": {
+      "binutils-x86-64-linux-gnu": "2.40-2",
+      "gcc-12": "12.2.0-14+deb12u1",
+      "libc6-dev": "2.36-9+deb12u12",
+      "libgcc-12-dev": "12.2.0-14+deb12u1",
+      "linux-libc-dev": "6.1.137-1"
+    }
+  }
+}
