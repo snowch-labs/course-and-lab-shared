@@ -2,17 +2,17 @@
 
 ## Report a concern
 
-For a broken source link, missing credit or other non-sensitive concern,
-[open an issue with the maintainers](https://github.com/snowch-labs/course-and-lab-shared/issues/new).
-Include the lab or download URL, release or commit, profile, affected file
-and what you expected to find. A short description is enough. You do not
-need to establish a legal violation to request help.
+Email [chsnow123@gmail.com](mailto:chsnow123@gmail.com) to report a
+licence concern privately or request missing source. Use the subject
+“Snowch Labs licence report” and include the lab or download URL,
+release or commit, profile and affected file if known. A short description
+is enough. You do not need to establish a legal violation to request help.
 
-GitHub issues are public. To request private follow-up, post only
-“Please arrange a private licence discussion” and a safe way to reach
-you, such as a public project contact page. Wait for the maintainer to
-agree a private channel before sending evidence. Never post personal
-data, private correspondence, credentials or disputed files in an issue.
+For a non-sensitive problem such as a broken source link, you can also
+[open a GitHub issue](https://github.com/snowch-labs/course-and-lab-shared/issues/new).
+Issues are public. Keep personal details, private correspondence and
+disputed files out of them. Never send credentials. If evidence is
+sensitive, ask the maintainer to arrange a secure transfer first.
 
 ## Prevent avoidable mistakes
 
