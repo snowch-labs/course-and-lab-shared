@@ -26,6 +26,8 @@ def check(root):
     index = (root / 'index.html').read_text()
     assert PIN in index and 'NetBSD Foundation' in index
     links = re.findall(r'href="([^"]+)"', index)
+    assert 'partial source' in index and 'Do not redistribute' in index
+    subprocess.run([sys.executable,'-B',HERE.parent/'correspondence/reconcile.py',root],check=True)
     assert SOURCE in links
     for link in links:
         if link != SOURCE:

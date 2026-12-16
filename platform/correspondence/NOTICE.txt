@@ -18,3 +18,10 @@ engineer for debugging those modifications under the applicable terms.
 Production integrity pins do not restrict these rights. Rebuild locally,
 generate fresh hashes and use your own trusted loader for modified files.
 This review copy has unresolved source and attribution checks.
+
+The original rc.2 archive lacks historical sources. For this review,
+licences/incorporated/ contains the Debian copyright records for both
+historical glibc revisions and all 21 runc inputs. The C supplement uses
+these records from base. See review/ for file evidence and open questions.
+The original offline index and NOTICE describe only the historical inputs.
+Use this notice and the top-level SHA256SUMS for the corrected review tree.

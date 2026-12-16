@@ -57,11 +57,11 @@ NOTICE remain unchanged. Review assets are separate and **not approved**.
 
 | Asset | Tar bytes | Entries before checksums | Unique data members |
 | --- | ---: | ---: | ---: |
-| Base | 528,189,440 | 591 | 542 |
-| C supplement | 684,083,200 | 339 | 289 |
-| Complete sources | 856,104,960 | 856 | 688 |
-| Offline | 1,137,274,880 | 871 | 703 |
-| Corrective supplement | 80,537,600 | 317 | 268 |
+| Base | 528,455,680 | 621 | 570 |
+| C supplement | 684,257,280 | 346 | 296 |
+| Complete sources | 856,381,440 | 886 | 716 |
+| Offline | 1,137,541,120 | 901 | 731 |
+| Corrective supplement | 80,803,840 | 347 | 296 |
 
 Hardlinks preserve conventional descriptor-relative filenames for identical
 bytes with matching modes. The original offline runtime members appear only
@@ -95,16 +95,16 @@ distinguish clauses requiring more evidence. No copyright finding follows
 just from a keyword in a package notice. The raw package notices and
 licence texts stay available on the local review site.
 
-The local modular preview is 259,444,940 bytes. Chromium keyboard access
+The local modular preview is 259,574,517 bytes. Chromium keyboard access
 to the notices and both direct download links passed before any boot.
-All five local acceptance groups passed, including synthetic responses
+All eleven local acceptance tests passed, including synthetic responses
 and real archive readback. The links target unpublished assets. Anonymous
 public source availability, independent reproducibility, static object
 classification, delivery approval and retention remain unresolved.
 
 ## Reproduce privately
 
-Use the branch fix/v64-source-remediation. Debian amd64, Python 3.12,
+Use the integrated PR #11 revision. Debian amd64, Python 3.12,
 Debian archive keyring and sqv, curl, xz, dpkg-dev, make, GCC, binutils,
 unsquashfs, zstd, Git, Node 22+ and Chromium were used. Install the existing
 locked Playwright dependency from templates/minimal-lab/tests. The original
@@ -170,8 +170,8 @@ index. Existing sibling exporter and original release notices are untouched.
   the local built files, and both firmware ROMs rebuilt byte-for-byte from
   supplied SeaBIOS sources. Independently rebuilding the entire Wasm and
   Debian toolchain remains outside this evidence.
-- Fast single-thread Zstandard level 1 compressed the 856,104,960-byte
-  complete tar to 830,642,339 bytes. Retain plain tar for this draft.
+- Fast single-thread Zstandard level 1 compressed the 856,381,440-byte
+  complete tar to 830,765,417 bytes. Retain plain tar for this draft.
 - [Operating policy, correction plan and wording](RETENTION.md) requires
   owner and legal decisions. The guard rejects release while the record
   is unapproved or classifications remain open. These local checks are
@@ -201,8 +201,7 @@ out inlining, generated data or types. Keep all inputs. Package-level
 licence labels and digests refer to authenticated Debian copyright
 files and do not establish the terms of each linked file. Confirm
 upstream NOTICE and attribution scope before distribution. These
-evidence tables are outside the sealed draft archives. Regenerate
-the drafts after integrating the reviewed notices and classifications.
+evidence tables are now in the review drafts. Rebuild after further decisions.
 
 After the inventory and extra source checks above, repeat locally.
 

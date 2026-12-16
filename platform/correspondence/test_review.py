@@ -178,3 +178,34 @@ class Delivery(TestCase):
                     guard.check_site(site)
                 file.write_bytes(data)
                 sums.write_bytes((original/'SHA256SUMS').read_bytes())
+
+    def test_projection_damage(self):
+        import reconcile
+        original = {'runtime/linux':'binary','licences/gpl':'terms'}
+        base = {'licences/gpl':'terms','static':'u14'}
+        dev = {'tool':'gcc'}
+        complete = base | dev
+        offline = original | complete
+        supplement = {'static':'u14','tool':'gcc'}
+        layers = [base,dev,complete,offline,supplement]
+        self.assertEqual(reconcile.compare(original,layers),4)
+        for i,broken in enumerate([{}, {}, {}, {}, {'tool':'gcc'}]):
+            changed = layers.copy()
+            changed[i] = broken
+            with self.assertRaises(ValueError):
+                reconcile.compare(original,changed)
+        with self.assertRaisesRegex(ValueError,'Binary'):
+            reconcile.compare(original,[offline,*layers[1:]])
+
+    def test_transitive_notices(self):
+        import rights
+        records = json.loads(Path('copyright-lock.json').read_text())
+        rights.validate(records)
+        self.assertEqual(len(records),23)
+        for name in records:
+            damaged = records.copy()
+            del damaged[name]
+            with self.assertRaisesRegex(ValueError,'copyright'):
+                rights.validate(damaged)
+            with self.assertRaisesRegex(ValueError,'copyright'):
+                rights.validate({**records,name:'0'*64})

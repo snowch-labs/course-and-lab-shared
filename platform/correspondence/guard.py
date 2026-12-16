@@ -18,13 +18,21 @@ def check_site(root):
     original = json.loads((HERE.parent/'profiles/rc2.lock.json').read_text())
     record = json.loads((root/'sources.json').read_text())
     check(record)
-    if stage.digest(root/'SHA256SUMS')!='8673d732814dd2b1662b7fca2708ebae0008eff3b168451fc9493c8b74da3a66':
+    if stage.digest(root/'SHA256SUMS')!='9b2b3b660f7f7d615822b9058e89cff7c1baa5e2cc171bee2a81760e37bd87bf':
         raise ValueError('Unreviewed site inventory')
     if (original['archive']!=PIN or stage.inventory(root)!=(root/'SHA256SUMS').read_text()
             or stage.digest(root/'profiles.mjs')!=original['loader']):
         raise ValueError('Runtime inventory changed')
     index = (root/'index.html').read_text()
     info = (root/'licences.html').read_text()
+    import rights
+    rights.validate({p.relative_to(root).as_posix():stage.digest(p)
+                     for p in (root/'licences/incorporated').glob('*.txt')})
+    for _,_,path in rights.sources():
+        if f'href="{path}"' not in info:
+            raise ValueError('Unlinked copyright '+path)
+    if 'href="BUILD.txt"' not in info or (root/'BUILD.txt').read_bytes()!=(HERE/'BUILD.txt').read_bytes():
+        raise ValueError('Missing correction instructions')
     if any(credit not in index or credit not in info for credit in ACK):
         raise ValueError('Required public acknowledgement missing')
     for profile,scope in [('base','base'),('c-dev','complete')]:

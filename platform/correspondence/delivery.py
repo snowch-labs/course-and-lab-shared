@@ -4,6 +4,8 @@ from html import escape
 import json
 from pathlib import Path
 import ssl
+import tarfile
+import rights
 import sys
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, build_opener, HTTPSHandler
@@ -83,6 +85,21 @@ button{padding:.6rem;font:inherit}a{color:#174981}a:focus-visible,button:focus-v
 section{padding-block:1rem;border-top:1px solid #888}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style>
 <title>Browser Linux source review</title><h1>Browser Linux v0.1.0-rc.2</h1>
 <p>Private review. Proposed download links are unpublished. Distribution remains blocked.</p>'''
+    # Read only exact reviewed members from the already digest-checked base asset.
+    pins = json.loads((HERE/'copyright-lock.json').read_text())
+    rights.validate(pins)
+    (root/'licences/incorporated').mkdir()
+    local = '<h2>Additional copyright records</h2><ul>'
+    with tarfile.open(folder/names()['base'],'r:') as tar:
+        for name,pin in pins.items():
+            data = tar.extractfile(name).read()
+            if hashlib.sha256(data).hexdigest()!=pin:
+                raise ValueError(name)
+            (root/name).write_bytes(data)
+            local += f'<li><a href="{name}">{escape(Path(name).stem)}</a></li>'
+    local += '</ul>'
+    (root/'BUILD.txt').write_bytes((HERE/'BUILD.txt').read_bytes())
+    local += '<a href="BUILD.txt">Correction build and relinking instructions</a>'
     launches = ''
     for profile,source in [('base','base'),('c-dev','complete')]:
         item = record['assets'][source]
@@ -100,7 +117,7 @@ section{padding-block:1rem;border-top:1px solid #888}pre{white-space:pre-wrap;ov
         'Use complete for standalone sources. Use offline for sources and binaries.</p>'
         '<a href="obligations.json">Open obligations</a> · <a href="packages.json">Package mapping</a> · '
         '<a href="historic.json">Historical sources</a> · <a href="extra.json">Additional sources</a> · '
-        '<a href="sources.json">Download inventory</a> · <a href="SHA256SUMS">Site checksums</a>'+notices)
+        '<a href="sources.json">Download inventory</a> · <a href="SHA256SUMS">Site checksums</a>'+local+notices)
     (root/'SHA256SUMS').write_text(stage.inventory(root))
     print('Review bytes',sum(p.stat().st_size for p in root.rglob('*') if p.is_file()))
 

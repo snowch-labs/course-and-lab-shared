@@ -104,8 +104,8 @@ def build(archive, root):
 <h1>Browser Linux {VERSION} · base and C development</h1>
 <p>Review only. The original NOTICE describes the separate rc.2 export.</p>
 <p>This product includes software developed by the NetBSD Foundation, Inc. and its contributors.</p>
-<p><a href="{SOURCE}">Download complete corresponding sources, build files and binaries
-(1.41 GB tar, free without login)</a>. Open index.html after extraction.
+<p><a href="{SOURCE}">Original rc.2 archive with binaries and partial source
+(1.41 GB tar, free without login)</a>. Historical static dependencies are missing. Do not redistribute. Open index.html after extraction.
 Verify SHA-256 <code>{PIN}</code>.</p>
 <p><a href="archive-SHA256SUMS">Archive inventory</a> · <a href="SHA256SUMS">Site checksums</a></p>
 <p>The MIT loader was adapted for optional disk selection. See build/LICENSE.</p>

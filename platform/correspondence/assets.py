@@ -7,12 +7,14 @@ import re
 import subprocess
 import sys
 import tarfile
+import rights
 from inventory import PIN, fingerprint
 
 HERE = Path(__file__).resolve().parent
 REV = '0937c5bde65f49e890de740040a76f2d5d80faea'
 LAYERS = ['base','c-dev','complete','offline','supplement']
-REVIEW = ['historic.json','extra.json','dev.json','history.py','dev.py','extras.py','relink.sh','busybox.sh',
+REVIEW = ['rights.py','copyright-lock.json','static-evidence.json','go-evidence.json',
+          'wasm-evidence.json','attribution.json','RETENTION.md','historic.json','extra.json','dev.json','history.py','dev.py','extras.py','relink.sh','busybox.sh',
           'packages.json','obligations.json','elf.json','inventory.py','scan.py','assets.py','NOTICE.txt','BUILD.txt','delivery.py','launch.mjs']
 ACK = ('NetBSD Foundation, Inc. and its contributors.', 'developed by Bill Paul.',
        'Computing Services at Carnegie Mellon University (http://www.cmu.edu/computing/).')
@@ -40,7 +42,10 @@ def validate(files, data, layer):
     if any(s.encode() not in data('review/NOTICE.txt') for s in ACK):
         raise ValueError('Required acknowledgement missing')
     if layer!='c-dev':
-        for name in ('review/relink.sh','review/busybox.sh','review/dev.py','review/history.py','review/BUILD.txt','review/v64-source.tar',
+        rights.validate(files)
+        for name in ('review/rights.py','review/copyright-lock.json','review/go-evidence.json',
+                     'review/static-evidence.json','review/wasm-evidence.json','review/attribution.json',
+                     'review/relink.sh','review/busybox.sh','review/dev.py','review/history.py','review/BUILD.txt','review/v64-source.tar',
                      'licences/emulator/seabios/seabios.config','licences/emulator/seabios/seabios-debug.config',
                      'build/firmware.py','licences/common-licenses/LGPL-2.1','licences/common-licenses/GPL-2'):
             require(name)
@@ -63,6 +68,8 @@ def validate(files, data, layer):
                     key = 'licences/sources/'+Path(item['path']).name
                     if files.get(key)!=item['sha256']:
                         raise ValueError('Missing or altered historical component '+key)
+    if layer in ('complete','base','offline'):
+        require('licences/sources/linux_6.1.194-1.dsc')
     for name in list(files):
         if not name.endswith('.dsc'):
             continue
@@ -81,6 +88,7 @@ def build(archive, work, repo, out, layers=LAYERS):
         raise ValueError('Unexpected archive')
     out.mkdir(exist_ok=True)
     addition = {'review/'+p:(HERE/p).read_bytes() for p in REVIEW}
+    addition.update(rights.collect(work))
     addition['review/v64-source.tar'] = source_tree(repo)
     if digest(addition['review/v64-source.tar']) != '598bba2e87ab53733704e8b672c33e20f8554c6f38c69767f4359f73cc756a83':
         raise ValueError('Unrecognised source export')

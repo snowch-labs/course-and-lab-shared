@@ -16,6 +16,16 @@ second device entirely. The guest requests verified 256 KiB chunks on demand.
 Disk sizes describe storage, not startup transfer. Both profiles use the
 same 768 MiB memory setting. This does not address cold CPU boot time.
 
+## Source correction review
+
+The original rc.2 archive omits historical incorporated dependencies.
+Do not distribute this runtime. The [correction build](../correspondence/README.md)
+adds the 23 copyright records, corrected source projections, local notices,
+build instructions and links to proposed versioned archives. Use that
+build to assess the intended Pages experience. The tests below exercise
+the pinned original payload and cross-check its inventory against those
+projections. They do not establish legal approval or public availability.
+
 ## Local review
 
 Run from the repository root with Python 3.11+, Node 22+, Chromium and a
@@ -74,12 +84,12 @@ A custom domain needs separate origin and access testing.
   and boots both profiles over real HTTP. This tests deterministic staging
   of existing binaries. The [protected release process](../distribution/RELEASE.md)
   still governs rebuilding and publishing binaries.
-- The candidate occupies 259,345,283 bytes once for both profiles. Check
+- The candidate occupies 259,345,337 bytes once for both profiles. Check
   the complete combined Pages budget including guides and older versions
   before any deployment. No live runtime path is reserved or deployed.
 - The proposed index retains local notices, inventories and build materials.
-  It links to the exact complete archive on GitHub Releases for both Debian
-  source trees. This differs from the approved sibling-directory exporter.
+  The payload-only view labels the original archive as incomplete.
+  The correction preview shows separate source-only downloads. This differs from the approved sibling-directory exporter.
   Confirm equivalent access, applicable licence terms, download size,
   retention, ownership and unauthenticated availability before publication.
   Keep the original arrangement until explicitly approved. Moving to another

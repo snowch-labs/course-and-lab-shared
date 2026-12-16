@@ -3,6 +3,14 @@
 **Recommendation — keep the proposed deployment and new releases on hold.**
 The current offline release has known source omissions. The immediate decision is how to address prior distribution, including whether to suspend downloads pending qualified review. There is no assumed cure period. No changes to the original release or existing sites were made during this work.
 
+## Technical review scope
+
+The second pass used a separate [inventory comparison](reconcile.py) that does not call the archive writer. It reconciled the two profile sets with the complete source inventory and all 901 members of the offline projection against the original plus the corrective supplement. Both sets of tar files were generated from the same verified inputs on one host. This tests deterministic generation and coverage of known files. It cannot prove absence of unidentified incorporated code.
+
+Fresh checks matched all 210 package pins and three installed executables, the 34 archive indexes, Go names, Wasm evidence, both firmware rebuilds and both static rebuild probes. All 23 additional Debian copyright records were extracted directly from the authenticated packaging tarballs. The Go set also matched the earlier per-package digests. The revised site exposes these records and correction build instructions without starting a VM.
+
+**Independent human review remains pending.** The technical recheck was performed within the implementation workstream. No external reviewer was contacted. The non-release decision stands. The signed package changelog corroborates the tini dependency but does not authenticate the separate builder signature. The component register below lists the unresolved rights and exception questions.
+
 ## Evidence, ranked by priority
 
 1. **Confirmed static source mismatch.** The BusyBox executable in the boot archive matches Debian busybox-static 1:1.35.0-4+deb12u1+b1, whose Built-Using names glibc u14. Installed tini-static matches tini 0.19.0-1+b3. The build record and authenticated Debian package changelog identify u12. Normal glibc u15 cannot replace either. The corresponding source candidates retain all three. The separate historical builder signature remains unverified.
@@ -22,13 +30,13 @@ Proposed identifier `v0.1.0-rc.2-sources.1`. Nothing uploaded. Two local builds 
 
 | Archive | Bytes | SHA-256 |
 | --- | ---: | --- |
-| [base-corresponding-source.tar](./inventories/base-corresponding-source.tar.inventory) | 528,189,440 | `eb0b42ac522cc59ffa49859674aa0a254bf8c48f99632de7efedc2452595b880` |
-| [c-dev-corresponding-source.tar](./inventories/c-dev-corresponding-source.tar.inventory) | 684,083,200 | `fed3a487eaab68f6a6aabe6140438e5d9d49a4e33c99059b5bb531df0f6b5985` |
-| [complete-corresponding-source.tar](./inventories/complete-corresponding-source.tar.inventory) | 856,104,960 | `2f37876ad995776ac0078e75dd4e123f9252e741244456fbaf48d36322245b99` |
-| [complete-offline-release.tar](./inventories/complete-offline-release.tar.inventory) | 1,137,274,880 | `4314f7756563c9a2948a12b8bbcc997a4c6c5f718078e6bf993bf678da5729cc` |
-| [supplement-corresponding-source.tar](./inventories/supplement-corresponding-source.tar.inventory) | 80,537,600 | `202cb177bb8400af667136f9ee6da2e048368f3c6bce209322588d75eb40740b` |
+| [base-corresponding-source.tar](./inventories/base-corresponding-source.tar.inventory) | 528,455,680 | `7d829d98061e7375709dde5c7eba62999a968aaf8fea9dc8f32b69c3341f9b78` |
+| [c-dev-corresponding-source.tar](./inventories/c-dev-corresponding-source.tar.inventory) | 684,257,280 | `8059fbdfe19333efe5ca739b3d4e2b2d64b45e7be1ef0d242f14b373bc6f09d1` |
+| [complete-corresponding-source.tar](./inventories/complete-corresponding-source.tar.inventory) | 856,381,440 | `761d2bdb7cd744f7a5e7a911acbac24dcdf7a2454187ddf1fd5d2e225732a18a` |
+| [complete-offline-release.tar](./inventories/complete-offline-release.tar.inventory) | 1,137,541,120 | `9cd38b17d35607ba671df9afd7aff02a59ed7f0c5e586898ef662204b490188f` |
+| [supplement-corresponding-source.tar](./inventories/supplement-corresponding-source.tar.inventory) | 80,803,840 | `7d296b68ffd566abf7a2108bdfa97e067cbc0a70e32d6a0a7d756025c5d612f3` |
 
-Extract into separate empty directories using a hardlink-aware tar. Run `sha256sum -c SHA256SUMS` within each directory. Preserve conventional Debian filenames, including shared original tarballs. Copy a linked file separately before editing. Zstandard level 1 reduced the complete source tar to 830,642,339 bytes. Plain tar keeps the proposed extraction simpler.
+Extract into separate empty directories using a hardlink-aware tar. Run `sha256sum -c SHA256SUMS` within each directory. Preserve conventional Debian filenames, including shared original tarballs. Copy a linked file separately before editing. Zstandard level 1 reduced the complete source tar to 830,765,417 bytes. Plain tar keeps the proposed extraction simpler.
 
 ## Component register
 
@@ -38,12 +46,12 @@ The table captures review decisions and remaining questions. The evidence above 
 | --- | --- | --- | --- | --- |
 | Linux and BusyBox | GPL-2.0 and file-level exceptions | boot.cpio, linux.bin and modules | Keep original sources, Debian patches, configs, scripts and terms together. Include linux 6.1.194-1 alongside linux-signed-amd64. BusyBox also incorporates u14. | open: verify exact static build route and GPL/LGPL combination |
 | glibc | LGPL-2.1 and component exceptions | loader, shared libraries, development archives and static copies | Include glibc u12, u14 and u15. Allow library changes, debugging and relinking. Provide reusable objects or corresponding application source and scripts as applicable. | open: validate each static consumer |
-| tini | MIT plus incorporated glibc | usr/bin/tini and usr/bin/tini-static | Keep copyright and permission notice. Ship u12 and instructions for relinking the static variant. | open: authenticate historical build record and Debian rebuild |
-| SeaBIOS | LGPL-3.0 with component GPL terms | both replacement ROMs | Retain source, both configurations, scripts and terms. Preserve replacement and debugging rights. | verify retained files and allow local rebuild |
+| tini | MIT plus incorporated glibc | usr/bin/tini and usr/bin/tini-static | Keep copyright and permission notice. Ship u12 and instructions for relinking the static variant. | open: signed package changelog confirms u12, verify builder signature and exact rebuild |
+| SeaBIOS | LGPL-3.0 with component GPL terms | both replacement ROMs | Retain source, both configurations, scripts and terms. Preserve replacement and debugging rights. | both ROMs reproduced, preserve local rebuild rights |
 | v64 | BSD-2-Clause, MIT and bundled terms | libv86.mjs and v86.wasm | Keep both licences, SoftFloat and Zstandard notices, generators and local changes. Reference the exact upstream revision. | open: generated output and embedded dependency closure |
-| Rust library | MIT and applicable third-party terms | Wasm code compiled with Rust 1.97.0 | Retain Rust copyright inventory and texts, including applicable Apache-2.0 and LLVM exceptions. | open: link and compiler-builtins scope |
-| runc | Apache-2.0 and dependency-specific terms | gpu-infra usr/sbin/runc | Include Apache text, applicable notices and all 21 Built-Using inputs pending review. Go compiler tools and documentation generators are not automatically linked. | open: Go symbol, module and notice attribution |
-| GCC and binutils | GPL-3.0, GCC Runtime Library Exception and file-specific terms | C tools and runtime archives | Include source and toolchain build files. Apply the exception only to covered runtime files and eligible compilation processes. | open: individual archive members |
+| Rust library | MIT and applicable third-party terms | Wasm code compiled with Rust 1.97.0 | Retain Rust copyright inventory and texts, including applicable Apache-2.0 and LLVM exceptions. | open: dlmalloc and hashbrown notices matched, review libm, stdarch and compiler-builtins |
+| runc | Apache-2.0 and dependency-specific terms | gpu-infra usr/sbin/runc | Include Apache text, applicable notices and all 21 Built-Using inputs pending review. Go compiler tools and documentation generators are not automatically linked. | open: 18 name matches, 21 sources and copyright files included, verify upstream notices |
+| GCC and binutils | GPL-3.0, GCC Runtime Library Exception and file-specific terms | C tools and runtime archives | Include source and toolchain build files. Apply the exception only to covered runtime files and eligible compilation processes. | open: 34 archives traced to packages, review 4843 member entries for exceptions |
 | LLVM and Clang | Apache-2.0 with LLVM exceptions and component terms | C compiler and shared libraries | Retain licence, applicable notices, modifications and file-specific terms. Exceptions are scoped. | open: embedded support code |
 | Berkeley DB | Sleepycat and file-specific terms | usr/lib/x86_64-linux-gnu/libdb-5.3.so | Retain copyright and conditions. Check source availability for programs using the library including SASL database modules. | open: downstream linked application scope |
 | Cyrus SASL | CMU BSD-4-Clause and file-specific terms | libsasl2.so.2.0.25 exports sasl_client_init and sasl_server_init | Retain CMU statement for every redistribution. Check the separate plugin and utility terms. | acknowledge |
@@ -63,7 +71,7 @@ See [the correction sequence, retention responsibilities and proposed public wor
 
 ## Verification status
 
-Nine local review tests passed with the generated assets and website. Negative cases covered historical substitutions, missing source parts, missing licence or build materials, profile coverage, wrong links, changes to the site even after regenerating checksums and loss of retained sources. Redirect and future anonymous download checks used fixtures. The real original release download and local browser tests are separate checks. No new public downloads exist.
+Eleven local review tests passed with the generated assets and website. Negative cases covered historical substitutions, missing source parts, missing licence or build materials, profile coverage, wrong links, changes to the site even after regenerating checksums and loss of retained sources. Redirect and future anonymous download checks used fixtures. The real original release download and local browser tests are separate checks. No new public downloads exist.
 
 The local preflight suite ran 18 distribution tests, five CI tests including the offline review suite, ten C layer tests, six Node tests and the minimal browser exercise. The two review tests requiring local assets and the private site skip in fixture-only CI. Those two passed in the full local run. No protected release workflow was dispatched.
 
