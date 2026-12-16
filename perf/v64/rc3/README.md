@@ -185,4 +185,40 @@ Share within one trusted page and one exact release only. Drop the pool
 when changing releases, after fatal failure or when ending the session.
 The experiments do not prove isolation between untrusted scripts.
 
-Remaining fresh boot work includes the simultaneous guest and phase traces.
+## Same-page reuse
+
+The first cycle attempt stopped after about 100 s with no progress
+reported beyond emulator start. The stop closed the browser. Its exact
+cause is unknown. Record the prompt and agent banner independently,
+then allow 150 ms before a serial ping. That delay is inside the timings.
+The next cycle passed Python arithmetic, invalid C diagnostics, a repaired
+GCC build, Clang, pkg-config, teardown and a clean second environment.
+
+A single trusted page can retain immutable data in a pool bound to the
+absolute manifest URL and pin. Each VM still verifies the manifest.
+Keep WebAssembly instances, memory, boot input copies, terminal streams,
+host files and guest writable state private. The cycle reused one compiled
+module. The second shell still took 41.92 s from request versus 44.88 s
+for the first. RSS at the final observation was 1,444 MiB after both
+guests stopped, near the 1,475 MiB peak. Investigate references and
+delayed collection before reusing across many resets. No forced GC here.
+
+Boot plus probes consumed 38 parts. Running isolated Python arithmetic
+raised that to 57 without requesting a GCC phase. It used the C profile,
+including Python files on the development disk. A future Python layer
+needs its own trace and source mapping. It cannot assume a base-only
+guest supplies Python.
+
+Two simultaneous guests on one page used 38 distinct parts. Chromium
+already coalesced disk transfers. Pooling cut logical disk reads from 76
+to 38 and overall hash calls from 90 to 46. It reduced measured encoded
+response bodies from 35,471,137 to 27,215,713 bytes including non-disk
+inputs. One explicit module compilation served both instead of calling
+instantiate with bytes per guest. The browser may optimise either path.
+Time until both prompts answered moved from 87.93 to 86.28 s and peak
+renderer RSS from 1,038 to 1,002 MiB. A single trial each with overlapping
+review checks does not establish a speed or memory win. Both guest pairs
+passed identity, sampled randomness, host file and guest file probes.
+These observations are regression checks, not a security boundary.
+
+Remaining work includes the four-guest trial and boot stage timeline.

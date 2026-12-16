@@ -84,12 +84,16 @@ module.exports = async function machines({origin, donor, pin, count, strategy, s
     if (fresh) {
       await emit(id,'emulator-started');
       await new Promise(resolve=>{
-        let agent = false;
-        const ready = ()=>{ if (agent && /# $/.test(tty)) resolve(); };
-        reply = text=>{ if (text.includes('AGENT-READY')) agent=true; ready(); };
+        let agent = false, prompt = false;
+        const ready = ()=>{
+          if (!prompt && /# $/.test(tty)) { prompt = true; void emit(id,'prompt'); }
+          if (agent && prompt) resolve();
+        };
+        reply = text=>{ if (text.includes('AGENT-READY')) { agent=true; void emit(id,'agent-banner'); } ready(); };
         serial = ready;
       });
     } else await emit(id,'snapshot-restored');
+    if (fresh) await delay(150);
     const agent = await ping();
     await emit(id,'agent-ready');
     if (gated) await window.prepareGuest(vm,agentCommand,id);
