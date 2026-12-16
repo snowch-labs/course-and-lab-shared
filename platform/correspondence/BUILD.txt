@@ -1,0 +1,62 @@
+Private review build • original runtime v0.1.0-rc.2
+Do not publish this draft. See review/NOTICE.txt and review/obligations.json.
+This copy supplements the historical NOTICE.md; the original is unchanged.
+
+The base archive includes original guest build inputs and optional disk source
+materials. The C supplement needs base. Use the complete archive for both.
+The corrective supplement requires the original rc.2 source and build files.
+Extract each tar into its own empty directory using a hardlink-aware tar.
+Check sha256sum -c SHA256SUMS there. Work from a separate writable copy.
+Hardlinked identical files must be copied separately before in-place editing.
+Do not edit a linked file in place. Conventional .dsc filenames and Debian
+source packages are preserved. Extract packages with dpkg-source -x FILE.dsc.
+For glibc keep glibc_2.36.orig.tar.xz next to each revision's descriptor
+and Debian tar. debian/patches, debian/sysdeps and debian/rules are retained.
+Use the version-specific Build-Depends, build in isolated Debian environments,
+and run dpkg-buildpackage -b -uc -us for a replacement library package.
+
+In the base or complete extraction, from review/ on Debian amd64 with GCC,
+Python 3.11+, dpkg-dev, make, binutils, sqv and debian-archive-keyring:
+  work=$(mktemp -d)
+  python3 -B history.py "$work"
+  python3 -B dev.py "$work"
+  cmp historic.json "$work/historic.json"
+  cmp dev.json "$work/dev.json"
+  bash relink.sh "$work" ../licences/sources
+  bash busybox.sh "$work" ../licences/sources /path/to/linux-libc-dev.deb
+Use the rc.2 linux-libc-dev 6.1.194-1 amd64 development package identified in
+packages.json. Use a clean copy of the scripts with alternate sysroot paths
+when relinking with your own modified library. The scripts verify original
+input pins for the baseline. Keep the objects and links in the work directory.
+These are source rebuild probes, not byte-equivalence claims about Debian.
+For Debian packaging use the source package's debian/rules, including
+the static flavour. Replace the binary in a fresh local guest build, regenerate
+the disk, manifest and your own trusted loader pins. Preserve notices.
+
+The selected v64 source is from 0937c5bde65f49e890de740040a76f2d5d80faea.
+Extract review/v64-source.tar into an empty directory and apply the six
+build/platform/machine/v64/patches/*.patch with git apply in filename order.
+The upstream precompiled firmware is deliberately omitted. Use the pinned
+tools and make targets from build/platform/machine/v64/build.sh, then the
+replacement SeaBIOS build in build/firmware.py. The historical script expects
+a Git checkout for its original revision guard. Use that route for comparison.
+Consult licences/emulator/manifest.json for the final ROMs and runtime outputs.
+
+For the additional static reproduction test, use a separate working
+directory with execution enabled and no spaces in its absolute path.
+Use the original published rc.2 inventory after verifying that tar's
+SHA-256. Place its SHA256SUMS in the working directory as
+archive-SHA256SUMS. The inventory.py audit places both installed
+executables there. Run dev.py as above to obtain verified development
+packages. The final argument is the directory of rc.2 Debian package
+inputs named by SHA-256 as in packages.json. Run on Debian amd64.
+
+  python3 -B rebuild.py "$work" ../licences/sources "$cache"
+
+Compare the installed and rebuilt hashes, selected sysroots and archive
+member names in "$work/rebuild.json" with review/rebuild.json. This
+uses GCC 12, binutils 2.40 and rc.2 Linux headers. It reconstructs
+executables, not the original .deb files. The tini-static check requires
+all bytes to match. For BusyBox the full file digests are reported and
+comparison copies omit .gnu_debuglink and .note.gnu.build-id. Never use
+those copies or comparison digests to verify or distribute a release.

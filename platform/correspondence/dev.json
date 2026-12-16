@@ -1,0 +1,26 @@
+{
+  "proposed": {
+    "index": {
+      "InRelease": "c2492f86213bbf77f540f9d614de245f69d14ab5c1ecadf8fb17fa1ab11d1f21",
+      "pins": {
+        "main/binary-amd64/Packages.xz": "250a677e5ca7be3cfd821f8f397d01c032aae38c47c346408b4e80e430756653",
+        "main/source/Sources.xz": "e3f5ba836759ebfe9c3c8514aa405f42555235ad7247b6fc9498c99f47464bcd"
+      },
+      "url": "https://snapshot.debian.org/archive/debian/20250620T000000Z/dists/bookworm-proposed-updates/"
+    },
+    "sha256": "3e4ccb27411be8d18e5e4a0389f3b4cc14096c726157478f9d65b68f68beda14",
+    "url": "https://snapshot.debian.org/archive/debian/20250620T000000Z/pool/main/g/glibc/libc6-dev_2.36-9+deb12u12_amd64.deb"
+  },
+  "u14": {
+    "index": {
+      "InRelease": "7733619f41f413ed7a2d62cecdabd659dd4e597fffa8e00bbaca1b4d27b1ea23",
+      "pins": {
+        "main/binary-amd64/Packages.xz": "62d555a3a8be1d6de520fcd497ae85f2317c6dbb1249976e07720043e77b85d8",
+        "main/source/Sources.xz": "0c6d2ee5ebec81f15283130bc2560e46715a65e21ba69ca58e0617dd8293326c"
+      },
+      "url": "https://snapshot.debian.org/archive/debian/20260615T000000Z/dists/bookworm/"
+    },
+    "sha256": "0218fc2befcd784c1b0c6292c0a137ce89fad054efaa579ad083bee0f2c01aae",
+    "url": "https://snapshot.debian.org/archive/debian/20260615T000000Z/pool/main/g/glibc/libc6-dev_2.36-9+deb12u14_amd64.deb"
+  }
+}

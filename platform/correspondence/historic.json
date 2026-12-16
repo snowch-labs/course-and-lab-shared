@@ -1,0 +1,60 @@
+{
+  "buildinfo": {
+    "sha256": "9ba8f9d5fde1926d52ee787637a7b1107fae26ca4f771496452014a4518960c1",
+    "url": "https://buildinfos.debian.net/buildinfo-pool/t/tini/tini_0.19.0-1+b3_amd64.buildinfo"
+  },
+  "files": {
+    "glibc 2.36-9+deb12u12": [
+      {
+        "path": "pool/main/g/glibc/glibc_2.36-9+deb12u12.dsc",
+        "sha256": "c9867c331e63242d2be60e6eabd9f23a6467a3ce2dae0e3147d78902aa8befd8",
+        "size": 9765
+      },
+      {
+        "path": "pool/main/g/glibc/glibc_2.36.orig.tar.xz",
+        "sha256": "a543c02070d46ccaf866957efd13f10c924daa74c86a90a0254db09a92a708ee",
+        "size": 19363988
+      },
+      {
+        "path": "pool/main/g/glibc/glibc_2.36-9+deb12u12.debian.tar.xz",
+        "sha256": "43f46d33143055f6b6d64653f7aa6af5a1633141208429cc4fb45f08c75030be",
+        "size": 906136
+      }
+    ],
+    "glibc 2.36-9+deb12u14": [
+      {
+        "path": "pool/main/g/glibc/glibc_2.36-9+deb12u14.dsc",
+        "sha256": "cfe1f0b8dc1fa211ce5a45b3725cc38b29f88667f1140ebdca6de35cf9c6f1fd",
+        "size": 9765
+      },
+      {
+        "path": "pool/main/g/glibc/glibc_2.36.orig.tar.xz",
+        "sha256": "a543c02070d46ccaf866957efd13f10c924daa74c86a90a0254db09a92a708ee",
+        "size": 19363988
+      },
+      {
+        "path": "pool/main/g/glibc/glibc_2.36-9+deb12u14.debian.tar.xz",
+        "sha256": "cf4ac9cd98185452cae3ef34e2e4ee12753e3d93fd0c62c61396d4a47eec902f",
+        "size": 918488
+      }
+    ]
+  },
+  "releases": {
+    "u12": {
+      "InRelease": "f80280072dce30028d40c96c9d2fbb29d81213651ef2928fdf7f8e9de3e717f3",
+      "pins": {
+        "main/binary-amd64/Packages.xz": "3df8d07aeded5e65d9847edfa120fa5b216bbd8e0f7f048dfefe6905e4a12011",
+        "main/source/Sources.xz": "0fca0ec536f4bc206306f00f83966313f9cb5ab0914a669c4b8e9571c77a50e9"
+      },
+      "url": "https://snapshot.debian.org/archive/debian/20251001T000000Z/dists/bookworm/"
+    },
+    "u14": {
+      "InRelease": "7733619f41f413ed7a2d62cecdabd659dd4e597fffa8e00bbaca1b4d27b1ea23",
+      "pins": {
+        "main/binary-amd64/Packages.xz": "62d555a3a8be1d6de520fcd497ae85f2317c6dbb1249976e07720043e77b85d8",
+        "main/source/Sources.xz": "0c6d2ee5ebec81f15283130bc2560e46715a65e21ba69ca58e0617dd8293326c"
+      },
+      "url": "https://snapshot.debian.org/archive/debian/20260615T000000Z/dists/bookworm/"
+    }
+  }
+}

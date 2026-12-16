@@ -1,0 +1,27 @@
+Browser Linux v64 • private source correction review for v0.1.0-rc.2
+These materials supplement the original release. They do not replace it.
+Upstream authors retain their rights. The project MIT licence covers only
+original project code. See the package inventories, notices and complete
+licence texts in licences/ and licences/c-dev/.
+
+This product includes software developed by the NetBSD Foundation, Inc. and its contributors.
+This product includes software developed by Bill Paul.
+This product includes software developed by Computing Services at Carnegie Mellon University (http://www.cmu.edu/computing/).
+
+The C development profile also requires the base source materials.
+Choose the complete source download for standalone use. Extract using
+tar -xf FILE.tar in an empty directory. Check sha256sum -c SHA256SUMS.
+Use dpkg-source -x FILE.dsc with the original files beside the descriptor.
+See NOTICE.md for the historical build instructions and review/ for changes.
+You may modify and replace covered libraries, relink locally and reverse
+engineer for debugging those modifications under the applicable terms.
+Production integrity pins do not restrict these rights. Rebuild locally,
+generate fresh hashes and use your own trusted loader for modified files.
+This review copy has unresolved source and attribution checks.
+
+The original rc.2 archive lacks historical sources. For this review,
+licences/incorporated/ contains the Debian copyright records for both
+historical glibc revisions and all 21 runc inputs. The C supplement uses
+these records from base. See review/ for file evidence and open questions.
+The original offline index and NOTICE describe only the historical inputs.
+Use this notice and the top-level SHA256SUMS for the corrected review tree.

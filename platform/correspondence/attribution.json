@@ -1,0 +1,714 @@
+{
+  "binaries": {
+    "base/usr/lib/x86_64-linux-gnu/libbsd.so.0.11.7": {
+      "imports": [
+        "getopt@GLIBC_2.2.5"
+      ],
+      "needed": [
+        "libmd.so.0",
+        "libc.so.6"
+      ],
+      "sha256": "c34693b27401e6e74d7ac32184c79bfb0cca936d3b1be990d435124a6a5686f5"
+    },
+    "base/usr/lib/x86_64-linux-gnu/libkrb5.so.3.3": {
+      "imports": [
+        "strcasecmp@GLIBC_2.2.5",
+        "mkstemp@GLIBC_2.2.5",
+        "strptime@GLIBC_2.2.5"
+      ],
+      "needed": [
+        "libk5crypto.so.3",
+        "libcom_err.so.2",
+        "libkrb5support.so.0",
+        "libkeyutils.so.1",
+        "libresolv.so.2",
+        "libc.so.6"
+      ],
+      "sha256": "47b51d738881cbab3825dfcf8eb69fc64922a60d67609bb55b3f46e69276d572"
+    },
+    "base/usr/lib/x86_64-linux-gnu/libkrb5support.so.0.1": {
+      "imports": [],
+      "needed": [
+        "libc.so.6"
+      ],
+      "sha256": "2feeee09768665c44514696ef3b919426fc6f4726f8868e3d9a8885b7137215d"
+    },
+    "base/usr/lib/x86_64-linux-gnu/libwrap.so.0.7.6": {
+      "imports": [
+        "strcasecmp@GLIBC_2.2.5"
+      ],
+      "needed": [
+        "libnsl.so.2",
+        "libc.so.6"
+      ],
+      "sha256": "a70a64b47727f5e98a6d5b9851314b215996605b571ea666653579aec2a97ce1"
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/libsasl2.so.2.0.25": {
+      "imports": [
+        "strcasecmp@GLIBC_2.2.5"
+      ],
+      "needed": [
+        "libc.so.6"
+      ],
+      "sha256": "9fac7590786af72cfa96d85dc42aa389baa4f2dbc0a3ef01588bdf6d57c8bb85"
+    },
+    "c-dev/usr/lib/x86_64-linux-gnu/sasl2/libsasldb.so.2.0.25": {
+      "imports": [
+        "strcasecmp@GLIBC_2.2.5"
+      ],
+      "needed": [
+        "libdb-5.3.so",
+        "libc.so.6"
+      ],
+      "sha256": "4b4f4cfe4632f2119e31a4d3403cbb03843db9d72facbd16a7a5b2da8585a7b6"
+    }
+  },
+  "sources": {
+    "cyrus-sasl-2.1.28/common/Makefile.am": {
+      "sha256": "cf0eaa30e3b889a92556af7f1a6db5c183f277e85cda56aea5c88935e6ead718",
+      "signals": [
+        "compatibility"
+      ]
+    },
+    "cyrus-sasl-2.1.28/common/crypto-compat.c": {
+      "sha256": "6a7302d5912e56c852b944a8cbfbb451d860ccd4e05bbabb6a34423fd9071536",
+      "signals": [
+        "compatibility"
+      ]
+    },
+    "cyrus-sasl-2.1.28/common/crypto-compat.h": {
+      "sha256": "25deaff1f5a67f8371c2a6b02d026e28d68a6b0af27ea6e2b200c1c4a91c4915",
+      "signals": [
+        "compatibility"
+      ]
+    },
+    "cyrus-sasl-2.1.28/include/Makefile.am": {
+      "sha256": "cc40c4d147056133ebbf775737dcb88fcf276378ceb01188bbf86ce811e46723",
+      "signals": [
+        "generator"
+      ]
+    },
+    "cyrus-sasl-2.1.28/include/exits.h": {
+      "sha256": "4d0eaa701de793a14743bf35f77355ef04f5ae84bb4135bf9de5244026dd92f4",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "cyrus-sasl-2.1.28/include/makemd5.c": {
+      "sha256": "dfb8c91e49857ac07a4b23dfebfd4b720e44fe700f6059b855f1337675a428ac",
+      "signals": [
+        "advertising",
+        "KTH"
+      ]
+    },
+    "cyrus-sasl-2.1.28/lib/getsubopt.c": {
+      "sha256": "048703a4e9f4c649bee7d28c86e1c58b166075109e9adfa0eb5dda5a771999df",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "cyrus-sasl-2.1.28/plugins/Makefile.am": {
+      "sha256": "0e8c4dc193a0d61ed44ae7bfef90a059ef65cd4a458a8845d9139054f1eb3a60",
+      "signals": [
+        "compatibility",
+        "database"
+      ]
+    },
+    "cyrus-sasl-2.1.28/plugins/ntlm.c": {
+      "sha256": "7f9972c12aa945c1cbe9c565f5589243beeaf536af61bbe8ed67c84128d086f1",
+      "signals": [
+        "compatibility"
+      ]
+    },
+    "cyrus-sasl-2.1.28/plugins/passdss.c": {
+      "sha256": "b2aa9d1f4b3616ae34e0da91b9898b630f9c7166e7eced6b64751e402079e75b",
+      "signals": [
+        "compatibility"
+      ]
+    },
+    "cyrus-sasl-2.1.28/plugins/srp.c": {
+      "sha256": "2eec5fbbd923ea983b307c2b2a740dc8d78b7b8ae7074ef901c7df5167b45434",
+      "signals": [
+        "compatibility"
+      ]
+    },
+    "cyrus-sasl-2.1.28/saslauthd/Makefile.am": {
+      "sha256": "dafe1c5f9c6c7aaeb8d2533e091f1d75c61720bbc693dd51d9be06bdd8c18da9",
+      "signals": [
+        "compatibility"
+      ]
+    },
+    "cyrus-sasl-2.1.28/saslauthd/lak.c": {
+      "sha256": "f90522a0baf6e877f15334fb029f504c470d65469b5e8bb764b17c0d090d523e",
+      "signals": [
+        "compatibility"
+      ]
+    },
+    "cyrus-sasl-2.1.28/sasldb/Makefile.am": {
+      "sha256": "ea2da88a1443bf83e87318102b2f8dd93e75075f263532b33f4b72065d0e82c7",
+      "signals": [
+        "database"
+      ]
+    },
+    "krb5-1.20.1/src/clients/ksu/authorization.c": {
+      "sha256": "50e8928807258fc3a5c477bf46d0a5c3a455352a4b41ec9392762c4f1ba0b645",
+      "signals": [
+        "USC"
+      ]
+    },
+    "krb5-1.20.1/src/clients/ksu/ccache.c": {
+      "sha256": "3037dee5e532c43a16b15d4e55b6b8fe0e59a52ae6e7feea723370601363b827",
+      "signals": [
+        "USC"
+      ]
+    },
+    "krb5-1.20.1/src/clients/ksu/heuristic.c": {
+      "sha256": "1caeb04cdb58222583f79e72e19111fa8489f1b50a10f397e3392ed9f0e81efb",
+      "signals": [
+        "USC"
+      ]
+    },
+    "krb5-1.20.1/src/clients/ksu/krb_auth_su.c": {
+      "sha256": "70781e9c6696b2d2145c6040090f75b10e08c2ee5c85073d6a2a335f2650ac97",
+      "signals": [
+        "USC"
+      ]
+    },
+    "krb5-1.20.1/src/clients/ksu/ksu.h": {
+      "sha256": "77f9345823a5f2f037f1676740666d0d84d22f46afb5a5a7ecf20ed1d907697b",
+      "signals": [
+        "USC"
+      ]
+    },
+    "krb5-1.20.1/src/clients/ksu/main.c": {
+      "sha256": "0c4f89d3c7a556a24b21aeb49dbf7cc5cd5244fe91cd932782ba165ed015c871",
+      "signals": [
+        "USC"
+      ]
+    },
+    "krb5-1.20.1/src/include/k5-base64.h": {
+      "sha256": "92640867ccc169887ebac45b02acd0bcdc6c25bd6603bb601de335ef637f6d53",
+      "signals": [
+        "KTH"
+      ]
+    },
+    "krb5-1.20.1/src/include/k5-json.h": {
+      "sha256": "fc8ec2731f7b15db0f5f8d1b83f35e18c577d74d3d9f5aed61463c9d10a3579b",
+      "signals": [
+        "KTH"
+      ]
+    },
+    "krb5-1.20.1/src/kadmin/dbutil/strtok.c": {
+      "sha256": "b4a20485623bc26e2a8aedf8671081e3353220535e8017dcf54a27441115df8f",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/lib/apputils/daemon.c": {
+      "sha256": "60310580a0fbc8e11aabb2b04134e0c8745bec402d92639dcb391ad14a055c0a",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/lib/crypto/builtin/sha2/sha2.h": {
+      "sha256": "8e4cc9e5ec5af538d0e6293940c1dcf87dc12a5a6c96544858eb6d0e977cd922",
+      "signals": [
+        "KTH"
+      ]
+    },
+    "krb5-1.20.1/src/lib/crypto/builtin/sha2/sha256.c": {
+      "sha256": "950f25c9bf197e63c1724245a8830ef2febdb0d973b6888d156b7ba17639b3c4",
+      "signals": [
+        "KTH"
+      ]
+    },
+    "krb5-1.20.1/src/lib/crypto/builtin/sha2/sha512.c": {
+      "sha256": "97244b7ed14cab4f6ca00aaf156e69583da4fbf546b1b3aed3940ac8728eb3e7",
+      "signals": [
+        "KTH"
+      ]
+    },
+    "krb5-1.20.1/src/lib/crypto/crypto_tests/t_mdcksum.c": {
+      "sha256": "e1d957bc3a7f471642226444cd3daac0f5497d7d821b6d0063a608969da68ab8",
+      "signals": [
+        "compatibility"
+      ]
+    },
+    "krb5-1.20.1/src/lib/crypto/crypto_tests/t_sha2.c": {
+      "sha256": "36c7ee5fce1f9a4b80edeb1e564b70238203318bde9bc1b35b2d8762c671d4b8",
+      "signals": [
+        "KTH"
+      ]
+    },
+    "krb5-1.20.1/src/lib/krb5/ccache/kcmrpc.defs": {
+      "sha256": "f14e2991444cf6a35450be389e05fefa34b9da4ae0b7dd62a0e8ba198150159f",
+      "signals": [
+        "KTH"
+      ]
+    },
+    "krb5-1.20.1/src/lib/krb5/krb/strptime.c": {
+      "sha256": "caaddd624afc888198bbcd8a8f72c48640567b6abf853779968cb6de36539e35",
+      "signals": [
+        "advertising",
+        "NetBSD"
+      ]
+    },
+    "krb5-1.20.1/src/lib/krb5/krb/t_pac.c": {
+      "sha256": "9856c8dddfdb4738716a0cd0394e5f4d5a1f3baac756509154f2f341bedf2dd7",
+      "signals": [
+        "KTH"
+      ]
+    },
+    "krb5-1.20.1/src/lib/krb5/krb/t_princ.c": {
+      "sha256": "892338e8d0b42942eebedcc68df22b3c05a71301a8472effb70c57c84f970aa8",
+      "signals": [
+        "KTH"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/btree/bt_close.c": {
+      "sha256": "ce56bc3c052066872552c3c4c6dbb4031824eaa4500de5c8514244287737a3aa",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/btree/bt_conv.c": {
+      "sha256": "bcd6cda0e5d1a90aef468802fe9c29fdf9f1b8fa01547ca3ba6731cd8765f397",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/btree/bt_debug.c": {
+      "sha256": "f69faf4ba0b870e252e52e884d750bcb5522a57e573f27cd3fc8c1ba32df1d88",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/btree/bt_delete.c": {
+      "sha256": "0fb4ee95e80f965baae2178914245185101286d3156c0bc3b25da5ae8c1231b2",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/btree/bt_get.c": {
+      "sha256": "0d7cef71fa5ccb32bc848cbb6c32f8b1f7e977d5372c7d65e2d5a9f054ce43c1",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/btree/bt_open.c": {
+      "sha256": "c25e4a0612bb7f77e0d45a352a7a1a400089ef93a0eb3f6afe6954c8ea56404c",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/btree/bt_overflow.c": {
+      "sha256": "398c3aaf369af00c8bd6aed75d5d475588998e9cdd78aa9805feee74c4887a2a",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/btree/bt_page.c": {
+      "sha256": "ba726823d2c34c8c276c4dfa3f4b5c88c47d8a35073c297791743014deed9f16",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/btree/bt_put.c": {
+      "sha256": "1637e76c48394ea3b76ffce086e6abab3ae84a8086783eae68cffc5332229080",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/btree/bt_search.c": {
+      "sha256": "ce0128fb2a9c11889993ef618cb0d040ee10fe6451f5fbd6d61f91f13258c58d",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/btree/bt_seq.c": {
+      "sha256": "d004b29baa4b14db0a197e3db65ef66428f06e95c516c80b6f6481e3f28c59da",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/btree/bt_split.c": {
+      "sha256": "d4d8bd57c5ad3df8b99e6504bcd4420b1c32bc6740af66d41fb5ec7c7c64e9af",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/btree/bt_utils.c": {
+      "sha256": "17b8ce22241d230ff92aeee1c95ab572ab8a6dbd9d01655d8a73be6d7efbcc94",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/btree/btree.h": {
+      "sha256": "098e8ed424f42e76b70c4aff6aea51d4f1efcac56df1e6fc5d69a2378a1d9bb3",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/btree/extern.h": {
+      "sha256": "f225ed0fc5a4f02bff8b6979d23dc8272c1e06b91523956f7ca5f9f547555454",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/db/db.c": {
+      "sha256": "9584dcd45823cbfb1951b1674169ef1d791ac23075fc604f252714eec74544ad",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/hash/dbm.c": {
+      "sha256": "48aae5f24a3649ae52ddd019ad73a6713dbb948338e01ca2306cd7cdbe2d4a3a",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/hash/extern.h": {
+      "sha256": "4aa0040653b9073384df1a522f5d03c23deee59edf22131e344033881afe813e",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/hash/hash.c": {
+      "sha256": "22e019e48f3ae6778db573b364a6a0e8a5014ecfd9f7abb3346ac828cb6c9b62",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/hash/hash.h": {
+      "sha256": "f10ac9bfb8dfc5faaa47687b0d8020f95b7da8d6cdba8931efb5ba240941cbb3",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/hash/hash_bigkey.c": {
+      "sha256": "794f3abf2a3ee3d389a063b3b5949765333d28d477870359ec0af8aba6ab4c5f",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/hash/hash_debug.c": {
+      "sha256": "dbeeb6915e1be533ae89cbb3bb973038ffc3cc47f421be26530ea62d8994dbf7",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/hash/hash_func.c": {
+      "sha256": "a2b6c7a599cee8283c166b5c3c910417ba1145973f4bbfa60b07e42006102db4",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/hash/hash_log2.c": {
+      "sha256": "da8356ec4aca30c425ea0bee58e0d64b51a26779b5d40d3a4d8d388841d78399",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/hash/hash_page.c": {
+      "sha256": "98a332ffd6f76031b9d93e0aaa410ea52ff33d388644887b6ea1816311aba773",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/hash/hsearch.c": {
+      "sha256": "f8b1a3fa10da4940cc59dee2ef371a2fa544eb7c57b9e309d862dd4f8950775a",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/hash/page.h": {
+      "sha256": "703d85dd063854cd7bcd0e62fee5e563e546f4a42eef9d96e5d7490f0ce675a8",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/hash/search.h": {
+      "sha256": "72245a22188e825d992b800d06c3ea91d831507e4d1d3d76ec8fd2c1b3db7ed4",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/include/db-int.h": {
+      "sha256": "ea620d965ddb95f0108d04e341b55ad29afd0165394f550902ba4035ce40a447",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/include/db-ndbm.h": {
+      "sha256": "d9e1746f4e65a04ff864820e68daf6b9b041142a5d34abb195a404e7a0e329f2",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/include/db-queue.h": {
+      "sha256": "16f5f6e1b0e8f9c5fd8ebcc3dd2eda3a777e01c9cd0e48857c9e42fbcd1a8b31",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/mpool/mpool.c": {
+      "sha256": "50a05d3e93e6f091f5781c886c44d859875085e48081ad6d254693292a44379b",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/mpool/mpool.h": {
+      "sha256": "80e362640edc853961f9de22ccc136464dc86d3de3e35f3270fe999a0f5106ba",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/recno/extern.h": {
+      "sha256": "3c24392332be2f096b8df158ead311651755a99f2ef9b69df870760323a7dff4",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/recno/rec_close.c": {
+      "sha256": "712edc78961df9a222f7cc8dd3e4518fac5cd911a4bc681da40cba27fce2edd5",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/recno/rec_delete.c": {
+      "sha256": "39510b6f0eeb7b725e916d9edf0cb4f87587aef01ed74fc171b32a108463db37",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/recno/rec_get.c": {
+      "sha256": "8c749a30c64a5ffc8fb93915d35097b23183681ab6322168cbc1df25e5a9f265",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/recno/rec_open.c": {
+      "sha256": "025208f39fbe49562ce93ed9a51d8b0fafe0713696194b55cb5c008b6d83a982",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/recno/rec_put.c": {
+      "sha256": "17223d8f7c68d5b1baec820cdf1d1e0f6353c1bbfdc83d5536ee31da8f88ae63",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/recno/rec_search.c": {
+      "sha256": "e27942b7fdf2c0c41673d36f10fd50c5dfbada7f8c0bf65e120a89e16ccdb4f4",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/recno/rec_seq.c": {
+      "sha256": "b2a401d59254d5cb1a35e76a8b0c3ae212df76324e64c45a81f14f130f24e1a9",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/recno/rec_utils.c": {
+      "sha256": "1547a3238e6d9b906243110118c409c204584ab19c197b4e9fb4ea659f0d011d",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/recno/recno.h": {
+      "sha256": "ea4d6e8175c4bb3c3daf29ee4c66a72c541bc7860b76558b09060a448936c0bd",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/test/btree.tests/main.c": {
+      "sha256": "def40cd4432cb8ef55cd233517a0a4d4554814bb8390465bd3634eea4c641502",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/test/dbtest.c": {
+      "sha256": "d16dfd70740914d12b0c4e0bcc258a05820c1dbf26236f14ccf8e84875062308",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/test/hash1.tests/driver2.c": {
+      "sha256": "75312535bdd9c929d09bc82f0872c87e9ba2e8048798a92434e73c9c78593440",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/test/hash1.tests/tcreat3.c": {
+      "sha256": "70140f18ef3108732a7bdd56e53f839a026003d99efdbff071553eda061eafa2",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/test/hash1.tests/tdel.c": {
+      "sha256": "142d744a90033c1e3807f00a2f7b491a6c456876a549ca50ef3361ae0eda9aed",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/test/hash1.tests/thash4.c": {
+      "sha256": "c4938c7d85ee04e507af3caab036125fb591e8638edffcf7b0783dc56d5f8daa",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/test/hash1.tests/tread2.c": {
+      "sha256": "858fb0c4dbad7252e44918ccdb33ec791a19252d81b6f56a8c78c775d630daaa",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/test/hash1.tests/tseq.c": {
+      "sha256": "75528a64324990250645e13bbb02d9112f5a8f30bfad7eced3ffac6fd342cc5f",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/plugins/kdb/db2/libdb2/test/hash1.tests/tverify.c": {
+      "sha256": "394e81630ef1fe45ceb1cc374164c0f3cb0a90b930f217199596217a24e6e6a8",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/tests/softpkcs11/main.c": {
+      "sha256": "e9e23115f09fca7952c8d988a28edf2441b7b104259fe3d4aca01b9c9c0e1d22",
+      "signals": [
+        "historic SSL"
+      ]
+    },
+    "krb5-1.20.1/src/util/support/base64.c": {
+      "sha256": "bb046f9f59a4daeaa6093dd9c0403b1f38c8e274bdcc364bcaa63abb6f0e8450",
+      "signals": [
+        "KTH"
+      ]
+    },
+    "krb5-1.20.1/src/util/support/getopt.c": {
+      "sha256": "1a1bb9febaa4bba9ad3cbb28f5e8a4b2a35c118a07600948335b69befe556239",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/util/support/getopt_long.c": {
+      "sha256": "4659018c1815f69b60e55de9ebafda3d695869225878cefc3bf7afe09f38cc1a",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/util/support/gettimeofday.c": {
+      "sha256": "1aa127f0f773b075e6b60859d6504d0c69608123955cf2448cdb76a5bfe34c9b",
+      "signals": [
+        "KTH"
+      ]
+    },
+    "krb5-1.20.1/src/util/support/json.c": {
+      "sha256": "e13317b225bf787fa6cf830422c57b7904472ac8dfe72b679dc9fa065655ef79",
+      "signals": [
+        "KTH"
+      ]
+    },
+    "krb5-1.20.1/src/util/support/mkstemp.c": {
+      "sha256": "c2f7511bf785753ce52b1f2ddef62aedf7abcf0b97f6787a0065c21c99a6a3e1",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "krb5-1.20.1/src/util/support/t_base64.c": {
+      "sha256": "51cca040c777e7ee27818a5052413a4b2ab5e9044e354c1828e4598509684667",
+      "signals": [
+        "KTH"
+      ]
+    },
+    "krb5-1.20.1/src/util/support/t_json.c": {
+      "sha256": "755252793d25ea33a771df84575c31ec4641542ac13499b7ebfc1a2e9f78e8fc",
+      "signals": [
+        "KTH"
+      ]
+    },
+    "libbsd-0.11.7/include/bsd/stringlist.h": {
+      "sha256": "c2d1a8758a10303468bf89b3ae141947a6eac936aa78b47e3c7df1f45ae67c00",
+      "signals": [
+        "NetBSD"
+      ]
+    },
+    "libbsd-0.11.7/man/arc4random.3bsd": {
+      "sha256": "507485058951174c20b784501efb5946f9f40ee85ee4d7f7a169ae51ae31e5d8",
+      "signals": [
+        "advertising"
+      ]
+    },
+    "libbsd-0.11.7/man/fmtcheck.3bsd": {
+      "sha256": "5d2e9f4d0484350656175b379d9618276283bbacbb5d6368128b3652daf68929",
+      "signals": [
+        "NetBSD"
+      ]
+    },
+    "libbsd-0.11.7/man/humanize_number.3bsd": {
+      "sha256": "19ee5ee13816169ec119e843793afbe432919d8af873577e04d49bc8bd667bdb",
+      "signals": [
+        "NetBSD"
+      ]
+    },
+    "libbsd-0.11.7/man/stringlist.3bsd": {
+      "sha256": "110c1e7c5489f3088e26985b6d80677b91eb7c10d2a658ce61dec046cc458db5",
+      "signals": [
+        "NetBSD"
+      ]
+    },
+    "libbsd-0.11.7/man/timeval.3bsd": {
+      "sha256": "093ffb1b2c03cd90d66a94e93252da1aef3fbf00e3d7260966074e66d801d7b9",
+      "signals": [
+        "NetBSD"
+      ]
+    },
+    "libbsd-0.11.7/src/fmtcheck.c": {
+      "sha256": "627a97f65cd6af512fd3ce8f08e420ddc3862fea38669b7f1aea9e61fbaa6907",
+      "signals": [
+        "NetBSD"
+      ]
+    },
+    "libbsd-0.11.7/src/humanize_number.c": {
+      "sha256": "31643a639eed92477ed2173e6f5dd2ed962f12938626ec43a28ced9c45b66d20",
+      "signals": [
+        "NetBSD"
+      ]
+    },
+    "libbsd-0.11.7/src/stringlist.c": {
+      "sha256": "d18c4334a01ba35bfa0bc604cde6e5e1ffe08eeb4b08f9d9ec71ee294117ee7c",
+      "signals": [
+        "NetBSD"
+      ]
+    },
+    "libbsd-0.11.7/src/strtonum.c": {
+      "sha256": "9694714c73f6f66bdef8d5652b934017dc65c1603e00c78eb36af9a4cd02ccb9",
+      "signals": [
+        "NetBSD"
+      ]
+    },
+    "libbsd-0.11.7/src/vis.c": {
+      "sha256": "2dbfc425208a055b5b7b85b4c44f77580c3cce3080c3089085f87a9557bc76d5",
+      "signals": [
+        "NetBSD"
+      ]
+    },
+    "pkgconf-1.8.1/cli/getopt_long.c": {
+      "sha256": "4f36c11521563d5f601dcaf8872bb21228c330ac81e69a5b4e382e0d8740c593",
+      "signals": [
+        "advertising",
+        "NetBSD"
+      ]
+    },
+    "pkgconf-1.8.1/cli/getopt_long.h": {
+      "sha256": "19f0b9b0daa49371bd56c59fe3a77114ea6a6799b0ab2b3322dd31a22457ec3a",
+      "signals": [
+        "NetBSD"
+      ]
+    }
+  }
+}
