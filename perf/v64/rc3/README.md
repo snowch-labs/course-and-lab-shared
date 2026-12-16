@@ -44,34 +44,6 @@ six archive-only components and the original index against the pinned
 inventory. The exported index retained the NetBSD acknowledgement.
 This is technical evidence only. The independent licence decision stays open.
 
-Next compare five cold/warm pairs per arm, split read-ahead by workload,
-measure actual page use, exercise multiple guests and verify the course.
-
-## Expanded validation in progress
-
-First eight observations saved in the private run directory. At 80 ms /
-50 Mbps the first cold result fell from 70.381 to 59.779 s while shell
-time increased from 45.859 to 46.812 s. On loopback the second cold pair
-favoured demand loading by 4.205 s through shell. Across both candidate
-pairs all 139 scheduled parts had been requested by first GCC output.
-Historical metadata downloads and archive verification overlapped this
-expanded matrix. Do not interpret its small differences as causal.
-
-Still to complete the matrix, boot-only and GCC-only arms, course
-regression, shared cache and teardown probes. Keep both hosting PRs
-and all publication blocked during the separate source correction.
-
-## Interim decision after five matched pairs
-
-The combined prototype increased median shell time from 48.615 to 49.547 s
-cold and 43.696 to 48.186 s warm. The cold first C result improved from
-76.616 to 62.074 s. All five warm comparisons favoured demand loading.
-Keep demand loading as the default. Test separate boot and compiler-only
-phases before recommending any opt-in. Overlapping independent source
-audit work materially affected these results, especially control 4 cold.
-No release performance claim follows. Continue the workload, course and
-fleet checks. Raw counters are saved privately until validated.
-
 ## Reproduce the fresh-guest tests
 
 Start with the [working set setup](../working-set/README.md) through
@@ -100,6 +72,7 @@ bash "$study/profile.sh" "$d"
 python3 "$study/prepare.py" "$d/sites"
 node "$study/transport.mjs" "$d/sites"
 python3 "$study/profiles.py" "$d/sites"
+node "$study/transport.mjs" "$d/sites" profiles
 bash "$study/validate.sh" "$d" matrix
 bash "$study/validate.sh" "$d" course
 bash "$study/fleet.sh" "$d"
@@ -177,4 +150,39 @@ Single 80/50 probes reached shell / first result in 62.39 / 89.95 s
 runs had high timer delays and cannot establish a boot effect.
 Keep demand as default. Repeat compiler-only on an idle host across
 warm and constrained connections before proposing a release.
-Remaining checks include the course, concurrency and boot trace.
+The following sections track further evidence.
+
+## Pinned course and integrity checks
+
+[One local cold comparison](course.jsonl) on the authorised read-only
+course revision. Shell readiness requires workspace installation and
+a console response. Seconds from launch except where noted.
+
+| Stage | Demand | Combined |
+| --- | ---: | ---: |
+| Agent | 45.02 | 44.66 |
+| Workspace installed | 72.16 | 68.92 |
+| Shell | 72.37 | 69.18 |
+| First successful C | 114.22 | 104.27 |
+| Repeat command duration | 8.56 | 8.39 |
+| Renderer RSS at shell / first, MiB | 757 / 934 | 724 / 915 |
+
+Only the candidate continued through all 27 examples, six exercises
+and 24 reference checks, finishing at 265.64 s. Its 1,241 MiB peak
+includes that extra work. Both used 61 disk reads by shell and 167
+through first output. The candidate issued 37 boot hints and 99
+additional compiler reads. All were used. The course and extra test
+instrumentation differ from the minimal case. A 24–27 second interval
+from agent readiness to workspace completion merits separate profiling.
+Expose a usable basic shell independently only if course actions wait
+for the installation signal. Keep setup failures visible. Do not treat
+a prompt with an incomplete workspace as course readiness.
+
+Both pinned loaders passed 14 recovery and integrity scenarios apiece.
+Three more tests with shared readers exercised transfer cancellation,
+digest failure and copy isolation. The ordinary read path returns copies.
+Share within one trusted page and one exact release only. Drop the pool
+when changing releases, after fatal failure or when ending the session.
+The experiments do not prove isolation between untrusted scripts.
+
+Remaining fresh boot work includes the simultaneous guest and phase traces.

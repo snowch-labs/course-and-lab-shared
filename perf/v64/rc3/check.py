@@ -23,6 +23,16 @@ class Evidence(unittest.TestCase):
             self.assertEqual(m['shell']['generated']==0,row['case']=='sync')
             self.assertGreater(m['shell']['jit']['retired'],m['kernel']['jit']['retired'])
 
+    def test_course(self):
+        a,b = load('course')
+        self.assertTrue(a['passed'] and b['passed'])
+        m = b['marks']
+        self.assertEqual(m['examples']['passed'],27)
+        self.assertEqual((m['part1']['exercises'],m['part1']['passed']),(6,24))
+        for key in ['shell','first']:
+            self.assertEqual(a['marks'][key]['disk'],m[key]['disk'])
+            self.assertEqual(sum(p['unused'] for p in m[key]['parts']),0)
+
     def test_matrix(self):
         rows = load('matrix')
         for r in rows:
