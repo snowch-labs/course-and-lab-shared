@@ -8,9 +8,9 @@ passed shell editing and service recovery. C passed 9p import, pkg-config,
 shared and static linking and Hello, C! Two fresh WebAssembly builds matched
 b43a4c824d0c6f08965de0f2eb679e7da0a2d52c39617f76f4f6ccc131203b35.
 The local private assembly inventory is
-`aa57d52019c38cd3cd599a8f59b7f9c8a34d17a85ec5cd59077a39e24fec399c`.
+`6c8255b28262e4a28185d858228c436333e92273642d0e60b6aeb0cb695f9c89`.
 The separate six-file delivery inventory is
-`5afb5426d1bd59dcf086efba0572d5a9e86df953cf81e4233a2f371e818e06b6`.
+`d92b04f0f41b64ce2eaa9f769095ca500f8febcf8635165804814d19e23e19e8`.
 Use the new head's PR evidence for full production CI and independent
 assessment. The earlier records below refer to superseded inputs.
 All distribution decisions remain on hold.

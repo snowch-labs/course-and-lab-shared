@@ -55,12 +55,12 @@ python3 -B platform/binary-release/candidate.py "$RUNNER_TEMP/release-out/rc3"
 ## Assembly and release identities
 
 The frozen private build still rejects approval of that intermediate.
-Its security refresh inventory starts with `aa57d520`. Packaging retains the
+Its security refresh inventory starts with `6c8255b2`. Packaging retains the
 original source recipe byte for byte, including its unapproved obligations
 record. It updates the introductory delivery text and build instructions,
 adds the packaging script to the standalone source sets and rebuilds the
 offline source link, checksums and tar files. The runnable files do not
-change. Only the separate inventory starting with `5afb5426` can enter the
+change. Only the separate inventory starting with `d92b04f0` can enter the
 release procedure. The archived assessment is evidence of the issues to
 resolve. It cannot grant distribution authority. See [decision.json](decision.json)
 for the full digests and separate per-issue decisions.

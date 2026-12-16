@@ -208,3 +208,9 @@ Record CI, any skipped checks and fresh independent review on the PR.
 The maintainer must retest recovery for the new bytes. Owner decisions on
 earlier recipients, rights, exceptions, distribution channels and separate
 custody remain open. No public access or publication was exercised.
+
+The first hosted attempt checked the browser digest and stopped before
+extraction because the destination parent was missing. The revised CI
+recipe creates it in clean containers. I checked that the staged guest
+bytes stayed identical and repeated packaging for the changed build
+script. The prior review and recovery kit cannot clear the revised files.

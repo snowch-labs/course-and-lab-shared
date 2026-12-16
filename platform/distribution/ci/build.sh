@@ -35,6 +35,7 @@ npm ci --ignore-scripts --no-audit --no-fund
 node_modules/.bin/playwright-core install-deps chromium
 # Pin the full browser used by channel chromium, including the historical smoke test.
 export PLAYWRIGHT_BROWSERS_PATH=/tools/browsers
+mkdir -p "$PLAYWRIGHT_BROWSERS_PATH/chromium-1259"
 download https://storage.googleapis.com/chrome-for-testing-public/160.0.8195.19/linux64/chrome-linux64.zip chrome.zip
 echo 'ba295919382ff9695960754ef033405f1143183b7e2801aeafa73371850e7e88  chrome.zip' | sha256sum -c -
 unzip -q chrome.zip -d "$PLAYWRIGHT_BROWSERS_PATH/chromium-1259"
