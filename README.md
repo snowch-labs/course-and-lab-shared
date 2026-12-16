@@ -2,7 +2,7 @@
 
 [Explore the live guides](https://snowch-labs.github.io/course-and-lab-shared/) ·
 [Try the UTF-8 lab](https://snowch-labs.github.io/course-and-lab-shared/lab/) ·
-[Run Browser Linux locally](templates/browser-linux/) ·
+[Licences and source access](https://snowch-labs.github.io/course-and-lab-shared/site-licensing.html) ·
 [Create a lab](https://snowch-labs.github.io/course-and-lab-shared/creating-a-lab.html) ·
 [Migrate a lab](https://snowch-labs.github.io/course-and-lab-shared/migrating-a-lab.html)
 
@@ -10,14 +10,12 @@ Start with one working lesson, then verify what learners can do independently.
 
 - [Create a lab](docs/creating-a-lab.md) from the [working template](templates/minimal-lab/) or [migrate an existing lab](docs/migrating-a-lab.md).
 - [Choose a runtime](docs/runtime-profiles.md) and check which capabilities require validation.
-- [Test the modular v64 base and C development profiles locally](platform/profiles/).
 - [Review learning and accessibility](docs/lab-acceptance.md) and [verify licences](docs/licensing-checklist.md) before delivery. CI checks the example and its file inventory. Human review covers learning outcomes and redistribution rights.
 - [Contributor and agent instructions](AGENTS.md) include local verification commands.
 
-## Two example labs
+## Working example
 
 - **[Text lab](templates/minimal-lab/)** runs directly in a browser. Predict a UTF-8 byte count and test it with the browser encoder. [Build the Pages site locally](pages/README.md).
-- **[From C source to executable](templates/browser-linux/)** runs real GCC in a v64 Linux guest. Edit a C program and see why saving and compiling have different effects. This example requires a local export of rc.2. The public site does not serve the guest or its disks.
 
 ## Teaching and interaction standards
 
@@ -57,12 +55,14 @@ you can use without access to the course.
 
 ## Browser Linux
 
-[v64 C v0.1.0-rc.2](https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.2)
-is a published prerelease. Follow the [static export instructions](platform/distribution/rc2/README.md)
-to prepare the runtime with its matching sources and notices. Hosting and course adoption
-are separate decisions. See [protected release verification](platform/distribution/RELEASE.md).
+Browser Linux downloads have been withdrawn. The terminal lab and binary
+distribution remain on hold. The UTF-8 lab works independently.
 
 ## Licence
+
+[Report a licence concern or request missing source](docs/licence-compliance-and-remediation.md#report-a-concern).
+See [licences and source access](docs/site-licensing.md) and the
+[compliance and remediation policy](docs/licence-compliance-and-remediation.md).
 
 The [MIT licence](LICENSE) covers the project's own work. Third-party
 material retains its original terms. See the [shell notices](platform/shell/licenses/NOTICES.md),
