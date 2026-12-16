@@ -214,3 +214,21 @@ extraction because the destination parent was missing. The revised CI
 recipe creates it in clean containers. I checked that the staged guest
 bytes stayed identical and repeated packaging for the changed build
 script. The prior review and recovery kit cannot clear the revised files.
+
+## 2026-12-16 · Private OpenBSD comparison
+
+[OpenBSD 8.0 in v64](../../platform/experiments/openbsd/README.md)
+booted and ran a compiled C program twice. The [technical assessment](../../platform/experiments/openbsd/REVIEW.md)
+covers the signed source and binary sets, selected files, CD boot path,
+toolchain and existing firmware. Tests reject changed signed data, missing
+inputs, changed browser loader, manifest and disk bytes. A staging mismatch
+was traced to four empty directories. Matching the original directory
+layout reproduced the same hash without changing the verified files.
+
+There is no production input or policy change. The maintainer must trace
+the remaining objects and prepare notices including applicable TooLs GmbH
+advertising and Carnegie Mellon documentation terms. The owner retains
+the rights and distribution decisions. No independent candidate review,
+release build or public-host check applies to this isolated experiment.
+The historical archive readback lacks the full private ASSETS fixture.
+Keep the earlier remediation and distribution holds in place.

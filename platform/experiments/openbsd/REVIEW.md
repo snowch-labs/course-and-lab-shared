@@ -1,0 +1,70 @@
+# OpenBSD 8.0 licensing assessment, 16 December 2026
+
+**Private evaluation only. Distribution remains on hold.** OpenBSD merits
+another engineering round for portable C. In this guest, ksh, Clang, LLD,
+compiler-rt and the OpenBSD libc replace the Debian Bash, GCC and glibc
+stack. There is no Linux kernel, BusyBox, GCC executable or package manager
+in the selected files. This reduces the number of separate GNU components
+we would have to support. A system-wide permissive licence cannot be
+inferred from those choices. A previous distribution still needs its own
+resolution even if a successor changes OS.
+
+## What was checked
+
+The [reproduction steps](README.md#private-reproduction) give the release URLs.
+The Ed25519 key on the [project release page](https://www.openbsd.org/80.html)
+matched [the project source mirror](https://github.com/openbsd/src/blob/master/etc/signify/openbsd-80-base.pub).
+The builder pins that key and both signed manifests. It verifies the signatures
+over their exact bodies and checks all required inputs before extraction.
+The amd64 and source manifests share the release key. The two HTTPS sources
+do not constitute independent certification of the key.
+
+[The file list](guest.list) selects files from base80.tgz, its nested
+var/sysmerge/etc.tgz and comp80.tgz. Additional files are the separately
+signed-set entries cdbr, cdboot and bsd, our boot.conf and device entries
+from the amd64 MAKEDEV assignments. The hard link to c++ is used to
+extract cc and clang. The image contains no separate c++ command. No
+third-party code, firmware, executable, source archive or key file is
+checked in. The project-authored experiment follows the repository licence
+and adapts our [FreeBSD harness](https://github.com/snowch-labs/course-and-lab-shared/tree/ce3f4c17dd11ffeedf6d46eac313ef6b5dead610/platform/experiments/freebsd).
+The public verification key in build.py identifies release data.
+
+[evidence.sha256](evidence.sha256) pins 110 selected files in sys.tar.gz
+and src.tar.gz. They include the 81 source names resolved from the amd64
+CD loader makefile, key included files, userland examples, build rules
+and LLVM licence texts. They are retained privately alongside each test.
+This check screens changed evidence. It cannot identify every linked
+object, generated input, header, copyright holder or licence condition.
+
+| Evidence | Consequence for distribution |
+|---|---|
+| sys/arch/amd64/stand/cdbr/cdbr.S and cdboot/{conf.c,srt0.S} | John Baldwin, Tom Cosgrove and Michael Shalayeff notices include two-condition BSD terms. Preserve the complete applicable copyright, conditions and disclaimers. |
+| cdboot/Makefile lists cd9660.c and conf.c wires its reader into the CD loader. sys/lib/libsa/cd9660.c credits Wolfgang Solfrank and TooLs GmbH. | This is the actual boot path. Clause 3 requires the acknowledgement below in advertising mentioning features or use of this software. Clause 4 restricts endorsement. No general exemption was assumed. |
+| sys/lib/libsa/getchar.c and putchar.c carry Regents advertising language. | Review the Berkeley 1999 rescission for those Regents works. It does not waive a separate holder's clause. Retain other required notices and non-endorsement terms. |
+| libsa/ufs.c, ufs2.c, alloc.c, open.c, close.c, closeall.c, lseek.c, read.c and amd64 gateA20.c include Carnegie Mellon terms. UFS support is compiled into the loader even when booting from CD. | Retain copyright and permission notices in copies and supporting documentation. The request to return improvements is phrased as a request. Verify against a final link map. |
+| sys/lib/libsa/cread.c, libz/zlib.h and the boot makefile | Account for the loader's decompression code even with an uncompressed kernel. Review zlib attribution, preservation of notices and any modified source. |
+| sbin/init/init.c, sbin/newfs/newfs.c, selected utility and libc sources, bin/ksh/LEGAL | Regents and other BSD notices apply to selected files. The historic pdksh public-domain description does not clear later edits, libraries or other utilities. Audit the statically included code in /bin and /sbin. |
+| gnu/usr.bin/clang makefiles, gnu/lib/libcompiler_rt/Makefile and seven gnu/llvm licence texts | LLVM uses Apache 2.0 with LLVM exceptions and component-specific terms. Preserve applicable licence and NOTICE material and mark changes. Review incorporated third parties. The compilation exception does not exempt distribution of the toolchain. |
+| GENERIC kernel and runtime loader | Audit enabled drivers, embedded data, startup objects and libc dependencies per file. No optional firmware set was staged. Absence of an extra package does not rule out incorporated firmware. Check patch status before considering learner use. |
+| Shared v64, SeaBIOS and VGA BIOS | The [existing kit](../../distribution/NOTICE.md) records BSD, MIT and embedded terms plus firmware sources, configuration and GPL/LGPL texts. The emulator manifest labels the SeaBIOS ROMs LGPL-3.0. Preserve the full reviewed materials and verify rebuild, replacement and debugging rights for this arrangement. |
+| Build and testing | GNU tar, gzip, fakeroot, xorriso, Python cryptography, Node, Playwright and Chromium run on the host. None is packaged as a guest tool. Reassess if shipping a builder or browser. |
+
+For applicable advertising, the exact text from sys/lib/libsa/cd9660.c is
+
+> This product includes software developed by TooLs GmbH.
+
+A notice page alone would not ensure that qualifying advertising carries
+the acknowledgement. This is a review note, not a finished notice bundle.
+
+## Decision
+
+Continue private engineering. Before distribution, the maintainer needs
+a reproducible upstream build or equivalent object-level evidence, complete
+attributions and licence texts, a review of source and relinking obligations,
+and verification of the actual public offer and recovery plan. Evaluate a
+smaller kernel and a loader without unnecessary filesystem readers. Review
+the replacement's terms before choosing it. Ask the owner to resolve
+uncertain rights with qualified advice. Follow the [independent review
+procedure](../../../docs/licence-compliance-and-remediation.md#independent-licensing-review)
+on any candidate. Neither this assessment nor a passing test grants
+permission to ship.
