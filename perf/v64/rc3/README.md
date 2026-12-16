@@ -299,3 +299,5 @@ profile manifest or disk requires regenerated hints and independent
 verification. The archive audit covers the old release and is separate
 from source completeness. Refer to the dedicated source remediation
 branch for blockers. No release, deployment or checkpoint is recommended.
+
+See the [BusyBox-free rc.3 cold trials](HEAT.md) for a separate test on the successor guest.
