@@ -23,3 +23,44 @@ against replacement libraries. Repack with the options in probe.py,
 regenerate disk parts and their SHA-256 entries, then refresh the two
 manifest hashes in your own profiles.mjs. Test both guests locally.
 Do not rely on the original signatures or hashes for modified builds.
+
+Reproduce the verification build from base or complete source
+Use a Linux amd64 machine with Docker, Bash, Python 3.11+, Git, and
+network access to the pinned upstream inputs. No project checkout or
+withdrawn binary download is needed. Verify the external release
+inventory SHA-256 and your source tar against that inventory before
+extraction. The inventory cannot include its own digest. Set PIN to
+the independently reviewed SHA-256 of the outer SHA256SUMS, never
+the inventory inside this tar. Obtain the outer SHA256SUMS and detached
+output.sha256 alongside the downloads, including for offline use. Compare
+output.sha256 with platform/distribution/rc3/output.sha256 at the reviewed
+project commit via an independent trusted channel. Stop if unavailable
+or different. The offline tar contains a separate internal SHA256SUMS
+for extraction only. From the verified source extraction run
+
+  cd recipe
+  printf '%s\n' "${PIN:?reviewed outer digest required}" >platform/distribution/rc3/output.sha256
+  git init -q --object-format=sha1
+  git add -f .
+  git -c user.name=Builder -c user.email=build@localhost commit -qm 'Verified source'
+  export GITHUB_SHA=$(git rev-parse HEAD) GITHUB_WORKSPACE=$PWD
+  export RUNNER_TEMP=$(mktemp -d)
+  export GITHUB_STEP_SUMMARY=$RUNNER_TEMP/summary
+  bash platform/distribution/ci/run.sh
+
+This verifies two builds and discards disposable binaries. Keep the original
+tar intact. For changes use a copy without hard links and local test pins.
+The historical checks rebuild a withdrawn intermediate. Never distribute it.
+
+Rebuild kmod with a modified libkmod
+In a disposable Debian environment install build-essential, dpkg-dev,
+autoconf, automake, libtool, pkg-config, libssl-dev, liblzma-dev,
+libzstd-dev and xz-utils. From recipe/ run
+  bash platform/distribution/rc3/relink-kmod.sh /absolute/path/to/base-corresponding-source.tar
+The test verifies all kmod source parts, applies Debian patches, builds
+tools/kmod, modifies libkmod and checks that only the relinked program
+emits the test message. It runs only --version and installs nothing.
+For your own build use the same extraction and configure commands,
+edit the unpacked library, run make tools/kmod and keep tools/kmod.
+Use the guest-compatible Debian toolchain and libraries for installation
+in your local image. See debian/rules for the full Debian package build.

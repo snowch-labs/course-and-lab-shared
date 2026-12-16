@@ -1,8 +1,10 @@
 # Offering corresponding source
 
-**Proposal under review.** The private rc.3 exporter places site/ and
-sources/ alongside each other. The proposed Pages and Releases split
-has not been deployed or approved. See the [decision record](decisions.md).
+**Hosting preference approved. Deployment remains on hold.** On
+2026-12-16 the owner selected GitHub Pages plus GitHub Releases as the
+preferred delivery model. Independent technical review and resolution
+of outstanding rights and delivery questions are required. The private rc.3 exporter still places site/
+and sources/ alongside each other. See the [decision record](decisions.md).
 
 ## What the licences say
 
@@ -14,6 +16,15 @@ has not been deployed or approved. See the [decision record](decisions.md).
   separate Releases downloads satisfy that condition for Linux and other
   GPLv2 works remains open. Neither common ownership nor a shared domain
   alone establishes equivalent access.
+- The [GNU GPLv2 FAQ on separate sites](https://www.gnu.org/licenses/old-licenses/gpl-2.0-faq.en.html#SourceAndBinaryOnDifferentSites)
+  describes an arrangement to keep source available and links next to
+  the binaries. Assess the actual arrangement, including outages and
+  downstream copies. The FAQ is interpretive guidance.
+- [LGPL 2.1 §§4 and 6](https://www.gnu.org/licenses/old-licenses/lgpl-2.1.en.html#section6)
+  require separate consideration of the library and the combined work.
+  For internal libkmod assess §6(a) materials and §6(d) equivalent access
+  from the same place for network delivery. A shared library replacement
+  test alone cannot establish that route.
 - [GPLv3 §6(d)](https://www.gnu.org/licenses/gpl-3.0.en.html#section6)
   requires equivalent access in the same way through the same place at
   no further charge. It expressly permits another server with equivalent

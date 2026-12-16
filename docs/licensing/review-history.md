@@ -94,3 +94,52 @@ Retain sibling source access for private testing. Review the complete
 source with the matching checkout, which supplies the historical tests
 and output pin. Repeat the review if files, build inputs or destinations
 change. See the PR checks for the final production run.
+
+## Owner decisions for rc.3
+
+On 2026-12-16 the repository owner explicitly approved the engineering
+direction, the GitHub Pages plus GitHub Releases hosting preference and
+the retention policy. The [decision register](decisions.md#owner-decisions-for-rc3)
+defines their scope. The owner instructed that independent human licensing
+sign-off remain pending and binary publication stay on hold.
+
+The [production verification on main](https://github.com/snowch-labs/course-and-lab-shared/actions/runs/49801994189)
+at 1f74bef reproduced the reviewed inventory twice, including the real
+archive and private site checks. The owner decisions change no build
+inputs or distribution permissions. They do not authorise rc.2 corrective
+delivery, recipient contact, rc.3 publication or runtime deployment.
+The maintainer still needs to demonstrate retention and recovery. The
+owner and qualified reviewer must resolve the outstanding licensing and
+source access questions before any separate distribution decision.
+
+## 2026-12-16 — Independent review procedure and source repair
+
+The owner selected a separate read-only subagent for routine licensing
+review. This supersedes the earlier pending human sign-off requirement.
+The [procedure](../licence-compliance-and-remediation.md#independent-licensing-review)
+retains full CI, escalation of uncertain rights and separate owner decisions.
+
+The earlier technical review found missing build scripts and an internal
+library link in kmod. The maintainer added source archive readback against
+the CI recipe, a modified library relink, an ELF dependency list and full
+anonymous loopback source downloads. See the [private results](../../platform/distribution/rc3/RESULTS.md)
+and [candidate review record](https://github.com/snowch-labs/course-and-lab-shared/pull/14)
+for the inventory, exact commit, CI evidence and independent assessment.
+The historical correction checks passed privately. Public delivery,
+recovery and recipient outreach were not exercised. The owner retains
+the historical rights and delivery questions in the [register](decisions.md).
+No publication or deployment is authorised.
+
+### Notice correction after independent review
+
+On 2026-12-16 the independent subagent placed a technical hold on
+d692664. The summary inferred LGPL 2 or later from short Debian labels.
+Both cp and mv import acl_get_file and attr_copy_file. In the exact
+upstream sources, acl-2.3.1/libacl/acl_get_file.c and
+attr-2.5.1/libattr/attr_copy_file.c grant LGPL 2.1 or later, as do
+the full Debian paragraphs. The maintainer corrected the summary,
+kept upstream notices intact and added regression checks for the grant
+and summary. The private site now links the external inventory,
+detached digest and reporting address. Offline recipients also need
+those external verification files. See PR #14 for the replacement
+candidate, fresh independent review, checks and remaining decisions.

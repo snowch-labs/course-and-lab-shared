@@ -10,7 +10,7 @@ Start with one working lesson, then verify what learners can do independently.
 
 - [Create a lab](docs/creating-a-lab.md) from the [working template](templates/minimal-lab/) or [migrate an existing lab](docs/migrating-a-lab.md).
 - [Choose a runtime](docs/runtime-profiles.md) and check which capabilities require validation.
-- [Review learning and accessibility](docs/lab-acceptance.md) and [verify licences](docs/licensing-checklist.md) before delivery. CI checks the example and its file inventory. Human review covers learning outcomes and redistribution rights.
+- [Review learning and accessibility](docs/lab-acceptance.md) and [verify licences](docs/licensing-checklist.md) before delivery. CI checks the example and its file inventory. People assess learning outcomes. An independent subagent reviews licensing evidence. Escalate unresolved rights to the owner for qualified advice.
 - [Contributor and agent instructions](AGENTS.md) include local verification commands.
 
 ## Working example

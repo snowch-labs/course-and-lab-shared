@@ -66,6 +66,9 @@ python3 templates/browser-linux/prepare.py --test "$archive" /work/legacy-termin
 rm -r -- /work/legacy-terminal
 bash "$rc3/history.sh" "$archive" /work/upstream /work/history
 bash "$rc3/verify.sh" "$archive" /work/history /work/new-inputs /work/production
+# Exercise library replacement after both production builds in disposable storage.
+apt-get install -y --no-install-recommends autoconf automake libtool libssl-dev liblzma-dev libzstd-dev
+bash "$rc3/relink-kmod.sh" /work/production/result2/sources/base-corresponding-source.tar
 # Only the verified inventory fingerprint may leave the disposable container.
 sha256sum /work/production/result2/SHA256SUMS | cut -d' ' -f1 > /out/output.sha256
 chmod 644 /out/output.sha256

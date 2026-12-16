@@ -36,6 +36,7 @@ class Review(unittest.TestCase):
             path = root/'NOTICE.txt'
             path.write_text('reviewed')
             pin = a.digest(a.sums({'NOTICE.txt':path}))
+            (root/'output.sha256').write_text(pin+'\n')
             path.write_text('changed')
             (root/'SHA256SUMS').write_bytes(a.sums({'NOTICE.txt':path}))
             with self.assertRaisesRegex(ValueError,'Unreviewed'):
@@ -68,3 +69,57 @@ class Review(unittest.TestCase):
             file.write_bytes(b'changed')
             with self.assertRaisesRegex(ValueError,'Source input'):
                 a.materials(file,file,file)
+
+    def test_recipe_roundtrip(self):
+        import tarfile
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'release.py'
+            path.write_text('reviewed')
+            archive = Path(tmp)/'example.tar'
+            a.pack(archive, {'recipe/release.py':path})
+            with tarfile.open(archive) as tar:
+                gate.check_recipe(tar, {'release.py':path})
+                with self.assertRaisesRegex(ValueError, 'Incomplete'):
+                    gate.check_recipe(tar, {'release.py':path,'historic.json':path})
+                path.write_text('substitution')
+                with self.assertRaisesRegex(ValueError, 'release.py'):
+                    gate.check_recipe(tar, {'release.py':path})
+
+    def test_independent_review_and_publication_hold(self):
+        import json
+        record = json.loads((a.HERE/'obligations.json').read_bytes())
+        for change in ({'approved':True}, {'open':[]}, {'review':{}},
+                       {'review':dict(record['review'],technical='self')}):
+            with self.assertRaises(ValueError):
+                gate.hold(record | change)
+
+    def test_anonymous_source_access(self):
+        from browser import download
+        from io import BytesIO
+        for status,url,data,size in ((403,'asset',b'tar',3),(200,'login',b'tar',3),
+                                     (200,'asset',b'bad',3),(200,'asset',b'tar',4)):
+            response = BytesIO(data)
+            response.status = status
+            response.geturl = lambda: url
+            response.headers = {'Content-Length':str(size)}
+            with self.assertRaises(ValueError):
+                download(response,'asset',3,a.digest(b'tar'))
+
+    def test_library_version_follows_grant(self):
+        grant = (b'License: LGPL-2+\n either version 2.1 of the License, or\n'
+                 b' (at your option) any later version.')
+        items = {'NOTICE.txt':(a.HERE/'NOTICE.txt').read_bytes(),
+                 'notices/libacl1':grant, 'notices/libattr1':grant}
+        a.library_terms(items)
+        with self.assertRaisesRegex(ValueError, 'Incorrect library notice'):
+            a.library_terms(items | {'NOTICE.txt':items['NOTICE.txt'].replace(b'LGPL 2.1',b'LGPL 2')})
+        for key in ('notices/libacl1','notices/libattr1'):
+            with self.assertRaisesRegex(ValueError, 'Review upstream grant'):
+                a.library_terms(items | {key:grant.replace(b'2.1',b'2')})
+
+    def test_detached_pin_cannot_be_derived_from_untrusted_download(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root/'output.sha256').write_text(a.digest(b'changed')+'\n')
+            with self.assertRaisesRegex(ValueError,'detached digest'):
+                gate.verify(root,a.digest(b'reviewed'))

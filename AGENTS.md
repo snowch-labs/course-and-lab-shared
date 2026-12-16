@@ -23,6 +23,15 @@ For reports, failed licence checks or missing source, follow the
 Preserve evidence privately and escalate affected distribution to the owner.
 Do not contact others or resume distribution without explicit authority.
 
+For each release candidate or corrective distribution, commission a fresh, read-only
+licensing subagent in a separate context with no implementation role. Follow the
+[independent review procedure](docs/licence-compliance-and-remediation.md#independent-licensing-review).
+Record the exact commit, inventory SHA-256, profiles, CI run, file evidence, gaps and
+verdict in the PR. Re-run both full CI and review after changes. A builder cannot
+approve its own work. Hold distribution for missing evidence or unresolved findings.
+Escalate uncertain rights to the owner for qualified advice. Never represent automated
+review as a legal opinion or as authority to distribute.
+
 Required preflight checks tracked inventories and review evidence. For changes to
 distribution materials, run the [full private checks](platform/correspondence/README.md)
 with ASSETS and PREVIEW and report any skips. Passing preflight does not clear

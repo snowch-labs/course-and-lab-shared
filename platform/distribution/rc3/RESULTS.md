@@ -87,3 +87,29 @@ link page and corresponding inventory differ from the modular site.
   inventory fingerprint. There is no publisher for this candidate.
 - This scope excludes networking labs, GPU infrastructure and full
   consuming courses. The C guest still lacks perf.
+
+## Source and library review revision, 2026-12-16
+
+The following private inventory supersedes the source archives above.
+The initial review rejected d692664 for an inaccurate LGPL summary.
+These hashes include the correction and the detached digest instructions.
+The outer inventory SHA-256 is `b28362ed0c79d34ebd2e3f355e41e517fa22b2c45afe1510fcce0c21c28168d4`.
+The boot archive, disks, firmware, emulator, manifests and loader are unchanged.
+The differences are confined to notices, instructions, the obligations
+register, library use, links, archives and checksums.
+
+| Private file | Bytes | SHA-256 |
+|---|---:|---|
+| complete-offline-release.tar | 1,071,984,640 | `84aded16269537b8801508805a4fbad75cf9a4ea237c9b270be224f5545f064e` |
+| sources/base-corresponding-source.tar | 419,112,960 | `24cc8852a2a8b844778e43b4af36183d941e34b7f21ef1610f3d04191606b63c` |
+| sources/c-dev-corresponding-source.tar | 658,155,520 | `af3d6a34d778690572666a49fd8d0bd057660e90dcaa4588425d54359e161f94` |
+| sources/complete-corresponding-source.tar | 816,199,680 | `77675b46cef4797113c55cc6d72c2b982cb5cb066e60a41bcdc4edeb5559caef` |
+
+The local gate read back the recipe against the build tree in both
+standalone source archives. The final ELF scan found direct library
+dependencies for 369 base and 174 C paths. Rebuilding and relinking
+the kmod tools with a modified internal library emitted the expected
+marker with unchanged version output. This probe uses the host toolchain.
+It checks relinking only. See PR #14 for independent findings and CI.
+The owner selected a hosting preference and retention policy. Actual
+public access, recovery, historical correction and rights remain open.
