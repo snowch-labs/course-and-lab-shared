@@ -210,3 +210,36 @@ cmp static-evidence.json "$work/static-evidence.json"
 python3 go_trace.py "$work" > "$work/go-evidence.json"
 cmp go-evidence.json "$work/go-evidence.json"
 ```
+
+## Attribution follow-up
+
+[Source paths and ELF dependencies](attribution.json) give leads for the
+communications review. Reproduce with the sealed complete source tar,
+the extracted images used for scan.py, readelf and unsquashfs.
+
+```bash
+python3 attribution.py "$work/set1/complete-corresponding-source.tar" "$work" > "$work/attribution.json"
+cmp attribution.json "$work/attribution.json"
+```
+
+- USC wording in the selected Kerberos source files occurs in the ksu
+  client. The four installed filesystem listings contain no ksu. The
+  Berkeley DB2 plugin tree is also distinct from the installed Berkeley
+  DB 5.3 library. libkrb5 imports strptime and mkstemp from glibc.
+  These observations narrow the binary review. Keep the original terms
+  with all distributed source and check other included files separately.
+- The SASL include makefile identifies makemd5 as a noninstalled build
+  program that generates md5global.h. Check generated output separately
+  from the KTH tool. The shipped libsasl2 depends directly on libc.
+  Its database plugin depends on libc and libdb-5.3. Neither declares
+  libcrypto or libssl. The upstream plugins makefile uses crypto-compat
+  for other plugins. This does not exclude static copies. Review Debian
+  patches, selected objects and SSLeay terms on the source archive.
+- The TCP wrappers library imports strcasecmp from glibc. The libbsd
+  manual with the Provos clause is absent from installed paths. Keep its
+  terms in the source set. Do not add a binary acknowledgement solely
+  from a package-wide copyright file.
+
+This targeted scan covers selected original source extensions and six
+shipped libraries. It cannot substitute for upstream file-level review
+of changes, implicit inclusions or actual advertising materials.
