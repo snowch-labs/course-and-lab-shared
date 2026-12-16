@@ -124,3 +124,24 @@ class Delivery(TestCase):
         with self.assertRaisesRegex(ValueError,'lost'):
             guard.retained([self.record,copy.deepcopy(self.record)],verifier)
         self.assertEqual(verifier.call_count,2)
+
+    def test_incorporated_input_evidence(self):
+        def load(name):
+            return json.loads(Path(name+'.json').read_text())
+        installed = load('elf')
+        archive = load('static-evidence')
+        self.assertEqual({r['path']:r['sha256'] for r in installed if r['kind']=='archive'},
+                         {path:v['sha256'] for path,v in archive.items()})
+        self.assertEqual(len(archive),34)
+        self.assertEqual(sum(len(v['members']) for v in archive.values()),4843)
+        packages = {p['package']:p for p in load('packages')}
+        for v in archive.values():
+            p = packages[v['package']]
+            self.assertEqual((v['source'],v['version'],v['notice']),
+                             (p['descriptor'],p['version'],p['notice']))
+        go = load('go-evidence')
+        self.assertEqual(go['binary_sha256'],packages['runc']['elf'])
+        self.assertEqual(set(go['inputs']),set(load('extra')))
+        self.assertEqual(sum(bool(v['matching_strings']) for v in go['inputs'].values()),18)
+        for v in go['inputs'].values():
+            self.assertRegex(v['copyright_sha256'],r'^[0-9a-f]{64}$')

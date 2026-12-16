@@ -1,0 +1,187 @@
+{
+  "binary_sha256": "9a87d5bcdd630ec420ec56a6c21b70aa6960edcefe1cf4bb181cee290bdd6b98",
+  "section_sha256": "39a3877fa99c4df8f65798839a6c167f0d20a49895864270736ddacf7dbfa715",
+  "inputs": {
+    "go-md2man-v2 2.0.2+ds1-1": {
+      "prefix": "github.com/cpuguy83/go-md2man",
+      "matching_strings": 0,
+      "copyright_sha256": "b7affa1825b60dd1d95f0506e6594d3ffa40f70cf0439f9893af7bd35137488f",
+      "package_labels": [
+        "Expat"
+      ]
+    },
+    "golang-1.19 1.19.8-2": {
+      "prefix": "runtime.main",
+      "matching_strings": 3,
+      "copyright_sha256": "3438b01d606caa8a2240889fc80c9cd51b44ea87ac97bcedf670713027fd7df1",
+      "package_labels": [
+        "Apache-2.0",
+        "BSD-3-clause",
+        "BSD-3-clause-svgpan",
+        "CC-BY-3.0",
+        "FreeBSD",
+        "Go",
+        "MPEG",
+        "X11",
+        "noderivs"
+      ]
+    },
+    "golang-blackfriday-v2 2.1.0-1": {
+      "prefix": "github.com/russross/blackfriday",
+      "matching_strings": 0,
+      "copyright_sha256": "d144ee02685a8f047e851cf62169f5d263c80e81129fec2d7c00189d3872da3a",
+      "package_labels": [
+        "BSD-2-clause"
+      ]
+    },
+    "golang-dbus 5.1.0-1": {
+      "prefix": "github.com/godbus/dbus",
+      "matching_strings": 599,
+      "copyright_sha256": "45db8ad7553ae6e66b56d936bac95ae3391443d9f87ddaf8236fe141ec52688a",
+      "package_labels": [
+        "BSD-2-clause"
+      ]
+    },
+    "golang-github-checkpoint-restore-go-criu 5.3.0-2": {
+      "prefix": "github.com/checkpoint-restore/go-criu",
+      "matching_strings": 236,
+      "copyright_sha256": "49f525d7ba37196fd04f767b47c57556894c09bb3d091d4a1faf71e031e5445f",
+      "package_labels": [
+        "Apache-2.0",
+        "Apache-2.0 or GPL-2",
+        "Expat",
+        "GPL-2"
+      ]
+    },
+    "golang-github-cilium-ebpf 0.9.1-1": {
+      "prefix": "github.com/cilium/ebpf",
+      "matching_strings": 666,
+      "copyright_sha256": "b811df97ec20627c01fc9acad0cf10ccb05704cfaced18a94803be6f7d4fe5a4",
+      "package_labels": [
+        "BSD-3-clause",
+        "Expat"
+      ]
+    },
+    "golang-github-containerd-console 1.0.3-1": {
+      "prefix": "github.com/containerd/console",
+      "matching_strings": 61,
+      "copyright_sha256": "b99abe55dba72fdba980d602779920d6471f3b7a8273127cb3af22f72068f416",
+      "package_labels": [
+        "Apache-2.0"
+      ]
+    },
+    "golang-github-coreos-go-systemd 22.3.2-1": {
+      "prefix": "github.com/coreos/go-systemd",
+      "matching_strings": 49,
+      "copyright_sha256": "cfa99af2d8504c61607ced5e0f9155a513e73ce876cadd30f505ade96f9c3e9e",
+      "package_labels": [
+        "Apache-2.0"
+      ]
+    },
+    "golang-github-cyphar-filepath-securejoin 0.2.3-1": {
+      "prefix": "github.com/cyphar/filepath-securejoin",
+      "matching_strings": 7,
+      "copyright_sha256": "9ec22d853f8950e5a91337234426960597d15eb88690709b339b2e68aad0037c",
+      "package_labels": [
+        "Apache-2.0",
+        "BSD-3-Clause~Google"
+      ]
+    },
+    "golang-github-docker-go-units 0.4.0-4": {
+      "prefix": "github.com/docker/go-units",
+      "matching_strings": 3,
+      "copyright_sha256": "9594f0b50cd8228e975c2be84d3891fa901ad5a977898cf57851e092092cff2c",
+      "package_labels": [
+        "Apache-2.0"
+      ]
+    },
+    "golang-github-moby-sys 0.0~git20220606.416188a-1": {
+      "prefix": "github.com/moby/sys",
+      "matching_strings": 7,
+      "copyright_sha256": "23b1d21f121fae18621ca450d8a645c98d85cc2a5337c63a011ca32034743844",
+      "package_labels": [
+        "Apache-2.0"
+      ]
+    },
+    "golang-github-mrunalp-fileutils 0.5.0-2": {
+      "prefix": "github.com/mrunalp/fileutils",
+      "matching_strings": 10,
+      "copyright_sha256": "37740999d7d55f3bb0ef627ef1b2420516af8dc646bd1755c38dbfd327ec4b62",
+      "package_labels": [
+        "Apache-2.0"
+      ]
+    },
+    "golang-github-opencontainers-selinux 1.10.0+ds1-1": {
+      "prefix": "github.com/opencontainers/selinux",
+      "matching_strings": 51,
+      "copyright_sha256": "dd158f7a95ff208c42e69a59057f7ab510e6297f71a049b3b08f9e573296e4d7",
+      "package_labels": [
+        "Apache-2.0"
+      ]
+    },
+    "golang-github-opencontainers-specs 1.0.2.118.g5cfc4c3-1": {
+      "prefix": "github.com/opencontainers/runtime-spec",
+      "matching_strings": 1,
+      "copyright_sha256": "b5e9d8252774636c762380528ef135edc1aca278be883f8a940c914da66b6d3f",
+      "package_labels": [
+        "Apache-2.0"
+      ]
+    },
+    "golang-github-urfave-cli 1.22.9-2": {
+      "prefix": "github.com/urfave/cli",
+      "matching_strings": 301,
+      "copyright_sha256": "5304e1f9e08b466ecf41cd6ae82a575fb0ce753837c114838a85591ed784a476",
+      "package_labels": [
+        "Expat"
+      ]
+    },
+    "golang-github-vishvananda-netlink 1.1.0.125.gf243826-4": {
+      "prefix": "github.com/vishvananda/netlink",
+      "matching_strings": 184,
+      "copyright_sha256": "5adf46f8518387ec4a5c18694efe8b25075d6468d38e3adf5ff4014d1ebcd987",
+      "package_labels": [
+        "Apache-2.0"
+      ]
+    },
+    "golang-github-vishvananda-netns 0.0~git20211101.5004558-1": {
+      "prefix": "github.com/vishvananda/netns",
+      "matching_strings": 0,
+      "copyright_sha256": "dff1131d4f470acc5f5502516bf0efe560e60e3656b0d371ccec61561f359448",
+      "package_labels": [
+        "Apache-2.0"
+      ]
+    },
+    "golang-gocapability-dev 0.0+git20200815.42c35b4-2": {
+      "prefix": "github.com/syndtr/gocapability",
+      "matching_strings": 40,
+      "copyright_sha256": "ec957c2cd0077cdee7dcdccd9d4be6fd5d318577dc7fd4fa815328909b5150d4",
+      "package_labels": [
+        "BSD-2-clause"
+      ]
+    },
+    "golang-golang-x-sys 0.3.0-1": {
+      "prefix": "golang.org/x/sys",
+      "matching_strings": 167,
+      "copyright_sha256": "b278596bd7e6c281b3f7ff9a7f2edc266d5c7c5849bdf53852804c535d5f1924",
+      "package_labels": [
+        "BSD-3-clause"
+      ]
+    },
+    "golang-google-protobuf 1.28.1-3": {
+      "prefix": "google.golang.org/protobuf",
+      "matching_strings": 2049,
+      "copyright_sha256": "eb7f9a4152fb08ba8c2191a815006b9f9bcb7d5b704c3c15fc4d5a71c9e07516",
+      "package_labels": [
+        "BSD-3-clause"
+      ]
+    },
+    "golang-logrus 1.9.0-1": {
+      "prefix": "github.com/sirupsen/logrus",
+      "matching_strings": 187,
+      "copyright_sha256": "0123ad88ac9c2a9fd208950b95037a1f9b738cfd790cc53d9ce56e65cfd4b4ad",
+      "package_labels": [
+        "Expat"
+      ]
+    }
+  }
+}

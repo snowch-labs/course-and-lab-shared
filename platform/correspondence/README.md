@@ -178,3 +178,35 @@ index. Existing sibling exporter and original release notices are untouched.
   Validate each additional release against its own reviewed lock and URLs.
   Anonymous delivery of future files is simulated only. No weekly check
   has been scheduled.
+
+## Installed static archive and Go review
+
+The [archive member index](static-evidence.json) maps all 34 C development
+archives byte-for-byte to seven Debian packages, including their original
+source descriptors and notices. There are 4,843 member entries, counting
+duplicates. Six glibc compatibility archives are empty. Treat the other
+28 as distributed object code even before a learner links anything.
+Check each source file and actual use before applying an exception.
+The toolchain itself, an archive and a program built with that archive
+can have different obligations.
+
+The [runc evidence](go-evidence.json) matches names in the installed
+.gopclntab to 18 of 21 Built-Using prefixes. The runtime.main prefix
+is evidence of Go runtime code, not inclusion of the whole compiler.
+No match was found for go-md2man, blackfriday or netns. The first two
+are documentation tool candidates. Absence of a prefix cannot rule
+out inlining, generated data or types. Keep all inputs. Package-level
+licence labels and digests refer to authenticated Debian copyright
+files and do not establish the terms of each linked file. Confirm
+upstream NOTICE and attribution scope before distribution. These
+evidence tables are outside the sealed draft archives. Regenerate
+the drafts after integrating the reviewed notices and classifications.
+
+After the inventory and extra source checks above, repeat locally.
+
+```bash
+python3 static_trace.py "$c_cache" > "$work/static-evidence.json"
+cmp static-evidence.json "$work/static-evidence.json"
+python3 go_trace.py "$work" > "$work/go-evidence.json"
+cmp go-evidence.json "$work/go-evidence.json"
+```
