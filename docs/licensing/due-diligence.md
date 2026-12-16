@@ -8,7 +8,7 @@ permission to ship a course, mirror, runtime or source supplement.
 | Question | Record |
 |---|---|
 | What was tested and when? | [Review history and evidence](review-history.md) |
-| Could OpenBSD reduce the obligations for a C guest? | [Private component review and gaps](../../platform/experiments/openbsd/REVIEW.md) |
+| Could OpenBSD reduce the obligations for a C guest? | [Private component review and gaps](../../platform/experiments/openbsd/REVIEW.md) and [direct boot scope](../../platform/experiments/openbsd/REVIEW.md#direct-boot-scope) |
 | Where should source be offered? | [Licence provisions, distribution examples and tests](source-distribution.md) |
 | What happens if we make a mistake? | [Enforcement and reinstatement](enforcement.md) |
 | Who still needs to decide what? | [Decisions and open risks](decisions.md) |

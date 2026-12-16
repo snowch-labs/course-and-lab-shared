@@ -232,3 +232,24 @@ the rights and distribution decisions. No independent candidate review,
 release build or public-host check applies to this isolated experiment.
 The historical archive readback lacks the full private ASSETS fixture.
 Keep the earlier remediation and distribution holds in place.
+
+## 2026-12-16 · Direct OpenBSD boot and verified disk reads
+
+The [private investigation](../../platform/experiments/openbsd/OPTIMISATION.md)
+uses the same signed OpenBSD 8.0 kernel, userland selection, compiler and
+verified v64 kit. A project-authored adapter and a data-only CD remove
+the two CD boot programs from direct and small modes. The legacy modes
+retain them. [Component evidence](../../platform/experiments/openbsd/REVIEW.md#direct-boot-scope)
+covers the interfaces, kernel CD mount code and remaining gaps. Both new
+manifests reproduced the same ISO. The separate gzip and raw kernel hashes,
+116 selected source records, ISO inventory, fresh boot entropy and native
+compilation were checked privately. Disk compression changes transfer
+encoding only. Private tests rejected altered inputs and kernel bytes,
+damaged CD parts and traces for the wrong disk. Local preflight passed.
+The historical archive readback was skipped without the full ASSETS set.
+
+The maintainer must complete the kernel, adapter, firmware, toolchain,
+linked-object and notice review. The owner retains decisions on rights
+and distribution. No production inputs, existing remediation decisions
+or holds change. Upstream rebuild, independent candidate review, release
+build and public delivery checks remain outside this private test.

@@ -44,10 +44,11 @@ def signed_hashes(data):
     return pins
 
 
-def verify(inputs):
+def verify(inputs, direct=False):
     for name, files in [
         ("x.sig", ["src.tar.gz", "sys.tar.gz"]),
-        ("amd64.sig", ["base80.tgz", "comp80.tgz", "bsd", "cdbr", "cdboot", "BUILDINFO"]),
+        ("amd64.sig", ["base80.tgz", "comp80.tgz", "bsd", "BUILDINFO"]
+         + ([] if direct else ["cdbr", "cdboot"])),
     ]:
         check(inputs / name, PINS[name])
         hashes = signed_hashes((inputs / name).read_bytes())
@@ -62,7 +63,12 @@ def unpack(archive, dest, files):
 
 # The first prototype contained an empty relink directory tree. Preserve the
 # layout so the raw/gzip comparison varies only the stored kernel and CD offsets.
+DATA_CD = "ac379d9ae5516075bc1b987e9fa084b66ec92e568d7c0ecd7a0b72e3fd4662ab"
+KERNEL_GZIP = "e81fb97b5f9987c5abf2e91dd7b5a4422f29a01154d59d5f1e9e3363bc639d09"
+DIRECT = {"direct": 262144, "small": 65536}
 IMAGES = {
+    "direct": (DATA_CD, "98b88652f249397e06a5f313dd11e3d86c8180bcaab68291505354380c193818"),
+    "small": (DATA_CD, "15a18583f8a94dc5499b2598f18268e40cf38a740d1b65157c2199906526133c"),
     "raw": ("07700207b7551ee06d228c72d361166d05c075b19ec1e52cff11daddfcd1dabc",
             "1efb9f189e34f69f2bfa21934f9a7a9ac587cc1e4e7513d57d32255b6590c510"),
     "gzip": ("4fed9a7c4a37502660c073fcd1d5f0903324bc4cde8ee238023f6e41c0ed861b",
@@ -81,7 +87,8 @@ def prepare(inputs, work, mode):
         check(evidence / name, digest)
 
     root = work / "root"
-    for name in ["dev", "usr/share/relink/usr/lib", "root", "tmp", "var/tmp", "var/run", "8.0/amd64"]:
+    legacy = [] if mode in DIRECT else ["usr/share/relink/usr/lib", "8.0/amd64"]
+    for name in ["dev", "root", "tmp", "var/tmp", "var/run", *legacy]:
         (root / name).mkdir(parents=True)
     names = (HERE / "guest.list").read_text().splitlines()
     base = ["./" + n for n in names if not n.startswith(("etc/", "usr/include/"))]
@@ -92,15 +99,19 @@ def prepare(inputs, work, mode):
     unpack(etc, root, ["./" + n for n in names if n.startswith("etc/")])
     etc.unlink()
     unpack(inputs / "comp80.tgz", root, ["./" + n for n in names if n.startswith("usr/include/")])
-    for name in ["cdbr", "cdboot"]:
-        shutil.copyfile(inputs / name, root / "8.0/amd64" / name)
-    shutil.copyfile(HERE / "boot.conf", root / "etc/boot.conf")
+    if mode not in DIRECT:
+        for name in ["cdbr", "cdboot"]:
+            shutil.copyfile(inputs / name, root / "8.0/amd64" / name)
+        shutil.copyfile(HERE / "boot.conf", root / "etc/boot.conf")
     if mode == "raw":
         shutil.copyfile(inputs / "bsd", root / "bsd")
     else:
-        with (root / "bsd").open("wb") as f:
+        # For direct boot this file stays outside the CD filesystem.
+        packed = work / "kernel.bin" if mode in DIRECT else root / "bsd"
+        with packed.open("wb") as f:
             subprocess.run(["gzip", "-n", "-6", "-c", inputs / "bsd"], stdout=f, check=True)
-    subprocess.run(["fakeroot", "sh", HERE / "image.sh", root], check=True)
+        check(packed, KERNEL_GZIP)
+    subprocess.run(["fakeroot", "sh", HERE / "image.sh", root, mode], check=True)
     iso = work / "guest.iso"
     check(iso, IMAGES[mode][0])
     return iso
@@ -108,11 +119,11 @@ def prepare(inputs, work, mode):
 
 def build(mode, inputs, offline, out):
     if mode not in IMAGES:
-        raise ValueError("Specify raw or gzip")
+        raise ValueError(f"Choose from {list(IMAGES)}")
     if any(p.is_relative_to(HERE.parents[2]) for p in (inputs, offline, out)):
         raise ValueError("Use a private location outside Git")
     os.umask(0o077)
-    verify(inputs)
+    verify(inputs, mode in DIRECT)
     check(offline, OFFLINE)
     with tempfile.TemporaryDirectory(dir=out.parent) as name:
         work = Path(name)
@@ -124,9 +135,11 @@ def build(mode, inputs, offline, out):
                                                    "v86.wasm", "seabios.bin", "vgabios.bin")])
         site = out / "site"
         (site / "cd").mkdir()
+        if mode in DIRECT:
+            shutil.copyfile(work / "kernel.bin", site / "kernel.bin")
         parts = []
         with iso.open("rb") as f:
-            while chunk := f.read(262144):
+            while chunk := f.read(DIRECT.get(mode, 262144)):
                 (site / "cd" / f"{len(parts)}.bin").write_bytes(chunk)
                 parts.append(hashlib.sha256(chunk).hexdigest())
         manifest = json.dumps(dict(size=iso.stat().st_size, parts=parts)).encode()

@@ -11,6 +11,12 @@ documentation, attribution and firmware obligations that still need work.
 Distribution stays on hold. Keep Linux for exercises that require Linux
 kernel behaviour such as eBPF and nftables.
 
+**Start with the [direct boot investigation](OPTIMISATION.md).**
+Bypassing the emulated CD bootloader brought a writable shell from
+217 seconds into the teens with the same signed kernel and all its symbols.
+First use of the C toolchain now dominates. These are private, individual
+trials. Reliability, licence review and a learner-ready guest remain open.
+
 ## What the learner could do
 
 An unmodified GENERIC kernel mounts a read-only CD. The serial test
@@ -37,7 +43,7 @@ entropy and time, an unprivileged workspace, tested isolation, normal
 shutdown and reset, a complete SDK, make, pkg-config, file transfer and
 course-level validation. There was no C Foundry change.
 
-## Measurements
+## Original CD boot measurements
 
 One automated cold run with the uncompressed kernel, plus 311 ms for
 the browser launch. Both executions printed `Hello, C!` and returned zero.
@@ -71,7 +77,7 @@ memory resident. Host work overlapped parts of the trials. These are
 diagnostic runs with different degrees of tuning. They cannot establish
 a performance ceiling for either BSD.
 
-### What to optimise first
+### Why investigate the loader
 
 The initial CD layout truncated boot.conf. Using the release's ISO names
 and paths fixed it. An uncompressed kernel-only probe printed its kernel
@@ -90,11 +96,9 @@ sys/lib/libsa/cread.c restarts inflation on backward seeks. This is a
 plausible contributor. The test did not instrument each seek. A smaller
 transfer alone did not speed up boot.
 
-Profile BIOS CD reads and loader CPU time first. Test a smaller kernel
-built from the same sources with the required drivers and security
-features. Compare with a boot path that avoids repeated decompression.
-Keep the signed stock assembly as a control. Separately measure how much
-of Clang and LLD is read on first use. Their executables occupy 127,014,176
+The [follow-up](OPTIMISATION.md) retained the stock kernel, moved
+decompression out of emulation and measured compiler disk access.
+Clang and LLD merit further profiling. Their executables occupy 127,014,176
 and 84,085,080 bytes respectively before accounting for shared libraries.
 Repeat matched cold and warm trials and measure renderer memory before
 selecting an architecture. Recheck licensing for every new boot component.
@@ -131,15 +135,19 @@ for name in base80.tgz comp80.tgz bsd cdbr cdboot BUILDINFO; do
 done
 npm ci --prefix platform/distribution/ci --ignore-scripts --no-audit --no-fund
 export NODE_PATH="$PWD/platform/distribution/ci/node_modules"
-for mode in raw gzip; do
+# Use direct alone for the faster path. Only raw and gzip need cdbr and cdboot.
+for mode in direct small raw gzip; do
   python3 -B "$p/build.py" "$mode" "$d" "$OFFLINE" "$d/$mode"
   node "$p/boot.cjs" "$d/$mode/site" "$mode"
 done
+OPENBSD_KERNEL="$d/bsd" node --test "$p/multiboot.test.mjs" "$p/boot.test.cjs"
 python3 -B "$p/reject.py" "$d" "$d/raw/site"
+python3 -B "$p/reject.py" "$d" "$d/direct/site" direct
+python3 -B "$p/reject.py" "$d" "$d/small/site" small
 ```
 
 The builder checks both signed lists, the source and binary inputs,
-selected source records, then the ISO and its 256 KiB chunk manifest.
+selected source records, then the ISO and its chunk manifest (256 KiB, or 64 KiB for small).
 It uses fakeroot to model guest device entries without creating real
 host devices. A directory-only difference in the first scripted build
 changed the ISO hash. Preserving the four empty directories from the
@@ -147,6 +155,8 @@ initial tree reproduced the original image without relaxing the pin.
 
 | Image | Bytes | SHA-256 |
 |---|---:|---|
+| Direct or small, data CD | 229,509,120 | `ac379d9ae5516075bc1b987e9fa084b66ec92e568d7c0ecd7a0b72e3fd4662ab` |
+| Separate kernel for both | 14,120,753 | `e81fb97b5f9987c5abf2e91dd7b5a4422f29a01154d59d5f1e9e3363bc639d09` |
 | Raw kernel | 262,897,664 | `07700207b7551ee06d228c72d361166d05c075b19ec1e52cff11daddfcd1dabc` |
 | Gzip kernel | 243,742,720 | `4fed9a7c4a37502660c073fcd1d5f0903324bc4cde8ee238023f6e41c0ed861b` |
 

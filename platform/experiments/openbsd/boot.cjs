@@ -4,8 +4,12 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 
-async function measure(diskPin) {
-  performance.setResourceTimingBufferSize(5000);
+// The kernel can report a late device probe after sh displays its prompt.
+// Only match the start of a line in the fixed, controlled command transcript.
+const prompt = /^# /m;
+
+async function measure({diskPin, bridge, chunk, skipFloppy, prefetch, onCompile, debug, prompt}) {
+  performance.setResourceTimingBufferSize(10000);
   const start = performance.now();
   const seconds = () => Math.round(performance.now() - start) / 1000;
   let serial = '', fatal;
@@ -30,19 +34,48 @@ async function measure(diskPin) {
   }
   const profiles = await moduleFrom(await read('profiles.mjs',
     '4942982624ae2c9ef5e9d5546314b2cbf325706e80d359da7595b1ba20912f57'));
+  let symbolTable = false, startReadAhead;
   async function openbsd() {
     const json = async (...args) => JSON.parse(new TextDecoder().decode(await read(...args)));
     const [manifest, cd] = await Promise.all([
       json('c-dev.json', '90554de165301ea5e4105935060c0e01f8dc8da981ed52808a87db4ab3128b87'),
       json('iso.json', diskPin)
     ]);
-    const [js, wasm, bios, vga] = await Promise.all(
-      ['libv86.mjs', 'v86.wasm', 'seabios.bin', 'vgabios.bin'].map(n => read(n, manifest.files[n])));
+    async function prepareKernel() {
+      const adapter = await moduleFrom(bridge);
+      const compressed = await read('kernel.bin',
+        'e81fb97b5f9987c5abf2e91dd7b5a4422f29a01154d59d5f1e9e3363bc639d09');
+      const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
+      const kernel = await new Response(stream).arrayBuffer();
+      return adapter.multiboot(new Uint8Array(kernel), skipFloppy);
+    }
+    const [js, wasm, bios, vga, payload] = await Promise.all(
+      ['libv86.mjs', 'v86.wasm', 'seabios.bin', 'vgabios.bin'].map(n => read(n, manifest.files[n]))
+        .concat(bridge ? prepareKernel() : null));
     const { V86 } = await moduleFrom(js);
+    const disk = profiles.disk(new URL(location.href), 'cd', cd, chunk, fail);
+    if (prefetch) {
+      if (prefetch.pin !== diskPin || !Array.isArray(prefetch.order) ||
+          prefetch.order.length > cd.parts.length ||
+          new Set(prefetch.order).size !== prefetch.order.length ||
+          prefetch.order.some(i => !Number.isInteger(i) || i < 0 || i >= cd.parts.length))
+        throw Error('Invalid disk trace');
+      let i = 0;
+      function next() {
+        if (fatal || i >= prefetch.order.length) return;
+        const offset = chunk * prefetch.order[i++];
+        disk.get(offset, 1, next);
+      }
+      startReadAhead = () => {
+        for (let n = 0; n < 4; n++) next();
+      };
+      if (!onCompile) startReadAhead();
+    }
     return new V86({
+      ...(payload ? {multiboot: {buffer: payload}} : {}),
       wasm_fn: async imports => (await WebAssembly.instantiate(wasm, imports)).instance.exports,
       bios: {buffer: bios}, vga_bios: {buffer: vga},
-      cdrom: profiles.disk(new URL(location.href), 'cd', cd, 262144, fail),
+      cdrom: disk,
       memory_size: 768 * 1024 * 1024, machine_type: 'q35', cpu_type: 'x86_64', cpu_cores: 1,
       acpi: true, net_device: {type: 'none'}, graphics_adapter: 'none', audio_device: 'none',
       uart1: true, disable_keyboard: true, disable_mouse: true, disable_speaker: true, autostart: true
@@ -50,9 +83,12 @@ async function measure(diskPin) {
   }
   const vm = await openbsd();
   const result = {created: mark()};
+  const monitor = debug && setInterval(() => console.debug(seconds(), serial.slice(-150)), 5000);
   vm.add_listener('emulator-error', fail);
   vm.add_listener('serial0-output-byte', b => {
     if (b !== 13) serial += String.fromCharCode(b);
+    if (b === 10 && !symbolTable && serial.includes('using 4917936 bytes of bsd ELF symbol table'))
+      symbolTable = true;
     if (b === 10 && !result.kernelBanner && serial.includes('OpenBSD 8.0 (GENERIC)'))
       result.kernelBanner = mark();
   });
@@ -66,12 +102,22 @@ async function measure(diskPin) {
   async function command(line) {
     serial = '';
     vm.serial0_send(line + '\n');
-    await wait(/# $/);
+    await wait(prompt);
     return serial;
   }
   try {
+    if (skipFloppy) {
+      await wait(/UKC> /);
+      serial = '';
+      vm.serial0_send('disable fdc0\n');
+      await wait(/UKC> /);
+      if (!serial.includes('disabled')) throw Error(serial);
+      vm.serial0_send('quit\n');
+    }
     await wait(/Enter pathname of shell or RETURN for sh: /);
     result.init = mark();
+    if (bridge && (!symbolTable || !serial.includes('root on cd0a')))
+      throw Error('Unexpected kernel symbols or root device');
     await command('');
     await command('export PATH=/bin:/usr/bin:/sbin');
     const setup = 'mount_mfs -s 131072 swap /tmp && ';
@@ -80,6 +126,7 @@ async function measure(diskPin) {
     await command("echo '#include <stdio.h>' > hello.c");
     await command("echo 'int main(void){puts(\"Hello, C!\");}' >> hello.c");
     result.source = mark();
+    if (onCompile) startReadAhead();
     for (const name of ['first', 'again']) {
       const log = await command('cc hello.c -o ' + name + ' && ./' + name + '; echo EXIT=$?');
       if (!/\nHello, C!\nEXIT=0\n/.test(log)) throw Error(log);
@@ -88,24 +135,45 @@ async function measure(diskPin) {
     result.output = 'Hello, C!';
     result.os = (await command('uname -sr')).split('\n')[1];
     result.compiler = (await command('cc --version')).split('\n')[1];
+    if (result.os !== 'OpenBSD 8.0' || result.compiler !== 'OpenBSD clang version 22.1.6')
+      throw Error('Unexpected OS or compiler');
+    result.chunks = performance.getEntriesByType('resource')
+      .map(e => e.name.match(/\/cd\/(\d+)\.bin$/)).filter(Boolean).map(match => Number(match[1]));
     return result;
-  } finally { vm.destroy(); }
+  } finally { clearInterval(monitor); vm.destroy(); }
 }
 
 async function main([site, ...guests]) {
   const manifests = {
+    direct: '98b88652f249397e06a5f313dd11e3d86c8180bcaab68291505354380c193818',
+    small: '15a18583f8a94dc5499b2598f18268e40cf38a740d1b65157c2199906526133c',
     raw: '1efb9f189e34f69f2bfa21934f9a7a9ac587cc1e4e7513d57d32255b6590c510',
     gzip: 'a021a9659d53cd858c4e23fe2aa1f797205f0aa16a3d81296fc679cb8c74b80b',
   };
   if (!site || !guests.length || guests.some(g => !Object.hasOwn(manifests, g)))
-    throw Error('Expected SITE and matching raw or gzip image type');
+    throw Error('Expected SITE and matching raw, gzip, direct or small image type');
+  const prefetch = process.env.PREFETCH ? JSON.parse(fs.readFileSync(process.env.PREFETCH, 'utf8')) : null;
+  const onCompile = process.env.ON_COMPILE === '1';
+  if (onCompile && !prefetch) throw Error('ON_COMPILE needs a PREFETCH trace');
+  if (process.env.TRACE && (prefetch || guests.length !== 1))
+    throw Error('Record a single demand run per trace');
+  const delay = Number(process.env.CD_DELAY_MS || 0);
+  if (!Number.isInteger(delay) || delay < 0 || delay > 1000) throw Error('Invalid delay');
+  const compress = process.env.HTTP_GZIP === '1';
   const server = http.createServer((req, res) => {
     res.setHeader('Cache-Control', 'no-store');
+    if (req.url === '/favicon.ico') return res.writeHead(204).end();
     if (req.url === '/') return res.end('<!doctype html><title>Private boot test</title>');
     if (!/^\/(?:cd\/\d+\.bin|[a-z0-9-]+\.(?:mjs|json|bin|wasm|cpio))$/.test(req.url))
       return res.writeHead(404).end();
     fs.readFile(path.join(site, req.url), (error, bytes) => {
       if (error) return res.writeHead(404).end();
+      const disk = req.url.startsWith('/cd/');
+      if (compress && disk) {
+        res.setHeader('Content-Encoding', 'gzip');
+        bytes = require('node:zlib').gzipSync(bytes, {level: 3});
+      }
+      if (disk && delay) return setTimeout(() => res.end(bytes), delay);
       res.end(bytes);
     });
   });
@@ -114,12 +182,23 @@ async function main([site, ...guests]) {
     for (const guest of guests) {
       const start = Date.now();
       const browser = await chromium.launch({executablePath: process.env.CHROMIUM});
-      const record = {guest, browser: browser.version(), launchMs: Date.now() - start};
+      const skipFloppy = process.env.NO_FLOPPY === '1';
+      const record = {guest, compress, delay, readAhead: Boolean(prefetch), onCompile, skipFloppy,
+        browser: browser.version(), launchMs: Date.now() - start};
       const limit = setTimeout(() => browser.close(), 620000);
       try {
         const page = await browser.newPage({serviceWorkers: 'block'});
+        if (process.env.DEBUG_GUEST) page.on('console', m => console.error(m.text()));
         await page.goto('http://127.0.0.1:' + server.address().port);
-        Object.assign(record, await page.evaluate(measure, manifests[guest]));
+        const direct = guest === 'direct' || guest === 'small';
+        const bridge = direct ? fs.readFileSync(path.join(__dirname, 'multiboot.mjs'), 'utf8') : null;
+        const result = await page.evaluate(measure, {
+          diskPin: manifests[guest], bridge, prompt, chunk: guest === 'small' ? 65536 : 262144,
+          skipFloppy: direct && skipFloppy, prefetch, onCompile, debug: Boolean(process.env.DEBUG_GUEST)
+        });
+        if (process.env.TRACE) fs.writeFileSync(process.env.TRACE, JSON.stringify({pin: manifests[guest], order: result.chunks}));
+        delete result.chunks;
+        Object.assign(record, result);
       } catch (error) {
         record.error = error.message;
         process.exitCode = 1;
@@ -131,4 +210,7 @@ async function main([site, ...guests]) {
     }
   } finally { server.close(); }
 }
-main(process.argv.slice(2)).catch(error => { console.error(error); process.exitCode = 1; });
+if (require.main === module) {
+  main(process.argv.slice(2)).catch(error => { console.error(error); process.exitCode = 1; });
+}
+module.exports = {prompt};
