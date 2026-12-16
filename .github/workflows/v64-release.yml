@@ -23,4 +23,11 @@ jobs:
         with:
           persist-credentials: false
       - name: Audit and reproduce without uploading artifacts
-        run: bash platform/corrections/verify.sh
+        run: bash platform/source-release/build.sh
+      - name: Exercise backup and restore in isolated runner storage
+        run: |
+          set -euo pipefail
+          cd platform/source-release
+          python3 -B recovery.py backup "$RUNNER_TEMP/release-out/source" "$RUNNER_TEMP/recovery.zip"
+          python3 -B recovery.py restore "$RUNNER_TEMP/recovery.zip" "$RUNNER_TEMP/restored"
+          diff -qr "$RUNNER_TEMP/release-out/source" "$RUNNER_TEMP/restored"

@@ -1,0 +1,14 @@
+{
+  "status": "hold",
+  "tag": "v0.1.0-rc.2-sources.1",
+  "source_sha256": "851ce564d208a5199b149a37252e5d094ec515d8866a22f198315e87173c541e",
+  "reviewed_controls_sha256": null,
+  "maintainer": null,
+  "evidence_sha256": {
+    "rights_and_reinstatement": null,
+    "independent_technical_review": null,
+    "recipient_plan_and_notice": null,
+    "separate_backup_restore": null,
+    "owner_source_only_authorisation": null
+  }
+}
