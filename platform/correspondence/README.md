@@ -5,6 +5,8 @@ proposal in PR #11. Keep rc.2, PR #10, PR #11 and hosting unchanged.
 The investigation branch is a separate worktree. Nothing here clears a
 release. No guest binaries or third-party sources are committed here.
 
+Start with the [ranked review and archive digests](REVIEW.md). The checkpoints below are chronological.
+
 ## First audit checkpoint
 
 The anonymous HTTPS release download streamed to SHA-256
