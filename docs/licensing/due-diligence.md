@@ -77,3 +77,15 @@ recipe are unchanged. The owner must verify the evidence behind the
 decision hashes, including continuing rights and an independent restore.
 A hosted runner discards its local copy. A successful mock publication
 does not establish public availability or reach earlier recipients.
+
+## Protected rc.3 distribution
+
+The [protected workflow](../../platform/binary-release/README.md) proposes
+two versioned GitHub Releases. The separate source prerelease permits a
+full anonymous download check before offering the offline binary. The
+binary itself carries the complete source. Compare its embedded digest
+with the standalone tar and retain the outer inventory and detached
+digest alongside the offline archive. Review both release descriptions,
+including acknowledgements, recovery and licence links. No Pages route
+is enabled or cleared by this procedure. The historical corrective source
+and current private guest build retain their own review boundaries.

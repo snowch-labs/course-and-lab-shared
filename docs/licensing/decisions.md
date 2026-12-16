@@ -56,3 +56,14 @@ the recipient plan and notice, assign the retention maintainer and
 authorise this exact source-only release separately. Require current
 independent review and a documented restore from independent storage.
 Keep all runtime distribution decisions separate.
+
+## rc.3 GitHub Releases proposal
+
+Both [stage decisions](../../platform/binary-release/decision.json) are
+held. The proposed sources and offline prereleases require separate
+approvals. The original private assembly remains ineligible.
+Independent review of the separate delivery archives, resolution
+of the issues above, security assessment, an independent recovery drill
+and fresh review of the actual materials remain necessary. Public source
+access must be verified before binary delivery. Pages deployment remains
+a separate decision.
