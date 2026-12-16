@@ -57,10 +57,9 @@ you can use without access to the course.
 
 ## Browser Linux
 
-[v64 C v0.1.0-rc.2](https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.2)
-is a published prerelease. Follow the [static export instructions](platform/distribution/rc2/README.md)
-to prepare the runtime with its matching sources and notices. Hosting and course adoption
-are separate decisions. See [protected release verification](platform/distribution/RELEASE.md).
+The rc.2 download has been withdrawn. The [private rc.3 build](platform/distribution/rc3/README.md)
+provides base Linux and optional C development. It has no public download.
+Keep both profiles private pending review. See [release verification](platform/distribution/RELEASE.md).
 
 ## Licence
 

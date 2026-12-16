@@ -1,0 +1,25 @@
+Private build and replacement instructions for 0.1.0-rc.3
+
+Use tar -xf in a new directory, then sha256sum -c SHA256SUMS. The base
+archive covers base. The C supplement requires base, extracted separately.
+The complete source archive covers both. Use the complete copy for C.
+Extract source packages with dpkg-source -x FILE.dsc alongside the listed
+parts. Retain Debian patches, packaging rules, configurations and notices.
+
+See recipe/platform/distribution/rc3/README.md for the build sequence.
+The build/ directory records original assembly inputs. The corresponding
+v64 source export is review/v64-source.tar. Apply the ordered patches under
+build/platform/machine/v64. Preserve the firmware source, configuration
+and notices under licences/emulator. The new guest overlay recipe is
+under recipe/platform/experiments/musl-boot. See debian/files.json and
+inputs.json there. The init source is minimal/init.c. To relink either
+init or supervisor, rebuild musl from sources/musl_1.2.3.orig.tar.gz with
+minimal/build.sh and rerun the respective link.sh with your build directory.
+
+For local changes use an independent checkout and local trust anchors.
+Unpack the disk with unsquashfs. Replace compatible shared objects in
+their original locations (including SONAME links), or rebuild clients
+against replacement libraries. Repack with the options in probe.py,
+regenerate disk parts and their SHA-256 entries, then refresh the two
+manifest hashes in your own profiles.mjs. Test both guests locally.
+Do not rely on the original signatures or hashes for modified builds.
