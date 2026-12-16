@@ -19,12 +19,6 @@ readers racing or following speculation. The tests include a dropped
 body, HTTP 503, bad digest, truncated response, failed recovery, corrupt
 recovery and success. These checks cover the generated disk reader.
 
-First control with extra kernel logging and CPU sampling reached Linux
-version at 9.185 s, init at 25.796 s and shell at 43.486 s. Setting
-nr_cpus=1 reached shell at 40.013 s. Wait for a closing control before
-attributing differences. Remaining work includes the synchronous translation
-probe, five fresh and five warm runs, the pinned private course regression,
-the release inventory audit and the independent licensing decision.
 
 ## Kernel and CPU decision
 
@@ -66,3 +60,121 @@ expanded matrix. Do not interpret its small differences as causal.
 Still to complete the matrix, boot-only and GCC-only arms, course
 regression, shared cache and teardown probes. Keep both hosting PRs
 and all publication blocked during the separate source correction.
+
+## Interim decision after five matched pairs
+
+The combined prototype increased median shell time from 48.615 to 49.547 s
+cold and 43.696 to 48.186 s warm. The cold first C result improved from
+76.616 to 62.074 s. All five warm comparisons favoured demand loading.
+Keep demand loading as the default. Test separate boot and compiler-only
+phases before recommending any opt-in. Overlapping independent source
+audit work materially affected these results, especially control 4 cold.
+No release performance claim follows. Continue the workload, course and
+fleet checks. Raw counters are saved privately until validated.
+
+## Reproduce the fresh-guest tests
+
+Start with the [working set setup](../working-set/README.md) through
+starting the private loopback server. Use the same verified archive and
+test dependencies, a new temporary directory named by d, and the
+specified NODE_PATH. Stay in the repository root. Keep the server up
+only for the tests. Stop and discard the private workspace afterwards.
+Do not use real credentials or publish any generated files.
+
+Optional course access requires the read-only Git object database for
+f2298336513007893a62746c25871af55816d7cd. If authorised, set up a
+private bare repository at "$d/cf", fetch only that commit at depth one
+and run python3 perf/v64/stage.py "$d/sites" "$d/cf" before generating
+the loaders. This verifies the pinned adapter and workspace. No checkout
+or push to a course repository is involved. Skip the course commands
+without access. Do not commit private inputs or raw browser logs.
+
+```bash
+set -eu
+export PYTHONDONTWRITEBYTECODE=1
+export CHROMIUM=/usr/bin/chromium
+lab=perf/v64
+study=$lab/rc3
+python3 "$lab/variants.py" "$d/sites"
+bash "$study/profile.sh" "$d"
+python3 "$study/prepare.py" "$d/sites"
+node "$study/transport.mjs" "$d/sites"
+python3 "$study/profiles.py" "$d/sites"
+bash "$study/validate.sh" "$d" matrix
+bash "$study/validate.sh" "$d" course
+bash "$study/fleet.sh" "$d"
+python3 "$lab/mounts.py" "$d/sites"
+python3 "$study/breakdown.py" "$d/sites"
+NET=80,50 DIAGNOSTIC=1 node "$lab/run.cjs" breakdown 1 1 cold >"$d/breakdown.json"
+python3 "$study/audit.py" "$archive" "$d/sites"
+python3 "$study/check.py"
+```
+
+The check reads committed evidence. To regenerate on a disposable
+checkout, run collect.py with "$d" and profile, matrix, course or breakdown,
+then results.py. This writes into the branch. Inspect failed rows before
+aggregation. Run the matrix only with a fresh private directory or resume
+the same study with unchanged pins. Completed two-row files are skipped.
+
+The four settings are demand only (minimal), boot, gcc and combined.
+The page starts the GCC queue after installing a minimal program, just
+before issuing the build command. For the pinned course the copied
+adapter imports the profiled loader and opts into combined. It still
+uses the original deadline, files and hashes. Course setup can demand
+some of the planned parts before the compiler phase. Demand always wins.
+The scheduler never issues reads before the learner requests a guest.
+The first prototype hash is a required build input. Generation checks
+the exact loader, manifest and expected read counts, then seals the
+schedule into the module. The runtime pin covers all disk hashes, file
+hashes, sizes and chunk order. A mismatched pin disables speculation.
+Neither the profile nor an untrusted page can declare a disk verified.
+
+The 37-part plan refers to the two-disk C guest. A base-only guest needs
+a separately measured plan bound to its own manifest. A Python course
+should leave GCC hints disabled and measure imports and first useful
+work independently. Networking, Slurm and CUDA need their own traces.
+Do not add hypothetical working sets to the release. Starting the GPU
+worker after explicit launch, in parallel with Linux, remains a test
+idea. Measure CPU contention, peak memory and bridge readiness together.
+
+## Expanded validation
+
+[Individual runs](runs.csv), [medians and ranges](summary.csv) and
+[stage counters](matrix.jsonl). Five matched pairs for each cache state,
+alternating order. Pairs 1 and 5 used simulated 80 ms / 50 Mbps, 3 used
+50 ms / 25 Mbps, 2 and 4 used loopback. Browser launch included.
+Cold means a new Chromium profile. Warm restarts Chromium with the
+preceding disk cache and a new guest. Host filesystem caches persist.
+All 20 completed. Timings in seconds, peak summed renderer RSS in MiB.
+
+| Mode | Shell | First C including boot | First command | Peak |
+| --- | --- | --- | --- | --- |
+| Cold demand | 48.62 (42.29–67.09) | 76.62 (52.69–84.38) | 24.52 | 852 |
+| Cold combined | 49.55 (46.49–51.41) | 62.07 (58.29–70.95) | 12.97 | 863 |
+| Warm demand | 43.70 (39.77–50.17) | 54.91 (52.30–62.70) | 11.81 | 925 |
+| Warm combined | 48.19 (45.42–50.97) | 60.48 (58.23–63.51) | 12.81 | 898 |
+
+Median paired cold savings were −0.95 s to shell and +10.81 s to first
+result. Independent source audit work overlapped these measurements,
+especially a rebuild around pair 4. Excluding pair 4 gives −1.87 s
+and +10.71 s respectively. The three shaped cold comparisons saved
+10.60–13.43 s to first result. Demand won every warm comparison.
+Mixed conditions and host contention preclude an idle-host speed claim.
+
+Cold body bytes through shell / first result were 26,948,767 / 53,687,455
+for demand and 26,953,569 / 53,692,257 for combined. Warm transferred zero
+body bytes. All runs verified 44 then 146 payloads, including 37 then
+139 disk parts. Median cumulative cold digest duration through first
+result was 100 vs 102 ms. Durations may overlap. The combined loader
+scheduled 9,367,552 bytes for boot, then 26,738,688 on build intent.
+All scheduled bytes were used in this example. A learner stopping at
+shell pays only the 4,802 extra loader bytes here. Other workloads may
+waste the full speculative amount if interrupted.
+
+Single 80/50 probes reached shell / first result in 62.39 / 89.95 s
+(boot only) and 58.50 / 73.17 s (compiler only). Command times of
+27.56 and 14.66 s support isolating the compiler queue. These single
+runs had high timer delays and cannot establish a boot effect.
+Keep demand as default. Repeat compiler-only on an idle host across
+warm and constrained connections before proposing a release.
+Remaining checks include the course, concurrency and boot trace.

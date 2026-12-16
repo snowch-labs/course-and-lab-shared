@@ -83,8 +83,9 @@ module.exports = async function measure({mode, origin, timeout}) {
         cancel(id);
       };
     }
+    if (mode.variant==='breakdown') window.onDiskDemand = () => mark('demand');
     const profiled = ['combined','boot','gcc'].includes(mode.variant);
-    const loader = profiled ? 'profiles' : mode.donor ? 'sparseRestore' : mode.variant === 'courseCandidate' ? 'courseCandidate' : course ? 'machine' : ['base','trace','prefetch','planned','candidate','sync','mounts','sparse'].includes(mode.variant) ? mode.variant : 'runtime';
+    const loader = profiled ? 'profiles' : mode.donor ? 'sparseRestore' : mode.variant === 'courseCandidate' ? 'courseCandidate' : course ? 'machine' : ['base','breakdown','trace','prefetch','planned','candidate','sync','mounts','sparse'].includes(mode.variant) ? mode.variant : 'runtime';
     const module = await import('./' + loader + '.mjs');
     mark('loader');
     const url = '/v64-0.1.0-rc.2/manifest.json';
@@ -132,11 +133,11 @@ module.exports = async function measure({mode, origin, timeout}) {
       const c = String.fromCharCode(byte);
       serial = (serial + c).slice(-6000);
       if (byte === 10) {
-        if (mode.variant === 'mounts') {
+        if (['mounts','breakdown'].includes(mode.variant)) {
           const marker = line.match(/PERF_([A-Za-z]+)/);
           if (marker) mark(marker[1]);
         }
-        if (mode.variant === 'trace') {
+        if (['trace','breakdown'].includes(mode.variant)) {
           for (const [name, text] of Object.entries({decompress: 'Decompressing Linux',
             kernel: 'Linux version', clock: 'clocksource: Switched', pci: 'PCI: Using',
             rootfs: 'Unpacking initramfs', init: 'Run /init as init process', squash: 'squashfs:',

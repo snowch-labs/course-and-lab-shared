@@ -154,6 +154,18 @@ module.exports = async function machines({origin, donor, pin, count, strategy, s
       for (let id=1;id<=count;id++) {
         const g=await launch(id);
         await use([g]);
+        if (fresh) {
+          await window.observe({machineId:id,stage:'boot-use',parts:g.vm.readStats(),elapsedMs:now()});
+          if (id===1) {
+            if (await g.execute("python3 -I -S -c 'print(6*7)'")!=='42') throw Error('Python failed');
+            await window.observe({machineId:id,stage:'python-use',parts:g.vm.readStats(),elapsedMs:now()});
+            const cmd = "cd /tmp && echo 'int main( {' >broken.c && ! gcc -c broken.c 2>bad && grep -q error bad && echo 'int main(void){return 0;}' >broken.c && gcc broken.c -o fixed && ./fixed && clang broken.c -o again && ./again && pkg-config --version >/dev/null && echo recovered";
+            if (await g.execute(cmd)!=='recovered') throw Error('Diagnostics failed');
+            await emit(id,'recovered');
+          } else if (await g.execute('test ! -e /tmp/broken.c && test ! -e /tmp/fixed && echo clean')!=='clean') {
+            throw Error('Reset leaked files');
+          } else await emit(id,'clean');
+        }
         await stop(g);
         await delay(600);
       }

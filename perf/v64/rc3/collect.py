@@ -6,7 +6,7 @@ import sys
 folder = Path(sys.argv[1])
 target = Path(__file__).parent
 kind = sys.argv[2]
-names = {'profile':['stock','single','sync','control'],
+names = {'breakdown':['breakdown'],'profile':['stock','single','sync','control'],
          'matrix':[f'{a}{n}' for n in range(1,6) for a in ['minimal','combined']]+['boot','gcc'],
          'course':['course1','course2']}[kind]
 rows = []
@@ -17,7 +17,7 @@ for case in names:
         row = {k:trial[k] for k in ('browser','variant','pair','cache','peak','tick','net') if k in trial}
         row.update(case=case, passed=not bool(trial.get('error')), marks={})
         for stage,m in trial['marks'].items():
-            record = {k:v for k,v in m.items() if k in ('t','rss','cpu','hashes','requests','generated',
+            record = {k:v for k,v in m.items() if k in ('t','rss','cpu','hashMs','hashes','requests','generated',
                                                         'jit','parts','passed','exercises')}
             if stage in ('shell','first','repeat'):
                 files = [f for f in trial.get('files',[]) if f[2]<=m['t']]
