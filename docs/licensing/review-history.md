@@ -336,3 +336,43 @@ altered input and invalid traces. Local preflight and private preview
 checks passed with one skip. The historical Linux test_real_archives
 lacked the complete ASSETS fixture. No binary or draft notice bundle is
 in Git. No public offer, deployment or release was made.
+
+## 2026-12-16 · Private reduced OpenBSD kernel and LLVM investigation
+
+**Hold distribution.** Starting from `103496746deaa3770c1e519ba88552b7529b5d1b`,
+we tested [relinked kernels](../../platform/experiments/openbsd/relink/README.md)
+with the same signed OpenBSD inputs, guest tools and direct CD. The
+[host bootstrap](../../platform/experiments/openbsd/lean-kernel/README.md)
+uses pinned Debian tools. GCC compiled generated attachment data.
+Host binutils and the pinned LLD linked the modified kernels. All tools,
+extracted originals, modified build files, reports and outputs stay
+private. The source-only changes introduce no release asset.
+
+Three configuration runs agreed on six plans. Two local relinks matched
+for GENERIC, NOAMD and CORE. Of 24 identified arrays, all four Spleen
+fonts remain and all 20 hardware sequences are absent from CORE.
+The separate [X86 registration probe](../../platform/experiments/openbsd/lean-llvm/README.md)
+reproduced its report. No native LLVM rebuild, complete source rebuild,
+cross-host reproduction or final notice review was possible here.
+The maintainer must obtain native link maps, check all incorporated
+code, compiler exceptions, generated tables, modifications, hardening,
+source access, replacement and remaining acknowledgements.
+
+An independent read-only assessment of the private scripts found a
+stack overlap risk and unpinned CFILES evidence. We moved the Q35 stub,
+pinned all six lists, checked every executable section of ioconf.o and
+enforced the LLVM report digest. The corrected CORE lesson passed in
+Chromium without fetching either external ROM. Existing shared ROM
+questions remain open. The owner must require a fresh independent
+candidate review, protected checks and separate approvals for any
+distribution. Historical Linux obligations remain separate.
+
+All 46 local OpenBSD tests passed. Browser mutation checks rejected
+the altered CORE kernel and wrong raw digest. Direct guest rejection
+tests also passed for upstream input changes, trace errors, loader,
+manifest, kernel and disk corruption. The broader checks ran out of
+scratch space copying a test site, then passed on a larger temporary
+volume with the same preview and gates. The Linux rc.2 test_real_archives
+was skipped because its five matching ASSETS archives were unavailable.
+The rc.3 kit is a different input. No protected production build or
+distribution review was run for this experiment.

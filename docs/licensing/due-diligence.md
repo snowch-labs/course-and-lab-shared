@@ -9,6 +9,7 @@ permission to ship a course, mirror, runtime or source supplement.
 |---|---|
 | What was tested and when? | [Review history and evidence](review-history.md) |
 | Could OpenBSD reduce the obligations for a C guest? | [Private component review and gaps](../../platform/experiments/openbsd/REVIEW.md) and [direct boot scope](../../platform/experiments/openbsd/REVIEW.md#direct-boot-scope) · [compiler trials](../../platform/experiments/openbsd/REVIEW.md#compile-time-trials) · [Clang and linker probes](../../platform/experiments/openbsd/REVIEW.md#tool-initialisation) |
+| What would a smaller OpenBSD build remove? | [Private relink and ROM omission](../../platform/experiments/openbsd/relink/README.md) · [Configuration evidence](../../platform/experiments/openbsd/lean-kernel/README.md) · [X86 LLVM probe](../../platform/experiments/openbsd/lean-llvm/README.md) |
 | Can we ship the OpenBSD shell? | [Independent hold and remediation](../../platform/experiments/openbsd/READINESS.md) · [kernel](../../platform/experiments/openbsd/kernel/README.md) · [guest tools](../../platform/experiments/openbsd/userland/README.md) · [shared firmware findings](../../platform/experiments/openbsd/firmware/README.md) |
 | Where should source be offered? | [Licence provisions, distribution examples and tests](source-distribution.md) |
 | What happens if we make a mistake? | [Enforcement and reinstatement](enforcement.md) |

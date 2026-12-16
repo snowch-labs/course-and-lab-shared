@@ -17,6 +17,10 @@ Bypassing the emulated CD bootloader brought a writable shell from
 First use of the C toolchain now dominates. These are private, individual
 trials. Reliability, licence review and a learner-ready guest remain open.
 
+The [smaller kernel study](relink/README.md) reduced kernel transfer and
+ran a complete C exercise without either external BIOS. The [LLVM study](lean-llvm/README.md)
+isolated AMDGPU registrations for a future native X86-only build.
+
 See the [release decision and private shell](READINESS.md) and
 [CPU, fault and loader measurements](CPU.md).
 

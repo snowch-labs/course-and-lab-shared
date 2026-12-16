@@ -9,6 +9,17 @@ we would have to support. A system-wide permissive licence cannot be
 inferred from those choices. A previous distribution still needs its own
 resolution even if a successor changes OS.
 
+## Reduced guest study
+
+The [CORE experiment](relink/README.md) narrowed the firmware review
+and tested direct boot without either external ROM. All four sampled
+font arrays remain. The original kit still contains the ROMs.
+[Configuration evidence](lean-kernel/README.md) counts review leads,
+and the [LLVM probe](lean-llvm/README.md) measures registration
+references. Neither justifies removing notices from existing bundles.
+A native build, final component attribution and a new independent review
+are pending. This changes no release decision.
+
 ## What was checked
 
 The [reproduction steps](README.md#private-reproduction) give the release URLs.
