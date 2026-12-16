@@ -253,3 +253,28 @@ linked-object and notice review. The owner retains decisions on rights
 and distribution. No production inputs, existing remediation decisions
 or holds change. Upstream rebuild, independent candidate review, release
 build and public delivery checks remain outside this private test.
+
+## 2026-12-16 · Private OpenBSD compilation trials
+
+The [compile-time study](../../platform/experiments/openbsd/COMPILATION.md)
+keeps the signed guest, runtime, firmware, system compiler and linker
+unchanged. The [review scope](../../platform/experiments/openbsd/REVIEW.md#compile-time-trials)
+covers the new project-authored experiments. Full private readback
+verified both signed input lists and sets, the rc.3 offline kit, 116
+selected evidence files for each image, the separate compressed and
+raw kernel, emulator and ROMs. All 876 and 3,503 respective CD parts
+reconstruct the same reviewed ISO. Compilation and diagnostics run in
+the guest with no external compiler. No new components are shipped.
+
+The maintainer must finish component tracing, attribution, build and
+firmware obligations before considering a distribution. The owner
+retains rights and approval decisions. No release build, independent
+candidate review or public host check applies to these private trials.
+The existing distribution and historical remediation holds continue.
+
+Local preflight and the private preview checks passed. Historical
+test_real_archives was skipped because the complete ASSETS fixture was
+unavailable. All 12 OpenBSD unit tests passed, including the real kernel
+test. Both chunk sizes with compression and the optional cache rejected
+tampered input, loader, manifest, kernel, disk and invalid trace cases.
+No public workflow or distribution was triggered for these measurements.

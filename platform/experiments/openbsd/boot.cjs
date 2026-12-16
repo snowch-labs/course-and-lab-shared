@@ -3,20 +3,27 @@ const { chromium } = require('playwright');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const { createHash } = require('node:crypto');
+const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 
 // The kernel can report a late device probe after sh displays its prompt.
 // Only match the start of a line in the fixed, controlled command transcript.
 const prompt = /^# /m;
 
-async function measure({diskPin, bridge, chunk, skipFloppy, prefetch, onCompile, debug, prompt}) {
+async function measure({diskPin, bridge, chunk, skipFloppy, prefetch, onCompile, debug, prompt, trial, jit, sectors}) {
   performance.setResourceTimingBufferSize(10000);
   const start = performance.now();
   const seconds = () => Math.round(performance.now() - start) / 1000;
   let serial = '', fatal;
   const fail = error => { fatal = error; };
+  // Union of intervals between a guest read and its completion. Exclude
+  // speculative requests. This is an upper bound on I/O stalls.
+  let reads = 0, active = 0, since = 0, readMs = 0, readBytes = 0;
   const mark = () => {
     const resources = performance.getEntriesByType('resource').filter(e => e.initiatorType === 'fetch');
-    return {s: seconds(), bytes: resources.reduce((n, e) => n + e.encodedBodySize, 0),
+    return {s: seconds(), reads, readBytes,
+      readMs: Math.round(readMs + (active ? performance.now() - since : 0)),
+      bytes: resources.reduce((n, e) => n + e.encodedBodySize, 0),
       chunks: resources.filter(e => /\/\d+\.bin$/.test(e.name)).length};
   };
   async function read(file, pin) {
@@ -54,6 +61,18 @@ async function measure({diskPin, bridge, chunk, skipFloppy, prefetch, onCompile,
         .concat(bridge ? prepareKernel() : null));
     const { V86 } = await moduleFrom(js);
     const disk = profiles.disk(new URL(location.href), 'cd', cd, chunk, fail);
+    const get = disk.get.bind(disk);
+    const serve = sectors
+      ? (await moduleFrom(sectors)).sectorReader(get, cd.size, chunk) : get;
+    disk.get = (offset, length, done) => {
+      reads++;
+      readBytes += length;
+      if (!active++) since = performance.now();
+      serve(offset, length, data => {
+        if (!--active) readMs += performance.now() - since;
+        done(data);
+      });
+    };
     if (prefetch) {
       if (prefetch.pin !== diskPin || !Array.isArray(prefetch.order) ||
           prefetch.order.length > cd.parts.length ||
@@ -64,7 +83,7 @@ async function measure({diskPin, bridge, chunk, skipFloppy, prefetch, onCompile,
       function next() {
         if (fatal || i >= prefetch.order.length) return;
         const offset = chunk * prefetch.order[i++];
-        disk.get(offset, 1, next);
+        get(offset, 1, next);
       }
       startReadAhead = () => {
         for (let n = 0; n < 4; n++) next();
@@ -72,6 +91,7 @@ async function measure({diskPin, bridge, chunk, skipFloppy, prefetch, onCompile,
       if (!onCompile) startReadAhead();
     }
     return new V86({
+      jit_switches: jit,
       ...(payload ? {multiboot: {buffer: payload}} : {}),
       wasm_fn: async imports => (await WebAssembly.instantiate(wasm, imports)).instance.exports,
       bios: {buffer: bios}, vga_bios: {buffer: vga},
@@ -127,10 +147,57 @@ async function measure({diskPin, bridge, chunk, skipFloppy, prefetch, onCompile,
     await command("echo 'int main(void){puts(\"Hello, C!\");}' >> hello.c");
     result.source = mark();
     if (onCompile) startReadAhead();
+    const steps = result.steps = [];
+    async function step(label, line, expected) {
+      const before = mark(), count = vm.get_instruction_counter();
+      const log = await command(line + '; echo EXIT=$?');
+      const after = mark();
+      if (!/\nEXIT=0\n/.test(log) || (expected && !log.includes('\n' + expected + '\nEXIT=0\n')))
+        throw Error(label + ': ' + log);
+      const tier = vm.get_jit_info()?.ir?.page_tier;
+      const data = {label, jitFunctions: tier?.functions, ms: Math.round((after.s - before.s) * 1000),
+        instructions: (vm.get_instruction_counter() - count) >>> 0,
+        reads: after.reads - before.reads, readBytes: after.readBytes - before.readBytes,
+        readMs: after.readMs - before.readMs, bytes: after.bytes - before.bytes,
+        chunks: after.chunks - before.chunks, elapsed: after.s};
+      steps.push(data);
+      if (debug) console.debug(JSON.stringify(data));
+      return after;
+    }
+    if (trial === 'init') {
+      await step('version', 'cc --version');
+      await step('check', 'cc -fsyntax-only hello.c');
+    }
+    if (trial === 'prepare') {
+      // A separate trivial build simulates work a course might start once a
+      // learner explicitly requests C. Include this in the elapsed time.
+      await step('prepare', "echo 'int main(void){return 0;}' > prime.c && cc prime.c -o prime && ./prime");
+    }
     for (const name of ['first', 'again']) {
-      const log = await command('cc hello.c -o ' + name + ' && ./' + name + '; echo EXIT=$?');
-      if (!/\nHello, C!\nEXIT=0\n/.test(log)) throw Error(log);
-      result[name] = mark();
+      if (trial === 'split') {
+        await step(name + '-cc', 'cc -c hello.c -o ' + name + '.o');
+        await step(name + '-ld', 'cc ' + name + '.o -o ' + name);
+        result[name] = await step(name, './' + name, 'Hello, C!');
+      } else {
+        result[name] = await step(name, 'cc hello.c -o ' + name + ' && ./' + name, 'Hello, C!');
+      }
+    }
+    if (trial === 'lesson') {
+      await step('write', "echo '#include <stdio.h>' > main.c");
+      await step('main', `echo 'int value(void); int main(void){printf("%d%c",value(),10);}' >> main.c`);
+      await step('original', "echo 'int value(void){return 21;}' > value.c");
+      await step('objects', 'cc -c main.c && cc -c value.c && cc main.o value.o -o pair && ./pair', '21');
+      await step('edit', "echo 'int value(void){return 42;}' > value.c");
+      await step('incremental', 'cc -c value.c && cc main.o value.o -o edited && ./edited', '42');
+      await step('rebuild', 'cc main.c value.c -o full && ./full', '42');
+      await step('invalid', "echo 'int value(void){return missing;}' > value.c");
+      const startError = seconds();
+      const log = await command('cc -fsyntax-only value.c; echo EXIT=$?');
+      if (!/value\.c:1:\d+: error: .*undeclared identifier 'missing'/.test(log) ||
+          !/\nEXIT=1\n/.test(log)) throw Error(log);
+      result.diagnosticMs = Math.round((seconds() - startError) * 1000);
+      await step('repair', "echo 'int value(void){return 63;}' > value.c");
+      await step('corrected', 'cc -c value.c && cc main.o value.o -o repaired && ./repaired', '63');
     }
     result.output = 'Hello, C!';
     result.os = (await command('uname -sr')).split('\n')[1];
@@ -152,13 +219,21 @@ async function main([site, ...guests]) {
   };
   if (!site || !guests.length || guests.some(g => !Object.hasOwn(manifests, g)))
     throw Error('Expected SITE and matching raw, gzip, direct or small image type');
-  const prefetch = process.env.PREFETCH ? JSON.parse(fs.readFileSync(process.env.PREFETCH, 'utf8')) : null;
+  const plan = process.env.PREFETCH ? fs.readFileSync(process.env.PREFETCH) : null;
+  const prefetch = plan ? JSON.parse(plan.toString('utf8')) : null;
+  if (plan && !prefetch) throw Error('Invalid disk trace');
   const onCompile = process.env.ON_COMPILE === '1';
   if (onCompile && !prefetch) throw Error('ON_COMPILE needs a PREFETCH trace');
   if (process.env.TRACE && (prefetch || guests.length !== 1))
     throw Error('Record a single demand run per trace');
   const delay = Number(process.env.CD_DELAY_MS || 0);
   if (!Number.isInteger(delay) || delay < 0 || delay > 1000) throw Error('Invalid delay');
+  const sectors = process.env.SECTORS === '1'
+    ? fs.readFileSync(path.join(__dirname, 'sector-cache.mjs'), 'utf8') : null;
+  const trial = process.env.TRIAL || 'normal';
+  const jit = process.env.JIT || undefined;
+  if (jit && jit !== 'x64_recompile_misses=4096') throw Error('Unknown JIT trial');
+  if (!['normal', 'split', 'init', 'prepare', 'lesson'].includes(trial)) throw Error('Unknown trial');
   const compress = process.env.HTTP_GZIP === '1';
   const server = http.createServer((req, res) => {
     res.setHeader('Cache-Control', 'no-store');
@@ -183,8 +258,27 @@ async function main([site, ...guests]) {
       const start = Date.now();
       const browser = await chromium.launch({executablePath: process.env.CHROMIUM});
       const skipFloppy = process.env.NO_FLOPPY === '1';
-      const record = {guest, compress, delay, readAhead: Boolean(prefetch), onCompile, skipFloppy,
+      const record = {guest, sectors: Boolean(sectors), diskPin: manifests[guest], trial, jit,
+        compress, delay, readAhead: Boolean(prefetch), prefetchHash: plan && hash(plan), onCompile, skipFloppy,
         browser: browser.version(), launchMs: Date.now() - start};
+      const cdp = await browser.newBrowserCDPSession();
+      let sampling = false;
+      const sample = setInterval(async () => {
+        if (sampling) return;
+        sampling = true;
+        try {
+          const {processInfo} = await cdp.send('SystemInfo.getProcessInfo');
+          let kib = 0;
+          for (const {type, id} of processInfo) {
+            if (type !== 'renderer') continue;
+            const status = fs.readFileSync('/proc/' + id + '/status', 'utf8');
+            kib += Number(status.match(/^VmRSS:\s+(\d+)/m)[1]);
+          }
+          if (kib) record.peakRendererKiB = Math.max(record.peakRendererKiB || 0, kib);
+        } catch {
+          // The browser or a renderer can exit between samples.
+        } finally { sampling = false; }
+      }, 1000);
       const limit = setTimeout(() => browser.close(), 620000);
       try {
         const page = await browser.newPage({serviceWorkers: 'block'});
@@ -193,16 +287,21 @@ async function main([site, ...guests]) {
         const direct = guest === 'direct' || guest === 'small';
         const bridge = direct ? fs.readFileSync(path.join(__dirname, 'multiboot.mjs'), 'utf8') : null;
         const result = await page.evaluate(measure, {
-          diskPin: manifests[guest], bridge, prompt, chunk: guest === 'small' ? 65536 : 262144,
+          diskPin: manifests[guest], bridge, prompt, trial, jit, sectors, chunk: guest === 'small' ? 65536 : 262144,
           skipFloppy: direct && skipFloppy, prefetch, onCompile, debug: Boolean(process.env.DEBUG_GUEST)
         });
-        if (process.env.TRACE) fs.writeFileSync(process.env.TRACE, JSON.stringify({pin: manifests[guest], order: result.chunks}));
+        if (process.env.TRACE) {
+          const trace = JSON.stringify({pin: manifests[guest], order: result.chunks});
+          record.traceHash = hash(trace);
+          fs.writeFileSync(process.env.TRACE, trace);
+        }
         delete result.chunks;
         Object.assign(record, result);
       } catch (error) {
         record.error = error.message;
         process.exitCode = 1;
       } finally {
+        clearInterval(sample);
         clearTimeout(limit);
         await browser.close();
         console.log(JSON.stringify(record));

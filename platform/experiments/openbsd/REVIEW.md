@@ -93,3 +93,18 @@ uncertain rights with qualified advice. Follow the [independent review
 procedure](../../../docs/licence-compliance-and-remediation.md#independent-licensing-review)
 on any candidate. Neither this assessment nor a passing test grants
 permission to ship.
+
+## Compile-time trials
+
+The [compile investigation](COMPILATION.md) adds project-authored test
+commands, measurement code, short C exercises, disk trace processing and
+an optional cache. The cache uses copies returned by the existing pinned
+disk reader. Each guest starts with an empty cache. The trace contains
+indices and the disk identity, without guest data. The v64 switch changes
+a runtime recompilation threshold using the same emulator file. Both CD
+chunk sizes use the same ISO. No new third-party inputs were added.
+The test invokes the original cc driver and default linker with the same
+objects and libraries as before. The temporary files and binaries stay
+in the private guest. Never distribute these sites, the kit, prepared
+guest state or generated programs from this test. The direct boot review
+and distribution hold above still apply.
