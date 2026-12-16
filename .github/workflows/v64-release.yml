@@ -23,4 +23,4 @@ jobs:
         with:
           persist-credentials: false
       - name: Audit and reproduce without uploading artifacts
-        run: bash platform/distribution/ci/run.sh
+        run: bash platform/corrections/verify.sh

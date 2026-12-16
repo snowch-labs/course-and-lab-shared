@@ -14,7 +14,8 @@ permission to ship a course, mirror, runtime or source supplement.
 
 ## Verified technical findings
 
-**rc.2.** The original archive supplied glibc 2.36-9+deb12u15. Static
+**rc.1 and rc.2.** The [shared affected images](historical-source.md)
+match across both withdrawn versions. Each archive supplied glibc 2.36-9+deb12u15. Static
 BusyBox incorporated u14 and static tini incorporated u12. The offline
 infrastructure disk also needed a review of runc's 21 Built-Using inputs.
 The [historical assessment](../../platform/correspondence/ASSESSMENT.md)

@@ -1,0 +1,78 @@
+Browser Linux v64 — historical corresponding source correction 1
+
+Scope and verification
+
+This package supplies build materials for two withdrawn, offline releases.
+It contains no guest disks or runnable lab distribution. Older files under
+review/ describe the earlier private audit and express its limitations.
+Do not use their proposed download links or historical hosting directions.
+Read review/NOTICE.txt and the original licence and copyright records
+before use. Report missing materials to chsnow123@gmail.com.
+
+Check the external SHA256SUMS against the separately reviewed record,
+then run sha256sum -c SHA256SUMS beside the tar. Extract with GNU tar
+into a fresh empty directory. From there run sha256sum -c SHA256SUMS
+again for the internal inventory. Files may share storage. Use separate
+copies before editing. The original/ directory identifies the two
+withdrawn archives and contains their historical inventories. These
+inventories include binary paths and cannot verify this source tree.
+
+Which files to use
+
+For 0.1.0-rc.2 use the original source and build paths at the top level.
+For 0.1.0-rc.1 use the same paths except where rc1/ supplies replacements.
+In particular, use rc1/licences/c-dev/packages.csv, its Debian lock,
+rc1/build/platform/c-dev/layer.py and rc1/build/assemble.py. Omit files
+absent from original/rc1.sha256 when reconstructing original inputs.
+The rc.2-only pkgconf additions do not belong to rc.1. For either version
+retain the additional materials in this correction. The two C disks have
+different hashes. Both versions use identical boot, base and gpu-infra
+images. Their matching source corrections apply to those shared images.
+
+The static BusyBox in boot.cpio incorporates glibc 2.36-9+deb12u14.
+The base tini-static uses glibc 2.36-9+deb12u12. Retain u15 for the
+ordinary shared and development libraries. See review/historic.json,
+review/extra.json for all 21 runc Built-Using inputs, licences/sources/
+for Debian descriptors and parts, and licences/incorporated/ for notices.
+Keep the library licence texts and file-specific exceptions. Preserve
+modification, relinking and reverse engineering for debugging changes.
+The kmod tools incorporate internal libkmod and shared helpers. Use
+recipe/platform/distribution/rc3/relink-kmod.sh with this verified tar
+to exercise a local library modification. See the kmod section in
+recipe/platform/distribution/rc3/BUILD.txt for prerequisites.
+
+Rebuilding
+
+Read review/BUILD.txt for Debian source extraction, library rebuilding,
+relinking and emulator steps. Some comparisons with an original runtime
+require a retained copy. Keep those comparisons separate from rebuilding.
+The v64 export is review/v64-source.tar. Additional Rust sources are in
+sources/. Use the six patches in build/platform/machine/v64/patches/.
+Debian source packages retain their build rules, patches and configuration.
+Extract each revision into its own directory using dpkg-source -x with
+the descriptor and all matching parts together.
+
+The recipe/ tree supplies the platform build scripts, dependency pins and
+the external successor pin used by the verification job. For a clean
+verification build follow recipe/platform/distribution/rc3/BUILD.txt
+starting at git init inside recipe/. Keep the supplied output.sha256.
+This reconstructs rc.2 from upstream inputs as an intermediate and
+does not require a withdrawn binary download. The verification build
+also tests the successor and requires network access. Its output pin
+is unrelated to this source download. For rc.1 use the original
+checkout c078e4ed06b0e339dbe14540a4de90c58d652828 and the assembly
+procedure at ad11c4afdd2ce6c0e6604864dd9927b46d0c1f47 under
+platform/distribution/ci/verify.sh. Never run historical upload scripts.
+Keep reconstructed binaries private.
+
+To repeat the correction verification, start with a fresh copy of
+recipe/ without Git metadata. Copy the externally reviewed one-line
+SHA256SUMS for this tar into platform/corrections/expected.sha256 before
+the git init and commit steps. The tar cannot contain its own digest.
+With the same build environment variables, run
+  bash platform/corrections/verify.sh
+This uses the public project history at ad11c4afdd2ce6c0e6604864dd9927b46d0c1f47
+for four inputs. If using a reconstructed local Git tree, first fetch
+that commit with git fetch --no-tags --depth=1 from
+https://github.com/snowch-labs/course-and-lab-shared.git using its full
+40-character ID. Verification exports digests only.
