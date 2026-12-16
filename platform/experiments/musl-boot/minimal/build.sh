@@ -1,0 +1,30 @@
+#!/bin/bash
+# Private x86-64 experiment. Keep sources and evidence outside the checkout.
+set -euo pipefail
+here=$(dirname "$(realpath "$0")")
+boot=$(realpath "$3")
+inputs=$(realpath "$1")
+out=$(realpath -m "$2")
+test "$(gcc -dumpmachine)" = x86_64-linux-gnu
+mkdir -m700 "$out"
+cd "$inputs"
+sha256sum -c "$here/inputs.sha256"
+cd "$out"
+export LC_ALL=C TZ=UTC SOURCE_DATE_EPOCH=1700000000 REALGCC=gcc
+{
+    gcc -v 2>&1
+    ld --version
+    sha256sum "$(command -v gcc)" "$(command -v ld)" "$(gcc -print-prog-name=cc1)"
+    dpkg-query -W gcc-14 binutils linux-libc-dev libgcc-14-dev make dpkg-dev
+} > toolchain.txt
+tar -xf "$inputs/musl_1.2.3.orig.tar.gz"
+(
+    cd musl-1.2.3
+    ./configure --prefix="$out/m" --disable-shared CC=gcc
+    make -j4 install
+) > musl.log 2>&1
+echo 'f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af  musl-1.2.3/COPYRIGHT' | sha256sum -c
+echo '8e089416cf940914135fead5ec1a104f6a9cf2371c2e664fad8ed5b861283a25  m/lib/libc.a' | sha256sum -c
+bash "$here/link.sh" "$out"
+python3 -B "$here/image.py" "$boot" init boot.cpio
+python3 -B "$here/audit.py" "$out"

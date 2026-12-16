@@ -43,7 +43,7 @@ def repack(data, binary):
     raise ValueError('No boot BusyBox')
 
 
-def prepare(site, binary, tmp):
+def prepare(site, binary, tmp, pack=repack):
     stage.verify(site)
     manifest = json.loads((site/'c-dev.json').read_text())
     image = tmp/'original'
@@ -73,7 +73,7 @@ def prepare(site, binary, tmp):
     manifest['base'] = dict(parts=parts,size=output.stat().st_size)
     for name in manifest['files']:
         if name == 'boot.cpio':
-            (root/name).write_bytes(repack((site/name).read_bytes(),binary.read_bytes()))
+            (root/name).write_bytes(pack((site/name).read_bytes(),binary.read_bytes()))
             manifest['files'][name] = stage.digest(root/name)
         else:
             shutil.copyfile(site/name,root/name)
@@ -96,15 +96,15 @@ def prepare(site, binary, tmp):
     return root
 
 
-def run(site,binary):
+def run(site,binary,prepare_site=prepare,tests=None):
     with tempfile.TemporaryDirectory() as scratch:
-        root = prepare(site,binary,Path(scratch).resolve())
+        root = prepare_site(site,binary,Path(scratch).resolve())
         handler = partial(SimpleHTTPRequestHandler,directory=str(root))
         with ThreadingHTTPServer(('127.0.0.1',0),handler) as server:
             Thread(target=server.serve_forever,daemon=True).start()
             try:
                 url = f'http://127.0.0.1:{server.server_port}/'
-                for test in (Path(__file__).with_name('namespace.cjs'), PLATFORM/'profiles/browser.cjs'):
+                for test in tests or (Path(__file__).with_name('namespace.cjs'), PLATFORM/'profiles/browser.cjs'):
                     subprocess.run(['node',test,url],check=True)
             finally:
                 server.shutdown()

@@ -1,5 +1,7 @@
 # Private v64 boot experiment
 
+For the custom first-stage init without BusyBox, see the [minimal init experiment](minimal/README.md).
+
 Based on dd941e9. No change to release recipes, release pins or hosted content.
 Do not distribute the test server tree. It omits source and notice assets.
 Both original releases were withdrawn. Use only an authorised retained copy.
