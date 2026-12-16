@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self'; worker-src blob:; base-uri 'none'; form-action 'none'">
+<title>OpenBSD shell · Private evaluation</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:3vw;max-width:62rem;font:1rem/1.55 system-ui;background:#f4f6f8;color:#16263b}
+h1{line-height:1.1}button,input{font:inherit;border-radius:.4rem;border:1px solid #526884;padding:.5rem .9rem}
+button{background:white;color:inherit;cursor:pointer}button:disabled{opacity:.55;cursor:default}
+#start,form button{background:#17578d;color:white}section,form{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+pre,input{font:1rem/1.45 monospace;background:#102030;color:#eff;}pre{white-space:pre-wrap;overflow-wrap:anywhere;height:43vh;overflow:auto;padding:1rem;border-radius:.55rem}
+input{flex:1;min-width:10rem}strong{color:#854110}code{font-size:1.05em}:focus-visible{outline:3px solid #d06c00;outline-offset:2px}
+</style>
+<main>
+<strong>Private evaluation · Loopback only</strong>
+<h1>OpenBSD 8.0 shell</h1>
+<p>Start a single-user root shell in a fresh virtual machine with 768 MiB of RAM.
+No guest network. Use only test data. Reset clears everything in <code>/tmp</code>.</p>
+<section aria-label="Machine">
+<button id="start">Start shell</button><button id="reset" disabled>Reset</button>
+<span id="status" role="status">Stopped</span>
+</section>
+<pre tabindex="0" aria-label="Shell transcript" id="transcript">Run uname -sr to check the guest version.</pre>
+<form>
+<label for="cmd">Command</label><input id="cmd" maxlength="240" autocomplete="off" autocapitalize="none" spellcheck="false" disabled>
+<button id="run" disabled>Send</button><button id="interrupt" type="button" disabled>Interrupt</button>
+</form>
+<p>Try <code>cat hello.c</code>, then <code>cc hello.c -o hello &amp;&amp; ./hello</code>.
+The first compile can take a minute. This console accepts one line at a time.</p>
+</main>
+<script type="module" src="console.mjs"></script>
+</html>

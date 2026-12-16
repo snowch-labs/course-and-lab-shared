@@ -10,15 +10,15 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 // Only match the start of a line in the fixed, controlled command transcript.
 const prompt = /^# /m;
 
-async function measure({diskPin, bridge, chunk, skipFloppy, prefetch, onCompile, debug, prompt, trial, jit, sectors, probes}) {
+async function measure({diskPin, bridge, chunk, skipFloppy, prefetch, onCompile, debug, prompt, trial, jit, sectors, probes, profile, syncJit, interactive}) {
   performance.setResourceTimingBufferSize(10000);
   const start = performance.now();
   const seconds = () => Math.round(performance.now() - start) / 1000;
   let serial = '', fatal;
-  const fail = error => { fatal = error; };
+  const fail = error => { fatal = error; interactive?.fail(error); };
   // Union of intervals between a guest read and its completion. Exclude
   // speculative requests. This is an upper bound on I/O stalls.
-  let offsets;
+  let offsets, milestones, origin;
   let reads = 0, active = 0, since = 0, readMs = 0, readBytes = 0;
   const mark = () => {
     const resources = performance.getEntriesByType('resource').filter(e => e.initiatorType === 'fetch');
@@ -93,7 +93,7 @@ async function measure({diskPin, bridge, chunk, skipFloppy, prefetch, onCompile,
       if (!onCompile) startReadAhead();
     }
     return new V86({
-      jit_switches: jit,
+      jit_switches: jit, ir_sync_publication: syncJit,
       ...(payload ? {multiboot: {buffer: payload}} : {}),
       wasm_fn: async imports => (await WebAssembly.instantiate(wasm, imports)).instance.exports,
       bios: {buffer: bios}, vga_bios: {buffer: vga},
@@ -103,12 +103,22 @@ async function measure({diskPin, bridge, chunk, skipFloppy, prefetch, onCompile,
       uart1: true, disable_keyboard: true, disable_mouse: true, disable_speaker: true, autostart: true
     });
   }
+  const profiler = profile && await moduleFrom(profile);
   const vm = await openbsd();
+  let connected = false;
+  interactive?.status('Booting OpenBSD…');
   const result = {created: mark()};
   const monitor = debug && setInterval(() => console.debug(seconds(), serial.slice(-150)), 5000);
   vm.add_listener('emulator-error', fail);
   vm.add_listener('serial0-output-byte', b => {
+    if (connected) return interactive.write(b);
     if (b !== 13) serial += String.fromCharCode(b);
+    if (b === 10 && milestones) {
+      const line = serial.slice(serial.lastIndexOf('\n', serial.length - 2) + 1).trim();
+      const tag = line.match(/ld.so loading|examining:|dynamic loading done|entry point:|doing (?:ctors|initarray|finiarray|dtors)|protect RELRO|OpenBSD clang version|^LLD/);
+      if (tag) milestones.push([tag[0], Math.round((seconds() - origin) * 1000),
+        vm.get_instruction_counter() >>> 0, reads]);
+    }
     if (b === 10 && !symbolTable && serial.includes('using 4917936 bytes of bsd ELF symbol table'))
       symbolTable = true;
     if (b === 10 && !result.kernelBanner && serial.includes('OpenBSD 8.0 (GENERIC)'))
@@ -140,6 +150,7 @@ async function measure({diskPin, bridge, chunk, skipFloppy, prefetch, onCompile,
     result.init = mark();
     if (bridge && (!symbolTable || !serial.includes('root on cd0a')))
       throw Error('Unexpected kernel symbols or root device');
+    interactive?.status('Preparing the memory filesystem…');
     await command('');
     await command('export PATH=/bin:/usr/bin:/sbin');
     const setup = 'mount_mfs -s 131072 swap /tmp && ';
@@ -147,12 +158,22 @@ async function measure({diskPin, bridge, chunk, skipFloppy, prefetch, onCompile,
     result.ready = mark();
     await command("echo '#include <stdio.h>' > hello.c");
     await command("echo 'int main(void){puts(\"Hello, C!\");}' >> hello.c");
+    if (interactive) {
+      if (fatal) throw fatal;
+      connected = true;
+      return await interactive.connect(line => vm.serial0_send(line));
+    }
     result.source = mark();
     if (onCompile) startReadAhead();
     const steps = result.steps = [];
     async function step(label, line, expected, contains, status = 0) {
       if (probes) offsets = [];
+      const finish = profiler && profiler.start(vm.v86.cpu);
       const before = mark(), count = vm.get_instruction_counter();
+      if (trial === 'loader') {
+        origin = before.s;
+        milestones = [['start', 0, count >>> 0, reads]];
+      }
       const log = await command(line + '; echo EXIT=$?');
       const after = mark();
       if (!log.includes('\nEXIT=' + status + '\n') || (expected && !log.includes('\n' + expected + '\nEXIT=0\n')))
@@ -170,8 +191,13 @@ async function measure({diskPin, bridge, chunk, skipFloppy, prefetch, onCompile,
         data.disk = offsets;
         offsets = null;
       }
+      if (milestones) {
+        data.milestones = milestones;
+        milestones = null;
+      }
+      if (finish) data.cpu = finish();
       steps.push(data);
-      if (debug) console.debug(JSON.stringify({...data, disk: undefined}));
+      if (debug) console.debug(JSON.stringify({...data, disk: undefined, cpu: undefined}));
       return after;
     }
     if (probes) {
@@ -250,6 +276,9 @@ async function main([site, ...guests]) {
   const probes = Object.hasOwn(plans, trial) ? plans[trial] : null;
   if (probes && (guests.length !== 1 || guests[0] !== 'direct')) throw Error('Expected one direct CD');
   if (!probes && !['normal', 'split', 'init', 'prepare', 'lesson'].includes(trial)) throw Error('Unknown trial');
+  const syncJit = process.env.SYNC_JIT === "1";
+  const profile = process.env.CPU_PROFILE && fs.readFileSync(path.join(__dirname, 'cpu.mjs'), 'utf8');
+  if (profile && (guests.length !== 1 || guests[0] !== 'direct')) throw Error('Profile one direct guest');
   const compress = process.env.HTTP_GZIP === '1';
   const server = http.createServer((req, res) => {
     res.setHeader('Cache-Control', 'no-store');
@@ -274,7 +303,7 @@ async function main([site, ...guests]) {
       const start = Date.now();
       const browser = await chromium.launch({executablePath: process.env.CHROMIUM});
       const skipFloppy = process.env.NO_FLOPPY === '1';
-      const record = {guest, sectors: Boolean(sectors), diskPin: manifests[guest], trial, jit,
+      const record = {guest, syncJit, sectors: Boolean(sectors), diskPin: manifests[guest], trial, jit,
         compress, delay, readAhead: Boolean(prefetch), prefetchHash: plan && hash(plan), onCompile, skipFloppy,
         browser: browser.version(), launchMs: Date.now() - start};
       const cdp = await browser.newBrowserCDPSession();
@@ -303,9 +332,15 @@ async function main([site, ...guests]) {
         const direct = guest === 'direct' || guest === 'small';
         const bridge = direct ? fs.readFileSync(path.join(__dirname, 'multiboot.mjs'), 'utf8') : null;
         const result = await page.evaluate(measure, {
-          diskPin: manifests[guest], bridge, prompt, trial, jit, sectors, probes, chunk: guest === 'small' ? 65536 : 262144,
+          diskPin: manifests[guest], bridge, prompt, trial, jit, sectors, probes, profile, syncJit, chunk: guest === 'small' ? 65536 : 262144,
           skipFloppy: direct && skipFloppy, prefetch, onCompile, debug: Boolean(process.env.DEBUG_GUEST)
         });
+        if (profile) {
+          const raw = JSON.stringify(result.steps.map(({label, cpu}) => ({label, ...cpu})));
+          fs.writeFileSync(process.env.CPU_PROFILE, raw, {flag: 'wx', mode: 0o600});
+          record.cpuHash = hash(raw);
+          for (const step of result.steps) delete step.cpu;
+        }
         if (probes) {
           if (process.env.READS) {
             const trace = JSON.stringify(result.steps.map(({label, disk}) => ({label, disk})));
@@ -336,4 +371,4 @@ async function main([site, ...guests]) {
 if (require.main === module) {
   main(process.argv.slice(2)).catch(error => { console.error(error); process.exitCode = 1; });
 }
-module.exports = {prompt};
+module.exports = {prompt, measure};

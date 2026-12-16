@@ -126,3 +126,16 @@ The study neither substitutes libraries nor changes the normal build.
 Any proposal to rebuild or re-link Clang or LLD, import a different
 compiler, or ship prebuilt learner objects needs fresh component and
 distribution review. The distribution hold and open items above apply.
+
+## Release readiness and performance probes
+
+The [decision and independent baseline assessment](READINESS.md) link
+the new private kernel, userland and emulator checks. This evidence
+supersedes any assumption that signed input sets or a working shell
+alone suffice. It does not resolve the remaining rights questions.
+The console, local HTTP test, sampler, reporting and original test
+fixtures are project code. They reuse the existing private guest and
+verified bytes. The JIT setting changes timing of generated code
+installation in memory. No JIT output, instruction samples, guest data,
+notice extracts or upstream source files are tracked. Host nm is used
+only for private symbol analysis.

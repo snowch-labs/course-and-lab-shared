@@ -304,3 +304,35 @@ Both layouts rejected missing and replaced inputs, signature changes,
 altered loader, disk, manifest and kernel bytes and invalid read-ahead
 traces. A separate repeat confirmed the full driver link command. See
 [measurements and remaining work](../../platform/experiments/openbsd/INITIALISATION.md).
+
+## 2026-12-16 · OpenBSD direct guest and private static console
+
+[Independent baseline review and obligations](../../platform/experiments/openbsd/READINESS.md)
+for 6d0146f8b9ee4a635fa77d19bab669681b5ed692 returned **HOLD** for both
+GitHub Releases and Pages. The 884-file reviewed inventory excludes
+the new local console. No candidate CI or public source verification
+has taken place. The [CPU experiments](../../platform/experiments/openbsd/CPU.md)
+introduce no third-party binaries.
+
+The userland check matched 47 files and a symlink against signed sets,
+15 headers, 67 selected records and 172 compiler-runtime source
+candidates. A separate scan matched 24 embedded kernel arrays.
+Two kernel inventory runs were identical. Both shared ROMs reproduced
+byte for byte. The JavaScript and Wasm matched the kit without a new
+source rebuild. The kernel and userland notice drafts stay private.
+
+The maintainer must trace remaining incorporated code, resolve sequencer
+source revisions, complete notices and applicable acknowledgements,
+provide source and replacement instructions and verify recovery.
+Review the shared ROM findings for every affected profile. The owner
+should seek qualified advice on unresolved terms including the DSDT and
+IBM notices. Require a fresh independent review of the final build and
+proposed communications, full CI and separate approvals. Earlier Linux
+recipient remediation remains open.
+
+The two local Chromium console tests passed. All 32 OpenBSD, kernel and
+firmware tests and 50 shared shell tests passed. Both CD layouts rejected
+altered input and invalid traces. Local preflight and private preview
+checks passed with one skip. The historical Linux test_real_archives
+lacked the complete ASSETS fixture. No binary or draft notice bundle is
+in Git. No public offer, deployment or release was made.

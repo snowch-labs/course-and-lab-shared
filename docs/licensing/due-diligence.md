@@ -9,6 +9,7 @@ permission to ship a course, mirror, runtime or source supplement.
 |---|---|
 | What was tested and when? | [Review history and evidence](review-history.md) |
 | Could OpenBSD reduce the obligations for a C guest? | [Private component review and gaps](../../platform/experiments/openbsd/REVIEW.md) and [direct boot scope](../../platform/experiments/openbsd/REVIEW.md#direct-boot-scope) · [compiler trials](../../platform/experiments/openbsd/REVIEW.md#compile-time-trials) · [Clang and linker probes](../../platform/experiments/openbsd/REVIEW.md#tool-initialisation) |
+| Can we ship the OpenBSD shell? | [Independent hold and remediation](../../platform/experiments/openbsd/READINESS.md) · [kernel](../../platform/experiments/openbsd/kernel/README.md) · [guest tools](../../platform/experiments/openbsd/userland/README.md) · [shared firmware findings](../../platform/experiments/openbsd/firmware/README.md) |
 | Where should source be offered? | [Licence provisions, distribution examples and tests](source-distribution.md) |
 | What happens if we make a mistake? | [Enforcement and reinstatement](enforcement.md) |
 | Who still needs to decide what? | [Decisions and open risks](decisions.md) |
@@ -46,6 +47,13 @@ and library files under LGPL-2.1+. The guest executable loads libcrypto
 terms, including OpenSSL, before distribution. Use the
 [relinking test](../../platform/distribution/rc3/relink-kmod.sh) and
 the source instructions for changes to the library.
+
+**Shared firmware.** Later inspection for the OpenBSD study found the
+generated ACPI table and IBM SHA routines in the reproduced system
+BIOS. Revisit the table's licence version and the IBM notice mapping
+before distributing these same ROMs in any profile, including Linux.
+The [firmware evidence](../../platform/experiments/openbsd/firmware/README.md)
+does not establish an infringement or resolve these questions.
 
 ## Project controls
 

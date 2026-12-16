@@ -12,7 +12,7 @@ esac
 python3 -B "$p/verify_trials.py" "${OPENBSD_INPUTS:?}" "${OFFLINE:?}" "$DIRECT_SITE" "$SMALL_SITE"
 out=$(mktemp -d "$scratch/launch.XXXXXXXX")
 echo "Private results in $out"
-unset READS JIT TRIAL SECTORS CD_DELAY_MS TRACE PREFETCH NO_FLOPPY ON_COMPILE
+unset SYNC_JIT CPU_PROFILE READS JIT TRIAL SECTORS CD_DELAY_MS TRACE PREFETCH NO_FLOPPY ON_COMPILE
 export DEBUG_GUEST=1 HTTP_GZIP=1
 if [ -n "${BUILD_TRACE:-}" ]; then
     cp "$BUILD_TRACE" "$out/build.json"

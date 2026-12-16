@@ -17,6 +17,9 @@ Bypassing the emulated CD bootloader brought a writable shell from
 First use of the C toolchain now dominates. These are private, individual
 trials. Reliability, licence review and a learner-ready guest remain open.
 
+See the [release decision and private shell](READINESS.md) and
+[CPU, fault and loader measurements](CPU.md).
+
 See the [compile-time investigation](COMPILATION.md) for first-build costs,
 read-ahead, repeated compilation, diagnostics and private reproduction.
 The [Clang and linker investigation](INITIALISATION.md) separates tool

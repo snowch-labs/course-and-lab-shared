@@ -97,3 +97,10 @@ module.exports.validation.push(
   ['reject', combined, null, "undeclared identifier 'missing'", 1],
   edit(88), ['repaired', combined + run, '88'],
 );
+
+// Diagnostic output comes from the guest's own ld.so on the serial port.
+module.exports.loader = ['cc', 'ld'].flatMap(tool =>
+  ['first', 'repeat', 'now', 'now-again', 'default'].map(pass => [
+    tool + '-' + pass, 'LD_DEBUG=1 ' + (pass.startsWith('now') ? 'LD_BIND_NOW=1 ' : '') +
+      tool + ' --version', null, tool === 'cc' ? 'OpenBSD clang version 22.1.6' : 'LLD',
+  ]));
