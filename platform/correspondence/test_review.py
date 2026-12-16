@@ -145,3 +145,36 @@ class Delivery(TestCase):
         self.assertEqual(sum(bool(v['matching_strings']) for v in go['inputs'].values()),18)
         for v in go['inputs'].values():
             self.assertRegex(v['copyright_sha256'],r'^[0-9a-f]{64}$')
+
+    def test_wasm_notice_and_supplement_scope(self):
+        record = json.loads(Path('wasm-evidence.json').read_text())
+        for layer in ('base','complete','supplement','offline'):
+            inventory = (Path('inventories')/(delivery.names()[layer]+'.inventory')).read_text()
+            self.assertIn(record['notice']+'  licences/emulator/rust/COPYRIGHT-library.html\n',inventory)
+            if layer=='offline':
+                self.assertIn(record['wasm']+'  runtime/v64/v86.wasm\n',inventory)
+
+    def test_private_site(self):
+        import guard
+        import shutil
+        import tempfile
+        if not os.environ.get('PREVIEW'):
+            self.skipTest('Set PREVIEW to verify a private generated website')
+        original = Path(os.environ['PREVIEW'])
+        guard.check_site(original)
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)/'copy'
+            shutil.copytree(original,site)
+            for key in ('base/0.bin','launch.mjs','NOTICE.txt','licences.html','packages.json'):
+                file = site/key
+                data = file.read_bytes()
+                file.write_bytes(b'invalid')
+                with self.assertRaisesRegex(ValueError,'Runtime inventory'):
+                    guard.check_site(site)
+                # Even a regenerated inventory must not approve different site content.
+                sums = site/'SHA256SUMS'
+                sums.write_text(guard.stage.inventory(site))
+                with self.assertRaisesRegex(ValueError,'Unreviewed site'):
+                    guard.check_site(site)
+                file.write_bytes(data)
+                sums.write_bytes((original/'SHA256SUMS').read_bytes())

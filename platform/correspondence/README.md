@@ -243,3 +243,25 @@ cmp attribution.json "$work/attribution.json"
 This targeted scan covers selected original source extensions and six
 shipped libraries. It cannot substitute for upstream file-level review
 of changes, implicit inclusions or actual advertising materials.
+
+## Wasm and regression checks
+
+[Wasm path evidence](wasm-evidence.json) ties the reviewed binary to
+Rust revision 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3 and matches
+dlmalloc 0.2.13 and hashbrown 0.17.1 to the shipped Rust notice.
+It also points to compiler-builtins, libm and stdarch code. Paths do
+not identify every retained function. Review actual linked helpers
+and applicable exceptions against those source revisions. Do not
+describe this as a full dependency list.
+
+The existing CI unittest discovery in platform/distribution/ci now runs
+the offline rejection tests. Full archive and private website tests need
+local files. The site check pins the reviewed inventory separately from
+the replaceable site checksums. It rejects a rehashed site after changes
+to a disk part, launcher, notices, source page or package inventory.
+
+```bash
+python3 wasm_trace.py "$work/preview" > "$work/wasm-evidence.json"
+cmp wasm-evidence.json "$work/wasm-evidence.json"
+ASSETS="$work/set1" PREVIEW="$work/preview" python3 -B -m unittest -v
+```

@@ -18,6 +18,8 @@ def check_site(root):
     original = json.loads((HERE.parent/'profiles/rc2.lock.json').read_text())
     record = json.loads((root/'sources.json').read_text())
     check(record)
+    if stage.digest(root/'SHA256SUMS')!='8673d732814dd2b1662b7fca2708ebae0008eff3b168451fc9493c8b74da3a66':
+        raise ValueError('Unreviewed site inventory')
     if (original['archive']!=PIN or stage.inventory(root)!=(root/'SHA256SUMS').read_text()
             or stage.digest(root/'profiles.mjs')!=original['loader']):
         raise ValueError('Runtime inventory changed')

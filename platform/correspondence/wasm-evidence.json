@@ -1,0 +1,22 @@
+{
+  "additional_path_markers": [
+    "libm/src/",
+    "stdarch/crates/core_arch/"
+  ],
+  "crates": {
+    "dlmalloc-0.2.13": "MIT/Apache-2.0",
+    "hashbrown-0.17.1": "MIT OR Apache-2.0"
+  },
+  "library": [
+    "alloc",
+    "compiler-builtins",
+    "core",
+    "panic_abort",
+    "std"
+  ],
+  "notice": "0a65bb747c49c7bb816cbc7188319bd6e4e8d08091c1190b8a3c0971c47968ed",
+  "rustc": [
+    "2d8144b7880597b6e6d3dfd63a9a9efae3f533d3"
+  ],
+  "wasm": "37d5b64e3d08366e61df19bf7f8e17cb76fcb4d071f77cb67a8a901446430238"
+}
