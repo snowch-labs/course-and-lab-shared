@@ -37,6 +37,8 @@ def check_recipe(archive, expected):
 
 def verify(root, pin):
     inventory = files(root)
+    detached = inventory.pop('output.sha256', None)
+    require(detached and detached.read_bytes()==(pin+'\n').encode(), 'Unreviewed detached digest')
     index = inventory.pop('SHA256SUMS').read_bytes()
     require(digest(index)==pin and sums(inventory)==index,'Unreviewed or damaged distribution')
     expected = recipe.inputs()

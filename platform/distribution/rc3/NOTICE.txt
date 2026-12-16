@@ -39,7 +39,7 @@ See licences/c-dev/notices/libsasl2-2 for the full terms.
 Library use and replacement
 See libraries.json for each program's direct ELF dependencies. It does
 not identify static incorporation or libraries opened dynamically.
-GNU cp and mv use libacl and libattr (LGPL 2 or later for library code).
+GNU cp and mv use libacl and libattr (LGPL 2.1 or later for applicable library files).
 See notices/libacl1 and notices/libattr1. For libc see licences/notices/libc6.
 The kmod tools (GPL 2 or later) incorporate internal libkmod (LGPL 2.1
 or later) and shared helper code. They also load OpenSSL 3 libcrypto,

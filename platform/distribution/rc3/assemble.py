@@ -114,6 +114,16 @@ def packages():
     return rows
 
 
+def library_terms(items):
+    # The short labels in these Debian notices omit the minor version.
+    require(b'libacl and libattr (LGPL 2.1 or later for applicable library files)'
+            in items['NOTICE.txt'], 'Incorrect library notice')
+    for name in ('libacl1','libattr1'):
+        grant = items['notices/'+name]
+        require(b'either version 2.1 of the License, or' in grant and
+                b'(at your option) any later version.' in grant, 'Review upstream grant '+name)
+
+
 def validate(rows, items):
     checked = set()
     for row in rows:
@@ -124,6 +134,7 @@ def validate(rows, items):
             descriptor({},row['descriptor'],items.__getitem__)
             checked.add(row['descriptor'])
     require(rows==packages(), 'Wrong package coverage')
+    library_terms(items)
     for name in ['sources/musl_1.2.3.orig.tar.gz','INIT-NOTICES.txt','review/v64-source.tar',
                  'licences/sources/linux_6.1.194-1.dsc','licences/common-licenses/GPL-2',
                  'licences/common-licenses/LGPL-2.1','licences/common-licenses/GPL-3',
@@ -232,22 +243,31 @@ def build(original, disk, rust, out):
         label = {'base':'Base Linux','c-dev':'C supplement (requires base)','complete':'Complete C and base'}[profile]
         links.append(f'<p><a download href="../sources/{path.name}">{label} source</a> '
                      f'{path.stat().st_size} bytes, SHA-256 <code>{digest(path)}</code></p>')
+    external = ('<p><a href="../SHA256SUMS">Outer release inventory</a> · '
+                '<a href="../output.sha256">Inventory SHA-256</a>. '
+                'Compare with the independently reviewed release record before use.</p>')
     (site/'index.html').write_text(f'<!doctype html><html lang="en"><meta charset="utf-8">'
         f'<title>Browser Linux {VERSION}</title><h1>Browser Linux {VERSION} • private review</h1>'
         '<a href="terms.html">Licences, build instructions and corresponding source</a> · '
         '<a href="BUILD.txt">Build and extraction</a> · <a href="packages.json">Packages</a> · '
         '<a href="libraries.json">Library use by program</a> · '
-        '<a href="terms.sha256">Terms inventory</a>'+''.join(links)+
+        '<a href="terms.sha256">Terms inventory</a> · '
+        '<a href="mailto:chsnow123@gmail.com">Report a licence concern or request source</a>'
+        +external+''.join(links)+
         '<pre>'+html.escape(items['NOTICE.txt'].decode())+'</pre></html>\n')
     (site/'SHA256SUMS').write_bytes(sums(files(site)))
     # Include one standalone source tar, never a second copy of its subsets.
     offline = {'site/'+k:v for k,v in files(site).items() if k!='SHA256SUMS'}
     offline['site/index.html'] = (site/'index.html').read_text().replace(
-        ''.join(links),links[-1]).encode()
+        ''.join(links),links[-1]).replace(external,
+        '<p>Use the separate outer inventory and digest supplied with the offline download. '
+        'See BUILD.txt before rebuilding.</p>').encode()
     offline['site/SHA256SUMS'] = sums({k[5:]:v for k,v in offline.items()})
     offline['sources/complete-corresponding-source.tar'] = sources/'complete-corresponding-source.tar'
     pack(out/'complete-offline-release.tar',offline)
     (out/'SHA256SUMS').write_bytes(sums(files(out)))
+    # Detached trust anchor. The gate checks both files against the reviewed pin.
+    (out/'output.sha256').write_bytes((HERE/'output.sha256').read_bytes())
 
 
 if __name__=='__main__':

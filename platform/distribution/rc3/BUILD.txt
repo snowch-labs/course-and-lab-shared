@@ -31,7 +31,12 @@ withdrawn binary download is needed. Verify the external release
 inventory SHA-256 and your source tar against that inventory before
 extraction. The inventory cannot include its own digest. Set PIN to
 the independently reviewed SHA-256 of the outer SHA256SUMS, never
-the inventory inside this tar. From the verified extraction run
+the inventory inside this tar. Obtain the outer SHA256SUMS and detached
+output.sha256 alongside the downloads, including for offline use. Compare
+output.sha256 with platform/distribution/rc3/output.sha256 at the reviewed
+project commit via an independent trusted channel. Stop if unavailable
+or different. The offline tar contains a separate internal SHA256SUMS
+for extraction only. From the verified source extraction run
 
   cd recipe
   printf '%s\n' "${PIN:?reviewed outer digest required}" >platform/distribution/rc3/output.sha256

@@ -36,6 +36,7 @@ class Review(unittest.TestCase):
             path = root/'NOTICE.txt'
             path.write_text('reviewed')
             pin = a.digest(a.sums({'NOTICE.txt':path}))
+            (root/'output.sha256').write_text(pin+'\n')
             path.write_text('changed')
             (root/'SHA256SUMS').write_bytes(a.sums({'NOTICE.txt':path}))
             with self.assertRaisesRegex(ValueError,'Unreviewed'):
@@ -103,3 +104,22 @@ class Review(unittest.TestCase):
             response.headers = {'Content-Length':str(size)}
             with self.assertRaises(ValueError):
                 download(response,'asset',3,a.digest(b'tar'))
+
+    def test_library_version_follows_grant(self):
+        grant = (b'License: LGPL-2+\n either version 2.1 of the License, or\n'
+                 b' (at your option) any later version.')
+        items = {'NOTICE.txt':(a.HERE/'NOTICE.txt').read_bytes(),
+                 'notices/libacl1':grant, 'notices/libattr1':grant}
+        a.library_terms(items)
+        with self.assertRaisesRegex(ValueError, 'Incorrect library notice'):
+            a.library_terms(items | {'NOTICE.txt':items['NOTICE.txt'].replace(b'LGPL 2.1',b'LGPL 2')})
+        for key in ('notices/libacl1','notices/libattr1'):
+            with self.assertRaisesRegex(ValueError, 'Review upstream grant'):
+                a.library_terms(items | {key:grant.replace(b'2.1',b'2')})
+
+    def test_detached_pin_cannot_be_derived_from_untrusted_download(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root/'output.sha256').write_text(a.digest(b'changed')+'\n')
+            with self.assertRaisesRegex(ValueError,'detached digest'):
+                gate.verify(root,a.digest(b'reviewed'))

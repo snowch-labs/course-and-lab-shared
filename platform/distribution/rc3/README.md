@@ -34,6 +34,9 @@ extracted root only on loopback and open site/. Keep sources/ alongside
 site/. The offline package contains the complete source once. The
 standalone staging tree offers both smaller downloads as well. No release download domain or public hosting is configured. Always
 link to the complete source for C. The separate C download depends on base.
+Keep the outer SHA256SUMS and detached output.sha256 alongside both
+directories. Supply both files separately with offline downloads. Check
+the digest against the independently reviewed commit before extraction.
 Retain both directories together. See BUILD.txt for modification rights.
 
 The assembly lock binds the reviewed output inventory, not legal approval.

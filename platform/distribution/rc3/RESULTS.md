@@ -91,17 +91,19 @@ link page and corresponding inventory differ from the modular site.
 ## Source and library review revision, 2026-12-16
 
 The following private inventory supersedes the source archives above.
-Its SHA-256 is `1f263fdcfa5b33d0c0fcdbfabefe2c878ed0da3de9f8af4273f3fe0519dde5ff`.
+The initial review rejected d692664 for an inaccurate LGPL summary.
+These hashes include the correction and the detached digest instructions.
+The outer inventory SHA-256 is `b28362ed0c79d34ebd2e3f355e41e517fa22b2c45afe1510fcce0c21c28168d4`.
 The boot archive, disks, firmware, emulator, manifests and loader are unchanged.
 The differences are confined to notices, instructions, the obligations
 register, library use, links, archives and checksums.
 
 | Private file | Bytes | SHA-256 |
 |---|---:|---|
-| complete-offline-release.tar | 1,071,984,640 | `d6894f760ea80b0c375b05e78afbf79cef2fcde2e2894364225eb3b6489b810e` |
-| sources/base-corresponding-source.tar | 419,112,960 | `11a18149628d62f1c80cadaeca502e2ebca5321f06e472ea8fa11b8dee1e8dd3` |
-| sources/c-dev-corresponding-source.tar | 658,155,520 | `965a49a581754ae48e88e43f47a9439c07065a35b5ff2c3f3c0a9fe2dd1f67ab` |
-| sources/complete-corresponding-source.tar | 816,199,680 | `9fd887a56d06c975d84937cab230d91c44a91f588b3aa12ff6282107929b878c` |
+| complete-offline-release.tar | 1,071,984,640 | `84aded16269537b8801508805a4fbad75cf9a4ea237c9b270be224f5545f064e` |
+| sources/base-corresponding-source.tar | 419,112,960 | `24cc8852a2a8b844778e43b4af36183d941e34b7f21ef1610f3d04191606b63c` |
+| sources/c-dev-corresponding-source.tar | 658,155,520 | `af3d6a34d778690572666a49fd8d0bd057660e90dcaa4588425d54359e161f94` |
+| sources/complete-corresponding-source.tar | 816,199,680 | `77675b46cef4797113c55cc6d72c2b982cb5cb066e60a41bcdc4edeb5559caef` |
 
 The local gate read back the recipe against the build tree in both
 standalone source archives. The final ELF scan found direct library

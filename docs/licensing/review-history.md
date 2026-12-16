@@ -129,3 +129,17 @@ The historical correction checks passed privately. Public delivery,
 recovery and recipient outreach were not exercised. The owner retains
 the historical rights and delivery questions in the [register](decisions.md).
 No publication or deployment is authorised.
+
+### Notice correction after independent review
+
+On 2026-12-16 the independent subagent placed a technical hold on
+d692664. The summary inferred LGPL 2 or later from short Debian labels.
+Both cp and mv import acl_get_file and attr_copy_file. In the exact
+upstream sources, acl-2.3.1/libacl/acl_get_file.c and
+attr-2.5.1/libattr/attr_copy_file.c grant LGPL 2.1 or later, as do
+the full Debian paragraphs. The maintainer corrected the summary,
+kept upstream notices intact and added regression checks for the grant
+and summary. The private site now links the external inventory,
+detached digest and reporting address. Offline recipients also need
+those external verification files. See PR #14 for the replacement
+candidate, fresh independent review, checks and remaining decisions.
