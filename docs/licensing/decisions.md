@@ -46,3 +46,13 @@ Keep the affected distribution on hold if a decision remains unresolved.
 Reopen the relevant entries on a new report, upstream terms change, mirror
 move, source outage or new downstream use. Record the old and new
 assessment and the reason for the change in the [history](review-history.md).
+
+## Historical source-only decision
+
+[Publication is held](../../platform/source-release/decision.json).
+The protected channel and offline restore checks implement preparation
+only. The owner must resolve continuing rights and reinstatement, approve
+the recipient plan and notice, assign the retention maintainer and
+authorise this exact source-only release separately. Require current
+independent review and a documented restore from independent storage.
+Keep all runtime distribution decisions separate.

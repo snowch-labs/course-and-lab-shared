@@ -10,7 +10,7 @@ its external SHA256SUMS, byte-identical to [expected.sha256](expected.sha256).
 
 From a clean checkout on Linux amd64 with Bash, Docker, Git and Python 3.11+
 run the read-only [production job](../../.github/workflows/v64-release.yml)
-or use the same commands locally with network access to upstream inputs.
+or run the frozen checksum-only variant locally with upstream access.
 
 ```bash
 set -eu
@@ -24,8 +24,11 @@ bash platform/corrections/verify.sh
 The wrapper retains the production Docker image, curated recipient
 tree, full ci/build.sh procedure and external rc.3 digest comparison.
 It introduces two read-only mounts for the correction and four historical
-project files. The container checks both source builds against the
-reviewed pin and exports checksums only. There is no publishing job.
+project files. The frozen wrapper checks both source builds against the
+reviewed pin and exports checksums only. The [current wrapper](../source-release/build.sh)
+also stages the two source files in temporary runner storage for the
+[recovery drill and protected source-only procedure](../source-release/README.md).
+Publication remains on hold.
 For private inspection after the regular build inside the container run
 
 ```bash

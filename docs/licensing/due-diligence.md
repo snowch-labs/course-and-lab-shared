@@ -66,3 +66,14 @@ When updating this record, distinguish a measured result from an
 interpretation, an engineering proposal from an approved decision, and
 a project safeguard from a licence condition. Preserve earlier findings
 and explain what new evidence changes the assessment.
+
+## Historical source delivery controls
+
+The [source-only procedure](../../platform/source-release/README.md)
+binds both historical versions to one reviewed source tar, its external
+checksum and a fixed notice. The private backup has a separate digest.
+The existing guard on runtime distribution and the historical source
+recipe are unchanged. The owner must verify the evidence behind the
+decision hashes, including continuing rights and an independent restore.
+A hosted runner discards its local copy. A successful mock publication
+does not establish public availability or reach earlier recipients.

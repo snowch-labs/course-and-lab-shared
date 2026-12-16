@@ -161,3 +161,16 @@ the corrective distribution and recipient outreach. No public delivery,
 external contact or independent recovery drill is claimed. Record the
 independent verdict and full CI against the exact PR head. Keep distribution
 on hold pending the [open decisions](decisions.md).
+
+## 2026-12-16 — Protected historical correction and recovery
+
+The maintainer restored the [private recovery kit](../../platform/source-release/README.md),
+compared both files and verified all 1,177 entries. The two historical
+inventories, recipe, source digest and successor pins remain unchanged.
+All 25 private correspondence tests passed with assets and preview.
+Release API mutations and redirect handling use local simulations.
+No live upload, anonymous release download or independently held copy
+is claimed. Record full CI and the separate reviewer verdict at the
+exact PR head. The owner retains the rights, recipient, retention and
+publication decisions. The [source gate](../../platform/source-release/decision.json)
+remains closed.

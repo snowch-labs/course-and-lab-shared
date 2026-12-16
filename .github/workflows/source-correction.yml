@@ -1,0 +1,71 @@
+name: Publish reviewed historical source only
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Approved current main commit (40 hex digits)
+        required: true
+        type: string
+      sha256:
+        description: Approved source tar SHA-256
+        required: true
+        type: string
+      publish:
+        description: Request public source correction after protected approval
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v64-historical-source-release
+  cancel-in-progress: false
+
+jobs:
+  request:
+    if: >-
+      github.repository_id == '1497718558' && github.ref == 'refs/heads/main' &&
+      github.event_name == 'workflow_dispatch' && github.run_attempt == 1 &&
+      github.actor_id == '147713' && inputs.publish
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check reviewed decision before requesting approval
+        env:
+          REQUESTED_REVISION: ${{ inputs.revision }}
+          REQUESTED_DIGEST: ${{ inputs.sha256 }}
+          RELEASE_REQUESTED: ${{ inputs.publish }}
+        run: python3 -B platform/source-release/publish.py check
+  verify:
+    needs: request
+    uses: ./.github/workflows/v64-release.yml
+  publish:
+    needs: [request, verify]
+    if: >-
+      github.repository_id == '1497718558' && github.ref == 'refs/heads/main' &&
+      github.event_name == 'workflow_dispatch' && github.run_attempt == 1 &&
+      github.actor_id == '147713' && inputs.publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    environment: release
+    permissions:
+      contents: write
+      actions: read
+      deployments: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Rebuild in a fresh container without credentials
+        run: bash platform/source-release/build.sh
+      - name: Recheck approval, publish exact source and verify anonymous access
+        env:
+          REQUESTED_REVISION: ${{ inputs.revision }}
+          REQUESTED_DIGEST: ${{ inputs.sha256 }}
+          RELEASE_REQUESTED: ${{ inputs.publish }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B platform/source-release/publish.py publish
