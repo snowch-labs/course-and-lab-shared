@@ -5,6 +5,11 @@ See the [separate Pages decision](licensing/rc3-pages.md). These measurements
 compare two learner experiences. They cannot isolate CPU emulator speed
 or predict the latency of a future Pages deployment.
 
+The [follow-up comparison](../platform/experiments/linux-compare/README.md)
+adds two v64 guest variants, RAM and shell probes, renderer and transfer
+measurements and a [self-hosting review](../platform/experiments/linux-compare/SELF-HOST.md).
+Keep these two rounds separate.
+
 ## Scope
 
 - **JSLinux** used the [live Alpine x86-64 terminal](https://bellard.org/jslinux/vm.html?cpu=x86_64&url=alpine-x86_64.cfg&mem=256)

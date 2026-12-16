@@ -1,0 +1,222 @@
+[
+  {
+    "name": "bash",
+    "version": "5.3.3-r1",
+    "origin": "bash",
+    "revision": "62f5c1ced949bdcec9759c442ff0f8e452d22ddb",
+    "declared_license": "GPL-3.0-or-later",
+    "upstream": "https://www.gnu.org/software/bash/bash.html",
+    "sha256": "c52a2b6997567830d573160c2c0cad665473320f08862133aaf4c1e96864fc48",
+    "size": 480971,
+    "arch": "x86_64"
+  },
+  {
+    "name": "binutils",
+    "version": "2.45.1-r0",
+    "origin": "binutils",
+    "revision": "accf42ac98479ed9df869377cb86c70da2011e72",
+    "declared_license": "GPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-3-Clause",
+    "upstream": "https://www.gnu.org/software/binutils/",
+    "sha256": "aa14316996719d126cd1c3edee159a7f477c788ed0c1e6228ddb4df9cdc391dc",
+    "size": 3229588,
+    "arch": "x86_64"
+  },
+  {
+    "name": "busybox",
+    "version": "1.37.0-r33",
+    "origin": "busybox",
+    "revision": "1fe9ee6d2144c377da1028757fafc44e4746bff5",
+    "declared_license": "GPL-2.0-only",
+    "upstream": "https://busybox.net/",
+    "sha256": "bb74a518d9ceb18f21f5c2ef24072d0decaa7f5e446c5b790826694ff60bac72",
+    "size": 504958,
+    "arch": "x86_64"
+  },
+  {
+    "name": "gcc",
+    "version": "15.2.0-r2",
+    "origin": "gcc",
+    "revision": "7fa6e7fd3465c5ff89cc33a56d20bf4d59105aaf",
+    "declared_license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+    "upstream": "https://gcc.gnu.org",
+    "sha256": "039886b6ad6e36a040a18db0ffa898f8ad1d0fc69eadd49d3c77270eafdc5e7e",
+    "size": 62741450,
+    "arch": "x86_64"
+  },
+  {
+    "name": "gmp",
+    "version": "6.3.0-r4",
+    "origin": "gmp",
+    "revision": "8bfc27fafbf6c27761b150c571c3075a5a3db0de",
+    "declared_license": "LGPL-3.0-or-later OR GPL-2.0-or-later",
+    "upstream": "https://gmplib.org/",
+    "sha256": "5aa4a73a11126f2bc757ef1fee1eddb70105bd38f2659ae93aae1fafa02a0359",
+    "size": 220080,
+    "arch": "x86_64"
+  },
+  {
+    "name": "isl26",
+    "version": "0.26-r1",
+    "origin": "isl26",
+    "revision": "84a227baf001b6e0208e3352b294e4d7a40e93de",
+    "declared_license": "MIT",
+    "upstream": "http://isl.gforge.inria.fr/",
+    "sha256": "ad583e51f55f16d83db85f0a8279ddfd15b3909f7158afff25d93c72b018a2a1",
+    "size": 915994,
+    "arch": "x86_64"
+  },
+  {
+    "name": "jansson",
+    "version": "2.14.1-r0",
+    "origin": "jansson",
+    "revision": "9161ac3604718ebb3c85b5795f0a084d45362571",
+    "declared_license": "MIT",
+    "upstream": "http://www.digip.org/jansson/",
+    "sha256": "6dc100ea8b420ed1adabe13553325620afd9fbcae9b62de5b63c9bae0b7c2e91",
+    "size": 48775,
+    "arch": "x86_64"
+  },
+  {
+    "name": "libatomic",
+    "version": "15.2.0-r2",
+    "origin": "gcc",
+    "revision": "7fa6e7fd3465c5ff89cc33a56d20bf4d59105aaf",
+    "declared_license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+    "upstream": "https://gcc.gnu.org",
+    "sha256": "81fe3f7d9935ba883bc84f4622b2738a4e9a646d0ae7c1f944fd4b799bc768f2",
+    "size": 10240,
+    "arch": "x86_64"
+  },
+  {
+    "name": "libgcc",
+    "version": "15.2.0-r2",
+    "origin": "gcc",
+    "revision": "7fa6e7fd3465c5ff89cc33a56d20bf4d59105aaf",
+    "declared_license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+    "upstream": "https://gcc.gnu.org",
+    "sha256": "4279d14cbf43311312d3a7d43619f4c15ede2e46d5608ba421ed157ded57c700",
+    "size": 80358,
+    "arch": "x86_64"
+  },
+  {
+    "name": "libgomp",
+    "version": "15.2.0-r2",
+    "origin": "gcc",
+    "revision": "7fa6e7fd3465c5ff89cc33a56d20bf4d59105aaf",
+    "declared_license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+    "upstream": "https://gcc.gnu.org",
+    "sha256": "7eda0581da0d10365e9ebd62f9b4e3a973cd2b791d6a174d2f7a1150c2753d64",
+    "size": 153736,
+    "arch": "x86_64"
+  },
+  {
+    "name": "libncursesw",
+    "version": "6.5_p20251123-r0",
+    "origin": "ncurses",
+    "revision": "f7479f62dcb52ace52d99650c80de275010ec3ac",
+    "declared_license": "X11",
+    "upstream": "https://invisible-island.net/ncurses/",
+    "sha256": "233f20a6d64d87afbc4b03ad3e7508f5d56af747508c395ba7a6c5f1033b15f0",
+    "size": 158748,
+    "arch": "x86_64"
+  },
+  {
+    "name": "libstdc++",
+    "version": "15.2.0-r2",
+    "origin": "gcc",
+    "revision": "7fa6e7fd3465c5ff89cc33a56d20bf4d59105aaf",
+    "declared_license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+    "upstream": "https://gcc.gnu.org",
+    "sha256": "d4be2967a06d78b499f5e136323f4ebe51ad367b381933b3369539499c4f5752",
+    "size": 961296,
+    "arch": "x86_64"
+  },
+  {
+    "name": "mpc1",
+    "version": "1.3.1-r1",
+    "origin": "mpc1",
+    "revision": "84a227baf001b6e0208e3352b294e4d7a40e93de",
+    "declared_license": "LGPL-3.0-or-later",
+    "upstream": "http://www.multiprecision.org/",
+    "sha256": "114dcb18a4e5c7739fdab19414e156295c2783d56cdd226bcee4b5afc6a88c76",
+    "size": 48552,
+    "arch": "x86_64"
+  },
+  {
+    "name": "mpfr4",
+    "version": "4.2.2-r0",
+    "origin": "mpfr4",
+    "revision": "011955c827a3e7545ea82225e1f20c6a06617c7a",
+    "declared_license": "LGPL-3.0-or-later",
+    "upstream": "https://www.mpfr.org/",
+    "sha256": "4361c9084ae95e3987cee87fed35bbaca10c75907eb1900365707196d250bdc8",
+    "size": 313349,
+    "arch": "x86_64"
+  },
+  {
+    "name": "musl",
+    "version": "1.2.5-r24",
+    "origin": "musl",
+    "revision": "fd05fc094264bce4fb76efc6c7f61ba4abfcb609",
+    "declared_license": "MIT",
+    "upstream": "https://musl.libc.org/",
+    "sha256": "d49d703392f1a6d2fe822db1b57e61735063077e1ad846d5f40d79fe507ec727",
+    "size": 414107,
+    "arch": "x86_64"
+  },
+  {
+    "name": "musl-dev",
+    "version": "1.2.5-r24",
+    "origin": "musl",
+    "revision": "fd05fc094264bce4fb76efc6c7f61ba4abfcb609",
+    "declared_license": "MIT",
+    "upstream": "https://musl.libc.org/",
+    "sha256": "9a45a27051991319c020abd2e4f300f01b85febd745634d9e71cdbf133363448",
+    "size": 3418558,
+    "arch": "x86_64"
+  },
+  {
+    "name": "ncurses-terminfo-base",
+    "version": "6.5_p20251123-r0",
+    "origin": "ncurses",
+    "revision": "f7479f62dcb52ace52d99650c80de275010ec3ac",
+    "declared_license": "X11",
+    "upstream": "https://invisible-island.net/ncurses/",
+    "sha256": "9392f4d87fd9446c7c35dd1a29abe8e3566174e03bd75c848028e46829403f1f",
+    "size": 21855,
+    "arch": "noarch"
+  },
+  {
+    "name": "readline",
+    "version": "8.3.1-r0",
+    "origin": "readline",
+    "revision": "1d76ecdcac4abea004f7946038405cdb8b214522",
+    "declared_license": "GPL-3.0-or-later",
+    "upstream": "https://tiswww.cwru.edu/php/chet/readline/rltop.html",
+    "sha256": "6d29b98eafff4aebaed4e61fca8329fbf7b26489a29fefc1d4462610d687303b",
+    "size": 127218,
+    "arch": "x86_64"
+  },
+  {
+    "name": "zlib",
+    "version": "1.4-r0",
+    "origin": "zlib",
+    "revision": "0436c6d655a04cbfd7987202a970f5aa7870a901",
+    "declared_license": "Zlib",
+    "upstream": "https://zlib.net/",
+    "sha256": "22ff5ae6b704ac1786d6565dcb3f5dde489e44a5038297a565382b76f656ee08",
+    "size": 56762,
+    "arch": "x86_64"
+  },
+  {
+    "name": "zstd-libs",
+    "version": "1.6.0-r1",
+    "origin": "zstd",
+    "revision": "7977bff716a0f7cf852fc81277b36d6e6e8d47b3",
+    "declared_license": "BSD-3-Clause OR GPL-2.0-or-later",
+    "upstream": "https://facebook.github.io/zstd/",
+    "sha256": "6b4ba996d4d41a361bd7d1fd2cd0fedd2436d3cec5fc944d7b489ad7f5621960",
+    "size": 346649,
+    "arch": "x86_64"
+  }
+]

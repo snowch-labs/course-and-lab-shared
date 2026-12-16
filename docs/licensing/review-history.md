@@ -242,3 +242,42 @@ extraction because the destination parent was missing. The revised CI
 recipe creates it in clean containers. I checked that the staged guest
 bytes stayed identical and repeated packaging for the changed build
 script. The prior review and recovery kit cannot clear the revised files.
+
+## 2026-12-16 — Private Linux comparison and JSLinux x86-64
+
+Engineering investigation on perf/linux-emulator-comparison from 4725755,
+using the refreshed private rc.3 C profile and two experimental musl
+userlands. See the [comparison](../../platform/experiments/linux-compare/README.md)
+and [publisher evidence](../../platform/experiments/linux-compare/SELF-HOST.md).
+An independent read-only technical reviewer checked the TinyEMU source
+limitations, Alpine signatures and init evidence. The 2019 TinyEMU archive
+does not supply the current browser x86-64 CPU. No mirroring permission
+was established for the current build or exact guest. Only the upstream
+demo ran. No JSLinux code or media were imported into the project.
+
+The [20-package inventory](../../platform/experiments/linux-compare/alpine/pins.json)
+has SHA-256 b0be5bc64127a22d9aeeb928a7459cb15c4f8da90c97853915c57557a03aa445.
+We verified the Alpine index, APK signatures, payloads, package metadata
+and [two init builds](../../platform/experiments/linux-compare/init/README.md).
+The initial trimmed selection had six residual BusyBox support files.
+The measured disk excludes all seven BusyBox payload entries. Aggregate
+package labels do not capture all component terms, including the GPLv3+
+GCC driver and assembler. See [licence gaps](../../platform/experiments/linux-compare/alpine/README.md).
+The maintainer would need to check all source, notices, linked components,
+relinking rights and delivery before any candidate review. No new release
+was built or cleared. The owner should seek qualified advice for unresolved
+rights and repeat independent review if exact terms or inputs change.
+All distribution, hosting and policy approvals for these experiments remain pending.
+
+A clean extraction from the signed snapshot reproduced both 768 MiB
+sites byte for byte. The five [manifest and loader pairs](../../platform/experiments/linux-compare/profiles.json)
+have inventory SHA-256 06e2a57d42ea902cc96fbeee9a420f1559fa8006d6f392886d304684704dbd16.
+The private rc.3 candidate verifier checked its archives, embedded source,
+notices and d92b04f0 delivery inventory. Seven harness rejection tests
+passed. This comparison excludes a new production build, reconstruction of
+the external service and distribution clearance for experimental packages.
+
+Local repository preflight and the template browser exercise passed.
+One historical rc.2 test skipped full readback because the five separate
+archives were unavailable as a set. This research changes no distribution
+inputs. No hosted production workflow ran.
