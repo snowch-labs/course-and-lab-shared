@@ -18,7 +18,7 @@ def check_site(root):
     original = json.loads((HERE.parent/'profiles/rc2.lock.json').read_text())
     record = json.loads((root/'sources.json').read_text())
     check(record)
-    if stage.digest(root/'SHA256SUMS')!='9b2b3b660f7f7d615822b9058e89cff7c1baa5e2cc171bee2a81760e37bd87bf':
+    if stage.digest(root/'SHA256SUMS')!='28644e08c1440ba357e93573a297415a6f610ef2be35d1ca9214e903488923cd':
         raise ValueError('Unreviewed site inventory')
     if (original['archive']!=PIN or stage.inventory(root)!=(root/'SHA256SUMS').read_text()
             or stage.digest(root/'profiles.mjs')!=original['loader']):

@@ -67,7 +67,9 @@ class Delivery(TestCase):
             if name.startswith('review/'):
                 return Path(name[7:]).read_bytes()
             return b'Checksums-Sha256:\n '+b'0'*64+b' 1 part.tar.xz\n'
-        changes = ['review/relink.sh','review/busybox.sh','build/firmware.py','review/obligations.json',
+        changes = ['review/compare.sh','review/rebuild.py','review/rebuild.json',
+                   'licences/sources/gcc-12_12.2.0-14+deb12u1.dsc',
+                   'licences/sources/linux_6.1.194-1.dsc','review/relink.sh','review/busybox.sh','build/firmware.py','review/obligations.json',
                    'licences/common-licenses/LGPL-2.1','licences/notices/tini',
                    'licences/sources/glibc_2.36-9+deb12u12.dsc',
                    'licences/sources/glibc_2.36-9+deb12u14.debian.tar.xz']
@@ -209,3 +211,17 @@ class Delivery(TestCase):
                 rights.validate(damaged)
             with self.assertRaisesRegex(ValueError,'copyright'):
                 rights.validate({**records,name:'0'*64})
+
+    def test_static_rebuild_evidence(self):
+        rows = json.loads(Path('rebuild.json').read_text())
+        packages = {p['package']:p for p in json.loads(Path('packages.json').read_text())}
+        libraries = json.loads(Path('dev.json').read_text())
+        for program,package,key in [('busybox','busybox-static','u14'),('tini-static','tini','proposed')]:
+            self.assertEqual(rows[program]['installed'],packages[package]['elf'])
+            self.assertEqual(rows[program]['libc_dev'],libraries[key]['sha256'])
+            members = rows[program]['archive_members']
+            self.assertTrue(all(members[a] for a in ('libgcc.a','libgcc_eh.a','libc.a')))
+        self.assertEqual(rows['tini-static']['installed'],rows['tini-static']['rebuilt'])
+        self.assertNotEqual(rows['busybox']['installed'],rows['busybox']['rebuilt'])
+        self.assertEqual(rows['busybox']['excluding_build_id_and_debuglink'],
+                         '5501f0fada31cad04f8f9ffff481dbc54a423e58d2f36527d6e193f2202cc266')

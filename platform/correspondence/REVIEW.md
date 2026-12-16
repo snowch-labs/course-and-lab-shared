@@ -5,7 +5,7 @@ The current offline release has known source omissions. The immediate decision i
 
 ## Technical review scope
 
-The second pass used a separate [inventory comparison](reconcile.py) that does not call the archive writer. It reconciled the two profile sets with the complete source inventory and all 901 members of the offline projection against the original plus the corrective supplement. Both sets of tar files were generated from the same verified inputs on one host. This tests deterministic generation and coverage of known files. It cannot prove absence of unidentified incorporated code.
+The second pass used a separate [inventory comparison](reconcile.py) that does not call the archive writer. It reconciled the two profile sets with the complete source inventory and all 905 members of the offline projection against the original plus the corrective supplement. Both sets of tar files were generated from the same verified inputs on one host. This tests deterministic generation and coverage of known files. It cannot prove absence of unidentified incorporated code.
 
 Fresh checks matched all 210 package pins and three installed executables, the 34 archive indexes, Go names, Wasm evidence, both firmware rebuilds and both static rebuild probes. All 23 additional Debian copyright records were extracted directly from the authenticated packaging tarballs. The Go set also matched the earlier per-package digests. The revised site exposes these records and correction build instructions without starting a VM.
 
@@ -24,19 +24,38 @@ The anonymous rc.2 download matched SHA-256 `d4a0bf4d869dacc4edbff1065481b1fa1a7
 
 The static BusyBox probe built using authenticated historical development inputs and Debian configuration with the pinned kernel headers. The link map selected u14. The tini probe relinked one object twice per libc revision and verified repeatable outputs and version reporting. These probes demonstrate a replacement route. Keep dynamic tini and test PID 1, signals and reaping before removing anything.
 
+### Additional executable comparisons
+
+[Reproduction code](rebuild.py) and [linker member evidence](rebuild.json)
+use the verified package cache, historical sysroots and GCC 12 with
+binutils 2.40. This independently checks the installed executables against
+source without relying solely on build metadata. The compiler inputs
+include rc.2 Linux headers, so this does not recreate the builder host.
+
+- The u12 tini-static rebuild matched all 708,080 installed bytes.
+- BusyBox built against u14 matched after removing the build ID and
+  debug link from temporary comparison copies. The original and rebuilt
+  full-file hashes differ. The comparison SHA-256 is
+  `5501f0fada31cad04f8f9ffff481dbc54a423e58d2f36527d6e193f2202cc266`.
+  Only the original pins are accepted for distribution verification.
+- Both link maps select libc, libgcc and libgcc_eh. BusyBox also selects
+  libresolv. The base source set includes the exact GCC 12 source
+  descriptor and matching parts. The GCC Runtime Library Exception
+  still requires review for the specific objects and compilation process.
+
 ## Draft assets
 
 Proposed identifier `v0.1.0-rc.2-sources.1`. Nothing uploaded. Two local builds matched. Each filename links to its exact member inventory, excluding the inventory file itself. Base covers the proposed base profile and includes extra materials. The C supplement depends on base. Complete is the standalone source choice for C. The corrective supplement depends on the original rc.2 archive.
 
 | Archive | Bytes | SHA-256 |
 | --- | ---: | --- |
-| [base-corresponding-source.tar](./inventories/base-corresponding-source.tar.inventory) | 528,455,680 | `7d829d98061e7375709dde5c7eba62999a968aaf8fea9dc8f32b69c3341f9b78` |
-| [c-dev-corresponding-source.tar](./inventories/c-dev-corresponding-source.tar.inventory) | 684,257,280 | `8059fbdfe19333efe5ca739b3d4e2b2d64b45e7be1ef0d242f14b373bc6f09d1` |
-| [complete-corresponding-source.tar](./inventories/complete-corresponding-source.tar.inventory) | 856,381,440 | `761d2bdb7cd744f7a5e7a911acbac24dcdf7a2454187ddf1fd5d2e225732a18a` |
-| [complete-offline-release.tar](./inventories/complete-offline-release.tar.inventory) | 1,137,541,120 | `9cd38b17d35607ba671df9afd7aff02a59ed7f0c5e586898ef662204b490188f` |
-| [supplement-corresponding-source.tar](./inventories/supplement-corresponding-source.tar.inventory) | 80,803,840 | `7d296b68ffd566abf7a2108bdfa97e067cbc0a70e32d6a0a7d756025c5d612f3` |
+| [base-corresponding-source.tar](./inventories/base-corresponding-source.tar.inventory) | 528,506,880 | `f615a1f6824e27aa2fb982b27aad35b1c69b7f726c8b88819d94c3bf77f65752` |
+| [c-dev-corresponding-source.tar](./inventories/c-dev-corresponding-source.tar.inventory) | 684,308,480 | `916349567895575dbfaf6123aef8a8eb1e75b083f2171f7e2c0f31ccf7ee4d66` |
+| [complete-corresponding-source.tar](./inventories/complete-corresponding-source.tar.inventory) | 856,422,400 | `8a6bc37767bff603278a7049dfbca71bbddf567c4f8dd5de5d879dae25047a13` |
+| [complete-offline-release.tar](./inventories/complete-offline-release.tar.inventory) | 1,137,592,320 | `fb7d21f538981bf29ac5134d3bbd1d224a99d871301407230debb09d9829aab1` |
+| [supplement-corresponding-source.tar](./inventories/supplement-corresponding-source.tar.inventory) | 80,855,040 | `e09c27dbaa5a9ab7cb4ff87b836ae317382802b7a98770bd20003ab56916f1fa` |
 
-Extract into separate empty directories using a hardlink-aware tar. Run `sha256sum -c SHA256SUMS` within each directory. Preserve conventional Debian filenames, including shared original tarballs. Copy a linked file separately before editing. Zstandard level 1 reduced the complete source tar to 830,765,417 bytes. Plain tar keeps the proposed extraction simpler.
+Extract into separate empty directories using a hardlink-aware tar. Run `sha256sum -c SHA256SUMS` within each directory. Preserve conventional Debian filenames, including shared original tarballs. Copy a linked file separately before editing. Zstandard level 1 reduced the complete source tar to 830,771,449 bytes. Plain tar keeps the proposed extraction simpler.
 
 ## Component register
 
@@ -44,9 +63,9 @@ The table captures review decisions and remaining questions. The evidence above 
 
 | Component | Terms to check | Evidence | Action | Review status |
 | --- | --- | --- | --- | --- |
-| Linux and BusyBox | GPL-2.0 and file-level exceptions | boot.cpio, linux.bin and modules | Keep original sources, Debian patches, configs, scripts and terms together. Include linux 6.1.194-1 alongside linux-signed-amd64. BusyBox also incorporates u14. | open: verify exact static build route and GPL/LGPL combination |
-| glibc | LGPL-2.1 and component exceptions | loader, shared libraries, development archives and static copies | Include glibc u12, u14 and u15. Allow library changes, debugging and relinking. Provide reusable objects or corresponding application source and scripts as applicable. | open: validate each static consumer |
-| tini | MIT plus incorporated glibc | usr/bin/tini and usr/bin/tini-static | Keep copyright and permission notice. Ship u12 and instructions for relinking the static variant. | open: signed package changelog confirms u12, verify builder signature and exact rebuild |
+| Linux and BusyBox | GPL-2.0 and file-level exceptions | boot.cpio, linux.bin and modules | Keep original sources, Debian patches, configs, scripts and terms together. Include linux 6.1.194-1 alongside linux-signed-amd64. BusyBox also incorporates u14. | open: u14 code matched excluding build ID and debug link, assess GPL/LGPL terms |
+| glibc | LGPL-2.1 and component exceptions | loader, shared libraries, development archives and static copies | Include glibc u12, u14 and u15. Allow library changes, debugging and relinking. Provide reusable objects or corresponding application source and scripts as applicable. | open: two static link maps supplied, assess replacement and licence compatibility |
+| tini | MIT plus incorporated glibc | usr/bin/tini and usr/bin/tini-static | Keep copyright and permission notice. Ship u12 and instructions for relinking the static variant. | open: exact u12 executable reproduced, separate builder signature unverified |
 | SeaBIOS | LGPL-3.0 with component GPL terms | both replacement ROMs | Retain source, both configurations, scripts and terms. Preserve replacement and debugging rights. | both ROMs reproduced, preserve local rebuild rights |
 | v64 | BSD-2-Clause, MIT and bundled terms | libv86.mjs and v86.wasm | Keep both licences, SoftFloat and Zstandard notices, generators and local changes. Reference the exact upstream revision. | open: generated output and embedded dependency closure |
 | Rust library | MIT and applicable third-party terms | Wasm code compiled with Rust 1.97.0 | Retain Rust copyright inventory and texts, including applicable Apache-2.0 and LLVM exceptions. | open: dlmalloc and hashbrown notices matched, review libm, stdarch and compiler-builtins |
@@ -71,7 +90,7 @@ See [the correction sequence, retention responsibilities and proposed public wor
 
 ## Verification status
 
-Eleven local review tests passed with the generated assets and website. Negative cases covered historical substitutions, missing source parts, missing licence or build materials, profile coverage, wrong links, changes to the site even after regenerating checksums and loss of retained sources. Redirect and future anonymous download checks used fixtures. The real original release download and local browser tests are separate checks. No new public downloads exist.
+Twelve local review tests passed with the generated assets and website. Negative cases covered historical substitutions, missing source parts, missing licence or build materials, profile coverage, wrong links, changes to the site even after regenerating checksums and loss of retained sources. Redirect and future anonymous download checks used fixtures. The real original release download and local browser tests are separate checks. No new public downloads exist.
 
 The local preflight suite ran 18 distribution tests, five CI tests including the offline review suite, ten C layer tests, six Node tests and the minimal browser exercise. The two review tests requiring local assets and the private site skip in fixture-only CI. Those two passed in the full local run. No protected release workflow was dispatched.
 

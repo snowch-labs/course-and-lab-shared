@@ -57,11 +57,11 @@ NOTICE remain unchanged. Review assets are separate and **not approved**.
 
 | Asset | Tar bytes | Entries before checksums | Unique data members |
 | --- | ---: | ---: | ---: |
-| Base | 528,455,680 | 621 | 570 |
-| C supplement | 684,257,280 | 346 | 296 |
-| Complete sources | 856,381,440 | 886 | 716 |
-| Offline | 1,137,541,120 | 901 | 731 |
-| Corrective supplement | 80,803,840 | 347 | 296 |
+| Base | 528,506,880 | 625 | 574 |
+| C supplement | 684,308,480 | 350 | 300 |
+| Complete sources | 856,422,400 | 890 | 720 |
+| Offline | 1,137,592,320 | 905 | 735 |
+| Corrective supplement | 80,855,040 | 351 | 300 |
 
 Hardlinks preserve conventional descriptor-relative filenames for identical
 bytes with matching modes. The original offline runtime members appear only
@@ -95,9 +95,9 @@ distinguish clauses requiring more evidence. No copyright finding follows
 just from a keyword in a package notice. The raw package notices and
 licence texts stay available on the local review site.
 
-The local modular preview is 259,574,517 bytes. Chromium keyboard access
+The local modular preview is 259,575,660 bytes. Chromium keyboard access
 to the notices and both direct download links passed before any boot.
-All eleven local acceptance tests passed, including synthetic responses
+All twelve local acceptance tests passed, including synthetic responses
 and real archive readback. The links target unpublished assets. Anonymous
 public source availability, independent reproducibility, static object
 classification, delivery approval and retention remain unresolved.
@@ -133,6 +133,9 @@ tar -xf "$archive" -C "$work" runtime/guest/{dns,c-dev}.sqfs
 python3 scan.py "$work"
 cmp elf.json "$work/elf.json"
 src=$work/sites/v64-base-sources-0.1.0-rc.2/licences/sources
+tar -xOf "$archive" SHA256SUMS > "$work/archive-SHA256SUMS"
+# Use a combined content-addressed cache of the guest and C package inputs.
+python3 rebuild.py "$work" "$src" "$cache"
 bash relink.sh "$work" "$src"
 bash busybox.sh "$work" "$src" "$c_cache/74a9d4063a3f3a6d1851b0d7fb894b5612a5ec2f10cae48a7733ba9ab2e2dfe1"
 for i in 1 2; do python3 assets.py "$archive" "$work" "$checkout" "$work/set$i"; done
@@ -170,8 +173,8 @@ index. Existing sibling exporter and original release notices are untouched.
   the local built files, and both firmware ROMs rebuilt byte-for-byte from
   supplied SeaBIOS sources. Independently rebuilding the entire Wasm and
   Debian toolchain remains outside this evidence.
-- Fast single-thread Zstandard level 1 compressed the 856,381,440-byte
-  complete tar to 830,765,417 bytes. Retain plain tar for this draft.
+- Fast single-thread Zstandard level 1 compressed the 856,422,400-byte
+  complete tar to 830,771,449 bytes. Retain plain tar for this draft.
 - [Operating policy, correction plan and wording](RETENTION.md) requires
   owner and legal decisions. The guard rejects release while the record
   is unapproved or classifications remain open. These local checks are

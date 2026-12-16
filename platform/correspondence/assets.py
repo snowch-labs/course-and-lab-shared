@@ -13,7 +13,7 @@ from inventory import PIN, fingerprint
 HERE = Path(__file__).resolve().parent
 REV = '0937c5bde65f49e890de740040a76f2d5d80faea'
 LAYERS = ['base','c-dev','complete','offline','supplement']
-REVIEW = ['rights.py','copyright-lock.json','static-evidence.json','go-evidence.json',
+REVIEW = ['compare.sh','rebuild.py','rebuild.json','archive-inventory.sha256','rights.py','copyright-lock.json','static-evidence.json','go-evidence.json',
           'wasm-evidence.json','attribution.json','RETENTION.md','historic.json','extra.json','dev.json','history.py','dev.py','extras.py','relink.sh','busybox.sh',
           'packages.json','obligations.json','elf.json','inventory.py','scan.py','assets.py','NOTICE.txt','BUILD.txt','delivery.py','launch.mjs']
 ACK = ('NetBSD Foundation, Inc. and its contributors.', 'developed by Bill Paul.',
@@ -43,7 +43,8 @@ def validate(files, data, layer):
         raise ValueError('Required acknowledgement missing')
     if layer!='c-dev':
         rights.validate(files)
-        for name in ('review/rights.py','review/copyright-lock.json','review/go-evidence.json',
+        for name in ('review/compare.sh','review/rebuild.py','review/rebuild.json','review/archive-inventory.sha256',
+                     'review/rights.py','review/copyright-lock.json','review/go-evidence.json',
                      'review/static-evidence.json','review/wasm-evidence.json','review/attribution.json',
                      'review/relink.sh','review/busybox.sh','review/dev.py','review/history.py','review/BUILD.txt','review/v64-source.tar',
                      'licences/emulator/seabios/seabios.config','licences/emulator/seabios/seabios-debug.config',
@@ -70,6 +71,7 @@ def validate(files, data, layer):
                         raise ValueError('Missing or altered historical component '+key)
     if layer in ('complete','base','offline'):
         require('licences/sources/linux_6.1.194-1.dsc')
+        require('licences/sources/gcc-12_12.2.0-14+deb12u1.dsc')
     for name in list(files):
         if not name.endswith('.dsc'):
             continue
