@@ -8,6 +8,7 @@ permission to ship a course, mirror, runtime or source supplement.
 | Question | Record |
 |---|---|
 | What was tested and when? | [Review history and evidence](review-history.md) |
+| What blocks Linux rc.3 on Pages? | [Rights, delivery work and project safeguards](rc3-pages.md) · [Browser examples](source-distribution.md#browser-examples) |
 | Where should source be offered? | [Licence provisions, distribution examples and tests](source-distribution.md) |
 | What happens if we make a mistake? | [Enforcement and reinstatement](enforcement.md) |
 | Who still needs to decide what? | [Decisions and open risks](decisions.md) |

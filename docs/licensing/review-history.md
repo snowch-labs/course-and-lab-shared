@@ -190,6 +190,34 @@ records the remaining public candidate work. The owner retains rights,
 delivery, custody and approval decisions. Record hosted CI, skips and
 independent findings on the exact PR head. Both stages remain on hold.
 
+## 2026-12-16 · Browser examples and the Linux rc.3 Pages boundary
+
+Documentation only, based on b105df2. The [browser examples](source-distribution.md#browser-examples)
+record public navigation and a limited inspection of the live Alpine guest.
+No third-party source, guest files, notice bundles or binaries were imported.
+We found no matching offer on the examined JSLinux surfaces. This does
+not establish noncompliance or indicate how likely enforcement would be.
+The GPLv2 FAQ supports assessing an actively maintained cross-site offer.
+
+The [Pages assessment](rc3-pages.md) separates permissions, policy
+and missing implementation. We checked both inventory identities,
+the four proposed archive digests, the offline link and the embedded
+complete-source digest. Both decision checks stopped on publication hold.
+The system BIOS pin matches later shared firmware findings. The owner
+and qualified reviewer should assess the ACPI and IBM terms alongside
+the earlier rights and linkage questions. The maintainer still needs
+independent retrieval, security and live access evidence.
+
+The [performance comparison](../linux-rc3-jslinux.md) exercised a
+private rc.3 guest and a public third-party lab. It grants no approval.
+Changes to this documentation affect the publisher's controls fingerprint.
+Recalculate it only for a reviewed revision. No decision file, production
+recipe, approved site inventory or deployment was changed. The local
+verification scope includes candidate readback, preflight and the Pages
+and starter browser tests. The historical rc.2 five-archive fixture is
+unavailable here. See PR 19 for its earlier checks. A new production
+build and a fresh distribution assessment remain outside this docs change.
+
 ## 2026-12-16 · Private security rebuild of both rc.3 profiles
 
 Based on e8376b4. The maintainer checked the signed Debian indexes and

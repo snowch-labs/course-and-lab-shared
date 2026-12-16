@@ -77,6 +77,44 @@ establish transitive completeness, identify the only delivery route or
 establish any court or rights holder approval. Our combined downloads
 also differ from their individually accessible source packages.
 
+## Browser examples
+
+Checked on 16 December 2026. These observations concern how a learner
+can find source. They cannot establish another project's rights, actual
+compliance, enforcement history or the probability of a complaint.
+
+- **JSLinux.** We found no corresponding-source offer for the current
+  x86-64 Alpine guest on its [VM page](https://bellard.org/jslinux/vm.html?cpu=x86_64&url=alpine-x86_64.cfg&mem=256),
+  [VM list](https://bellard.org/jslinux/), [FAQ](https://bellard.org/jslinux/faq.html)
+  or [news page](https://bellard.org/jslinux/news.html). The
+  [technical notes](https://bellard.org/jslinux/tech.html) describe custom
+  packages and direct readers to the RISC-V emulator source.
+  [TinyEMU](https://bellard.org/tinyemu/) offers its MIT-licensed emulator
+  source and older demo downloads. We could not match these to the
+  served x86-64 guest kernel, configuration and package sources.
+- The [VM configuration](https://bellard.org/jslinux/alpine-x86_64.cfg)
+  points to a kernel binary on Bellard's site and a filesystem on VFsync.
+  The guest reported Alpine 3.23.0, Linux 6.19.3 and GCC 15.2.0.
+  Its welcome message and home README gave no matching source directions.
+  The standard paths /usr/src, /usr/share/doc and /usr/share/licenses
+  were absent. The configured Alpine package mirrors alone do not show
+  which sources reproduce that kernel or any custom packages. We did
+  not inspect every file or exclude other ways to obtain the sources.
+- **BusyBox.** The [older live demo](https://busybox.net/live_bbox/live_bbox.html)
+  links to an archive for GPL components and a BusyBox configuration
+  beside the terminal. This is an example of visible directions. We
+  did not verify the archive contents or source completeness.
+
+**Implication for this project.** The stronger evidence for Pages plus
+Releases is the [FSF interpretation of GPLv2](https://www.gnu.org/licenses/old-licenses/gpl-2.0-faq.en.html#SourceAndBinaryOnDifferentSites).
+It supports prominent adjacent directions **and** an arrangement
+that keeps matching source available. A link to an upstream mirror
+that can rotate independently is inadequate evidence of that arrangement.
+This guidance supports testing the chosen design. It cannot approve
+our terms, individual components or delivery. Neither a particular
+provider nor three separate repositories is prescribed by these
+provisions. See the [rc.3 assessment](rc3-pages.md).
+
 ## Acceptance criteria for any future host
 
 1. Bind each profile, release and disk revision to reviewed source URLs,
