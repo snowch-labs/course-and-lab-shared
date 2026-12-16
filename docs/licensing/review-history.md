@@ -214,3 +214,22 @@ extraction because the destination parent was missing. The revised CI
 recipe creates it in clean containers. I checked that the staged guest
 bytes stayed identical and repeated packaging for the changed build
 script. The prior review and recovery kit cannot clear the revised files.
+
+## 2026-12-16 · Private FreeBSD feasibility
+
+The [experiment](../../platform/experiments/freebsd/README.md) compares
+a narrow FreeBSD 14.5 amd64 C guest with the unmodified private Debian
+rc.3 C profile. The [input review](../../platform/experiments/freebsd/REVIEW.md)
+records the signed release chain, source-set and licence pins, reproducible
+CD assembly and remaining gaps. Chromium ran the program and rejected
+tampered inputs. Direct upstream reads also failed CORS on the tested
+Linux mirrors. No hosting or distribution policy changes.
+
+The engineering review covers local tests and repository preflight.
+The historical PREVIEW test passed on a retained private copy. The ASSETS
+readback was skipped because only part of the old archive set remains
+in this workspace. No distribution inputs changed. Full release builds,
+hosted release CI and independent candidate review were outside this
+experiment. The maintainer still needs a file-level
+assessment of the loader, kernel, firmware and toolchain. Refer uncertain
+rights to the owner. All release, deployment and publication holds remain.

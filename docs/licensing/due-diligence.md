@@ -8,6 +8,7 @@ permission to ship a course, mirror, runtime or source supplement.
 | Question | Record |
 |---|---|
 | What was tested and when? | [Review history and evidence](review-history.md) |
+| Would a FreeBSD guest simplify distribution? | [Private feasibility and outstanding rights review](../../platform/experiments/freebsd/REVIEW.md) |
 | Where should source be offered? | [Licence provisions, distribution examples and tests](source-distribution.md) |
 | What happens if we make a mistake? | [Enforcement and reinstatement](enforcement.md) |
 | Who still needs to decide what? | [Decisions and open risks](decisions.md) |
