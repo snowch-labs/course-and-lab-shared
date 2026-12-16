@@ -1,0 +1,1911 @@
+[
+  {
+    "descriptor": "licences/sources/linux-signed-amd64_6.1.194+1.dsc",
+    "disk": "kernel",
+    "incorporated": {
+      "Built-Using": "linux (= 6.1.194-1)"
+    },
+    "notice": "licences/notices/linux-image-6.1.0-58-amd64",
+    "package": "linux-image-6.1.0-58-amd64",
+    "sha256": "e5eb7add01e7993adf13dd57842cd1fb0f7fe9d99aa893268bec6adce2de7e55",
+    "version": "6.1.194-1"
+  },
+  {
+    "descriptor": "licences/sources/busybox_1.35.0-4+deb12u1.dsc",
+    "disk": "boot",
+    "elf": "3d9f2889d6782537624a4e1a10e68a2ddd53e0ee8bac02676f27308f42ec6bf6",
+    "incorporated": {
+      "Built-Using": "glibc (= 2.36-9+deb12u14)"
+    },
+    "installed": "bin/busybox",
+    "notice": "licences/notices/busybox-static",
+    "package": "busybox-static",
+    "sha256": "3d3fdbe91d4660c873e14b092c213fe81c1da6362daa236eb25d0171eb108744",
+    "static": true,
+    "version": "1:1.35.0-4+deb12u1+b1"
+  },
+  {
+    "descriptor": "licences/sources/busybox_1.35.0-4+deb12u1.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/busybox",
+    "package": "busybox",
+    "sha256": "4b355fad07d4fe1f5aa282e949281f8dcb7bcdebb023d7e40f4f8fe475e21e29",
+    "version": "1:1.35.0-4+deb12u1+b1"
+  },
+  {
+    "descriptor": "licences/sources/gcc-12_12.2.0-14+deb12u1.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/gcc-12-base",
+    "package": "gcc-12-base",
+    "sha256": "1896a2aacf4ad681ff5eacc24a5b0ca4d5d9c9b9c9e4b6de5197bc1e116ea619",
+    "version": "12.2.0-14+deb12u1"
+  },
+  {
+    "descriptor": "licences/sources/iproute2_6.1.0-3.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/iproute2",
+    "package": "iproute2",
+    "sha256": "1204b29e916e836267096d0b9d778106752f821ebde0d281539008b4386d9070",
+    "version": "6.1.0-3"
+  },
+  {
+    "descriptor": "licences/sources/iputils_20221126-1+deb12u1.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/iputils-ping",
+    "package": "iputils-ping",
+    "sha256": "5a206d74e2147990e08b89d09a4655e59a17222e0513a309a48e16ed2281589b",
+    "version": "3:20221126-1+deb12u1"
+  },
+  {
+    "descriptor": "licences/sources/kmod_30+20221128-1.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/kmod",
+    "package": "kmod",
+    "sha256": "e21ae247204fe8a14ac29a5f510227d45b41cd3c41059cc942f2502d25765165",
+    "version": "30+20221128-1"
+  },
+  {
+    "descriptor": "licences/sources/ldns_1.8.3-1.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/ldnsutils",
+    "package": "ldnsutils",
+    "sha256": "6970a1efc922d6c4167afb261cf4db71814119a6d76613da70a82fd6fe63f949",
+    "version": "1.8.3-1+b1"
+  },
+  {
+    "descriptor": "licences/sources/audit_3.0.9-1.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libaudit-common",
+    "package": "libaudit-common",
+    "sha256": "17d0341ca6ce604ce59c296780ac2c2a24141a769823c50669af942c025e6591",
+    "version": "1:3.0.9-1"
+  },
+  {
+    "descriptor": "licences/sources/audit_3.0.9-1.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libaudit1",
+    "package": "libaudit1",
+    "sha256": "30954df4b5a7c505661ba8ae5e6ea94f5805e408899fb400783bb166eb5ff306",
+    "version": "1:3.0.9-1"
+  },
+  {
+    "descriptor": "licences/sources/util-linux_2.38.1-5+deb12u4.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libblkid1",
+    "package": "libblkid1",
+    "sha256": "20d0e4391f05a7223e446cc119ef32d5c94c8de0428ce670f46596bf21f7cc32",
+    "version": "2.38.1-5+deb12u4"
+  },
+  {
+    "descriptor": "licences/sources/libbpf_1.1.2-0+deb12u1.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libbpf1",
+    "package": "libbpf1",
+    "sha256": "5e7505ef77ebc84ad0203411e4afdeb8a98f40fb7f78f013aa4dd8710e49f8ed",
+    "version": "1:1.1.2-0+deb12u1"
+  },
+  {
+    "descriptor": "licences/sources/libbsd_0.11.7-2.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libbsd0",
+    "package": "libbsd0",
+    "sha256": "bb31cc8b40f962a85b2cec970f7f79cc704a1ae4bad24257a822055404b2c60b",
+    "version": "0.11.7-2"
+  },
+  {
+    "descriptor": "licences/sources/glibc_2.36-9+deb12u15.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libc6",
+    "package": "libc6",
+    "sha256": "292f3899f35d62b04d97a519d099ed474bcf8208b4c2a367a80ed577810c2064",
+    "version": "2.36-9+deb12u15"
+  },
+  {
+    "descriptor": "licences/sources/libcap-ng_0.8.3-1.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libcap-ng0",
+    "package": "libcap-ng0",
+    "sha256": "b4b54769c77e4a71c8b33aee4d600ba28a9994a1c6f60d55d4ebe7fc44882e07",
+    "version": "0.8.3-1+b3"
+  },
+  {
+    "descriptor": "licences/sources/libcap2_2.66-4+deb12u3.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libcap2",
+    "package": "libcap2",
+    "sha256": "8d684c673e7483802a5c447834b0df6fce006eb3a7109e1be412f5ad425bb24f",
+    "version": "1:2.66-4+deb12u3+b1"
+  },
+  {
+    "descriptor": "licences/sources/libcap2_2.66-4+deb12u3.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libcap2-bin",
+    "package": "libcap2-bin",
+    "sha256": "e7e14ebae53ef34c881a557e0a6d125b5e6721b692999045cf6af962daebe8d6",
+    "version": "1:2.66-4+deb12u3+b1"
+  },
+  {
+    "descriptor": "licences/sources/libcbor_0.8.0-2.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libcbor0.8",
+    "package": "libcbor0.8",
+    "sha256": "8cbd111e1ad1c1357afb18f916c88c7ebb8cc860b8fac04ccc66a9eefe5a53af",
+    "version": "0.8.0-2+b1"
+  },
+  {
+    "descriptor": "licences/sources/e2fsprogs_1.47.0-2.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libcom-err2",
+    "package": "libcom-err2",
+    "sha256": "a2bac7015e78fbc0c504df3e441f3a22292f1d2d77f9ccda760057f3690e22f2",
+    "version": "1.47.0-2+b2"
+  },
+  {
+    "descriptor": "licences/sources/libxcrypt_4.4.33-2.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libcrypt1",
+    "package": "libcrypt1",
+    "sha256": "f5f60a5cdfd4e4eaa9438ade5078a57741a7a78d659fcb0c701204f523e8bd29",
+    "version": "1:4.4.33-2"
+  },
+  {
+    "descriptor": "licences/sources/dbus_1.14.10-1~deb12u2.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libdbus-1-3",
+    "package": "libdbus-1-3",
+    "sha256": "fd8cd60e45f18165be06ca87f76a43b4ac54bb24689ef987029698604f1aada3",
+    "version": "1.14.10-1~deb12u2"
+  },
+  {
+    "descriptor": "licences/sources/libedit_3.1-20221030-2.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libedit2",
+    "package": "libedit2",
+    "sha256": "1cf14abf2716d3279db12d0657a5737cf70074a1e71d3bdf73206625e3c89ce6",
+    "version": "3.1-20221030-2"
+  },
+  {
+    "descriptor": "licences/sources/elfutils_0.188-2.1.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libelf1",
+    "package": "libelf1",
+    "sha256": "619add379c606b3ac6c1a175853b918e6939598a83d8ebadf3bdfd50d10b3c8c",
+    "version": "0.188-2.1"
+  },
+  {
+    "descriptor": "licences/sources/libfido2_1.12.0-2.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libfido2-1",
+    "package": "libfido2-1",
+    "sha256": "dba89cd91adcb886ce1972122e55768aa3652cb562a6b26c5983c2d482a30a1e",
+    "version": "1.12.0-2+b1"
+  },
+  {
+    "descriptor": "licences/sources/gcc-12_12.2.0-14+deb12u1.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libgcc-s1",
+    "package": "libgcc-s1",
+    "sha256": "3016e62cb4b7cd8038822870601f5ed131befe942774d0f745622cc77d8a88f7",
+    "version": "12.2.0-14+deb12u1"
+  },
+  {
+    "descriptor": "licences/sources/libgcrypt20_1.10.1-3+deb12u1.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libgcrypt20",
+    "package": "libgcrypt20",
+    "sha256": "e7a56552139c693904a6f9712234c05fe918353273a7cbdb5e62f423ad71bb97",
+    "version": "1.10.1-3+deb12u1"
+  },
+  {
+    "descriptor": "licences/sources/gmp_6.2.1+dfsg1-1.1.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libgmp10",
+    "package": "libgmp10",
+    "sha256": "187aedef2ed763f425c1e523753b9719677633c7eede660401739e9c893482bd",
+    "version": "2:6.2.1+dfsg1-1.1"
+  },
+  {
+    "descriptor": "licences/sources/libgpg-error_1.46-1.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libgpg-error0",
+    "package": "libgpg-error0",
+    "sha256": "89944ee11d7370ce6ef46fc52f094c4a6512eff8943ec4c6ebefeae6360ceada",
+    "version": "1.46-1"
+  },
+  {
+    "descriptor": "licences/sources/krb5_1.20.1-2+deb12u5.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libgssapi-krb5-2",
+    "package": "libgssapi-krb5-2",
+    "sha256": "d8b87aea91b956b416c01a28c44ff6228315ae3b73de40acddac3dc5043607d2",
+    "version": "1.20.1-2+deb12u5"
+  },
+  {
+    "descriptor": "licences/sources/libidn2_2.3.3-1.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libidn2-0",
+    "package": "libidn2-0",
+    "sha256": "d50716d5824083d667427817d506b45d3f59dc77e1ca52de000f3f62d4918afa",
+    "version": "2.3.3-1+b1"
+  },
+  {
+    "descriptor": "licences/sources/jansson_2.14-2.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libjansson4",
+    "package": "libjansson4",
+    "sha256": "3fc9742f9f1a37bcb9931df6074b4d1483419ef832ad5349f47323e75fc27864",
+    "version": "2.14-2"
+  },
+  {
+    "descriptor": "licences/sources/krb5_1.20.1-2+deb12u5.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libk5crypto3",
+    "package": "libk5crypto3",
+    "sha256": "7b6e47d15c5c9cdcd456137533d8308aeba608a54cec73b28bd59bfc4b54cf06",
+    "version": "1.20.1-2+deb12u5"
+  },
+  {
+    "descriptor": "licences/sources/keyutils_1.6.3-2.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libkeyutils1",
+    "package": "libkeyutils1",
+    "sha256": "cfac89e6a7a54ff3c6a4f843310e25efeddaa771baeae470bd98bd588c373563",
+    "version": "1.6.3-2"
+  },
+  {
+    "descriptor": "licences/sources/kmod_30+20221128-1.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libkmod2",
+    "package": "libkmod2",
+    "sha256": "af63bbbfc15fbd1f254b15c393b3b95b18b18cc81348fc1b4f1c9c34b4d672d7",
+    "version": "30+20221128-1"
+  },
+  {
+    "descriptor": "licences/sources/krb5_1.20.1-2+deb12u5.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libkrb5-3",
+    "package": "libkrb5-3",
+    "sha256": "c90801be09701af221b54dd502a59cb378b7284ff31e480738baca317d2f7653",
+    "version": "1.20.1-2+deb12u5"
+  },
+  {
+    "descriptor": "licences/sources/krb5_1.20.1-2+deb12u5.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libkrb5support0",
+    "package": "libkrb5support0",
+    "sha256": "8b9c05f2d8d461a10d657b118f572af5bf8fd6c8f93dcef81e852c5ab0f428ab",
+    "version": "1.20.1-2+deb12u5"
+  },
+  {
+    "descriptor": "licences/sources/ldns_1.8.3-1.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libldns3",
+    "package": "libldns3",
+    "sha256": "6eff5c921118198306274008fa49f4015fdfcb562dd7416df0eee04a0ab1100d",
+    "version": "1.8.3-1+b1"
+  },
+  {
+    "descriptor": "licences/sources/lz4_1.9.4-1.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/liblz4-1",
+    "package": "liblz4-1",
+    "sha256": "64cde86cef1deaf828bd60297839b59710b5cd8dc50efd4f12643caaee9389d3",
+    "version": "1.9.4-1"
+  },
+  {
+    "descriptor": "licences/sources/xz-utils_5.4.1-1+deb12u2.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/liblzma5",
+    "package": "liblzma5",
+    "sha256": "3d8c29c8c21ec6007635e1b2591edf98b771c9572a085968f47452b33040f384",
+    "version": "5.4.1-1+deb12u2"
+  },
+  {
+    "descriptor": "licences/sources/libmd_1.0.4-2.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libmd0",
+    "package": "libmd0",
+    "sha256": "03539fd30c509e27101d13a56e52eda9062bdf1aefe337c07ab56def25a13eab",
+    "version": "1.0.4-2"
+  },
+  {
+    "descriptor": "licences/sources/libmnl_1.0.4-3.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libmnl0",
+    "package": "libmnl0",
+    "sha256": "4581f42e3373cb72f9ea4e88163b17873afca614a6c6f54637e95aa75983ea7c",
+    "version": "1.0.4-3"
+  },
+  {
+    "descriptor": "licences/sources/util-linux_2.38.1-5+deb12u4.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libmount1",
+    "package": "libmount1",
+    "sha256": "95d66e64efcc91e3fb727d566e6e2c5d4eff03384bf9d18ccd64b21488e4d0cb",
+    "version": "2.38.1-5+deb12u4"
+  },
+  {
+    "descriptor": "licences/sources/ncurses_6.4-4.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libncursesw6",
+    "package": "libncursesw6",
+    "sha256": "98fa7a53dc565a38b65fb70422ad08001bf5361d8fbc74255280c329996a6bec",
+    "version": "6.4-4"
+  },
+  {
+    "descriptor": "licences/sources/nftables_1.0.6-2+deb12u2.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libnftables1",
+    "package": "libnftables1",
+    "sha256": "3a8223f9bfba99d97bf25296ac83de307ab036e1df63e5965f88809266851947",
+    "version": "1.0.6-2+deb12u2"
+  },
+  {
+    "descriptor": "licences/sources/libnftnl_1.2.4-2.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libnftnl11",
+    "package": "libnftnl11",
+    "sha256": "9e619e1470a1915264e906020f3bfc046fd8458043b1342686d997b5078213af",
+    "version": "1.2.4-2"
+  },
+  {
+    "descriptor": "licences/sources/libnsl_1.3.0-2.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libnsl2",
+    "package": "libnsl2",
+    "sha256": "c0d83437fdb016cb289436f49f28a36be44b3e8f1f2498c7e3a095f709c0d6f8",
+    "version": "1.3.0-2"
+  },
+  {
+    "descriptor": "licences/sources/pam_1.5.2-6+deb12u3.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libpam-modules",
+    "package": "libpam-modules",
+    "sha256": "70df6c0f65623896680c3b1199b980fdac9f2274bdfcb24685eca1100644db1d",
+    "version": "1.5.2-6+deb12u3"
+  },
+  {
+    "descriptor": "licences/sources/pam_1.5.2-6+deb12u3.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libpam-modules-bin",
+    "package": "libpam-modules-bin",
+    "sha256": "085074025fc11242d320d0aea861f614e075cf80a273024666b950ffe0411f51",
+    "version": "1.5.2-6+deb12u3"
+  },
+  {
+    "descriptor": "licences/sources/pam_1.5.2-6+deb12u3.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libpam-runtime",
+    "package": "libpam-runtime",
+    "sha256": "7781327aaebee1fc215eeb280385385122a424b964169ca48763f26390aba509",
+    "version": "1.5.2-6+deb12u3"
+  },
+  {
+    "descriptor": "licences/sources/pam_1.5.2-6+deb12u3.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libpam0g",
+    "package": "libpam0g",
+    "sha256": "2cc3411d70739d7f09ee8f1dd145903320294e36bf6bda3cb56dd25eb9a8505f",
+    "version": "1.5.2-6+deb12u3"
+  },
+  {
+    "descriptor": "licences/sources/libpcap_1.10.3-1.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libpcap0.8",
+    "package": "libpcap0.8",
+    "sha256": "856014904c4d7ec9a9ba864c546d91c059b9bf00c7c89eda6fd0a16045f8faac",
+    "version": "1.10.3-1"
+  },
+  {
+    "descriptor": "licences/sources/pcre2_10.42-1+deb12u2.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libpcre2-8-0",
+    "package": "libpcre2-8-0",
+    "sha256": "d2f7edfcc7689b9e0761c2742cc824ac86a20768bc5e8057818dc6875291fe76",
+    "version": "10.42-1+deb12u2"
+  },
+  {
+    "descriptor": "licences/sources/procps_4.0.2-3.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libproc2-0",
+    "package": "libproc2-0",
+    "sha256": "e82ba5d01929eafb8b9954606a3c38b0332a987c2b3432388b4ee7365e54deae",
+    "version": "2:4.0.2-3"
+  },
+  {
+    "descriptor": "licences/sources/libselinux_3.4-1.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libselinux1",
+    "package": "libselinux1",
+    "sha256": "2b07f5287b9105f40158b56e4d70cc1652dac56a408f3507b4ab3d061eed425f",
+    "version": "3.4-1+b6"
+  },
+  {
+    "descriptor": "licences/sources/util-linux_2.38.1-5+deb12u4.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libsmartcols1",
+    "package": "libsmartcols1",
+    "sha256": "ddfca769625cfe74ff5f5ee7382caba0c9818e5a207b8cf36f6a242b537a806e",
+    "version": "2.38.1-5+deb12u4"
+  },
+  {
+    "descriptor": "licences/sources/openssl_3.0.22-1~deb12u2.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libssl3",
+    "package": "libssl3",
+    "sha256": "cb4784740daa9b3b0eaea2b444bbefa686794afbbf3d678d238c1fd9875f2efd",
+    "version": "3.0.22-1~deb12u2"
+  },
+  {
+    "descriptor": "licences/sources/systemd_252.39-1~deb12u2.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libsystemd0",
+    "package": "libsystemd0",
+    "sha256": "013c07514a9e4933b2d5c098018695a6aa42d085dbc483ce2c094a954c8a1b0a",
+    "version": "252.39-1~deb12u2"
+  },
+  {
+    "descriptor": "licences/sources/ncurses_6.4-4.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libtinfo6",
+    "package": "libtinfo6",
+    "sha256": "072d908f38f51090ca28ca5afa3b46b2957dc61fe35094c0b851426859a49a51",
+    "version": "6.4-4"
+  },
+  {
+    "descriptor": "licences/sources/libtirpc_1.3.3+ds-1.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libtirpc-common",
+    "package": "libtirpc-common",
+    "sha256": "3e3ef129b4bf61513144236e15e1b4ec57fa5ae3dc8a72137abdbefb7a63af85",
+    "version": "1.3.3+ds-1"
+  },
+  {
+    "descriptor": "licences/sources/libtirpc_1.3.3+ds-1.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libtirpc3",
+    "package": "libtirpc3",
+    "sha256": "2a46d5a5e9486da11ffeff5740931740d6deae4f92cd6098df060dc5dff1e1c7",
+    "version": "1.3.3+ds-1"
+  },
+  {
+    "descriptor": "licences/sources/systemd_252.39-1~deb12u2.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libudev1",
+    "package": "libudev1",
+    "sha256": "6f7e08f11c4809d2e5998c775f7b423ab5ec2ce0309494b4a2615037052245e2",
+    "version": "252.39-1~deb12u2"
+  },
+  {
+    "descriptor": "licences/sources/libunistring_1.0-2.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libunistring2",
+    "package": "libunistring2",
+    "sha256": "d466bbfe011d764d793c1d9d777cad9c7cf65b938e11598f27408171ad95a951",
+    "version": "1.0-2"
+  },
+  {
+    "descriptor": "licences/sources/util-linux_2.38.1-5+deb12u4.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libuuid1",
+    "package": "libuuid1",
+    "sha256": "315500f13c5e74bffd953a7aa4ee5a524dfc3e01f385556953f68eac2f5d13eb",
+    "version": "2.38.1-5+deb12u4"
+  },
+  {
+    "descriptor": "licences/sources/tcp-wrappers_7.6.q-32.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libwrap0",
+    "package": "libwrap0",
+    "sha256": "cbce2669a3ba4d74cfdc52b14f38014893e23d85a33d109a3422c342eefc55f8",
+    "version": "7.6.q-32"
+  },
+  {
+    "descriptor": "licences/sources/iptables_1.8.9-2.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libxtables12",
+    "package": "libxtables12",
+    "sha256": "cb841d66950a43af4a398625313d2f3da9065299c9738538de6c2c3495857040",
+    "version": "1.8.9-2"
+  },
+  {
+    "descriptor": "licences/sources/libzstd_1.5.4+dfsg2-5+deb12u1.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/libzstd1",
+    "package": "libzstd1",
+    "sha256": "67dc1ee693e5c22b1a2be2bb70d8244b040836ce3f5dd79e006f7806bc3d9f1c",
+    "version": "1.5.4+dfsg2-5+deb12u1"
+  },
+  {
+    "descriptor": "licences/sources/util-linux_2.38.1-5+deb12u4.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/mount",
+    "package": "mount",
+    "sha256": "ffb73d361b2761e273051eac749c924740f5c8023d2fefa18382ebc3be05f823",
+    "version": "2.38.1-5+deb12u4"
+  },
+  {
+    "descriptor": "licences/sources/nftables_1.0.6-2+deb12u2.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/nftables",
+    "package": "nftables",
+    "sha256": "966ff20ce58c17163a771c02ddbca264291408f94c512bd85dd18da0ebdbe88c",
+    "version": "1.0.6-2+deb12u2"
+  },
+  {
+    "descriptor": "licences/sources/openssh_9.2p1-2+deb12u10.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/openssh-client",
+    "package": "openssh-client",
+    "sha256": "42c250b8b9110382488c53c066a960bc564ddac2cb9e449f47b6cdbb5fc1cb60",
+    "version": "1:9.2p1-2+deb12u10"
+  },
+  {
+    "descriptor": "licences/sources/openssh_9.2p1-2+deb12u10.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/openssh-server",
+    "package": "openssh-server",
+    "sha256": "933cd92a2329f9bf26d22660a834ae18ebdbe8df9c6127e4d9fcb098dac9cf72",
+    "version": "1:9.2p1-2+deb12u10"
+  },
+  {
+    "descriptor": "licences/sources/openssh_9.2p1-2+deb12u10.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/openssh-sftp-server",
+    "package": "openssh-sftp-server",
+    "sha256": "18d7ef7873861272b43b764295cbd8c04f439108fc3a4cecb3fe6e095f8ee2a8",
+    "version": "1:9.2p1-2+deb12u10"
+  },
+  {
+    "descriptor": "licences/sources/procps_4.0.2-3.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/procps",
+    "package": "procps",
+    "sha256": "d9d0e75779cb79af869181f17b93c5c263a2b89cac6a0193c436160a4483ddc1",
+    "version": "2:4.0.2-3"
+  },
+  {
+    "descriptor": "licences/sources/tcpdump_4.99.3-1.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/tcpdump",
+    "package": "tcpdump",
+    "sha256": "43cedfb738376d263f3f9a29b7d9b2d70c1c12e14e76a20ce7aa0a867b39dfa8",
+    "version": "4.99.3-1"
+  },
+  {
+    "descriptor": "licences/sources/tini_0.19.0-1.dsc",
+    "disk": "base",
+    "elf": "91d7ee6af31b344e16231ff242cc643dcc3a7b6812ce095ab1ae4075c12c967b",
+    "incorporated": {},
+    "installed": "usr/bin/tini-static",
+    "notice": "licences/notices/tini",
+    "package": "tini",
+    "sha256": "7d1947665fa40e55f218fefad773dc6de66458d0b39eaa292cdcadfc7c996632",
+    "static": true,
+    "version": "0.19.0-1+b3"
+  },
+  {
+    "descriptor": "licences/sources/util-linux_2.38.1-5+deb12u4.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/util-linux",
+    "package": "util-linux",
+    "sha256": "8ebae6da0fee123e5204defcf0726459b8b7780eebe51a2d9c0c7d7389674485",
+    "version": "2.38.1-5+deb12u4"
+  },
+  {
+    "descriptor": "licences/sources/zlib_1.2.13.dfsg-1+deb12u1.dsc",
+    "disk": "base",
+    "incorporated": {},
+    "notice": "licences/notices/zlib1g",
+    "package": "zlib1g",
+    "sha256": "ad9f1ea0537a32c9eaecc619563a9db596a5dee33afce8393b1083f22d301e1d",
+    "version": "1:1.2.13.dfsg-1+deb12u1"
+  },
+  {
+    "descriptor": "licences/sources/hwloc_2.9.0-1.dsc",
+    "disk": "gpu-infra",
+    "incorporated": {},
+    "notice": "licences/notices/hwloc-nox",
+    "package": "hwloc-nox",
+    "sha256": "5e3b09845f64a4d25bc45516dc3446ac5958dd57ca70df74788c0a2f5efb77bf",
+    "version": "2.9.0-1"
+  },
+  {
+    "descriptor": "licences/sources/bzip2_1.0.8-5.dsc",
+    "disk": "gpu-infra",
+    "incorporated": {},
+    "notice": "licences/notices/libbz2-1.0",
+    "package": "libbz2-1.0",
+    "sha256": "54149da3f44b22d523b26b692033b84503d822cc5122fed606ea69cc83ca5aeb",
+    "version": "1.0.8-5+b1"
+  },
+  {
+    "descriptor": "licences/sources/expat_2.5.0-1+deb12u5.dsc",
+    "disk": "gpu-infra + dns",
+    "incorporated": {},
+    "notice": "licences/notices/libexpat1",
+    "package": "libexpat1",
+    "sha256": "cae5ded666d8573dd33060bc66fbac21eea8b101a6b56e2af8bd590fcfa65d79",
+    "version": "2.5.0-1+deb12u5"
+  },
+  {
+    "descriptor": "licences/sources/hwloc_2.9.0-1.dsc",
+    "disk": "gpu-infra",
+    "incorporated": {},
+    "notice": "licences/notices/libhwloc15",
+    "package": "libhwloc15",
+    "sha256": "4e7194b5d9adbb1a7d11a9501a4be4a4fa22876b69c73b7998056f552962c0e4",
+    "version": "2.9.0-1"
+  },
+  {
+    "descriptor": "licences/sources/json-c_0.16-2.dsc",
+    "disk": "gpu-infra + dns",
+    "incorporated": {},
+    "notice": "licences/notices/libjson-c5",
+    "package": "libjson-c5",
+    "sha256": "d0e1ed8637d1c26b9720f6057d6355f18378bba5cc2553e459d1632783c00d70",
+    "version": "0.16-2"
+  },
+  {
+    "descriptor": "licences/sources/lua5.1_5.1.5-9.dsc",
+    "disk": "gpu-infra",
+    "incorporated": {},
+    "notice": "licences/notices/liblua5.1-0",
+    "package": "liblua5.1-0",
+    "sha256": "5400fac99da7aba50ce4703bdee23c29fdf1acc619cd6c2c312589a4a7e69c71",
+    "version": "5.1.5-9"
+  },
+  {
+    "descriptor": "licences/sources/munge_0.5.15-2+deb12u1.dsc",
+    "disk": "gpu-infra",
+    "incorporated": {},
+    "notice": "licences/notices/libmunge2",
+    "package": "libmunge2",
+    "sha256": "533a38220c7f2a38a1130f5f80033d1a07723880fa352299b22a10ba99ce826e",
+    "version": "0.5.15-2+deb12u1"
+  },
+  {
+    "descriptor": "licences/sources/numactl_2.0.16-1.dsc",
+    "disk": "gpu-infra",
+    "incorporated": {},
+    "notice": "licences/notices/libnuma1",
+    "package": "libnuma1",
+    "sha256": "639e1ab6bd66ead40db8a22c332d7199679fa22db261cac34444eb8eb4c17dda",
+    "version": "2.0.16-1"
+  },
+  {
+    "descriptor": "licences/sources/pciutils_3.9.0-4.dsc",
+    "disk": "gpu-infra",
+    "incorporated": {},
+    "notice": "licences/notices/libpci3",
+    "package": "libpci3",
+    "sha256": "75519023eb1f0cdc556709b109765e2ea36f6e5c66b8ca94cec45843b3e3bee7",
+    "version": "1:3.9.0-4"
+  },
+  {
+    "descriptor": "licences/sources/python3.11_3.11.2-6+deb12u9.dsc",
+    "disk": "gpu-infra",
+    "incorporated": {},
+    "notice": "licences/notices/libpython3.11-minimal",
+    "package": "libpython3.11-minimal",
+    "sha256": "69f41cfa3f4ba17284e538f843069d7529c53c207d2ae17a5b02785944870e33",
+    "version": "3.11.2-6+deb12u9"
+  },
+  {
+    "descriptor": "licences/sources/readline_8.2-1.3.dsc",
+    "disk": "gpu-infra",
+    "incorporated": {},
+    "notice": "licences/notices/libreadline8",
+    "package": "libreadline8",
+    "sha256": "e02ebbd3701cf468dbf98d6d917fbe0325e881f07fe8b316150c8d2a64486e66",
+    "version": "8.2-1.3"
+  },
+  {
+    "descriptor": "licences/sources/libseccomp_2.5.4-1+deb12u1.dsc",
+    "disk": "gpu-infra",
+    "incorporated": {},
+    "notice": "licences/notices/libseccomp2",
+    "package": "libseccomp2",
+    "sha256": "108fe67957ca7cf9ba51d801118a1b37d404bea7b6e365025cd00779e9eca38d",
+    "version": "2.5.4-1+deb12u1"
+  },
+  {
+    "descriptor": "licences/sources/lm-sensors_3.6.0-7.1.dsc",
+    "disk": "gpu-infra",
+    "incorporated": {},
+    "notice": "licences/notices/libsensors-config",
+    "package": "libsensors-config",
+    "sha256": "7f3c9fbd822858a9e30335e4a7f66c9468962eb26cd375b93bc8b789660bf02f",
+    "version": "1:3.6.0-7.1"
+  },
+  {
+    "descriptor": "licences/sources/lm-sensors_3.6.0-7.1.dsc",
+    "disk": "gpu-infra",
+    "incorporated": {},
+    "notice": "licences/notices/libsensors5",
+    "package": "libsensors5",
+    "sha256": "b7eb91dce728fbb9203aec8b22637303b29821c3384e5f78a8ff348b4e44efe3",
+    "version": "1:3.6.0-7.1"
+  },
+  {
+    "descriptor": "licences/sources/gcc-12_12.2.0-14+deb12u1.dsc",
+    "disk": "gpu-infra + dns",
+    "incorporated": {},
+    "notice": "licences/notices/libstdc++6",
+    "package": "libstdc++6",
+    "sha256": "5cd3171216d4ab0fc911cfe9c35509bf2dd8f47761c43b7f6a4296701551a24d",
+    "version": "12.2.0-14+deb12u1"
+  },
+  {
+    "descriptor": "licences/sources/libyaml_0.2.5-1.dsc",
+    "disk": "gpu-infra",
+    "incorporated": {},
+    "notice": "licences/notices/libyaml-0-2",
+    "package": "libyaml-0-2",
+    "sha256": "207b539919a47c85bcf738677f0ccf5bbac9844f2d3f158696f518be4c4ba6c4",
+    "version": "0.2.5-1"
+  },
+  {
+    "descriptor": "licences/sources/munge_0.5.15-2+deb12u1.dsc",
+    "disk": "gpu-infra",
+    "incorporated": {},
+    "notice": "licences/notices/munge",
+    "package": "munge",
+    "sha256": "a5d4c6eb1229dda19bb37040872edc275f581c8d8d820df4bc45cb1f82955334",
+    "version": "0.5.15-2+deb12u1"
+  },
+  {
+    "descriptor": "licences/sources/numactl_2.0.16-1.dsc",
+    "disk": "gpu-infra",
+    "incorporated": {},
+    "notice": "licences/notices/numactl",
+    "package": "numactl",
+    "sha256": "a46c5dfc06fbf1bb44c4c00b58cfc3a202479f3dd99df99bda069e416abd592a",
+    "version": "2.0.16-1"
+  },
+  {
+    "descriptor": "licences/sources/pci.ids_0.0~2023.04.11-1.dsc",
+    "disk": "gpu-infra",
+    "incorporated": {},
+    "notice": "licences/notices/pci.ids",
+    "package": "pci.ids",
+    "sha256": "eac5f889128f3f53100be7f16f9a7dd5aade7499fa9571f53a6c1cfa0bf4565d",
+    "version": "0.0~2023.04.11-1"
+  },
+  {
+    "descriptor": "licences/sources/pciutils_3.9.0-4.dsc",
+    "disk": "gpu-infra",
+    "incorporated": {},
+    "notice": "licences/notices/pciutils",
+    "package": "pciutils",
+    "sha256": "6085d289984c35c7c16bcf6b46600e731622a1c18068e887b0a89981385b49d1",
+    "version": "1:3.9.0-4"
+  },
+  {
+    "descriptor": "licences/sources/python3-defaults_3.11.2-1.dsc",
+    "disk": "gpu-infra",
+    "incorporated": {},
+    "notice": "licences/notices/python3-minimal",
+    "package": "python3-minimal",
+    "sha256": "30f9618670e686d781afbfc713eb0830c29d2819e9cb2a0488800dad6bb99faa",
+    "version": "3.11.2-1+b1"
+  },
+  {
+    "descriptor": "licences/sources/python3.11_3.11.2-6+deb12u9.dsc",
+    "disk": "gpu-infra",
+    "incorporated": {},
+    "notice": "licences/notices/python3.11-minimal",
+    "package": "python3.11-minimal",
+    "sha256": "b5f855ab922dfcd5d1a3223b2118c3dae13ffc7751b0cd5dc24740386323a33a",
+    "version": "3.11.2-6+deb12u9"
+  },
+  {
+    "descriptor": "licences/sources/runc_1.1.5+ds1-1+deb12u1.dsc",
+    "disk": "gpu-infra",
+    "elf": "9a87d5bcdd630ec420ec56a6c21b70aa6960edcefe1cf4bb181cee290bdd6b98",
+    "go": [
+      "path\tgithub.com/opencontainers/runc",
+      "path\tgithub.com/opencontainers/runc"
+    ],
+    "incorporated": {
+      "Built-Using": "go-md2man-v2 (= 2.0.2+ds1-1), golang-1.19 (= 1.19.8-2), golang-blackfriday-v2 (= 2.1.0-1), golang-dbus (= 5.1.0-1), golang-github-checkpoint-restore-go-criu (= 5.3.0-2), golang-github-cilium-ebpf (= 0.9.1-1), golang-github-containerd-console (= 1.0.3-1), golang-github-coreos-go-systemd (= 22.3.2-1), golang-github-cyphar-filepath-securejoin (= 0.2.3-1), golang-github-docker-go-units (= 0.4.0-4), golang-github-moby-sys (= 0.0~git20220606.416188a-1), golang-github-mrunalp-fileutils (= 0.5.0-2), golang-github-opencontainers-selinux (= 1.10.0+ds1-1), golang-github-opencontainers-specs (= 1.0.2.118.g5cfc4c3-1), golang-github-urfave-cli (= 1.22.9-2), golang-github-vishvananda-netlink (= 1.1.0.125.gf243826-4), golang-github-vishvananda-netns (= 0.0~git20211101.5004558-1), golang-gocapability-dev (= 0.0+git20200815.42c35b4-2), golang-golang-x-sys (= 0.3.0-1), golang-google-protobuf (= 1.28.1-3), golang-logrus (= 1.9.0-1)"
+    },
+    "installed": "usr/sbin/runc",
+    "notice": "licences/notices/runc",
+    "package": "runc",
+    "sha256": "a00351f8c0318de0b424ecf5cd0fdb69880a89f3511cae4f6fff7de3e57881c5",
+    "static": false,
+    "version": "1.1.5+ds1-1+deb12u1"
+  },
+  {
+    "descriptor": "licences/sources/slurm-wlm_22.05.8-4+deb12u3.dsc",
+    "disk": "gpu-infra",
+    "incorporated": {},
+    "notice": "licences/notices/slurm-client",
+    "package": "slurm-client",
+    "sha256": "da1f62530f6bd2ded29b1db38db6875d544952c6ce02505ffc3e812506dce856",
+    "version": "22.05.8-4+deb12u3"
+  },
+  {
+    "descriptor": "licences/sources/slurm-wlm_22.05.8-4+deb12u3.dsc",
+    "disk": "gpu-infra",
+    "incorporated": {},
+    "notice": "licences/notices/slurm-wlm-basic-plugins",
+    "package": "slurm-wlm-basic-plugins",
+    "sha256": "7aa42186e5a3ca78d14832514ed6ab3499ca95d5d7617a03a1dac86bda109a8e",
+    "version": "22.05.8-4+deb12u3"
+  },
+  {
+    "descriptor": "licences/sources/slurm-wlm_22.05.8-4+deb12u3.dsc",
+    "disk": "gpu-infra",
+    "incorporated": {},
+    "notice": "licences/notices/slurmctld",
+    "package": "slurmctld",
+    "sha256": "52322632ea071bcbdbed2f3dd16462760c9444198bc91bba507e6bf97ae8c2b2",
+    "version": "22.05.8-4+deb12u3"
+  },
+  {
+    "descriptor": "licences/sources/slurm-wlm_22.05.8-4+deb12u3.dsc",
+    "disk": "gpu-infra",
+    "incorporated": {},
+    "notice": "licences/notices/slurmd",
+    "package": "slurmd",
+    "sha256": "c88bf805e9770505eb08c78cbf09e9f09ce7eb2bd034f05f89965a2d658def0d",
+    "version": "22.05.8-4+deb12u3"
+  },
+  {
+    "descriptor": "licences/sources/sysstat_12.6.1-1.dsc",
+    "disk": "gpu-infra",
+    "incorporated": {},
+    "notice": "licences/notices/sysstat",
+    "package": "sysstat",
+    "sha256": "b9dbb951ab04ef779225907b29cc29be59ecfa7c4bf9cd97ea1ae51a15091648",
+    "version": "12.6.1-1"
+  },
+  {
+    "descriptor": "licences/sources/xz-utils_5.4.1-1+deb12u2.dsc",
+    "disk": "gpu-infra",
+    "incorporated": {},
+    "notice": "licences/notices/xz-utils",
+    "package": "xz-utils",
+    "sha256": "f99fc3fe4b4e5baecf5fd8b53853a82e1e71cb5ec187b36b0ddcf227a8961c8f",
+    "version": "5.4.1-1+deb12u2"
+  },
+  {
+    "descriptor": "licences/sources/bind9_9.18.49-1~deb12u3.dsc",
+    "disk": "dns",
+    "incorporated": {},
+    "notice": "licences/notices/bind9-dnsutils",
+    "package": "bind9-dnsutils",
+    "sha256": "b233212daebef9f7018c229d69c57973caf60318b92a19383835f651e0bd3944",
+    "version": "1:9.18.49-1~deb12u3"
+  },
+  {
+    "descriptor": "licences/sources/bind9_9.18.49-1~deb12u3.dsc",
+    "disk": "dns",
+    "incorporated": {},
+    "notice": "licences/notices/bind9-libs",
+    "package": "bind9-libs",
+    "sha256": "3e496836d0e07863551c2d3429d7124c4cf30dec4ef071740b26ce3a428b49da",
+    "version": "1:9.18.49-1~deb12u3"
+  },
+  {
+    "descriptor": "licences/sources/libevent_2.1.12-stable-8+deb12u1.dsc",
+    "disk": "dns",
+    "incorporated": {},
+    "notice": "licences/notices/libevent-2.1-7",
+    "package": "libevent-2.1-7",
+    "sha256": "95a025ae2548aed9dbb0f0a0215b0483b7fa43db1d4f1f318f013f2ea84987c3",
+    "version": "2.1.12-stable-8+deb12u1"
+  },
+  {
+    "descriptor": "licences/sources/fstrm_0.6.1-1.dsc",
+    "disk": "dns",
+    "incorporated": {},
+    "notice": "licences/notices/libfstrm0",
+    "package": "libfstrm0",
+    "sha256": "ea7226a3d435b98d79696952c69b06bd0bf503b4c7a7e3f77f971ce1d0f8a799",
+    "version": "0.6.1-1"
+  },
+  {
+    "descriptor": "licences/sources/icu_72.1-3+deb12u1.dsc",
+    "disk": "dns",
+    "incorporated": {},
+    "notice": "licences/notices/libicu72",
+    "package": "libicu72",
+    "sha256": "f7f6f99c6d7b025914df2447fc93e11d22c44c0c8bdd8b6f36691c9e7ddcef88",
+    "version": "72.1-3+deb12u1"
+  },
+  {
+    "descriptor": "licences/sources/jemalloc_5.3.0-1.dsc",
+    "disk": "dns",
+    "incorporated": {},
+    "notice": "licences/notices/libjemalloc2",
+    "package": "libjemalloc2",
+    "sha256": "a4117c23c5c8acf6c9678a6cb086f000b79476369da7efe8a78a70826956ad3d",
+    "version": "5.3.0-1"
+  },
+  {
+    "descriptor": "licences/sources/lmdb_0.9.24-1.dsc",
+    "disk": "dns",
+    "incorporated": {},
+    "notice": "licences/notices/liblmdb0",
+    "package": "liblmdb0",
+    "sha256": "126d5d9d645dbe4e60c63c55160f3db31372bc7f6351d8b4480a51b40c551ff6",
+    "version": "0.9.24-1"
+  },
+  {
+    "descriptor": "licences/sources/libmaxminddb_1.7.1-1.dsc",
+    "disk": "dns",
+    "incorporated": {},
+    "notice": "licences/notices/libmaxminddb0",
+    "package": "libmaxminddb0",
+    "sha256": "78f4bf04567160dc2f8704a0a766bbda9241b5cf8b3d557c9442c51dac803707",
+    "version": "1.7.1-1"
+  },
+  {
+    "descriptor": "licences/sources/nghttp2_1.52.0-1+deb12u3.dsc",
+    "disk": "dns",
+    "incorporated": {},
+    "notice": "licences/notices/libnghttp2-14",
+    "package": "libnghttp2-14",
+    "sha256": "5a5736cee57e51c1baed869979e6ecdbc6495e939e33203d6cfe3b6e5a149e3f",
+    "version": "1.52.0-1+deb12u3"
+  },
+  {
+    "descriptor": "licences/sources/protobuf-c_1.4.1-1.dsc",
+    "disk": "dns",
+    "incorporated": {},
+    "notice": "licences/notices/libprotobuf-c1",
+    "package": "libprotobuf-c1",
+    "sha256": "e99b3091938bfbd55b24e95587b868ba735e38e4adbcb9942c6993f2de3ba1bf",
+    "version": "1.4.1-1+b1"
+  },
+  {
+    "descriptor": "licences/sources/python3.11_3.11.2-6+deb12u9.dsc",
+    "disk": "dns",
+    "incorporated": {},
+    "notice": "licences/notices/libpython3.11",
+    "package": "libpython3.11",
+    "sha256": "5737023cb469c012203bc6f4e6f522459d7561be499a69139df278785ec62129",
+    "version": "3.11.2-6+deb12u9"
+  },
+  {
+    "descriptor": "licences/sources/libuv1_1.44.2-1+deb12u1.dsc",
+    "disk": "dns",
+    "incorporated": {},
+    "notice": "licences/notices/libuv1",
+    "package": "libuv1",
+    "sha256": "204f0e13354b44e6d19317887a53dab6f26696e8d95838db970b81f2a393f7fd",
+    "version": "1.44.2-1+deb12u1"
+  },
+  {
+    "descriptor": "licences/sources/libxml2_2.9.14+dfsg-1.3~deb12u6.dsc",
+    "disk": "dns",
+    "incorporated": {},
+    "notice": "licences/notices/libxml2",
+    "package": "libxml2",
+    "sha256": "4460e39dda10a815881374217cde08474747cfa018358cd8612c14b390eff53b",
+    "version": "2.9.14+dfsg-1.3~deb12u6"
+  },
+  {
+    "descriptor": "licences/sources/nsd_4.6.1-1.dsc",
+    "disk": "dns",
+    "incorporated": {},
+    "notice": "licences/notices/nsd",
+    "package": "nsd",
+    "sha256": "b4d862693d4169e9682d37e5c21b2d3b278a3bfc589302000a0b0ae1f9d5b75f",
+    "version": "4.6.1-1"
+  },
+  {
+    "descriptor": "licences/sources/openssl_3.0.22-1~deb12u2.dsc",
+    "disk": "dns",
+    "incorporated": {},
+    "notice": "licences/notices/openssl",
+    "package": "openssl",
+    "sha256": "5cdf0b735b1c8a96ae0bf83ed328c83c2170f8320dedb035e98705b60b2d0cfe",
+    "version": "3.0.22-1~deb12u2"
+  },
+  {
+    "descriptor": "licences/sources/unbound_1.17.1-2+deb12u4.dsc",
+    "disk": "dns",
+    "incorporated": {},
+    "notice": "licences/notices/unbound",
+    "package": "unbound",
+    "sha256": "ff025d2aa8319bccd4c41460293b92eb714b85396ee0b781d37c9ce0bbf8a9db",
+    "version": "1.17.1-2+deb12u4"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/binutils_2.40-2.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/binutils",
+    "package": "binutils",
+    "sha256": "83c3e20b53e1fbd84d764c3ba27d26a0376e361ae5d7fb37120196934dd87424",
+    "version": "2.40-2"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/binutils_2.40-2.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/binutils-common",
+    "package": "binutils-common",
+    "sha256": "ab314134f43a0891a48f69a9bc33d825da748fa5e0ba2bebb7a5c491b026f1a0",
+    "version": "2.40-2"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/binutils_2.40-2.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/binutils-x86-64-linux-gnu",
+    "package": "binutils-x86-64-linux-gnu",
+    "sha256": "2d7ea8a570d768224d7f2424abbe6f373d2154865a1fa7f56c80d43ecf492521",
+    "version": "2.40-2"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/llvm-toolchain-14_14.0.6-12.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/clang-14",
+    "package": "clang-14",
+    "sha256": "e66721b4fd2c47aa326a4100d9dfdbd8838e04c17479da560d88ac1aab5ea863",
+    "version": "1:14.0.6-12"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/gcc-defaults_1.203.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/cpp",
+    "package": "cpp",
+    "sha256": "a63db920f7aa1857a57beab185423deffb6111fa09437a99bbb4ef724fb7ba78",
+    "version": "4:12.2.0-3"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/gcc-12_12.2.0-14+deb12u1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/cpp-12",
+    "package": "cpp-12",
+    "sha256": "fedbb98e877adde83c983c6071537ea25ac52b277ac6e4637d85025949ca1454",
+    "version": "12.2.0-14+deb12u1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/gcc-defaults_1.203.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/gcc",
+    "package": "gcc",
+    "sha256": "bb63b0fb2797e2a3a294dab8a02614930c557ec1f4ea96637c244b8b5f87e630",
+    "version": "4:12.2.0-3"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/gcc-12_12.2.0-14+deb12u1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/gcc-12",
+    "package": "gcc-12",
+    "sha256": "b46f33cc2ec245e435e043807038cecf4b201ef004800e9dfc1455240360e49d",
+    "version": "12.2.0-14+deb12u1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/gdb_13.1-3.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/gdb",
+    "package": "gdb",
+    "sha256": "65e29803ae582f0094c0412eca8032f2a5a1188664c59e14c35b9528fc81a9a5",
+    "version": "13.1-3"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/gcc-12_12.2.0-14+deb12u1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libasan8",
+    "package": "libasan8",
+    "sha256": "e7ac5d797d7d438a130674a8e463530f06aa02ecf919ca054d75eaa2f7849ec7",
+    "version": "12.2.0-14+deb12u1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/gcc-12_12.2.0-14+deb12u1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libatomic1",
+    "package": "libatomic1",
+    "sha256": "fbd4e154a6b444229ea002cc209df099209c0adc09102e5fd21239a3d2b55e2d",
+    "version": "12.2.0-14+deb12u1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/babeltrace_1.5.11-1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libbabeltrace1",
+    "package": "libbabeltrace1",
+    "sha256": "07d384fe6a2d83b0e98774af0adc2222b2550454a7ea9a19d40f942fe3c49576",
+    "version": "1.5.11-1+b2"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/binutils_2.40-2.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libbinutils",
+    "package": "libbinutils",
+    "sha256": "fcf55b99e5f8a78f3c8ce9b6957f1024f394cf20c196b100d308a57e43547710",
+    "version": "2.40-2"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/boost1.74_1.74.0+ds1-21.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libboost-regex1.74.0",
+    "package": "libboost-regex1.74.0",
+    "sha256": "e95ab82396a81f746e1b8bf40f54f13770318f2999f66f5b2768a27a6f966eae",
+    "version": "1.74.0+ds1-21"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/brotli_1.0.9-2+deb12u1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libbrotli1",
+    "package": "libbrotli1",
+    "sha256": "e27b3d655fa6fadd7a56f706687e94573c0af68b7d6df394a32a381a3a6c6d8b",
+    "version": "1.0.9-2+deb12u1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/bzip2_1.0.8-5.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libbz2-1.0",
+    "package": "libbz2-1.0",
+    "sha256": "54149da3f44b22d523b26b692033b84503d822cc5122fed606ea69cc83ca5aeb",
+    "version": "1.0.8-5+b1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/glibc_2.36-9+deb12u15.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libc-dev-bin",
+    "package": "libc-dev-bin",
+    "sha256": "53ffb0ceb1c5fd3c3337c7226a416ae8e7ac27482e822df5e17a7f00834fe405",
+    "version": "2.36-9+deb12u15"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/glibc_2.36-9+deb12u15.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libc6",
+    "package": "libc6",
+    "sha256": "292f3899f35d62b04d97a519d099ed474bcf8208b4c2a367a80ed577810c2064",
+    "version": "2.36-9+deb12u15"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/glibc_2.36-9+deb12u15.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libc6-dev",
+    "package": "libc6-dev",
+    "sha256": "0101ea7f485cbdb2e3ef5053052489746be5982212258113a0fbf5aff3732c61",
+    "version": "2.36-9+deb12u15"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/gcc-12_12.2.0-14+deb12u1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libcc1-0",
+    "package": "libcc1-0",
+    "sha256": "4ee6009633003f47de98333ea7f7d8835ec563ae2ac4f30251dbfee04d75d46b",
+    "version": "12.2.0-14+deb12u1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/llvm-toolchain-14_14.0.6-12.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libclang-common-14-dev",
+    "package": "libclang-common-14-dev",
+    "sha256": "838781bfc798bcbdca68516db6546cf83677078efa57851bb957c19e265de7c6",
+    "version": "1:14.0.6-12"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/llvm-toolchain-14_14.0.6-12.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libclang-cpp14",
+    "package": "libclang-cpp14",
+    "sha256": "964b13d74e9aece340cde93fecd2a2f18dd63afcb707a797ce7b39d430a01c46",
+    "version": "1:14.0.6-12"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/llvm-toolchain-14_14.0.6-12.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libclang1-14",
+    "package": "libclang1-14",
+    "sha256": "d0fb8eb1aa43a27ed9c3cca2a65108ab433735cb4cf1322444dbf269008e93a9",
+    "version": "1:14.0.6-12"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/libxcrypt_4.4.33-2.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libcrypt-dev",
+    "package": "libcrypt-dev",
+    "sha256": "81ccd29130f75a9e3adabc80e61921abff42f76761e1f792fa2d1bb69af7f52f",
+    "version": "1:4.4.33-2"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/binutils_2.40-2.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libctf-nobfd0",
+    "package": "libctf-nobfd0",
+    "sha256": "ef1dfcf22de41ea90ebd3d505447ccccd999e96b85aa777a1d7d981dc3b347aa",
+    "version": "2.40-2"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/binutils_2.40-2.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libctf0",
+    "package": "libctf0",
+    "sha256": "3fb7b6f326be3fae4a87a3d33b9269bd06c1e4346a24bd737f265067e3b7427f",
+    "version": "2.40-2"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/curl_7.88.1-10+deb12u15.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libcurl3-gnutls",
+    "package": "libcurl3-gnutls",
+    "sha256": "bf430ecf80f7808704e0187cddc582fd57fc98789ea356d4797651edad387ef3",
+    "version": "7.88.1-10+deb12u15"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/db5.3_5.3.28+dfsg2-1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libdb5.3",
+    "package": "libdb5.3",
+    "sha256": "7dc5127b8dd0da80e992ba594954c005ae4359d839a24eb65d0d8129b5235c84",
+    "version": "5.3.28+dfsg2-1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/elfutils_0.188-2.1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libdebuginfod-common",
+    "package": "libdebuginfod-common",
+    "sha256": "447be2fea4f171c32b32ea172ef83d12c6fc39636bb2bd9f95242b8ab4560369",
+    "version": "0.188-2.1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/elfutils_0.188-2.1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libdebuginfod1",
+    "package": "libdebuginfod1",
+    "sha256": "9650db2043d4e231a355940467e47dd0b4727700c2ce150010f03baaabfb0d0b",
+    "version": "0.188-2.1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/elfutils_0.188-2.1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libdw1",
+    "package": "libdw1",
+    "sha256": "ffd7b1bad982ad1afd9c2b75ab2edd18e229508df731a8f4d8443f093a91442f",
+    "version": "0.188-2.1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/expat_2.5.0-1+deb12u5.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libexpat1",
+    "package": "libexpat1",
+    "sha256": "cae5ded666d8573dd33060bc66fbac21eea8b101a6b56e2af8bd590fcfa65d79",
+    "version": "2.5.0-1+deb12u5"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/libffi_3.4.4-1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libffi8",
+    "package": "libffi8",
+    "sha256": "6d9f6c25c30efccce6d4bceaa48ea86c329a3432abb360a141f76ac223a4c34a",
+    "version": "3.4.4-1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/libgc_8.2.2-3.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libgc1",
+    "package": "libgc1",
+    "sha256": "c7fecfc533d31980e93faeb9bc529dc2d393fc066100550c0e28a760a2eab72e",
+    "version": "1:8.2.2-3"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/gcc-12_12.2.0-14+deb12u1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libgcc-12-dev",
+    "package": "libgcc-12-dev",
+    "sha256": "d720259380a84f2ffc6fe516eff5cbe9c8a005138e8d6a5748747ba4b3404a82",
+    "version": "12.2.0-14+deb12u1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/glib2.0_2.74.6-2+deb12u9.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libglib2.0-0",
+    "package": "libglib2.0-0",
+    "sha256": "7ff85197685d89e150e342b29a59aab1beee400050ba7da73de81cd999ffee5a",
+    "version": "2.74.6-2+deb12u9"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/gnutls28_3.7.9-2+deb12u7.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libgnutls30",
+    "package": "libgnutls30",
+    "sha256": "30abec8c824feb1d2d7e9000a34083cccd19d139625e1b21547e3ac53b922f8e",
+    "version": "3.7.9-2+deb12u7"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/gcc-12_12.2.0-14+deb12u1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libgomp1",
+    "package": "libgomp1",
+    "sha256": "48fec46bda7f5b1638b9e959889bfbc20491247d402d120bb152687eb48143d7",
+    "version": "12.2.0-14+deb12u1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/binutils_2.40-2.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libgprofng0",
+    "package": "libgprofng0",
+    "sha256": "a3c4092d84f19d13caf90f3c96eec53db8819f0e3a5247434944d71ed75fa53d",
+    "version": "2.40-2"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/nettle_3.8.1-2.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libhogweed6",
+    "package": "libhogweed6",
+    "sha256": "ed8185c28b2cb519744a5a462dcd720d3b332c9b88a1d0002eac06dc8550cb94",
+    "version": "3.8.1-2"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/icu_72.1-3+deb12u1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libicu72",
+    "package": "libicu72",
+    "sha256": "f7f6f99c6d7b025914df2447fc93e11d22c44c0c8bdd8b6f36691c9e7ddcef88",
+    "version": "72.1-3+deb12u1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/intel-processor-trace_2.0.5-1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libipt2",
+    "package": "libipt2",
+    "sha256": "d3687e2b7654a6450dbdfbadde216ce08cd84f52155f70cd7104309f897e62e5",
+    "version": "2.0.5-1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/isl_0.25-1.1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libisl23",
+    "package": "libisl23",
+    "sha256": "ebff0b2f8b220c74224197523019366e97ee4770d464bebc48e4865114e4da0e",
+    "version": "0.25-1.1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/gcc-12_12.2.0-14+deb12u1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libitm1",
+    "package": "libitm1",
+    "sha256": "0ed5b35dfd1346cccbf065408ec789db6c44c1d0a16ae84533411dea09632979",
+    "version": "12.2.0-14+deb12u1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/openldap_2.5.13+dfsg-5.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libldap-2.5-0",
+    "package": "libldap-2.5-0",
+    "sha256": "4b6c30f6554149c594628d945edc6003f0eea8d0cc1341638c0e71375db147ed",
+    "version": "2.5.13+dfsg-5"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/llvm-toolchain-14_14.0.6-12.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libllvm14",
+    "package": "libllvm14",
+    "sha256": "cd986403cfe53f47c41b80667f6b344c40fe35de4c5081dad9358b4c77cf64a8",
+    "version": "1:14.0.6-12"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/gcc-12_12.2.0-14+deb12u1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/liblsan0",
+    "package": "liblsan0",
+    "sha256": "d234ab339c0ba31a4fb44e2334cf5a8d15b87f2c2f9e74fadfaa877f92dcf22a",
+    "version": "12.2.0-14+deb12u1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/mpclib3_1.3.1-1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libmpc3",
+    "package": "libmpc3",
+    "sha256": "d7f79544790e44f9b0c8cb9034a18c58d37f8702a15f32539050718679e52f80",
+    "version": "1.3.1-1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/mpfr4_4.2.0-1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libmpfr6",
+    "package": "libmpfr6",
+    "sha256": "37b7a2b4e78890b6a074777f27b96c84f58e81558ba08410c2b6c0ca4a4ad77b",
+    "version": "4.2.0-1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/nettle_3.8.1-2.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libnettle8",
+    "package": "libnettle8",
+    "sha256": "45922e6e289ffd92f0f92d2bb9159e84236ff202d552a461bf10e5335b3f0261",
+    "version": "3.8.1-2"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/nghttp2_1.52.0-1+deb12u3.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libnghttp2-14",
+    "package": "libnghttp2-14",
+    "sha256": "5a5736cee57e51c1baed869979e6ecdbc6495e939e33203d6cfe3b6e5a149e3f",
+    "version": "1.52.0-1+deb12u3"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/libnsl_1.3.0-2.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libnsl-dev",
+    "package": "libnsl-dev",
+    "sha256": "bb81a188c119cd7fdebae723cbc95887b6c549b2fe4fb7e268a9c8846444da99",
+    "version": "1.3.0-2"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/gcc-12_12.2.0-14+deb12u1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libobjc-12-dev",
+    "package": "libobjc-12-dev",
+    "sha256": "bcfd08e8824bfcfd464c0ab94316d9120fbb6eb81cf4f914cd88ff83978d89cd",
+    "version": "12.2.0-14+deb12u1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/gcc-12_12.2.0-14+deb12u1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libobjc4",
+    "package": "libobjc4",
+    "sha256": "61ca709b87ea9eb16c76c5156af96a776f4c92c6668c844f0bd2b3c6bf2e61d7",
+    "version": "12.2.0-14+deb12u1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/p11-kit_0.24.1-2.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libp11-kit0",
+    "package": "libp11-kit0",
+    "sha256": "251330faddbf013f060fcdb41f4b0c037c8a6e89ba7c09b04bfcc4e3f0807b22",
+    "version": "0.24.1-2"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/pkgconf_1.8.1-1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libpkgconf3",
+    "package": "libpkgconf3",
+    "sha256": "da01fb901123ae498c36387a32240e09e1f2866810146c5a574273f7eaf31093",
+    "version": "1.8.1-1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/libpsl_0.21.2-1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libpsl5",
+    "package": "libpsl5",
+    "sha256": "4f0d35610204e4e754b057748719744114621f2f6f4202d846c314860a981afb",
+    "version": "0.21.2-1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/python3.11_3.11.2-6+deb12u9.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libpython3.11",
+    "package": "libpython3.11",
+    "sha256": "5737023cb469c012203bc6f4e6f522459d7561be499a69139df278785ec62129",
+    "version": "3.11.2-6+deb12u9"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/python3.11_3.11.2-6+deb12u9.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libpython3.11-minimal",
+    "package": "libpython3.11-minimal",
+    "sha256": "69f41cfa3f4ba17284e538f843069d7529c53c207d2ae17a5b02785944870e33",
+    "version": "3.11.2-6+deb12u9"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/python3.11_3.11.2-6+deb12u9.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libpython3.11-stdlib",
+    "package": "libpython3.11-stdlib",
+    "sha256": "10f13e000ee757f5f2d2d3569f9e30546214a0c850acd78695feae373bfa3e53",
+    "version": "3.11.2-6+deb12u9"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/gcc-12_12.2.0-14+deb12u1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libquadmath0",
+    "package": "libquadmath0",
+    "sha256": "3f0c9a4c730da2fdab001cae596625438598fd2996d29d888feeb4c1cdc9011f",
+    "version": "12.2.0-14+deb12u1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/readline_8.2-1.3.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libreadline8",
+    "package": "libreadline8",
+    "sha256": "e02ebbd3701cf468dbf98d6d917fbe0325e881f07fe8b316150c8d2a64486e66",
+    "version": "8.2-1.3"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/rtmpdump_2.4+20151223.gitfa8646d.1-2.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/librtmp1",
+    "package": "librtmp1",
+    "sha256": "e1f69020dc2c466e421ec6a58406b643be8b5c382abf0f8989011c1d3df91c87",
+    "version": "2.4+20151223.gitfa8646d.1-2+b2"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/cyrus-sasl2_2.1.28+dfsg-10+deb12u1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libsasl2-2",
+    "package": "libsasl2-2",
+    "sha256": "d6f20408e2be92ebd9f5e3b1c1935b075efb3f03abb5f48f7b991a0ad3e2d6a5",
+    "version": "2.1.28+dfsg-10+deb12u1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/cyrus-sasl2_2.1.28+dfsg-10+deb12u1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libsasl2-modules-db",
+    "package": "libsasl2-modules-db",
+    "sha256": "6c86ca8fe9a7d652e618874b8753b4b6ec6b42ed7649b3f388e38d0a99047ba5",
+    "version": "2.1.28+dfsg-10+deb12u1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/source-highlight_3.1.9-4.2.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libsource-highlight-common",
+    "package": "libsource-highlight-common",
+    "sha256": "76c1d6cf19072ff358a3511f27ecbbab5cd2cfde3e1919e831420433952546ce",
+    "version": "3.1.9-4.2"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/source-highlight_3.1.9-4.2.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libsource-highlight4v5",
+    "package": "libsource-highlight4v5",
+    "sha256": "7da4b188acff10a18fb5547306a82b98909c44e09c3b72a1c573b035e0c45946",
+    "version": "3.1.9-4.2+b3"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/sqlite3_3.40.1-2+deb12u2.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libsqlite3-0",
+    "package": "libsqlite3-0",
+    "sha256": "a8d78b40e9b4e422224aeebfe0e4dfc243f6acf3532490b0c05480d4283d41e2",
+    "version": "3.40.1-2+deb12u2"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/libssh2_1.10.0-3+deb12u1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libssh2-1",
+    "package": "libssh2-1",
+    "sha256": "fff72a194e493f88e100a2567e22472bb4ab828d429c2956965c6f2f134f1b3a",
+    "version": "1.10.0-3+deb12u1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/gcc-12_12.2.0-14+deb12u1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libstdc++-12-dev",
+    "package": "libstdc++-12-dev",
+    "sha256": "d28def6c23630432b57cb38a4c2fd67a79d4e0484027386ca6e8d6005c3d7a73",
+    "version": "12.2.0-14+deb12u1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/gcc-12_12.2.0-14+deb12u1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libstdc++6",
+    "package": "libstdc++6",
+    "sha256": "5cd3171216d4ab0fc911cfe9c35509bf2dd8f47761c43b7f6a4296701551a24d",
+    "version": "12.2.0-14+deb12u1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/libtasn1-6_4.19.0-2+deb12u1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libtasn1-6",
+    "package": "libtasn1-6",
+    "sha256": "2c27c613b69be248d09432839ea3d3382f6ee27fabaa65987aa2d884cd00afda",
+    "version": "4.19.0-2+deb12u1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/libtirpc_1.3.3+ds-1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libtirpc-dev",
+    "package": "libtirpc-dev",
+    "sha256": "03326473eed54ffa27efae19aa5d6aeb402930968f869f318445513093691d55",
+    "version": "1.3.3+ds-1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/gcc-12_12.2.0-14+deb12u1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libtsan2",
+    "package": "libtsan2",
+    "sha256": "06906663d644a75a1a836382ecd80b61461129c06f02935ce408b25809f6c958",
+    "version": "12.2.0-14+deb12u1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/gcc-12_12.2.0-14+deb12u1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libubsan1",
+    "package": "libubsan1",
+    "sha256": "744f52adf00ffd45d44806b1c7e802a36bd27e479c9bc8457128fde357faa530",
+    "version": "12.2.0-14+deb12u1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/libxml2_2.9.14+dfsg-1.3~deb12u6.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libxml2",
+    "package": "libxml2",
+    "sha256": "4460e39dda10a815881374217cde08474747cfa018358cd8612c14b390eff53b",
+    "version": "2.9.14+dfsg-1.3~deb12u6"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/xxhash_0.8.1-1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libxxhash0",
+    "package": "libxxhash0",
+    "sha256": "6c19a5d18c8350744581fbd25d5d29e2b7101053e25aafa4e1ffcc2b505b2f1c",
+    "version": "0.8.1-1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/z3_4.8.12-3.1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/libz3-4",
+    "package": "libz3-4",
+    "sha256": "6221ca25ad5abcfbe1965801029d85a88b4775320384b4b716de8fab7a4d2f7a",
+    "version": "4.8.12-3.1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/linux_6.1.194-1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/linux-libc-dev",
+    "package": "linux-libc-dev",
+    "sha256": "74a9d4063a3f3a6d1851b0d7fb894b5612a5ec2f10cae48a7733ba9ab2e2dfe1",
+    "version": "6.1.194-1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/llvm-toolchain-14_14.0.6-12.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/llvm-14-linker-tools",
+    "package": "llvm-14-linker-tools",
+    "sha256": "6aa497a334836a9bfa7e2cc6d24edea553467482b6f6493154f766bbb697e846",
+    "version": "1:14.0.6-12"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/make-dfsg_4.3-4.1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/make",
+    "package": "make",
+    "sha256": "a1a83af8cbd854af887b72ad196b1f4af58387815e21ced1000253a116a46e2a",
+    "version": "4.3-4.1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/media-types_10.0.0.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/media-types",
+    "package": "media-types",
+    "sha256": "aaa46dcb3b39948ae2e0fdb72cfcb2f48c0b59f19785a3da8045c05eb19955dd",
+    "version": "10.0.0"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/nano_7.2-1+deb12u1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/nano",
+    "package": "nano",
+    "sha256": "45a9b3960aa5ac18552459225ec26800abb73fc2edd11626046daf6d968ac968",
+    "version": "7.2-1+deb12u1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/pkgconf_1.8.1-1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/pkgconf",
+    "package": "pkgconf",
+    "sha256": "4e3ce982b5fedc6c6119268435504a64f5ffcc6d93aaecaea902d816eba1215f",
+    "version": "1.8.1-1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/pkgconf_1.8.1-1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/pkgconf-bin",
+    "package": "pkgconf-bin",
+    "sha256": "8fb5a8f83e46ad04b4cf02651ceec56c0611a335cf0d30780d859a95d0400174",
+    "version": "1.8.1-1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/python3-defaults_3.11.2-1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/python3-minimal",
+    "package": "python3-minimal",
+    "sha256": "30f9618670e686d781afbfc713eb0830c29d2819e9cb2a0488800dad6bb99faa",
+    "version": "3.11.2-1+b1"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/python3.11_3.11.2-6+deb12u9.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/python3.11-minimal",
+    "package": "python3.11-minimal",
+    "sha256": "b5f855ab922dfcd5d1a3223b2118c3dae13ffc7751b0cd5dc24740386323a33a",
+    "version": "3.11.2-6+deb12u9"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/readline_8.2-1.3.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/readline-common",
+    "package": "readline-common",
+    "sha256": "69317523fe56429aa361545416ad339d138c1500e5a604856a80dd9074b4e35c",
+    "version": "8.2-1.3"
+  },
+  {
+    "descriptor": "licences/c-dev/sources/rpcsvc-proto_1.4.3-1.dsc",
+    "disk": "c-dev",
+    "incorporated": {},
+    "notice": "licences/c-dev/notices/rpcsvc-proto",
+    "package": "rpcsvc-proto",
+    "sha256": "32ac0692694f8a34cc90c895f4fc739680fb2ef0e2d4870a68833682bf1c81a3",
+    "version": "1.4.3-1"
+  }
+]
