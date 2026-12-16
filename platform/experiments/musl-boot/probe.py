@@ -43,7 +43,7 @@ def repack(data, binary):
     raise ValueError('No boot BusyBox')
 
 
-def prepare(site, binary, tmp, pack=repack):
+def prepare(site, binary, tmp, pack=repack, edit=None):
     stage.verify(site)
     manifest = json.loads((site/'c-dev.json').read_text())
     image = tmp/'original'
@@ -58,6 +58,8 @@ def prepare(site, binary, tmp, pack=repack):
             stage.digest(target) != PINS['tini-static']['installed']):
         raise ValueError('Unexpected static tini')
     target.unlink()
+    if edit:
+        edit(tree)
     output = tmp/'modified'
     subprocess.run(['mksquashfs',tree,output,'-comp','xz','-Xbcj','x86','-noappend',
                     '-no-xattrs','-no-exports','-always-use-fragments','-all-root',

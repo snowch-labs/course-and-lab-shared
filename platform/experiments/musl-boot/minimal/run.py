@@ -8,9 +8,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import probe
 
 
-def prepare(site, binary, tmp):
+def prepare(site, binary, tmp, edit=None):
     check(binary.resolve().parent)
-    root = probe.prepare(site,binary,tmp,pack=repack)
+    root = probe.prepare(site,binary,tmp,pack=repack,edit=edit)
     (root/"INIT-NOTICES.txt").write_bytes((binary.resolve().parent/"INIT-NOTICES.txt").read_bytes())
     path = root/'profiles.mjs'
     text = path.read_text()
