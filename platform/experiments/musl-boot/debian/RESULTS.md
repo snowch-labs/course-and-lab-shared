@@ -1,5 +1,6 @@
-# Debian profile experiment results
+# Debian profile experiment results at e1eddbe
 
+This page records the dash-only baseline. See [the console trial](ux/README.md) for the successor.
 Starting revision a53f75d. See the [reproduction instructions and scope](README.md).
 All generated outputs stayed in private scratch storage. Two fresh build
 directories on the same x86-64 host shared the authenticated source inputs.

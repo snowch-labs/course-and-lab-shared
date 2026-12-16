@@ -1,0 +1,462 @@
+[
+  {
+    "pair": 1,
+    "console": "dash",
+    "profile": "c-dev",
+    "cache": "cold",
+    "launch": 1068,
+    "vm": 795,
+    "serial": 15236,
+    "prompt": 66992,
+    "shellNet": [
+      25734398,
+      39
+    ],
+    "ready": 67059,
+    "agent": 67444,
+    "first": 80462,
+    "firstNet": [
+      51453910,
+      137
+    ],
+    "repeat": 4215,
+    "peakKiB": 763384
+  },
+  {
+    "pair": 1,
+    "console": "dash",
+    "profile": "c-dev",
+    "cache": "warm",
+    "launch": 0,
+    "vm": 314,
+    "serial": 13352,
+    "prompt": 64172,
+    "shellNet": [
+      8255724,
+      39
+    ],
+    "ready": 64212,
+    "agent": 64717,
+    "first": 79443,
+    "firstNet": [
+      8255724,
+      137
+    ],
+    "repeat": 6219,
+    "peakKiB": 778076
+  },
+  {
+    "pair": 1,
+    "console": "bash",
+    "profile": "c-dev",
+    "cache": "cold",
+    "launch": 483,
+    "vm": 778,
+    "serial": 15597,
+    "agent": 68357,
+    "prompt": 68994,
+    "shellNet": [
+      26505482,
+      42
+    ],
+    "ready": 69254,
+    "first": 83562,
+    "firstNet": [
+      52224994,
+      140
+    ],
+    "repeat": 4603,
+    "peakKiB": 800384
+  },
+  {
+    "pair": 1,
+    "console": "bash",
+    "profile": "c-dev",
+    "cache": "warm",
+    "launch": 0,
+    "vm": 313,
+    "serial": 13804,
+    "agent": 63743,
+    "prompt": 64549,
+    "shellNet": [
+      8255724,
+      42
+    ],
+    "ready": 64982,
+    "first": 81502,
+    "firstNet": [
+      8255724,
+      140
+    ],
+    "repeat": 6060,
+    "peakKiB": 793620
+  },
+  {
+    "pair": 2,
+    "console": "dash",
+    "profile": "c-dev",
+    "cache": "cold",
+    "launch": 894,
+    "vm": 516,
+    "serial": 15941,
+    "prompt": 69010,
+    "shellNet": [
+      25734398,
+      39
+    ],
+    "ready": 69095,
+    "agent": 69520,
+    "first": 86318,
+    "firstNet": [
+      51453910,
+      137
+    ],
+    "repeat": 5307,
+    "peakKiB": 795888
+  },
+  {
+    "pair": 2,
+    "console": "dash",
+    "profile": "c-dev",
+    "cache": "warm",
+    "launch": 0,
+    "vm": 422,
+    "serial": 14765,
+    "prompt": 64539,
+    "shellNet": [
+      8255724,
+      39
+    ],
+    "ready": 64575,
+    "agent": 64993,
+    "first": 77876,
+    "firstNet": [
+      8255724,
+      137
+    ],
+    "repeat": 4615,
+    "peakKiB": 797136
+  },
+  {
+    "pair": 2,
+    "console": "bash",
+    "profile": "c-dev",
+    "cache": "cold",
+    "launch": 378,
+    "vm": 498,
+    "serial": 15346,
+    "agent": 69812,
+    "prompt": 70807,
+    "shellNet": [
+      26505482,
+      42
+    ],
+    "ready": 71114,
+    "first": 89047,
+    "firstNet": [
+      52224994,
+      140
+    ],
+    "repeat": 5406,
+    "peakKiB": 780612
+  },
+  {
+    "pair": 2,
+    "console": "bash",
+    "profile": "c-dev",
+    "cache": "warm",
+    "launch": 0,
+    "vm": 335,
+    "serial": 13995,
+    "agent": 63711,
+    "prompt": 64334,
+    "shellNet": [
+      8255724,
+      42
+    ],
+    "ready": 64728,
+    "first": 79161,
+    "firstNet": [
+      8255724,
+      140
+    ],
+    "repeat": 4187,
+    "peakKiB": 803144
+  },
+  {
+    "pair": 3,
+    "console": "dash",
+    "profile": "c-dev",
+    "cache": "cold",
+    "launch": 364,
+    "vm": 508,
+    "serial": 13784,
+    "prompt": 61805,
+    "shellNet": [
+      25734398,
+      39
+    ],
+    "ready": 61847,
+    "agent": 62387,
+    "first": 75116,
+    "firstNet": [
+      51453910,
+      137
+    ],
+    "repeat": 4862,
+    "peakKiB": 791256
+  },
+  {
+    "pair": 3,
+    "console": "dash",
+    "profile": "c-dev",
+    "cache": "warm",
+    "launch": 0,
+    "vm": 555,
+    "serial": 13363,
+    "prompt": 60764,
+    "shellNet": [
+      8255724,
+      39
+    ],
+    "ready": 60820,
+    "agent": 61412,
+    "first": 74061,
+    "firstNet": [
+      8255724,
+      137
+    ],
+    "repeat": 5358,
+    "peakKiB": 806928
+  },
+  {
+    "pair": 3,
+    "console": "bash",
+    "profile": "c-dev",
+    "cache": "cold",
+    "launch": 365,
+    "vm": 463,
+    "serial": 13491,
+    "agent": 62401,
+    "prompt": 63056,
+    "shellNet": [
+      26505482,
+      42
+    ],
+    "ready": 63361,
+    "first": 77000,
+    "firstNet": [
+      52224994,
+      140
+    ],
+    "repeat": 5542,
+    "peakKiB": 804484
+  },
+  {
+    "pair": 3,
+    "console": "bash",
+    "profile": "c-dev",
+    "cache": "warm",
+    "launch": 0,
+    "vm": 302,
+    "serial": 13504,
+    "agent": 62231,
+    "prompt": 62957,
+    "shellNet": [
+      8255724,
+      42
+    ],
+    "ready": 63271,
+    "first": 76849,
+    "firstNet": [
+      8255724,
+      140
+    ],
+    "repeat": 4296,
+    "peakKiB": 761612
+  },
+  {
+    "pair": 4,
+    "console": "dash",
+    "profile": "c-dev",
+    "cache": "cold",
+    "launch": 265,
+    "vm": 672,
+    "serial": 13776,
+    "prompt": 61767,
+    "shellNet": [
+      25734398,
+      39
+    ],
+    "ready": 61810,
+    "agent": 62259,
+    "first": 75414,
+    "firstNet": [
+      51453910,
+      137
+    ],
+    "repeat": 4503,
+    "peakKiB": 757696
+  },
+  {
+    "pair": 4,
+    "console": "dash",
+    "profile": "c-dev",
+    "cache": "warm",
+    "launch": 0,
+    "vm": 314,
+    "serial": 14961,
+    "prompt": 64100,
+    "shellNet": [
+      8255724,
+      39
+    ],
+    "ready": 64126,
+    "agent": 64569,
+    "first": 77382,
+    "firstNet": [
+      8255724,
+      137
+    ],
+    "repeat": 4630,
+    "peakKiB": 792468
+  },
+  {
+    "pair": 4,
+    "console": "bash",
+    "profile": "c-dev",
+    "cache": "cold",
+    "launch": 252,
+    "vm": 686,
+    "serial": 13350,
+    "agent": 63451,
+    "prompt": 64024,
+    "shellNet": [
+      26505482,
+      42
+    ],
+    "ready": 64266,
+    "first": 77869,
+    "firstNet": [
+      52224994,
+      140
+    ],
+    "repeat": 5073,
+    "peakKiB": 767040
+  },
+  {
+    "pair": 4,
+    "console": "bash",
+    "profile": "c-dev",
+    "cache": "warm",
+    "launch": 0,
+    "vm": 525,
+    "serial": 14669,
+    "agent": 63250,
+    "prompt": 63783,
+    "shellNet": [
+      8255724,
+      42
+    ],
+    "ready": 64065,
+    "first": 78346,
+    "firstNet": [
+      8255724,
+      140
+    ],
+    "repeat": 4130,
+    "peakKiB": 791248
+  },
+  {
+    "pair": 5,
+    "console": "dash",
+    "profile": "c-dev",
+    "cache": "cold",
+    "launch": 360,
+    "vm": 426,
+    "serial": 13894,
+    "prompt": 61454,
+    "shellNet": [
+      25734398,
+      39
+    ],
+    "ready": 61508,
+    "agent": 61799,
+    "first": 75294,
+    "firstNet": [
+      51453910,
+      137
+    ],
+    "repeat": 5091,
+    "peakKiB": 779188
+  },
+  {
+    "pair": 5,
+    "console": "dash",
+    "profile": "c-dev",
+    "cache": "warm",
+    "launch": 0,
+    "vm": 613,
+    "serial": 15880,
+    "prompt": 65464,
+    "shellNet": [
+      8255724,
+      39
+    ],
+    "ready": 65533,
+    "agent": 65942,
+    "first": 79138,
+    "firstNet": [
+      8255724,
+      137
+    ],
+    "repeat": 5452,
+    "peakKiB": 764664
+  },
+  {
+    "pair": 5,
+    "console": "bash",
+    "profile": "c-dev",
+    "cache": "cold",
+    "launch": 350,
+    "vm": 425,
+    "serial": 14110,
+    "agent": 62693,
+    "prompt": 63285,
+    "shellNet": [
+      26505482,
+      42
+    ],
+    "ready": 63538,
+    "first": 78050,
+    "firstNet": [
+      52224994,
+      140
+    ],
+    "repeat": 6099,
+    "peakKiB": 766736
+  },
+  {
+    "pair": 5,
+    "console": "bash",
+    "profile": "c-dev",
+    "cache": "warm",
+    "launch": 0,
+    "vm": 275,
+    "serial": 15373,
+    "agent": 65186,
+    "prompt": 65964,
+    "shellNet": [
+      8255724,
+      42
+    ],
+    "ready": 66240,
+    "first": 81015,
+    "firstNet": [
+      8255724,
+      140
+    ],
+    "repeat": 4214,
+    "peakKiB": 806068
+  }
+]

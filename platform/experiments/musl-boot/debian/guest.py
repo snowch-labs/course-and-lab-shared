@@ -47,7 +47,7 @@ def remove(tree):
     for script in (tree/'etc/lab/rc.sysinit',agent):
         unique(script,'busybox init','the guest supervisor')
     unique(agent,'kill -KILL --','/bin/kill -KILL --')
-    unique(tree/'etc/profile',r"PS1='\u@\h:\w\$ '","PS1='root@lab:$PWD# '")
+    unique(tree/'etc/profile',r"PS1='\u@\h:\w\$ '","unset HISTFILE\nPS1='root@lab:\\w# '")
     return names
 
 
@@ -67,7 +67,7 @@ def install(tree,build,site,cache,record):
         wanted = [root/copyright]
         for folder in ('bin','usr/bin','usr/lib/x86_64-linux-gnu'):
             for p in (root/folder).glob('*'):
-                if (p.name in names | {'toybox','dash','mawk'} or p.name.startswith(('libacl.so.','libattr.so.'))):
+                if (p.name in names | {'toybox','dash','mawk','bash'} or p.name.startswith(('libacl.so.','libattr.so.'))):
                     wanted.append(p)
         if len(wanted)<2:
             raise ValueError(name)

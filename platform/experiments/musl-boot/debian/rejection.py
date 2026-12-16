@@ -2,6 +2,7 @@
 from pathlib import Path
 import json
 import shutil
+import tarfile
 import sys
 import tempfile
 import unittest
@@ -46,12 +47,23 @@ class Reject(unittest.TestCase):
             with self.assertRaises(ValueError):
                 inputs.descriptors(root,meta)
 
+    def test_bash_source_scope(self):
+        with tempfile.TemporaryDirectory() as temp:
+            empty = Path(temp)/'empty.tar'
+            with tarfile.open(empty,'w'):
+                pass
+            source = cache/'bash_5.2.15.orig.tar.gz'
+            with self.assertRaisesRegex(ValueError,'Readline'):
+                inputs.bash_sources(empty,empty)
+            with self.assertRaisesRegex(ValueError,'packaging'):
+                inputs.bash_sources(source,empty)
+
     def test_missing_or_changed_notice(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp)
             tree = folder/'tree'
             shutil.copytree(dest/'root',tree,symlinks=True)
-            text = tree/'usr/share/doc/dash/copyright'
+            text = tree/'usr/share/doc/bash/copyright'
             text.write_text('unreviewed')
             with self.assertRaisesRegex(ValueError,'copyright'):
                 check_payload(tree,json.loads((dest/'packages.json').read_text()),cache,folder)

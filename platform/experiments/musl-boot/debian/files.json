@@ -1,4 +1,5 @@
 {
+  "bin/bash": "bash",
   "bin/cat": "coreutils",
   "bin/chgrp": "coreutils",
   "bin/chmod": "coreutils",
@@ -88,6 +89,7 @@
   "usr/lib/x86_64-linux-gnu/libacl.so.1.1.2301": "libacl1",
   "usr/lib/x86_64-linux-gnu/libattr.so.1": "libattr1",
   "usr/lib/x86_64-linux-gnu/libattr.so.1.1.2501": "libattr1",
+  "usr/share/doc/bash/copyright": "bash",
   "usr/share/doc/coreutils/copyright": "coreutils",
   "usr/share/doc/dash/copyright": "dash",
   "usr/share/doc/diffutils/copyright": "diffutils",

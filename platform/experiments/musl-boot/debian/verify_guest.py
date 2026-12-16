@@ -51,6 +51,12 @@ def check_payload(tree, packages, cache, work):
                 raise ValueError('Changed file '+rel)
             elif target.read_bytes().startswith(b'\x7fELF'):
                 dynamic = subprocess.check_output(['readelf','-dW',target],text=True)
+                if rel=='bin/bash':
+                    exports = subprocess.check_output(['readelf','-Ws',target],text=True)
+                    defined = {row.split()[-1] for row in exports.splitlines()
+                               if ' FUNC ' in row and ' UND ' not in row}
+                    if not {'readline','using_history','rl_complete'} <= defined:
+                        raise ValueError('Review Bash line editor')
                 if '(NEEDED)' not in dynamic:
                     raise ValueError('Review static binary '+rel)
                 for line in dynamic.splitlines():

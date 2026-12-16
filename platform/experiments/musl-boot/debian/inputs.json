@@ -8,6 +8,13 @@
     "url": "https://snapshot.debian.org/archive/debian/20260615T000000Z/dists/bookworm/"
   },
   "packages": {
+    "bash": {
+      "path": "pool/main/b/bash/bash_5.2.15-2+b13_amd64.deb",
+      "sha256": "82130bb6a560cd2a7234d8018baf73f188f5dd56413d5aa0accc987b2197a6a1",
+      "size": 1490652,
+      "source": "bash 5.2.15-2",
+      "version": "5.2.15-2+b13"
+    },
     "coreutils": {
       "path": "pool/main/c/coreutils/coreutils_9.1-1_amd64.deb",
       "sha256": "61038f857e346e8500adf53a2a0a20859f4d3a3b51570cc876b153a2d51a3091",
@@ -108,6 +115,23 @@
         "path": "pool/main/a/attr/attr_2.5.1-4.debian.tar.xz",
         "sha256": "aea02a3c980a82804a5a333bf02e9e2737a8c5808671625595511290863d6791",
         "size": 32152
+      }
+    ],
+    "bash 5.2.15-2": [
+      {
+        "path": "pool/main/b/bash/bash_5.2.15-2.dsc",
+        "sha256": "f51753e946af43eb58549c81e03b35a47af9fe6c6364179ccd4ef862b7c3b2d3",
+        "size": 2317
+      },
+      {
+        "path": "pool/main/b/bash/bash_5.2.15.orig.tar.gz",
+        "sha256": "7a315bc0e9d90713159e4390ec1096a41e4f33cd8cc3d1a749a8e5ad56600f51",
+        "size": 9997221
+      },
+      {
+        "path": "pool/main/b/bash/bash_5.2.15-2.debian.tar.xz",
+        "sha256": "998f8ea5b754a734ae7d8306e149c43d713ddfcf49623a036004b729237dbcca",
+        "size": 97380
       }
     ],
     "coreutils 9.1-1": [

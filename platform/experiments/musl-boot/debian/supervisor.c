@@ -64,7 +64,7 @@ int main(void)
     pid_t agent = 0, console = 0;
     for (;;) {
         if (!agent) agent = launch("/dev/ttyS1", "/usr/local/sbin/lab-agent", "lab-agent");
-        if (!console) console = launch("/dev/ttyS0", "/bin/sh", "-sh");
+        if (!console) console = launch("/dev/ttyS0", "/bin/bash", "-bash");
         int sig = sigwaitinfo(&blocked, NULL);
         if (sig < 0) {
             if (errno == EINTR) continue;

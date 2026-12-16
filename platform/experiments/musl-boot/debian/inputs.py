@@ -3,6 +3,7 @@ from pathlib import Path
 import json
 import re
 import sys
+import tarfile
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = Path(__file__).resolve().parent
@@ -10,7 +11,7 @@ sys.path.insert(0,str(HERE.parents[2]/'correspondence'))
 import history
 
 DATE = history.DATES['u14']
-NAMES = 'dash toybox mawk coreutils gzip diffutils libacl1 libattr1'.split()
+NAMES = 'bash dash toybox mawk coreutils gzip diffutils libacl1 libattr1'.split()
 RELEASE = '7733619f41f413ed7a2d62cecdabd659dd4e597fffa8e00bbaca1b4d27b1ea23'
 
 
@@ -52,6 +53,21 @@ def download(root, item):
         raise ValueError(path.name)
 
 
+def bash_sources(upstream, packaging):
+    # Debian includes Readline and generated parser code in the Bash executable.
+    required = {'COPYING','configure','parse.y','y.tab.c','lib/readline/COPYING',
+                'lib/readline/readline.c','lib/readline/history.c','lib/readline/complete.c'}
+    with tarfile.open(upstream) as archive:
+        files = {entry.name.removeprefix('bash-5.2.15/') for entry in archive if entry.isfile()}
+        if not required <= files:
+            raise ValueError('Missing Bash or Readline source and terms')
+    with tarfile.open(packaging) as archive:
+        if not {'debian/patches/series','debian/rules','debian/copyright'} <= set(archive.getnames()):
+            raise ValueError('Incomplete Bash packaging')
+        if b'with_installed_rl = no' not in archive.extractfile('debian/rules').read().splitlines():
+            raise ValueError('Reassess Bash Readline linkage')
+
+
 def descriptors(root, record):
     for name,items in record['sources'].items():
         pins = {Path(item['path']).name:(item['sha256'],item['size']) for item in items}
@@ -73,6 +89,9 @@ def descriptors(root, record):
                  re.findall(r'^ ([0-9a-f]{64}) +(\d+) +(\S+)$',text,re.M)}
         if parts!=pins:
             raise ValueError('Descriptor mismatch '+name)
+        if source == 'bash':
+            bash_sources(root/next(k for k in pins if '.orig.tar.' in k),
+                         root/next(k for k in pins if '.debian.tar.' in k))
 
 
 def check(root):
