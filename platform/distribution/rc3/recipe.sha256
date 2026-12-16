@@ -1,4 +1,4 @@
-3583a21f29bd288f6faae27dfa64753c98f99ef30dc06e0a21f9e01efd5b71bf  assemble.py
+4b6e4e7dc888af73f97b25553428a36a6d3e5ee1cb039aceb643e15046c317d9  assemble.py
 7bcaef68c3aa0e0eef5909d6ccbafa91c31d00cfc7c8ab9cbc92b20ebfa43053  browser.py
 0c9f22770b80624f27978a0e1f9a9ae6426372bbc771885bc4ca72b51eee66ab  links.cjs
 68352959c5b0e987ba1d2b4deed99ed1fe6a8f1021c3a38ccc655cae6daa9f89  gate.py
@@ -12,7 +12,7 @@ d0dde4a5d0403f878fc5dc79757593bbcf3fce7acc8e64d3e12b9509a373d84b  README.md
 b7fb3aee09c9a88a5a320bbe7d0a5a53a434595c3dcfca08b2bffb8e4dad323a  ../ci/verify.sh
 b4e92c8e44c36225fabf924f67cb676118a877d529269e98d4399dfd8d4281d3  ../ci/build.sh
 835b8590b6d95e414ea6cd50d8a4d1c03121568bb3bb91123a97f1dbd7e30fc0  ../ci/run.sh
-d0d190c62a09e2f5b9661e5a3232b0a4f0f345b40ff1d2c8abcce3d38fafab66  ../../experiments/musl-boot/debian/recipe.sha256
+3282068aa34c098223bf904a4dd0e7fda12fde1a7610b144202dadc97af1e3aa  ../../experiments/musl-boot/debian/recipe.sha256
 ce35f8c7009e03506fa77430f8218633f86a4c23326f3ee4994e853952b35543  ../../experiments/musl-boot/minimal/recipe.sha256
 36145b4433ac91a71e25d59874f951957d2ba16c3083042bdaf15c68f5ffbaaf  ../../correspondence/packages.json
 2d466f5dcdbd206ad03371757e6360edb26bb46bd6f56a779d43c3465d77c73a  ../../correspondence/review-lock.json

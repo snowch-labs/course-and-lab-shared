@@ -8,10 +8,32 @@ import tempfile
 import unittest
 
 import inputs
+from guest import normalize_modes
 from verify_guest import HERE, scan, assemble, check_payload
 
 
 class Reject(unittest.TestCase):
+    def test_unpack_permissions(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            for name in ('bin/mount','bin/su','bin/umount','sbin/unix_chkpwd','usr/lib/openssh/ssh-keysign'):
+                path = root/name
+                path.parent.mkdir(parents=True,exist_ok=True)
+                path.write_bytes(b'fixture')
+                path.chmod(0o2755 if name=='sbin/unix_chkpwd' else 0o4755)
+            normalize_modes(root)
+            normalize_modes(root)
+            for file in root.rglob('*'):
+                if file.is_file():
+                    self.assertEqual(file.stat().st_mode & 0o7777,0o755)
+            path.chmod(0o777)
+            with self.assertRaises(ValueError):
+                normalize_modes(root)
+            path.unlink()
+            path.symlink_to(root/'bin/su')
+            with self.assertRaises(ValueError):
+                normalize_modes(root)
+
     def test_hidden_executable_and_links(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

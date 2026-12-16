@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import shutil
+import stat
 import subprocess
 import sys
 
@@ -51,7 +52,21 @@ def remove(tree):
     return names
 
 
+def normalize_modes(tree):
+    # Root unsquashfs preserves these bits. Unprivileged extraction drops them.
+    # Both must produce the reviewed guest, which has no set-ID executables.
+    for name in ('bin/mount','bin/su','bin/umount','sbin/unix_chkpwd','usr/lib/openssh/ssh-keysign'):
+        path = tree/name
+        info = path.lstat()
+        flag = stat.S_ISGID if name=='sbin/unix_chkpwd' else stat.S_ISUID
+        if (not stat.S_ISREG(info.st_mode) or info.st_nlink!=1 or
+                path.resolve()!=path.absolute() or stat.S_IMODE(info.st_mode) not in (0o755,0o755|flag)):
+            raise ValueError('Unexpected executable mode or link '+name)
+        path.chmod(0o755)
+
+
 def install(tree,build,site,cache,record):
+    normalize_modes(tree)
     names = remove(tree)
     subprocess.run(['sha256sum','--strict','-c',HERE/'supervisor.sha256'],cwd=build,check=True)
     shutil.copyfile(build/'supervisor',tree/'init')
