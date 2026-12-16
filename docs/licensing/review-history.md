@@ -111,3 +111,21 @@ delivery, recipient contact, rc.3 publication or runtime deployment.
 The maintainer still needs to demonstrate retention and recovery. The
 owner and qualified reviewer must resolve the outstanding licensing and
 source access questions before any separate distribution decision.
+
+## 2026-12-16 — Independent review procedure and source repair
+
+The owner selected a separate read-only subagent for routine licensing
+review. This supersedes the earlier pending human sign-off requirement.
+The [procedure](../licence-compliance-and-remediation.md#independent-licensing-review)
+retains full CI, escalation of uncertain rights and separate owner decisions.
+
+The earlier technical review found missing build scripts and an internal
+library link in kmod. The maintainer added source archive readback against
+the CI recipe, a modified library relink, an ELF dependency list and full
+anonymous loopback source downloads. See the [private results](../../platform/distribution/rc3/RESULTS.md)
+and [candidate review record](https://github.com/snowch-labs/course-and-lab-shared/pull/14)
+for the inventory, exact commit, CI evidence and independent assessment.
+The historical correction checks passed privately. Public delivery,
+recovery and recipient outreach were not exercised. The owner retains
+the historical rights and delivery questions in the [register](decisions.md).
+No publication or deployment is authorised.

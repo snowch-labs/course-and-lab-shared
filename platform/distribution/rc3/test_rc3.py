@@ -68,3 +68,38 @@ class Review(unittest.TestCase):
             file.write_bytes(b'changed')
             with self.assertRaisesRegex(ValueError,'Source input'):
                 a.materials(file,file,file)
+
+    def test_recipe_roundtrip(self):
+        import tarfile
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'release.py'
+            path.write_text('reviewed')
+            archive = Path(tmp)/'example.tar'
+            a.pack(archive, {'recipe/release.py':path})
+            with tarfile.open(archive) as tar:
+                gate.check_recipe(tar, {'release.py':path})
+                with self.assertRaisesRegex(ValueError, 'Incomplete'):
+                    gate.check_recipe(tar, {'release.py':path,'historic.json':path})
+                path.write_text('substitution')
+                with self.assertRaisesRegex(ValueError, 'release.py'):
+                    gate.check_recipe(tar, {'release.py':path})
+
+    def test_independent_review_and_publication_hold(self):
+        import json
+        record = json.loads((a.HERE/'obligations.json').read_bytes())
+        for change in ({'approved':True}, {'open':[]}, {'review':{}},
+                       {'review':dict(record['review'],technical='self')}):
+            with self.assertRaises(ValueError):
+                gate.hold(record | change)
+
+    def test_anonymous_source_access(self):
+        from browser import download
+        from io import BytesIO
+        for status,url,data,size in ((403,'asset',b'tar',3),(200,'login',b'tar',3),
+                                     (200,'asset',b'bad',3),(200,'asset',b'tar',4)):
+            response = BytesIO(data)
+            response.status = status
+            response.geturl = lambda: url
+            response.headers = {'Content-Length':str(size)}
+            with self.assertRaises(ValueError):
+                download(response,'asset',3,a.digest(b'tar'))

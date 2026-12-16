@@ -1,7 +1,10 @@
 {
   "version": "0.1.0-rc.3",
   "approved": false,
-  "scope": ["base", "c-dev"],
+  "scope": [
+    "base",
+    "c-dev"
+  ],
   "materials": {
     "init and supervisor": "MIT project files and musl 1.2.3. Preserve INIT-NOTICES.txt including qsort and x86_64 assembly credits. Rebuild both from source and check link inputs.",
     "shell": "Bash and bundled Readline GPL-3+. Preserve source, parser exception, Debian patches and build rules. Dash BSD-3-Clause and public domain. Preserve source generator terms.",
@@ -10,11 +13,24 @@
     "kernel": "Linux GPL-2.0-only with file exceptions. Keep linux-signed-amd64 and linux 6.1.194-1 descriptors, Debian configurations and patches with kernel and modules.",
     "emulator and firmware": "Keep BSD, MIT, SoftFloat, Zstandard, Rust, LLVM exception and SeaBIOS terms. Preserve firmware sources, configs, v64 export and patches, and Rust source.",
     "C development": "C supplement depends on base. Include all 34 archive records, original toolchain source, exceptions, Python, Berkeley DB and SASL terms and acknowledgements. Do not assume GCC exceptions for standalone tools.",
-    "records": "packages.json maps binary packages to descriptors and individual notices. Preserve all file-specific terms and original documentation in source packages."
+    "records": "packages.json maps binary packages to descriptors and individual notices. Preserve all file-specific terms and original documentation in source packages.",
+    "kmod": "The GPL-2+ tools link internal LGPL-2.1+ libkmod. Supply both sources including shared helpers, Debian patches and relink-kmod.sh. Review OpenSSL 3 combination and library notices."
   },
   "open": [
-    "Independent review of linked code, exceptions, documentation and actual communications",
-    "Owner decision on source availability, retention and prior recipients",
-    "Security review of pinned packages and approval for distribution"
-  ]
+    "Independent candidate review of linked code, notices, GCC exceptions, documentation and actual communications",
+    "Resolve historical rights and prior recipient correction separately",
+    "Review delivery terms, anonymous access and retention recovery evidence",
+    "Security review of pinned packages and separate owner authorisation"
+  ],
+  "review": {
+    "technical": "independent-subagent",
+    "evidence": [
+      "commit",
+      "inventory-sha256",
+      "ci",
+      "findings"
+    ],
+    "unresolved": "hold",
+    "publication": "separate-owner-approval"
+  }
 }

@@ -35,7 +35,21 @@ and notices. The checks reproduce assembly from pinned inputs. They do
 not establish the rights to every incorporated file or independently
 compile every Debian package.
 
+The final disks supply the dynamic client list in libraries.json.
+Inspect internal links separately. Debian kmod 30+20221128-1 links
+tools/kmod with shared/libshared.la and libkmod/libkmod-internal.la
+in Makefile.am. The Debian copyright file lists tools under GPL-2+
+and library files under LGPL-2.1+. The guest executable loads libcrypto
+3, liblzma, libzstd and libc. Check the compatibility of the elected
+terms, including OpenSSL, before distribution. Use the
+[relinking test](../../platform/distribution/rc3/relink-kmod.sh) and
+the source instructions for changes to the library.
+
 ## Project controls
+
+The [independent subagent review](../licence-compliance-and-remediation.md#independent-licensing-review)
+replaces routine human licensing sign-off. Retain qualified escalation
+for unresolved rights and separate owner control over publication.
 
 Follow the [import checklist](../licensing-checklist.md) and the
 [remediation policy](../licence-compliance-and-remediation.md).

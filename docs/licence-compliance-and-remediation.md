@@ -41,6 +41,43 @@ route is listed here and reachable from the distribution.
   the [retention procedure](../platform/correspondence/RETENTION.md)
   and any longer obligations of the actual licence or offer.
 
+## Independent licensing review
+
+For each candidate and correction, use an independent licensing subagent
+for the project's routine licensing review. This replaces the standing
+requirement for human licensing sign-off. The review is automated and
+can miss problems. It provides technical evidence and cannot grant
+permission, reinstate rights or give a legal opinion.
+
+1. Assign a fresh, read-only reviewer with a separate context and no
+   role in preparing the change. Supply the exact commit, version,
+   profiles, inventory SHA-256, archives, proposed channels and CI
+   evidence. Give access to primary evidence so the reviewer can
+   challenge the builder's conclusions.
+2. Inspect the delivered files, licence terms, static and dynamic
+   links, exceptions, notices, documentation and intended communications.
+   Trace source, scripts and relinking paths. Check anonymous access,
+   recovery and obligations to earlier recipients. Distinguish local
+   simulations from tests of the actual distribution route.
+3. Record the review date, reviewer role and independence, identifiers,
+   CI run, checks and skips, file-level findings, severity, evidence,
+   corrective actions and responsible parties in the PR. Report a
+   technical pass or hold and list outstanding distribution decisions
+   separately. Keep confidential details private.
+4. Require passing full CI, reproducibility checks and a current
+   independent pass before distribution. Missing evidence, a disagreement
+   or any unresolved blocker keeps the affected distribution on hold.
+   Fix findings and repeat CI and independent review for a changed
+   candidate, including changes to delivery, notices or reviewed pins.
+   Keep earlier verdicts with their original scope.
+
+The owner obtains qualified advice for unresolved rights questions,
+including conflicting terms, termination and reinstatement. Record
+the basis for resolving each issue. The owner must separately approve
+publication and deployment of the exact reviewed materials. CI tests
+the build and the publication hold. The maintainer must verify the
+independent report and owner decisions before requesting distribution.
+
 ## Respond to a report or failed check
 
 1. **Acknowledge and assign.** The maintainer records the receipt time,

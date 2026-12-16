@@ -35,3 +35,17 @@ The library contains software derived from the RSA Data Security, Inc. MD5 Messa
 Its source package includes the build tool that generates md5global.h.
 This product includes software developed by Kungliga Tekniska Högskolan and its contributors.
 See licences/c-dev/notices/libsasl2-2 for the full terms.
+
+Library use and replacement
+See libraries.json for each program's direct ELF dependencies. It does
+not identify static incorporation or libraries opened dynamically.
+GNU cp and mv use libacl and libattr (LGPL 2 or later for library code).
+See notices/libacl1 and notices/libattr1. For libc see licences/notices/libc6.
+The kmod tools (GPL 2 or later) incorporate internal libkmod (LGPL 2.1
+or later) and shared helper code. They also load OpenSSL 3 libcrypto,
+liblzma, libzstd and libc. Replacing libkmod.so alone will not change
+/bin/kmod. See licences/notices/kmod, libkmod2 and libssl3 in that
+directory, licences/common-licenses/ and BUILD.txt for relinking.
+Keep the library copyrights and licence references with any applicable
+runtime copyright displays. Preserve modification for your own use and
+reverse engineering for debugging such modifications.

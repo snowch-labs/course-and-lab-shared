@@ -9,6 +9,9 @@ import shutil
 import sys
 import tarfile
 
+import libraries
+import recipe
+
 HERE = Path(__file__).resolve().parent
 PLATFORM = HERE.parents[1]
 GUEST = PLATFORM/'experiments/musl-boot/debian'
@@ -159,21 +162,12 @@ def materials(original, supplement, rust):
     items['INIT-NOTICES.txt'] = items['notices/INIT-NOTICES.txt']
     for name in ('NOTICE.txt','BUILD.txt','obligations.json'):
         items[name] = (HERE/name).read_bytes()
-    for rel in ('profiles/stage.py','profiles/rc2.lock.json','c-dev/site_export.py',
-                'correspondence/rebuild.json','distribution/rc2/SHA256SUMS',
-                'distribution/rc3/assemble.py','distribution/rc3/verify.sh',
-                'distribution/rc3/README.md','distribution/rc3/history.sh'):
-        items['recipe/platform/'+rel] = (PLATFORM/rel).read_bytes()
-    for name in ('packages.json','review-lock.json','rust_terms.py','rust-terms.json','static-evidence.json',
-                 'object-terms.json','ASSESSMENT.md','RETENTION.md','obligations.json','NOTICE.txt'):
-        items['recipe/platform/correspondence/'+name] = (REVIEW/name).read_bytes()
-    items['recipe/LICENSE'] = items['LICENSE']
-    for name in ('browser.py','gate.py','links.cjs','test_rc3.py','recipe.sha256',
-                 'obligations.json','NOTICE.txt','BUILD.txt'):
-        items['recipe/platform/distribution/rc3/'+name] = (HERE/name).read_bytes()
-    for name in ('build.sh','verify.sh','run.sh','inputs.py','package.json','package-lock.json',
-                 'tools.sha256','sources.json','package-inventory.csv'):
-        items['recipe/platform/distribution/ci/'+name] = (HERE.parent/'ci'/name).read_bytes()
+    for name,path in recipe.inputs().items():
+        key = 'recipe/'+name
+        data = path.read_bytes()
+        require(items.get(key,data)==data, 'Conflicting build recipe '+name)
+        items[key] = data
+    require(items['recipe/LICENSE']==items['LICENSE'], 'Project licence mismatch')
     validate(rows,items)
     return items,rows
 
@@ -208,6 +202,8 @@ def build(original, disk, rust, out):
             path.parent.mkdir(parents=True,exist_ok=True)
             path.write_bytes(value)
     (site/'packages.json').write_bytes(encode(rows))
+    clients = libraries.records(site)
+    (site/'libraries.json').write_bytes(encode(clients))
     terms = ''.join(f'<li><a href="{name}">{name}</a></li>' for name in files(site)
                     if name.startswith(('licences/','notices/','common-licenses/')))
     (site/'terms.html').write_text('<!doctype html><html lang="en"><meta charset="utf-8">'
@@ -226,6 +222,8 @@ def build(original, disk, rust, out):
                   (profile=='c-dev')==k.startswith('licences/c-dev/'))}
         selected = [r for r in rows if profile=='complete' or (profile=='c-dev')==(r['disk']=='c-dev')]
         subset['packages.json'] = encode(selected)
+        subset['libraries.json'] = encode({k:v for k,v in clients.items()
+                                           if profile in ('complete',k)})
         if profile=='c-dev':
             subset.update({k:items[k] for k in ('NOTICE.txt','BUILD.txt')})
             subset['REQUIRES-BASE.txt'] = b'Also obtain base-corresponding-source.tar for this version.\n'
@@ -238,6 +236,7 @@ def build(original, disk, rust, out):
         f'<title>Browser Linux {VERSION}</title><h1>Browser Linux {VERSION} • private review</h1>'
         '<a href="terms.html">Licences, build instructions and corresponding source</a> · '
         '<a href="BUILD.txt">Build and extraction</a> · <a href="packages.json">Packages</a> · '
+        '<a href="libraries.json">Library use by program</a> · '
         '<a href="terms.sha256">Terms inventory</a>'+''.join(links)+
         '<pre>'+html.escape(items['NOTICE.txt'].decode())+'</pre></html>\n')
     (site/'SHA256SUMS').write_bytes(sums(files(site)))

@@ -1,7 +1,8 @@
 # Distribution decisions and review triggers
 
-**Binary publication remains on hold. Independent human licensing
-sign-off is pending.** The owner approved the following three decisions
+**Binary publication remains on hold.** Follow the
+[independent subagent review procedure](../licence-compliance-and-remediation.md#independent-licensing-review)
+for each candidate. The owner approved the following three decisions
 on 2026-12-16. See the [decision history](review-history.md#owner-decisions-for-rc3)
 and [delivery requirements](source-distribution.md).
 
@@ -36,7 +37,7 @@ still need separate decisions.
 | Responsible party | Open question | Evidence to record |
 |---|---|---|
 | Owner and qualified reviewer | How should prior rc.2 recipients receive corrections, and what rights remain or require reinstatement? | Exact files, historical linkage and exception analysis, affected channels, approved correction and notification plan |
-| Independent reviewer | Are actual linked components, notices, documentation, advertising statements and exceptions covered for each proposed profile? | File-specific assessment against the [obligations register](../../platform/distribution/rc3/obligations.json), including GCC eligibility and library replacement rights |
+| Independent licensing subagent | Are actual linked components, notices, documentation, advertising statements and exceptions covered for each proposed profile? | File-specific assessment against the [obligations register](../../platform/distribution/rc3/obligations.json), including GCC eligibility and library replacement rights |
 | Owner and qualified reviewer | Does the proposed network route satisfy every applicable licence, particularly GPLv2 §3? | Reviewed URLs, screens, licence route, access terms and fallback decision |
 | Release maintainer | Is delivery reliable and supported? | Security review of pinned versions, anonymous checks, named maintainer, retention records and recovery drill |
 | Owner | May these precise materials be distributed? | Reviewed digest, CI run, approved destinations and explicit, separately recorded publication and deployment decisions |

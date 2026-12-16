@@ -6,6 +6,15 @@ honest mistake. They give no reliable probability of enforcement, advance
 warning, financial outcome or immunity. Educational use, lack of intent
 and passing CI do not excuse non-compliance.
 
+## Historical library combinations
+
+[LGPL 2.1 §8](https://www.gnu.org/licenses/old-licenses/lgpl-2.1.en.html#section8)
+also provides for automatic termination without a general cure period.
+Assess the historical glibc combinations under their applicable licence
+versions and exceptions. Keep questions of continuing or restored rights
+separate from technical correction. The owner must obtain qualified advice
+where uncertain. Missing download records cannot establish zero recipients.
+
 ## Linux
 
 [GPLv2 §4](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html#section4)

@@ -22,6 +22,8 @@ For a missing source, suspected violation or failed check, follow the
   build instructions, notices, checksums and applicable acknowledgements on
   the actual host. Keep corresponding source accessible for the required
   period, including after upgrades. Document retention and responsibility.
+- For release candidates and corrections, follow the
+  [independent review procedure](licence-compliance-and-remediation.md#independent-licensing-review).
 - Record reviewer, scope, decision and evidence in the PR. Any missing rights,
   incompatible terms, unverified inputs or unavailable required sources block
   distribution. Escalate uncertainty to the owner for qualified review.

@@ -40,13 +40,20 @@ The assembly lock binds the reviewed output inventory, not legal approval.
 A change requires inspecting the affected bytes, both builds and the rights
 records before updating any pin. Do not auto-refresh the lock. See
 platform/correspondence/ASSESSMENT.md for historical issues and RETENTION.md
-for recovery. Independent legal and security review and owner approval
+for recovery. Independent technical review, unresolved rights, security checks and owner approval
 remain open. Do not transfer a decision from one release to another.
 
-For a local source rebuild, use the checkout matching this inventory.
-The archive includes guest sources, scripts, locks, the upstream inputs
-and notices. The checkout supplies the historical correction test suite,
-workflow files and expected output pin, which cannot pin its own contents.
+Follow BUILD.txt for a source-only rebuild. CI stages only the screened
+recipe tree and the external output pin. Base and complete source include
+the same tree. Each build reads back every recipe file from both tarballs.
+The production job also checks a modified internal libkmod relink using
+the base source download. This exercises modification with the build
+host toolchain. It does not reproduce the Debian executable byte for byte.
+
+The local browser test streams each source download and checks its digest.
+It cannot establish public availability. The review record must identify
+the candidate commit, inventory digest, full CI run and independent findings.
+The review contract in obligations.json keeps publication disabled.
 Extract review/v64-source.tar and apply the patches in build/ when
 rebuilding the emulator. See the individual upstream build configurations.
 For local changes to the guest, adjust the development copies of the
