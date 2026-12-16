@@ -2,7 +2,7 @@
 
 [Explore the live guides](https://snowch-labs.github.io/course-and-lab-shared/) ·
 [Try the UTF-8 lab](https://snowch-labs.github.io/course-and-lab-shared/lab/) ·
-[Run Browser Linux locally](templates/browser-linux/) ·
+[Licences and source access](https://snowch-labs.github.io/course-and-lab-shared/site-licensing.html) ·
 [Create a lab](https://snowch-labs.github.io/course-and-lab-shared/creating-a-lab.html) ·
 [Migrate a lab](https://snowch-labs.github.io/course-and-lab-shared/migrating-a-lab.html)
 
@@ -10,14 +10,12 @@ Start with one working lesson, then verify what learners can do independently.
 
 - [Create a lab](docs/creating-a-lab.md) from the [working template](templates/minimal-lab/) or [migrate an existing lab](docs/migrating-a-lab.md).
 - [Choose a runtime](docs/runtime-profiles.md) and check which capabilities require validation.
-- [Test the modular v64 base and C development profiles locally](platform/profiles/).
 - [Review learning and accessibility](docs/lab-acceptance.md) and [verify licences](docs/licensing-checklist.md) before delivery. CI checks the example and its file inventory. Human review covers learning outcomes and redistribution rights.
 - [Contributor and agent instructions](AGENTS.md) include local verification commands.
 
-## Two example labs
+## Working example
 
 - **[Text lab](templates/minimal-lab/)** runs directly in a browser. Predict a UTF-8 byte count and test it with the browser encoder. [Build the Pages site locally](pages/README.md).
-- **[From C source to executable](templates/browser-linux/)** runs real GCC in a v64 Linux guest. Edit a C program and see why saving and compiling have different effects. This example requires a local export of rc.2. The public site does not serve the guest or its disks.
 
 ## Teaching and interaction standards
 
@@ -57,17 +55,23 @@ you can use without access to the course.
 
 ## Browser Linux
 
-The rc.2 download has been withdrawn. The [private rc.3 build](platform/distribution/rc3/README.md)
-provides base Linux and optional C development. It has no public download.
-Keep both profiles private pending review. See [release verification](platform/distribution/RELEASE.md).
+Browser Linux downloads have been withdrawn. The terminal lab and binary
+distribution remain on hold. The UTF-8 lab works independently.
+
+Maintainers can review the [private rc.3 build](platform/distribution/rc3/README.md)
+and [verification procedure](platform/distribution/RELEASE.md). Check the
+[output inventory](platform/distribution/rc3/output.sha256) before testing
+the base and C development profiles. Keep matching sources alongside the
+site on loopback. The C supplement requires the base source archive.
+The complete source archive covers both profiles.
 
 ## Licence
 
 [Report a licence concern or request missing source](docs/licence-compliance-and-remediation.md#report-a-concern).
-The [compliance and remediation policy](docs/licence-compliance-and-remediation.md)
-explains how maintainers investigate and correct problems.
-See [licensing due diligence](docs/licensing/due-diligence.md) for the
-evidence, hosting alternatives and decisions still awaiting review.
+See [licences and source access](docs/site-licensing.md) and the
+[compliance and remediation policy](docs/licence-compliance-and-remediation.md).
+The [licensing due diligence record](docs/licensing/due-diligence.md)
+covers the evidence, hosting options and outstanding decisions.
 
 The [MIT licence](LICENSE) covers the project's own work. Third-party
 material retains its original terms. See the [shell notices](platform/shell/licenses/NOTICES.md),
