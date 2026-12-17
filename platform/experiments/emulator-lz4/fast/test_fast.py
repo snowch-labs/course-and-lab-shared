@@ -10,6 +10,7 @@ import assemble
 import practice
 import restart
 import results
+import session
 import tablet
 
 
@@ -26,6 +27,16 @@ class Candidate(unittest.TestCase):
         core=json.loads((assemble.HERE.parent/'opcode/cores.json').read_text())
         self.assertEqual(files['/v86.wasm']['sha256'],core['index'])
         self.assertEqual(sum(n.endswith('.gz') for n in files),5)
+
+    def test_session_template_and_rejected_input(self):
+        with self.assertRaisesRegex(ValueError, 'Unknown upstream'):
+            session.loader(b'unapproved')
+        with self.assertRaises(ValueError):
+            session.section('aabb', 'a', 'b')
+        self.assertEqual(assemble.digest((assemble.HERE/'session.mjs').read_bytes()),
+                         'a5bcc988fafd831158a4d4108de863f9b47317d6287a8a28cbd787c091ab5fb4')
+        for name in ['session.mjs', 'sessions.cjs']:
+            subprocess.run(['node','--check',assemble.HERE/name],check=True)
 
     def test_all_disk_parts_including_tail(self):
         spec={'size':5,'parts':[assemble.digest(b'1234'),assemble.digest(b'5')]}

@@ -246,3 +246,83 @@ test('a speculative install keeps the old idle deadline and times out safely',as
   assert.match(replies.at(-1).error,/within/);assert.equal(runner.state,'stopped');
   hold.resolve();await settle();assert.equal(runner.completedRuns,0);
 });
+
+test('a reused installation cannot change inputs while being checked',async t=>{
+  const options={};
+  const {runner:r,run,machines}=lessonFixture(options);
+  t.after(()=>r.release());
+  r.prepareLesson('lib');r.start();await settle();
+  options.verify=machine=>{machine.key='e'.repeat(64);return true;};
+  const denied=run('blocked');await settle();
+  assert.match(denied.at(-1).error,/changed during verification/);
+  assert.equal(machines[0].execs.length,0);
+  assert.equal(machines[0].destroyed,1);
+  delete options.verify;
+  const retry=run('edited');await settle();
+  assert.equal(retry.at(-1).stdout,'edited');
+  assert.equal(machines[1].builds,1);
+});
+
+test('a request cannot smuggle a recipe into a plain route or replace the selected recipe',async t=>{
+  const {runner:r,events,machines}=lessonFixture();
+  t.after(()=>r.release());
+  const request={source:'client',preparationId:'unselected'};
+  const plain={source:'original'};
+  r.execute({},'',plain,()=>{});
+  plain.preparationId='late';plain.source='later';
+  await settle();
+  assert.equal(machines[0].execs[0].source,'original');
+  r.execute({},'',request,()=>{});await settle();
+  assert.deepEqual(events,['boot']);
+  assert.equal(machines[0].execs[0].preparationId,undefined);
+  r.prepareLesson('selected');
+  r.execute({},'',request,()=>{});await settle();
+  assert.equal(machines[0].execs[2].preparationId,'selected');
+  assert.equal(request.preparationId,'unselected');
+  assert.ok(events.every(e=>!e.includes('unselected')));
+});
+
+test('a suspended tab cannot revive an expired machine by navigating or running',async t=>{
+  let now=0;
+  const {runner:r,machines,run}=lessonFixture({clock:{now:()=>now,idleMs:5000}});
+  t.after(()=>r.release());
+  r.start();await settle();now=5001;
+  r.prepareLesson('lib');await settle();
+  assert.equal(r.state,'stopped');assert.equal(machines[0].builds,0);
+  assert.equal(machines[0].destroyed,1);
+  run('resume');await settle();now+=5001;
+  const result=run('after sleep');await settle();
+  assert.equal(machines[1].destroyed,1);
+  assert.equal(machines[2].builds,1);
+  assert.equal(result.at(-1).stdout,'after sleep');
+});
+
+test('a route change during the first ready notification inherits the idle deadline',async t=>{
+  let now=10;
+  const {runner:r,machines}=lessonFixture({clock:{now:()=>now,idleMs:5000}});
+  t.after(()=>r.release());
+  let moved=false;
+  r.addEventListener('change',()=>{
+    if(!moved&&r.state==='ready'){moved=true;now+=100;r.prepareLesson('lib');}
+  });
+  r.start();await settle();
+  assert.equal(machines[0].builds,1);
+  assert.equal(r.deadline,5010);
+  now=5010;r.checkIdle();assert.equal(r.state,'stopped');
+});
+
+test('stopping in a boot progress callback prevents boot, including during rapid retry',async t=>{
+  const {runner:r,machines}=harness({restore:false});
+  t.after(()=>r.release());
+  const second=[];
+  let once=false;
+  r.addEventListener('change',()=>{
+    if(!once&&machines.length&&r.busy){
+      once=true;r.release();r.execute({},'',{source:'fresh'},msg=>second.push(msg));
+    }
+  });
+  r.configure('',{});r.start();await settle();
+  assert.equal(machines[0].boots,0);assert.equal(machines[0].destroyed,1);
+  assert.equal(second.at(-1).stdout,'ran fresh');
+  assert.equal(second.filter(msg=>msg.stage==='Starting the machine…').length,1);
+});

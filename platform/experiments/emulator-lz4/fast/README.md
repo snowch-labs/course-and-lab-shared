@@ -189,3 +189,5 @@ harnesses each passed 17 tests. The previously missing upstream legacy
 decoder test module remains outside these tests. These results do not
 constitute a fresh production rebuild or licence clearance. See the
 [review record](../../../../docs/licensing/review-history.md).
+
+See [cancellable Fast sessions](SESSIONS.md) for the separate private loader and recovery tests.

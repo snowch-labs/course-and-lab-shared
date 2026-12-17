@@ -64,7 +64,11 @@ export class CodeRunner extends EventTarget {
 
   release(reason=this.messages.released, {failed=false}={}) {
     this.cancel(this.runTimer); this.cancel(this.idleTimer);this.followUp=false;
-    const job=this.job,pending=this.pending; this.job=null;this.pending=null; this.worker?.terminate(); this.worker=null; this.deadline=0;this.idleSince=null;this.wasmBytes=0;
+    const job=this.job,pending=this.pending,worker=this.worker;
+    this.job=null;this.pending=null;this.worker=null;
+    this.deadline=0;this.idleSince=null;this.wasmBytes=0;
+    // Detach identity before terminate, which can synchronously report errors.
+    try { worker?.terminate(); } catch { /* The port is already detached. */ }
     this.failed=failed;this.set('stopped',reason);
     job?.emit({cancelled:true,stage:reason});pending?.emit({cancelled:true,stage:reason});
   }
@@ -76,6 +80,8 @@ export class CodeRunner extends EventTarget {
       throw new TypeError('Invalid preparation id.');
     this.lesson=id;
     this.followUp=false;
+    // Suspended tabs may resume before their expired idle timer fires.
+    if(this.worker&&!this.busy)this.checkIdle();
     if(!id||!this.worker)return;
     if(this.busy){
       this.followUp=id!==(this.pending?this.pending.lesson:this.job?.lesson);
@@ -90,6 +96,7 @@ export class CodeRunner extends EventTarget {
     },this.now(),this.lesson,background);
   }
   execute(client,text,data,emit,requestedAt=this.now()) {
+    if(!this.busy)this.checkIdle();
     this.#submit(client,text,data,emit,requestedAt,this.lesson,false);
   }
   #submit(client,text,data,emit,requestedAt,lesson,background) {
@@ -113,8 +120,11 @@ export class CodeRunner extends EventTarget {
           }
           if(Object.hasOwn(reply,'wasmBytes'))this.measure(reply.wasmBytes);
           if(reply.stage) {
+            const active=this.job,waiting=this.pending;
             this.set(reply.phase??(reply.stage.startsWith('Loading')?'starting':reply.stage.startsWith('Running')?'running':'compiling'),this.job.lesson?reply.stage:'');
-            this.job?.emit(reply);this.pending?.emit(reply);return;
+            if(this.job===active)active.emit(reply);
+            if(waiting&&this.pending===waiting)waiting.emit(reply);
+            return;
           }
           const job=this.job,pending=this.pending;this.job=null;this.pending=null;this.cancel(this.runTimer);
           if(reply.error&&!reply.programError) {
@@ -131,8 +141,12 @@ export class CodeRunner extends EventTarget {
             job.emit(reply);
             return;
           }
-          this.set('ready',job.preparing?this.messages.prepared(job.mode):this.messages.ready);
+          // Publish readiness only after arming the correct deadline. A
+          // synchronous change listener may navigate or start the next job.
+          this.state='ready';
+          this.reason=job.preparing?this.messages.prepared(job.mode):this.messages.ready;
           if(job.background)this.scheduleIdle();else this.touch();
+          if(this.worker===worker)this.notify();
           job.emit(reply);
           if(this.followUp && this.worker===worker && !this.busy){
             this.followUp=false;
@@ -151,10 +165,12 @@ export class CodeRunner extends EventTarget {
       this.failed=false;this.set(this.state==='stopped'?'starting':'compiling');
       if(this.job!==current)return;
       this.runTimer=this.later(()=>{
+        if(this.job!==current)return;
         const job=this.job,pending=this.pending;const failed=this.state==='starting'||job?.preparing===true;this.job=null;this.pending=null;this.release(this.messages.timeLimit,{failed});
         job?.emit({error:this.messages.timedOut(this.timeoutMs/1000)});pending?.emit({error:this.messages.startTimedOut(this.timeoutMs/1000)});
       },this.timeoutMs);
-      this.worker.postMessage(lesson?{...data,preparationId:lesson}:data);
+      if(lesson)this.worker.postLesson(data,lesson);
+      else this.worker.postMessage(data);
     } catch(error) {
       const job=this.job;this.job=null;this.release(this.messages.cannotStart,{failed:true});
       job?.emit({error:String(error.message??error)});

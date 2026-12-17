@@ -180,7 +180,20 @@ exercise](../experiments/lesson-preparation/README.md) for a working adapter.
   navigation coalesces to the latest recipe. Release discards preparation,
   and speculative work does not extend the existing idle deadline.
 
+Use the matching runner and machine adapter together. The adapter accepts
+the recipe through `postLesson(request, id)` internally. A plain message
+cannot select a dependency by adding a `preparationId` field. Capture a
+fresh copy of all nested editor inputs at the time the learner presses Run.
+The adapter copies the request envelope, not the contents of nested objects.
 Worker courses keep the existing protocol. Do not opt in on a Worker.
+
+On resume, navigation checks for an expired idle deadline before preparing.
+Run starts a fresh machine if needed. Keep drafts and earlier results in
+the reading window and stop the guest on page exit. Pass the machine abort
+signal into every fetch and reject stale completions. A stopped installation
+and its queued Run are cancelled together. Wait for a new Run after retry.
+A second fingerprint check prevents reusing files when inputs change during
+verification. See the [private Fast session exercise](../experiments/emulator-lz4/fast/SESSIONS.md).
 
 ## Manuals (new component)
 

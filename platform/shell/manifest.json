@@ -30,7 +30,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "09f1fc5aaf5b0e585c078d04fe901212392ae35b03f8bfbaa796475f268302a9",
+      "sha256": "db7160bbefc40f3d1b16337e236cbee973b541c7a01d9d7686ad87b24d12d121",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -123,8 +123,8 @@
     "src/backends.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "3e61f0189d645f4c9eb73fed448df9c5afa9843434dd4dcb74a436ca7c6a09c9",
-      "how": "NEW: backend factories. workerBackend(url) wraps new Worker; machineBackend(createMachine) adapts boot/restore, exec and destroy to the worker message protocol. Verify an optional lesson installation per machine and rebuild stale dependencies."
+      "sha256": "ada2a35802cc25a3684c43280e273a79ed585efe1e0a25112521acfc94915350",
+      "how": "NEW: backend factories. workerBackend(url) wraps new Worker; machineBackend(createMachine) adapts boot/restore, exec and destroy to the worker message protocol. Verify an optional lesson installation per machine and rebuild stale dependencies. Separate recipe selection from submitted data and recheck inputs after verification."
     },
     "src/build-offline.mjs": {
       "kind": "extracted",
@@ -165,11 +165,11 @@
     "src/code-runner.mjs": {
       "kind": "extracted",
       "source": "src/code-runner.mjs",
-      "sha256": "c85dc14b0a7fc8c7ee42e225295202604b32fd690029f627d12406386ee4b380",
+      "sha256": "7af6a4f6cec75dcb64630d96901d40129642523eacde87bbe5e5a13fbbee8103",
       "sourceSha256": "7ac9f26b366a057fba43e7cfbd67c730263b494b809fc0345c027077bb556b84",
       "identicalToSource": false,
       "identicalAtMainHead": true,
-      "how": "Added the createBackend option (makeWorker still accepted) and a messages table; the time-limit text is derived from timeoutMs. The Python-specific prepared message moved to the preset. Select a recipe without booting and prioritise a queued Run over background preparation."
+      "how": "Added the createBackend option (makeWorker still accepted) and a messages table; the time-limit text is derived from timeoutMs. The Python-specific prepared message moved to the preset. Select a recipe without booting and prioritise a queued Run over background preparation. Guard against stale callbacks, expired machines and shutdown races."
     },
     "src/config.mjs": {
       "kind": "new",
@@ -297,11 +297,11 @@
     "tests/code-runner.test.mjs": {
       "kind": "extracted",
       "source": "tests/code-runner.test.mjs",
-      "sha256": "4c663c4c6fc379326ddbe8bf655cbe7f9d61542df575ffd6d385d4cf0878191f",
+      "sha256": "e32bf1d2fc2e9ff0f7bf2e9284a806dcc97d85b646265d7153814a739d81e02a",
       "sourceSha256": "b1f921f314006d49f7394231bcc87f15ee665a735af2bd4e8123a357a9e11850",
       "identicalToSource": false,
       "identicalAtMainHead": true,
-      "how": "Lines 1-96 are the source tests unchanged; three tests added (preset messages, time-limit text, createBackend)."
+      "how": "Lines 1-96 are the source tests unchanged; three tests added (preset messages, time-limit text, createBackend). Cover synchronous shutdown and stale timeouts."
     },
     "tests/config.test.mjs": {
       "kind": "new",
@@ -321,8 +321,8 @@
     "tests/machine-backend.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "056ad012a88893b02d93037838bc24c22f118b7a08253f3fbf12bc9c58782cf4",
-      "how": "NEW: machine-adapter tests with a fake machine. Cover lazy selection, verification, reuse, invalidation, cancellation and failure."
+      "sha256": "8834803bff5565cba83330ba9504465e519808e802696f54b5169961d2606c2c",
+      "how": "NEW: machine-adapter tests with a fake machine. Cover lazy selection, verification, reuse, invalidation, cancellation and failure. Exercise idle resume, recipe selection and changes during verification."
     },
     "tests/manifest.test.mjs": {
       "kind": "new",

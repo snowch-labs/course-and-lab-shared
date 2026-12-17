@@ -115,3 +115,19 @@ test('createBackend is accepted as the backend factory name',()=>{
  let made=0;const r=new CodeRunner({createBackend:()=>{made++;return {postMessage(){},terminate(){}};}});
  r.execute({},'',{},()=>{});assert.equal(made,1);assert.equal(r.boots,1);r.release();
 });
+
+test('late timeout and synchronous shutdown errors cannot stop a replacement port',()=>{
+ const timers=[],ports=[];
+ const r=new CodeRunner({later:fn=>timers.push(fn),cancel:()=>{},createBackend:()=>{
+   const worker={postMessage(){},terminate(){this.onerror({message:'shutdown'});}};
+   ports.push(worker);return worker;
+ }});
+ const first=[],next=[];
+ r.execute({},'',{},reply=>first.push(reply));r.release();
+ assert.deepEqual(first.map(x=>x.cancelled),[true]);
+ r.execute({},'',{},reply=>next.push(reply));
+ timers[0]();
+ assert.equal(r.worker,ports[1]);assert.deepEqual(next,[]);
+ ports[1].onmessage({data:{stdout:'fresh'}});
+ assert.equal(next.at(-1).stdout,'fresh');r.release();
+});

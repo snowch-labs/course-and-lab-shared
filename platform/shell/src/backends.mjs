@@ -70,6 +70,7 @@ class MachinePort {
       if (this.controller.signal.aborted) { this.destroy(); return; }
       const restoring = typeof this.machine.restore === 'function';
       this.post({stage: restoring ? this.text.restoring : this.text.booting, phase: 'starting', wasmBytes: this.memory()});
+      this.controller.signal.throwIfAborted();
       await (restoring ? this.machine.restore(this.context) : this.machine.boot(this.context));
       this.booted = true;
     })();
@@ -103,8 +104,13 @@ class MachinePort {
       return valid;
     };
     const key = await fingerprint();
-    if (this.installed?.id === id && this.installed.key === key &&
-        await verify(this.installed.receipt)) return;
+    if (this.installed?.id === id && this.installed.key === key) {
+      const valid = await verify(this.installed.receipt);
+      // Verification can yield to another guest task. A changed recipe must
+      // never run or rebuild on the strength of the earlier fingerprint.
+      if (await fingerprint() !== key) throw new Error('Lesson inputs changed during verification.');
+      if (valid) return;
+    }
 
     this.installed = null;
     stage(this.text.preparing, 'starting');
@@ -117,8 +123,15 @@ class MachinePort {
     this.installed = {id, key, receipt};
   }
   postMessage(data) {
-    // Requests are serial, as in a worker: CodeRunner sends one at a time.
-    this.queue = this.queue.then(() => this.handle(data));
+    this.postLesson(data, null);
+  }
+  postLesson(data, id) {
+    // The route owns the recipe. Snapshot the envelope before the first
+    // microtask, even on a plain route. Do not change the Worker protocol.
+    const request = {...data};
+    if (id == null) delete request.preparationId;
+    else request.preparationId = id;
+    this.queue = this.queue.then(() => this.handle(request));
   }
   async handle(data) {
     if (this.controller.signal.aborted) return;
