@@ -454,3 +454,44 @@ source and notices, against inventory
 `d92b04f0f41b64ce2eaa9f769095ca500f8febcf8635165804814d19e23e19e8`.
 That evidence applies to stock rc.3 only. No hosted CI or independent
 release approval was requested.
+
+## 2026-12-17 — Hardened kernel and C Foundry workloads
+
+Private follow-up on perf/jslinux-black-box from 1a30924. New project
+code, build settings, digests, measurements and documentation only.
+No product inputs, release, course or hosted content changed.
+
+| Input | Evidence and use | Licence scope and remaining work |
+|---|---|---|
+| Linux and codecs | Same signed Debian security inputs and checked texts as the preceding study. Resolve CPU mitigations, allocator, usercopy, stack and memory checks. See [build recipe](../../platform/experiments/harden-linux/build.py) and [image pins](../../platform/experiments/harden-linux/pins.json). | Linux GPLv2 only with syscall note and individual file terms. Repeat the component review, including new built-ins, generated inputs, tool dependencies and decoder notices before any distribution. Preserve full original source and patches, configs, tool versions, build and installation scripts and licence materials for the actual images. |
+| Existing private runtime | Original rc.3 v64 and firmware, previous private musl helper archive and base repack, unchanged C disk. Static hosting verification retained in the local tests. | Existing notices and sources stay with their original inputs. The prior delivery inventory does not cover a different kernel. |
+| C Foundry | [Course input hashes](../../platform/experiments/harden-linux/course.json) at [the tested revision](https://github.com/snowch-labs/C-foundry-tmp/tree/f2298336513007893a62746c25871af55816d7cd). Verified selected Git blobs against the tree and checked the archived licence against the repository copy. Reconstructed the support archive with the matching shared warm-up script. | Original course material copyright 2026 Christopher Snow, all rights reserved. Existing third-party materials, including manuals, retain their own terms. Owner-requested private compatibility test only. No course files, private logs, transcripts or archived course text in this change. No downstream licence grant inferred. |
+
+The initial private build stopped at the missing new pins. Before
+booting, the builder compared both output inventories and configs,
+checked the security features, independently decoded both payloads
+against Kbuild and reviewed their common raw digest. The new pins
+are separate from all previous and production records. All 12 course
+trials completed, including both extended runs. This tests only the
+guest workload through the private harness. The C Foundry UI and its
+previous runtime adapter were outside the test.
+
+Maintainers must still reconcile component inventories, actual linked
+code, source delivery, notices and the security and isolation profile.
+Any future candidate needs its own independent review, protected
+verification and explicit owner approvals. No new distribution,
+hosting or redistribution authority follows from this experiment.
+
+Local source screening, release and rc.3 preflights, the private
+preview, study tests, pipeline tests and starter browser exercise
+passed. Both gzip and LZ4 passed separate base and C development
+acceptance checks, including corrupt-read rejection. The historical
+rc.2 archive readback was skipped because the original set was
+unavailable. No hosted CI or fresh distribution approval.
+
+Two clean source extractions reproduced both hardened kernels and
+configs byte for byte. The original private rc.3 archives, embedded
+source, notices and inventory were reverified after restoring duplicate
+scratch copies. The unchanged inventory SHA-256 is
+`d92b04f0f41b64ce2eaa9f769095ca500f8febcf8635165804814d19e23e19e8`.
+It covers the original delivery only.

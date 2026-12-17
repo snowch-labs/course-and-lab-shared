@@ -112,3 +112,13 @@ Keep the [source, decoder and tool evidence](../../platform/experiments/small-li
 with the study. Existing rc.3 materials describe a different build. The
 experiment grants no additional redistribution clearance. See the
 [review record](review-history.md#2026-12-17--purpose-built-linux-and-kernel-compression).
+
+## Private course workload and hardened kernel
+
+The [follow-up study](../../platform/experiments/harden-linux/README.md)
+changes the resolved Linux security options and uses rights-reserved
+course inputs for private testing. The [input register](../../platform/experiments/harden-linux/course.json)
+identifies the specific test inputs without importing the material.
+Do not include them in shared archives or Pages. These different kernel
+images would require fresh corresponding-source and notice evidence.
+See the [dated record](review-history.md#2026-12-17--hardened-kernel-and-c-foundry-workloads).

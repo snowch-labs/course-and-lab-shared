@@ -1,0 +1,21 @@
+{
+  "exchange": {
+    "course.tgz": "a6af3b9c2c536c51c649bc47cf28863eeba8996c51d7d5c587dc5a103164a679",
+    "start.sh": "f96078f75b60f8c039ab2fa14b5c2cf06ad5375ec19c4faceee380c1d61c1a2a",
+    "support.tar": "21ab5bcea3a7a3bc67deacbba88c2ddc4258ade338070fe8a2adcd7787de4eea"
+  },
+  "files": {
+    "LICENSE": "18d73d79989bf8b813b451d11dbd99fc7dc7a3da29021040056115405895d62b",
+    "dist/assets/c-foundry-browser.tar.gz": "a6af3b9c2c536c51c649bc47cf28863eeba8996c51d7d5c587dc5a103164a679",
+    "integration/v64/man": "1cd19ddc30d6f93e063e7831fa7d1f7da59eabd7ec3da94447253b41b92cdefc",
+    "integration/v64/setup.sh": "d6bd235e697eabe3cf385cf177555f740f88c561012c8db0ff2145f9f18861fe",
+    "integration/v64/start.sh": "f96078f75b60f8c039ab2fa14b5c2cf06ad5375ec19c4faceee380c1d61c1a2a",
+    "tools/check_checkpoint_fixture.py": "cff3f2fc26962b0850b1126391b762866473d00456a8ae21a54165e17772e179",
+    "tools/local-linux/export_file": "6579534a3ca1615785c446a91bf89c759a16e2a203cc1a5d5b1578f64093d430",
+    "tools/local-linux/native_companion.py": "d823bf3f4aabb700c08c5a09f2b8d5dbf9d4c43a02f08727eca8ebadc0dedaf9",
+    "tools/local-linux/native_example_worker.py": "01ce23266ce8ca148fcd32eecf100e2dc14912e2eb719ca603e9f97d4a8805b4",
+    "tools/local-linux/terminal_resize.py": "4c8579cb575edb740d4b8644ae8b435522b00e732fe2d881748e7984266c86e7",
+    "tools/local-linux/upload_worker.py": "951d4761616595434e8548acac7cdc3cbe425718c6a09efd612f49902c65b484"
+  },
+  "revision": "f2298336513007893a62746c25871af55816d7cd"
+}
