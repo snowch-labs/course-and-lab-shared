@@ -44,3 +44,5 @@ See the [kernel and firmware log](kernel.md) for the first modern Linux boot and
 See [guest and compiler options](options.md) for the Buildroot configuration and native toolchain gap.
 
 Read the [same-disk kernel comparison and storage results](performance.md). The next checks cover prefetch, persistence and other guests.
+
+See [read-ahead, integrity fallback and returning browser results](storage.md).
