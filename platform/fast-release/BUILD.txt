@@ -1,0 +1,29 @@
+Browser Linux 0.1.0-rc.4 private verification
+Extract each tar into an empty directory using tar -xf, then run
+sha256sum -c SHA256SUMS. Check the outer inventory against the reviewed
+commit first. Use complete-corresponding-source.tar for both profiles.
+The C supplement requires the matching base archive in a separate folder.
+Hard links represent identical files. Break links before editing copies.
+
+Rebuild the pinned parent first. Follow parent/BUILD.txt using the unchanged
+recipe/ directory, including its instructions for the original parent PIN.
+Use the private result2 site and the package_rc3.py outputs as intermediate
+inputs. Only use the files of 0.1.0-rc.4 for this candidate. Keep earlier
+intermediates private. The parent supplies the original v64 source export,
+firmware sources and configurations, Debian descriptors and patches,
+Rust source, toolchain exceptions, static-link materials and relinking
+instructions. Its kernel and early boot descriptions concern that input.
+
+Apply the additional project files under fast/ to a separate copy of the
+recipe tree after reproducing the parent. Follow platform/fast-release/README.md
+in that copy. See fast-evidence/linux.config and the Debian source package
+licences/sources/linux_6.1.195-1.dsc for the running kernel. Use dpkg-source
+-x alongside the .orig and .debian parts. Rebuild the new helpers with
+small-linux/helpers.py and the original musl source. The preferred sources,
+headers used, linker maps, archive member lists and notices are provided
+under fast-evidence/ for init and setup. Rebuild the supervisor and relink
+kmod as described for the parent. Apply the indexed v64 transformations
+after the original Wasm build. Keep all rights to modify and replace LGPL
+libraries and to debug those modifications. Use a separate development
+copy and trust anchors for modified builds. Production checks deliberately
+reject changes to pinned bytes.

@@ -899,3 +899,23 @@ default or visibility change. This entry does not clear distribution.
   not cover the Fast guest. Before distribution the owner still needs a
   reproducible production build, complete corresponding materials, recovery
   evidence, independent review of those exact bytes and separate approval.
+
+## 2026-12-17 — Private Fast base and C development candidate
+
+- Scope covers 0.1.0-rc.4. The SHA-256 of the four-archive inventory is
+  `e87fbf9c318006d14d8840b79d959281cc83ea44b4f8486f7b3b63bc2f59e8f7`.
+  The [assembly](../../platform/fast-release/candidate.py) binds the parent
+  sources, custom Linux 6.1.195-1 configuration, musl startup inputs,
+  static link records, emulator transformations and session loader. The
+  C source supplement requires the matching base. The complete download
+  is included in the offline archive. No course inputs are distributed.
+- The local review checked four inventories, Debian descriptor references,
+  172 package records, modified libkmod relinking, the extracted recipe
+  and loader, three loopback downloads and both final Chromium guests.
+  Compare the exact outputs again after independent builds. Retain
+  recovery test evidence separately. See [due diligence](due-diligence.md#private-fast-candidate).
+- No hosted build, public source access check or deployment was made.
+  The release owner must retain the hold pending full clean CI, independent
+  licensing and security review, resolution of historical issues, verified
+  separate recovery and specific distribution approval. Record the checks
+  and independent verdict against the final revision before proceeding.

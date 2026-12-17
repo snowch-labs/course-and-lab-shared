@@ -1,0 +1,11 @@
+Browser Linux v64 0.1.0-rc.4 • private verification only
+Distribution is on hold. Project code is MIT. Keep all upstream terms.
+The Linux 6.1.195-1 image uses a project configuration and built-in drivers
+with LZ4 decompression. Its Debian sources, patches and configuration are
+in the base and complete downloads. No signed Debian kernel or kernel
+modules are installed. The upstream Linux copyright notice still applies.
+The v64 emulator includes project changes to opcode selection and JIT
+settings. Retain the full source, patch sequence and Rust materials.
+The init, setup and supervisor use musl 1.2.3. Preserve INIT-NOTICES.txt,
+SETUP-NOTICES.txt and their file-level credits. The prior init notice is
+kept as supplementary attribution. See packages.json and obligations.json.

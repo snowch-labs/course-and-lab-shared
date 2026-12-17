@@ -1,0 +1,74 @@
+# SPDX-License-Identifier: MIT
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+import candidate as c
+import recovery
+import verify
+
+
+class CandidateTests(unittest.TestCase):
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.root = Path(d.name)/'release'
+        self.root.mkdir()
+        self.backup = Path(d.name)/'backup.tar.zst'
+        for n in recovery.ASSETS:
+            (self.root/n).write_bytes(n.encode())
+        data = c.sums({n:self.root/n for n in recovery.ASSETS})
+        self.pin = c.sha(data)
+        (self.root/'SHA256SUMS').write_bytes(data)
+        (self.root/'output.sha256').write_text(self.pin+'\n')
+
+    def test_wrong_parent(self):
+        with self.assertRaisesRegex(ValueError,'Wrong parent'):
+            c.materials(self.root/c.COMPLETE,None,{})
+
+    def test_missing_descriptor_or_notice(self):
+        for key in ['descriptor','notice']:
+            items = {'packages.json':json.dumps([dict(disk='base',descriptor='d',notice='n')]),
+                     'libraries.json':'{}','d':b'dsc','n':b'notice'}
+            del items[{'descriptor':'d','notice':'n'}[key]]
+            with self.assertRaises(ValueError):
+                c.subset(items,'base')
+
+    def test_wrong_release(self):
+        with self.assertRaisesRegex(ValueError,'Release identity'):
+            verify.checked(self.root,'0'*64)
+
+    def test_extra_output(self):
+        (self.root/'junk').touch()
+        with self.assertRaisesRegex(ValueError,'Output inventory'):
+            verify.checked(self.root,self.pin)
+
+    def test_damaged_tar(self):
+        p = self.root/c.COMPLETE
+        c.pack(p,{'a':b'original','b':b'original'})
+        p.write_bytes(p.read_bytes().replace(b'original',b'modified'))
+        with self.assertRaisesRegex(ValueError,'Damaged archive'):
+            c.check_archive(p)
+
+    def test_unsafe_member(self):
+        with self.assertRaisesRegex(ValueError,'Invalid member'):
+            c.pack(self.root/c.COMPLETE,{'../bad':b'no'})
+
+    def test_recovery(self):
+        recovery.check(self.root,self.pin)
+        recovery.create(self.root,self.backup)
+        recovery.restore(self.root,self.backup)
+        with self.assertRaises(FileExistsError):
+            recovery.create(self.root,self.backup)
+        (self.root/c.COMPLETE).write_bytes(b'X'*len(c.COMPLETE))
+        with self.assertRaisesRegex(ValueError,'Unexpected inventory'):
+            recovery.check(self.root,self.pin)
+        with self.assertRaisesRegex(ValueError,'Recovery byte mismatch'):
+            recovery.restore(self.root,self.backup)
+
+    def test_truncated(self):
+        recovery.create(self.root,self.backup)
+        self.backup.write_bytes(self.backup.read_bytes()[:-2])
+        with self.assertRaises((ValueError, c.tarfile.TarError)):
+            recovery.restore(self.root,self.backup)

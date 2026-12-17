@@ -122,3 +122,25 @@ identifies the specific test inputs without importing the material.
 Do not include them in shared archives or Pages. These different kernel
 images would require fresh corresponding-source and notice evidence.
 See the [dated record](review-history.md#2026-12-17--hardened-kernel-and-c-foundry-workloads).
+
+## Private Fast candidate
+
+[The rc.4 build](../../platform/fast-release/README.md) uses the pinned
+rc.3 source and site as intermediates. Review the actual Fast kernel,
+emulator transformations, reduced startup programs and delivered notices
+against the new inventory. Earlier approvals cannot cover changed binaries.
+The offline bundle carries its matching complete source. The separate
+source downloads are local fixtures. The owner preference for Pages and
+Releases remains subject to review of access, retention and applicable
+terms for any proposed public distribution.
+
+For local recovery use the following commands from the checkout. Keep
+both paths outside Git on private storage. Record the backup digest in
+a separate trusted location. The check compares restored members with
+the candidate and exercises the compressed stream. A same-machine copy
+does not cover loss of the machine.
+
+```sh
+python3 -B platform/fast-release/recovery.py backup "$RESULT" "$BACKUP"
+python3 -B platform/fast-release/recovery.py check "$RESULT" "$BACKUP" --digest "$DIGEST"
+```
