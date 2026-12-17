@@ -32,3 +32,5 @@ Enabled strong stack protection, seccomp, fortified source checks, SLUB with ran
 The kernel grew from 2,628,608 to 2,728,960 bytes. Two fresh browsers on the reduced Alpine disk and rebuilt BBL passed the same sequence as the [userspace comparison](python.md). Shell and whole sequence medians were 1.36 and 26.40 seconds, compared with 1.45 and 27.83 seconds on the smaller build. Peak summed renderer RSS was 677 versus 676 MiB. These samples show no obvious need to give up these protections for performance. They do not demonstrate a speedup or establish sufficient hardening for distribution.
 
 Private Image SHA-256 is `f36cd4ed613a7f414bf348c7ade85a5621f0252cf74c4d7044050ecabd4c0ee1`. Config SHA-256 is `bb04a1b1c836d76a4e4a014d8c28257aa18b6a99806888666cb3f11b0207f428`.
+
+A fresh source extraction and second build matched both the larger kernel and its config byte for byte. The make job was resumed in that fresh tree after its parent process stopped. Both files were compared directly with the first build. This verifies local repeatability with pinned inputs. Rebuilding upstream package binaries, boot security and portable timing remain separate questions.

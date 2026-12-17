@@ -61,3 +61,10 @@ The same Linux 6.1.195 source archive as the existing Fast study supplied the te
 ## Highest value follow-up for existing courses
 
 A private 51-module standard library cache on **v64 rc.4** saved 5.33 seconds on median navigation to an actual passing Chapter 38 assessment (52.38 to 47.05 s). This includes transfer and installation. All four runs passed. See the [full setup and individual results](python.md). This improvement is smaller than the RV64 first-import change. Keep the cache experimental and profile the remaining 36 s of assessment work. Preserve the much faster prepared path for normal edits.
+
+## Remaining work and decision boundaries
+
+1. **Existing runtime first.** Repeat paired rc.4 trials on a tablet and a bandwidth-limited host, using both immediate assessment and the usual edit path. Check diagnostics, reset, cross-lesson reuse and import invalidation. Compare several more cold trials before making the cache part of a build.
+2. **Separate RV64 research.** Start with the reproducible 6.1.195 build with additional hardening, rebuilt BBL and verified demand reads. Test Debian with deterministic bytecode and the original Alpine image against a wider lesson set, with identical workspace delivery. Check timekeeping, writable-state isolation, memory and quota handling. Validate both the shell and full workflows under real network delay.
+3. **Defer alternatives that lack essential capabilities.** Buildroot still needs a native compiler overlay. BSD needs loader and device work. TinyCC has not met the full compiler contract. None of these findings authorises a platform switch.
+4. **Licensing and release.** Keep these binaries private. Any candidate needs complete provenance, component-specific terms, notices, corresponding source and rebuild materials, independent review against actual release bytes and separate approval. No publication, site, course or release changes are part of this study.
