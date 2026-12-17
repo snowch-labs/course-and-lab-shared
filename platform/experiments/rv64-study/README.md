@@ -40,3 +40,5 @@ The first 256 KiB demand-loaded trace reached the shell reply in 1.82 s with 8.6
 Next measure cold repeatability, chunk size, training-set reuse, persistent cache corruption and interrupted speculative fetches. The kernel build uses the same verified Linux 6.1.195 source archive as the existing Fast study. Firmware and BSD boot interfaces are under investigation.
 
 See the [kernel and firmware log](kernel.md) for the first modern Linux boot and the OpenSBI failure.
+
+See [guest and compiler options](options.md) for the Buildroot configuration and native toolchain gap.
