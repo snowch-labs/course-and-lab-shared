@@ -362,3 +362,50 @@ The study tests, source screening, required preflight, private preview,
 release gate tests and starter browser exercise passed locally. One
 historical archive test was skipped as described above. The observations
 do not authorise distribution or change the publication hold.
+
+## 2026-12-17 — Private kernel timing and page compilation study
+
+The [experiment](../../platform/experiments/kernel-startup/README.md)
+uses the existing verified rc.3 Debian inputs and the previous private
+direct disk. No Linux, firmware, library, course or hosted asset change.
+The kernel diagnostic computes digests from the checked image in memory.
+No sample bytes, memory addresses, recordings or kernel output files
+belong in Git. Keep the original source, configuration, notices and
+replacement instructions. The previous direct disk limitations apply.
+
+The new scripts, parameter changes and tests are project work. The
+emulator experiment modifies only a scratch copy of two reviewed Rust
+files in [v64](https://github.com/speedyHKjournalist/v64) revision
+`0937c5bde65f49e890de740040a76f2d5d80faea` after the rc.3 patches.
+The [change generator](../../platform/experiments/kernel-startup/threshold.py)
+contains the original additions and minimal declaration matches. Keep
+the v86 contributors' BSD-2-Clause notice and disclaimer from LICENSE,
+LICENSE.MIT for QEMU-derived components, the SoftFloat and Zstandard
+terms and the Rust notices in licences/emulator. Both licence files
+matched the private site. No new linked dependency. The original Rust
+build, the reviewed SoftFloat and corrected Zstandard objects and all
+their licence obligations remain in scope. The harness runs privately
+with the original manifest verification and separately pinned trial
+manifests. The original delivery inventories do not cover this variant.
+
+The stock Wasm reproduced the rc.3 pin. The stock archive verifier also
+passed for inventory d92b04f0 with the embedded source and notices.
+Any adoption would require the exact source changes and rebuild recipe,
+new inventories and hashes, both profiles' full distribution and integrity
+tests, new independent review and explicit owner approvals. No redistribution
+decision follows from private timing experiments.
+
+Both experimental Rust builds matched SHA-256
+`d4596b03d4954ceca7a0dfaf537058305031b554b9ec128b6161db7a9375ed25`.
+The post-change source file pins for the private copies were
+`244ecc2429ce9f43e84e1c09b997332e5756d32d0777864702771d705690519b`
+for jit_switches.rs and
+`38e19bddba3408b5d2a6bc1757a53883970232a81fec977577f3af5804d5f321`
+for x64/pages.rs. The licence evidence covers this research scope only.
+
+Local source screening, preflight, the private preview, study tests,
+prior timing controls and starter browser exercise passed. Both trial
+profiles rejected a corrupt disk read and passed the browser acceptance
+suite. The full historical rc.2 five-archive check was skipped because
+the input set was unavailable. No hosted CI, new release assembly or
+independent distribution approval was requested.
