@@ -495,3 +495,48 @@ source, notices and inventory were reverified after restoring duplicate
 scratch copies. The unchanged inventory SHA-256 is
 `d92b04f0f41b64ce2eaa9f769095ca500f8febcf8635165804814d19e23e19e8`.
 It covers the original delivery only.
+
+## 2026-12-17 — Private v64 emulator settings on hardened LZ4
+
+[Experiment](../../platform/experiments/emulator-lz4/README.md) on
+perf/v64-lz4-emulator from 6cd8b91. This branch adds local measurement
+code, tests, settings, data and documentation under the project's MIT
+terms. The browser driver adapts the project's MIT Debian startup driver.
+No external implementation, additional dependency, compiled asset,
+course file, guest output, memory contents or session log was imported.
+No changes to production profiles, delivery materials or hosted content.
+
+- Reused the reviewed [v64 build](../../platform/experiments/kernel-startup/build.sh)
+  at 0937c5bde65f49e890de740040a76f2d5d80faea with the rc.3 patches
+  and the existing private threshold generator. The stock build and two
+  offline adjustable builds reproduced their pins. Compared LICENSE
+  and LICENSE.MIT with the private site's copies. Retain BSD-2-Clause,
+  applicable MIT, Rust, SoftFloat and Zstandard notices and obligations
+  as recorded in the kernel timing study above.
+- Rechecked both previously built hardened LZ4 images and configs for
+  equality. The original Linux, firmware, direct disk, Debian sources,
+  scripts, relinking materials and component reviews remain in scope.
+  This experiment neither rebuilds the entire distribution nor changes
+  its inventory. The existing rc.3 source and delivery inventory covers
+  the original build only.
+- C Foundry inputs remain private, rights reserved, read only and pinned
+  as in the preceding review. Maintainers must reconcile all linked
+  components, notices, corresponding source, build inputs, security and
+  delivery evidence for any future candidate. Fresh independent review,
+  protected CI and separate owner approvals remain pending. No authority
+  to distribute follows from the study.
+
+Local checks passed for source screening, the two offline core rebuilds,
+release and rc.3 preflight, private preview including tamper rejection,
+release pipeline tests, C runtime tests and starter browser exercise.
+Reverified stock rc.3 archives, embedded sources and notices against
+inventory d92b04f0f41b64ce2eaa9f769095ca500f8febcf8635165804814d19e23e19e8.
+The historical rc.2 five-archive readback was skipped for missing ASSETS.
+
+The first private preview copy ran out of temporary space. The larger
+temporary volume was mounted noexec. On that attempt the shell skipped
+the simulated GitHub executable and the real client attempted a tag
+lookup with a dummy token. The connection was refused before any upload.
+Reran the three CI test modules separately with sufficient space for
+the copy and executable scratch for the mocks. No gate, digest or
+source check was relaxed. No hosted CI or distribution approval.
