@@ -24,6 +24,8 @@ The slimmer Alpine disk assembled identically twice from checked packages. It re
 | --- | --- | --- |
 | OpenBSD 7.8 riscv64 bsd.rd | Signed SHA256 list using the fetched release key, installer instructions | No serial reply |
 | FreeBSD 15.1-RELEASE riscv64 kernel | Kernel archive digest from the HTTPS release manifest | No serial reply |
-| NetBSD riscv64 GENERIC64 daily 20261216195233Z | Compressed kernel digest against the HTTPS SHA512 list | No serial reply |
+| NetBSD riscv64 GENERIC64 daily 20261216195233Z | Compressed kernel digest against the HTTPS SHA512 list | Early kernel memory messages, no shell |
 
 These were diagnostic raw kernel probes under BBL in the same browser machine. Flattening ELF files omits normal loader setup and may bypass the intended entry point. There was no installed BSD disk. Even a booting kernel could be silent on a different console. No BSD compiler comparison was possible. In particular the [OpenBSD install guide](https://cdn.openbsd.org/pub/OpenBSD/7.8/riscv64/INSTALL.riscv64) describes QEMU with OpenSBI and U-Boot. First implement a compatible firmware, loader, console and disk environment if pursuing these systems. Raw kernel failure provides no evidence about their speed or general RV64 support. Matching an HTTPS manifest is weaker than independently authenticating a release signature. These inputs remain excluded from distribution.
+
+The first status summary missed the NetBSD console tail. Its kernel printed memory region and virtual address information before the timeout. It progressed further than the two silent probes. The Debian rerun with a rebuilt BBL and counter support reached Bash, compiled Hello twice, imported Python modules and passed the original assessment. Further isolate the emulator change from firmware and measure with the host build stopped.
