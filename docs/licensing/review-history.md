@@ -582,3 +582,36 @@ archives, embedded source and notices against inventory
 `d92b04f0f41b64ce2eaa9f769095ca500f8febcf8635165804814d19e23e19e8`.
 Historical rc.2 archive readback was skipped because ASSETS was
 unavailable. No hosted CI or public distribution.
+
+## 2026-12-17 — Private early Linux and terminal probes
+
+Maintainer investigation under platform/experiments/emulator-lz4/early.
+Original harness changes, a terminal test, documentation and selected
+numeric observations. The local launcher varies a kernel command line
+and guest RAM. No new package, binary, vendored implementation, guest
+image, published loader, external asset or change to source delivery.
+
+Checked the Linux 6.1.195 original tarball against the security inventory
+(SHA-256 `4fc0d60867bad992a0e23f419bb9957b45b5f6d4710c32f69d75b5a3f106e9dc`).
+Inspected drivers/tty/pty.c for the legacy count parameter and separate
+Unix98 path. No Linux implementation was copied. Retain Linux GPL-2.0
+terms, the syscall note, corresponding source, packaging, patches, exact
+configuration and build instructions. The pinned hardened config and
+kernel, helper archive, t10 emulator and existing two-profile obligations
+remain as in the parent studies. Keep all logs, course inputs and generated
+guest files private. The recorded numeric measurements do not include
+third-party terminal output.
+
+The owner and maintainers must revisit actual shipped inputs, security,
+source coverage, notices, access and independent review for any future
+candidate. This research grants no distribution clearance.
+
+Local checks passed for tracked sources, preflights, research probes,
+the starter, C tools, both profile browser exercises, private preview,
+tamper checks and source and binary pipeline simulations. Ran the three
+distribution CI modules separately for scratch space. Verified retained
+rc.3 archives, embedded sources, notices and external inventory
+`d92b04f0f41b64ce2eaa9f769095ca500f8febcf8635165804814d19e23e19e8`.
+Repeated in-memory assembly and CSV generation matched. Reused the
+pinned parent builds. Historical rc.2 archive readback skipped because
+ASSETS was unavailable. No hosted CI or independent release review.
