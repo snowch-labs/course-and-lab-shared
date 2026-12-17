@@ -16,6 +16,12 @@ must use v64. Validate each OS and guest combination independently.
 Browser Linux downloads have been withdrawn. The terminal example is
 unavailable. [Request source for an earlier version](licence-compliance-and-remediation.md#report-a-concern).
 
+[LZ4 Fast](../platform/experiments/emulator-lz4/fast/README.md) is the
+leading private candidate for C development. Its 256 MiB configuration
+requires workload validation per lab. Keep compiler downloads separate
+from Linux startup. Persistent reuse is experimental and off by default.
+This selection does not enable the terminal or change a release.
+
 For future runtime reviews, verify the loader, manifests, on-demand disk
 chunks and matching sources. Test real static HTTP without interception,
 including corrupted chunks and missing sources.

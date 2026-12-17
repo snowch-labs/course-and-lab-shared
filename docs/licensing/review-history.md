@@ -806,3 +806,51 @@ implementation or new dependency was imported into Git.
   Historical rc.2 real-archive readback was skipped because ASSETS
   was unavailable. No hosted run, fresh production build, independent
   release review or distribution clearance was requested or performed.
+
+## 2026-12-17 — Private LZ4 Fast validation and opt-in storage
+
+Selected [LZ4 Fast](../../platform/experiments/emulator-lz4/fast/README.md)
+for private C lab validation on perf/v64-lz4-emulator from 7fd124c.
+No release version, release workflow, hosted files, dependency, production
+default or visibility change. This entry does not clear distribution.
+
+- New harness, cache adapter, tests and documentation are original project
+  work under the repository MIT licence. Numeric observations and SHA-256
+  pins only. No third-party program text, browser storage, user identifiers,
+  generated binaries or private logs added. The [runtime inventory](../../platform/experiments/emulator-lz4/fast/inventory.json)
+  has SHA-256 90cc70d111e41c9172bd5bd71609e0b3fc81036126f0bec02d0536ad2d99caf4.
+  Both profile digests bind disk pins. The experimental store caches only
+  verified immutable runtime inputs and rechecks them before reuse.
+- Linux 6.1.195 and LZ4 use the hardened kernel evidence above. Checked
+  both retained configs and images, original Linux tar, Debian descriptor
+  and packaging. Retain exact generated configuration, decoder and built-in
+  notices, patches and compilation and installation scripts for this GPLv2
+  kernel. A stock kernel source link alone cannot cover the changed build.
+- Two new offline builds reproduced the prior indexed emulator SHA-256.
+  Compared both upstream licences to the retained site. Preserve BSD-2-Clause,
+  MIT, Rust, SoftFloat and Zstandard evidence from the opcode review. The
+  missing upstream legacy decoder test suite remains a coverage gap.
+  The firmware, private musl boot helper, repacked base and C disk retain
+  the previous source, exception, notice and relinking obligations.
+  Compression, regrouping and storage do not remove those obligations.
+  Rechecked the nine package mappings and notice files in the diagnostic
+  audit against retained source. No new linked library or modified disk.
+- Private C Foundry inputs at f2298336513007893a62746c25871af55816d7cd
+  remain rights-reserved. The existing exchange checks include LICENSE.
+  The additional practice input dist/lessons.js was matched to Git blob
+  834138dd718629e2f4f5e67728cd7ac2f23bcb00 and pinned by SHA-256 in the
+  private driver. Only the authorised test process reads the solutions,
+  which are supplied to a disposable guest. Neither fixtures nor answers
+  belong in the distribution or the reusable cache.
+- The earlier rc.3 archives are evidence for unchanged inputs only. Before
+  distribution the builder must generate and independently reproduce an
+  exact complete inventory, sources, notices, build and relinking materials
+  and a tested recovery copy. Recheck retained-source access and historical
+  remediation separately. The owner must resolve open rights and channel
+  decisions and approve distribution. A separate read-only technical review
+  of the exact commit is required. Keep the result with the private review
+  evidence and carry it into a future PR. No hosted CI or release requested.
+- Local validation covers both browser profiles, the C course suite,
+  cache failure tests, deterministic assembly and the staged repository
+  checks. See the private run record for pass/fail details. Historical
+  rc.2 real-archive readback lacks ASSETS. No new release was built.

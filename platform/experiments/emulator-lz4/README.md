@@ -6,8 +6,13 @@
 [Summary](summary.csv) · [JIT counters](counters.csv) · [Work log](PROGRESS.md)
 · [Licence record](../../../docs/licensing/review-history.md#2026-12-17--private-v64-emulator-settings-on-hardened-lz4)
 
-**Keep t10 for private performance testing. Test t16 first if a course
-must keep the existing emulator binary.** The latter was only 0.16 s
+**Current private candidate for C labs** — [LZ4 Fast](fast/README.md)
+combines the hardened guest with indexed opcode lookup and verified
+boot and compiler bundles. The t10 measurements below describe the
+earlier settings study. Distribution remains on hold.
+
+The initial comparison selected t10. Test t16 first if a course
+must keep the existing emulator binary. The latter was only 0.16 s
 behind on median shell time. The adjustable core used substantially
 less CPU and memory and got the first C result sooner on median.
 No trial reached a 5 s cold prompt or 15 renderer CPU-seconds by
