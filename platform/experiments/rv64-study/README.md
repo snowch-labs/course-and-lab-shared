@@ -55,3 +55,9 @@ The same Linux 6.1.195 source archive as the existing Fast study supplied the te
 - [Alpine, Buildroot, Debian and three BSD probes](options.md)
 - [Time-counter diagnosis and alternative compiler trials](compiler.md)
 - [Python startup and transfer to v64](python.md)
+- [Measurement boundaries, integrity checks and trial key](method.md)
+- [Individual RV64 observations](measurements.csv) and [v64 rc.4 paired observations](rc4.csv)
+
+## Highest value follow-up for existing courses
+
+A private 51-module standard library cache on **v64 rc.4** saved 5.33 seconds on median navigation to an actual passing Chapter 38 assessment (52.38 to 47.05 s). This includes transfer and installation. All four runs passed. See the [full setup and individual results](python.md). This improvement is smaller than the RV64 first-import change. Keep the cache experimental and profile the remaining 36 s of assessment work. Preserve the much faster prepared path for normal edits.

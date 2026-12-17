@@ -1,0 +1,5 @@
+trial,mode,success,nav_ready,nav_course,nav_lesson1,transfer,install,lesson1,response_MiB,peakMiB
+1,cache,True,7.395,9.709,47.713,0.04,1.618,36.342,87.344,896.6
+2,control,True,7.23,9.45,52.07,,,42.62,85.743,909.0
+3,control,True,7.39,9.348,52.682,,,43.333,85.743,903.3
+4,cache,True,7.19,9.242,46.385,0.014,1.352,35.777,87.344,892.6

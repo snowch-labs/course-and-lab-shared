@@ -24,4 +24,19 @@ The local Debian test assembled 67 pinned packages using the riscv64 main index 
 
 ## Transfer to v64
 
-The pinned rc.4 C development SquashFS contains 585 Python source files and zero pyc files. The base disk contains neither. This makes Python initialisation worth testing separately from CPU architecture. A private test using the existing guest will count cache transfer and installation in the measured interval. Keep the original checker and course contents unchanged.
+The pinned rc.4 C development SquashFS contains 585 Python source files and zero pyc files. The base disk contains neither. This makes Python initialisation worth testing separately from CPU architecture. The test below includes transfer and installation in the measured interval and leaves the course and candidate untouched.
+
+The actual rc.4 candidate was read back from the private cache. The verifier checked all four inventories and 172 package records before staging on loopback. Offline SHA-256 `04fcd4423d225d4009cb6cccdfb168aa4f8ee20d8efced51900f694cec6dca97`. The local experiment used the exact Python 3.11 interpreter and source modules from that disk. A host build imported the four modules above, captured their standard library working set, then compiled 51 modules twice with fixed filenames and checked source hashes. Both raw tar files were 1,679,360 bytes with SHA-256 `ea12d16dac168235d06bf07c8451fd91f7a66c7ee30943517c8bb94af44c6210`. There is no course code in this cache.
+
+Each fresh Chromium session used the unmodified C development profile and installed the same private course through 9p. In the experimental sessions a digest-checked additional file was sent over 9p, extracted to temporary storage and selected through PYTHONPYCACHEPREFIX. The standard library sources remain available. No cache survived the VM. The script checked that a cache file was present. It did not count individual Python cache hits.
+
+| Run order | Shell reply | Transfer and installation of cache | Assessment command | Navigation to pass |
+| --- | ---: | ---: | ---: | ---: |
+| Cache | 7.395 s | 1.658 s | 36.342 s | 47.713 s |
+| Unmodified | 7.230 s | — | 42.620 s | 52.070 s |
+| Unmodified | 7.390 s | — | 43.333 s | 52.682 s |
+| Cache | 7.190 s | 1.366 s | 35.777 s | 46.385 s |
+
+All four original assessments passed. The median went from 52.376 to 47.049 seconds, saving 5.327 seconds (10.2%). The extra 1.60 MiB increased total response bodies from 85.74 to 87.34 MiB. Median peak sampled renderer RSS was 906 versus 895 MiB. Do not infer a memory benefit from two runs. The result measures navigation straight into the original assessment. Unlike the RV64 imports experiment there were no prior Hello commands or imports.
+
+This is a limited improvement. The assessment still requires over 35 seconds after preparation. Retain the prepared edit path. Before making any change to the release, test a smaller cache and an in-image variant on real devices, check import invalidation after source updates, compare against the existing compiler preparation and profile the remaining Python, library build and link work. Bind any cache to the interpreter, source, flags and guest digests. Include the build recipe, corresponding Python sources and notices in the release review. Keep the cache out of the base profile.
