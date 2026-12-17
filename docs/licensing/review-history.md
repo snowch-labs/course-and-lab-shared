@@ -937,3 +937,16 @@ default or visibility change. This entry does not clear distribution.
 - The release maintainer must repeat CI and independent review. Previous
   holds on distribution remain. The owner must verify the reporting
   mailbox is monitored before public delivery. No hosting changes.
+
+## 2026-12-17 — Isolate the Fast replacement test
+
+- Independent review held `49e0a85` after a Python module collision in
+  the browser exercise. Fast now has a distinct driver name and a test
+  for its origin. The instructions also explain how to use the disposable
+  parent container before its build directory disappears.
+- The latest private rc.4 inventory SHA-256 is
+  `c4bdcf01da52b52c77b45f81b0bab44b6653dc93e80dae9451be61897a35627c`.
+  Only the instructions and verification sources changed. Both modified
+  profiles booted in a focused Chromium check. Require the complete test
+  run, paired packaging, recovery and fresh independent review against
+  this revision. The same owner decisions and distribution holds apply.

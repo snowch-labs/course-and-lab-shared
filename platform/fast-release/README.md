@@ -76,3 +76,27 @@ distribution, require independent review of the exact candidate, a fresh
 security review, historical case resolution, tested separate recovery and
 owner approval. Actual anonymous source delivery must be checked on the
 chosen distribution channel. Local loopback measurements do not verify it.
+
+## Keep the parent inputs available
+
+In the final Docker example from parent/BUILD.txt, keep the same image,
+mounts and disposal setting. Also mount the verified overlaid source
+tree read-only at /fast-src. In the container command, source the reviewed
+script with `. /ci/build.sh` so the child tooling paths stay in the shell.
+Keep the original package_rc3.py invocation. Append the following steps
+inside that same command before the container exits. Prepare the verified
+additional Kbuild tools as described above before the Fast rebuild.
+
+```sh
+export SITE=/work/production/result2/site
+export PARENT=/out/files/complete-corresponding-source.tar
+export CACHE=/work/new-inputs V64=/work/production/v64-2
+export BUILD=/work/production/check/build1 WORK=/work/fast
+mkdir -m 700 "$WORK"
+cd /fast-src
+# Run the rebuild, compare, browser and relink commands above here.
+```
+
+The overlaid tree needs the detached Fast output pin. The unchanged parent
+recipe keeps its original pin. The private /work directory disappears at
+container exit. Never export historical binaries or attach credentials.

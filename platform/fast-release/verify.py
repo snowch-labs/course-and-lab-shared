@@ -13,7 +13,7 @@ import tempfile
 from threading import Thread
 from urllib.request import build_opener, ProxyHandler
 import candidate as c
-import replacement
+import fast_replacement as replacement
 from candidate import HERE, COMPLETE, OFFLINE, PROFILES, VERSION, require, sha
 
 

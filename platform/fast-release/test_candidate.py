@@ -85,3 +85,7 @@ class CandidateTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'Stale emulator'):
                 c.check_emulator(web,manifest)
             record[field] = original
+
+    def test_replacement_driver_origin(self):
+        self.assertEqual(Path(verify.replacement.__file__).resolve(),c.HERE/'fast_replacement.py')
+        self.assertTrue(callable(verify.replacement.modified))
