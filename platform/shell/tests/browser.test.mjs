@@ -420,3 +420,45 @@ test('Manuals at 360 px and desktop, light and dark: panel fits, controls wrap; 
     await context.close();
   }
 });
+
+test('a lesson reports preparation in the header and queues the edited source on one machine', {skip, timeout: 60000}, async t => {
+  const {directory} = await demo(t), server = await serve(t);
+  server.use(join(directory, 'a'));
+  const browser = await launch(t), page = await browser.newPage();
+  await page.goto(server.url + '#one');
+  await page.waitForFunction(() => window.shellDemoCodeRunner);
+  await page.evaluate(async () => {
+    const {machineBackend} = await import('./backends.mjs');
+    const runner = window.shellDemoCodeRunner;
+    window.calls = [];
+    runner.makeWorker = machineBackend(() => ({
+      async boot() { window.calls.push('boot'); },
+      preparation: {
+        fingerprint: () => '0'.repeat(64),
+        async build(id, {stage}) {
+          window.calls.push(id);
+          stage('Installing the sample library…', 'starting');
+          await new Promise(resolve => { window.finishInstall = resolve; });
+          return id;
+        },
+        verify: (id, receipt) => id === receipt,
+      },
+      async exec({source}) { window.calls.push(source); return {stdout: source}; },
+      destroy() {},
+    }));
+    runner.prepareLesson('sample');
+  });
+  assert.deepEqual(await page.evaluate(() => window.calls), []);
+  await page.locator('#code-runner-open').click();
+  await page.locator('[data-runner-start]').click();
+  await page.waitForFunction(() => window.finishInstall);
+  assert.equal(await page.locator('[data-intro-status]').textContent(), 'Installing the sample library…');
+  await page.keyboard.press('Escape');
+  assert.match(await page.locator('#code-runner-summary').textContent(), /Installing the sample library/);
+  await page.locator('#source').fill('edited');
+  await page.locator('#run').click();
+  assert.deepEqual(await page.evaluate(() => window.calls), ['boot', 'sample']);
+  await page.evaluate(() => window.finishInstall());
+  await page.waitForFunction(() => document.querySelector('#run-output').textContent === 'edited');
+  assert.deepEqual(await page.evaluate(() => window.calls), ['boot', 'sample', 'edited']);
+});

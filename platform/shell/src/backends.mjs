@@ -13,6 +13,8 @@ const defaultStages = {
   booting: 'Starting the machine…',
   restoring: 'Restoring the machine…',
   running: 'Running…',
+  preparing: 'Preparing lesson files…',
+  checking: 'Checking lesson files…',
 };
 
 // Adapts an emulated machine to the port interface. createMachine() returns:
@@ -69,8 +71,50 @@ class MachinePort {
       const restoring = typeof this.machine.restore === 'function';
       this.post({stage: restoring ? this.text.restoring : this.text.booting, phase: 'starting', wasmBytes: this.memory()});
       await (restoring ? this.machine.restore(this.context) : this.machine.boot(this.context));
+      this.booted = true;
     })();
     return this.started;
+  }
+  // One replaceable installation per machine. Keep its receipt outside
+  // guest storage. No editor data or commands cross this interface.
+  async ensureLesson(id) {
+    const plan = this.machine.preparation;
+    if (typeof id !== 'string' || !/^[a-z0-9][a-z0-9._-]{0,95}$/.test(id)) {
+      throw new TypeError('Invalid preparation id.');
+    }
+    if (!plan) throw new Error('This machine cannot prepare lessons.');
+    const context = this.context;
+    const {signal, stage} = context;
+    const fingerprint = async () => {
+      signal.throwIfAborted();
+      const key = await plan.fingerprint(id, context);
+      signal.throwIfAborted();
+      if (typeof key !== 'string' || !/^[a-f0-9]{64}$/.test(key)) {
+        throw new Error('Expected a SHA-256 lesson fingerprint.');
+      }
+      return key;
+    };
+    const verify = async receipt => {
+      stage(this.text.checking, 'starting');
+      signal.throwIfAborted();
+      const valid = await plan.verify(id, receipt, context);
+      signal.throwIfAborted();
+      if (typeof valid !== 'boolean') throw new Error('Invalid lesson verification result.');
+      return valid;
+    };
+    const key = await fingerprint();
+    if (this.installed?.id === id && this.installed.key === key &&
+        await verify(this.installed.receipt)) return;
+
+    this.installed = null;
+    stage(this.text.preparing, 'starting');
+    signal.throwIfAborted();
+    const receipt = await plan.build(id, context);
+    signal.throwIfAborted();
+    if (receipt == null || !await verify(receipt) || await fingerprint() !== key) {
+      throw new Error('Lesson files changed or failed verification.');
+    }
+    this.installed = {id, key, receipt};
   }
   postMessage(data) {
     // Requests are serial, as in a worker: CodeRunner sends one at a time.
@@ -79,9 +123,13 @@ class MachinePort {
   async handle(data) {
     if (this.controller.signal.aborted) return;
     const {type, runId} = data ?? {};
-    try { await this.start(); }
-    catch (error) {
-      this.post({error: String(error?.message ?? error), runId, runtimeLoad: true, wasmBytes: this.memory()});
+    try {
+      await this.start();
+      if (!this.controller.signal.aborted && data?.preparationId != null) {
+        await this.ensureLesson(data.preparationId);
+      }
+    } catch (error) {
+      this.post({error: String(error?.message ?? error), runId, runtimeLoad: !this.booted, wasmBytes: this.memory()});
       return;
     }
     if (this.controller.signal.aborted) return;
@@ -89,6 +137,7 @@ class MachinePort {
     this.post({stage: this.text.running, phase: 'running', wasmBytes: this.memory()});
     let result;
     try {
+      this.controller.signal.throwIfAborted();
       result = await this.machine.exec(data, this.context);
     } catch (error) {
       this.post({error: String(error?.message ?? error), runId, runtimeLoad: false, wasmBytes: this.memory()});
@@ -103,6 +152,7 @@ class MachinePort {
   }
   terminate() {
     this.controller.abort();
+    this.installed = null;
     this.destroy();
   }
 }

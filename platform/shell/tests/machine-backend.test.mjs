@@ -107,3 +107,142 @@ test('the worker backend constructs a module worker for the given URL',()=>{
  try{workerBackend(new URL('https://example.org/run-worker.mjs'))();}finally{globalThis.Worker=saved;}
  assert.deepEqual(made,[['https://example.org/run-worker.mjs',{type:'module'}]]);
 });
+
+function lessonFixture(options={}) {
+  const machines=[],events=[];
+  function create(){
+    const machine={
+      key:'a'.repeat(64), disk:null, builds:0, execs:[], destroyed:0,
+      async boot(){events.push('boot');},
+      preparation:{
+        async fingerprint(id){events.push('fingerprint '+id);return machine.key;},
+        async build(id,{stage,signal}){
+          events.push('build '+id);
+          const receipt=id+'-'+(++machine.builds);
+          stage('Installing '+id,'starting');
+          await options.build?.(machine,signal);
+          machine.disk=receipt;
+          return receipt;
+        },
+        async verify(id,receipt){
+          events.push('verify '+id);
+          return options.verify ? options.verify(machine) : receipt===machine.disk;
+        },
+      },
+      async exec(request){
+        machine.execs.push(request);
+        return {stdout:request.source};
+      },
+      destroy(){machine.destroyed++;},
+    };
+    machines.push(machine);
+    return machine;
+  }
+  const runner=new CodeRunner({createBackend:machineBackend(create),...options.clock});
+  runner.configure('',{source:'never execute on Start'});
+  const run=source=>{
+    const replies=[];
+    runner.execute({},'',{source},reply=>replies.push(reply));
+    return replies;
+  };
+  return {runner,machines,events,run};
+}
+
+test('selection is lazy, preparation reports progress and every submission executes fresh',async t=>{
+  const {runner:r,machines,events,run}=lessonFixture();
+  t.after(()=>r.release());
+  const messages=[];
+  r.addEventListener('change',()=>messages.push(r.reason));
+  assert.throws(()=>r.prepareLesson('../lib'),TypeError);
+  r.prepareLesson('lib');await settle();
+  assert.equal(machines.length,0);
+  r.start();await settle();
+  const [m]=machines;
+  assert.equal(r.completedRuns,0);assert.equal(r.lastRunMs,null);
+  assert.equal(m.execs.length,0);
+  assert.ok(messages.includes('Installing lib'));
+  const first=run('one');await settle();
+  r.prepareLesson(null);
+  r.prepareLesson('lib');await settle();
+  const next=run('edited');await settle();
+  assert.equal(first.at(-1).stdout,'one');assert.equal(next.at(-1).stdout,'edited');
+  assert.equal(m.builds,1);assert.equal(m.execs.length,2);
+  assert.equal(events.filter(e=>e==='verify lib').length,4);
+  assert.equal(r.boots,1);assert.equal(r.completedRuns,2);
+});
+
+test('a direct Run prepares, repairs damaged output and rebuilds changed inputs per VM',async t=>{
+  const {runner:r,machines,run}=lessonFixture();
+  t.after(()=>r.release());
+  r.prepareLesson('lib');run('cold');await settle();
+  const [m]=machines;
+  m.disk='damaged';run('repair');await settle();
+  assert.equal(m.builds,2);
+  m.key='b'.repeat(64);run('changed');await settle();
+  assert.equal(m.builds,3);assert.equal(m.execs.length,3);
+  r.release();run('reset');await settle();
+  assert.equal(machines[1].builds,1);assert.equal(m.destroyed,1);
+});
+
+test('navigation coalesces, a waiting Run keeps its own recipe, later selection prepares next',async t=>{
+  const hold=deferred();
+  const {runner:r,machines,events,run}=lessonFixture({build:()=>hold.promise});
+  t.after(()=>r.release());
+  r.prepareLesson('first');r.start();await settle();
+  r.prepareLesson('unused');r.prepareLesson('second');
+  const replies=run('mine');
+  assert.match(run('other')[0].error,/in progress/);
+  r.prepareLesson('third');hold.resolve();await settle();
+  assert.equal(replies.at(-1).stdout,'mine');
+  assert.deepEqual(events.filter(e=>e.startsWith('build')),['build first','build second','build third']);
+  assert.equal(machines[0].execs[0].preparationId,'second');
+  assert.equal(machines[0].execs.length,1);assert.equal(r.completedRuns,1);
+});
+
+test('stop during background work aborts the installation and queued Run',async()=>{
+  const hold=deferred();let signal;
+  const {runner:r,machines,events,run}=lessonFixture({build:(_,s)=>{signal=s;return hold.promise;}});
+  r.start();await settle();r.prepareLesson('lib');await settle();
+  const replies=run('cancel');r.release();hold.resolve();await settle();
+  assert.equal(signal.aborted,true);assert.equal(replies.at(-1).cancelled,true);
+  assert.equal(machines[0].destroyed,1);assert.equal(machines[0].execs.length,0);
+  assert.ok(!events.includes('verify lib'));assert.equal(r.state,'stopped');
+});
+
+test('failure, unstable inputs or unverifiable builds fail closed and allow a fresh retry',async()=>{
+  for(const failure of [
+    {build:()=>{throw Error('install failed');}},
+    {build:m=>{m.key='f'.repeat(64);}},
+    {verify:()=>false},{verify:()=>undefined},{verify:()=>{throw Error('bad signature');}},
+  ]){
+    const {runner:r,machines,run}=lessonFixture(failure);
+    r.prepareLesson('lib');r.start();const waiting=run('blocked');await settle();
+    assert.ok(waiting.at(-1).error);assert.equal(r.state,'stopped');
+    assert.equal(machines[0].destroyed,1);assert.equal(machines[0].execs.length,0);
+    delete failure.build;delete failure.verify;
+    const retry=run('retry');await settle();
+    assert.equal(retry.at(-1).stdout,'retry');assert.equal(r.boots,2);r.release();
+  }
+});
+
+test('machine without preparation cannot accidentally execute a dependent request',async()=>{
+  const {runner:r,machines}=harness(),replies=[];
+  r.prepareLesson('unknown');r.execute({},'',{source:'blocked'},reply=>replies.push(reply));await settle();
+  assert.match(replies.at(-1).error,/cannot prepare/);
+  assert.equal(machines[0].execs.length,0);assert.equal(r.state,'stopped');
+});
+
+test('a speculative install keeps the old idle deadline and times out safely',async()=>{
+  let now=0;
+  const clock={idleMs:1000,now:()=>now};
+  const {runner:r,machines}=lessonFixture({clock});
+  r.start();await settle();now=800;r.prepareLesson('lib');await settle();
+  assert.equal(r.deadline,1000);
+  now=1000;r.checkIdle();assert.equal(machines[0].destroyed,1);
+  const hold=deferred();
+  const {runner,run}=lessonFixture({build:()=>hold.promise,clock:{timeoutMs:20}});
+  runner.prepareLesson('lib');runner.start();const replies=run('never');
+  await new Promise(resolve=>setTimeout(resolve,40));
+  assert.match(replies.at(-1).error,/within/);assert.equal(runner.state,'stopped');
+  hold.resolve();await settle();assert.equal(runner.completedRuns,0);
+});

@@ -30,7 +30,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "21003c65644a2c9ce88bb742602d561c777a82eac98343e0ffb3b71487cd38e1",
+      "sha256": "09f1fc5aaf5b0e585c078d04fe901212392ae35b03f8bfbaa796475f268302a9",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -123,8 +123,8 @@
     "src/backends.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "f51cd33781d737b3aead8c10c31a510446a162719aa2b7003c3b898bc525bbc7",
-      "how": "NEW: backend factories. workerBackend(url) wraps new Worker; machineBackend(createMachine) adapts boot/restore, exec and destroy to the worker message protocol."
+      "sha256": "3e61f0189d645f4c9eb73fed448df9c5afa9843434dd4dcb74a436ca7c6a09c9",
+      "how": "NEW: backend factories. workerBackend(url) wraps new Worker; machineBackend(createMachine) adapts boot/restore, exec and destroy to the worker message protocol. Verify an optional lesson installation per machine and rebuild stale dependencies."
     },
     "src/build-offline.mjs": {
       "kind": "extracted",
@@ -138,11 +138,11 @@
     "src/code-runner-host.mjs": {
       "kind": "extracted",
       "source": "src/code-runner-host.mjs",
-      "sha256": "93eefa493c6535698b26064ae0d11cc49779884d123f5558c89fded45f5227ff",
+      "sha256": "6a1ca2502587e8260e188d817deffde6db4ff012e7929b955db4101f28d0ecd7",
       "sourceSha256": "794f9cf8e7fd180f0212beabe254ce3d357e024b862ad2fbeee235882b5fda14",
       "identicalToSource": false,
       "identicalAtMainHead": true,
-      "how": "Wrapped as mountCodeRunner({...}); app id, backend factory, save hook, embedded test, global name, header targets, editor selector, Run label, introduction version, storage keys, URL parameters, timeout, messages and all panel and introduction text become configuration. Defaults are course-neutral; the course strings are in presets/cuda-python-lab.mjs. Local helper text() renamed put()."
+      "how": "Wrapped as mountCodeRunner({...}); app id, backend factory, save hook, embedded test, global name, header targets, editor selector, Run label, introduction version, storage keys, URL parameters, timeout, messages and all panel and introduction text become configuration. Defaults are course-neutral; the course strings are in presets/cuda-python-lab.mjs. Local helper text() renamed put(). Show machine preparation progress in the introduction and status announcement."
     },
     "src/code-runner-settings.mjs": {
       "kind": "extracted",
@@ -165,11 +165,11 @@
     "src/code-runner.mjs": {
       "kind": "extracted",
       "source": "src/code-runner.mjs",
-      "sha256": "88f9fa0065bc5802797d4f82549ea3fbc7c89fd82150f38d5571455518db9bd9",
+      "sha256": "c85dc14b0a7fc8c7ee42e225295202604b32fd690029f627d12406386ee4b380",
       "sourceSha256": "7ac9f26b366a057fba43e7cfbd67c730263b494b809fc0345c027077bb556b84",
       "identicalToSource": false,
       "identicalAtMainHead": true,
-      "how": "Added the createBackend option (makeWorker still accepted) and a messages table; the time-limit text is derived from timeoutMs. The Python-specific prepared message moved to the preset."
+      "how": "Added the createBackend option (makeWorker still accepted) and a messages table; the time-limit text is derived from timeoutMs. The Python-specific prepared message moved to the preset. Select a recipe without booting and prioritise a queued Run over background preparation."
     },
     "src/config.mjs": {
       "kind": "new",
@@ -291,8 +291,8 @@
     "tests/browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "7a06f9ca9da23c37b514f88cdb43e94bbc6cc7e01ff825eaf62b68aa9a4376ea",
-      "how": "NEW: browser journeys on the demo with the preinstalled Playwright."
+      "sha256": "14a61379b8e8843babdc2f76234774f5bbf5b5705d0ff3890b8166075f69ccf7",
+      "how": "NEW: browser journeys on the demo with the preinstalled Playwright. Exercise preparation progress and an edited submission during installation."
     },
     "tests/code-runner.test.mjs": {
       "kind": "extracted",
@@ -321,8 +321,8 @@
     "tests/machine-backend.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "ce827b1ef838aa5d5a99972c89fcf064aad3aa3b8503182c3402f80481b5b5a3",
-      "how": "NEW: machine-adapter tests with a fake machine."
+      "sha256": "056ad012a88893b02d93037838bc24c22f118b7a08253f3fbf12bc9c58782cf4",
+      "how": "NEW: machine-adapter tests with a fake machine. Cover lazy selection, verification, reuse, invalidation, cancellation and failure."
     },
     "tests/manifest.test.mjs": {
       "kind": "new",

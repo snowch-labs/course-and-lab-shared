@@ -854,3 +854,23 @@ default or visibility change. This entry does not clear distribution.
   cache failure tests, deterministic assembly and the staged repository
   checks. See the private run record for pass/fail details. Historical
   rc.2 real-archive readback lacks ASSETS. No new release was built.
+
+## 2026-12-17 — Shared lesson preparation and private library check
+
+- The shared shell changes, test adapter, test cases and documentation are
+  project work under the repository MIT licence. Existing attribution and
+  origin records remain in the [shell inventory](../../platform/shell/manifest.json).
+  No new dependencies, third-party code, fonts, binaries or notices were
+  imported. Recheck the inventory and staged source screening on every change.
+- The [loopback test](../../platform/experiments/lesson-preparation/README.md)
+  requires separately authorised private inputs. C Foundry retains its own
+  copyright and all-rights-reserved notice. The test reads it locally.
+  Generated programs, course files, temporary changes and the instrumented
+  page stay outside the tracked tree. The test selects the existing GCC
+  archive and symbol wrappers in the same guest. It changes no distributed
+  linkage, source offering, loader pin or release artifact.
+- This is a shell feature and a test of existing inputs. No release build,
+  publication, hosted CI or distribution approval is requested. The owner
+  must review course adoption separately. Existing licensing and retention
+  decisions remain open where previously recorded. Before any distribution,
+  repeat full verification and independent review on the exact candidate.
