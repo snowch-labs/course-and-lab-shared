@@ -11,6 +11,7 @@ permission to ship a course, mirror, runtime or source supplement.
 | What blocks Linux rc.3 on Pages? | [Rights, delivery work and project safeguards](rc3-pages.md) · [Browser examples](source-distribution.md#browser-examples) |
 | Could we host JSLinux x86-64? | [Emulator and guest rights](../../platform/experiments/linux-compare/SELF-HOST.md) · [Private v64 comparison](../../platform/experiments/linux-compare/README.md) |
 | What changed in the Debian startup tests? | [Private setup and linking evidence](review-history.md#2026-12-17--debian-startup-performance-probes) |
+| How was the public terminal studied? | [Black-box evidence and limits](../../platform/experiments/jslinux-study/README.md) |
 | Where should source be offered? | [Licence provisions, distribution examples and tests](source-distribution.md) |
 | What happens if we make a mistake? | [Enforcement and reinstatement](enforcement.md) |
 | Who still needs to decide what? | [Decisions and open risks](decisions.md) |

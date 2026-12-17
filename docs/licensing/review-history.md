@@ -329,3 +329,36 @@ space copying the historical review site. We reran the unchanged checks
 with sufficient scratch space. Full readback of the historical rc.2
 five-archive set remains separate because those files are unavailable
 as a set here.
+
+## 2026-12-17 — Public terminal timing controls
+
+The [black-box study](../../platform/experiments/jslinux-study/README.md)
+adds original measurement scripts, tests, command inputs, documentation
+and numerical facts under the project terms. The reference remains an
+external service. No implementation, page resource, guest file, third-party
+package, notice or licence was imported. The new CPU control is original
+and executes only in fresh disposable guests. No new linked library or
+distribution dependency was introduced. The host-only XZ test uses Python's
+standard library in memory. Its decoded kernel never enters an export.
+
+A separate observer checked public terminal facts. A v64-only investigator
+checked local kernel provenance and a separate technical review challenged
+the timing and rights claims. The recorded limits cover the browser
+metadata, unequal input paths, delayed byte snapshots and clock origins.
+The [self-host assessment](../../platform/experiments/linux-compare/SELF-HOST.md)
+and the previous Debian linking review remain applicable. Preserve the
+existing source, notices, firmware review and replacement rights. A
+new kernel, new decoder or alternative guest requires fresh input, source
+and licence review. The owner retains all adoption, hosting and publication
+decisions. No release review or approval is implied.
+
+The original rc.3 archive verifier passed for inventory
+`d92b04f0f41b64ce2eaa9f769095ca500f8febcf8635165804814d19e23e19e8`,
+including embedded source and notice checks. This covers the unchanged
+candidate only. The private trial disk reproduced its pin. Historical
+rc.2 full archive readback remains unavailable here.
+
+The study tests, source screening, required preflight, private preview,
+release gate tests and starter browser exercise passed locally. One
+historical archive test was skipped as described above. The observations
+do not authorise distribution or change the publication hold.
