@@ -540,3 +540,45 @@ lookup with a dummy token. The connection was refused before any upload.
 Reran the three CI test modules separately with sufficient space for
 the copy and executable scratch for the mocks. No gate, digest or
 source check was relaxed. No hosted CI or distribution approval.
+
+## 2026-12-17 — Private translation, module and disk loading probes
+
+[Follow-up](../../platform/experiments/emulator-lz4/followup/README.md)
+from e1f07c9. Changes comprise experimental settings, original project
+MIT scripts and tests adapted from the parent study, observations and
+a reviewed list of numeric disk indices with the manifest digest. No
+third-party binary or replacement source is committed. The tablet
+recording informed the target only. No implementation from the public
+comparison service or private lesson materials was used in the probes.
+
+The same v64 revision 0937c5bde65f49e890de740040a76f2d5d80faea,
+rc.3 inputs and two-file threshold experiment remain in scope. The
+additional [generator](../../platform/experiments/emulator-lz4/followup/expand.py)
+edits the table capacity and slot mask in a pinned private copy of
+src/rust/x64/paging.rs. The isolated Rust unit runner uses verified
+definitions from state.rs and the upstream paging tests only in
+temporary directories. The test collision stride is adjusted to match
+the table. Both independent offline builds matched the same new pin.
+LICENSE and LICENSE.MIT matched the staged originals. The parent
+emulator, Rust, SoftFloat, Zstandard, firmware and guest obligations
+still apply. The larger module has no production approval or source
+archive of its own. Retain its inputs, licence notices, exact change
+generator, patches, build and installation instructions for review.
+
+All speculative loads go through the existing size and digest checks.
+The private cache and delay simulation do not change any published
+policy, asset or source location. The plan applies solely to the
+experimental C manifest. Maintainers must review a future candidate's
+actual linked components, source coverage, notices and security,
+commission independent review, and obtain the necessary approvals
+before any distribution. No independent release clearance is implied.
+
+Local source screening, stock release and rc.3 preflights, private
+preview and tamper checks, starter browser exercise, C tests, source
+and binary pipeline simulations, study tests and both guest profiles
+passed. Used the same split CI module invocation as the parent study,
+with executable scratch for the mock tools. Verified original rc.3
+archives, embedded source and notices against inventory
+`d92b04f0f41b64ce2eaa9f769095ca500f8febcf8635165804814d19e23e19e8`.
+Historical rc.2 archive readback was skipped because ASSETS was
+unavailable. No hosted CI or public distribution.
