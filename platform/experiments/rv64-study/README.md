@@ -42,3 +42,5 @@ Next measure cold repeatability, chunk size, training-set reuse, persistent cach
 See the [kernel and firmware log](kernel.md) for the first modern Linux boot and the OpenSBI failure.
 
 See [guest and compiler options](options.md) for the Buildroot configuration and native toolchain gap.
+
+Read the [same-disk kernel comparison and storage results](performance.md). The next checks cover prefetch, persistence and other guests.
