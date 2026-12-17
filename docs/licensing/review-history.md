@@ -703,3 +703,42 @@ embedded sources and notices against inventory SHA-256
 `d92b04f0f41b64ce2eaa9f769095ca500f8febcf8635165804814d19e23e19e8`.
 Historical rc.2 archive readback skipped without ASSETS. No hosted CI,
 new production build, independent release clearance or publication.
+
+## 2026-12-17 — Private diagnostic guest and profiling probes
+
+[Experiment and evidence](../../platform/experiments/emulator-lz4/diagnostic/README.md)
+based on 102c4d4. Original project code, tests and numeric observations
+use the repository MIT licence. No new third-party tracing tools or
+libraries imported. The helper uses the guest's existing compiler,
+system headers, process accounting and Linux trace interface for its
+own child processes. No external workloads or public services involved.
+The helper stays private. Two disposable guests produced byte-identical
+16,520-byte dynamically linked binaries. readelf reported only libc.so.6.
+The source SHA-256 is
+`9acf036b213110a3f35efc7e70a4166c421ace858d2109e6e7a9ca8f1d9175c4`.
+Binary SHA-256 is
+`68973ab5972180dd490ef732745fc926f050aa6857374b9c630477e71459696b`.
+
+The focused evidence check compared nine Debian C package notices
+with the retained matching source archive and checked each mapped
+descriptor's SHA-256 parts. This includes GCC defaults, GCC 12 and
+its runtime exception materials, binutils, Linux userspace headers
+and glibc development and runtime materials. Both prior emulator
+notice comparisons and both adjustable core digests matched. Existing
+kernel, guest and emulator provenance and licensing conditions remain.
+The helper, experimental build and private profiles are outside
+the original distribution inventory. No binary, raw trace, symbol
+table or third-party code is added to Git. This is not a distribution
+clearance. Before any release, maintainers and the owner must reassess
+all source, notices, linkage and rebuild obligations, perform full
+production verification and independent review of the exact candidate
+and obtain separate approval.
+
+Passed the local tracked-source checks, private preview, distribution
+tests, both preflights, study tests, C and template checks, and source
+and binary pipeline simulations. The distribution CI modules ran in
+three groups to keep temporary copies in separate scratch. Verified
+the retained rc.3 distribution and embedded evidence against SHA-256
+`d92b04f0f41b64ce2eaa9f769095ca500f8febcf8635165804814d19e23e19e8`.
+Historical rc.2 archive readback skipped without ASSETS. No hosted
+CI, fresh production build, release review or publication.
