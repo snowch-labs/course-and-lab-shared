@@ -27,3 +27,32 @@ after the original Wasm build. Keep all rights to modify and replace LGPL
 libraries and to debug those modifications. Use a separate development
 copy and trust anchors for modified builds. Production checks deliberately
 reject changes to pinned bytes.
+
+For a private licence report or missing source email chsnow123@gmail.com.
+The source directories build/, review/ and recipe/ contain parent inputs
+and historical evidence. In particular review/object-terms.json describes
+earlier static executables, and review/wasm-evidence.json the parent Wasm.
+For this version use packages.json, libraries.json, obligations.json,
+licences/emulator/manifest.json and fast-evidence/wasm-evidence.json.
+The latter records detected Rust paths and matching notices. It cannot
+identify every linked component. Retain the original Rust library notices,
+SoftFloat, Zstandard, emulator and firmware terms and patches.
+
+Replacing a shared library locally
+Use a private copy, never edit the reviewed release. Join the numbered
+base blocks in numeric order and check the original digests. Unpack with
+unsquashfs, install your compatible modified library preserving paths,
+links, ownership and permissions and repack with mksquashfs as shown in
+small-linux/images.py. Keep the original disk alignment. See replace_disk
+in platform/fast-release/replacement.py for a working example. Re-split at
+the original chunk size, update the layer size and all chunk SHA-256 values
+in every affected manifest. Update both SHA-256 and byte length for each
+changed manifest in the local profiles.mjs inventory. Keep the modified
+loader as your separate local trust root. Omit the old packs directory
+and serve HTTP 404 for optional boot and GCC pack requests. The loader
+then verifies individual disk blocks. Never serve packs for another disk.
+Regenerate local inventories and retain the modified sources. Keep local
+development copies separate from release verification and publication.
+The private replacement test changes only the libc banner in a temporary
+copy and runs that library under both profiles. Follow parent/BUILD.txt
+for kmod relinking and the matching Debian source for library rebuilding.

@@ -919,3 +919,21 @@ default or visibility change. This entry does not clear distribution.
   licensing and security review, resolution of historical issues, verified
   separate recovery and specific distribution approval. Record the checks
   and independent verdict against the final revision before proceeding.
+
+## 2026-12-17 — Correct Fast emulator inventory and replacement path
+
+- The independent technical reviewer held the preceding private inventory
+  at `b43932e`. Its learner-facing manifest retained the parent Wasm
+  digest, length and optional peripherals. The parent evidence was
+  ambiguous, the replacement instructions omitted pack handling and
+  manifest sizes, and the private reporting route was missing.
+- The superseding private inventory SHA-256 is
+  `e540fd5da8829f99152823a3a1c32df2d280a7d49f27271d22fe1b2692711cfc`.
+  Preserve the original manifest under parent/. Match the four delivered
+  emulator and firmware files, current Rust trace, matching notice and
+  237 terms records. The library replacement exercise uses a private
+  modified libc banner with fresh manifest pins and verified demand reads.
+  It is separate from the source-level kmod relinking exercise.
+- The release maintainer must repeat CI and independent review. Previous
+  holds on distribution remain. The owner must verify the reporting
+  mailbox is monitored before public delivery. No hosting changes.

@@ -9,3 +9,6 @@ settings. Retain the full source, patch sequence and Rust materials.
 The init, setup and supervisor use musl 1.2.3. Preserve INIT-NOTICES.txt,
 SETUP-NOTICES.txt and their file-level credits. The prior init notice is
 kept as supplementary attribution. See packages.json and obligations.json.
+
+For private licence reports or missing source email chsnow123@gmail.com
+with the subject “Snowch Labs licence report” and the version or URL.

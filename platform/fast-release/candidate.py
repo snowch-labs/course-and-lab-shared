@@ -8,6 +8,9 @@ import os
 from pathlib import Path
 import sys
 import tarfile
+import tempfile
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"correspondence"))
+import wasm_trace
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -109,12 +112,57 @@ def inputs():
     return {'fast/'+k:ROOT/k for k in paths}
 
 
+EMULATOR = 'licences/emulator/manifest.json'
+RUST_NOTICE = 'licences/emulator/rust/COPYRIGHT-library.html'
+CONTACT = 'chsnow123@gmail.com'
+
+
+def record(data):
+    return dict(bytes=len(data) if isinstance(data,bytes) else data.stat().st_size,sha256=sha(data))
+
+
+def check_emulator(web, manifest):
+    names = {'v86.wasm','libv86.mjs','seabios.bin','vgabios.bin'}
+    require(manifest['outputs']=={k:record(web[k]) for k in names}, 'Stale emulator output')
+    for name, value in manifest['firmware'].items():
+        require(sha(web[name])==value['sha256'], 'Firmware drift')
+
+
+def emulator(items, web):
+    before = items['parent/'+EMULATOR] = items[EMULATOR]
+    require(sha(before)==sha(web[EMULATOR]), 'Parent emulator mismatch')
+    m = json.loads(before)
+    for k in ('v86-bochs-vga.js','v86-e1000.js','v86-ne2k.js'):
+        require(k not in web, 'Unexpected peripheral output')
+        del m['outputs'][k]
+    m['outputs']['v86.wasm'] = record(web['v86.wasm'])
+    m['outputs_note'] = ('Browser Linux '+VERSION+' distributed emulator files. Parent build outputs '
+                         'and unused peripheral records are preserved under parent/ in source. '
+                         'Apply kernel-startup/threshold.py and emulator-lz4/opcode/index.py index '
+                         'after the parent patches. See BUILD.txt.')
+    check_emulator(web,m)
+    items[EMULATOR] = web[EMULATOR] = encode(m)
+    web['terms.sha256'] = replace(web['terms.sha256'].read_text(),sha(before)+'  '+EMULATOR,
+                                  sha(web[EMULATOR])+'  '+EMULATOR).encode()
+    with tempfile.TemporaryDirectory() as temp:
+        root = Path(temp)
+        for k in (EMULATOR, RUST_NOTICE, 'v86.wasm'):
+            (root/k).parent.mkdir(parents=True,exist_ok=True)
+            data = web[k]
+            (root/k).write_bytes(data if isinstance(data,bytes) else data.read_bytes())
+        current = wasm_trace.evidence(root)
+    parent = json.loads(items['review/wasm-evidence.json'])
+    require(current==dict(parent, wasm=sha(web['v86.wasm'])), 'Unexpected Wasm linkage')
+    items['fast-evidence/wasm-evidence.json'] = encode(current)
+
+
 def materials(parent, helpers, web):
     require(sha(parent) == PARENT, 'Wrong parent complete source')
     with tarfile.open(parent,'r:') as tar:
         items = {m.name:tar.extractfile(m).read() for m in tar}
     require(items.pop('SHA256SUMS') == sums(items), 'Parent inventory')
     items.update(inputs())
+    emulator(items,web)
     items['parent/BUILD.txt'] = items['BUILD.txt']
     items['parent/NOTICE.txt'] = items['NOTICE.txt']
     items['parent/INIT-NOTICES.txt'] = items['INIT-NOTICES.txt']
@@ -190,6 +238,8 @@ def page(web, sources, offline):
         ' · <a href="packages.json">Packages</a> · <a href="BUILD.txt">Build and extraction</a>'
         ' · <a href="INIT-NOTICES.txt">Init</a> · <a href="SETUP-NOTICES.txt">Setup</a>'
         + ''.join(links) + '<pre>' + html.escape(web['NOTICE.txt'].decode()) + '</pre></html>').encode()
+    require(CONTACT.encode() in web['NOTICE.txt'] and CONTACT.encode() in web['index.html'],
+            'Missing reporting route')
     web.pop('SHA256SUMS',None)
     web['SHA256SUMS'] = sums(web)
 

@@ -144,3 +144,9 @@ does not cover loss of the machine.
 python3 -B platform/fast-release/recovery.py backup "$RESULT" "$BACKUP"
 python3 -B platform/fast-release/recovery.py check "$RESULT" "$BACKUP" --digest "$DIGEST"
 ```
+
+For the corrected Fast inventory, use fast-evidence/wasm-evidence.json
+for current Rust paths and verify the learner-facing emulator manifest
+against actual shipped files. Keep the historical trace separately.
+Use the disposable modified-library exercise in the private browser gate
+to check that replacement still works without precomputed disk packs.

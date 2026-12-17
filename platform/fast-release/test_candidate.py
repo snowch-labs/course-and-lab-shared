@@ -72,3 +72,16 @@ class CandidateTests(unittest.TestCase):
         self.backup.write_bytes(self.backup.read_bytes()[:-2])
         with self.assertRaises((ValueError, c.tarfile.TarError)):
             recovery.restore(self.root,self.backup)
+
+    def test_stale_emulator(self):
+        names = ('v86.wasm','libv86.mjs','seabios.bin','vgabios.bin')
+        web = {k:k.encode() for k in names}
+        manifest = dict(outputs={k:c.record(v) for k,v in web.items()},firmware={})
+        c.check_emulator(web,manifest)
+        for field in ('sha256','bytes'):
+            record = manifest['outputs']['v86.wasm']
+            original = record[field]
+            record[field] = 'invalid'
+            with self.assertRaisesRegex(ValueError,'Stale emulator'):
+                c.check_emulator(web,manifest)
+            record[field] = original

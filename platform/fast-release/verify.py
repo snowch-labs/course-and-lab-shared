@@ -13,6 +13,7 @@ import tempfile
 from threading import Thread
 from urllib.request import build_opener, ProxyHandler
 import candidate as c
+import replacement
 from candidate import HERE, COMPLETE, OFFLINE, PROFILES, VERSION, require, sha
 
 
@@ -61,6 +62,17 @@ def checked(root, expected):
         require(sha(web[key])==complete[key], key)
     require(web.pop('SHA256SUMS') == c.sums(web), 'Site inventory')
     c.verify_runtime(web)
+    c.check_emulator(web,json.loads(web[c.EMULATOR]))
+    require(sha(web[c.EMULATOR])==complete[c.EMULATOR]==parts[0][c.EMULATOR], 'Emulator metadata')
+    for line in web['terms.sha256'].decode().splitlines():
+        digest,name = line.split('  ')
+        require(sha(web[name])==digest, 'Term mismatch '+name)
+    for k in ('index.html','NOTICE.txt','BUILD.txt'):
+        require(c.CONTACT.encode() in web[k], 'Missing private reporting route')
+    with tarfile.open(root/COMPLETE) as src:
+        evidence = json.load(src.extractfile('fast-evidence/wasm-evidence.json'))
+        require(evidence['wasm']==sha(web['v86.wasm']) and
+                evidence['notice']==sha(web[c.RUST_NOTICE]), 'Wasm evidence')
     require(sha(root/COMPLETE).encode() in web['index.html'], 'Offline source pin')
     print('Verified four archive inventories, recipe, descriptors, 172 package records and offline site',flush=True)
     return web, {k:root/k for k in names}
@@ -134,6 +146,15 @@ def browser(web, sources):
             script.write_text(text)
             (script.parent/'ux').symlink_to(parent/'ux')
             subprocess.run(['node',script,url+'/site/'],check=True,timeout=900)
+            local = replacement.modified(web)
+            routes.update({'/modified/'+k:v for k,v in local.items()})
+            routes['/modified/'] = local['index.html']
+            # No stale packs or release trust roots in the local development fixture.
+            text = text[:text.index('      const fault=')] + text[text.index('      let serial'):]
+            text = c.replace(text,"await ask('P hello','P hello');", """await ask('P hello','P hello');
+        await run('modified libc',"/lib/x86_64-linux-gnu/libc.so.6 | grep '^LAB C Library'");""")
+            script.write_text(text)
+            subprocess.run(['node',script,url+'/modified/'],check=True,timeout=900)
         finally:
             server.shutdown()
 
