@@ -38,3 +38,5 @@ Built the TinyEMU browser bridge twice from fresh emulator source extractions. T
 The first 256 KiB demand-loaded trace reached the shell reply in 1.82 s with 8.68 MiB transferred. Both assessments and both prepared client commands passed. Peak summed renderer RSS was about 686 MiB. This was a training run concurrent with a kernel build. Do not use it as a controlled performance comparison. The 352 MiB disk and all lesson inputs remained unchanged.
 
 Next measure cold repeatability, chunk size, training-set reuse, persistent cache corruption and interrupted speculative fetches. The kernel build uses the same verified Linux 6.1.195 source archive as the existing Fast study. Firmware and BSD boot interfaces are under investigation.
+
+See the [kernel and firmware log](kernel.md) for the first modern Linux boot and the OpenSBI failure.
