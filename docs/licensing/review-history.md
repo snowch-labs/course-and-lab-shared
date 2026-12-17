@@ -965,3 +965,8 @@ default or visibility change. This entry does not clear distribution.
 - The owner retains the historical remediation, rights, security,
   independently controlled recovery and delivery decisions. The protected
   job can verify only. No publication, upload or deployment is authorised.
+- The full Pages check caught an earlier unrecorded change to the
+  runtime profiles guide. Removing just the reviewed project-authored
+  LZ4 Fast paragraph from the rendered page recovered the prior digest.
+  Updated that single entry. No new software, external script or guest
+  file enters the site. The original MIT terms and launch hold remain.
