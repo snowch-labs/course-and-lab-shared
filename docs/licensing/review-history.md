@@ -615,3 +615,52 @@ rc.3 archives, embedded sources, notices and external inventory
 Repeated in-memory assembly and CSV generation matched. Reused the
 pinned parent builds. Historical rc.2 archive readback skipped because
 ASSETS was unavailable. No hosted CI or independent release review.
+
+## 2026-12-17 — Private workspace and Python startup measurements
+
+The maintainer investigation in platform/experiments/emulator-lz4/workspace
+uses the same local hardened kernel, emulator, guest inputs and pinned
+read-only course exchange as the parent experiment. New files contain
+original probes, tests, instructions and numeric observations. No lesson
+sources, terminal logs, generated binaries or bytecode enter Git. Course
+files and original scripts stay unchanged. The diagnostic observes tool
+calls in a disposable guest. A separate browser experiment expands one
+verified gzip and checks a second digest before guest extraction.
+
+The bytecode trial changes the experimental inputs. Retain the complete
+Python Software Foundation licence, historic terms, third-party notices,
+copyrights and any required change summary. The experiment compiles
+unmodified standard-library modules from the existing Debian Python
+3.11.2-6+deb12u9 installation in the verified guest. For a future release
+review each included module against its actual terms. Keep the exact
+Python sources, Debian packaging, licence records, compiler identity and
+generation and installation procedures. Existing linked-library, guest,
+emulator, firmware and corresponding-source duties continue separately.
+
+Checked the three Python 3.11 source parts (descriptor, orig and Debian
+archive) in the private rc.3 C supplemental source tar. Checked notices
+for libpython3.11-minimal, libpython3.11-stdlib and python3.11-minimal.
+All three notice files matched SHA-256
+`f1cbf908e1daa8789b389fdcf17811ed36b675d736b39a103591399861350382`.
+The exact source part digests are in audit.py. Two fresh guest builds
+gave the same 48-module canonical archive with SHA-256
+`231b3031fa9ee21ff74bb6932157b00aa1b3f87aeb29309523c9718f2397760c`.
+The matched source inventory digest is
+`e48c1efd50ab899e2f852717412c5687e723df94a271abbcff9b41201a3679b5`.
+The cache is executable content. Require the exact pin before use.
+Never trust a Python timestamp as a substitute for a digest.
+
+The historical rc.3 inventory does not cover the extra archive.
+No cache publication is approved. The owner and maintainers must
+review security, module terms, notices, reproducible builder provenance
+and source access for a successor. Re-run full production verification,
+commission independent review for that exact candidate and obtain
+separate owner approval before distribution.
+
+Local tracked-source, preflight, private preview, tamper, study, C and
+starter checks and both release pipeline simulations passed. Ran the
+three distribution CI modules separately for scratch space. Verified
+original rc.3 archives, embedded sources and notices against inventory
+`d92b04f0f41b64ce2eaa9f769095ca500f8febcf8635165804814d19e23e19e8`.
+Historical rc.2 readback skipped without ASSETS. Reused previous pinned
+guest builds. No hosted CI, independent candidate clearance or deployment.

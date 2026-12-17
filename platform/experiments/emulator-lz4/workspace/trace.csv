@@ -1,0 +1,10 @@
+start,end,ms,counter,compiled,generated_B,resource_B,disk_starts
+uploaded,support_start,2006,16451362,64,1992729,262144,1
+support_start,support_end,650,9072220,19,590273,1310720,5
+archive_start,archive_end,18536,645392864,342,10571855,6029312,22
+copy_start,copy_end,4290,188606398,49,1314360,262144,1
+workspace,python_start,1837,60377136,39,1149207,0,0
+python_start,gcc_start,17232,1047149887,151,4300223,4718592,18
+gcc_start,gcc_end,10667,315016134,317,6950429,27525120,105
+gcc_end,first,832,22759071,9,340174,0,0
+first,repeat,7092,292279071,136,3848977,0,0
