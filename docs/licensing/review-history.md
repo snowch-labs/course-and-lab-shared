@@ -950,3 +950,18 @@ default or visibility change. This entry does not clear distribution.
   profiles booted in a focused Chromium check. Require the complete test
   run, paired packaging, recovery and fresh independent review against
   this revision. The same owner decisions and distribution holds apply.
+
+## 2026-12-17 — Protected private rc.4 verification
+
+- A fresh independent technical reviewer passed private offline verification
+  for `b94ddd2db594667e48bcd2b42af7fae477dea3f3`, both profiles, inventory
+  `c4bdcf01da52b52c77b45f81b0bab44b6653dc93e80dae9451be61897a35627c`.
+  The corrected local test ran both modified libc profiles and verified
+  compilation without packs. The parent and Fast recipe pins are unchanged.
+- Add a separate CI wrapper and require the production and Fast results
+  for affected PRs. Local staging and rejection tests supplement the
+  existing archive and relinking evidence. A full hosted run and review
+  of that run remain pending. Do not carry the earlier pass to new bytes.
+- The owner retains the historical remediation, rights, security,
+  independently controlled recovery and delivery decisions. The protected
+  job can verify only. No publication, upload or deployment is authorised.

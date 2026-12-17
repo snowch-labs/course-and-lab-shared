@@ -150,3 +150,13 @@ for current Rust paths and verify the learner-facing emulator manifest
 against actual shipped files. Keep the historical trace separately.
 Use the disposable modified-library exercise in the private browser gate
 to check that replacement still works without precomputed disk packs.
+
+## Fast verification boundary
+
+The [rc.4 CI wrapper](../../platform/fast-ci/README.md) adds no runtime
+component or public distribution channel. The pinned parent recipe and
+candidate source inputs remain unchanged. Build tools are used only
+inside a disposable environment. Check tool provenance and the exact
+output pin on each clean run. Log only public build evidence. Keep
+private backup custody, historical corrections, hosting and publication
+decisions separate from the protected verification approval.
