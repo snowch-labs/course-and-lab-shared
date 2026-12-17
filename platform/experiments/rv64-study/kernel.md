@@ -2,7 +2,7 @@
 
 ## First compatibility result
 
-With the read-only 256 KiB block bridge, a purpose-built Linux 6.1.195 kernel reached a Bash reply. The guest reported the expected kernel and RISC-V machine type. It passed both Hello compilations, both original library assessments, the library build and both prepared client runs on the unchanged Alpine disk. This is a preliminary success. The controlled series and independent rebuild are outstanding.
+With the read-only 256 KiB block bridge, a purpose-built Linux 6.1.195 kernel reached a Bash reply. The guest reported the expected kernel and RISC-V machine type. It passed both Hello compilations, both original library assessments, the library build and both prepared client runs on the unchanged Alpine disk. This was the first functional check. See the controlled series and rebuild below.
 
 The first firmware change did fail. Debian OpenSBI 1.6-1 generic fw_jump plus the same 6.1.195 kernel gave no serial prompt within 20 seconds. This is a compatibility failure for this combination. The machine exposes a TinyEMU device tree, HTIF, PLIC, CLINT and virtio consoles. Boot success with the older patched BBL does not imply support for generic firmware, UEFI, U-Boot or arbitrary OS installers.
 
