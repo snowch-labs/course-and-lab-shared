@@ -664,3 +664,42 @@ original rc.3 archives, embedded sources and notices against inventory
 `d92b04f0f41b64ce2eaa9f769095ca500f8febcf8635165804814d19e23e19e8`.
 Historical rc.2 readback skipped without ASSETS. Reused previous pinned
 guest builds. No hosted CI, independent candidate clearance or deployment.
+
+## 2026-12-17 — Private memory boot and block grouping experiment
+
+Scope is [the local study](../../platform/experiments/emulator-lz4/ceiling/README.md)
+on the prior hardened LZ4 and adjustable core experiments. The new
+harness, fixtures, measurements and documents use the repository
+licence. No new runtime dependency, guest program, emulator implementation
+or third-party notice was imported. The public Alpine comparison only
+uses the normal browser console and numeric timing and network metadata.
+No upstream implementation, terminal transcript, third-party image or
+video is incorporated. This conveys no right to mirror that service.
+
+The private gzip files contain unchanged pieces of distributed programs.
+Regrouping blocks does not remove any licensing or corresponding-source
+obligation. Keep the generated files, logs and images outside Git and
+off public hosts. The private C manifest SHA-256 is
+`a5c6ff24238ec5a60c72de9bb5ba1f738e2e60fb6d3635603813f6215cfc5675`.
+The pinned [selection](../../platform/experiments/emulator-lz4/ceiling/working.json)
+was reproduced from the original successful training run. Both fresh
+pack assemblies matched byte for byte. See [digests](../../platform/experiments/emulator-lz4/ceiling/pins.json).
+Both stock emulator notice comparisons passed. Reused previously
+checked guest and emulator builds. The experimental kernel and core
+and these new delivery units are outside the original rc.3 inventory.
+
+The owner and maintainers retain responsibility for notice coverage,
+all affected source, configuration, patches, build and installation
+scripts, security, retention and access for any proposed successor.
+Require new inventory pins and full production builds, fresh independent
+review of that exact candidate and separate owner authorisation before
+any release or hosting change. No distribution approval here.
+
+Local tracked-source and release preflights, private preview, C,
+template, study, delivery tamper tests and both pipeline simulations
+passed. Ran the three distribution CI modules separately to place the
+large temporary copy in private scratch. Verified retained rc.3 archives,
+embedded sources and notices against inventory SHA-256
+`d92b04f0f41b64ce2eaa9f769095ca500f8febcf8635165804814d19e23e19e8`.
+Historical rc.2 archive readback skipped without ASSETS. No hosted CI,
+new production build, independent release clearance or publication.
