@@ -281,3 +281,51 @@ Local repository preflight and the template browser exercise passed.
 One historical rc.2 test skipped full readback because the five separate
 archives were unavailable as a set. This research changes no distribution
 inputs. No hosted production workflow ran.
+
+## 2026-12-17 — Debian startup performance probes
+
+Engineering investigation on perf/debian-startup from faf26af. Both
+private profiles use the security-refreshed rc.3 assembly (inventory
+6c8255b28262e4a28185d858228c436333e92273642d0e60b6aeb0cb695f9c89).
+[Method](../../platform/experiments/debian-startup/REPRODUCE.md) and
+[results](../../platform/experiments/debian-startup/README.md).
+Project-written MIT code. No new third-party package, firmware, guest
+module, licence exception or source-delivery channel. The private
+experiment replaces the one-time setup script in selected variants.
+Linux, including the 9p modules, remains covered by the original review.
+The tested images must not be distributed with the old source inventory.
+
+The [link recipe](../../platform/experiments/debian-startup/link.sh)
+uses the [reviewed musl 1.2.3 inputs](../../platform/experiments/musl-boot/minimal/README.md)
+and checks all linked archives and startup objects, header paths,
+unresolved symbols, static ELF type, link map and generated notices.
+Two links per variant matched. The modprobe helper used 66 distinct
+musl archive members, the direct helper 46. Their executable, member
+and notice digests are in [link.sha256](../../platform/experiments/debian-startup/link.sha256)
+and [direct.sha256](../../platform/experiments/debian-startup/direct.sha256).
+Retain Rich Felker and contributors' musl COPYRIGHT and file-specific
+terms with source and rebuild instructions. Recheck affected objects
+against actual sources, include the new helper and build materials,
+regenerate notices and inventories and review musl security currency
+before any candidate. The private notice generator retains the existing
+init notice set, including material which may not be linked by the helper.
+
+No production or release workflow change. The maintainer must rerun
+the full release gates and independent review on any future candidate.
+The owner has not approved this for distribution or deployment.
+
+All five private disk variants reproduced their reviewed SHA-256 pins
+with the retained toolchain. Re-extraction checked files, symlinks and
+modes. The first copy of a temporary native image ran out of workspace
+before verification. It was discarded and never booted. The builder now
+links the verified file into the same private folder without a second copy.
+The stock rc.3 verifier passed against the d92b04f0 inventory with source
+and notices. This confirms the unchanged baseline only. No hosted build
+or legal clearance was attempted.
+
+Both profiles passed the private browser exercise, including corrupt
+block rejection. Repository preflight initially exhausted temporary
+space copying the historical review site. We reran the unchanged checks
+with sufficient scratch space. Full readback of the historical rc.2
+five-archive set remains separate because those files are unavailable
+as a set here.

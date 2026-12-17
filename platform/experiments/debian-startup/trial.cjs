@@ -1,0 +1,111 @@
+// SPDX-License-Identifier: MIT
+const {chromium} = require('playwright');
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+const [url, name, profile = 'c-dev'] = process.argv.slice(2);
+assert.match(url, /^http:\/\/127\.0\.0\.1:\d+\/$/);
+
+async function main() {
+  const browser = await chromium.launch({executablePath: process.env.CHROMIUM});
+  const result = {name, profile, chromium: browser.version(), peakKiB: 0};
+  let busy = false, timer;
+  try {
+    const session = await browser.newBrowserCDPSession();
+    timer = setInterval(async () => {
+      if (busy) return;
+      busy = true;
+      try {
+        const {processInfo} = await session.send('SystemInfo.getProcessInfo');
+        let rss = 0;
+        for (const {type, id} of processInfo) if (type === 'renderer') {
+          try {
+            const status = fs.readFileSync('/proc/' + id + '/status', 'utf8');
+            rss += Number(status.match(/VmRSS:\s+(\d+)/)?.[1] || 0);
+          } catch { /* already exited */ }
+        }
+        result.peakKiB = Math.max(result.peakKiB, rss);
+      } catch { /* browser closing */ } finally { busy = false; }
+    }, 300);
+    const page = await browser.newPage({serviceWorkers: 'block'});
+    page.on('console', m => console.error(m.text()));
+    await page.goto(url, {waitUntil: 'domcontentloaded'});
+    Object.assign(result, await page.evaluate(async profile => {
+      const now = () => Math.round(performance.now());
+      const net = () => performance.getEntriesByType('resource').filter(x => x.name.startsWith(location.origin+'/'));
+      const events = {};
+      function mark(label) { events[label] ??= now(); }
+      const {bootProfile} = await import('./profiles.mjs');
+      mark('loader');
+      let serial = '', agent = '', fatal;
+      const vm = await bootProfile(profile, './', e => { fatal = e; });
+      mark('vm');
+      vm.add_listener('serial0-output-byte', n => {
+        mark('serial');
+        serial = (serial + String.fromCharCode(n)).slice(-2200);
+        if (n === 10) {
+          const line = serial.trimEnd().split('\n').pop() || '';
+          if (!events.shell) {
+            console.debug(now(), line);
+            if (line.includes('v64-init: loading')) mark('init');
+            if (line.includes('v64-init: handing off')) mark('handoff');
+            if (/^step [a-z]+$/.test(line)) mark(line.slice(5));
+          }
+        }
+        if (serial.endsWith('# ')) mark('shell');
+      });
+      vm.add_listener('serial1-output-byte', n => {
+        agent = (agent + String.fromCharCode(n)).slice(-512);
+        if (agent.includes('AGENT-READY')) mark('agent');
+      });
+      async function wait(test) {
+        const stop = now() + 95000;
+        while (!test()) {
+          if (fatal || now()>stop || serial.includes('v64-init: stopped'))
+            throw Error(String(fatal)+' '+JSON.stringify(events)+' '+serial.slice(-400));
+          await new Promise(r => setTimeout(r,5));
+        }
+      }
+      async function command(line, match, status=0) {
+        serial = '';
+        const start = now();
+        vm.serial0_send(line+'; echo EXIT=$?\n');
+        await wait(() => /\nEXIT=\d+\r?\n/.test(serial) && serial.endsWith('# '));
+        if (!match.test(serial) || !serial.includes('\nEXIT='+status+'\r\n'))
+          throw Error(serial.slice(-400));
+        return now()-start;
+      }
+      const traffic = () => net().reduce((n,e) => n+e.encodedBodySize,0);
+      try {
+        await wait(() => events.shell);
+        const bytes = [traffic()];
+        await command('cd /tmp && test -n "$BASH_VERSION" && echo OK',/\nOK\r?\n/);
+        mark('interactive');
+        await wait(() => events.agent);
+        vm.serial_send_bytes(1,new TextEncoder().encode('P check\n'));
+        await wait(() => agent.includes('P check'));
+        mark('ping');
+        if (profile==='c-dev') {
+          await command("echo '#include <stdio.h>' > lab.c",/EXIT=0/);
+          await command("echo 'int main(void){puts(\"Hello, C!\");}' >> lab.c",/EXIT=0/);
+          mark('source');
+          await command('cc lab.c -o a1 && ./a1',/\nHello, C!\r?\n/);
+          mark('first');
+          bytes.push(traffic());
+          await command('cc lab.c -o a2 && ./a2',/\nHello, C!\r?\n/);
+          mark('repeat');
+          await command("echo 'int main( {' > err.c && cc -fsyntax-only err.c",/error:/,1);
+        }
+        const blocks = net().filter(e=>e.name.endsWith('.bin') && /\/(base|c-dev)\//.test(e.name))
+          .map(e=>[new URL(e.name).pathname.slice(1,-4),Math.round(e.startTime),Math.round(e.duration)]);
+        return {events,bytes,blocks};
+      } finally { vm.destroy(); }
+    },profile));
+    assert(result.peakKiB > 0);
+    result.ok = true;
+  } finally {
+    clearInterval(timer);
+    console.log(JSON.stringify(result));
+    await browser.close();
+  }
+}
+main().catch(e=>{console.error(e);process.exitCode=1;});
