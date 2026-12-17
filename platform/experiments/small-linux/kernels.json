@@ -1,0 +1,51 @@
+{
+  "bzip2": {
+    "bytes": 3036160,
+    "config": "c67901f910681e56125e173dfefe27cd2c2ef370f70edfaf2220139b6de049c7",
+    "kernel": "345f72e17c5aeea53c7820bc7e3edec4b39044e5cddcd9f7cd5cc217a289e2a5",
+    "raw": "2cd83ccfd45236be3557f90efce23d18807dec2c16d94d01a993f2b9f6205ae4",
+    "raw_bytes": 14478068
+  },
+  "gzip": {
+    "bytes": 3105792,
+    "config": "636e63a3c4fd1b4f09abb3e6fba8cb022f0c39a25a5f975c61800ef1ec9dd6f6",
+    "kernel": "03d3082c3e6278f59c7d0c4c29e49b5a8fa752a4f54cb726ef8c7b11c4fb8ded",
+    "raw": "2cd83ccfd45236be3557f90efce23d18807dec2c16d94d01a993f2b9f6205ae4",
+    "raw_bytes": 14478068
+  },
+  "lz4": {
+    "bytes": 3695616,
+    "config": "79bc9e05e6241201372e1ece1cdf2358958748401736605854057f86e3f1c9f3",
+    "kernel": "356c1e5dc8352ab7182372c6c8279cdd31f6d2e2228e374721446bbde3afef3e",
+    "raw": "2cd83ccfd45236be3557f90efce23d18807dec2c16d94d01a993f2b9f6205ae4",
+    "raw_bytes": 14478068
+  },
+  "lzma": {
+    "bytes": 2565120,
+    "config": "0e353c6b7fdfaba3826f7fafe8a82230cc810cae620390158e239bfab9e8a5e3",
+    "kernel": "7046ab8a8d085c198913cf2a2b94c676b75f267b55a69f2ad3dda3686968eac3",
+    "raw": "2cd83ccfd45236be3557f90efce23d18807dec2c16d94d01a993f2b9f6205ae4",
+    "raw_bytes": 14478068
+  },
+  "lzo": {
+    "bytes": 3470336,
+    "config": "ac717d573bf120f842ce3ff4c104960d91341cc80b908fa4c882e502e02fe0c4",
+    "kernel": "d7e2ca1653359d41b5e2dd04400cc4ab3fc0b1117082eacad34cab858dc60092",
+    "raw": "2cd83ccfd45236be3557f90efce23d18807dec2c16d94d01a993f2b9f6205ae4",
+    "raw_bytes": 14478068
+  },
+  "xz": {
+    "bytes": 2446336,
+    "config": "92817b21a10717e6ddae62dd1fee06117c8c2e6e530fc35e582e2b1c7e14ba94",
+    "kernel": "658d32c1aa7dcd4d53d3b64c8f1d1589f68b016e114e99897f8468c9b412569f",
+    "raw": "2cd83ccfd45236be3557f90efce23d18807dec2c16d94d01a993f2b9f6205ae4",
+    "raw_bytes": 14478068
+  },
+  "zstd": {
+    "bytes": 2819072,
+    "config": "310abd25082a312b222e43b561803af741a9dbb7140523930ab712e98d1955e7",
+    "kernel": "5b4f0207d58e9f09e73e26fb96790254fcfa963f253e70eb446827fb833540ae",
+    "raw": "2cd83ccfd45236be3557f90efce23d18807dec2c16d94d01a993f2b9f6205ae4",
+    "raw_bytes": 14478068
+  }
+}

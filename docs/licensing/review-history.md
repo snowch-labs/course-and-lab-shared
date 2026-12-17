@@ -409,3 +409,48 @@ profiles rejected a corrupt disk read and passed the browser acceptance
 suite. The full historical rc.2 five-archive check was skipped because
 the input set was unavailable. No hosted CI, new release assembly or
 independent distribution approval was requested.
+
+## 2026-12-17 — Purpose-built Linux and kernel compression
+
+Private measurements on perf/jslinux-black-box, starting at 51e5b40.
+The [experiment](../../platform/experiments/small-linux/README.md) adds
+original project scripts, evidence, test data and instructions only.
+No third-party implementation, firmware, image or host package is committed.
+No external distribution or changes to production inputs. The rc.3 emulator,
+firmware, C layer and notices remain unchanged. No external emulator code
+was used to design the kernel.
+
+| Material | Evidence and scope | Before any distribution |
+|---|---|---|
+| Linux 6.1.195-1 | Reviewed Debian security descriptor, orig and Debian tarball digests, applied patch series and Debian copyright. COPYING names GPLv2 only with Linux-syscall-note. Individual files retain their own terms. | Supply the exact complete patched source, original packaging, final configurations, build and installation scripts, licence texts and notices. Refresh the inventory for each built-in driver and generated input. |
+| Boot decoders | [Checked files](../../platform/experiments/small-linux/decoder.sha256) include GPL-2.0-only LZ4 wrapper and BSD-2-Clause LZ4 decoder, public-domain XZ files, GPL-2.0 inflate and Zstandard wrappers, GPL-2.0-or-later LZO, LGPL-2.1-or-later LZMA and a bzip2 wrapper marked LGPLv2. | Preserve embedded notices including the BSD disclaimer. Trace actual linked code, selected terms and any LGPL obligations for the chosen image. This file sample does not cover the complete kernel. |
+| PID 1 and setup | Project sources transformed privately. Verified musl 1.2.3 objects, static maps, header paths, prior member subsets and regenerated notices. The syscall note distinguishes ordinary user programs from kernel code. | Include both exact helper sources, transforms, musl sources, copyright and terms, maps, build instructions and updated guest inventory. Review the removed module files and retained package records. |
+| Build host | [Additional package digests](../../platform/experiments/small-linux/build-tools.sha256) checked against signed Debian archive metadata. Host tools run privately. These packages are separate from the kernel decoder implementations. | Recheck generated code, host inputs and any incorporated code before proposing a release. |
+
+Both private helper links used subsets of reviewed musl members
+(86 for early init, 44 for setup). Repeated links, member lists,
+notices, early archive and base repack compared byte for byte. Both
+profiles passed the separate Chromium compatibility and corrupt-read
+tests. Retain the rejected LZO observation only as evidence. The
+timestamp-bearing stream is ineligible for a reproducible candidate.
+
+Maintainers must review the resolved kernel security settings,
+component-level attribution, package inventory, corresponding sources
+and support matrix. A future candidate needs its own independent
+review, protected checks and owner decisions. No release, hosting or
+distribution approval is implied by these private measurements.
+
+A fresh source extraction and build reproduced all six retained
+kernel images and configurations exactly. Two LZO streams from the
+same bytes decoded correctly but differed on disk despite a fixed
+build epoch. LZO is blocked in the trial launcher.
+
+Local staged source screening, distribution and rc.3 preflights, private
+preview, study tests, release pipeline unit tests, C development tests
+and starter browser exercise passed. The historical rc.2 five-archive
+readback was skipped because that set was unavailable. Rechecked the
+original private rc.3 delivery with candidate.py, including embedded
+source and notices, against inventory
+`d92b04f0f41b64ce2eaa9f769095ca500f8febcf8635165804814d19e23e19e8`.
+That evidence applies to stock rc.3 only. No hosted CI or independent
+release approval was requested.

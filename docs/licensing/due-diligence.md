@@ -102,3 +102,13 @@ identify the kernel, matching development headers, emulator correction and
 builder versions. Use the latest private assembly and delivery inventories.
 The previous backup covers different bytes. The historical correction uses
 its original recipe and keeps its existing digest and separate decisions.
+
+## Purpose-built Linux performance study
+
+The [small Linux trials](../../platform/experiments/small-linux/README.md)
+use the reviewed Debian source revision with a different kernel configuration,
+built-in drivers, two reduced startup helpers and a repacked private disk.
+Keep the [source, decoder and tool evidence](../../platform/experiments/small-linux/REPRODUCE.md)
+with the study. Existing rc.3 materials describe a different build. The
+experiment grants no additional redistribution clearance. See the
+[review record](review-history.md#2026-12-17--purpose-built-linux-and-kernel-compression).
