@@ -742,3 +742,67 @@ the retained rc.3 distribution and embedded evidence against SHA-256
 `d92b04f0f41b64ce2eaa9f769095ca500f8febcf8635165804814d19e23e19e8`.
 Historical rc.2 archive readback skipped without ASSETS. No hosted
 CI, fresh production build, release review or publication.
+
+## 2026-12-17 — Private v64 opcode lookup and compiler storage study
+
+[Code, timings and limitations](../../platform/experiments/emulator-lz4/opcode/README.md)
+on perf/v64-lz4-emulator from 717c8dd. Project-owned generators,
+diagnostic harnesses, test scaffolding and observations use the
+repository MIT licence. No guest or emulator binary, generated Rust
+catalogue, table of upstream encodings, course, raw profile, third-party
+implementation or new dependency was imported into Git.
+
+- Reused the same v64 revision, rc.3 inputs and private threshold
+  experiment recorded above. The index generator creates offsets
+  from the reviewed catalogue only in private scratch. The original
+  search remains for unmapped banks. The expanded TLB variant reuses
+  the prior paging experiment. Each starts from a verified input list
+  (SHA-256 477ff814709089b314070e4e396465f6a7cebeeb21ef61f225dcac34cdc418da).
+  Compared all six copies of LICENSE and LICENSE.MIT to site materials.
+  Keep the upstream BSD-2-Clause, applicable MIT, Rust, SoftFloat and
+  Zstandard notices. All three pairs of independent locked offline
+  builds were byte identical. See [module pins](../../platform/experiments/emulator-lz4/opcode/cores.json).
+- The native tests use checked fragments and modules from the private
+  Rust source in disposable directories. No native harness is linked
+  into a browser module. Both independently built hardened Linux
+  images and configs matched. The firmware, kernel, system and C
+  software retain their original obligations including matching source,
+  rebuild and installation scripts, applicable exceptions, notices
+  and relinking rights. Repacking never creates a new licence grant.
+- No production release is covered by this study. The retained rc.3
+  inventory covers its original configuration only. For any successor,
+  maintainers and owner must review modified source, generated inputs,
+  patches, security, licence and hosting evidence and new inventories.
+  Require protected reproduction, fresh independent review and separate
+  authorisation before integration, distribution or deployment.
+- Retained Linux 6.1.195 descriptor, upstream archive and Debian
+  packaging matched the reviewed source pins. The diagnostic source
+  check revalidated the retained complete source archive and original
+  GCC, binutils, libc and Linux header source parts and nine package
+  records against their notices. No guest software was added. Pinned
+  SquashFS tools only run on the build host. The original image
+  root mode must match in expanded output. A first attempt inherited
+  the host scratch mode and was rejected before any browser trial.
+- The native test harness lacks an external legacy decoder test
+  module in these private inputs. Only the test harness omits its
+  declaration. The unchanged catalogue and the differential checks
+  cover this experiment but do not replace a full upstream test run.
+- The first pseudo-file-only selective compression pilots reproduced
+  the same disk and were discarded. The final generator uses real
+  files only for a fixed set of reviewed paths in private scratch.
+  Their contents, modes, times, ownership and all other entries must
+  expand to the original pseudo-file stream. No extracted binaries
+  enter Git or leave the private environment.
+- All three corrected layouts matched in duplicate builds and
+  expanded to SHA-256 954b8798cc5f79bf58675259dd06a2a351aa393c3d422d0947c65931b27d2365
+  including metadata. The [disk records](../../platform/experiments/emulator-lz4/opcode/disks.json)
+  apply only to these experiments. Existing receipt, source retention
+  and distribution decisions remain unchanged.
+- Staged local checks passed for tracked sources, distribution,
+  correspondence preview, both preflights, C development, starter,
+  experiments and source and binary release simulations. Verified
+  the retained rc.3 archives, source, notices and external inventory
+  d92b04f0f41b64ce2eaa9f769095ca500f8febcf8635165804814d19e23e19e8.
+  Historical rc.2 real-archive readback was skipped because ASSETS
+  was unavailable. No hosted run, fresh production build, independent
+  release review or distribution clearance was requested or performed.
