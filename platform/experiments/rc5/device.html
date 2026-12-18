@@ -1,0 +1,61 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RC.5 local trials</title>
+<style>
+  body {font: 1.1rem/1.5 system-ui; max-width: 40rem; padding: 1rem; margin: auto}
+  label, button {display: block; margin: 1rem 0}
+  select, button {font: inherit; padding: .6rem}
+  pre {white-space: pre-wrap; overflow-wrap: anywhere}
+</style>
+<h1>RC.5 local trials</h1>
+<form>
+<label>Chapter
+<select name="chapter">
+<option>first-program</option>
+<option>building-libraries</option>
+</select>
+</label>
+<label>Startup
+<select name="variant">
+<option>control</option>
+<option>chapter</option>
+<option>cache</option>
+<option>both</option>
+<option>combined</option>
+<option>idle</option>
+<option>cancel</option>
+</select>
+</label>
+<button>Start a fresh guest</button>
+</form>
+<pre aria-live="polite"></pre>
+<script type="module">
+const form = document.querySelector('form');
+const result = document.querySelector('pre');
+form.onsubmit = e => {
+  e.preventDefault();
+  const data=new FormData(form);
+  const query='?'+new URLSearchParams(data);
+  if(location.search===query) location.reload();
+  else location.replace('./'+query);
+};
+if (location.search) {
+  const params=new URLSearchParams(location.search);
+  for(const name of ['chapter','variant']) form.elements[name].value=params.get(name);
+  const mode=form.elements.variant.value+'/'+form.elements.chapter.value;
+  form.querySelector('button').disabled=true;
+  result.textContent='Running in a fresh guest…';
+  try {
+    const {trial}=await import('./startup.mjs');
+    const inventory=await (await fetch('inventory.json')).json();
+    const metrics=await trial({mode,inventory});
+    result.textContent=JSON.stringify({mode,units:'ms from navigation',...metrics},null,2);
+  } catch {
+    result.textContent='Trial failed. Keep this result in your record.';
+  } finally {
+    form.querySelector('button').disabled=false;
+  }
+}
+</script>
