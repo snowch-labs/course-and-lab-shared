@@ -1051,3 +1051,24 @@ The local assembly used previously verified non-kernel components.
 Full CI and a fresh independent review must cover this revision.
 Record results, skips and gaps in PR #20. The owner remains responsible
 for the release decision. No change to hosting, access terms or the hold.
+
+## 2026-12-18 — Joint rc.4 publication
+
+The owner requested publication of the base and C development offline
+release from d7f8e9147ba1e0fd3b0661d0f6e1e55f413ea311. Its tree matches
+the independent review in [PR 20](https://github.com/snowch-labs/course-and-lab-shared/pull/20)
+and [run 50280015442](https://github.com/snowch-labs/course-and-lab-shared/actions/runs/50280015442).
+The [publisher](../../.github/workflows/rc4-publish.yml) retains the
+[reviewed inventory](../../platform/fast-release/output.sha256), draft
+notice, tag target and both archive digests. It grants no authority to
+serve a hosted guest, ship rc.3 or change distribution terms.
+
+Dispatch on protected main with its current revision, the reviewed inventory
+digest and publish selected. The sole maintainer approves the release job.
+Rebuild twice without supplying credentials to the container. Verify both
+files before making the draft public. On failure inspect the draft and
+public route before retrying. Keep source available and suspend affected
+binary delivery on failed access checks. The owner checks anonymous
+keyboard downloads on the release page at publication, after moves
+and weekly. Local archive matching and simulated downloads passed.
+Record the workflow review, hosted checks and live results separately.

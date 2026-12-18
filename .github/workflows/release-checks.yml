@@ -29,7 +29,7 @@ jobs:
             git diff --no-renames --name-only -z "$BASE" HEAD > "$RUNNER_TEMP/changed"
             while IFS= read -r -d '' path; do
               case "$path" in
-                .github/workflows/*|platform/fast-ci/*|platform/fast-release/*|platform/experiments/*|platform/distribution/*|platform/corrections/*|platform/source-release/*|platform/binary-release/*|platform/correspondence/*|platform/profiles/*|platform/c-dev/*|templates/browser-linux/*|templates/minimal-lab/tests/package*.json|LICENSE)
+                .github/workflows/*|platform/rc4-publish/*|platform/fast-ci/*|platform/fast-release/*|platform/experiments/*|platform/distribution/*|platform/corrections/*|platform/source-release/*|platform/binary-release/*|platform/correspondence/*|platform/profiles/*|platform/c-dev/*|templates/browser-linux/*|templates/minimal-lab/tests/package*.json|LICENSE)
                   production=true ;;
               esac
             done < "$RUNNER_TEMP/changed"
@@ -67,6 +67,8 @@ jobs:
           for script in platform/fast-{ci,release}/*.sh; do bash -n "$script"; done
           python3 -B -m unittest discover -s platform/fast-ci -v
           python3 -B -m unittest discover -s platform/fast-release -v
+          bash -n platform/rc4-publish/rebuild.sh
+          python3 -B -m unittest discover -s platform/rc4-publish -v
       - name: Test rejection paths and verify pinned build inputs
         working-directory: platform/distribution
         run: |
