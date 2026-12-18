@@ -115,5 +115,5 @@ mkdirSync(output + '/linux');
 for (const name of ['index.html', 'linux.css', 'linux.mjs'])
   copyFileSync('pages/linux/' + name, output + '/linux/' + name);
 copyFileSync('templates/browser-linux/site/guest.mjs', output + '/linux/guest.mjs');
-for (const name of ['terminal.mjs', 'terminal.css', 'bash.mjs'])
+for (const name of ['terminal.mjs', 'terminal.css', 'bash.mjs', 'editor.mjs', 'editor.css'])
   copyFileSync('platform/shell/src/' + name, output + '/linux/' + name);

@@ -106,3 +106,9 @@ keyboard open. Verify a draft survives history navigation, choose hello.c
 from Tab matches after compiling and interrupt sleep with Ctrl+C. Read
 hello.c again to check the session survived. Check Copy and the manual
 selection fallback, then exit the expanded terminal and reset the guest.
+
+The [shared editor](../platform/shell/README.md#touch-code-editor) operates
+before Linux starts. Check phone and tablet widths, selected-line indentation,
+undo after restoring the example, keyboard exit, copy, bracket matching and
+line numbers after scrolling. Compile an edited program in the Wasm guest.
+Physical devices are needed to validate virtual keyboard placement.

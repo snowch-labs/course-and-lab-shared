@@ -283,3 +283,20 @@ jobs can continue. Each submission starts a new Bash process. Files last
 until reset. History stays in memory. Only Copy writes to the clipboard.
 
 Run the [Pages checks](../../pages/README.md) for the real Wasm guest tests.
+
+## Touch code editor
+
+Copy `src/editor.mjs` and `src/editor.css` with the lab. Load the stylesheet
+and call `const editor = attachEditor(textarea)` once after importing
+`attachEditor`. Give the textarea a label that remains available in the
+expanded dialog and a character limit appropriate to the runtime.
+Read its ordinary value to compile. Listen for input events to mark old
+output stale. Use `editor.setText(source)` for undoable replacement.
+Edits stay in memory. Copy code uses the clipboard only when requested.
+
+Tab inserts four spaces or indents selected lines. Shift+Tab outdents.
+Escape leaves the text area or closes the expanded view. More offers C
+symbols, optional paired brackets and a matching bracket action. Matching
+skips simple C comments and literals and is a navigation aid, not a parser.
+Line numbers count unwrapped source lines for compiler diagnostics.
+The [Pages checks](../../pages/README.md) exercise the editor with GCC.

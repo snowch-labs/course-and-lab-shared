@@ -1,3 +1,4 @@
+import { attachEditor } from './editor.mjs';
 import { attachTerminal } from './terminal.mjs';
 import { bashTools } from './bash.mjs';
 import { connect } from './guest.mjs';
@@ -226,6 +227,7 @@ function showDraft() {
     el('status').textContent = changed() ? 'Editor changed' : 'Done';
 }
 
+const editor = attachEditor(code);
 let previous;
 code.oninput = () => {
   el('undo').hidden = true;
@@ -234,15 +236,14 @@ code.oninput = () => {
 el('restore').onclick = () => {
   if (code.value !== code.defaultValue) {
     previous = code.value;
-    code.value = code.defaultValue;
+    editor.setText(code.defaultValue);
     el('undo').hidden = false;
     showDraft();
   }
   code.focus();
 };
 el('undo').onclick = () => {
-  code.value = previous;
-  code.oninput();
+  editor.setText(previous);
   code.focus();
 };
 el('compile').onclick = () => run(true);
