@@ -6,6 +6,7 @@
 <title>Try Browser Linux rc.4 · Snowch Labs</title>
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="./linux.css">
+<link rel="stylesheet" href="./terminal.css">
 <a class="skip" href="#main">Skip to Linux</a>
 <header><a class="brand" href="../">Snowch Labs</a>
 <nav aria-label="Main"><a href="../#guides">Guides</a><a href="../lab/">UTF-8 lab</a><a href="https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4">Release notes</a></nav></header>
@@ -40,13 +41,13 @@ int main(void) {
 <div class="actions"><button id="compile" disabled>Compile and run</button><span id="hint">GCC · C17</span></div>
 </section>
 <section class="shell">
-<h2><label for="command">Bash</label><button id="clear">Clear output</button></h2>
+<h2><label for="command">Bash</label></h2>
 <div id="past" hidden>Previous output · editor changed</div>
 <pre id="log" role="log" aria-label="Terminal output" tabindex="0">Start Linux to open a session.</pre>
 <form><span aria-hidden="true">$</span><input id="command" maxlength="2048" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="uname -a" disabled><button id="send" disabled>Run</button></form>
 </section>
 </div>
-<p>Each command starts a fresh Bash process in <code>/tmp/lab</code>. Files stay between commands. Try <code>ls -l</code> or <code>cat hello.c</code> after compiling. Use ↑ and ↓ for history.</p>
+<p>Each command starts a fresh Bash process in <code>/tmp/lab</code>. Files stay between commands. Try <code>ls -l</code> or <code>cat hello.c</code> after compiling. Tap ↑ or ↓ to recall commands. Tap Tab after a simple command or filename prefix, such as <code>cat hel</code> after compiling. Tap a match if several appear. On a keyboard use Alt+/ for completion and Tab to move focus. Ctrl+C asks the running program to stop. Expand fills the screen with Bash.</p>
 <p><strong>Try a prediction.</strong> After a successful build, edit the greeting without compiling again. What will <code>./hello</code> print? Check it in Bash, then compile again.</p>
 <details class="architecture">
 <summary>How Linux runs in this tab</summary>

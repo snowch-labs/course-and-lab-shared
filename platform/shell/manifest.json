@@ -24,13 +24,21 @@
         "src/manuals.css"
       ],
       "note": "Not an extraction: written for the shell, following the runner panel popover and the header icon/label contract."
+    },
+    "terminal": {
+      "files": [
+        "src/terminal.mjs",
+        "src/terminal.css",
+        "src/bash.mjs"
+      ],
+      "note": "Original touch and keyboard controls with an optional rc.4 guest adapter."
     }
   },
   "files": {
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "db7160bbefc40f3d1b16337e236cbee973b541c7a01d9d7686ad87b24d12d121",
+      "sha256": "8867c5da662d2053516a51887c91a126fbe68859e71055a831af4c0a281e915d",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -125,6 +133,12 @@
       "source": null,
       "sha256": "ada2a35802cc25a3684c43280e273a79ed585efe1e0a25112521acfc94915350",
       "how": "NEW: backend factories. workerBackend(url) wraps new Worker; machineBackend(createMachine) adapts boot/restore, exec and destroy to the worker message protocol. Verify an optional lesson installation per machine and rebuild stale dependencies. Separate recipe selection from submitted data and recheck inputs after verification."
+    },
+    "src/bash.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "09712ccb292a0bb3e1dde0cdd5f856e4cede079d736971eac8e831a7301abefc",
+      "how": "Bash completion and process group interruption on v64."
     },
     "src/build-offline.mjs": {
       "kind": "extracted",
@@ -287,6 +301,18 @@
       "identicalToSource": false,
       "identicalAtMainHead": true,
       "how": "Reads SHELL_CONFIG (prepended by build-offline.mjs) for the app id, app name, download-ID prefix, URL parameters and recovery page; no other behaviour change."
+    },
+    "src/terminal.css": {
+      "kind": "new",
+      "source": null,
+      "sha256": "1aa2fedc52681c714ed98223aadba49e6f981bdd0465731c8c38c40d0d1bcd26",
+      "how": "Touch terminal layout and keyboard viewport styles."
+    },
+    "src/terminal.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "fe95f24965c441b41bd3042dbd32edbcc26a8592603c8c63373d1c1961d72e3d",
+      "how": "Shared command history, editing, completion UI and expanded terminal."
     },
     "tests/browser.test.mjs": {
       "kind": "new",

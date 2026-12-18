@@ -1115,3 +1115,13 @@ Record CI, independent review, keyboard download, digest and live checks
 in the PR. The owner authorised merge and deployment after checks. Keep
 the existing suspension and rollback procedure. Device and learner evidence
 remains separate from automated checks.
+
+## 2026-12-18 · Browser Linux terminal controls
+
+The shared terminal UI, styles, Bash adapter and Pages tests are original
+MIT project code. No new dependency, guest program, archive or delivery
+channel is introduced. The adapter uses Bash, env and serial ports already
+present in the c-dev guest. No upstream terms or source routes change.
+Review the shell manifest and Pages interface inventory together. Record
+real guest and touch checks and device limitations before deployment.
+The owner retains release and deployment decisions.

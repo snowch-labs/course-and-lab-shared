@@ -1,9 +1,28 @@
+import { attachTerminal } from './terminal.mjs';
+import { bashTools } from './bash.mjs';
 import { connect } from './guest.mjs';
 
 const el = id => document.getElementById(id);
 const log = el('log'), cmd = el('command'), code = el('code');
-const history = [];
-let session, cursor = 0;
+let session;
+const terminal = attachTerminal({
+  panel: document.querySelector('.shell'), input: cmd, output: log,
+  interrupt: () => session?.bash.interrupt(),
+  async complete(prefix, command) {
+    const current = session;
+    const last = el('status').textContent;
+    const reason = el('reason').textContent;
+    status('Looking up matches…', 'busy');
+    try {
+      const matches = await current.bash.complete(prefix, command);
+      if (session === current) status(last, 'ready', reason);
+      return matches;
+    } catch (error) {
+      reset(current, error);
+      return [];
+    }
+  }
+});
 
 function status(message, state = 'off', reason = '') {
   el('feedback').dataset.state = state;
@@ -14,6 +33,7 @@ function status(message, state = 'off', reason = '') {
   el('start').disabled = !!session;
   el('stop').disabled = !session;
   for (const id of ['compile', 'command', 'send']) el(id).disabled = state !== 'ready';
+  terminal.update();
 }
 
 function print(text) {
@@ -80,8 +100,7 @@ function reset(current, error) {
   endStartup(current);
   current.controller.abort();
   current.guest?.close()?.catch(() => {});
-  history.length = cursor = 0;
-  cmd.value = '';
+  terminal.reset();
   if (error) {
     const message = String(error.message || error);
     const phase = current.stage || el('status').textContent;
@@ -129,6 +148,9 @@ el('start').onclick = async () => {
     const vm = await bootProfile('c-dev', './site/', fail, { signal });
     signal.throwIfAborted();
     const guest = current.guest = connect(vm);
+    current.bash = bashTools(vm, guest, () => {
+      if (session === current) terminal.update(true);
+    });
     stage(current, 'Booting Linux and loading GCC', 'Linux is starting inside v64 while the compiler files download and unpack.');
     let firstReady = false;
     function waiting(title, reason) {
@@ -164,9 +186,7 @@ async function run(compile) {
   const command = compile ? 'gcc -std=c17 -Wall -Wextra hello.c -o hello && ./hello' : cmd.value.trim();
   if (!command || !current?.guest || cmd.disabled) return;
   if (!compile) {
-    history.push(command);
-    cursor = history.length;
-    cmd.value = '';
+    terminal.remember(command);
   }
   const input = code.value;
   if (compile) {
@@ -176,12 +196,16 @@ async function run(compile) {
   print('$ ' + command);
   status(compile ? 'Compiling and running…' : 'Running command…', 'busy');
   try {
-    const script = 'cd /tmp/lab || exit 1\n' + (compile ? 'cat > hello.c || exit 1\n' : '') +
-      "exec bash -c '" + command.replaceAll("'", "'\\''") + "'";
-    const result = await current.guest.run(script, compile ? input + '\n' : '');
+    const result = await current.bash.run(command, compile ? input + '\n' : undefined);
     if (session !== current) return;
     if (result.out) print(result.out.trimEnd());
     if (result.err) print(result.err.trimEnd());
+    if (result.status === 130 && result.interrupted) {
+      print('Interrupted (Ctrl+C)');
+      status('Interrupted', 'ready', 'Linux is still running. You can enter another command.');
+      cmd.focus({preventScroll:true});
+      return;
+    }
     if (result.status || result.expired) print(result.expired ? 'Timed out' : 'Exit status ' + result.status);
     status(result.status || result.expired ? 'Check the terminal output' :
       changed() ? 'Editor changed' : 'Done', 'ready');
@@ -221,12 +245,5 @@ el('undo').onclick = () => {
   code.oninput();
   code.focus();
 };
-el('clear').onclick = () => { log.textContent = ''; };
 el('compile').onclick = () => run(true);
 document.querySelector('form').onsubmit = event => { event.preventDefault(); run(false); };
-cmd.onkeydown = event => {
-  if (!['ArrowUp','ArrowDown'].includes(event.key)) return;
-  event.preventDefault();
-  cursor = Math.min(history.length, Math.max(0, cursor + (event.key === 'ArrowUp' ? -1 : 1)));
-  cmd.value = history[cursor] || '';
-};

@@ -264,3 +264,22 @@ node tests/header-controls.cjs http://127.0.0.1:8000/shell-demo/
 The project's shell code is covered by the [MIT licence](../../LICENSE).
 The bundled Material Symbols retain their Apache-2.0 terms. See the
 [notices](licenses/NOTICES.md) for attribution and distribution instructions.
+
+## Touch terminal for Browser Linux
+
+Copy `src/terminal.mjs`, `src/terminal.css` and the optional rc.4 adapter
+`src/bash.mjs` alongside the lab. The [Pages example](../../pages/linux/linux.mjs)
+connects the shared controls to a heading, scrollable output and command form.
+The host owns execution. Call `remember(command)` when submitting a command,
+`update()` after changing the input's disabled state, `update(true)` once
+interruption is available and `reset()` when disposing of the guest. Keep one
+terminal per page and one outstanding request per agent.
+
+The Tab button and Alt+/ use Bash compgen for simple unquoted prefixes.
+Physical Tab still moves focus. Completion never runs the typed line. The
+adapter uses ttyS1 for agent requests and ttyS0 to signal the active process
+group. Ctrl+C requests SIGINT. Programs can catch or ignore it. Detached
+jobs can continue. Each submission starts a new Bash process. Files last
+until reset. History stays in memory. Only Copy writes to the clipboard.
+
+Run the [Pages checks](../../pages/README.md) for the real Wasm guest tests.
