@@ -40,9 +40,10 @@ export function bootProfile(name, root, onError, options = {}) {
 }
 
 // Only the verified restore path can supply initial state.
-async function create(name, root, onError, {signal: owner, compilerEvents = false}, prepared) {
+async function create(name, root, onError, {signal: owner, compilerEvents = false, initramfs}, prepared) {
   if (!['c-dev'].includes(name) || typeof onError !== 'function') throw Error('Invalid boot request');
   if (typeof compilerEvents !== 'boolean') throw Error('Invalid compiler capability');
+  if (initramfs) validateImage(initramfs);
   const directory = new URL(root, document.baseURI);
   if (!directory.pathname.endsWith('/') || directory.search || directory.hash ||
       directory.username || directory.password) throw Error('Expected runtime directory');
@@ -137,9 +138,12 @@ async function create(name, root, onError, {signal: owner, compilerEvents = fals
       for (const [key, block] of blocks) held.set(key, block);
     }
     const file = path => read(new URL(path, url), manifest.files[path], inventory['/' + path].bytes);
+    const initialDisk = () => initramfs
+      ? read(new URL(initramfs.path,url),initramfs.sha256,initramfs.bytes)
+      : file('boot.cpio');
     const [js, wasm, bios, vga, linux, initrd] = await Promise.all([
       ...['libv86.mjs','v86.wasm','seabios.bin','vgabios.bin'].map(file),
-      ...(prepared ? [prepared, null] : [file('linux.bin'), file('boot.cpio')]),
+      ...(prepared ? [prepared, null] : [file('linux.bin'), initialDisk()]),
       ...(!prepared && name === 'c-dev' ? packs.boot.map(install) : []),
     ]);
     signal.throwIfAborted();
@@ -228,8 +232,16 @@ async function unpack(body,spec,m) {
 
 // This ABI covers the complete v64 settings above, including UART2 and 256 MiB.
 // The manifest pin transitively covers the emulator, firmware, kernel and disks.
-export function machineKey() {
-  return 'v64-c-dev-q35-256-uart2-v1:'+inventory['/c-dev.json'].sha256+':'+inventory['/loader.mjs'].sha256;
+function validateImage(image) {
+  if (!/^[a-z0-9-]+\.cpio$/.test(image.path) || !/^[0-9a-f]{64}$/.test(image.sha256) ||
+      !Number.isSafeInteger(image.bytes) || image.bytes < 1 || image.bytes > 16*1024*1024)
+    throw Error('Invalid initramfs descriptor');
+}
+
+export function machineKey(image) {
+  if (image) validateImage(image);
+  return 'v64-c-dev-q35-256-uart2-v1:'+inventory['/c-dev.json'].sha256+':'+inventory['/loader.mjs'].sha256 +
+    (image ? ':'+image.sha256+':'+image.bytes : '');
 }
 
 export async function inflateState(body, raw) {
@@ -256,7 +268,7 @@ export async function inflateState(body, raw) {
 
 // Pins come from the trusted local capture, never from a fetched sidecar or URL.
 // The VM stays private until guest initialization acknowledges this launch.
-export async function tryPrepared(root, onError, owner, spec, initialize) {
+export async function tryPrepared(root, onError, owner, spec, initialize, image) {
   owner.throwIfAborted();
   const attempt = new AbortController();
   const cancel = () => attempt.abort();
@@ -268,7 +280,7 @@ export async function tryPrepared(root, onError, owner, spec, initialize) {
   async function restore() {
     const directory = new URL(root,document.baseURI);
     if (directory.hostname !== '127.0.0.1' || directory.origin !== location.origin ||
-        spec.machine !== machineKey() || !Number.isSafeInteger(spec.bytes) ||
+        spec.machine !== machineKey(image) || !Number.isSafeInteger(spec.bytes) ||
         spec.bytes < 1 || spec.bytes > 32*1024*1024 || !/^[a-f0-9]{64}$/.test(spec.sha256))
       throw Error('Incompatible state');
     const body = await receive(new URL('prepared.gz',directory),spec.bytes,signal);

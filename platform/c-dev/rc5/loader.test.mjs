@@ -78,3 +78,21 @@ test('only matched private state is fetched and owner abort never turns into a r
   owner.abort();
   await assert.rejects(pending,{name:'AbortError'});
 });
+
+test('initramfs identity separates restored overlays before fetching any state',async t=>{
+  const {machineKey,tryPrepared,bootProfile}=await fixture(t,'{}',true);
+  const image={path:'first.cpio',sha256:'a'.repeat(64),bytes:1024};
+  const other={...image,sha256:'b'.repeat(64)};
+  assert.notEqual(machineKey(image),machineKey());
+  assert.notEqual(machineKey(image),machineKey(other));
+  globalThis.location=new URL('http://127.0.0.1:3011/');
+  document.baseURI=location.href;
+  t.after(()=>{delete globalThis.location;});
+  const fetch=t.mock.method(globalThis,'fetch',()=>assert.fail());
+  const spec={machine:machineKey(image),bytes:32,raw:64,sha256:'c'.repeat(64)};
+  const owner=new AbortController();
+  assert.equal(await tryPrepared('./',assert.fail,owner.signal,spec,assert.fail,other),null);
+  for (const bad of [{path:'../x.cpio'},{path:'a.cpio?x'},{sha256:'bad'},{bytes:0},{bytes:1.5},{bytes:16777217}])
+    await assert.rejects(bootProfile('c-dev','./',assert.fail,{initramfs:{...image,...bad}}),/initramfs/);
+  assert.equal(fetch.mock.callCount(),0);
+});

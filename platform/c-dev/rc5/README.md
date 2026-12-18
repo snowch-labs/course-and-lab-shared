@@ -92,3 +92,30 @@ It cannot rotate every cloned kernel secret, identifier, process or timer.
 Do not distribute RAM images or use this guest for secrets. Require security
 and licence review, authenticated provenance, source delivery, device tests
 including suspend and clock drift, and explicit owner approval first.
+
+## Pinned initramfs overlays
+
+For the private v64 profile only, overlay.py builds a new initramfs from
+the verified original boot.cpio. Supply the MIT init source from
+fast-evidence/init/helper.c in the frozen source archive and a separate
+musl installation to helper(). The one source change prepends /overlay
+to the two C development lower layers. The helper and newc image are
+reconstructed outside the repository. The consumer supplies verified
+relative file names, bytes and modes. Keep its packaging policy and
+lesson selection out of the machine loader.
+
+The optional bootProfile initramfs setting is a trusted build descriptor
+with path (a simple .cpio filename in the profile root), bytes (up to
+16 MiB) and sha256. The normal reader checks size and digest before
+launch. Omit it for the original boot path. On capture pass the same
+descriptor to machineKey and on restore as the final argument to
+tryPrepared. A different image or plain machine rejects the state
+before download. A successful restore already contains the lower layer.
+Additional payloads in RAM require their own rights and privacy review.
+
+Run the overlay tests from here with B set to the private machine inputs.
+
+~~~sh
+python3 -B -m unittest test_overlay
+node --test loader.test.mjs
+~~~

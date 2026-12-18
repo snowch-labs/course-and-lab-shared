@@ -1158,6 +1158,25 @@ challenge and fallback tests do not prove all cloned secrets are fresh.
 Protected CI, live readback and independent release clearance remain open.
 Keep distribution on hold independently of the conventional boot path.
 
+## 2026-12-18 — Private initramfs overlay
+
+The optional image builder derives an early init from the pinned MIT
+source in the RC.4 source archive. It changes the C profile lower-layer
+order, links musl 1.2.3 statically and preserves the original device
+entries. The consumer owns the added course files, standalone compiler,
+libraries, notices, file and image pins. Include the original source,
+overlay script, build instructions and replacement inputs in any review.
+The existing initial notices cover the upstream components. They do
+not resolve delivery of the new combined image or its memory contents.
+
+The maintainer must verify payload correspondence, selected image
+identity, relinking, recovery and the exact distribution route. The
+owner must resolve course and compiler rights and historical issues.
+State now contains course and compiler material when an overlay is used.
+Never retain learner input, RAM or session secrets as build evidence.
+Protected CI, full delivery readback, independent review and owner approval
+remain gates. Neither conventional images nor snapshots are cleared.
+
 ## 2026-12-18 · Pages teaching and source navigation
 
 The owner requested a site-wide teaching update. Original MIT interface,
