@@ -28,8 +28,12 @@
   <p>To see this yourself, open your browser’s Network panel before starting and look for <code>v86.wasm</code>, the core used by v64. In Bash, try <code>uname -m</code> and <code>gcc -dumpmachine</code> to compare the guest architecture with the compiler target.</p>
 </details>
 </div>
-<div class="launch"><button id="start">Start Linux</button><button id="stop" disabled>Stop and reset</button>
-<span role="status" id="status">Ready to start</span></div>
+<div class="launch"><button id="start">Start Linux</button><button id="stop" disabled>Stop and reset</button></div>
+<div id="feedback">
+  <div role="status" aria-atomic="true"><strong id="status">Ready to start</strong><span id="reason"></span></div>
+  <div id="elapsed"></div>
+  <details id="diagnostics" hidden><summary>Technical details</summary><code id="detail"></code></details>
+</div>
 <p id="versions" hidden></p>
 <div class="resources">
 <a href="site/index.html">Licences, build instructions and corresponding source</a>

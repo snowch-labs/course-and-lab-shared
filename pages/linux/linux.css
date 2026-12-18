@@ -5,7 +5,14 @@ button:disabled { cursor:default; opacity:.55 }
 button:enabled:hover { text-decoration:underline }
 #stop, h2 button { background:transparent; color:var(--sea) }
 .launch, .resources, .actions, h2, form { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem }
-#status { font-size:.91rem; font-weight:600 }
+#feedback { margin-top:.7rem; padding:.65rem .85rem; border-left:4px solid var(--rule); background:#eef3ef; border-radius:.25rem; font-size:.91rem }
+#feedback[data-state=busy] { border-color:#be570d; background:#fff4e3 }
+#feedback[data-state=error] { border-color:#ad381d; background:#ffede6; color:#712614 }
+#feedback[data-state=ready] { border-color:var(--sea); background:#e3f2e8 }
+#status[data-state=error]::before { background:#ad381d }
+#reason, #elapsed, #detail { display:block; font-size:.85rem }
+#elapsed { font-variant-numeric:tabular-nums }
+#diagnostics summary { margin-top:.4rem; color:inherit }
 #status::before { content:''; display:inline-block; width:.55rem; height:.55rem; border-radius:50%; background:#829398; margin-right:.45rem }
 #status[data-state=busy]::before { background:#cb601d }
 #status[data-state=ready]::before { background:#00856d }
