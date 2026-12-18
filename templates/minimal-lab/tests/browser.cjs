@@ -15,10 +15,16 @@ const { chromium } = require('playwright');
     await prediction.fill('1');
     await prediction.press('Enter');
     assert.match(await result.innerText(), /Correct.*1 byte \(41\)/);
-    await text.fill('é');
+    assert.equal(await page.locator('#bytes div').innerText(), '41\n01000001');
+    await page.click('[data-text="é"]');
+    assert.equal(await text.inputValue(), 'é');
+    assert(await page.isHidden('#breakdown'));
+    assert(await prediction.evaluate(el=>document.activeElement===el));
     assert.equal(await result.innerText(), '');
     await prediction.press('Enter');
     assert.match(await result.innerText(), /try again.*2 bytes \(C3 A9\)/);
+    assert.deepEqual(await page.locator('#bytes strong').allTextContents(), ['C3', 'A9']);
+    assert.match(await page.innerText('#roundtrip'), /→ é$/);
     await prediction.fill('2');
     assert.equal(await result.innerText(), '');
     await page.getByRole('button', { name: 'Check prediction' }).click();
@@ -37,6 +43,8 @@ const { chromium } = require('playwright');
       await prediction.fill(String(count));
       await prediction.press('Enter');
       assert.match(await result.innerText(), /^Correct/);
+      assert.equal(await page.locator('#bytes div').count(), count);
+      assert.equal(await page.innerText('#roundtrip'), 'Decoded back to text → ' + value);
     }
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.addInitScript(() => Object.defineProperty(window, 'localStorage', {
