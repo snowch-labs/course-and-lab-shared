@@ -56,5 +56,6 @@ input::placeholder { color:#bed4d3 }
 .shell pre { margin:0 }
 @media(max-width:48rem) {
  .shell { gap:.45rem }
+ .workspace > section:first-child { padding:.45rem }
  .shell h2 button { font-size:.82rem }
 }

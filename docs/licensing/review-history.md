@@ -1125,3 +1125,13 @@ present in the c-dev guest. No upstream terms or source routes change.
 Review the shell manifest and Pages interface inventory together. Record
 real guest and touch checks and device limitations before deployment.
 The owner retains release and deployment decisions.
+
+## 2026-12-18 · Shared text editor on Pages
+
+The editor module and styles are original MIT project code using browser
+APIs. The launcher still sends plain text to the same c-dev guest. No
+dependency, guest component, archive, source access or hosting change.
+Verify the shell manifest and static site inventory together and record
+the browser, compilation and independent review evidence on the PR.
+The owner authorised deployment after checks. Device validation remains
+separate from emulated touch input.

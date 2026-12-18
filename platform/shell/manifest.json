@@ -32,13 +32,20 @@
         "src/bash.mjs"
       ],
       "note": "Original touch and keyboard controls with an optional rc.4 guest adapter."
+    },
+    "editor": {
+      "files": [
+        "src/editor.mjs",
+        "src/editor.css"
+      ],
+      "note": "Original textarea controls and line numbers for keyboard and touch editing."
     }
   },
   "files": {
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "8867c5da662d2053516a51887c91a126fbe68859e71055a831af4c0a281e915d",
+      "sha256": "89d3611d56db23d5401ea659d9ba3e75c137bba09b3367a1ca6ea61401897646",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -190,6 +197,18 @@
       "source": null,
       "sha256": "1ae872ff543b95c67c6fcfe552ade8f489354239e408779c4a0ef41a63f7ef21",
       "how": "NEW: defineShell() builds the per-section configuration from appId and appName; storageNames() lists every storage, cache, event and global name a configuration uses."
+    },
+    "src/editor.css": {
+      "kind": "new",
+      "source": null,
+      "sha256": "f6095e73c9b4f0af683b79df80ed6fb9689e052dc9f72cece372a23b5f3b4c77",
+      "how": "Editor layout, gutter and expanded view."
+    },
+    "src/editor.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "befd0727fab8f2d7176bd365456e721e6298ca3705163bfa24ae98da96beea57",
+      "how": "Text editing, selection, history and bracket navigation."
     },
     "src/header-controls.LICENSE.txt": {
       "kind": "extracted",

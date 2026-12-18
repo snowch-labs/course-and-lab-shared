@@ -21,6 +21,7 @@ def verify(site, installed=False):
         files = [name for name in files if not name.startswith("linux/site/")
                  and name != "linux/"+rc4.SOURCE+".gz"]
     allowed = {"linux/index.html", "linux/linux.css", "linux/guest.mjs",
+               "linux/editor.mjs", "linux/editor.css",
                "linux/terminal.mjs", "linux/terminal.css", "linux/bash.mjs", "linux/linux.mjs",
                "style.css", "licence.txt", "lab/LICENSE", "lab/app.mjs",
                "lab/index.html", "lab/style.css"}
