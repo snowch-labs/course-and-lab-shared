@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Existing experiments explicitly opted into the UART before API v1.
-import {compilerChannel as create} from '../../c-dev/rc5/compiler-channel.mjs';
+import {compilerChannel as create} from '../rc5-profile/compiler-channel.mjs';
 export function compilerChannel(vm, signal, options) {
   return create({
     compilerEvents: vm.compilerEvents ?? true,

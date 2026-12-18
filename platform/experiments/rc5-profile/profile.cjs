@@ -8,8 +8,8 @@ const {createHash} = require('node:crypto');
 const assert = require('node:assert/strict');
 const source = path => readFileSync(join(__dirname, path), 'utf8');
 const sha = b => createHash('sha256').update(b).digest('hex');
-const fast = '../../experiments/emulator-lz4/fast/';
-const ceiling = '../../experiments/emulator-lz4/ceiling/';
+const fast = '../emulator-lz4/fast/';
+const ceiling = '../emulator-lz4/ceiling/';
 const pins = JSON.parse(source(fast+'inventory.json'));
 function buildProfile(root) {
   const input = path => readFileSync(join(root, path));

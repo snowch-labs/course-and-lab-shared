@@ -1086,7 +1086,7 @@ evidence including downstream additions. No release approval is claimed.
 
 ## 2026-12-18 — Private RC.5 C profile API v1
 
-The new platform/c-dev/rc5 loader adapts the project's runtime.mjs,
+The new platform/experiments/rc5-profile loader adapts the project's runtime.mjs,
 Fast session and ceiling pack decoder under the existing MIT terms.
 The builder keeps the RC.4 machine pins. The offline input reader used
 the published complete-offline-release.tar with SHA-256

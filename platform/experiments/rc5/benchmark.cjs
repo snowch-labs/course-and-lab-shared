@@ -6,7 +6,7 @@ const {randomUUID} = require('node:crypto');
 const {createServer} = require('node:http');
 const {chromium} = require('playwright-core');
 const source = path => readFileSync(join(__dirname, path), 'utf8');
-const {buildProfile} = require('../../c-dev/rc5/profile.cjs');
+const {buildProfile} = require('../rc5-profile/profile.cjs');
 const external = process.env.RC5_EXPERIMENT;
 function stage() {
   const {assets, inventory, add} = buildProfile(process.env.B);

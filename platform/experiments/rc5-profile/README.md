@@ -16,7 +16,7 @@ Treat the generated profile-data module, loader and channel as trusted
 application code. Pin the entire assembled inventory outside the served
 tree. No caller-supplied hash or response header overrides those checks.
 
-The private [offline input tool](../../experiments/rc5/offline_inputs.py)
+The private [offline input tool](../rc5/offline_inputs.py)
 accepts the published complete offline tar, an authorised external course
 checkout matching the experiment pins and a fresh private output path, in
 that order. Use Python 3.12 with zlib 1.3.2. It verifies the original tar
