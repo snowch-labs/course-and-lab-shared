@@ -1,6 +1,6 @@
 # GitHub Pages
 
-The landing page at `/course-and-lab-shared/` links to nine guides and the
+The landing page at `/course-and-lab-shared/` links to nine guides, the [Browser Linux demo](linux/) at `linux/` and the
 [UTF-8 exercise](../templates/minimal-lab/) at `lab/`. The site renders the
 Markdown in docs and copies the starter directly. Edit the originals.
 
@@ -27,10 +27,39 @@ own development server.
 
 ## Distribution review
 
-Only the files listed in [SITE.sha256](SITE.sha256) ship. Original pages, styles,
+The [interface inventory](SITE.sha256) pins the static site before runtime assembly. Original pages, styles,
 guides and lab are copyright 2026 Christopher Snow under the [MIT licence](../LICENSE).
-Both the site and the lab include that notice. No fonts, analytics, runtime archives,
-test dependencies or external scripts ship.
+Both the site and the lab include that notice. No fonts, analytics, test dependencies or external scripts ship.
+
+### Linux rc.4
+
+[Assembly](rc4.py) downloads both files from the [rc.4 release](https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4)
+without credentials. Allow 4 GB of scratch space. For local checks with
+both tar files already on disk, pass their directory as the second
+argument to check.py. All paths require the same pinned sizes and hashes.
+CI verifies the embedded and standalone source and the runtime inventories.
+
+The only launch profile is c-dev. The launcher uses the existing MIT
+[guest protocol](../templates/browser-linux/site/guest.mjs). The runtime
+comes from the pinned bundle with unmodified guest code, Bash, GCC,
+emulator, loader, notices and firmware. It needs a current browser with
+WebAssembly, Web Crypto and gzip DecompressionStream. Each launch checks
+source availability before boot. The loader verifies the packs, unpacks
+the boot and compiler data and checks disk blocks. To fit the 1 GiB limit
+the exporter removes only duplicate disk blocks after comparing each with
+the corresponding bytes inside those packs. All other blocks remain
+available on demand. A missing pack can prevent boot or compilation.
+The exporter updates site/index.html for the compressed same-origin source
+link and regenerates the site file inventory. The release archives stay
+unchanged. Use the original offline bundle for an independent runtime.
+
+Before deployment verify keyboard access and the gzip download, unpack
+it and check the tar digest against the release. After deployment repeat
+these checks at the public URL and run `node pages/linux-test.cjs https://snowch-labs.github.io/course-and-lab-shared/`.
+Recheck weekly and after moves. On failure stop affected delivery immediately
+by unpublishing the deployment, keep release source available and follow
+the [incident procedure](../docs/licence-compliance-and-remediation.md).
+Disabling future deployments alone leaves the current site live.
 
 Build tools stay on the runner. [Marked](https://github.com/markedjs/marked)
 18.4.2 by MarkedJS and Christopher Jeffrey is MIT licensed with additional

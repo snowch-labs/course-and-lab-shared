@@ -1,22 +1,62 @@
 # Course and lab shared
 
-[Explore the live guides](https://snowch-labs.github.io/course-and-lab-shared/) ·
+**[Open GitHub Pages](https://snowch-labs.github.io/course-and-lab-shared/)** ·
 [Try the UTF-8 lab](https://snowch-labs.github.io/course-and-lab-shared/lab/) ·
-[Licences and source access](https://snowch-labs.github.io/course-and-lab-shared/site-licensing.html) ·
-[Create a lab](https://snowch-labs.github.io/course-and-lab-shared/creating-a-lab.html) ·
-[Migrate a lab](https://snowch-labs.github.io/course-and-lab-shared/migrating-a-lab.html)
+[Try Browser Linux rc.4](https://snowch-labs.github.io/course-and-lab-shared/linux/)
 
-Start with one working lesson, then verify what learners can do independently.
+| Lab | What runs in your browser | Uses WebAssembly? |
+| --- | --- | --- |
+| UTF-8 | Plain JavaScript calls the browser’s built-in `TextEncoder` and `TextDecoder` APIs. | No |
+| Browser Linux rc.4 | JavaScript loads the v64 emulator compiled to WebAssembly. Linux boots inside it and runs Bash and GCC. | Yes |
+
+## How the labs run
+
+```mermaid
+flowchart TD
+    Pages["GitHub Pages · static files"] --> Text["UTF-8 lab · JavaScript"]
+    Pages --> Demo["Linux demo · Start Linux"]
+    subgraph Browser["In the learner's browser"]
+        Text --> Encoder["Browser TextEncoder API"] --> Bytes["Byte count and prediction feedback"]
+        Demo --> Loader["Verify runtime and disk blocks"]
+        Loader --> Wasm["v64 emulator · WebAssembly"]
+        Wasm --> Linux["Linux rc.4 · 256 MiB"]
+        Linux --> Tools["Bash and GCC"]
+    end
+    Release["GitHub Releases · offline bundle and source"] --> Check["Pages build · verify SHA-256"]
+    Check --> Pages
+```
+
+Pages serves files. The learner's browser runs the exercises. The UTF-8
+page loads independently of Linux. Starting Linux fetches the runtime and
+boot packs, then reads additional disk blocks as needed. Guest networking
+is disabled. Resetting Linux discards its files.
+
+## Walk through the UTF-8 lab
+
+1. [Open the lab](https://snowch-labs.github.io/course-and-lab-shared/lab/).
+   Enter `A`, predict `1` and choose **Check prediction**.
+2. The browser calls `new TextEncoder().encode("A")`. The result has one
+   byte, written as `41` in hexadecimal. Two hex digits represent one byte.
+3. Replace `A` with `é` and try the same prediction. The result shows two
+   bytes, `C3 A9`. Try `Aé` next. Can you predict its size before checking?
+
+The [form](templates/minimal-lab/site/index.html) collects the prediction.
+The [JavaScript](templates/minimal-lab/site/app.mjs) compares it with
+`bytes.length` and displays the actual bytes. Text, prediction and theme
+are saved in local browser storage when available. No text is submitted
+to a server.
+
+## Build a lesson
+
+[Create a lab](https://snowch-labs.github.io/course-and-lab-shared/creating-a-lab.html) ·
+[Migrate a lab](https://snowch-labs.github.io/course-and-lab-shared/migrating-a-lab.html) ·
+[Licences and source access](https://snowch-labs.github.io/course-and-lab-shared/site-licensing.html)
 
 - [Create a lab](docs/creating-a-lab.md) from the [working template](templates/minimal-lab/) or [migrate an existing lab](docs/migrating-a-lab.md).
 - [Choose a runtime](docs/runtime-profiles.md) and check which capabilities require validation.
 - [Review learning and accessibility](docs/lab-acceptance.md) and [verify licences](docs/licensing-checklist.md) before delivery. CI checks the example and its file inventory. People assess learning outcomes. An independent subagent reviews licensing evidence. Escalate unresolved rights to the owner for qualified advice.
 - [Contributor and agent instructions](AGENTS.md) include local verification commands.
 - [Archived performance research](docs/performance-research.md) and [private rc.4 verification](platform/fast-ci/README.md).
-
-## Working example
-
-- **[Text lab](templates/minimal-lab/)** runs directly in a browser. Predict a UTF-8 byte count and test it with the browser encoder. [Build the Pages site locally](pages/README.md).
 
 ## Teaching and interaction standards
 
@@ -56,15 +96,11 @@ you can use without access to the course.
 
 ## Browser Linux
 
-Browser Linux downloads have been withdrawn. The terminal lab and binary
-distribution remain on hold. The UTF-8 lab works independently.
-
-Maintainers can review the [private rc.3 build](platform/distribution/rc3/README.md)
-and [verification procedure](platform/distribution/RELEASE.md). Check the
-[output inventory](platform/distribution/rc3/output.sha256) before testing
-the base and C development profiles. Keep matching sources alongside the
-site on loopback. The C supplement requires the base source archive.
-The complete source archive covers both profiles.
+[Try Browser Linux rc.4](https://snowch-labs.github.io/course-and-lab-shared/linux/)
+to run Bash and compile C with GCC in a WebAssembly guest. Download the
+[offline bundle and matching source](https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4)
+or review the [Pages delivery checks](pages/README.md). Earlier binary
+releases remain withdrawn. The UTF-8 lab works independently.
 
 ## Licence
 

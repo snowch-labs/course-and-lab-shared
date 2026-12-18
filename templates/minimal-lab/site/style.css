@@ -9,3 +9,8 @@ button, summary { cursor: pointer; }
 button[type=submit] { background: #006553; color: white; font-weight: bold; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 footer, details { margin-top: 1rem; }
+.samples, #bytes { display:flex; flex-wrap:wrap; gap:.4rem; }
+.samples button { background:transparent; color:var(--accent); min-width:2.5rem; }
+#bytes div { padding:.65rem; border-radius:.45rem; color:var(--accent); background:color-mix(in srgb, var(--accent) 9%, transparent); font: .88rem monospace; text-align:center; }
+#bytes strong { display:block; margin-bottom:.35rem; font-size:1.45rem; }
+#roundtrip { white-space:pre-wrap; }

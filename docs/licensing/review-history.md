@@ -1072,3 +1072,31 @@ binary delivery on failed access checks. The owner checks anonymous
 keyboard downloads on the release page at publication, after moves
 and weekly. Local archive matching and simulated downloads passed.
 Record the workflow review, hosted checks and live results separately.
+
+## 2026-12-18 — Browser Linux rc.4 on GitHub Pages
+
+The owner requested a Bash and GCC demo and approved merge and deployment
+after checks and independent review. Scope is the C development profile
+from the [published rc.4 archives](https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4)
+under https://snowch-labs.github.io/course-and-lab-shared/linux/.
+No other guest, network device, mirror or downstream course is included.
+
+[Pages assembly](../../pages/README.md#linux-rc4) uses the original
+runtime files and the site’s MIT interface with the existing MIT agent
+client. Keep all upstream notices and the [rc.4 routes](rc4-offline.md).
+The start control offers a gzip copy of the complete source on the
+same site. It expands to SHA-256
+`9979ae93bf509671d94be769a554af8a1d70cc9c28f0adfc15f3e3780a6a7e08`.
+The release links provide the same tar and the standalone offline option.
+Both the runtime index and the interface link to local source before boot.
+
+Local Chromium tests exercised keyboard source retrieval, WebAssembly
+startup, Bash, compilation, diagnostics, recovery and rejection of an
+unavailable source and a damaged kernel. Independent inspection confirmed
+the 140 omitted blocks match the verified packs. Changes to the runtime
+directory's text files are limited to the source link page and file
+inventory. No compilation inputs were changed. CI, deployment acceptance
+near the size limit and live checks must be recorded on the PR. Desktop
+results do not establish tablet or screen reader compatibility. The owner
+checks access at deployment, weekly and after moves, and suspends affected
+binary access on failure while retaining source on the release.

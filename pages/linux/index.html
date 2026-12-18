@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval'; connect-src 'self'; worker-src blob:; base-uri 'none'; form-action 'none'">
+<title>Try Browser Linux rc.4 · Snowch Labs</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="./linux.css">
+<a class="skip" href="#main">Skip to Linux</a>
+<header><a class="brand" href="../">Snowch Labs</a>
+<nav aria-label="Main"><a href="../#guides">Guides</a><a href="../lab/">UTF-8 lab</a><a href="https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4">Release notes</a></nav></header>
+<main id="main">
+<small>v64 / WebAssembly / rc.4</small>
+<h1>Try Browser Linux</h1>
+<p>Start Linux, change the greeting and run your C program. Or type a Bash command to explore the guest.</p>
+<div class="architecture">
+<strong>How Linux runs in this tab</strong>
+<ol>
+  <li><b>Browser</b>JavaScript loads and verifies the runtime files.</li>
+  <li><b>v64 · WebAssembly</b>The Wasm emulator provides a virtual x86-64 computer.</li>
+  <li><b>Linux</b>The kernel boots on that computer and manages files and memory.</li>
+  <li><b>Bash &amp; GCC</b>Bash runs commands. GCC builds your C code into a Linux executable.</li>
+</ol>
+<details>
+  <summary>What runs as WebAssembly?</summary>
+  <p>The emulator core runs as WebAssembly (Wasm). Linux, Bash, GCC and your program run as x86-64 machine code inside the emulator. GitHub Pages serves the files. Your browser does the computing.</p>
+  <p>When you choose <strong>Compile and run</strong>, JavaScript sends your text over a virtual serial port. A helper inside Linux writes <code>hello.c</code>. Bash runs GCC and then <code>./hello</code> if compilation succeeds. The helper sends output and errors back to the page.</p>
+  <p>To see this yourself, open your browser’s Network panel before starting and look for <code>v86.wasm</code>, the core used by v64. In Bash, try <code>uname -m</code> and <code>gcc -dumpmachine</code> to compare the guest architecture with the compiler target.</p>
+</details>
+</div>
+<div class="launch"><button id="start">Start Linux</button><button id="stop" disabled>Stop and reset</button>
+<span role="status" id="status">Ready to start</span></div>
+<p id="versions" hidden></p>
+<div class="resources">
+<a href="site/index.html">Licences, build instructions and corresponding source</a>
+<a download href="complete-corresponding-source.tar.gz">Download complete source (.tar.gz, about 754 MiB)</a>
+</div>
+<p class="note">Linux runs locally with 256 MiB of guest memory. Starting downloads about 40 MiB. Use only trusted code. The guest runs as root with networking off. Closing or resetting clears guest files.</p>
+<noscript>Enable JavaScript to run Linux. Downloads and licences work without it.</noscript>
+<div class="workspace">
+<section>
+<h2><label for="code">hello.c</label><button id="restore">Restore example</button></h2>
+<textarea id="code" maxlength="8192" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-describedby="hint">#include &lt;stdio.h&gt;
+
+int main(void) {
+    puts("Hello from Linux!");
+    return 0;
+}
+</textarea>
+<div class="actions"><button id="compile" disabled>Compile and run</button><span id="hint">GCC · C17</span></div>
+</section>
+<section class="shell">
+<h2><label for="command">Bash</label><button id="clear">Clear output</button></h2>
+<pre id="log" role="log" aria-label="Terminal output" tabindex="0">Start Linux to open a session.</pre>
+<form><span aria-hidden="true">$</span><input id="command" maxlength="2048" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="uname -a" disabled><button id="send" disabled>Run</button></form>
+</section>
+</div>
+<p>Each command starts a fresh Bash process in <code>/tmp/lab</code>. Files stay between commands. Try <code>ls -l</code> or <code>cat hello.c</code> after compiling. Use ↑ and ↓ for history.</p>
+<details><summary>Source, checksums and acknowledgements</summary>
+<p>The Pages download above expands to the complete rc.4 source tar. Run <code>gzip -dk complete-corresponding-source.tar.gz</code> and check the resulting tar using <code>sha256sum</code>.</p>
+<p>SHA-256 <code>9979ae93bf509671d94be769a554af8a1d70cc9c28f0adfc15f3e3780a6a7e08</code></p>
+<p><a href="https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar">Uncompressed source (779 MiB)</a> · <a href="https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-offline-release.tar">Offline bundle with source (1.03 GiB)</a> · <a href="site/terms.html">Licence texts</a> · <a href="site/NOTICE.txt">Notices</a> · <a href="site/SHA256SUMS">Runtime hashes</a></p>
+<p>For the full offline layout use the bundle. This demo uses its C development profile and serves packed disk blocks once. <a href="../licence-compliance-and-remediation.html#report-a-concern">Report a problem or request source</a>.</p>
+<p>The supplied Kerberos ksu sources include software developed by the University of Southern California.
+This product includes software developed by the University of California, Berkeley and its contributors.
+This product includes software developed by the NetBSD Foundation, Inc. and its contributors.
+This product includes software developed by Bill Paul.
+This product includes software developed by Computing Services at Carnegie Mellon University (http://www.cmu.edu/computing/).
+The library contains software derived from the RSA Data Security, Inc. MD5 Message-Digest Algorithm.
+This product includes software developed by Kungliga Tekniska Högskolan and its contributors.</p>
+</details>
+</main>
+<footer><a href="../">Snowch Labs</a><a href="../licence.txt">Interface licence</a><a href="https://github.com/snowch-labs/course-and-lab-shared/tree/main/pages">Site source</a></footer>
+<script type="module" src="./linux.mjs"></script>
+</html>

@@ -5,16 +5,23 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import threading
+
+import rc4
 
 sys.path.insert(0, str(Path("platform/distribution").resolve()))
 from source_check import screen
 
 
-def verify(site):
+def verify(site, installed=False):
     files = sorted(str(p.relative_to(site)) for p in site.rglob("*")
                    if p.is_symlink() or not p.is_dir())
-    allowed = {"style.css", "licence.txt", "lab/LICENSE", "lab/app.mjs",
+    if installed:
+        files = [name for name in files if not name.startswith("linux/site/")
+                 and name != "linux/"+rc4.SOURCE+".gz"]
+    allowed = {"linux/index.html", "linux/linux.css", "linux/guest.mjs", "linux/linux.mjs",
+               "style.css", "licence.txt", "lab/LICENSE", "lab/app.mjs",
                "lab/index.html", "lab/style.css"}
     for name in files:
         if name not in allowed and not ("/" not in name and name.endswith(".html")):
@@ -42,14 +49,18 @@ if __name__ == "__main__":
     site = root / "course-and-lab-shared"
     subprocess.run(["node", "pages/build.mjs", site], check=True)
     verify(site)
+    with tempfile.TemporaryDirectory() as tmp:
+        rc4.install(site, Path(sys.argv[2] if len(sys.argv) > 2 else tmp))
     handler = partial(SimpleHTTPRequestHandler, directory=str(root))
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         url = f"http://127.0.0.1:{server.server_port}/{site.name}/"
         try:
+            subprocess.run(["node", "pages/linux-test.cjs", url], check=True, timeout=360)
             subprocess.run(["node", "pages/test.cjs", url], check=True, timeout=90)
             subprocess.run(["node", "templates/minimal-lab/tests/browser.cjs", url + "lab/"],
                            check=True, timeout=60)
         finally:
             server.shutdown()
-    verify(site)
+    subprocess.run(["sha256sum", "--quiet", "-c", "SHA256SUMS"], cwd=site/"linux/site", check=True)
+    verify(site, installed=True)
