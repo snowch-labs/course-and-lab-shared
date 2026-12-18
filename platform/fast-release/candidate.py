@@ -132,6 +132,10 @@ def emulator(items, web):
     before = items['parent/'+EMULATOR] = items[EMULATOR]
     require(sha(before)==sha(web[EMULATOR]), 'Parent emulator mismatch')
     m = json.loads(before)
+    m['toolchain']['rust']['checked'] = (
+        'build.sh checks the Rust version. The supplied rust-src archive contains '
+        'library/Cargo.lock and vendored sources for the standard library dependencies.'
+    )
     for k in ('v86-bochs-vga.js','v86-e1000.js','v86-ne2k.js'):
         require(k not in web, 'Unexpected peripheral output')
         del m['outputs'][k]
@@ -193,6 +197,8 @@ def materials(parent, helpers, web):
     obligations = json.loads(items['obligations.json'])
     obligations.update(version=VERSION, approved=False)
     obligations['materials'].update({
+        'kmod':'GPLv3 combined tools and LGPLv3 internal library and helpers. Preserve OpenSSL 3 Apache-2.0 terms. See NOTICE.txt and the relink script.',
+        'compiler runtime':'Use source-backed GPLv3 for compatible combinations. Preserve component-specific GCC, soft-fp and LLVM permissions. See NOTICE.txt.',
         'kernel':'Linux 6.1.195-1, GPL-2.0-only with file exceptions. Built-in drivers and LZ4. No modules.',
         'init and supervisor':'MIT and musl 1.2.3. Retain INIT-NOTICES.txt, SETUP-NOTICES.txt and all build inputs.',
         'emulator changes':'Indexed opcode lookup and threshold overrides. Retain the patches, source export and build scripts.'
@@ -233,7 +239,7 @@ def page(web, sources, offline):
         label = {'base':'Base','c-dev':'C supplement (requires base)','complete':'Complete (both profiles)'}[k.split('-corresponding')[0]]
         links.append(f'<p><a download href="../sources/{k}">{label} source</a> · {path.stat().st_size} bytes · SHA-256 <code>{sha(path)}</code></p>')
     web['index.html'] = (f'<!doctype html><html lang="en"><meta charset="utf-8"><title>Browser Linux {VERSION}</title>'
-        f'<h1>Browser Linux {VERSION} · private verification</h1>'
+        f'<h1>Browser Linux {VERSION} · offline release candidate</h1>'
         '<a href="terms.html">Licences, build instructions and corresponding source</a>'
         ' · <a href="packages.json">Packages</a> · <a href="BUILD.txt">Build and extraction</a>'
         ' · <a href="INIT-NOTICES.txt">Init</a> · <a href="SETUP-NOTICES.txt">Setup</a>'

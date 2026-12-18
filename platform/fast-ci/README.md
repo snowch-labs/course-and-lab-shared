@@ -6,7 +6,7 @@
 
 The workflow verifies Browser Linux 0.1.0-rc.4 base and C development.
 The reviewed inventory SHA-256 is
-`c4bdcf01da52b52c77b45f81b0bab44b6653dc93e80dae9451be61897a35627c`.
+`176133b9d293b7cfca8d88ad785c5cb78a9995acbade276919942358f8ad2506`.
 Neither route has an upload, publication or deployment step.
 
 ## Two ways to run
@@ -53,6 +53,6 @@ for script in platform/fast-{ci,release}/*.sh; do bash -n "$script"; done
 ```
 
 Record the run URL, exact commit, both profile results and inventory for
-independent review. This ephemeral drill cannot establish separate custody
-of a backup. Preserve all historical, rights, security and release holds
-in the [licensing record](../../docs/licensing/review-history.md).
+independent review. The temporary restore checks byte integrity. Follow
+the [offline review](../../docs/licensing/rc4-offline.md) for delivery,
+security and licence checks. Verification does not authorise publication.

@@ -999,3 +999,33 @@ All eight local preflight groups passed, including the Pages and starter
 browser tests. Two historical fixture tests skipped without ASSETS and
 PREVIEW. Both previously passed in the private build. No rc.4 package
 inputs changed and no new production build was run for this policy edit.
+
+## 2026-12-18 — Offline rc.4 notices and security review
+
+The owner confirmed monitoring the private reporting address. A fresh
+independent read-only licensing review of both profiles on 80bdb338
+([earlier CI](https://github.com/snowch-labs/course-and-lab-shared/actions/runs/50162087263))
+supported the kmod and compiler routes subject to documenting them in
+the delivered files. The [offline review](rc4-offline.md) records the
+evidence, limitations and outstanding kernel disposition. The current
+notice retains the original licence grants, credits USC and Berkeley
+and describes library use and relinking. Corrected the Rust library
+lockfile attribution and aligned the guide with the owner's delivery
+policy. The negative tests reject missing credits and stale provenance.
+
+Before repackaging, the local assembly from previously verified components
+reproduced all six old files. Compared every member after repackaging.
+Changes cover the notices, instructions, provenance, obligations,
+packaging and verification inputs, rendered index and dependent digests.
+Runtime files, disks, Wasm, firmware, kernel and package pins are unchanged.
+The new SHA256SUMS digest is
+`176133b9d293b7cfca8d88ad785c5cb78a9995acbade276919942358f8ad2506`.
+Complete source is 816,814,080 bytes with SHA-256
+`77e6d465fe4553141c7cadaba38b3b06bc40f4f1905b11855639b23e12d81a65`.
+
+All eight local preflight groups passed. The historical ASSETS and PREVIEW
+tests skipped in local preflight and require the full build. Local checks
+covered four archive inventories, the embedded source, keyboard retrieval,
+241 terms links and both Chromium Wasm guests. Repeat the full rebuild and
+independent review on the final revision and record the results in PR #20.
+No public delivery was tested. The release hold remains in force.

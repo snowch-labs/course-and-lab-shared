@@ -1,5 +1,10 @@
-Browser Linux v64 0.1.0-rc.4 • private verification only
-Distribution is on hold. Project code is MIT. Keep all upstream terms.
+Browser Linux v64 0.1.0-rc.4 • offline release candidate
+Project code is MIT. Keep all upstream terms.
+
+Use the supplied emulator and trusted local exercises. Linux runs as
+root inside the guest. Keep the network device disabled. Do not connect
+untrusted devices, load external machine state or share sensitive files.
+The guest is not a security boundary for hostile code.
 The Linux 6.1.195-1 image uses a project configuration and built-in drivers
 with LZ4 decompression. Its Debian sources, patches and configuration are
 in the base and complete downloads. No signed Debian kernel or kernel
@@ -9,6 +14,33 @@ settings. Retain the full source, patch sequence and Rust materials.
 The init, setup and supervisor use musl 1.2.3. Preserve INIT-NOTICES.txt,
 SETUP-NOTICES.txt and their file-level credits. The prior init notice is
 kept as supplementary attribution. See packages.json and obligations.json.
+
+Terms for the combined kmod tools
+For this distribution we use GPLv3 for the combined kmod tools and
+the LGPLv3 option for their internal libkmod and shared helpers.
+The original GPL-2-or-later and LGPL-2.1-or-later grants remain available.
+Keep the OpenSSL 3 Apache-2.0 notices and the GNU GPL-3 and LGPL-3
+texts in licences/common-licenses/. The complete source includes the
+application, library and build materials for recombination under LGPLv3
+section 4(d)(0). See recipe/platform/distribution/rc3/relink-kmod.sh
+and BUILD.txt. You may modify the library and reverse engineer the
+combined work to debug your modifications.
+
+Compiler and runtime terms
+We supply the corresponding source under the applicable component
+terms. For GPLv3-compatible combinations incorporating GPLv3 GCC
+runtime code, we use GPLv3 for the combination. We do not rely on a
+blanket exception for programs, compilers or standalone libraries.
+Preserve the individual GCC Runtime Library Exception permissions,
+soft-fp linking permissions and Apache-2.0 and LLVM notices. The LLVM
+exceptions are not needed for ordinary source-backed redistribution.
+The historical BusyBox and static tini object maps describe older
+builds. See fast-evidence/ for the actual startup helper link maps.
+
+Source acknowledgements
+The supplied Kerberos ksu sources include software developed by the
+University of Southern California.
+This product includes software developed by the University of California, Berkeley and its contributors.
 
 For private licence reports or missing source email chsnow123@gmail.com
 with the subject “Snowch Labs licence report” and the version or URL.

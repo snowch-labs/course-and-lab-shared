@@ -23,6 +23,21 @@ class CandidateTests(unittest.TestCase):
         (self.root/'SHA256SUMS').write_bytes(data)
         (self.root/'output.sha256').write_text(self.pin+'\n')
 
+    def test_notices_and_rust_provenance(self):
+        notice = (c.HERE/'NOTICE.txt').read_bytes()
+        web = {'NOTICE.txt':notice, 'index.html':notice}
+        def provenance(text):
+            web[c.EMULATOR] = c.encode({'toolchain':{'rust':{'checked':text}}})
+        provenance('library/Cargo.lock')
+        verify.check_notices(web)
+        for name in ('index.html', 'NOTICE.txt'):
+            for text in (b'Southern California', b'Berkeley', b'combined kmod', b'LGPLv3', b'soft-fp'):
+                with self.subTest(name=name, text=text), self.assertRaisesRegex(ValueError,'Missing acknowledgement'):
+                    verify.check_notices(dict(web, **{name:notice.replace(text,b'')}))
+        provenance("v64's Cargo.lock")
+        with self.assertRaisesRegex(ValueError,'Rust source provenance'):
+            verify.check_notices(web)
+
     def test_wrong_parent(self):
         with self.assertRaisesRegex(ValueError,'Wrong parent'):
             c.materials(self.root/c.COMPLETE,None,{})

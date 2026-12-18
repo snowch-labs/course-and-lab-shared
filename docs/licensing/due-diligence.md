@@ -124,6 +124,10 @@ See the [dated record](review-history.md#2026-12-17--hardened-kernel-and-c-found
 
 ## Private Fast candidate
 
+The [rc.4 offline review](rc4-offline.md) records the chosen kmod
+and compiler terms for the current candidate, Rust provenance,
+security limits and the owner-confirmed reporting route.
+
 [The rc.4 build](../../platform/fast-release/README.md) uses the pinned
 rc.3 source and site as intermediates. Review the actual Fast kernel,
 emulator transformations, reduced startup programs and delivered notices

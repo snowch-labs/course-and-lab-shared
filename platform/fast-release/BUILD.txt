@@ -1,4 +1,9 @@
-Browser Linux 0.1.0-rc.4 private verification
+Browser Linux 0.1.0-rc.4 offline release candidate
+The offline tar includes site/ and sources/complete-corresponding-source.tar.
+Keep these directories together. Open site/index.html to find the terms
+and matching source without starting the guest. The runtime is an API
+for a lab host. The index is a source and licence page.
+
 Extract each tar into an empty directory using tar -xf, then run
 sha256sum -c SHA256SUMS. Check the outer inventory against the reviewed
 commit first. Use complete-corresponding-source.tar for both profiles.

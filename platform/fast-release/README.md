@@ -37,7 +37,9 @@ disposable build environment used by the parent.
 | BUILD | /work/production/check/build1 with m, musl-1.2.3 and members.txt |
 | NODE_PATH and CHROMIUM | The existing parent Playwright and Chromium installations |
 
-Use Rust 1.97.0 and the parent's locked dependencies. Supply the additional
+Use Rust 1.97.0. The supplied rust-src archive includes the standard
+library lockfile and vendored sources under lib/rustlib/src/rust/library.
+The root v64 Cargo.toml has no direct crate dependencies. Supply the additional
 Kbuild tools in platform/experiments/small-linux/build-tools.sha256 as
 described in that directory's REPRODUCE.md. Use the same GNU assembler,
 compiler, compression and Python toolchain. Reserve at least 24 GiB of
@@ -71,11 +73,14 @@ replace a full upstream reproduction or authorise a release.
 
 Keep the standalone source archives with their SHA256SUMS and output.sha256.
 The offline bundle carries the complete source beside the browser files.
-Do not publish the bundle, parent inputs or temporary server. Before
-distribution, require independent review of the exact candidate, a fresh
-security review, historical case resolution, tested separate recovery and
-owner approval. Actual anonymous source delivery must be checked on the
-chosen distribution channel. Local loopback measurements do not verify it.
+Keep the parent inputs and temporary server private. This verification
+recipe cannot publish. Require independent review, security assessment,
+resolution of any applicable rights questions and explicit owner approval.
+Offer the offline bundle and identical standalone complete source together
+on one versioned release page. Test anonymous source delivery at publication,
+after moves and weekly while served. Suspend affected binary access on
+failure. The owner handles maintenance and reports. Local archive restore
+checks verify integrity. No deputy or separate storage backup is required.
 
 ## Keep the parent inputs available
 

@@ -8,8 +8,10 @@ for each candidate.
 
 On 2026-12-18 the owner adopted the [joint delivery policy](../licence-compliance-and-remediation.md#source-and-binary-delivery).
 The owner alone maintains releases and handles reports. No deputy or
-separate storage backup is required. Check the monitored contact and
-source availability. Retain the temporary integrity tests.
+separate storage backup is required. The owner confirmed monitoring the
+reporting mailbox. Retain the temporary integrity tests. See the
+[rc.4 offline review](rc4-offline.md) for licensing routes, security
+scope and remaining delivery checks.
 
 For rc.4 offer the self-contained offline bundle and identical complete
 source together on one versioned release page. Verify the final links

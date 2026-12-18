@@ -17,6 +17,15 @@ import fast_replacement as replacement
 from candidate import HERE, COMPLETE, OFFLINE, PROFILES, VERSION, require, sha
 
 
+def check_notices(web):
+    for term in (b'University of Southern California', b'University of California, Berkeley and its contributors',
+                 b'GPLv3 for the combined kmod tools', b'LGPLv3 option', b'soft-fp linking permissions'):
+        for name in ('index.html', 'NOTICE.txt'):
+            require(term in web[name], 'Missing acknowledgement in '+name)
+    rust = json.loads(web[c.EMULATOR])['toolchain']['rust']['checked']
+    require('library/Cargo.lock' in rust and "v64's Cargo.lock" not in rust, 'Rust source provenance')
+
+
 def checked(root, expected):
     names = [k+'-corresponding-source.tar' for k in PROFILES]
     require(set(root.iterdir()) == {root/n for n in names+[OFFLINE,'SHA256SUMS','output.sha256']}, 'Output inventory')
@@ -52,6 +61,7 @@ def checked(root, expected):
                      'licences/emulator/seabios/seabios-rel-1.16.2.tar.gz',
                      'sources/rust-src-1.97.0.tar.xz','sources/zstd.patch','licences/common-licenses/GPL-2',
                      'licences/common-licenses/LGPL-2.1','licences/common-licenses/GPL-3',
+                     'licences/common-licenses/LGPL-3','licences/common-licenses/Apache-2.0',
                      'recipe/platform/distribution/rc3/relink-kmod.sh','INIT-NOTICES.txt','SETUP-NOTICES.txt'):
             require(name in parts[0], name)
     offline = indices[OFFLINE]
@@ -61,6 +71,7 @@ def checked(root, expected):
     for key in ('packages.json','obligations.json','libraries.json','INIT-NOTICES.txt','SETUP-NOTICES.txt','BUILD.txt','NOTICE.txt'):
         require(sha(web[key])==complete[key], key)
     require(web.pop('SHA256SUMS') == c.sums(web), 'Site inventory')
+    check_notices(web)
     c.verify_runtime(web)
     c.check_emulator(web,json.loads(web[c.EMULATOR]))
     require(sha(web[c.EMULATOR])==complete[c.EMULATOR]==parts[0][c.EMULATOR], 'Emulator metadata')
