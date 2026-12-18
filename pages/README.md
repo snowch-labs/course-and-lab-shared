@@ -99,3 +99,10 @@ The Pages exporter also groups the terms index and adds a responsive
 Rust reading view alongside the unmodified original. It verifies terms.sha256
 again after rendering. The interface stylesheet is covered by SITE.sha256.
 Run the narrow viewport checks with the disclosure panels open.
+
+The Linux example uses the [shared touch terminal](../platform/shell/README.md#touch-terminal-for-browser-linux).
+Check the command toolbar at phone and tablet widths with the software
+keyboard open. Verify a draft survives history navigation, choose hello.c
+from Tab matches after compiling and interrupt sleep with Ctrl+C. Read
+hello.c again to check the session survived. Check Copy and the manual
+selection fallback, then exit the expanded terminal and reset the guest.

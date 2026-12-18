@@ -50,3 +50,11 @@ input::placeholder { color:#bed4d3 }
 .architecture b { display:block; color:var(--sea) }
 #draft, #past { font-size:.88rem; font-weight:600 }
 #past { color:var(--mint) }
+.shell h2 { gap:.3rem; justify-content:flex-start }
+.shell h2 label { margin-right:auto }
+.shell h2 button { min-width:44px; padding:.4rem .25rem }
+.shell pre { margin:0 }
+@media(max-width:48rem) {
+ .shell { gap:.45rem }
+ .shell h2 button { font-size:.82rem }
+}
