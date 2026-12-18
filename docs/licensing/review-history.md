@@ -1112,6 +1112,25 @@ Before any distribution the owner and independent reviewer must verify the
 exact inventory, corresponding source, notices, linkage, relinking and CI
 evidence including downstream additions. No release approval is claimed.
 
+## 2026-12-18 — Private RC.5 C profile API v1
+
+The new platform/c-dev/rc5 loader adapts the project's runtime.mjs,
+Fast session and ceiling pack decoder under the existing MIT terms.
+The builder keeps the RC.4 machine pins. The offline input reader used
+the published complete-offline-release.tar with SHA-256
+0423afb6242fbd0dab8db1ab16158f88d0217785a92cb5745a1cb0ad234e3dca.
+No guest payload, course source or third-party archive was imported here.
+The private downstream build adds static musl and Jansson workers and a
+standalone Debian TinyCC package to selected chapters. Scope the linking
+exception in lib/libtcc1.c to that file. Check the other archive members,
+notices and source paths separately. The downstream owner must establish
+course rights and source access and retain the final corresponding inputs.
+
+Local component verification and paired Chromium runs do not establish
+archive correspondence, recipient recovery or live source availability.
+Full ASSETS/PREVIEW readback, protected CI and independent final artifact
+review remain open. Distribution is on hold. No RC.4 decision is extended.
+
 ## 2026-12-18 · Pages teaching and source navigation
 
 The owner requested a site-wide teaching update. Original MIT interface,
