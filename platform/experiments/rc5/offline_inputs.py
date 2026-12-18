@@ -23,9 +23,17 @@ def stage(bundle, course, output):
         source.seek(0)
         with tarfile.open(fileobj=source, mode='r:') as tar:
             web = {entry.name[5:]: tar.extractfile(entry).read() for entry in tar
-                   if entry.isfile() and entry.name.startswith('site/')}
+                   if (entry.isfile() or entry.islnk()) and entry.name.startswith('site/')}
     output.mkdir(mode=0o700)
     chapters.build(course, output / 'exchange')
+    terms = web['terms.sha256'].decode().splitlines()
+    for name in ['LICENSE', 'NOTICE.txt', 'INIT-NOTICES.txt', 'SETUP-NOTICES.txt',
+                 'terms.sha256', *(line.split('  ', 1)[1] for line in terms)]:
+        if '/' == name[0] or '..' in name.split('/'):
+            raise ValueError('Unsafe notice path')
+        path = output / 'terms' / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(web[name])
     for name, data in components(web):
         path = output / name
         path.parent.mkdir(parents=True, exist_ok=True)

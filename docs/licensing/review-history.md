@@ -1131,6 +1131,16 @@ archive correspondence, recipient recovery or live source availability.
 Full ASSETS/PREVIEW readback, protected CI and independent final artifact
 review remain open. Distribution is on hold. No RC.4 decision is extended.
 
+## 2026-12-18 — Private RC.5 notice correction
+
+Independent inspection of the first private build identified missing MIT
+and font texts. No distribution occurred. The offline reader and profile
+assembler now retain and verify the original MIT licence, notice files and
+237 entries in the authenticated RC.4 terms list. The downstream builder
+owns font, terminal, manual and course notices. Repeat independent review
+on the corrected inventory. The rights, source, relinking, CI, readback
+and owner decisions above remain open.
+
 ## 2026-12-18 · Pages teaching and source navigation
 
 The owner requested a site-wide teaching update. Original MIT interface,

@@ -55,3 +55,9 @@ request because a hint was missing.
 
 Run `node --test *.test.mjs` here and the staged checks in AGENTS.md.
 See the [release holds](../../../docs/licensing/review-history.md).
+
+For private assembly also call `buildNotices(root)` on the same module.
+Include every returned entry and expose a link to the notices. It checks
+the pinned RC.4 legal texts and the 237 items in terms.sha256. Supply
+course-specific notices separately. These files alone do not constitute
+complete corresponding source.

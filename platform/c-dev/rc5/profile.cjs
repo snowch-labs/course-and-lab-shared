@@ -66,3 +66,26 @@ function buildProfile(root) {
   return {assets, inventory, add};
 }
 module.exports = {buildProfile};
+
+// Preserve the inherited guest notices separately from the machine code.
+// Only names from the authenticated terms list may enter the served tree.
+function buildNotices(root) {
+  const assets = new Map();
+  function include(name,pin) {
+    const data = readFileSync(join(root,'terms',name));
+    assert.equal(sha(data),pin,name);
+    assets.set(name,data);
+    return data;
+  }
+  include('LICENSE','89b9a52a43577e6aa215eeea3abf69008130d744bee3040ef6bf7e401072969b');
+  include('NOTICE.txt','a8174ac9dd1cc83535e211fa64ccbdd93f01b05fc919413fc7eb344a8872cdb6');
+  include('INIT-NOTICES.txt','797938df0508283189ef8f52fbc5125dcbe16ff0c4720c0244754fb4d507f06c');
+  include('SETUP-NOTICES.txt','6a01b4a0ea2f24bd5f016c6868abbdc431bbabe6e5edd8b73e3a4d543f791f60');
+  const terms = include('terms.sha256','282951b648c44cfd2b2326901c615625532354ee5d36ce09cb94e5616ed7a7b5');
+  for (const line of terms.toString().trimEnd().split('\n')) {
+    const [pin,name] = line.split('  ');
+    include(name,pin);
+  }
+  return assets;
+}
+module.exports.buildNotices = buildNotices;
