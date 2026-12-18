@@ -10,7 +10,7 @@ class Tests(unittest.TestCase):
                         draft=True, prerelease=True, name='Browser Linux v64 0.1.0-rc.4',
                         body='reviewed', assets=[])
         for name, (size, pin) in p.FILES.items():
-            self.row['assets'].append(dict(name=name, size=size, digest='sha256:'+pin,
+            self.row['assets'].append(dict(id=len(self.row["assets"])+1, name=name, size=size, digest='sha256:'+pin,
                                            state='uploaded', browser_download_url=p.BASE+name))
         change = patch.object(p, 'BODY', p.hashlib.sha256(b'reviewed').hexdigest())
         change.start()
@@ -53,15 +53,39 @@ class Tests(unittest.TestCase):
                 self.assertRaises(SystemExit):
             p.authorize()
 
-    def test_failed_download_suspends_only_bundle(self):
-        self.row['draft'] = False
-        self.row['assets'][1]['id'] = 123
-        with patch.object(p, 'local'), patch.object(p, 'authorize', return_value=set(p.FILES)), \
-                patch.object(p.delivery, 'write') as write, patch.object(p.subprocess, 'run') as remove, \
-                patch.object(p.gate, 'api', side_effect=[self.row, {'object':{'sha':p.TARGET}}, self.row]), \
-                patch.object(p, 'anonymous', side_effect=OSError):
-            with self.assertRaises(OSError):
-                p.publish(p.Path('.'))
+    def test_lost_publication_response(self):
+        public = self.row | dict(draft=False)
+        with patch.object(p.delivery, 'write', side_effect=OSError) as write, \
+                patch.object(p, 'state', side_effect=[self.row, public, public]), \
+                patch.object(p.gate, 'api', return_value={'object':{'sha':p.TARGET}}), \
+                patch.object(p, 'anonymous') as downloads:
+            p.transition()
             write.assert_called_once()
-            remove.assert_called_once()
-            self.assertTrue(remove.call_args.args[0][-1].endswith('/assets/123'))
+            downloads.assert_called_once()
+
+    def test_failed_transition_preserves_draft(self):
+        with patch.object(p.delivery, 'write', side_effect=OSError), \
+                patch.object(p, 'state', return_value=self.row), \
+                patch.object(p.subprocess, 'run') as remove, self.assertRaises(OSError):
+            p.transition()
+        remove.assert_not_called()
+
+    def test_failed_download_suspends_only_bundle(self):
+        public = self.row | dict(draft=False)
+        broken = public | dict(assets=[public['assets'][0], public['assets'][1] | dict(digest=None)])
+        retained = public | dict(assets=public['assets'][:1])
+        with patch.object(p.delivery, 'write') as write, patch.object(p.subprocess, 'run') as remove, \
+                patch.object(p, 'state', side_effect=[self.row, public, broken, retained]), \
+                patch.object(p.gate, 'api', return_value={'object':{'sha':p.TARGET}}), \
+                patch.object(p, 'anonymous', side_effect=OSError), self.assertRaises(OSError):
+            p.transition()
+        write.assert_called_once()
+        remove.assert_called_once()
+        self.assertTrue(remove.call_args.args[0][-1].endswith('/assets/2'))
+
+    def test_unconfirmed_removal_or_lost_source_fails(self):
+        public = self.row | dict(draft=False)
+        for assets in (public['assets'], []):
+            with patch.object(p, 'state', side_effect=[public, public | dict(assets=assets)]), \
+                    patch.object(p.subprocess, 'run'), self.assertRaises(SystemExit):
+                p.suspend(2)

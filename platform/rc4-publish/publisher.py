@@ -99,25 +99,63 @@ def anonymous():
                 time.sleep(5 * (attempt+1))
 
 
+def state():
+    for attempt in range(4):
+        try:
+            return gate.api(RELEASE)
+        except (OSError, subprocess.CalledProcessError, ValueError):
+            if attempt == 3:
+                raise
+            time.sleep(5)
+
+
+def suspend(bundle_id):
+    row = state()
+    if row['draft']:
+        return
+    if any(a['id'] == bundle_id for a in row['assets']):
+        subprocess.run(['gh', 'api', '-X', 'DELETE',
+                        f'repos/{gate.REPO}/releases/assets/{bundle_id}'], check=True)
+    row = state()
+    require(not row['draft'] and validate(row | dict(draft=True)) == {SOURCE},
+            'Could not confirm binary suspension and source retention')
+    print('Binary suspended. Complete source retained.', flush=True)
+
+
+def transition():
+    row = state()
+    require(validate(row) == set(FILES), 'Incomplete draft')
+    bundle_id = next(a['id'] for a in row['assets'] if a['name'] == BUNDLE)
+    require(type(bundle_id) is int and bundle_id > 0, 'Missing bundle ID')
+    try:
+        try:
+            delivery.write('PATCH', RELEASE, dict(draft=False, prerelease=True, make_latest='false'))
+        except (OSError, subprocess.CalledProcessError, ValueError):
+            # A lost response can mean GitHub already published. Never repeat the mutation.
+            if state()['draft']:
+                raise
+        public = state()
+        validate(public, draft=False)
+        require(any(a['id'] == bundle_id and a['name'] == BUNDLE for a in public['assets']),
+                'Bundle ID changed')
+        require(gate.api('git/ref/tags/'+TAG)['object']['sha'] == TARGET, 'Wrong public tag')
+        anonymous()
+    except BaseException:
+        try:
+            suspend(bundle_id)
+        except BaseException:
+            print('::error::Owner intervention required now. Check binary suspension and source access.')
+            raise
+        raise
+
+
 def publish(root):
     local(root)
     for name, (size, _) in FILES.items():
         if name not in authorize():
             delivery.upload_asset(487841526, root/name, size)
     require(authorize() == set(FILES), 'Incomplete draft')
-    delivery.write('PATCH', RELEASE, dict(draft=False, prerelease=True, make_latest='false'))
-    try:
-        validate(gate.api(RELEASE), draft=False)
-        require(gate.api('git/ref/tags/'+TAG)['object']['sha'] == TARGET, 'Wrong public tag')
-        anonymous()
-    except BaseException:
-        # Suspend binary delivery while retaining the standalone source.
-        row = gate.api(RELEASE)
-        for asset in row['assets']:
-            if asset['name'] == BUNDLE and asset['digest'] == 'sha256:'+FILES[BUNDLE][1]:
-                subprocess.run(['gh', 'api', '-X', 'DELETE',
-                                f"repos/{gate.REPO}/releases/assets/{asset['id']}"], check=True)
-        raise
+    transition()
 
 
 if __name__ == '__main__':
