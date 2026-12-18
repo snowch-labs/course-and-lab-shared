@@ -12,11 +12,14 @@ values. See the [build instructions](../pages/README.md) to verify a copy.
 Third-party works retain their own terms. Before adapting material for a
 course, use the [licence checklist](licensing-checklist.md).
 
-## Browser Linux is on hold
+## Browser Linux rc.4
 
-The earlier Browser Linux downloads were withdrawn. This site serves no
-guest, compiler, disk chunks or runtime archives. The UTF-8 lab uses your
-browser's text encoder and works without those files.
+The Linux demo offers the full source before boot beside the start
+button. Its compressed copy expands to the same tar as the versioned
+release. See the local runtime notice, package lists, build instructions
+and licence texts linked from the demo. The MIT site licence covers
+the interface. Individual guest and emulator terms still apply.
+See [Pages assembly and verification](../pages/README.md).
 
 For rc.1 or rc.2, [identify your version and check the correction status](licensing/historical-source.md).
 If you received an earlier release, you can

@@ -1,6 +1,6 @@
 # Offering corresponding source
 
-**Hosting preference approved. Deployment remains on hold.** On
+**For rc.4 see the [current decision](decisions.md).** On
 2026-12-16 the owner selected GitHub Pages plus GitHub Releases as the
 preferred delivery model. Independent technical review and resolution
 of outstanding rights and delivery questions are required. The private rc.3 exporter still places site/

@@ -1,0 +1,35 @@
+main { padding-top:2.2rem; overflow-wrap:anywhere }
+h1 { font-size:clamp(2rem,5vw,3rem) }
+button { border:1px solid var(--sea); background:var(--sea); color:white; font:600 .91rem system-ui; padding:.65em 1em; border-radius:.45rem; cursor:pointer; min-height:44px }
+button:disabled { cursor:default; opacity:.55 }
+button:enabled:hover { text-decoration:underline }
+#stop, h2 button { background:transparent; color:var(--sea) }
+.launch, .resources, .actions, h2, form { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem }
+#status { font-size:.91rem; font-weight:600 }
+#status::before { content:''; display:inline-block; width:.55rem; height:.55rem; border-radius:50%; background:#829398; margin-right:.45rem }
+#status[data-state=busy]::before { background:#cb601d }
+#status[data-state=ready]::before { background:#00856d }
+.resources { margin:1rem 0 .5rem; gap:.25rem 1.2rem }
+.resources, .note, #hint { font-size:.85rem }
+.note { margin:.5rem 0 1.25rem; color:#41585d }
+.workspace { display:grid; grid-template-columns:1fr 1fr; border:1px solid var(--rule); border-radius:.9rem; background:white }
+section { min-width:0; padding:.95rem; display:flex; flex-direction:column; gap:.8rem }
+h2 { font:600 1rem monospace; margin:0; justify-content:space-between }
+h2 button { font-size:.78rem; border:none; padding:.5em }
+textarea, input, pre { font: .88rem/1.6 ui-monospace,monospace; padding:.6rem; min-width:0; border:none; border-radius:.3rem; color:inherit; background:transparent }
+textarea, pre { height:14rem; margin:0; overflow:auto; flex:auto }
+textarea { resize:vertical; background:#f3f6f3 }
+.shell { border-radius:0 .9rem .9rem 0; background:var(--ink); color:white }
+.shell h2 button, form span { color:var(--mint) }
+.shell :focus-visible { outline-color:var(--mint) }
+form { border-top:1px solid #567576; padding-top:.5rem; flex-wrap:nowrap }
+input { flex:1; width:100%; padding:.3rem }
+input::placeholder { color:#bed4d3 }
+#send { background:var(--mint); color:var(--ink) }
+@media(max-width:48rem) {
+ .workspace { grid-template-columns:100% }
+ .shell { border-radius:0 0 .9rem .9rem }
+ textarea, pre { height:10rem; font-size:16px }
+ input { font-size:16px }
+ section { padding:.65rem }
+}

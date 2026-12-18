@@ -56,15 +56,11 @@ you can use without access to the course.
 
 ## Browser Linux
 
-Browser Linux downloads have been withdrawn. The terminal lab and binary
-distribution remain on hold. The UTF-8 lab works independently.
-
-Maintainers can review the [private rc.3 build](platform/distribution/rc3/README.md)
-and [verification procedure](platform/distribution/RELEASE.md). Check the
-[output inventory](platform/distribution/rc3/output.sha256) before testing
-the base and C development profiles. Keep matching sources alongside the
-site on loopback. The C supplement requires the base source archive.
-The complete source archive covers both profiles.
+[Try Browser Linux rc.4](https://snowch-labs.github.io/course-and-lab-shared/linux/)
+to run Bash and compile C with GCC in a WebAssembly guest. Download the
+[offline bundle and matching source](https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4)
+or review the [Pages delivery checks](pages/README.md). Earlier binary
+releases remain withdrawn. The UTF-8 lab works independently.
 
 ## Licence
 

@@ -1,6 +1,6 @@
 # Distribution decisions and review triggers
 
-**Binary publication remains on hold.** Follow the
+**Only approved versions and channels are in scope.** Follow the
 [independent subagent review procedure](../licence-compliance-and-remediation.md#independent-licensing-review)
 for each candidate.
 
@@ -13,10 +13,13 @@ reporting mailbox. Retain the temporary integrity tests. See the
 [rc.4 offline review](rc4-offline.md) for licensing routes, security
 scope and remaining delivery checks.
 
-For rc.4 offer the self-contained offline bundle and identical complete
-source together on one versioned release page. Verify the final links
-and bytes at publication. No Pages runtime or separate binary channel
-is approved. Earlier delivery proposals below apply only to rc.3.
+The [rc.4 prerelease](https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4)
+offers the self-contained offline bundle and identical complete source.
+[Publication verification](https://github.com/snowch-labs/course-and-lab-shared/actions/runs/50303042785)
+retrieved both anonymously. The owner separately approved merging and
+deploying the [Bash and GCC demo](../../pages/README.md#linux-rc4)
+after CI and independent review. Offer the complete source beside Start
+on the same site. Earlier delivery proposals below apply only to rc.3.
 
 ## Owner decisions for rc.3
 

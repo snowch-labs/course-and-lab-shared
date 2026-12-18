@@ -54,3 +54,5 @@ th { background:#e3f2e8; }
   figure { width:min(100%,22rem); justify-self:center; padding:1rem; }
   table { display:block; overflow:auto; }
 }
+
+.linux-link { display:inline-block; padding:.65rem; font-weight:650; }

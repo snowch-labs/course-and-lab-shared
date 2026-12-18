@@ -47,7 +47,8 @@ page('index', 'Course and lab guides', `
 <div><small>Course &amp; lab guides</small>
 <h1>Build a lab that<br>teaches one idea.</h1>
 <p>Try a short experiment. Then use its source, browser tests and review checklist to start your own lab.</p>
-<a class="button" href="./lab/">Try the UTF-8 lab <span aria-hidden="true">→</span></a></div>
+<a class="button" href="./lab/">Try the UTF-8 lab <span aria-hidden="true">→</span></a>
+<a class="linux-link" href="./linux/">Try Linux rc.4 →</a></div>
 <figure aria-label="Example UTF-8 encoding. A is one byte, represented by 01000001 in binary.">
 <figcaption>UTF-8 <span>01 BYTE</span></figcaption>
 <strong>A</strong><div class="bits" aria-hidden="true">${[...'01000001'].map(bit => `<b class="bit${bit}">${bit}</b>`).join('')}</div>
@@ -55,8 +56,8 @@ page('index', 'Course and lab guides', `
 <section id="guides"><h2>Guides for lab authors</h2>
 <div class="groups">${['Get started', 'Design the lesson', 'Before you share'].map((label, i) =>
   `<section><small>0${i+1} / ${label}</small><ul>${links.slice([0,3,5][i], [3,5,links.length][i]).join('')}</ul></section>`).join('')}</div></section>
-<section><h2>Browser Linux is on hold</h2>
-<p>Earlier downloads have been withdrawn. The UTF-8 lab runs entirely in your browser.</p>
+<section><h2>Browser Linux rc.4</h2>
+<p><a href="./linux/">Open Bash and GCC</a> to edit, compile and run a C program in your browser.</p>
 <a href="./licence-compliance-and-remediation.html#report-a-concern">Request source for an earlier release</a></section>`);
 
 for (const [name, title] of guides) {
@@ -95,3 +96,8 @@ copyFileSync('LICENSE', output + '/licence.txt');
 copyFileSync('pages/style.css', output + '/style.css');
 for (const name of ['index.html', 'style.css', 'app.mjs', 'LICENSE'])
   copyFileSync('templates/minimal-lab/site/' + name, output + '/lab/' + name);
+
+mkdirSync(output + '/linux');
+for (const name of ['index.html', 'linux.css', 'linux.mjs'])
+  copyFileSync('pages/linux/' + name, output + '/linux/' + name);
+copyFileSync('templates/browser-linux/site/guest.mjs', output + '/linux/guest.mjs');
