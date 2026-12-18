@@ -40,6 +40,50 @@ def fetch(root, name):
     return archive
 
 
+def present_notices(runtime):
+    # Only the Pages index and navigation change. Keep every terms.sha256 input intact.
+    head = ('<meta name="viewport" content="width=device-width, initial-scale=1">'
+            '<link rel="stylesheet" href="../../style.css">')
+    nav = '<body class="notices"><p><a href="../">← Browser Linux rc.4</a></p>'
+    index = runtime/'index.html'
+    html = index.read_text().replace('<title>', head+'<title>', 1)
+    index.write_text(html.replace('<h1>', nav+'<h1>', 1).replace(
+        ' · offline release candidate</h1>', ' · Source and notices</h1>', 1).replace(
+        '<pre>', '<h2>Original offline release notes</h2><pre>', 1))
+
+    rust = 'licences/emulator/rust/COPYRIGHT-library.html'
+    readable = (runtime/rust).read_text().replace('<html>', '<html lang="en">', 1)
+    (runtime/'rust.html').write_text(readable.replace('<head>', '<head>'+head, 1).replace(
+        '<body>', '<body class="notices"><p><a href="terms.html">← Licence texts</a> · '
+        f'<a href="{rust}">Original Rust document</a></p>'
+        '<p>Reading view for rc.4. Only formatting and navigation have changed.</p>', 1))
+
+    terms = runtime/'terms.html'
+    html = terms.read_text().replace('<title>', head+'<title>', 1).replace('<h1>', nav+'<h1>', 1)
+    groups = {
+        'common-licenses': 'Common licences',
+        'licences/c-dev': 'C development tools',
+        'licences/common-licenses': 'Shared licence texts',
+        'licences/emulator': 'Emulator and libraries',
+        'licences/incorporated': 'Incorporated components',
+        'licences/notices': 'Runtime packages',
+        'notices': 'Guest notices',
+    }
+    before, entries = html.split('<ul>')
+    intro = ('<p>Use Find in page to look up a package such as bash or gcc. '
+             '<a href="rust.html">Read Rust standard library notices</a> '
+             'or use the original file below.</p>')
+    lists = {key: [] for key in groups}
+    items, after = entries.split('</ul>')
+    for entry in items.split('<li>')[1:]:
+        path = entry.split('"')[1]
+        key = next(k for k in groups if path.startswith(k+'/'))
+        lists[key].append('<li>'+entry)
+    require(sum(map(len, lists.values())) == 237, 'Unexpected licence list')
+    terms.write_text(before+intro+''.join(
+        f'<h2>{title}</h2><ul>{"".join(lists[key])}</ul>' for key, title in groups.items())+after)
+
+
 def install(site, cache):
     source = fetch(cache, SOURCE)
     bundle = fetch(cache, BUNDLE)
@@ -70,6 +114,8 @@ def install(site, cache):
     require('../'+mirror.name in html, 'Source link missing')
     index.write_text(html.replace('Complete (both profiles) source', 'Complete source (gzip, both profiles)')
                      .replace('816824320 bytes', 'after decompression 816824320 bytes'))
+    present_notices(runtime)
+    subprocess.run(['sha256sum', '--quiet', '-c', 'terms.sha256'], cwd=runtime, check=True)
     with (runtime/'SHA256SUMS').open('w') as sums:
         for p in sorted(runtime.rglob('*')):
             if p.is_file() and p != runtime/'SHA256SUMS':

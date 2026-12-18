@@ -9,7 +9,7 @@
 <main>
 <h1>How many bytes?</h1>
 <p>A byte is a unit of storage. UTF-8 turns text into bytes. Does one letter always take one byte?</p>
-<p>Leave <strong>A</strong> in the first box, enter <strong>1</strong> in the second and choose <strong>Check prediction</strong>. Then try <strong>é</strong> with the same prediction.</p>
+<p>Try <strong>A</strong> with a prediction of <strong>1</strong>. Then try <strong>é</strong> with the same prediction.</p>
 <form>
   <label for="sample">Text to encode</label>
   <input id="sample" value="A" maxlength="64" required>
@@ -17,7 +17,7 @@
     <button type="button" data-text="A">A</button>
     <button type="button" data-text="é">é</button>
     <button type="button" data-text="Aé">Aé</button>
-    <button type="button" data-text="e&#x301;">e + accent</button>
+    <button type="button" data-text="e&#x301;">e + combining accent</button>
     <button type="button" data-text="🙂">🙂</button>
   </div>
   <label for="guess">Your prediction in bytes</label>
@@ -25,6 +25,8 @@
   <button type="submit">Check prediction</button>
 </form>
 <p role="status" id="result"></p>
+<button type="button" data-text="A🙂">Try the four-byte challenge</button>
+<p id="challenge" hidden>Will A🙂 fit in four bytes? Explain your prediction before checking. Then find a value that fits exactly.</p>
 <section id="breakdown" hidden>
   <h2>Read the bytes</h2>
   <p>Each box is one byte. The two digits are hexadecimal, a short way to write the eight bits underneath.</p>
@@ -42,12 +44,11 @@
   <p>UTF-8 uses one to four bytes per Unicode code point (a numbered value). Each pair of hexadecimal digits in the result represents one byte. The single code point é uses two bytes, C3 A9. A visible letter can also combine several code points.</p>
   <p>Try <strong>e&#x301;</strong> (e plus a combining accent). How does its byte count compare with é?</p>
 </details>
-<h2>Apply it</h2>
-<p>A field allows four UTF-8 bytes. Will <strong>A🙂</strong> fit? Explain your prediction, then check it and find a value that fits exactly.</p>
+
 <details><summary>Check your reasoning</summary>
 <p>A uses one byte and 🙂 uses four. Together they need five. The emoji alone fits exactly. Count encoded bytes when enforcing a byte limit.</p></details>
 <p id="save"></p>
 <button id="reset">Reset exercise</button> <button id="undo" hidden>Undo reset</button>
 </main>
-<footer><a href="./LICENSE">MIT licence</a></footer>
+<footer><a href="./LICENSE">MIT licence</a> · <a href="https://snowch-labs.github.io/course-and-lab-shared/">Snowch Labs guides</a></footer>
 </html>

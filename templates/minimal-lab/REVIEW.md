@@ -22,3 +22,10 @@ Replace example details when adapting. All decisions start pending.
 - Technical accuracy, section review and accessibility walkthrough — pending.
 - Independent transfer and delayed recall with beginners — pending.
 - Licence decision, host checks, rollback and owner approval — pending.
+
+## Four-byte exercise
+
+The worked starter uses original MIT text and code. Check that predicting
+four for A🙂 explains the extra byte, then ask for a different exact fit.
+The guides link opens the public project. It is optional and the exercise
+still runs offline. Record independent attempts and delayed recall separately.

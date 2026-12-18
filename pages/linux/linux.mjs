@@ -75,6 +75,7 @@ function recovery(message, phase) {
 function reset(current, error) {
   if (!current || session !== current) return;
   session = undefined;
+  showDraft();
   el('versions').hidden = true;
   endStartup(current);
   current.controller.abort();
@@ -167,23 +168,59 @@ async function run(compile) {
     cursor = history.length;
     cmd.value = '';
   }
+  const input = code.value;
+  if (compile) {
+    current.submitted = input;
+    showDraft();
+  }
   print('$ ' + command);
   status(compile ? 'Compiling and running…' : 'Running command…', 'busy');
   try {
     const script = 'cd /tmp/lab || exit 1\n' + (compile ? 'cat > hello.c || exit 1\n' : '') +
       "exec bash -c '" + command.replaceAll("'", "'\\''") + "'";
-    const result = await current.guest.run(script, compile ? code.value + '\n' : '');
+    const result = await current.guest.run(script, compile ? input + '\n' : '');
     if (session !== current) return;
     if (result.out) print(result.out.trimEnd());
     if (result.err) print(result.err.trimEnd());
     if (result.status || result.expired) print(result.expired ? 'Timed out' : 'Exit status ' + result.status);
-    status(result.status || result.expired ? 'Check the terminal output' : 'Done', 'ready');
+    status(result.status || result.expired ? 'Check the terminal output' :
+      changed() ? 'Editor changed' : 'Done', 'ready');
     (compile ? el('compile') : cmd).focus({preventScroll:true});
   } catch (error) { reset(current, error); }
 }
 
 el('stop').onclick = () => reset(session);
-el('restore').onclick = () => { code.value = code.defaultValue; code.focus(); };
+function changed() {
+  return session?.submitted !== undefined && session.submitted !== code.value;
+}
+
+function showDraft() {
+  el('draft').textContent = changed() ?
+    'Editor changed. Compile and run to update hello.c and rebuild ./hello.' : '';
+  el('past').hidden = !changed();
+  if (['Done', 'Editor changed'].includes(el('status').textContent))
+    el('status').textContent = changed() ? 'Editor changed' : 'Done';
+}
+
+let previous;
+code.oninput = () => {
+  el('undo').hidden = true;
+  showDraft();
+};
+el('restore').onclick = () => {
+  if (code.value !== code.defaultValue) {
+    previous = code.value;
+    code.value = code.defaultValue;
+    el('undo').hidden = false;
+    showDraft();
+  }
+  code.focus();
+};
+el('undo').onclick = () => {
+  code.value = previous;
+  code.oninput();
+  code.focus();
+};
 el('clear').onclick = () => { log.textContent = ''; };
 el('compile').onclick = () => run(true);
 document.querySelector('form').onsubmit = event => { event.preventDefault(); run(false); };

@@ -28,17 +28,30 @@ const base = process.argv[2];
         assert.doesNotMatch(href, /\/releases\/(download|tag)\/|\/templates\/browser-linux/);
         if (url === policy && ['mailto:chsnow123@gmail.com', 'https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html#section4',
           'https://www.gnu.org/licenses/gpl-3.0.en.html#section8', 'https://docs.kernel.org/process/kernel-enforcement-statement.html'].includes(href)) continue;
+        if (url === base + 'lab/' && href === 'https://snowch-labs.github.io/course-and-lab-shared/') continue;
         if (href.startsWith(base)) links.add(href);
         else assert.match(href, /^https:\/\/github\.com\/snowch-labs\/course-and-lab-shared(?:\/|$)|^http:\/\/127\.0\.0\.1:8000\/$/);
       }
       for (const width of [320, 1280]) {
         await page.setViewportSize({ width, height: 800 });
+        if (await page.locator('table').count()) {
+          assert.equal(await page.locator('.records').first().isVisible(), width === 320);
+          assert.equal(await page.locator('table').first().isVisible(), width === 1280);
+        }
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), url + ' overflow');
       }
     }
+    for (const name of ['index', 'terms', 'rust']) {
+      await page.goto(base+'linux/site/'+name+'.html');
+      await page.setViewportSize({width:320,height:740});
+      await page.evaluate(() => document.querySelectorAll('details').forEach(d => d.open = true));
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name);
+      for (const href of await page.locator('a[href]').evaluateAll(nodes => nodes.map(a => a.href)))
+        if (href.startsWith(base) && !href.includes('#')) links.add(href);
+    }
     for (const link of links) {
       const [url, id] = link.split('#');
-      if (!ids.has(url)) assert.ok((await page.request.get(url)).ok(), link);
+      if (!ids.has(url)) assert.ok((await page.request.head(url)).ok(), link);
       if (id) assert.ok(ids.get(url)?.includes(id), link);
     }
     await page.goto(base);

@@ -94,3 +94,8 @@ PRs only verify. No release job or token is needed. Check the published lab,
 licence links and module loading on the live host. Disable the variable to stop
 future deployments. To roll back, revert the site change and its inventory via
 a reviewed PR and verify the replacement deployment.
+
+The Pages exporter also groups the terms index and adds a responsive
+Rust reading view alongside the unmodified original. It verifies terms.sha256
+again after rendering. The interface stylesheet is covered by SITE.sha256.
+Run the narrow viewport checks with the disclosure panels open.

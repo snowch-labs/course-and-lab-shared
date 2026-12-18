@@ -2,6 +2,8 @@
 
 ## Report a concern
 
+**For private reports and source requests**
+
 Email [chsnow123@gmail.com](mailto:chsnow123@gmail.com) to report a
 licence concern privately or request missing source. Use the subject
 “Snowch Labs licence report” and include the lab or download URL,

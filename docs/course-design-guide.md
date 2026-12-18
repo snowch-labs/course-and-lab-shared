@@ -1,5 +1,9 @@
 # Shared course and lab quality guide
 
+[Design a lesson](course-design-guide.md#teach-as-simply-as-possible) ·
+[Review a lesson](learning-review.md) ·
+[Check the controls](course-design-guide.md#interactive-experiments)
+
 This is the common teaching, content and interaction standard for the courses
 and interactive labs. Apply it to new material and when reviewing existing
 pages. Each course should retain its own subject-specific curriculum,
@@ -452,6 +456,19 @@ understand the concept and connect the implementation without having to
 hold off-screen code or instructions in memory.
 
 ## Concept diagrams
+
+For example, the [Linux lab](https://snowch-labs.github.io/course-and-lab-shared/linux/)
+uses nesting to show where a program runs. Each indentation means “runs inside”.
+
+```text
+Browser tab
+  v64 emulator (WebAssembly)
+    Linux (virtual x86-64)
+      Bash, GCC and your program
+```
+
+Ask which layer runs as WebAssembly. If readers describe GCC as Wasm,
+show how the guest executes the x86-64 program they just built.
 
 Flag passages where the learner must build a mental picture from prose.
 Look for inputs feeding a process, dependent steps or branches, thresholds

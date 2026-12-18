@@ -1,5 +1,21 @@
 # Learning review worksheet
 
+**Example finding.** After editing a greeting, the terminal still said “Done”.
+A reader could mistake the last build for the edited program. Label the
+old output and ask the reader to predict what the executable will print
+before rebuilding. The screen state is an observation. The predicted
+confusion needs testing with a learner.
+
+Copy one record per finding.
+
+```text
+Task and evidence
+Observed result
+Possible consequence
+Change to try
+Retest and outcome
+```
+
 Use this worksheet with the [shared quality guide](course-design-guide.md).
 Copy the tables into the course audit. For a lesson, include the path into
 it and the first task that depends on it. For a course, cover every section.

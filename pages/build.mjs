@@ -34,7 +34,7 @@ function page(file, title, body) {
 <link rel="stylesheet" href="./style.css">
 <a class="skip" href="#main">Skip to content</a>
 <header><a class="brand" href="./">Snowch Labs</a>
-<nav aria-label="Main"><a href="./#guides">Guides</a><a href="./lab/">Try the lab</a><a href="${repo}">GitHub</a></nav></header>
+<nav aria-label="Main"><a href="./#guides">Guides</a><a href="./lab/">UTF-8 lab</a><a href="./linux/">Linux rc.4</a><a href="${repo}">GitHub</a></nav></header>
 <main id="main">${body}</main>
 <footer><a href="./">Snowch Labs</a><a href="./licence.txt">MIT licence</a><a href="${repo}/tree/main/pages">Site source</a></footer>
 </html>\n`);
@@ -46,7 +46,7 @@ page('index', 'Course and lab guides', `
 <section class="hero">
 <div><small>Course &amp; lab guides</small>
 <h1>Build a lab that<br>teaches one idea.</h1>
-<p>Try a short experiment. Then use its source, browser tests and review checklist to start your own lab.</p>
+<p>Count bytes with browser JavaScript, or run C in x86-64 Linux on WebAssembly. Linux downloads about 40 MiB when you press Start.</p>
 <a class="button" href="./lab/">Try the UTF-8 lab <span aria-hidden="true">→</span></a>
 <a class="linux-link" href="./linux/">Try Linux rc.4 →</a></div>
 <figure aria-label="Example UTF-8 encoding. A is one byte, represented by 01000001 in binary.">
@@ -70,6 +70,12 @@ for (const [name, title] of guides) {
       if (token.type === 'image') throw Error('Review images before including them');
       if (token.type !== 'link' || token.href === 'http://127.0.0.1:8000/') return;
       if (name === 'licence-compliance-and-remediation' && policyLinks.has(token.href)) return;
+      const live = 'https://snowch-labs.github.io/course-and-lab-shared/';
+      if (['lab/', 'linux/', 'linux/site/index.html', 'linux/complete-corresponding-source.tar.gz']
+          .some(route => token.href === live + route)) {
+        token.href = './' + token.href.slice(live.length);
+        return;
+      }
       if (token.href === '../LICENSE') { token.href = './licence.txt'; return; }
       const [path, anchor] = token.href.split('#');
       const target = relative('.', resolve('docs', path));
@@ -80,6 +86,14 @@ for (const [name, title] of guides) {
         + (anchor ? '#' + anchor : '');
     },
     renderer: Object.assign(new marked.Renderer(), {
+      table(token) {
+        const table = marked.Renderer.prototype.table.call(this, token);
+        const labels = token.header.map(cell => this.parser.parseInline(cell.tokens));
+        const records = token.rows.map(row => '<dl>' + row.map((cell, i) =>
+          '<dt>' + labels[i] + '</dt><dd>' + (this.parser.parseInline(cell.tokens) || '—') + '</dd>'
+        ).join('') + '</dl>');
+        return table + '<div class="records">' + records.join('') + '</div>';
+      },
       heading({ depth, tokens, text }) {
         const id = text.toLowerCase().replace(/[^a-z0-9 ]/g, '').trim().replace(/ +/g, '-');
         const label = this.parser.parseInline(tokens);
@@ -89,7 +103,7 @@ for (const [name, title] of guides) {
     })
   });
   page(name, title, `<div class="guide"><aside><a href="./#guides">← All guides</a>
-    ${sections.length > 2 ? `<details open><summary>On this page</summary><ul>${sections.join('')}</ul></details>` : ''}
+    ${sections.length > 2 ? `<details><summary>On this page</summary><ul>${sections.join('')}</ul></details>` : ''}
     </aside><article>${html}<a href="./#guides">Back to guides ↑</a></article></div>`);
 }
 copyFileSync('LICENSE', output + '/licence.txt');

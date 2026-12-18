@@ -24,6 +24,7 @@ python3 check.py
 python3 -m http.server 8000 --bind 127.0.0.1 --directory site
 ```
 
+Look for `Browser exercise passed` before the server starts.
 Open [the local lab](http://127.0.0.1:8000/). Predict 1 for A, replace A with é,
 then try 2. Reload and check that the edit survived. Stop the server with Ctrl+C.
 The archive includes the hidden workflow and lab-specific agent instructions.
@@ -35,8 +36,10 @@ SHARED_REVISION records which shared rules and starter were used.
    one real operation, feedback for a plausible mistake and a fresh transfer task.
    Choose a unique storage key and test recovery. Add only controls that apply.
 2. Complete the [licence checklist](licensing-checklist.md) and update the site
-   inventory after review. Record evidence in REVIEW.md. Check staged paths and
-   run the commands again. Never publish the checkout or test dependencies.
+   inventory after review. Record evidence in REVIEW.md. Review `sha256sum site/*` against
+   SITE.sha256 for the flat starter. Check staged paths with
+   `git diff --cached --name-only`. From the existing lab directory repeat
+   `python3 check.py` after each edit. Run the server again to preview. Never publish the checkout or test dependencies.
 3. With approval, create an empty private repository in snowch-labs. Push a
    reviewed initial baseline including the workflow. Protect main with PRs,
    blocked force pushes and deletions, resolved conversations and the required

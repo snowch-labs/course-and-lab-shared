@@ -1,5 +1,10 @@
 # Lab acceptance
 
+**Example decision.** A clean starter run passes. Nobody has attempted the
+changed lesson independently. Mark starter CI as passed, leave learner
+validation pending and keep the lesson in draft. Use the
+[worked finding](learning-review.md) to plan the next test.
+
 Use one [review record](../templates/minimal-lab/REVIEW.md) per candidate.
 Identify the commit, shared revision, profile, browsers and reviewer. Mark each
 item pass, fail, pending or inapplicable with a reason and evidence.
