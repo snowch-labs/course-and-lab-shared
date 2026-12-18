@@ -4,18 +4,19 @@
 [Try the UTF-8 lab](https://snowch-labs.github.io/course-and-lab-shared/lab/) ·
 [Try Browser Linux rc.4](https://snowch-labs.github.io/course-and-lab-shared/linux/)
 
-Build a browser lesson from a working example. Start with UTF-8 to see a
-lab that uses a browser API. Open Linux to try a lab that needs Bash,
-a compiler and a filesystem.
+| Lab | What runs in your browser | Uses WebAssembly? |
+| --- | --- | --- |
+| UTF-8 | Plain JavaScript calls the browser’s built-in `TextEncoder` and `TextDecoder` APIs. | No |
+| Browser Linux rc.4 | JavaScript loads the v64 emulator compiled to WebAssembly. Linux boots inside it and runs Bash and GCC. | Yes |
 
 ## How the labs run
 
 ```mermaid
 flowchart TD
-    Pages["GitHub Pages · static files"] --> Text["UTF-8 lab"]
+    Pages["GitHub Pages · static files"] --> Text["UTF-8 lab · JavaScript"]
     Pages --> Demo["Linux demo · Start Linux"]
     subgraph Browser["In the learner's browser"]
-        Text --> Encoder["TextEncoder"] --> Bytes["Byte count and prediction feedback"]
+        Text --> Encoder["Browser TextEncoder API"] --> Bytes["Byte count and prediction feedback"]
         Demo --> Loader["Verify runtime and disk blocks"]
         Loader --> Wasm["v64 emulator · WebAssembly"]
         Wasm --> Linux["Linux rc.4 · 256 MiB"]

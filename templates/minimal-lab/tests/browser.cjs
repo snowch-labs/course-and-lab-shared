@@ -8,6 +8,9 @@ const { chromium } = require('playwright');
     page.setDefaultTimeout(5000);
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
+    const requests = [];
+    page.on('request', request => requests.push(request.url()));
+    await page.addInitScript(() => Object.defineProperty(window, 'WebAssembly', { value: undefined }));
     await page.goto(process.argv[2]);
     const text = page.getByLabel('Text to encode');
     const prediction = page.getByLabel('Your prediction in bytes');
@@ -55,6 +58,7 @@ const { chromium } = require('playwright');
     await prediction.fill('1');
     await prediction.press('Enter');
     assert.match(await result.innerText(), /^Correct/);
+    assert(!requests.some(url => /\.wasm(?:$|[?#])|\/linux\//.test(url)));
     assert.deepEqual(errors, []);
     console.log('Browser exercise passed');
   } finally {
