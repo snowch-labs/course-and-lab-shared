@@ -1,8 +1,11 @@
 # Browser Linux source correction for earlier recipients
 
-**The original downloads remain withdrawn.** The source-only correction
-is under review. There is no public correction download yet. If you
-received either version, [request source or report a concern](../licence-compliance-and-remediation.md#report-a-concern).
+**The original runtime downloads remain withdrawn.** On 18 December 2026
+we published a source correction on both original release pages.
+Choose [rc.1](https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.1)
+or [rc.2](https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.2).
+Both pages provide the same two files. You can also
+[request source or report a concern](../licence-compliance-and-remediation.md#report-a-concern).
 You do not need to launch Linux, disclose personal details publicly or
 supply a copy of the archive. Mirror and course maintainers should pause
 redistribution and retain their original version records.
@@ -22,16 +25,18 @@ It includes the 21 additional source sets named in runc's Debian
 Built-Using field. This conservative inclusion does not imply that
 every build tool was embedded in runc.
 
-## Proposed source-only download
+## Download and verify the correction
 
-The proposed release identifier is `v0.1.0-rc.2-sources.1`. The
-[reviewed checksum file](../../platform/corrections/expected.sha256) names
-the candidate. This package contains 863,825,920 bytes. It includes
+Download **v64-0.1.0-rc.2-sources.1.tar** and **SHA256SUMS**.
+The tar covers both versions despite the rc.2 filename. GitHub's
+automatic ZIP and tar.gz snapshots omit the bundled upstream sources.
+The [reviewed checksum file](../../platform/corrections/expected.sha256)
+identifies the tar. This package contains 863,825,920 bytes. It includes
 original package and source records, Debian packaging and patches,
 emulator and firmware sources, notices, build scripts and relinking
 instructions. It contains no runnable Browser Linux release.
 
-After availability is confirmed, compare the external checksum file
+Compare the external checksum file
 against the independently reviewed copy. From an empty directory
 containing just the two verified downloads run
 

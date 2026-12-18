@@ -1,7 +1,7 @@
 # Browser Linux licensing due diligence
 
 **Distribution remains on hold.** This record covers the withdrawn rc.2
-and the private rc.3 base and C development profiles. It grants no
+and the private rc.3 and rc.4 base and C development profiles. It grants no
 permission to ship a course, mirror, runtime or source supplement.
 [Report a concern or request source](../licence-compliance-and-remediation.md#report-a-concern).
 
@@ -26,8 +26,8 @@ infrastructure disk also needed a review of runc's 21 Built-Using inputs.
 The [historical assessment](../../platform/correspondence/ASSESSMENT.md)
 and [correction inventory](../../platform/correspondence/review-lock.json)
 cover the exact rebuilds, relinking tests, extra materials and remaining
-questions. Withdrawal and a privately tested supplement leave delivery
-to previous recipients unresolved.
+questions. Both original release pages now provide the same source correction.
+Availability does not establish individual receipt.
 
 **rc.3.** The runtime replaces both BusyBox executables with an MIT
 init and supervisor linked with musl, Bash with bundled Readline, dash
@@ -78,10 +78,9 @@ The [source-only procedure](../../platform/source-release/README.md)
 binds both historical versions to one reviewed source tar, its external
 checksum and a fixed notice. The private backup has a separate digest.
 The existing guard on runtime distribution and the historical source
-recipe are unchanged. The owner must verify the evidence behind the
-decision hashes, including continuing rights and an independent restore.
-A hosted runner discards its local copy. A successful mock publication
-does not establish public availability or reach earlier recipients.
+recipe are unchanged. The original single-tag workflow remains held.
+The [current decision](decisions.md) records the two public corrections.
+Earlier custody requirements no longer apply.
 
 ## Protected rc.3 distribution
 
@@ -130,15 +129,12 @@ rc.3 source and site as intermediates. Review the actual Fast kernel,
 emulator transformations, reduced startup programs and delivered notices
 against the new inventory. Earlier approvals cannot cover changed binaries.
 The offline bundle carries its matching complete source. The separate
-source downloads are local fixtures. The owner preference for Pages and
-Releases remains subject to review of access, retention and applicable
-terms for any proposed public distribution.
+source downloads are local fixtures. Follow the [current delivery policy](../licence-compliance-and-remediation.md#source-and-binary-delivery)
+for the bundle and standalone source. Verify both against the same digest.
 
-For local recovery use the following commands from the checkout. Keep
-both paths outside Git on private storage. Record the backup digest in
-a separate trusted location. The check compares restored members with
-the candidate and exercises the compressed stream. A same-machine copy
-does not cover loss of the machine.
+The following commands exercise archive integrity in temporary private
+scratch outside Git. Compare the digest with reviewed build evidence.
+No storage backup or separate restore record is required.
 
 ```sh
 python3 -B platform/fast-release/recovery.py backup "$RESULT" "$BACKUP"
@@ -158,5 +154,5 @@ component or public distribution channel. The pinned parent recipe and
 candidate source inputs remain unchanged. Build tools are used only
 inside a disposable environment. Check tool provenance and the exact
 output pin on each clean run. Log only public build evidence. Keep
-private backup custody, historical corrections, hosting and publication
+historical corrections, hosting and publication
 decisions separate from the protected verification approval.

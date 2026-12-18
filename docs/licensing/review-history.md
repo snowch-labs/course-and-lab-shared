@@ -970,3 +970,32 @@ default or visibility change. This entry does not clear distribution.
   LZ4 Fast paragraph from the rendered page recovered the prior digest.
   Updated that single entry. No new software, external script or guest
   file enters the site. The original MIT terms and launch hold remain.
+
+## 2026-12-18 — Sole maintainer and bundled source
+
+The owner adopted the [delivery policy](../licence-compliance-and-remediation.md#source-and-binary-delivery)
+for rc.4 and assumed sole responsibility for retained versions and reports.
+This supersedes the deputy, separate storage and independent restore
+requirements. Host loss or maintainer unavailability can delay recovery.
+Check anonymous access at release, after migration and weekly while served.
+Suspend affected binary downloads if source is missing or mismatched.
+
+At 80bdb338afdbc926dd127513c114ceb28a56a0b2 the private offline
+rehearsal for base and C development verified the embedded complete
+source against the standalone tar, SHA-256
+`83727b70fbb21661217634dc186284e23d819d2eb20806ed8594170f5d2daad6`.
+Chromium retrieved the source by keyboard before guest startup and
+booted both Wasm profiles locally. The historical guide now points to
+the verified source-only corrections on both original tags.
+
+Only the policy guide changed in the MIT Pages output. Its new text and
+links were reviewed before updating its digest. Preserve archived instructions as build
+inputs and retain temporary CI integrity checks. Legacy publishers stay
+held. No public rc.4 route was tested. Security and licence review,
+verification of the reporting route and explicit owner approval for
+publication remain outstanding.
+
+All eight local preflight groups passed, including the Pages and starter
+browser tests. Two historical fixture tests skipped without ASSETS and
+PREVIEW. Both previously passed in the private build. No rc.4 package
+inputs changed and no new production build was run for this policy edit.

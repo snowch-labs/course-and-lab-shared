@@ -117,6 +117,11 @@ provisions. See the [rc.3 assessment](rc3-pages.md).
 
 ## Acceptance criteria for any future host
 
+For rc.4 follow the [joint delivery policy](../licence-compliance-and-remediation.md#source-and-binary-delivery).
+Test the bundle and standalone source privately before publishing them
+together. The following additional checks apply to a separately approved
+hosted runtime.
+
 1. Bind each profile, release and disk revision to reviewed source URLs,
    sizes and SHA-256 values. Offer base for base and complete for C. Label
    the C supplement as requiring base. Keep the complete offline option.
@@ -128,8 +133,8 @@ provisions. See the [rc.3 assessment](rc3-pages.md).
    redirects from stable versioned links. Check the final bytes, archive
    contents and package coverage. Verify actual runtime origins, CORS,
    on-demand fetches and corruption rejection separately in Chromium.
-4. Assign a maintainer, monitor retained versions and test recovery under
-   the [retention procedure](../../platform/correspondence/RETENTION.md).
+4. The owner monitors all retained versions under the
+   [current policy](../licence-compliance-and-remediation.md#source-and-binary-delivery).
    If access fails, suspend affected delivery, restore reviewed materials
    and follow the [incident policy](../licence-compliance-and-remediation.md).
    A mirror or downstream lab must verify its own distribution.

@@ -65,9 +65,9 @@ establish a violation.
   general requirement to publish a particular historical correction tag
   before a distinct release. An unresolved loss of permission affecting
   shared code can independently prevent distribution.
-- The owner requires a maintainer, separately controlled recovery,
-  a retrieval drill and weekly checks. The underlying need for continuing
-  access is distinct from this backup design. [PR 19](https://github.com/snowch-labs/course-and-lab-shared/pull/19)
+- The [current policy](../licence-compliance-and-remediation.md#source-and-binary-delivery)
+  replaces the earlier staffing and storage requirements. Weekly source
+  checks continue. The closed [PR 19](https://github.com/snowch-labs/course-and-lab-shared/pull/19)
   reports successful local restores and a simulated three-origin test.
   Its [CI run](https://github.com/snowch-labs/course-and-lab-shared/actions/runs/49875657415)
   and independent review covered held preparation. They do not establish
