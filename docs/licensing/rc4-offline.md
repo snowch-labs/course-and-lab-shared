@@ -86,17 +86,37 @@ code, connect untrusted devices or import arbitrary machine state.
 - Both guests mounted 9p over Virtio. Feature bit 34 was clear. The
   packed-ring and socket or RDMA paths in CVE-2026-97997 and
   CVE-2026-143397 were not observed. Reassess other transports.
-- The split-ring configuration is relevant to
-  [CVE-2026-143299](https://www.cve.org/CVERecord?id=CVE-2026-143299).
-  The Linux advisory lists no 6.1 fix. Treat the device implementation as
-  trusted only within this offline scope. This limitation does not patch
-  the kernel. Before distribution, review the current Debian fix status
-  and record a fix or an explicit disposition of the residual risk.
-- io_uring remains enabled. The Linux records for CVE-2023-54030,
-  CVE-2024-39508 and CVE-2025-21836 do not list a 6.1 fix. Treat
-  these paths as potentially affected. No guest privilege separation
-  is assumed. Require updated kernel evidence or an explicit risk
-  decision before public distribution. Restrict imports to
-  trusted exercises. Local file processing still uses guest tools and
-  libraries even without guest networking. No general security clearance
-  follows from the startup checks.
+
+## Kernel changes for the four reviewed advisories
+
+The signed Bookworm security input remains Linux 6.1.195-1. The final
+guest reports **6.1.195-lab-rc4**. Neither the Debian package version nor
+the archived research kernel identifies the final image on its own.
+
+| Advisory | Disposition for the rc.4 guest |
+|---|---|
+| [CVE-2026-143299](https://www.cve.org/CVERecord?id=CVE-2026-143299) | Applied a project backport of the upstream Virtio split-ring fix to the 6.1 driver. |
+| [CVE-2023-54030](https://www.cve.org/CVERecord?id=CVE-2023-54030) | Compiled out io_uring, including its network operations. |
+| [CVE-2024-39508](https://www.cve.org/CVERecord?id=CVE-2024-39508) | Compiled out io_uring and its worker queue. |
+| [CVE-2025-21836](https://www.cve.org/CVERecord?id=CVE-2025-21836) | Compiled out io_uring, including buffer registration. |
+
+The [upstream change](https://git.kernel.org/stable/c/e498eb93f961db1a1dfdabd373500f0d4019c9a4)
+uses driver-owned flags. The [6.1 adaptation](../../platform/fast-release/virtio-split.patch)
+also keeps the final descriptor's shadow flags in sync when DMA mapping
+is off. The driver retains its GPL-2.0-or-later identifier and upstream
+copyright. The patch identifies the author, revision and modification
+date. Keep it alongside the unmodified Debian source inputs, final
+configuration and [build script](../../platform/fast-release/kernel_update.py).
+
+The build checks the exact preimage, patch, result, resolved configuration
+and compressed kernel. The offline verifier checks the embedded source,
+both manifests and the loader inventory. Chromium checks the running
+kernel revision on both profiles. The C development exercise transfers
+files over 9p, runs Python and builds static and shared clients.
+
+Applications requiring io_uring need a fallback to supported interfaces.
+Reassess the three related advisories before enabling it again. These
+dispositions cover only the identified guest build. They do not cover
+arbitrary imports, other advisory matches, archived study kernels or
+other distributions. Refresh the security assessment if any input,
+trust assumption or intended workload changes.

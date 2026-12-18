@@ -1,0 +1,23 @@
+SPDX-License-Identifier: GPL-2.0-or-later
+Browser Linux, 18 December 2026. Adapted for Debian Linux 6.1.195-1
+from sungbyeongchan's Linux change for CVE-2026-143299.
+https://git.kernel.org/stable/c/e498eb93f961db1a1dfdabd373500f0d4019c9a4
+
+In this tree the final shadow flag was cleared only with DMA mapping.
+Keep that flag in sync for all direct chains before consulting the shadow
+in detach_buf_split. The indirect head already records INDIRECT alone.
+Apply only to the exact file verified by kernel_update.py.
+
+--- a/drivers/virtio/virtio_ring.c
++++ b/drivers/virtio/virtio_ring.c
+@@ -620 +620 @@
+-	if (!indirect && vq->use_dma_api)
++	if (!indirect)
+@@ -738 +737,0 @@
+-	__virtio16 nextflag = cpu_to_virtio16(vq->vq.vdev, VRING_DESC_F_NEXT);
+@@ -746 +745 @@
+-	while (vq->split.vring.desc[i].flags & nextflag) {
++	while (vq->split.desc_extra[i].flags & VRING_DESC_F_NEXT) {
+@@ -3087,0 +3087,2 @@
++
++/* Modified 2026-12-18 for Browser Linux: use driver-owned split flags, including without DMA mapping. */

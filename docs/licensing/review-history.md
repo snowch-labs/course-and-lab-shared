@@ -1029,3 +1029,25 @@ covered four archive inventories, the embedded source, keyboard retrieval,
 241 terms links and both Chromium Wasm guests. Repeat the full rebuild and
 independent review on the final revision and record the results in PR #20.
 No public delivery was tested. The release hold remains in force.
+
+## 2026-12-18 — rc.4 kernel advisory update
+
+The [offline assessment](rc4-offline.md#kernel-changes-for-the-four-reviewed-advisories)
+records the exact scope. The Debian security index still identifies
+6.1.195-1. Use the same authenticated source inputs. Build the earlier
+hardened kernel as a checked intermediate, then produce 6.1.195-lab-rc4.
+The project backport of Linux e498eb93f961 changes the Virtio split-ring
+driver under its existing GPL-2.0-or-later terms. Preserve the notice,
+upstream reference, dated changes, patch, script and resolved configuration
+in the base and complete sources. Disable io_uring, which removes the
+worker queue and makes this API unavailable to exercises.
+
+The new compressed image is 4,301,824 bytes with SHA-256
+`34aa27c4febdf473b8d02198a6d9ed083e19af925c4144bc8d775e79ef29d01d`.
+Review of the four local archives confirmed source correspondence and
+unchanged disk blocks, packs, emulator and firmware. The new inventory is
+`db97f682979c05415454897623077f005ce0f6e852b2d2cc93de86f138fb4411`.
+The local assembly used previously verified non-kernel components.
+Full CI and a fresh independent review must cover this revision.
+Record results, skips and gaps in PR #20. The owner remains responsible
+for the release decision. No change to hosting, access terms or the hold.

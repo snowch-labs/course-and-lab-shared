@@ -54,6 +54,8 @@ platform/fast-release/candidate.py
 platform/fast-release/evidence.sha256
 platform/fast-release/fast_replacement.py
 platform/fast-release/files.txt
+platform/fast-release/kernel_update.py
 platform/fast-release/rebuild.sh
 platform/fast-release/verify.py
 platform/fast-release/verify.sh
+platform/fast-release/virtio-split.patch

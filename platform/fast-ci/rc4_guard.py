@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'platform/fast-release'))
 import candidate
 
-PIN = '176133b9d293b7cfca8d88ad785c5cb78a9995acbade276919942358f8ad2506'
+PIN = 'db97f682979c05415454897623077f005ce0f6e852b2d2cc93de86f138fb4411'
 REPO = 'snowch-labs/course-and-lab-shared'
 
 

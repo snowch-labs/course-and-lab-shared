@@ -56,8 +56,11 @@ bash platform/distribution/rc3/relink-kmod.sh "$WORK/second/result/base-correspo
 ```
 
 The first small kernel and threshold-only Wasm are checked intermediates
-for generating the measured pack plan. Only the hardened LZ4 kernel and
-indexed Wasm reach the final two profiles. The assembly rejects changed
+for generating the measured pack plan. The earlier hardened kernel also
+remains a checked intermediate. The [kernel update](kernel_update.py)
+applies [the 6.1 backport](virtio-split.patch) to the verified Debian
+source tree. It rebuilds with io_uring disabled. Only this final LZ4
+image and the indexed Wasm reach the two profiles. The assembly rejects changed
 inputs, a different kernel configuration, unchecked helper objects,
 modified working sets and unreviewed outputs. The private fault tests
 in the shared repository cover the predecessor session loader. The final
@@ -66,7 +69,8 @@ browser check uses the shipped loader and site in the offline tar.
 ## Verification and availability
 
 The verification job can also start from separately verified component
-builds. Set the Fast build paths exported in rebuild.sh, PARENT and SITE.
+builds. Set the Fast build paths exported in rebuild.sh, including
+RC4_KERNEL (kernel1/updated), PARENT and SITE.
 Run bash platform/fast-release/verify.sh with a new private output path.
 This repeats packaging, local downloads and browser checks. It cannot
 replace a full upstream reproduction or authorise a release.

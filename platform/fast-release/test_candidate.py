@@ -38,6 +38,24 @@ class CandidateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Rust source provenance'):
             verify.check_notices(web)
 
+    def test_kernel_backport_inputs(self):
+        update = c.kernel_update
+        update.check(c.HERE/'virtio-split.patch',update.PATCH)
+        src = self.root/'linux'
+        driver = src/update.DRIVER
+        driver.parent.mkdir(parents=True)
+        driver.write_bytes(b'other source')
+        with self.assertRaisesRegex(ValueError,'Unexpected kernel input'):
+            update.apply_fix(src)
+        self.assertEqual(driver.read_bytes(),b'other source')
+        with self.assertRaisesRegex(ValueError,'Unexpected kernel input'):
+            c.install_kernel({},driver)
+
+    def test_reject_unreviewed_config(self):
+        for option in (b'CONFIG_IO_URING=y',b'CONFIG_IO_WQ=y',b'CONFIG_NET_9P_VIRTIO=n'):
+            with self.subTest(option=option), self.assertRaises(ValueError):
+                c.kernel_update.check_config(option)
+
     def test_wrong_parent(self):
         with self.assertRaisesRegex(ValueError,'Wrong parent'):
             c.materials(self.root/c.COMPLETE,None,{})

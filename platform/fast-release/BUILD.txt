@@ -23,7 +23,14 @@ Apply the additional project files under fast/ to a separate copy of the
 recipe tree after reproducing the parent. Follow platform/fast-release/README.md
 in that copy. See fast-evidence/linux.config and the Debian source package
 licences/sources/linux_6.1.195-1.dsc for the running kernel. Use dpkg-source
--x alongside the .orig and .debian parts. Rebuild the new helpers with
+-x alongside the .orig and .debian parts. The Debian descriptor identifies
+the upstream inputs. The distributed kernel is 6.1.195-lab-rc4.
+After building the hardened intermediate, rebuild.sh runs kernel_update.py
+from platform/fast-release in the overlaid tree. It applies the included
+virtio-split.patch to the Debian driver, disables CONFIG_IO_URING, changes
+the local version, checks the configuration and rebuilds the LZ4 image.
+For manual inspection, the patch and script are under fast/platform/fast-release/
+in the complete source and base source archives. Rebuild the new helpers with
 small-linux/helpers.py and the original musl source. The preferred sources,
 headers used, linker maps, archive member lists and notices are provided
 under fast-evidence/ for init and setup. Rebuild the supervisor and relink

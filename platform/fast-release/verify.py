@@ -55,8 +55,11 @@ def checked(root, expected):
                 require(complete[path]==digest.decode() and len(src.extractfile(path).read())==int(size),path)
         require(len(rows)==172, 'Package count')
         require(not json.load(src.extractfile('obligations.json'))['approved'],'Publication hold')
-        require(complete['fast-evidence/linux.config']=='772c8a31248da82f03cf9156237650b8ff72e97199512505a0e52e27cf3f6214',
-                'Kernel configuration')
+        c.kernel_update.check_config(src.extractfile('fast-evidence/linux.config').read())
+        kernel, = [row for row in rows if row['disk']=='kernel']
+        require(kernel['sha256']==c.kernel_update.IMAGE and
+                kernel['patch']=='fast/platform/fast-release/virtio-split.patch' and
+                complete[kernel['patch']]==c.kernel_update.PATCH, 'Kernel source correspondence')
         for name in ('sources/musl_1.2.3.orig.tar.gz','review/v64-source.tar',
                      'licences/emulator/seabios/seabios-rel-1.16.2.tar.gz',
                      'sources/rust-src-1.97.0.tar.xz','sources/zstd.patch','licences/common-licenses/GPL-2',
@@ -151,6 +154,9 @@ def browser(web, sources):
 """ + text[end:]
             text = c.replace(text,"await ask('P hello','P hello');",
                              "await ask('P hello','P hello'); if(profile==='c-dev') await vm.prepareCompiler();")
+            text = c.replace(text,"await run('timeout',", """await run('rc.4 kernel',
+          'read version </proc/sys/kernel/osrelease && test "$version" = 6.1.195-lab-rc4 && echo "$version"');
+        await run('timeout',""")
             text = c.replace(text,"assert(count('base')>1);",
                              "assert(count('base')>0);assert.equal(count('packs'),profile==='base'?0:5);")
             script = Path(tmp)/'browser.cjs'

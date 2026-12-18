@@ -21,6 +21,8 @@ for i in 1 2; do
     cmp "$HARDENED/lz4.bin" "$w/kernel$i/check/lz4.bin"
     cmp "$HARDENED/lz4.config" "$w/kernel$i/check/lz4.config"
 done
+python3 -B "$here/kernel_update.py" "$w/kernel1"
+export RC4_KERNEL="$w/kernel1/updated"
 unset CPATH LIBRARY_PATH HOSTCFLAGS
 bash "$e/debian-startup/link.sh" "$BUILD" "$DIRECT_BUILD" direct
 python3 -B "$e/debian-startup/disk.py" "$SITE" "$TRIAL_DISKS" direct

@@ -9,6 +9,7 @@ from pathlib import Path
 import sys
 import tarfile
 import tempfile
+import kernel_update
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"correspondence"))
 import wasm_trace
 
@@ -73,8 +74,33 @@ def runtime(site):
     web = {p.relative_to(site).as_posix():p for p in site.rglob('*') if p.is_file()}
     web = {k:v for k,v in web.items() if not k.startswith('base/')}
     web.update({k[1:]:v for k,v in staged.items()})
-    verify_runtime(web)
+    install_kernel(web, Path(os.environ['RC4_KERNEL'])/'lz4.bin')
     return web
+
+
+def install_kernel(web, image):
+    """Rebind just the kernel and the two profile records in the pinned Fast loader."""
+    kernel_update.check(image, kernel_update.IMAGE)
+    inventory = json.loads((FAST/'inventory.json').read_bytes())
+    del inventory['/profiles.mjs']
+    for group in ('base', 'c-dev'):
+        name = group+'.json'
+        inventory['/'+name] = record(web[name])
+    original = json.dumps(inventory, sort_keys=True)
+    previous = inventory['/linux.bin']['sha256']
+    require(sha(web['linux.bin']) == previous, 'Unexpected intermediate kernel')
+    web['linux.bin'] = image.read_bytes()
+    inventory['/linux.bin'] = record(web['linux.bin'])
+    for group in ('base', 'c-dev'):
+        name = group+'.json'
+        profile = json.loads(web[name])
+        require(profile['files']['linux.bin'] == previous, 'Unexpected profile kernel')
+        profile['files']['linux.bin'] = kernel_update.IMAGE
+        web[name] = encode(profile)
+        inventory['/'+name] = record(web[name])
+    web['profiles.mjs'] = replace(web['profiles.mjs'].decode(), original,
+                                  json.dumps(inventory, sort_keys=True)).encode()
+    verify_runtime(web)
 
 
 def verify_runtime(web):
@@ -83,15 +109,24 @@ def verify_runtime(web):
         return value if isinstance(value, bytes) else value.read_bytes()
     inventory = json.loads((FAST/'inventory.json').read_bytes())
     script = read('profiles.mjs').decode()
+    require(sha(web['linux.bin']) == kernel_update.IMAGE, 'Kernel image drift')
+    expected = dict(inventory)
+    del expected['/profiles.mjs']
+    for filename in ('base.json','c-dev.json','linux.bin'):
+        expected['/'+filename] = record(web[filename])
+    require(json.dumps(expected, sort_keys=True) in script, 'Loader inventory drift')
     for group in ('base','c-dev'):
         name = group+'.json'
         m = json.loads(read(name))
         require(m['version'] == VERSION and ('c-dev' in m) == (group=='c-dev'), name)
         require(sha(web[name]) in script, 'Unbound profile')
-        m['version'] = PREVIOUS
-        require(sha(encode(m)) == inventory['/'+name]['sha256'], 'Profile drift')
         for asset, pin in m['files'].items():
             require(sha(web[asset]) == pin, asset)
+        # All other profile fields must reproduce the original measured inventory.
+        require(m['files']['linux.bin'] == kernel_update.IMAGE, 'Wrong profile kernel')
+        m['files']['linux.bin'] = inventory['/linux.bin']['sha256']
+        m['version'] = PREVIOUS
+        require(sha(encode(m)) == inventory['/'+name]['sha256'], 'Profile drift')
         disk = m[group]
         keys = {k for k in web if k.startswith(group+'/')}
         require(keys == {f'{group}/{i}.bin' for i in range(len(disk['parts']))}, 'Disk layout')
@@ -185,21 +220,23 @@ def materials(parent, helpers, web):
     for record in (HERE/'evidence.sha256').read_text().splitlines():
         expected, name = record.split('  ')
         require(sha(items['fast-evidence/'+name]) == expected, name)
-    kernel = Path(os.environ['HARDENED'])/'lz4.config'
+    kernel = Path(os.environ['RC4_KERNEL'])/'lz4.config'
     items['fast-evidence/linux.config'] = kernel.read_bytes()
+    kernel_update.check_config(items['fast-evidence/linux.config'])
     items['fast-evidence/profile-pins.json'] = encode({k:sha(web[k]) for k in
         ('profiles.mjs','base.json','c-dev.json','linux.bin','boot.cpio','v86.wasm')})
     rows = json.loads(items['packages.json'])
     previous, = [row for row in rows if row['disk']=='kernel']
     previous.update(package='linux (custom bzImage)', descriptor='licences/sources/linux_6.1.195-1.dsc',
-                    sha256=sha(web['linux.bin']), config='fast-evidence/linux.config')
+                    sha256=sha(web['linux.bin']), config='fast-evidence/linux.config',
+                    patch='fast/platform/fast-release/virtio-split.patch')
     previous.pop('incorporated')
     obligations = json.loads(items['obligations.json'])
     obligations.update(version=VERSION, approved=False)
     obligations['materials'].update({
         'kmod':'GPLv3 combined tools and LGPLv3 internal library and helpers. Preserve OpenSSL 3 Apache-2.0 terms. See NOTICE.txt and the relink script.',
         'compiler runtime':'Use source-backed GPLv3 for compatible combinations. Preserve component-specific GCC, soft-fp and LLVM permissions. See NOTICE.txt.',
-        'kernel':'Linux 6.1.195-1, GPL-2.0-only with file exceptions. Built-in drivers and LZ4. No modules.',
+        'kernel':'Linux 6.1.195-1, GPL-2.0-only with file exceptions. LZ4, no modules or io_uring. Include virtio-split.patch and kernel_update.py.',
         'init and supervisor':'MIT and musl 1.2.3. Retain INIT-NOTICES.txt, SETUP-NOTICES.txt and all build inputs.',
         'emulator changes':'Indexed opcode lookup and threshold overrides. Retain the patches, source export and build scripts.'
     })

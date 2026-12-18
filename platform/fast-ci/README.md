@@ -6,7 +6,7 @@
 
 The workflow verifies Browser Linux 0.1.0-rc.4 base and C development.
 The reviewed inventory SHA-256 is
-`176133b9d293b7cfca8d88ad785c5cb78a9995acbade276919942358f8ad2506`.
+`db97f682979c05415454897623077f005ce0f6e852b2d2cc93de86f138fb4411`.
 Neither route has an upload, publication or deployment step.
 
 ## Two ways to run
