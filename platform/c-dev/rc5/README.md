@@ -61,3 +61,34 @@ Include every returned entry and expose a link to the notices. It checks
 the pinned RC.4 legal texts and the 237 items in terms.sha256. Supply
 course-specific notices separately. These files alone do not constitute
 complete corresponding source.
+
+## Private prepared state
+
+This feature is disabled unless a trusted consumer explicitly invokes
+`tryPrepared(root, onError, ownerSignal, spec, initialize)`. Callers keep
+the conventional boot path independent. A null result requests exactly
+one normal boot. Cancellation propagates. Once admitted, never restart
+a learner session automatically.
+
+Only a fresh isolated capture on the identical pinned machine may supply
+the descriptor. Keep the compressed bytes and SHA-256 together in trusted
+process memory. Bind machineKey() to the trusted loader and machine manifest,
+which pins v64, firmware, kernel, initramfs and both disk layouts. Use
+compilerEvents on capture. Accept no URL, saved learner state or metadata
+from a download. The private reader only allows loopback on the same origin,
+caps gzip at 32 MiB and output at 64 MiB, and checks the exact lengths.
+The 15 second budget includes the emulator-loaded event and initialization.
+
+Before handing the guest to any consumer, run initializeSession from
+session.mjs with the verified static session.c executable. Use a fresh
+256-bit Web Crypto seed and separate challenge on each attempt. The Linux
+helper credits and reseeds the kernel RNG, checks nonblocking getrandom,
+requests current wall time and sets CLOCK_REALTIME. Require the challenge
+and readback within one second. No learner or worker activity is permitted
+before admission. No network device is available in the guest.
+
+This protocol trusts the browser, host clock, capture process and build.
+It cannot rotate every cloned kernel secret, identifier, process or timer.
+Do not distribute RAM images or use this guest for secrets. Require security
+and licence review, authenticated provenance, source delivery, device tests
+including suspend and clock drift, and explicit owner approval first.

@@ -1141,6 +1141,23 @@ owns font, terminal, manual and course notices. Repeat independent review
 on the corrected inventory. The rights, source, relinking, CI, readback
 and owner decisions above remain open.
 
+## 2026-12-18 — Private prepared state assessment
+
+The opt-in v64 loader and original MIT session helper use the pinned
+machine and a static musl 1.2.3 build. The consumer keeps clean base RAM
+in memory only, before course installation. The default build includes
+neither the helper binary nor RAM. Treat a saved state as a new artifact
+containing potentially sensitive Linux and userspace bytes. The earlier
+guest inventory does not clear redistribution of those bytes.
+
+The maintainer must verify complete source and notice coverage including
+the helper and static library, recovery and relinking. The owner must
+resolve historical and course rights, and commission isolation, provenance
+and device checks before considering distribution. Local digest, bounds,
+challenge and fallback tests do not prove all cloned secrets are fresh.
+Protected CI, live readback and independent release clearance remain open.
+Keep distribution on hold independently of the conventional boot path.
+
 ## 2026-12-18 · Pages teaching and source navigation
 
 The owner requested a site-wide teaching update. Original MIT interface,

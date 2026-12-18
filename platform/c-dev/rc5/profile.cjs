@@ -59,6 +59,7 @@ function buildProfile(root) {
     });
   }
 
+  inventory['/loader.mjs'] = {sha256:sha(source('loader.mjs'))};
   // This module is part of the trusted build, never fetched as untrusted configuration.
   assets.set('profile-data.mjs', Buffer.from(
     'export const inventory = '+JSON.stringify(inventory)+';\nexport const packs = '+JSON.stringify(packs)+';\n'));

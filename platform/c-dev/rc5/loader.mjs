@@ -35,7 +35,12 @@ async function receive(url, size, signal, optional = false) {
   return bytes.buffer;
 }
 
-export async function bootProfile(name, root, onError, {signal: owner, compilerEvents = false} = {}) {
+export function bootProfile(name, root, onError, options = {}) {
+  return create(name, root, onError, options);
+}
+
+// Only the verified restore path can supply initial state.
+async function create(name, root, onError, {signal: owner, compilerEvents = false}, prepared) {
   if (!['c-dev'].includes(name) || typeof onError !== 'function') throw Error('Invalid boot request');
   if (typeof compilerEvents !== 'boolean') throw Error('Invalid compiler capability');
   const directory = new URL(root, document.baseURI);
@@ -133,8 +138,9 @@ export async function bootProfile(name, root, onError, {signal: owner, compilerE
     }
     const file = path => read(new URL(path, url), manifest.files[path], inventory['/' + path].bytes);
     const [js, wasm, bios, vga, linux, initrd] = await Promise.all([
-      ...['libv86.mjs','v86.wasm','seabios.bin','vgabios.bin','linux.bin','boot.cpio'].map(file),
-      ...(name === 'c-dev' ? packs.boot.map(install) : []),
+      ...['libv86.mjs','v86.wasm','seabios.bin','vgabios.bin'].map(file),
+      ...(prepared ? [prepared, null] : [file('linux.bin'), file('boot.cpio')]),
+      ...(!prepared && name === 'c-dev' ? packs.boot.map(install) : []),
     ]);
     signal.throwIfAborted();
     const script = URL.createObjectURL(new Blob([js], {type:'text/javascript'}));
@@ -145,7 +151,7 @@ export async function bootProfile(name, root, onError, {signal: owner, compilerE
         jit_switches: {x64_first_heat:16000, x64_recompile_misses:4096},
         wasm_fn: async imports => (await WebAssembly.instantiate(wasm, imports)).instance.exports,
         bios: {buffer: bios}, vga_bios: {buffer: vga},
-        bzimage: {buffer: linux}, initrd: {buffer: initrd},
+        ...(prepared ? {initial_state:{buffer:linux}} : {bzimage:{buffer:linux}, initrd:{buffer:initrd}}),
         cmdline: 'console=ttyS0 rdinit=/init tsc=reliable mitigations=auto random.trust_cpu=off random.trust_bootloader=off loglevel=5 v64_profile=c-dev',
         hda: disk(url, 'base', manifest.base, manifest.chunk, fail),
         hdb: disk(url, 'c-dev', manifest['c-dev'], manifest.chunk, fail),
@@ -154,6 +160,7 @@ export async function bootProfile(name, root, onError, {signal: owner, compilerE
         net_device: {type: 'none'}, graphics_adapter: 'none', audio_device: 'none', uart1: true, uart2: compilerEvents,
         disable_keyboard: true, disable_mouse: true, disable_speaker: true, autostart: true,
       });
+      if (prepared) vm.loaded = new Promise(resolve => vm.add_listener('emulator-loaded', resolve));
       vm.add_listener('emulator-error', fail);
       destroy = vm.destroy.bind(vm);
       vm.destroy = stop;
@@ -217,4 +224,78 @@ async function unpack(body,spec,m) {
   }
   if(offset!==raw.length)throw Error('Trailing bytes');
   return verified;
+}
+
+// This ABI covers the complete v64 settings above, including UART2 and 256 MiB.
+// The manifest pin transitively covers the emulator, firmware, kernel and disks.
+export function machineKey() {
+  return 'v64-c-dev-q35-256-uart2-v1:'+inventory['/c-dev.json'].sha256+':'+inventory['/loader.mjs'].sha256;
+}
+
+export async function inflateState(body, raw) {
+  if (!Number.isSafeInteger(raw) || raw <= 0 || raw > 64*1024*1024)
+    throw Error('Invalid state size');
+  const bytes = new Uint8Array(raw);
+  const reader = new Blob([body]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+  let offset = 0;
+  try {
+    for (;;) {
+      const {value,done} = await reader.read();
+      if (done) break;
+      if (offset + value.length > raw) throw Error('State overflow');
+      bytes.set(value,offset);
+      offset += value.length;
+    }
+  } finally {
+    await reader.cancel().catch(()=>{});
+    reader.releaseLock();
+  }
+  if (offset !== raw) throw Error('Truncated state');
+  return bytes.buffer;
+}
+
+// Pins come from the trusted local capture, never from a fetched sidecar or URL.
+// The VM stays private until guest initialization acknowledges this launch.
+export async function tryPrepared(root, onError, owner, spec, initialize) {
+  owner.throwIfAborted();
+  const attempt = new AbortController();
+  const cancel = () => attempt.abort();
+  const {signal} = attempt;
+  owner.addEventListener('abort',cancel,{once:true});
+  const timer = setTimeout(cancel,15000);
+  let vm, admitted = false;
+  const aborted = new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(signal.reason),{once:true}));
+  async function restore() {
+    const directory = new URL(root,document.baseURI);
+    if (directory.hostname !== '127.0.0.1' || directory.origin !== location.origin ||
+        spec.machine !== machineKey() || !Number.isSafeInteger(spec.bytes) ||
+        spec.bytes < 1 || spec.bytes > 32*1024*1024 || !/^[a-f0-9]{64}$/.test(spec.sha256))
+      throw Error('Incompatible state');
+    const body = await receive(new URL('prepared.gz',directory),spec.bytes,signal);
+    await check(body,spec.sha256);
+    signal.throwIfAborted();
+    const state = await inflateState(body,spec.raw);
+    vm = await create('c-dev',root,error=>admitted ? onError(error) : cancel(),
+      {signal,compilerEvents:true},state);
+    await Promise.race([vm.loaded,aborted]);
+    signal.throwIfAborted();
+    await initialize(vm,signal);
+    signal.throwIfAborted();
+  }
+  try {
+    await Promise.race([restore(),aborted]);
+    signal.throwIfAborted();
+    admitted = true;
+    signal.addEventListener('abort',()=>owner.removeEventListener('abort',cancel),{once:true});
+    return vm;
+  } catch {
+    cancel();
+    owner.removeEventListener('abort',cancel);
+    // Cancellation synchronously detaches the guest even if emulator cleanup stalls.
+    vm?.destroy()?.catch(()=>{});
+    owner.throwIfAborted();
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
 }
