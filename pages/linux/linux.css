@@ -33,3 +33,16 @@ input::placeholder { color:#bed4d3 }
  input { font-size:16px }
  section { padding:.65rem }
 }
+.architecture { margin:1rem 0 1.4rem; font-size:.88rem }
+.architecture ol { display:grid; grid-template-columns:repeat(4,1fr); list-style:none; padding:0; margin:.5rem 0; gap:1.7rem }
+.architecture li { position:relative; border-top:2px solid var(--sea); padding-top:.4rem; line-height:1.4 }
+.architecture b { display:block; color:var(--sea); margin-bottom:.2rem }
+.architecture li:not(:last-child)::after { content:'→'; position:absolute; top:.25rem; right:-1.3rem; color:var(--sea); font-size:1.15rem }
+.architecture details { max-width:49rem }
+#versions { font:.86rem/1.5 ui-monospace,monospace; background:#e3f2e8; padding:.6rem; border-radius:.3rem }
+@media(max-width:48rem) {
+ .architecture ol { grid-template-columns:1fr; gap:.5rem }
+ .architecture li { border:0; border-left:3px solid var(--sea); padding:0 .65rem }
+ .architecture b { display:inline; margin-right:.5em }
+ .architecture li:not(:last-child)::after { content:none }
+}

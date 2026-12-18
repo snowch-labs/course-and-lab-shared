@@ -13,8 +13,24 @@
 <small>v64 / WebAssembly / rc.4</small>
 <h1>Try Browser Linux</h1>
 <p>Start Linux, change the greeting and run your C program. Or type a Bash command to explore the guest.</p>
+<div class="architecture">
+<strong>How Linux runs in this tab</strong>
+<ol>
+  <li><b>Browser</b>JavaScript loads and verifies the runtime files.</li>
+  <li><b>v64 · WebAssembly</b>The Wasm emulator provides a virtual x86-64 computer.</li>
+  <li><b>Linux</b>The kernel boots on that computer and manages files and memory.</li>
+  <li><b>Bash &amp; GCC</b>Bash runs commands. GCC builds your C code into a Linux executable.</li>
+</ol>
+<details>
+  <summary>What runs as WebAssembly?</summary>
+  <p>The emulator core runs as WebAssembly (Wasm). Linux, Bash, GCC and your program run as x86-64 machine code inside the emulator. GitHub Pages serves the files. Your browser does the computing.</p>
+  <p>When you choose <strong>Compile and run</strong>, JavaScript sends your text over a virtual serial port. A helper inside Linux writes <code>hello.c</code>. Bash runs GCC and then <code>./hello</code> if compilation succeeds. The helper sends output and errors back to the page.</p>
+  <p>To see this yourself, open your browser’s Network panel before starting and look for <code>v86.wasm</code>, the core used by v64. In Bash, try <code>uname -m</code> and <code>gcc -dumpmachine</code> to compare the guest architecture with the compiler target.</p>
+</details>
+</div>
 <div class="launch"><button id="start">Start Linux</button><button id="stop" disabled>Stop and reset</button>
 <span role="status" id="status">Ready to start</span></div>
+<p id="versions" hidden></p>
 <div class="resources">
 <a href="site/index.html">Licences, build instructions and corresponding source</a>
 <a download href="complete-corresponding-source.tar.gz">Download complete source (.tar.gz, about 754 MiB)</a>

@@ -21,6 +21,7 @@ function print(text) {
 function reset(current, error) {
   if (!current || session !== current) return;
   session = undefined;
+  el('versions').hidden = true;
   clearTimeout(current.timer);
   current.controller.abort();
   current.guest?.close()?.catch(() => {});
@@ -56,11 +57,16 @@ el('start').onclick = async () => {
     print('Starting Bash and preparing GCC…');
     await Promise.all([guest.ready, vm.prepareCompiler()]);
     signal.throwIfAborted();
-    const result = await guest.run('mkdir -p /tmp/lab && uname -sr && bash --version | head -1');
+    const result = await guest.run('mkdir -p /tmp/lab && uname -srm && bash --version | head -1 && gcc -dumpfullversion');
     if (result.status || !result.out.includes('6.1.195-lab-rc4')) throw Error('Guest check failed.');
     if (session !== current) return;
     clearTimeout(current.timer);
-    print(result.out.trimEnd());
+    const [kernel, bash, gcc] = result.out.trimEnd().split('\n');
+    if (!bash || !gcc) throw Error('Could not read the guest versions.');
+    const versions = [kernel, 'Bash ' + bash.split('version ')[1].split(' ')[0], 'GCC ' + gcc].join(' · ');
+    el('versions').textContent = 'Running now · ' + versions;
+    el('versions').hidden = false;
+    print(versions);
     status('Linux is ready', 'ready');
     el('compile').focus({preventScroll:true});
   } catch (error) { fail(error); }
