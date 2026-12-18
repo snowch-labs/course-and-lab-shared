@@ -1100,3 +1100,14 @@ near the size limit and live checks must be recorded on the PR. Desktop
 results do not establish tablet or screen reader compatibility. The owner
 checks access at deployment, weekly and after moves, and suspends affected
 binary access on failure while retaining source on the release.
+
+## 2026-12-18 — RC.5 integration branch
+
+Private source experiments based on bbde371 and the current shared main.
+The opt-in serial channel changes the local benchmark only. No new release
+archive, published version, source channel, hosting or distribution change.
+The course experiment uses a separate Debian TinyCC executable and musl
+SHA-256 source in a scratch guest. No guest payload is committed here.
+Before any distribution the owner and independent reviewer must verify the
+exact inventory, corresponding source, notices, linkage, relinking and CI
+evidence including downstream additions. No release approval is claimed.

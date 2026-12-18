@@ -1,0 +1,15 @@
+mode,chapter,shell_ms,workspace_ms,request_ms,first_ms,repeat_duration_ms,first_body_bytes,probe_ms,settled_ms,status
+pilot,first-program,,,,,,,,,failed before course manifest fix
+control,first-program,7647,27118,27118,46741,4375,52399794,,,passed
+combined,first-program,6983,12933,12933,30346,4631,49794606,,,passed
+combined,building-libraries,6748,13446,13446,49744,11961,91497387,,,passed
+cancel,first-program,6276,12051,12588,27992,4413,49794606,12271,12602,passed
+idle,first-program,6487,12987,23396,30351,4444,49794606,13190,23396,passed
+control,building-libraries,7187,24440,24440,66343,13967,94082884,,,passed
+chapter,first-program,6880,13275,13275,40149,3889,51224389,,,passed
+both,first-program,6683,13321,13321,29959,5245,49794885,,,passed
+control,first-program,7040,24992,24992,42852,4436,52401988,,,passed
+combined,first-program,6980,12967,12967,29026,4118,49794885,,,passed
+cache,first-program,6508,22977,22977,33272,4260,50972484,,,passed
+combined,building-libraries,6465,12956,12956,50359,12921,91497666,,,passed
+control,building-libraries,6667,24507,24507,61722,12705,94082884,,,passed
