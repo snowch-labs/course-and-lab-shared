@@ -1,0 +1,38 @@
+{
+  "loader": "2390489898a77baa9780a0ea658455c8d6b41b20e0f3074e3d0d82669530467f",
+  "zlib": "1.3.2",
+  "boot": [
+    {
+      "sha256": "758fb4a7ded244b3cb32584da30e09249ceae052857a5c6df37d8739297a0a46",
+      "raw": 6864896,
+      "compressed": 5374322,
+      "blocks": 27
+    }
+  ],
+  "gcc": [
+    {
+      "sha256": "eb0f8567e3a73f5656ed9b5adb8893e28b42fa849873d372cc92711583057ac9",
+      "raw": 7602176,
+      "compressed": 6467934,
+      "blocks": 29
+    },
+    {
+      "sha256": "98cb69d2c86dc2de3ce6cb313fa558db85ef2b9b411d37146368a9425ab1b52e",
+      "raw": 7340032,
+      "compressed": 6259529,
+      "blocks": 28
+    },
+    {
+      "sha256": "d1d62750a76c2d9e7421dd4e207f817e45ddec41116eabdd666ecdeea7fe11df",
+      "raw": 7340032,
+      "compressed": 6254234,
+      "blocks": 28
+    },
+    {
+      "sha256": "100b008571a115530db621e1b79804d35c0d7bea0ce447885f1aabfd676ed0c9",
+      "raw": 7340032,
+      "compressed": 6137713,
+      "blocks": 28
+    }
+  ]
+}

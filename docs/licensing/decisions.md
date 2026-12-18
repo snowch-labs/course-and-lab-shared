@@ -2,9 +2,21 @@
 
 **Binary publication remains on hold.** Follow the
 [independent subagent review procedure](../licence-compliance-and-remediation.md#independent-licensing-review)
-for each candidate. The owner approved the following three decisions
-on 2026-12-16. See the [decision history](review-history.md#owner-decisions-for-rc3)
-and [delivery requirements](source-distribution.md).
+for each candidate.
+
+## Current owner decision for rc.4 and retained versions
+
+On 2026-12-18 the owner adopted the [joint delivery policy](../licence-compliance-and-remediation.md#source-and-binary-delivery).
+The owner alone maintains releases and handles reports. No deputy or
+separate storage backup is required. The owner confirmed monitoring the
+reporting mailbox. Retain the temporary integrity tests. See the
+[rc.4 offline review](rc4-offline.md) for licensing routes, security
+scope and remaining delivery checks.
+
+For rc.4 offer the self-contained offline bundle and identical complete
+source together on one versioned release page. Verify the final links
+and bytes at publication. No Pages runtime or separate binary channel
+is approved. Earlier delivery proposals below apply only to rc.3.
 
 ## Owner decisions for rc.3
 
@@ -12,15 +24,7 @@ and [delivery requirements](source-distribution.md).
 |---|---|
 | Engineering direction | Continue with the BusyBox-free v64 base and optional C development layer, verified on-demand loading and mandatory licensing and reproducibility checks. |
 | Hosting preference | Plan for GitHub Pages to serve the runtime and local notices with direct, versioned links to corresponding source on GitHub Releases. Review equivalent access under GPLv2 §3 and test the actual delivery route before deployment. |
-| Retention policy | Keep immutable versioned sources, notices, checksums and separately controlled recovery copies. Assign a maintainer per version. Verify anonymous downloads at release, after migrations and weekly while served. Test restoration and follow the [remediation policy](../licence-compliance-and-remediation.md) if access fails. |
-
-Keep matching source available while binaries are distributed and longer
-where required by licence terms or existing commitments. Preserve superseded
-versions. The [archived procedure](../../platform/correspondence/RETENTION.md)
-describes the retention controls as proposed at the time of packaging.
-This decision approves those controls. Implementation and recovery evidence
-remain outstanding. The [historical correction](historical-source.md) and proposed public wording
-still need separate decisions.
+| Original retention policy | Superseded by the current owner decision above. The [history](review-history.md#owner-decisions-for-rc3) preserves the original decision. |
 
 ## Engineering choices
 
@@ -36,10 +40,10 @@ still need separate decisions.
 
 | Responsible party | Open question | Evidence to record |
 |---|---|---|
-| Owner and qualified reviewer | How should prior rc.1 and rc.2 recipients receive corrections, and what rights remain or require reinstatement? | Exact files, historical linkage and exception analysis, affected channels, approved correction and notification plan |
+| Owner and qualified reviewer | If a historical issue affects this distribution, what permissions or remedies are needed? | Exact files, historical linkage and exception analysis, affected channels, published corrections and any applicable notices |
 | Independent licensing subagent | Are actual linked components, notices, documentation, advertising statements and exceptions covered for each proposed profile? | File-specific assessment against the [obligations register](../../platform/distribution/rc3/obligations.json), including GCC eligibility and library replacement rights |
 | Owner and qualified reviewer | Does the proposed network route satisfy every applicable licence, particularly GPLv2 §3? | Reviewed URLs, screens, licence route, access terms and fallback decision |
-| Release maintainer | Is delivery reliable and supported? | Security review of pinned versions, anonymous checks, named maintainer, retention records and recovery drill |
+| Owner as sole maintainer | Is delivery reliable and supported? | Security review, monitored reporting route, anonymous checks, versioned inventories and embedded source comparison |
 | Owner | May these precise materials be distributed? | Reviewed digest, CI run, approved destinations and explicit, separately recorded publication and deployment decisions |
 
 Keep the affected distribution on hold if a decision remains unresolved.
@@ -49,13 +53,12 @@ assessment and the reason for the change in the [history](review-history.md).
 
 ## Historical source-only decision
 
-[Publication is held](../../platform/source-release/decision.json).
-The protected channel and offline restore checks implement preparation
-only. The owner must resolve continuing rights and reinstatement, approve
-the recipient plan and notice, assign the retention maintainer and
-authorise this exact source-only release separately. Require current
-independent review and a documented restore from independent storage.
-Keep all runtime distribution decisions separate.
+The source-only corrections are available on the original
+[rc.1](https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.1)
+and [rc.2](https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.2)
+tags. Keep those downloads available. The earlier [single-tag workflow](../../platform/source-release/decision.json)
+remains held. Do not dispatch it for these corrections. Keep historical
+rights questions on record for any affected distribution review.
 
 ## rc.3 GitHub Releases proposal
 
@@ -63,7 +66,7 @@ Both [stage decisions](../../platform/binary-release/decision.json) are
 held. The proposed sources and offline prereleases require separate
 approvals. The original private assembly remains ineligible.
 Independent review of the separate delivery archives, resolution
-of the issues above, security assessment, an independent recovery drill
+of the issues above, security assessment, source retrieval checks
 and fresh review of the actual materials remain necessary. Public source
 access must be verified before binary delivery. Pages deployment remains
 a separate decision.

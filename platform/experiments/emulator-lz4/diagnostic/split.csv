@@ -1,0 +1,11 @@
+run,stage,ms
+1,preprocess,3718
+1,compile,3605
+1,assemble,444
+1,link,2381
+1,execute,82
+2,preprocess,671
+2,compile,2139
+2,assemble,173
+2,link,772
+2,execute,42

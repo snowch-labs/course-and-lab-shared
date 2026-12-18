@@ -1,0 +1,58 @@
+{
+  "/base.json": {
+    "bytes": 8853,
+    "sha256": "007121511ffe52fd37753d9955840a99174e37195af5fdc6eff2d3de143065a9"
+  },
+  "/boot.cpio": {
+    "bytes": 38980,
+    "sha256": "65c77f47168eef26a0f6d8d8da9d64c7d7f7c191f92123b11f5e51a9c34d84c3"
+  },
+  "/c-dev.json": {
+    "bytes": 69816,
+    "sha256": "4ef3787db27b9b4e8595f74b28934132812600744f9f58ac7aa80c5560dc9e94"
+  },
+  "/libv86.mjs": {
+    "bytes": 1182471,
+    "sha256": "05e3a803ee96a6d6f39cd8ec6eac45835947633d08c3145e3e6433b770a2685a"
+  },
+  "/linux.bin": {
+    "bytes": 4371456,
+    "sha256": "1ebb4a99cf2d7254acb5270c1fc0a7c890d4e822189f4e2dd9255876dea7fd52"
+  },
+  "/packs/100b008571a115530db621e1b79804d35c0d7bea0ce447885f1aabfd676ed0c9.gz": {
+    "bytes": 6137713,
+    "sha256": "100b008571a115530db621e1b79804d35c0d7bea0ce447885f1aabfd676ed0c9"
+  },
+  "/packs/758fb4a7ded244b3cb32584da30e09249ceae052857a5c6df37d8739297a0a46.gz": {
+    "bytes": 5374322,
+    "sha256": "758fb4a7ded244b3cb32584da30e09249ceae052857a5c6df37d8739297a0a46"
+  },
+  "/packs/98cb69d2c86dc2de3ce6cb313fa558db85ef2b9b411d37146368a9425ab1b52e.gz": {
+    "bytes": 6259529,
+    "sha256": "98cb69d2c86dc2de3ce6cb313fa558db85ef2b9b411d37146368a9425ab1b52e"
+  },
+  "/packs/d1d62750a76c2d9e7421dd4e207f817e45ddec41116eabdd666ecdeea7fe11df.gz": {
+    "bytes": 6254234,
+    "sha256": "d1d62750a76c2d9e7421dd4e207f817e45ddec41116eabdd666ecdeea7fe11df"
+  },
+  "/packs/eb0f8567e3a73f5656ed9b5adb8893e28b42fa849873d372cc92711583057ac9.gz": {
+    "bytes": 6467934,
+    "sha256": "eb0f8567e3a73f5656ed9b5adb8893e28b42fa849873d372cc92711583057ac9"
+  },
+  "/profiles.mjs": {
+    "bytes": 15301,
+    "sha256": "84d9b5e31245f9a573d41cd6726a8d6eeb38ef52782a0f23be99b47b861762da"
+  },
+  "/seabios.bin": {
+    "bytes": 131072,
+    "sha256": "bb35ab61b9566b0d65328b0c7c3eea6adea52824a642f41b2792acc84982be15"
+  },
+  "/v86.wasm": {
+    "bytes": 3457068,
+    "sha256": "92ace45f4e84f369cefed62177fdab6c118346dbf20786844cd344ae3c9ed6cd"
+  },
+  "/vgabios.bin": {
+    "bytes": 36352,
+    "sha256": "84f1f09a4e7ce66bb203f7f569af6f1068bfb1c6fe1ff4ea35713a3cd241f4df"
+  }
+}

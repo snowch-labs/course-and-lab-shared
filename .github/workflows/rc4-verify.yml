@@ -1,0 +1,50 @@
+name: Verify private v64 rc.4
+on:
+  workflow_call:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Reviewed current main commit (40 lowercase hex digits)
+        required: true
+        type: string
+      inventory:
+        description: Reviewed rc.4 SHA256SUMS digest (64 lowercase hex digits)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rc4-check-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  pr:
+    if: >-
+      github.event_name == 'pull_request' && github.repository_id == '1497718558' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: bash platform/fast-ci/run.sh
+  protected:
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.repository_id == '1497718558' &&
+      github.ref == 'refs/heads/main' && github.ref_protected &&
+      github.actor_id == '147713' && github.run_attempt == 1
+    environment: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Recheck approved main and inventory, rebuild and restore locally
+        env:
+          REVIEWED_REVISION: ${{ inputs.revision }}
+          REVIEWED_INVENTORY: ${{ inputs.inventory }}
+        run: bash platform/fast-ci/run.sh

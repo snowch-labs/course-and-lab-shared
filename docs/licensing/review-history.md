@@ -190,6 +190,34 @@ records the remaining public candidate work. The owner retains rights,
 delivery, custody and approval decisions. Record hosted CI, skips and
 independent findings on the exact PR head. Both stages remain on hold.
 
+## 2026-12-16 · Browser examples and the Linux rc.3 Pages boundary
+
+Documentation only, based on b105df2. The [browser examples](source-distribution.md#browser-examples)
+record public navigation and a limited inspection of the live Alpine guest.
+No third-party source, guest files, notice bundles or binaries were imported.
+We found no matching offer on the examined JSLinux surfaces. This does
+not establish noncompliance or indicate how likely enforcement would be.
+The GPLv2 FAQ supports assessing an actively maintained cross-site offer.
+
+The [Pages assessment](rc3-pages.md) separates permissions, policy
+and missing implementation. We checked both inventory identities,
+the four proposed archive digests, the offline link and the embedded
+complete-source digest. Both decision checks stopped on publication hold.
+The system BIOS pin matches later shared firmware findings. The owner
+and qualified reviewer should assess the ACPI and IBM terms alongside
+the earlier rights and linkage questions. The maintainer still needs
+independent retrieval, security and live access evidence.
+
+The [performance comparison](../linux-rc3-jslinux.md) exercised a
+private rc.3 guest and a public third-party lab. It grants no approval.
+Changes to this documentation affect the publisher's controls fingerprint.
+Recalculate it only for a reviewed revision. No decision file, production
+recipe, approved site inventory or deployment was changed. The local
+verification scope includes candidate readback, preflight and the Pages
+and starter browser tests. The historical rc.2 five-archive fixture is
+unavailable here. See PR 19 for its earlier checks. A new production
+build and a fresh distribution assessment remain outside this docs change.
+
 ## 2026-12-16 · Private security rebuild of both rc.3 profiles
 
 Based on e8376b4. The maintainer checked the signed Debian indexes and
@@ -214,3 +242,812 @@ extraction because the destination parent was missing. The revised CI
 recipe creates it in clean containers. I checked that the staged guest
 bytes stayed identical and repeated packaging for the changed build
 script. The prior review and recovery kit cannot clear the revised files.
+
+## 2026-12-16 — Private Linux comparison and JSLinux x86-64
+
+Engineering investigation on perf/linux-emulator-comparison from 4725755,
+using the refreshed private rc.3 C profile and two experimental musl
+userlands. See the [comparison](../../platform/experiments/linux-compare/README.md)
+and [publisher evidence](../../platform/experiments/linux-compare/SELF-HOST.md).
+An independent read-only technical reviewer checked the TinyEMU source
+limitations, Alpine signatures and init evidence. The 2019 TinyEMU archive
+does not supply the current browser x86-64 CPU. No mirroring permission
+was established for the current build or exact guest. Only the upstream
+demo ran. No JSLinux code or media were imported into the project.
+
+The [20-package inventory](../../platform/experiments/linux-compare/alpine/pins.json)
+has SHA-256 b0be5bc64127a22d9aeeb928a7459cb15c4f8da90c97853915c57557a03aa445.
+We verified the Alpine index, APK signatures, payloads, package metadata
+and [two init builds](../../platform/experiments/linux-compare/init/README.md).
+The initial trimmed selection had six residual BusyBox support files.
+The measured disk excludes all seven BusyBox payload entries. Aggregate
+package labels do not capture all component terms, including the GPLv3+
+GCC driver and assembler. See [licence gaps](../../platform/experiments/linux-compare/alpine/README.md).
+The maintainer would need to check all source, notices, linked components,
+relinking rights and delivery before any candidate review. No new release
+was built or cleared. The owner should seek qualified advice for unresolved
+rights and repeat independent review if exact terms or inputs change.
+All distribution, hosting and policy approvals for these experiments remain pending.
+
+A clean extraction from the signed snapshot reproduced both 768 MiB
+sites byte for byte. The five [manifest and loader pairs](../../platform/experiments/linux-compare/profiles.json)
+have inventory SHA-256 06e2a57d42ea902cc96fbeee9a420f1559fa8006d6f392886d304684704dbd16.
+The private rc.3 candidate verifier checked its archives, embedded source,
+notices and d92b04f0 delivery inventory. Seven harness rejection tests
+passed. This comparison excludes a new production build, reconstruction of
+the external service and distribution clearance for experimental packages.
+
+Local repository preflight and the template browser exercise passed.
+One historical rc.2 test skipped full readback because the five separate
+archives were unavailable as a set. This research changes no distribution
+inputs. No hosted production workflow ran.
+
+## 2026-12-17 — Debian startup performance probes
+
+Engineering investigation on perf/debian-startup from faf26af. Both
+private profiles use the security-refreshed rc.3 assembly (inventory
+6c8255b28262e4a28185d858228c436333e92273642d0e60b6aeb0cb695f9c89).
+[Method](../../platform/experiments/debian-startup/REPRODUCE.md) and
+[results](../../platform/experiments/debian-startup/README.md).
+Project-written MIT code. No new third-party package, firmware, guest
+module, licence exception or source-delivery channel. The private
+experiment replaces the one-time setup script in selected variants.
+Linux, including the 9p modules, remains covered by the original review.
+The tested images must not be distributed with the old source inventory.
+
+The [link recipe](../../platform/experiments/debian-startup/link.sh)
+uses the [reviewed musl 1.2.3 inputs](../../platform/experiments/musl-boot/minimal/README.md)
+and checks all linked archives and startup objects, header paths,
+unresolved symbols, static ELF type, link map and generated notices.
+Two links per variant matched. The modprobe helper used 66 distinct
+musl archive members, the direct helper 46. Their executable, member
+and notice digests are in [link.sha256](../../platform/experiments/debian-startup/link.sha256)
+and [direct.sha256](../../platform/experiments/debian-startup/direct.sha256).
+Retain Rich Felker and contributors' musl COPYRIGHT and file-specific
+terms with source and rebuild instructions. Recheck affected objects
+against actual sources, include the new helper and build materials,
+regenerate notices and inventories and review musl security currency
+before any candidate. The private notice generator retains the existing
+init notice set, including material which may not be linked by the helper.
+
+No production or release workflow change. The maintainer must rerun
+the full release gates and independent review on any future candidate.
+The owner has not approved this for distribution or deployment.
+
+All five private disk variants reproduced their reviewed SHA-256 pins
+with the retained toolchain. Re-extraction checked files, symlinks and
+modes. The first copy of a temporary native image ran out of workspace
+before verification. It was discarded and never booted. The builder now
+links the verified file into the same private folder without a second copy.
+The stock rc.3 verifier passed against the d92b04f0 inventory with source
+and notices. This confirms the unchanged baseline only. No hosted build
+or legal clearance was attempted.
+
+Both profiles passed the private browser exercise, including corrupt
+block rejection. Repository preflight initially exhausted temporary
+space copying the historical review site. We reran the unchanged checks
+with sufficient scratch space. Full readback of the historical rc.2
+five-archive set remains separate because those files are unavailable
+as a set here.
+
+## 2026-12-17 — Public terminal timing controls
+
+The [black-box study](../../platform/experiments/jslinux-study/README.md)
+adds original measurement scripts, tests, command inputs, documentation
+and numerical facts under the project terms. The reference remains an
+external service. No implementation, page resource, guest file, third-party
+package, notice or licence was imported. The new CPU control is original
+and executes only in fresh disposable guests. No new linked library or
+distribution dependency was introduced. The host-only XZ test uses Python's
+standard library in memory. Its decoded kernel never enters an export.
+
+A separate observer checked public terminal facts. A v64-only investigator
+checked local kernel provenance and a separate technical review challenged
+the timing and rights claims. The recorded limits cover the browser
+metadata, unequal input paths, delayed byte snapshots and clock origins.
+The [self-host assessment](../../platform/experiments/linux-compare/SELF-HOST.md)
+and the previous Debian linking review remain applicable. Preserve the
+existing source, notices, firmware review and replacement rights. A
+new kernel, new decoder or alternative guest requires fresh input, source
+and licence review. The owner retains all adoption, hosting and publication
+decisions. No release review or approval is implied.
+
+The original rc.3 archive verifier passed for inventory
+`d92b04f0f41b64ce2eaa9f769095ca500f8febcf8635165804814d19e23e19e8`,
+including embedded source and notice checks. This covers the unchanged
+candidate only. The private trial disk reproduced its pin. Historical
+rc.2 full archive readback remains unavailable here.
+
+The study tests, source screening, required preflight, private preview,
+release gate tests and starter browser exercise passed locally. One
+historical archive test was skipped as described above. The observations
+do not authorise distribution or change the publication hold.
+
+## 2026-12-17 — Private kernel timing and page compilation study
+
+The [experiment](../../platform/experiments/kernel-startup/README.md)
+uses the existing verified rc.3 Debian inputs and the previous private
+direct disk. No Linux, firmware, library, course or hosted asset change.
+The kernel diagnostic computes digests from the checked image in memory.
+No sample bytes, memory addresses, recordings or kernel output files
+belong in Git. Keep the original source, configuration, notices and
+replacement instructions. The previous direct disk limitations apply.
+
+The new scripts, parameter changes and tests are project work. The
+emulator experiment modifies only a scratch copy of two reviewed Rust
+files in [v64](https://github.com/speedyHKjournalist/v64) revision
+`0937c5bde65f49e890de740040a76f2d5d80faea` after the rc.3 patches.
+The [change generator](../../platform/experiments/kernel-startup/threshold.py)
+contains the original additions and minimal declaration matches. Keep
+the v86 contributors' BSD-2-Clause notice and disclaimer from LICENSE,
+LICENSE.MIT for QEMU-derived components, the SoftFloat and Zstandard
+terms and the Rust notices in licences/emulator. Both licence files
+matched the private site. No new linked dependency. The original Rust
+build, the reviewed SoftFloat and corrected Zstandard objects and all
+their licence obligations remain in scope. The harness runs privately
+with the original manifest verification and separately pinned trial
+manifests. The original delivery inventories do not cover this variant.
+
+The stock Wasm reproduced the rc.3 pin. The stock archive verifier also
+passed for inventory d92b04f0 with the embedded source and notices.
+Any adoption would require the exact source changes and rebuild recipe,
+new inventories and hashes, both profiles' full distribution and integrity
+tests, new independent review and explicit owner approvals. No redistribution
+decision follows from private timing experiments.
+
+Both experimental Rust builds matched SHA-256
+`d4596b03d4954ceca7a0dfaf537058305031b554b9ec128b6161db7a9375ed25`.
+The post-change source file pins for the private copies were
+`244ecc2429ce9f43e84e1c09b997332e5756d32d0777864702771d705690519b`
+for jit_switches.rs and
+`38e19bddba3408b5d2a6bc1757a53883970232a81fec977577f3af5804d5f321`
+for x64/pages.rs. The licence evidence covers this research scope only.
+
+Local source screening, preflight, the private preview, study tests,
+prior timing controls and starter browser exercise passed. Both trial
+profiles rejected a corrupt disk read and passed the browser acceptance
+suite. The full historical rc.2 five-archive check was skipped because
+the input set was unavailable. No hosted CI, new release assembly or
+independent distribution approval was requested.
+
+## 2026-12-17 — Purpose-built Linux and kernel compression
+
+Private measurements on perf/jslinux-black-box, starting at 51e5b40.
+The [experiment](../../platform/experiments/small-linux/README.md) adds
+original project scripts, evidence, test data and instructions only.
+No third-party implementation, firmware, image or host package is committed.
+No external distribution or changes to production inputs. The rc.3 emulator,
+firmware, C layer and notices remain unchanged. No external emulator code
+was used to design the kernel.
+
+| Material | Evidence and scope | Before any distribution |
+|---|---|---|
+| Linux 6.1.195-1 | Reviewed Debian security descriptor, orig and Debian tarball digests, applied patch series and Debian copyright. COPYING names GPLv2 only with Linux-syscall-note. Individual files retain their own terms. | Supply the exact complete patched source, original packaging, final configurations, build and installation scripts, licence texts and notices. Refresh the inventory for each built-in driver and generated input. |
+| Boot decoders | [Checked files](../../platform/experiments/small-linux/decoder.sha256) include GPL-2.0-only LZ4 wrapper and BSD-2-Clause LZ4 decoder, public-domain XZ files, GPL-2.0 inflate and Zstandard wrappers, GPL-2.0-or-later LZO, LGPL-2.1-or-later LZMA and a bzip2 wrapper marked LGPLv2. | Preserve embedded notices including the BSD disclaimer. Trace actual linked code, selected terms and any LGPL obligations for the chosen image. This file sample does not cover the complete kernel. |
+| PID 1 and setup | Project sources transformed privately. Verified musl 1.2.3 objects, static maps, header paths, prior member subsets and regenerated notices. The syscall note distinguishes ordinary user programs from kernel code. | Include both exact helper sources, transforms, musl sources, copyright and terms, maps, build instructions and updated guest inventory. Review the removed module files and retained package records. |
+| Build host | [Additional package digests](../../platform/experiments/small-linux/build-tools.sha256) checked against signed Debian archive metadata. Host tools run privately. These packages are separate from the kernel decoder implementations. | Recheck generated code, host inputs and any incorporated code before proposing a release. |
+
+Both private helper links used subsets of reviewed musl members
+(86 for early init, 44 for setup). Repeated links, member lists,
+notices, early archive and base repack compared byte for byte. Both
+profiles passed the separate Chromium compatibility and corrupt-read
+tests. Retain the rejected LZO observation only as evidence. The
+timestamp-bearing stream is ineligible for a reproducible candidate.
+
+Maintainers must review the resolved kernel security settings,
+component-level attribution, package inventory, corresponding sources
+and support matrix. A future candidate needs its own independent
+review, protected checks and owner decisions. No release, hosting or
+distribution approval is implied by these private measurements.
+
+A fresh source extraction and build reproduced all six retained
+kernel images and configurations exactly. Two LZO streams from the
+same bytes decoded correctly but differed on disk despite a fixed
+build epoch. LZO is blocked in the trial launcher.
+
+Local staged source screening, distribution and rc.3 preflights, private
+preview, study tests, release pipeline unit tests, C development tests
+and starter browser exercise passed. The historical rc.2 five-archive
+readback was skipped because that set was unavailable. Rechecked the
+original private rc.3 delivery with candidate.py, including embedded
+source and notices, against inventory
+`d92b04f0f41b64ce2eaa9f769095ca500f8febcf8635165804814d19e23e19e8`.
+That evidence applies to stock rc.3 only. No hosted CI or independent
+release approval was requested.
+
+## 2026-12-17 — Hardened kernel and C Foundry workloads
+
+Private follow-up on perf/jslinux-black-box from 1a30924. New project
+code, build settings, digests, measurements and documentation only.
+No product inputs, release, course or hosted content changed.
+
+| Input | Evidence and use | Licence scope and remaining work |
+|---|---|---|
+| Linux and codecs | Same signed Debian security inputs and checked texts as the preceding study. Resolve CPU mitigations, allocator, usercopy, stack and memory checks. See [build recipe](../../platform/experiments/harden-linux/build.py) and [image pins](../../platform/experiments/harden-linux/pins.json). | Linux GPLv2 only with syscall note and individual file terms. Repeat the component review, including new built-ins, generated inputs, tool dependencies and decoder notices before any distribution. Preserve full original source and patches, configs, tool versions, build and installation scripts and licence materials for the actual images. |
+| Existing private runtime | Original rc.3 v64 and firmware, previous private musl helper archive and base repack, unchanged C disk. Static hosting verification retained in the local tests. | Existing notices and sources stay with their original inputs. The prior delivery inventory does not cover a different kernel. |
+| C Foundry | [Course input hashes](../../platform/experiments/harden-linux/course.json) at [the tested revision](https://github.com/snowch-labs/C-foundry-tmp/tree/f2298336513007893a62746c25871af55816d7cd). Verified selected Git blobs against the tree and checked the archived licence against the repository copy. Reconstructed the support archive with the matching shared warm-up script. | Original course material copyright 2026 Christopher Snow, all rights reserved. Existing third-party materials, including manuals, retain their own terms. Owner-requested private compatibility test only. No course files, private logs, transcripts or archived course text in this change. No downstream licence grant inferred. |
+
+The initial private build stopped at the missing new pins. Before
+booting, the builder compared both output inventories and configs,
+checked the security features, independently decoded both payloads
+against Kbuild and reviewed their common raw digest. The new pins
+are separate from all previous and production records. All 12 course
+trials completed, including both extended runs. This tests only the
+guest workload through the private harness. The C Foundry UI and its
+previous runtime adapter were outside the test.
+
+Maintainers must still reconcile component inventories, actual linked
+code, source delivery, notices and the security and isolation profile.
+Any future candidate needs its own independent review, protected
+verification and explicit owner approvals. No new distribution,
+hosting or redistribution authority follows from this experiment.
+
+Local source screening, release and rc.3 preflights, the private
+preview, study tests, pipeline tests and starter browser exercise
+passed. Both gzip and LZ4 passed separate base and C development
+acceptance checks, including corrupt-read rejection. The historical
+rc.2 archive readback was skipped because the original set was
+unavailable. No hosted CI or fresh distribution approval.
+
+Two clean source extractions reproduced both hardened kernels and
+configs byte for byte. The original private rc.3 archives, embedded
+source, notices and inventory were reverified after restoring duplicate
+scratch copies. The unchanged inventory SHA-256 is
+`d92b04f0f41b64ce2eaa9f769095ca500f8febcf8635165804814d19e23e19e8`.
+It covers the original delivery only.
+
+## 2026-12-17 — Private v64 emulator settings on hardened LZ4
+
+[Experiment](../../platform/experiments/emulator-lz4/README.md) on
+perf/v64-lz4-emulator from 6cd8b91. This branch adds local measurement
+code, tests, settings, data and documentation under the project's MIT
+terms. The browser driver adapts the project's MIT Debian startup driver.
+No external implementation, additional dependency, compiled asset,
+course file, guest output, memory contents or session log was imported.
+No changes to production profiles, delivery materials or hosted content.
+
+- Reused the reviewed [v64 build](../../platform/experiments/kernel-startup/build.sh)
+  at 0937c5bde65f49e890de740040a76f2d5d80faea with the rc.3 patches
+  and the existing private threshold generator. The stock build and two
+  offline adjustable builds reproduced their pins. Compared LICENSE
+  and LICENSE.MIT with the private site's copies. Retain BSD-2-Clause,
+  applicable MIT, Rust, SoftFloat and Zstandard notices and obligations
+  as recorded in the kernel timing study above.
+- Rechecked both previously built hardened LZ4 images and configs for
+  equality. The original Linux, firmware, direct disk, Debian sources,
+  scripts, relinking materials and component reviews remain in scope.
+  This experiment neither rebuilds the entire distribution nor changes
+  its inventory. The existing rc.3 source and delivery inventory covers
+  the original build only.
+- C Foundry inputs remain private, rights reserved, read only and pinned
+  as in the preceding review. Maintainers must reconcile all linked
+  components, notices, corresponding source, build inputs, security and
+  delivery evidence for any future candidate. Fresh independent review,
+  protected CI and separate owner approvals remain pending. No authority
+  to distribute follows from the study.
+
+Local checks passed for source screening, the two offline core rebuilds,
+release and rc.3 preflight, private preview including tamper rejection,
+release pipeline tests, C runtime tests and starter browser exercise.
+Reverified stock rc.3 archives, embedded sources and notices against
+inventory d92b04f0f41b64ce2eaa9f769095ca500f8febcf8635165804814d19e23e19e8.
+The historical rc.2 five-archive readback was skipped for missing ASSETS.
+
+The first private preview copy ran out of temporary space. The larger
+temporary volume was mounted noexec. On that attempt the shell skipped
+the simulated GitHub executable and the real client attempted a tag
+lookup with a dummy token. The connection was refused before any upload.
+Reran the three CI test modules separately with sufficient space for
+the copy and executable scratch for the mocks. No gate, digest or
+source check was relaxed. No hosted CI or distribution approval.
+
+## 2026-12-17 — Private translation, module and disk loading probes
+
+[Follow-up](../../platform/experiments/emulator-lz4/followup/README.md)
+from e1f07c9. Changes comprise experimental settings, original project
+MIT scripts and tests adapted from the parent study, observations and
+a reviewed list of numeric disk indices with the manifest digest. No
+third-party binary or replacement source is committed. The tablet
+recording informed the target only. No implementation from the public
+comparison service or private lesson materials was used in the probes.
+
+The same v64 revision 0937c5bde65f49e890de740040a76f2d5d80faea,
+rc.3 inputs and two-file threshold experiment remain in scope. The
+additional [generator](../../platform/experiments/emulator-lz4/followup/expand.py)
+edits the table capacity and slot mask in a pinned private copy of
+src/rust/x64/paging.rs. The isolated Rust unit runner uses verified
+definitions from state.rs and the upstream paging tests only in
+temporary directories. The test collision stride is adjusted to match
+the table. Both independent offline builds matched the same new pin.
+LICENSE and LICENSE.MIT matched the staged originals. The parent
+emulator, Rust, SoftFloat, Zstandard, firmware and guest obligations
+still apply. The larger module has no production approval or source
+archive of its own. Retain its inputs, licence notices, exact change
+generator, patches, build and installation instructions for review.
+
+All speculative loads go through the existing size and digest checks.
+The private cache and delay simulation do not change any published
+policy, asset or source location. The plan applies solely to the
+experimental C manifest. Maintainers must review a future candidate's
+actual linked components, source coverage, notices and security,
+commission independent review, and obtain the necessary approvals
+before any distribution. No independent release clearance is implied.
+
+Local source screening, stock release and rc.3 preflights, private
+preview and tamper checks, starter browser exercise, C tests, source
+and binary pipeline simulations, study tests and both guest profiles
+passed. Used the same split CI module invocation as the parent study,
+with executable scratch for the mock tools. Verified original rc.3
+archives, embedded source and notices against inventory
+`d92b04f0f41b64ce2eaa9f769095ca500f8febcf8635165804814d19e23e19e8`.
+Historical rc.2 archive readback was skipped because ASSETS was
+unavailable. No hosted CI or public distribution.
+
+## 2026-12-17 — Private early Linux and terminal probes
+
+Maintainer investigation under platform/experiments/emulator-lz4/early.
+Original harness changes, a terminal test, documentation and selected
+numeric observations. The local launcher varies a kernel command line
+and guest RAM. No new package, binary, vendored implementation, guest
+image, published loader, external asset or change to source delivery.
+
+Checked the Linux 6.1.195 original tarball against the security inventory
+(SHA-256 `4fc0d60867bad992a0e23f419bb9957b45b5f6d4710c32f69d75b5a3f106e9dc`).
+Inspected drivers/tty/pty.c for the legacy count parameter and separate
+Unix98 path. No Linux implementation was copied. Retain Linux GPL-2.0
+terms, the syscall note, corresponding source, packaging, patches, exact
+configuration and build instructions. The pinned hardened config and
+kernel, helper archive, t10 emulator and existing two-profile obligations
+remain as in the parent studies. Keep all logs, course inputs and generated
+guest files private. The recorded numeric measurements do not include
+third-party terminal output.
+
+The owner and maintainers must revisit actual shipped inputs, security,
+source coverage, notices, access and independent review for any future
+candidate. This research grants no distribution clearance.
+
+Local checks passed for tracked sources, preflights, research probes,
+the starter, C tools, both profile browser exercises, private preview,
+tamper checks and source and binary pipeline simulations. Ran the three
+distribution CI modules separately for scratch space. Verified retained
+rc.3 archives, embedded sources, notices and external inventory
+`d92b04f0f41b64ce2eaa9f769095ca500f8febcf8635165804814d19e23e19e8`.
+Repeated in-memory assembly and CSV generation matched. Reused the
+pinned parent builds. Historical rc.2 archive readback skipped because
+ASSETS was unavailable. No hosted CI or independent release review.
+
+## 2026-12-17 — Private workspace and Python startup measurements
+
+The maintainer investigation in platform/experiments/emulator-lz4/workspace
+uses the same local hardened kernel, emulator, guest inputs and pinned
+read-only course exchange as the parent experiment. New files contain
+original probes, tests, instructions and numeric observations. No lesson
+sources, terminal logs, generated binaries or bytecode enter Git. Course
+files and original scripts stay unchanged. The diagnostic observes tool
+calls in a disposable guest. A separate browser experiment expands one
+verified gzip and checks a second digest before guest extraction.
+
+The bytecode trial changes the experimental inputs. Retain the complete
+Python Software Foundation licence, historic terms, third-party notices,
+copyrights and any required change summary. The experiment compiles
+unmodified standard-library modules from the existing Debian Python
+3.11.2-6+deb12u9 installation in the verified guest. For a future release
+review each included module against its actual terms. Keep the exact
+Python sources, Debian packaging, licence records, compiler identity and
+generation and installation procedures. Existing linked-library, guest,
+emulator, firmware and corresponding-source duties continue separately.
+
+Checked the three Python 3.11 source parts (descriptor, orig and Debian
+archive) in the private rc.3 C supplemental source tar. Checked notices
+for libpython3.11-minimal, libpython3.11-stdlib and python3.11-minimal.
+All three notice files matched SHA-256
+`f1cbf908e1daa8789b389fdcf17811ed36b675d736b39a103591399861350382`.
+The exact source part digests are in audit.py. Two fresh guest builds
+gave the same 48-module canonical archive with SHA-256
+`231b3031fa9ee21ff74bb6932157b00aa1b3f87aeb29309523c9718f2397760c`.
+The matched source inventory digest is
+`e48c1efd50ab899e2f852717412c5687e723df94a271abbcff9b41201a3679b5`.
+The cache is executable content. Require the exact pin before use.
+Never trust a Python timestamp as a substitute for a digest.
+
+The historical rc.3 inventory does not cover the extra archive.
+No cache publication is approved. The owner and maintainers must
+review security, module terms, notices, reproducible builder provenance
+and source access for a successor. Re-run full production verification,
+commission independent review for that exact candidate and obtain
+separate owner approval before distribution.
+
+Local tracked-source, preflight, private preview, tamper, study, C and
+starter checks and both release pipeline simulations passed. Ran the
+three distribution CI modules separately for scratch space. Verified
+original rc.3 archives, embedded sources and notices against inventory
+`d92b04f0f41b64ce2eaa9f769095ca500f8febcf8635165804814d19e23e19e8`.
+Historical rc.2 readback skipped without ASSETS. Reused previous pinned
+guest builds. No hosted CI, independent candidate clearance or deployment.
+
+## 2026-12-17 — Private memory boot and block grouping experiment
+
+Scope is [the local study](../../platform/experiments/emulator-lz4/ceiling/README.md)
+on the prior hardened LZ4 and adjustable core experiments. The new
+harness, fixtures, measurements and documents use the repository
+licence. No new runtime dependency, guest program, emulator implementation
+or third-party notice was imported. The public Alpine comparison only
+uses the normal browser console and numeric timing and network metadata.
+No upstream implementation, terminal transcript, third-party image or
+video is incorporated. This conveys no right to mirror that service.
+
+The private gzip files contain unchanged pieces of distributed programs.
+Regrouping blocks does not remove any licensing or corresponding-source
+obligation. Keep the generated files, logs and images outside Git and
+off public hosts. The private C manifest SHA-256 is
+`a5c6ff24238ec5a60c72de9bb5ba1f738e2e60fb6d3635603813f6215cfc5675`.
+The pinned [selection](../../platform/experiments/emulator-lz4/ceiling/working.json)
+was reproduced from the original successful training run. Both fresh
+pack assemblies matched byte for byte. See [digests](../../platform/experiments/emulator-lz4/ceiling/pins.json).
+Both stock emulator notice comparisons passed. Reused previously
+checked guest and emulator builds. The experimental kernel and core
+and these new delivery units are outside the original rc.3 inventory.
+
+The owner and maintainers retain responsibility for notice coverage,
+all affected source, configuration, patches, build and installation
+scripts, security, retention and access for any proposed successor.
+Require new inventory pins and full production builds, fresh independent
+review of that exact candidate and separate owner authorisation before
+any release or hosting change. No distribution approval here.
+
+Local tracked-source and release preflights, private preview, C,
+template, study, delivery tamper tests and both pipeline simulations
+passed. Ran the three distribution CI modules separately to place the
+large temporary copy in private scratch. Verified retained rc.3 archives,
+embedded sources and notices against inventory SHA-256
+`d92b04f0f41b64ce2eaa9f769095ca500f8febcf8635165804814d19e23e19e8`.
+Historical rc.2 archive readback skipped without ASSETS. No hosted CI,
+new production build, independent release clearance or publication.
+
+## 2026-12-17 — Private diagnostic guest and profiling probes
+
+[Experiment and evidence](../../platform/experiments/emulator-lz4/diagnostic/README.md)
+based on 102c4d4. Original project code, tests and numeric observations
+use the repository MIT licence. No new third-party tracing tools or
+libraries imported. The helper uses the guest's existing compiler,
+system headers, process accounting and Linux trace interface for its
+own child processes. No external workloads or public services involved.
+The helper stays private. Two disposable guests produced byte-identical
+16,520-byte dynamically linked binaries. readelf reported only libc.so.6.
+The source SHA-256 is
+`9acf036b213110a3f35efc7e70a4166c421ace858d2109e6e7a9ca8f1d9175c4`.
+Binary SHA-256 is
+`68973ab5972180dd490ef732745fc926f050aa6857374b9c630477e71459696b`.
+
+The focused evidence check compared nine Debian C package notices
+with the retained matching source archive and checked each mapped
+descriptor's SHA-256 parts. This includes GCC defaults, GCC 12 and
+its runtime exception materials, binutils, Linux userspace headers
+and glibc development and runtime materials. Both prior emulator
+notice comparisons and both adjustable core digests matched. Existing
+kernel, guest and emulator provenance and licensing conditions remain.
+The helper, experimental build and private profiles are outside
+the original distribution inventory. No binary, raw trace, symbol
+table or third-party code is added to Git. This is not a distribution
+clearance. Before any release, maintainers and the owner must reassess
+all source, notices, linkage and rebuild obligations, perform full
+production verification and independent review of the exact candidate
+and obtain separate approval.
+
+Passed the local tracked-source checks, private preview, distribution
+tests, both preflights, study tests, C and template checks, and source
+and binary pipeline simulations. The distribution CI modules ran in
+three groups to keep temporary copies in separate scratch. Verified
+the retained rc.3 distribution and embedded evidence against SHA-256
+`d92b04f0f41b64ce2eaa9f769095ca500f8febcf8635165804814d19e23e19e8`.
+Historical rc.2 archive readback skipped without ASSETS. No hosted
+CI, fresh production build, release review or publication.
+
+## 2026-12-17 — Private v64 opcode lookup and compiler storage study
+
+[Code, timings and limitations](../../platform/experiments/emulator-lz4/opcode/README.md)
+on perf/v64-lz4-emulator from 717c8dd. Project-owned generators,
+diagnostic harnesses, test scaffolding and observations use the
+repository MIT licence. No guest or emulator binary, generated Rust
+catalogue, table of upstream encodings, course, raw profile, third-party
+implementation or new dependency was imported into Git.
+
+- Reused the same v64 revision, rc.3 inputs and private threshold
+  experiment recorded above. The index generator creates offsets
+  from the reviewed catalogue only in private scratch. The original
+  search remains for unmapped banks. The expanded TLB variant reuses
+  the prior paging experiment. Each starts from a verified input list
+  (SHA-256 477ff814709089b314070e4e396465f6a7cebeeb21ef61f225dcac34cdc418da).
+  Compared all six copies of LICENSE and LICENSE.MIT to site materials.
+  Keep the upstream BSD-2-Clause, applicable MIT, Rust, SoftFloat and
+  Zstandard notices. All three pairs of independent locked offline
+  builds were byte identical. See [module pins](../../platform/experiments/emulator-lz4/opcode/cores.json).
+- The native tests use checked fragments and modules from the private
+  Rust source in disposable directories. No native harness is linked
+  into a browser module. Both independently built hardened Linux
+  images and configs matched. The firmware, kernel, system and C
+  software retain their original obligations including matching source,
+  rebuild and installation scripts, applicable exceptions, notices
+  and relinking rights. Repacking never creates a new licence grant.
+- No production release is covered by this study. The retained rc.3
+  inventory covers its original configuration only. For any successor,
+  maintainers and owner must review modified source, generated inputs,
+  patches, security, licence and hosting evidence and new inventories.
+  Require protected reproduction, fresh independent review and separate
+  authorisation before integration, distribution or deployment.
+- Retained Linux 6.1.195 descriptor, upstream archive and Debian
+  packaging matched the reviewed source pins. The diagnostic source
+  check revalidated the retained complete source archive and original
+  GCC, binutils, libc and Linux header source parts and nine package
+  records against their notices. No guest software was added. Pinned
+  SquashFS tools only run on the build host. The original image
+  root mode must match in expanded output. A first attempt inherited
+  the host scratch mode and was rejected before any browser trial.
+- The native test harness lacks an external legacy decoder test
+  module in these private inputs. Only the test harness omits its
+  declaration. The unchanged catalogue and the differential checks
+  cover this experiment but do not replace a full upstream test run.
+- The first pseudo-file-only selective compression pilots reproduced
+  the same disk and were discarded. The final generator uses real
+  files only for a fixed set of reviewed paths in private scratch.
+  Their contents, modes, times, ownership and all other entries must
+  expand to the original pseudo-file stream. No extracted binaries
+  enter Git or leave the private environment.
+- All three corrected layouts matched in duplicate builds and
+  expanded to SHA-256 954b8798cc5f79bf58675259dd06a2a351aa393c3d422d0947c65931b27d2365
+  including metadata. The [disk records](../../platform/experiments/emulator-lz4/opcode/disks.json)
+  apply only to these experiments. Existing receipt, source retention
+  and distribution decisions remain unchanged.
+- Staged local checks passed for tracked sources, distribution,
+  correspondence preview, both preflights, C development, starter,
+  experiments and source and binary release simulations. Verified
+  the retained rc.3 archives, source, notices and external inventory
+  d92b04f0f41b64ce2eaa9f769095ca500f8febcf8635165804814d19e23e19e8.
+  Historical rc.2 real-archive readback was skipped because ASSETS
+  was unavailable. No hosted run, fresh production build, independent
+  release review or distribution clearance was requested or performed.
+
+## 2026-12-17 — Private LZ4 Fast validation and opt-in storage
+
+Selected [LZ4 Fast](../../platform/experiments/emulator-lz4/fast/README.md)
+for private C lab validation on perf/v64-lz4-emulator from 7fd124c.
+No release version, release workflow, hosted files, dependency, production
+default or visibility change. This entry does not clear distribution.
+
+- New harness, cache adapter, tests and documentation are original project
+  work under the repository MIT licence. Numeric observations and SHA-256
+  pins only. No third-party program text, browser storage, user identifiers,
+  generated binaries or private logs added. The [runtime inventory](../../platform/experiments/emulator-lz4/fast/inventory.json)
+  has SHA-256 90cc70d111e41c9172bd5bd71609e0b3fc81036126f0bec02d0536ad2d99caf4.
+  Both profile digests bind disk pins. The experimental store caches only
+  verified immutable runtime inputs and rechecks them before reuse.
+- Linux 6.1.195 and LZ4 use the hardened kernel evidence above. Checked
+  both retained configs and images, original Linux tar, Debian descriptor
+  and packaging. Retain exact generated configuration, decoder and built-in
+  notices, patches and compilation and installation scripts for this GPLv2
+  kernel. A stock kernel source link alone cannot cover the changed build.
+- Two new offline builds reproduced the prior indexed emulator SHA-256.
+  Compared both upstream licences to the retained site. Preserve BSD-2-Clause,
+  MIT, Rust, SoftFloat and Zstandard evidence from the opcode review. The
+  missing upstream legacy decoder test suite remains a coverage gap.
+  The firmware, private musl boot helper, repacked base and C disk retain
+  the previous source, exception, notice and relinking obligations.
+  Compression, regrouping and storage do not remove those obligations.
+  Rechecked the nine package mappings and notice files in the diagnostic
+  audit against retained source. No new linked library or modified disk.
+- Private C Foundry inputs at f2298336513007893a62746c25871af55816d7cd
+  remain rights-reserved. The existing exchange checks include LICENSE.
+  The additional practice input dist/lessons.js was matched to Git blob
+  834138dd718629e2f4f5e67728cd7ac2f23bcb00 and pinned by SHA-256 in the
+  private driver. Only the authorised test process reads the solutions,
+  which are supplied to a disposable guest. Neither fixtures nor answers
+  belong in the distribution or the reusable cache.
+- The earlier rc.3 archives are evidence for unchanged inputs only. Before
+  distribution the builder must generate and independently reproduce an
+  exact complete inventory, sources, notices, build and relinking materials
+  and a tested recovery copy. Recheck retained-source access and historical
+  remediation separately. The owner must resolve open rights and channel
+  decisions and approve distribution. A separate read-only technical review
+  of the exact commit is required. Keep the result with the private review
+  evidence and carry it into a future PR. No hosted CI or release requested.
+- Local validation covers both browser profiles, the C course suite,
+  cache failure tests, deterministic assembly and the staged repository
+  checks. See the private run record for pass/fail details. Historical
+  rc.2 real-archive readback lacks ASSETS. No new release was built.
+
+## 2026-12-17 — Shared lesson preparation and private library check
+
+- The shared shell changes, test adapter, test cases and documentation are
+  project work under the repository MIT licence. Existing attribution and
+  origin records remain in the [shell inventory](../../platform/shell/manifest.json).
+  No new dependencies, third-party code, fonts, binaries or notices were
+  imported. Recheck the inventory and staged source screening on every change.
+- The [loopback test](../../platform/experiments/lesson-preparation/README.md)
+  requires separately authorised private inputs. C Foundry retains its own
+  copyright and all-rights-reserved notice. The test reads it locally.
+  Generated programs, course files, temporary changes and the instrumented
+  page stay outside the tracked tree. The test selects the existing GCC
+  archive and symbol wrappers in the same guest. It changes no distributed
+  linkage, source offering, loader pin or release artifact.
+- This is a shell feature and a test of existing inputs. No release build,
+  publication, hosted CI or distribution approval is requested. The owner
+  must review course adoption separately. Existing licensing and retention
+  decisions remain open where previously recorded. Before any distribution,
+  repeat full verification and independent review on the exact candidate.
+
+## 2026-12-17 — Private Fast session recovery
+
+- Shared runner changes, assembly code, tests and docs are project work
+  under the repository MIT licence. The shell inventory retains existing
+  attribution and source hashes. No new third-party material or dependency
+  was added. Recheck the shell inventory and screen the staged paths.
+- The [session test](../../platform/experiments/emulator-lz4/fast/SESSIONS.md)
+  builds a separate loader from reviewed project sections of Fast at
+  `c641408d890cefd0689116ddaa72a7990d62cfe2`. The original inventory
+  SHA-256 is `90cc70d111e41c9172bd5bd71609e0b3fc81036126f0bec02d0536ad2d99caf4`.
+  The new, private JS loader has SHA-256
+  `e08856bad278070c17e9745adc65bda74c1ebca11d63083fbca8a3036a644b88`.
+  Kernel, firmware, disk, toolchain, emulator bytes and linking are unchanged.
+  The test fixture hashes the retained inputs before serving them locally.
+- Private Chromium checks exercised cancellation, integrity errors, demand
+  loading, GCC and independent guests. The three-lesson exercise uses the
+  owner's separately authorised C Foundry material outside this tree.
+  Preserve its copyright and restrictions. Keep all generated bytes,
+  negative fixtures, edited course inputs and logs private.
+- This is a development branch. No public delivery, hosted CI, new binary
+  release build or release review took place. Earlier rc.3 evidence does
+  not cover the Fast guest. Before distribution the owner still needs a
+  reproducible production build, complete corresponding materials, recovery
+  evidence, independent review of those exact bytes and separate approval.
+
+## 2026-12-17 — Private Fast base and C development candidate
+
+- Scope covers 0.1.0-rc.4. The SHA-256 of the four-archive inventory is
+  `e87fbf9c318006d14d8840b79d959281cc83ea44b4f8486f7b3b63bc2f59e8f7`.
+  The [assembly](../../platform/fast-release/candidate.py) binds the parent
+  sources, custom Linux 6.1.195-1 configuration, musl startup inputs,
+  static link records, emulator transformations and session loader. The
+  C source supplement requires the matching base. The complete download
+  is included in the offline archive. No course inputs are distributed.
+- The local review checked four inventories, Debian descriptor references,
+  172 package records, modified libkmod relinking, the extracted recipe
+  and loader, three loopback downloads and both final Chromium guests.
+  Compare the exact outputs again after independent builds. Retain
+  recovery test evidence separately. See [due diligence](due-diligence.md#private-fast-candidate).
+- No hosted build, public source access check or deployment was made.
+  The release owner must retain the hold pending full clean CI, independent
+  licensing and security review, resolution of historical issues, verified
+  separate recovery and specific distribution approval. Record the checks
+  and independent verdict against the final revision before proceeding.
+
+## 2026-12-17 — Correct Fast emulator inventory and replacement path
+
+- The independent technical reviewer held the preceding private inventory
+  at `b43932e`. Its learner-facing manifest retained the parent Wasm
+  digest, length and optional peripherals. The parent evidence was
+  ambiguous, the replacement instructions omitted pack handling and
+  manifest sizes, and the private reporting route was missing.
+- The superseding private inventory SHA-256 is
+  `e540fd5da8829f99152823a3a1c32df2d280a7d49f27271d22fe1b2692711cfc`.
+  Preserve the original manifest under parent/. Match the four delivered
+  emulator and firmware files, current Rust trace, matching notice and
+  237 terms records. The library replacement exercise uses a private
+  modified libc banner with fresh manifest pins and verified demand reads.
+  It is separate from the source-level kmod relinking exercise.
+- The release maintainer must repeat CI and independent review. Previous
+  holds on distribution remain. The owner must verify the reporting
+  mailbox is monitored before public delivery. No hosting changes.
+
+## 2026-12-17 — Isolate the Fast replacement test
+
+- Independent review held `49e0a85` after a Python module collision in
+  the browser exercise. Fast now has a distinct driver name and a test
+  for its origin. The instructions also explain how to use the disposable
+  parent container before its build directory disappears.
+- The latest private rc.4 inventory SHA-256 is
+  `c4bdcf01da52b52c77b45f81b0bab44b6653dc93e80dae9451be61897a35627c`.
+  Only the instructions and verification sources changed. Both modified
+  profiles booted in a focused Chromium check. Require the complete test
+  run, paired packaging, recovery and fresh independent review against
+  this revision. The same owner decisions and distribution holds apply.
+
+## 2026-12-17 — Protected private rc.4 verification
+
+- A fresh independent technical reviewer passed private offline verification
+  for `b94ddd2db594667e48bcd2b42af7fae477dea3f3`, both profiles, inventory
+  `c4bdcf01da52b52c77b45f81b0bab44b6653dc93e80dae9451be61897a35627c`.
+  The corrected local test ran both modified libc profiles and verified
+  compilation without packs. The parent and Fast recipe pins are unchanged.
+- Add a separate CI wrapper and require the production and Fast results
+  for affected PRs. Local staging and rejection tests supplement the
+  existing archive and relinking evidence. A full hosted run and review
+  of that run remain pending. Do not carry the earlier pass to new bytes.
+- The owner retains the historical remediation, rights, security,
+  independently controlled recovery and delivery decisions. The protected
+  job can verify only. No publication, upload or deployment is authorised.
+- The full Pages check caught an earlier unrecorded change to the
+  runtime profiles guide. Removing just the reviewed project-authored
+  LZ4 Fast paragraph from the rendered page recovered the prior digest.
+  Updated that single entry. No new software, external script or guest
+  file enters the site. The original MIT terms and launch hold remain.
+
+## 2026-12-18 — Sole maintainer and bundled source
+
+The owner adopted the [delivery policy](../licence-compliance-and-remediation.md#source-and-binary-delivery)
+for rc.4 and assumed sole responsibility for retained versions and reports.
+This supersedes the deputy, separate storage and independent restore
+requirements. Host loss or maintainer unavailability can delay recovery.
+Check anonymous access at release, after migration and weekly while served.
+Suspend affected binary downloads if source is missing or mismatched.
+
+At 80bdb338afdbc926dd127513c114ceb28a56a0b2 the private offline
+rehearsal for base and C development verified the embedded complete
+source against the standalone tar, SHA-256
+`83727b70fbb21661217634dc186284e23d819d2eb20806ed8594170f5d2daad6`.
+Chromium retrieved the source by keyboard before guest startup and
+booted both Wasm profiles locally. The historical guide now points to
+the verified source-only corrections on both original tags.
+
+Only the policy guide changed in the MIT Pages output. Its new text and
+links were reviewed before updating its digest. Preserve archived instructions as build
+inputs and retain temporary CI integrity checks. Legacy publishers stay
+held. No public rc.4 route was tested. Security and licence review,
+verification of the reporting route and explicit owner approval for
+publication remain outstanding.
+
+All eight local preflight groups passed, including the Pages and starter
+browser tests. Two historical fixture tests skipped without ASSETS and
+PREVIEW. Both previously passed in the private build. No rc.4 package
+inputs changed and no new production build was run for this policy edit.
+
+## 2026-12-18 — Offline rc.4 notices and security review
+
+The owner confirmed monitoring the private reporting address. A fresh
+independent read-only licensing review of both profiles on 80bdb338
+([earlier CI](https://github.com/snowch-labs/course-and-lab-shared/actions/runs/50162087263))
+supported the kmod and compiler routes subject to documenting them in
+the delivered files. The [offline review](rc4-offline.md) records the
+evidence, limitations and outstanding kernel disposition. The current
+notice retains the original licence grants, credits USC and Berkeley
+and describes library use and relinking. Corrected the Rust library
+lockfile attribution and aligned the guide with the owner's delivery
+policy. The negative tests reject missing credits and stale provenance.
+
+Before repackaging, the local assembly from previously verified components
+reproduced all six old files. Compared every member after repackaging.
+Changes cover the notices, instructions, provenance, obligations,
+packaging and verification inputs, rendered index and dependent digests.
+Runtime files, disks, Wasm, firmware, kernel and package pins are unchanged.
+The new SHA256SUMS digest is
+`176133b9d293b7cfca8d88ad785c5cb78a9995acbade276919942358f8ad2506`.
+Complete source is 816,814,080 bytes with SHA-256
+`77e6d465fe4553141c7cadaba38b3b06bc40f4f1905b11855639b23e12d81a65`.
+
+All eight local preflight groups passed. The historical ASSETS and PREVIEW
+tests skipped in local preflight and require the full build. Local checks
+covered four archive inventories, the embedded source, keyboard retrieval,
+241 terms links and both Chromium Wasm guests. Repeat the full rebuild and
+independent review on the final revision and record the results in PR #20.
+No public delivery was tested. The release hold remains in force.
+
+## 2026-12-18 — rc.4 kernel advisory update
+
+The [offline assessment](rc4-offline.md#kernel-changes-for-the-four-reviewed-advisories)
+records the exact scope. The Debian security index still identifies
+6.1.195-1. Use the same authenticated source inputs. Build the earlier
+hardened kernel as a checked intermediate, then produce 6.1.195-lab-rc4.
+The project backport of Linux e498eb93f961 changes the Virtio split-ring
+driver under its existing GPL-2.0-or-later terms. Preserve the notice,
+upstream reference, dated changes, patch, script and resolved configuration
+in the base and complete sources. Disable io_uring, which removes the
+worker queue and makes this API unavailable to exercises.
+
+The new compressed image is 4,301,824 bytes with SHA-256
+`34aa27c4febdf473b8d02198a6d9ed083e19af925c4144bc8d775e79ef29d01d`.
+Review of the four local archives confirmed source correspondence and
+unchanged disk blocks, packs, emulator and firmware. The new inventory is
+`db97f682979c05415454897623077f005ce0f6e852b2d2cc93de86f138fb4411`.
+The local assembly used previously verified non-kernel components.
+Full CI and a fresh independent review must cover this revision.
+Record results, skips and gaps in PR #20. The owner remains responsible
+for the release decision. No change to hosting, access terms or the hold.

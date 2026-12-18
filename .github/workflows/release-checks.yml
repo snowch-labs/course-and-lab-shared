@@ -29,7 +29,7 @@ jobs:
             git diff --no-renames --name-only -z "$BASE" HEAD > "$RUNNER_TEMP/changed"
             while IFS= read -r -d '' path; do
               case "$path" in
-                .github/workflows/*|platform/distribution/*|platform/corrections/*|platform/source-release/*|platform/binary-release/*|platform/experiments/musl-boot/*|platform/correspondence/*|platform/profiles/*|platform/c-dev/*|templates/browser-linux/*|templates/minimal-lab/tests/package*.json|LICENSE)
+                .github/workflows/*|platform/fast-ci/*|platform/fast-release/*|platform/experiments/*|platform/distribution/*|platform/corrections/*|platform/source-release/*|platform/binary-release/*|platform/correspondence/*|platform/profiles/*|platform/c-dev/*|templates/browser-linux/*|templates/minimal-lab/tests/package*.json|LICENSE)
                   production=true ;;
               esac
             done < "$RUNNER_TEMP/changed"
@@ -39,8 +39,12 @@ jobs:
     needs: scope
     if: needs.scope.outputs.production == 'true' && github.event.pull_request.head.repo.full_name == github.repository
     uses: ./.github/workflows/v64-release.yml
+  fast:
+    needs: scope
+    if: needs.scope.outputs.production == 'true' && github.event.pull_request.head.repo.full_name == github.repository
+    uses: ./.github/workflows/rc4-verify.yml
   preflight:
-    needs: [scope, production]
+    needs: [scope, production, fast]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -54,9 +58,15 @@ jobs:
           SCOPE: ${{ needs.scope.result }}
           REQUIRED: ${{ needs.scope.outputs.production }}
           VERIFIED: ${{ needs.production.result }}
+          FAST: ${{ needs.fast.result }}
         run: |
           test "$SCOPE" = success
-          [[ "$REQUIRED" == false || ( "$REQUIRED" == true && "$VERIFIED" == success ) ]]
+          [[ "$REQUIRED" == false || ( "$REQUIRED" == true && "$VERIFIED" == success && "$FAST" == success ) ]]
+      - name: Test private rc.4 gates
+        run: |
+          for script in platform/fast-{ci,release}/*.sh; do bash -n "$script"; done
+          python3 -B -m unittest discover -s platform/fast-ci -v
+          python3 -B -m unittest discover -s platform/fast-release -v
       - name: Test rejection paths and verify pinned build inputs
         working-directory: platform/distribution
         run: |

@@ -1,0 +1,22 @@
+{
+  "alpine-256": {
+    "c-dev.json": "445fbdfea5f66fd000d197f225e48e96bf866f366a44844b3a6fab4baa5b7529",
+    "profiles.mjs": "d43740a922605c5675b34495e87971b0503d7900b65a66439b3765ab8d501757"
+  },
+  "alpine-768": {
+    "c-dev.json": "445fbdfea5f66fd000d197f225e48e96bf866f366a44844b3a6fab4baa5b7529",
+    "profiles.mjs": "be279166b429e66fa66ebf13e5ed5ac80fae82b3827df07da9f33e81d383adf7"
+  },
+  "alpine-bash-768": {
+    "c-dev.json": "09fdc9f369e92305ad54210c9cd54cd545264588e017b9bc083f1deed38640f1",
+    "profiles.mjs": "054c531fe26184fb8c205e69504c2bf54e041c90cf30a46f6d8c632f013f1f53"
+  },
+  "musl-256": {
+    "c-dev.json": "f5b3994ad540e6281eca56ee4620106fca5926ddec301a8c94e9117305dccb75",
+    "profiles.mjs": "fd30a0c888dffa395bb715ea83f1b6ede6a482338c7c243e1ab9844ff0bdbf0d"
+  },
+  "musl-768": {
+    "c-dev.json": "f5b3994ad540e6281eca56ee4620106fca5926ddec301a8c94e9117305dccb75",
+    "profiles.mjs": "c6a418614b74680f9fb58057f22e0db0f86fe897d150b40c5138e9417f466f60"
+  }
+}

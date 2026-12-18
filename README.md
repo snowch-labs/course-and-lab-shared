@@ -12,6 +12,7 @@ Start with one working lesson, then verify what learners can do independently.
 - [Choose a runtime](docs/runtime-profiles.md) and check which capabilities require validation.
 - [Review learning and accessibility](docs/lab-acceptance.md) and [verify licences](docs/licensing-checklist.md) before delivery. CI checks the example and its file inventory. People assess learning outcomes. An independent subagent reviews licensing evidence. Escalate unresolved rights to the owner for qualified advice.
 - [Contributor and agent instructions](AGENTS.md) include local verification commands.
+- [Archived performance research](docs/performance-research.md) and [private rc.4 verification](platform/fast-ci/README.md).
 
 ## Working example
 

@@ -125,10 +125,75 @@ the manager assigns. A dedicated Worker is a port.
 | `memoryBytes()` | No | Current allocation in bytes, or null |
 
 The context holds an abort signal, a stage reporter and a crash reporter. The
-machine starts on the first request; requests run one at a time. A prepare
+machine starts on the first request; requests run one at a time. By default a prepare
 request only starts the machine. A rejected start is reported as a runtime
 load failure, so the course shows the recovery dialog. Nothing is posted after
 the environment stops.
+
+### Prepare fixed lesson dependencies on a machine
+
+For a machine backend, call `runner.prepareLesson(id)` when the route changes.
+Use a stable, short identifier chosen by the course, or `null` for a lesson
+without dependencies. Map routes to known recipes in trusted course code.
+Navigation while stopped only selects the recipe. Start and the first Run
+both work. A live machine prepares in the background as the learner reads.
+
+```js
+// In the route handler, after detaching the previous editor
+runner.prepareLesson(route === 'using-libraries' ? 'sample-library' : null);
+
+// In createMachine(), with a course-owned installer and verified inputs
+machine.preparation = {
+  async fingerprint(id, context) {
+    if (id !== 'sample-library') throw Error('Unknown lesson recipe');
+    return installer.checkInputs(context.signal);
+  },
+  async build(id, context) {
+    context.stage('Installing the sample library…', 'starting');
+    return installer.install(context.signal);
+  },
+  async verify(id, receipt, context) {
+    return installer.checkInstallation(receipt, context.signal);
+  },
+};
+```
+
+The course supplies the three installer methods. See the [private v64
+exercise](../experiments/lesson-preparation/README.md) for a working adapter.
+
+- Check inputs on every request. Return a lowercase SHA-256 digest over
+  authenticated dependencies, including the recipe, toolchain, flags and
+  runtime identity. A machine's immutable inputs can be pinned at boot.
+  Reject unknown revisions. Exclude the learner's editable client.
+- Build in a clean directory with only the selected trusted inputs. Return
+  a receipt the host can keep in memory. Check installed content against
+  that receipt after installation and before reuse. Return true on success,
+  false to request one clean rebuild, and throw on trust failures. Changed
+  inputs during a build or failed post-build checks stop the machine.
+- One installation is remembered per machine. The adapter serialises
+  preparation and execution. Only `exec` receives the program. Compile
+  current edits on every Run. Use the original course checker for grading.
+  Never use editor text as an installer command or trust a guest-writable
+  receipt. A mutable guest cannot independently attest its own integrity.
+- Honour the abort signal and runner time limit. Progress appears in the
+  introduction and runner panel. One Run can wait for preparation. Later
+  navigation coalesces to the latest recipe. Release discards preparation,
+  and speculative work does not extend the existing idle deadline.
+
+Use the matching runner and machine adapter together. The adapter accepts
+the recipe through `postLesson(request, id)` internally. A plain message
+cannot select a dependency by adding a `preparationId` field. Capture a
+fresh copy of all nested editor inputs at the time the learner presses Run.
+The adapter copies the request envelope, not the contents of nested objects.
+Worker courses keep the existing protocol. Do not opt in on a Worker.
+
+On resume, navigation checks for an expired idle deadline before preparing.
+Run starts a fresh machine if needed. Keep drafts and earlier results in
+the reading window and stop the guest on page exit. Pass the machine abort
+signal into every fetch and reject stale completions. A stopped installation
+and its queued Run are cancelled together. Wait for a new Run after retry.
+A second fingerprint check prevents reusing files when inputs change during
+verification. See the [private Fast session exercise](../experiments/emulator-lz4/fast/SESSIONS.md).
 
 ## Manuals (new component)
 

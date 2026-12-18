@@ -18,8 +18,8 @@ sensitive, ask the maintainer to arrange a secure transfer first.
 
 This policy covers source, lessons, media, dependencies, generated files,
 guest images, downloadable archives and hosted copies. It also applies
-when a course adapts or mirrors shared materials. The project owner
-appoints a maintainer for each distribution and a backup for reports.
+when a course adapts or mirrors shared materials. The project owner is the sole maintainer
+for all versions and handles reports directly. There is no deputy.
 Before public distribution, verify that a monitored private reporting
 route is listed here and reachable from the distribution.
 
@@ -35,11 +35,36 @@ route is listed here and reachable from the distribution.
   obtain a pass. Require independent review of changed inputs and pins.
   A successful build establishes technical evidence. It grants no rights
   or permission to publish.
-- Retain versioned source, notices, checksums and a separately controlled
-  recovery copy. Check anonymous downloads at release, after migrations
-  and weekly while served. Test restoration and record results. Apply
-  the [retention procedure](../platform/correspondence/RETENTION.md)
-  and any longer obligations of the actual licence or offer.
+
+## Source and binary delivery
+
+Distribute each binary release as a self-contained archive containing
+its complete corresponding source, build instructions, notices and
+required relinking materials. Publish the same complete source as a
+direct download on the same versioned release page alongside the bundle.
+Verify the embedded and standalone source against the same reviewed
+SHA-256. Never offer a binary-only interval. Source-only corrections
+remain available independently of withdrawn binaries.
+
+The owner maintains the versioned release assets and monitors the private
+reporting route. No second maintainer, storage backup, independent
+custodian or offsite restore is required. Temporary CI restoration tests
+still verify archive integrity. Loss of the release host can interrupt
+access. Preserve versioned source, notices and checksums for as long as
+the binaries are offered and longer where licence terms or commitments
+require it. Preserve superseded versions.
+
+Before release, test the exact bundle and source together. At publication,
+after moves and weekly while served, verify anonymous retrieval, hashes,
+archive contents and keyboard access without launching a guest. If access
+or correspondence fails, suspend affected binary delivery immediately,
+keep lawful source available and follow the incident procedure below.
+Verify the corrected delivery before resuming.
+
+This policy supersedes staffing and backup requirements in earlier
+[retention instructions](../platform/correspondence/RETENTION.md) and
+archived release guides, including the [rc.4 build guide](../platform/fast-release/README.md).
+It grants no publication or deployment approval.
 
 ## Independent licensing review
 
@@ -102,7 +127,8 @@ independent report and owner decisions before requesting distribution.
    source access available. Record when each channel stopped serving the
    affected files. Agents must escalate to the owner for actions outside
    their authority.
-5. **Correct and verify.** Restore the exact reviewed source from backup
+5. **Correct and verify.** Recover the exact reviewed source from
+   the release bundle or reproduce it against the recorded digest,
    or prepare a separately versioned correction. Preserve original
    release identities. Include missing notices, permissions, source
    or build materials as needed. Add a regression test for the failure,

@@ -1,0 +1,16 @@
+{
+  "gzip": {
+    "bytes": 3503104,
+    "config": "87c82f378eece3cc49bf6f7283b51b1fe6c3951c41187bf64843e92fc6f36acb",
+    "kernel": "e9b3f03667012d085f6610ca140b5ca1e3d40fc3c8f8dbcfdd6d66d6613b2162",
+    "raw": "1a2ec27cf399a384691c0e194c8b8aa433ac92f3b87ff6850d6e49c7e90f8c3d",
+    "raw_bytes": 15823784
+  },
+  "lz4": {
+    "bytes": 4371456,
+    "config": "772c8a31248da82f03cf9156237650b8ff72e97199512505a0e52e27cf3f6214",
+    "kernel": "1ebb4a99cf2d7254acb5270c1fc0a7c890d4e822189f4e2dd9255876dea7fd52",
+    "raw": "1a2ec27cf399a384691c0e194c8b8aa433ac92f3b87ff6850d6e49c7e90f8c3d",
+    "raw_bytes": 15823784
+  }
+}

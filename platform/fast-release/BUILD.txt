@@ -1,0 +1,70 @@
+Browser Linux 0.1.0-rc.4 offline release candidate
+The offline tar includes site/ and sources/complete-corresponding-source.tar.
+Keep these directories together. Open site/index.html to find the terms
+and matching source without starting the guest. The runtime is an API
+for a lab host. The index is a source and licence page.
+
+Extract each tar into an empty directory using tar -xf, then run
+sha256sum -c SHA256SUMS. Check the outer inventory against the reviewed
+commit first. Use complete-corresponding-source.tar for both profiles.
+The C supplement requires the matching base archive in a separate folder.
+Hard links represent identical files. Break links before editing copies.
+
+Rebuild the pinned parent first. Follow parent/BUILD.txt using the unchanged
+recipe/ directory, including its instructions for the original parent PIN.
+Use the private result2 site and the package_rc3.py outputs as intermediate
+inputs. Only use the files of 0.1.0-rc.4 for this candidate. Keep earlier
+intermediates private. The parent supplies the original v64 source export,
+firmware sources and configurations, Debian descriptors and patches,
+Rust source, toolchain exceptions, static-link materials and relinking
+instructions. Its kernel and early boot descriptions concern that input.
+
+Apply the additional project files under fast/ to a separate copy of the
+recipe tree after reproducing the parent. Follow platform/fast-release/README.md
+in that copy. See fast-evidence/linux.config and the Debian source package
+licences/sources/linux_6.1.195-1.dsc for the running kernel. Use dpkg-source
+-x alongside the .orig and .debian parts. The Debian descriptor identifies
+the upstream inputs. The distributed kernel is 6.1.195-lab-rc4.
+After building the hardened intermediate, rebuild.sh runs kernel_update.py
+from platform/fast-release in the overlaid tree. It applies the included
+virtio-split.patch to the Debian driver, disables CONFIG_IO_URING, changes
+the local version, checks the configuration and rebuilds the LZ4 image.
+For manual inspection, the patch and script are under fast/platform/fast-release/
+in the complete source and base source archives. Rebuild the new helpers with
+small-linux/helpers.py and the original musl source. The preferred sources,
+headers used, linker maps, archive member lists and notices are provided
+under fast-evidence/ for init and setup. Rebuild the supervisor and relink
+kmod as described for the parent. Apply the indexed v64 transformations
+after the original Wasm build. Keep all rights to modify and replace LGPL
+libraries and to debug those modifications. Use a separate development
+copy and trust anchors for modified builds. Production checks deliberately
+reject changes to pinned bytes.
+
+For a private licence report or missing source email chsnow123@gmail.com.
+The source directories build/, review/ and recipe/ contain parent inputs
+and historical evidence. In particular review/object-terms.json describes
+earlier static executables, and review/wasm-evidence.json the parent Wasm.
+For this version use packages.json, libraries.json, obligations.json,
+licences/emulator/manifest.json and fast-evidence/wasm-evidence.json.
+The latter records detected Rust paths and matching notices. It cannot
+identify every linked component. Retain the original Rust library notices,
+SoftFloat, Zstandard, emulator and firmware terms and patches.
+
+Replacing a shared library locally
+Use a private copy, never edit the reviewed release. Join the numbered
+base blocks in numeric order and check the original digests. Unpack with
+unsquashfs, install your compatible modified library preserving paths,
+links, ownership and permissions and repack with mksquashfs as shown in
+small-linux/images.py. Keep the original disk alignment. See replace_disk
+in platform/fast-release/fast_replacement.py for a working example. Re-split at
+the original chunk size, update the layer size and all chunk SHA-256 values
+in every affected manifest. Update both SHA-256 and byte length for each
+changed manifest in the local profiles.mjs inventory. Keep the modified
+loader as your separate local trust root. Omit the old packs directory
+and serve HTTP 404 for optional boot and GCC pack requests. The loader
+then verifies individual disk blocks. Never serve packs for another disk.
+Regenerate local inventories and retain the modified sources. Keep local
+development copies separate from release verification and publication.
+The private replacement test changes only the libc banner in a temporary
+copy and runs that library under both profiles. Follow parent/BUILD.txt
+for kmod relinking and the matching Debian source for library rebuilding.

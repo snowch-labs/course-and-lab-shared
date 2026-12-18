@@ -63,20 +63,50 @@ export class CodeRunner extends EventTarget {
   measure(bytes) { this.wasmBytes=Number.isSafeInteger(bytes)&&bytes>=0?bytes:null; }
 
   release(reason=this.messages.released, {failed=false}={}) {
-    this.cancel(this.runTimer); this.cancel(this.idleTimer);
-    const job=this.job,pending=this.pending; this.job=null;this.pending=null; this.worker?.terminate(); this.worker=null; this.deadline=0;this.idleSince=null;this.wasmBytes=0;
+    this.cancel(this.runTimer); this.cancel(this.idleTimer);this.followUp=false;
+    const job=this.job,pending=this.pending,worker=this.worker;
+    this.job=null;this.pending=null;this.worker=null;
+    this.deadline=0;this.idleSince=null;this.wasmBytes=0;
+    // Detach identity before terminate, which can synchronously report errors.
+    try { worker?.terminate(); } catch { /* The port is already detached. */ }
     this.failed=failed;this.set('stopped',reason);
     job?.emit({cancelled:true,stage:reason});pending?.emit({cancelled:true,stage:reason});
   }
   detach(client) { if(this.job?.client===client||this.pending?.client===client) this.release(this.messages.runStopped); }
-  start() { if(this.config&&!this.busy) this.execute(null,this.config.text,{...this.config.data,type:'prepare'},reply=>{if(reply.error){this.reason=this.messages.startFailed(reply.error);this.notify();}}); }
+  // Select a trusted course recipe. Navigation alone never boots a machine.
+  // While busy, remember only the latest selection. A queued Run takes priority.
+  prepareLesson(id) {
+    if(id!==null && (typeof id!=='string'||!/^[a-z0-9][a-z0-9._-]{0,95}$/.test(id)))
+      throw new TypeError('Invalid preparation id.');
+    this.lesson=id;
+    this.followUp=false;
+    // Suspended tabs may resume before their expired idle timer fires.
+    if(this.worker&&!this.busy)this.checkIdle();
+    if(!id||!this.worker)return;
+    if(this.busy){
+      this.followUp=id!==(this.pending?this.pending.lesson:this.job?.lesson);
+    }else this.#prepare(true);
+  }
+  start() { this.#prepare(false); }
+  #prepare(background) {
+    if(!this.config||this.busy)return;
+    const data=this.lesson?{type:'prepare'}:{...this.config.data,type:'prepare'};
+    this.#submit(null,this.config.text,data,reply=>{
+      if(reply.error){this.reason=this.messages.startFailed(reply.error);this.notify();}
+    },this.now(),this.lesson,background);
+  }
   execute(client,text,data,emit,requestedAt=this.now()) {
+    if(!this.busy)this.checkIdle();
+    this.#submit(client,text,data,emit,requestedAt,this.lesson,false);
+  }
+  #submit(client,text,data,emit,requestedAt,lesson,background) {
     if(this.job?.preparing&&!this.pending&&data.type!=='prepare') {
-      this.pending={client,text,data,emit,requestedAt};emit({stage:this.messages.waiting,phase:'starting'});this.notify();return;
+      this.pending={client,text,data,emit,requestedAt,lesson};this.followUp=false;emit({stage:this.messages.waiting,phase:'starting'});this.notify();return;
     }
     if(this.busy) { emit({error:this.messages.busy}); return; }
-    this.configure(text,data); this.cancel(this.idleTimer); this.deadline=0;
-    this.job={client,emit,requestedAt,preparing:data.type==='prepare',runId:data.runId,mode:data.mode};
+    if(!background && (!lesson||data.type!=='prepare'))this.config={text,data};
+    this.cancel(this.idleTimer); this.deadline=0;
+    const current=this.job={client,emit,requestedAt,lesson,background,preparing:data.type==='prepare',runId:data.runId,mode:data.mode};
     try {
       if(!this.worker) {
         const worker=this.makeWorker(text);this.worker=worker;this.boots++;
@@ -90,8 +120,11 @@ export class CodeRunner extends EventTarget {
           }
           if(Object.hasOwn(reply,'wasmBytes'))this.measure(reply.wasmBytes);
           if(reply.stage) {
-            this.set(reply.phase??(reply.stage.startsWith('Loading')?'starting':reply.stage.startsWith('Running')?'running':'compiling'));
-            this.job.emit(reply);this.pending?.emit(reply);return;
+            const active=this.job,waiting=this.pending;
+            this.set(reply.phase??(reply.stage.startsWith('Loading')?'starting':reply.stage.startsWith('Running')?'running':'compiling'),this.job.lesson?reply.stage:'');
+            if(this.job===active)active.emit(reply);
+            if(waiting&&this.pending===waiting)waiting.emit(reply);
+            return;
           }
           const job=this.job,pending=this.pending;this.job=null;this.pending=null;this.cancel(this.runTimer);
           if(reply.error&&!reply.programError) {
@@ -100,8 +133,25 @@ export class CodeRunner extends EventTarget {
             if(reply.runtimeLoad)this.dispatchEvent(new CustomEvent('runtime-load-error',{detail:reply}));return;
           }
           if(!job.preparing&&!reply.compileError&&!reply.error){this.lastRunMs=Math.max(0,this.now()-job.requestedAt);this.completedRuns++;}
-          this.set('ready',job.preparing?this.messages.prepared(job.mode):this.messages.ready);this.touch();job.emit(reply);
-          if(pending)this.execute(pending.client,pending.text,pending.data,pending.emit,pending.requestedAt);
+          // A queued Run owns the next turn. A Ready notification here could
+          // start competing navigation work before that Run claims the VM.
+          if(pending){
+            this.state='ready';
+            this.#submit(pending.client,pending.text,pending.data,pending.emit,pending.requestedAt,pending.lesson,false);
+            job.emit(reply);
+            return;
+          }
+          // Publish readiness only after arming the correct deadline. A
+          // synchronous change listener may navigate or start the next job.
+          this.state='ready';
+          this.reason=job.preparing?this.messages.prepared(job.mode):this.messages.ready;
+          if(job.background)this.scheduleIdle();else this.touch();
+          if(this.worker===worker)this.notify();
+          job.emit(reply);
+          if(this.followUp && this.worker===worker && !this.busy){
+            this.followUp=false;
+            this.#prepare(true);
+          }
         };
         worker.onerror=event=>{
           if(this.worker!==worker)return;
@@ -113,11 +163,14 @@ export class CodeRunner extends EventTarget {
         };
       }
       this.failed=false;this.set(this.state==='stopped'?'starting':'compiling');
+      if(this.job!==current)return;
       this.runTimer=this.later(()=>{
+        if(this.job!==current)return;
         const job=this.job,pending=this.pending;const failed=this.state==='starting'||job?.preparing===true;this.job=null;this.pending=null;this.release(this.messages.timeLimit,{failed});
         job?.emit({error:this.messages.timedOut(this.timeoutMs/1000)});pending?.emit({error:this.messages.startTimedOut(this.timeoutMs/1000)});
       },this.timeoutMs);
-      this.worker.postMessage(data);
+      if(lesson)this.worker.postLesson(data,lesson);
+      else this.worker.postMessage(data);
     } catch(error) {
       const job=this.job;this.job=null;this.release(this.messages.cannotStart,{failed:true});
       job?.emit({error:String(error.message??error)});

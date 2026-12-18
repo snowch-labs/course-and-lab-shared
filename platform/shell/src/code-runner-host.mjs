@@ -135,7 +135,8 @@ export function mountCodeRunner({appId,createBackend,save=async()=>{},embedded=(
       if(button.dataset.runnerAvailability!==availability)button.dataset.runnerAvailability=availability;
       if(button.getAttribute('aria-label')!==text.label+': '+label)button.setAttribute('aria-label',text.label+': '+label);
       if(button.title!==text.label+': '+label)button.title=text.label+': '+label;
-      put(status,text.label+': '+label);
+      const progress=runner.job?.lesson && runner.reason;
+      put(status,text.label+': '+(progress||label));
       put(panel.querySelector('[data-runner-status]'),runner.reason||names[runner.state]+'…');
       put(panel.querySelector('[data-runner-memory]'),wasmSize(runner.wasmBytes));
       put(panel.querySelector('[data-runner-time]'),elapsedTime(runner.lastRunMs));
@@ -152,7 +153,7 @@ export function mountCodeRunner({appId,createBackend,save=async()=>{},embedded=(
         : introPreparation&&!runner.completedRuns
           ? runner.state==='ready'?text.introReady:runner.reason
           : text.introAfterRun;
-      put(intro.querySelector('[data-intro-status]'),introStatus);
+      put(intro.querySelector('[data-intro-status]'),progress||introStatus);
       if(runner.job&&!introAcknowledged&&!introShown){
         // Another open tab may have acknowledged the introduction since this one loaded.
         try{introAcknowledged=localStorage.getItem(introPreference)==='1';}catch{}
