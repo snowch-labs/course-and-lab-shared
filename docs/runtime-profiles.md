@@ -1,8 +1,13 @@
 # Choose the smallest environment that teaches the skill
 
+To count bytes, [try UTF-8](https://snowch-labs.github.io/course-and-lab-shared/lab/)
+with JavaScript and the browser’s TextEncoder. To compile C with GCC,
+[start Linux](https://snowch-labs.github.io/course-and-lab-shared/linux/)
+on the v64 WebAssembly emulator. Allow about 40 MiB for startup.
+
 | Lesson | Starting point | Evidence needed |
 | --- | --- | --- |
-| Browser API | [Native example](../templates/minimal-lab/) | Real API result, error feedback and accessible controls |
+| Browser API | [UTF-8 example source](../templates/minimal-lab/) | Real API result, error feedback and accessible controls |
 | Managed worker | [Shared shell](../platform/shell/README.md) | Start, cancel, failure, retry and idle recovery across lessons |
 | Linux C | Browser Linux rc.4 with GCC | Cold boot, mount course files, build, diagnose, restore and reset |
 | Networked systems or Slurm | Experimental | Two independent guests, isolated link, successful exchange, disconnection and reset |

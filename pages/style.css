@@ -45,6 +45,7 @@ article h2, article h3 { margin-top:1.8em; }
 article li { margin-bottom:.5rem; }
 code { font-size:.9em; }
 pre { white-space:pre-wrap; padding:1rem; background:var(--ink); color:white; border-radius:.4rem; }
+.records { display:none }
 table { border-collapse:collapse; font-size:.93rem; }
 td, th { border:1px solid var(--rule); padding:.5rem; text-align:left; vertical-align:top; }
 th { background:#e3f2e8; }
@@ -52,7 +53,17 @@ th { background:#e3f2e8; }
   .hero, .groups, .guide { grid-template-columns:1fr; gap:1.25rem; }
   aside { position:static; max-height:none; }
   figure { width:min(100%,22rem); justify-self:center; padding:1rem; }
-  table { display:block; overflow:auto; }
+  table { display:none }
+  .guide .records { display:block }
+  .records dl { margin:1rem 0; border:1px solid var(--rule); border-radius:.6rem; padding:1rem; background:white }
+  .records dt { color:var(--sea); font-weight:700 }
+  .records dd { margin:0 0 .6rem }
+  .records dd:last-child { margin-bottom:0 }
 }
 
 .linux-link { display:inline-block; padding:.65rem; font-weight:650; }
+.notices { max-width:46rem; overflow-wrap:anywhere; padding-bottom:3rem }
+.notices h1 { font-size:clamp(1.7rem,5vw,2.5rem) }
+.notices pre { background:white; color:var(--ink); border:1px solid var(--rule); font-size:.9rem }
+.notices ul { padding-left:1.25rem }
+.notices li { margin:.5rem 0 }

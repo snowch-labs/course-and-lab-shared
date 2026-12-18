@@ -1,5 +1,12 @@
 # Migrate one lesson at a time
 
+**Example.** Move a text exercise from `/old/text/` to `/lab/` on the same
+origin. Save é with a prediction of 2 at the old path. The starter keys
+storage by path, so test an explicit import in a preview. A returning
+reader should see é and 2. A new reader should see A and a blank prediction.
+If the saved answer disappears, restore the old route and keep the
+original data intact while you fix the import.
+
 1. **Baseline.** Record the previous commit, deployed URL, lesson links, saved
    work format, runtime hashes and supported browsers. Capture cold and warm
    timings and a correct result plus a common error from a real exercise.

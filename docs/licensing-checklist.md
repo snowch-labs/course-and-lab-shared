@@ -17,8 +17,9 @@ For a missing source, suspected violation or failed check, follow the
   SITE.sha256. Change only reviewed entries in sorted path order. Include
   nested and hidden files if added. A new licence or binary requires an
   appropriate inventory and independent checks before expanding the policy.
-- For runtime distribution follow the [distribution notice](../platform/distribution/NOTICE.md)
-  and [rc.2 obligations](../platform/distribution/rc2/NOTICE.md). Verify source,
+- For rc.4 start with [Pages assembly and verification](../pages/README.md)
+  and the [distribution notice](../platform/distribution/NOTICE.md).
+  The [rc.2 obligations](../platform/distribution/rc2/NOTICE.md) apply to historical review. Verify source,
   build instructions, notices, checksums and applicable acknowledgements on
   the actual host. Keep corresponding source accessible for the required
   period, including after upgrades. Document retention and responsibility.
@@ -27,6 +28,11 @@ For a missing source, suspected violation or failed check, follow the
 - Record reviewer, scope, decision and evidence in the PR. Any missing rights,
   incompatible terms, unverified inputs or unavailable required sources block
   distribution. Escalate uncertainty to the owner for qualified review.
+
+**Example record.** For the starter’s site/app.mjs, record the shared
+commit, Christopher Snow’s MIT notice in site/LICENSE, the matching
+SITE.sha256 entry and the result of comparing the served file. Leave the
+record pending until the comparison passes and the notice is present.
 
 A digest detects changed bytes. It cannot establish authorship or licence
 compatibility. Review changes to inventories, test dependencies and the checks

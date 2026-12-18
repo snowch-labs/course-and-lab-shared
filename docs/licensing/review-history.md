@@ -1100,3 +1100,18 @@ near the size limit and live checks must be recorded on the PR. Desktop
 results do not establish tablet or screen reader compatibility. The owner
 checks access at deployment, weekly and after moves, and suspends affected
 binary access on failure while retaining source on the release.
+
+## 2026-12-18 · Pages teaching and source navigation
+
+The owner requested a site-wide teaching update. Original MIT interface,
+guide and exercise changes use existing dependencies. Pages now groups
+the terms index and adds a labelled reading view of the supplied Rust
+notices. The original remains linked. Verify terms.sha256 before and after
+presentation changes and regenerate the Pages runtime inventory. The
+approved channels, linked programs, pinned archives, source download and
+sole maintainer remain unchanged. No new release is proposed.
+
+Record CI, independent review, keyboard download, digest and live checks
+in the PR. The owner authorised merge and deployment after checks. Keep
+the existing suspension and rollback procedure. Device and learner evidence
+remains separate from automated checks.

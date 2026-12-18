@@ -11,6 +11,7 @@ function clearResult() {
 }
 function restore(state) {
   sample.value = state.text;
+  get('challenge').hidden = state.text !== 'A🙂';
   guess.value = state.prediction;
   document.documentElement.classList.toggle('dark', state.dark);
   get('theme').setAttribute('aria-pressed', String(state.dark));
@@ -40,12 +41,14 @@ get('theme').onclick = () => {
 };
 form.oninput = () => {
   clearResult();
+  get('challenge').hidden = sample.value !== 'A🙂';
   get('undo').hidden = true;
   save();
 };
 for (const button of document.querySelectorAll('[data-text]')) {
   button.onclick = () => {
     sample.value = button.dataset.text;
+    if (sample.value === 'A🙂') guess.value = '';
     form.oninput();
     guess.focus();
     guess.select();
@@ -66,7 +69,13 @@ form.onsubmit = event => {
   get('roundtrip').textContent = 'Decoded back to text → ' + new TextDecoder('utf-8', {ignoreBOM:true}).decode(bytes);
   get('breakdown').hidden = false;
   const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join(' ').toUpperCase();
-  const feedback = bytes.length === guess.valueAsNumber ? 'Correct.' : 'Count each pair of digits as one byte and try again.';
+  const hint = new Map([
+    ['A🙂', 'A uses 1 byte and 🙂 uses 4. That’s 1 byte over the four-byte limit.'],
+    ['é', 'One visible letter can take two bytes.'],
+    ['e\u0301', 'The e takes one byte and the combining accent takes two.']
+  ]).get(sample.value);
+  const feedback = bytes.length === guess.valueAsNumber ? 'Correct.' :
+    (hint || 'Count each pair of digits as one byte.') + ' Please try again.';
   get('result').textContent = `${feedback} UTF-8 uses ${bytes.length} byte${bytes.length === 1 ? '' : 's'} (${hex}).`;
 };
 get('reset').onclick = () => {

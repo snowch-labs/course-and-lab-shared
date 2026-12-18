@@ -49,6 +49,11 @@ const { chromium } = require('playwright');
       assert.equal(await page.locator('#bytes div').count(), count);
       assert.equal(await page.innerText('#roundtrip'), 'Decoded back to text → ' + value);
     }
+    await page.click('[data-text="A🙂"]');
+    assert(await page.isVisible('#challenge'));
+    await prediction.fill('4');
+    await prediction.press('Enter');
+    assert.match(await result.innerText(), /1 byte over.*5 bytes/);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.addInitScript(() => Object.defineProperty(window, 'localStorage', {
       get() { throw new Error('disabled'); }
