@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+set -euo pipefail
+umask 077
+export SHARED="$PWD/runtime" CHROMIUM="$(command -v google-chrome)"
+cd course
+test "$(git rev-parse HEAD)" = 886723c2250fbc7890c72f9750dee31d0ef023b4
+test "$(git -C "$SHARED" rev-parse HEAD)" = eddf6355cf85fdab4117fc96e790a96669b52a41
+export NODE_PATH="$PWD/.work/shared/templates/minimal-lab/tests/node_modules"
+export REVIEW_INPUTS="$PWD/.work/inputs" HELPER="$PWD/.work/tools/session" TCC="$PWD/.work/tools/src"
+npm ci --prefix .work/shared/templates/minimal-lab/tests --ignore-scripts --no-audit --no-fund
+python3 -B build.py live
+python3 -B build.py verify
+sha256sum --strict -c pages.sha256
+mkdir "$REVIEW_INPUTS"
+while read -r pin name; do
+  case "$name" in
+    musl.tar.gz) file=m/musl/musl_1.2.3.orig.tar.gz ;;
+    tcc.dsc) file=t/tcc/tcc_0.9.27+git20200814.62c30a4a-1.dsc ;;
+    tcc_*.tar.*) file=t/tcc/$name ;;
+    *) exit 1 ;;
+  esac
+  curl -qfsS --retry 3 --max-time 120 "https://deb.debian.org/debian/pool/main/$file" -o "$REVIEW_INPUTS/$name"
+  echo "$pin  $REVIEW_INPUTS/$name" | sha256sum --strict -c -
+done < experiments/rc6/static/inputs.sha256
+# Only the compiler needs Debian. Keep the browser and release credentials outside.
+docker run --rm -v "$PWD/experiments/rc6/static:/kit:ro" \
+  -v "$SHARED/platform/experiments/rc5-profile/session.c:/session.c:ro" \
+  -v "$REVIEW_INPUTS:/inputs:ro" -v "$PWD/.work:/work" \
+  debian@sha256:110eb7328fd5fe79e6ffe98b9049db1d444f645f6978f5b3575aefdf998d4dea \
+  bash -euc 'apt-get update -qq
+    apt-get install --no-install-recommends -qy gcc-14=14.2.0-19 gcc libc6-dev make patch python3 bzip2 xz-utils
+    bash /kit/rebuild.sh /inputs /work/tools /session.c >/tmp/compiler.log
+    tail -2 /tmp/compiler.log
+    chown -R "$(stat -c %u:%g /work)" /work/tools'
+google-chrome --version
+node experiments/rc6/bench.cjs +staged static >.work/private.jsonl
+record=$(tail -1 .work/private.jsonl)
+dir=$(jq -er .dir <<<"$record")
+pin=$(jq -er .sha256 <<<"$record")
+node experiments/rc6/static/check.cjs "$dir" "$pin"
+# Only the captured machine state and its descriptor may change.
+fixed=$(grep -vE '  c-foundry/linux/site/(prepared\.gz|trial\.mjs)$' "$dir/SHA256SUMS" | sha256sum)
+test "${fixed%% *}" = d561f164ba0fc9145377f2e6a583eb042d0c58716b4453622303831854f9c8ec
+out=/dev/shm/rc6-sealed
+mkdir "$out"
+bash experiments/rc6/static/assemble.sh "$dir" "$pin" "$out"
+echo "136db836e44d3725e116380ac67da343e31785755ff3428015a96a10e7d8d54f  $out/source.tar" | sha256sum -c -
+cp "$dir/SHA256SUMS" "$out/"
