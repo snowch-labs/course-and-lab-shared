@@ -1243,3 +1243,82 @@ how to review prose when it is unavailable. No skill code or third-party
 text ships with the site. The guest, notices, hosting and source routes
 are unchanged. Record the Pages inventory, checks and any gaps in the PR.
 The maintainer retains responsibility for publication and source access.
+
+## 2026-12-19 · RC.6 local measurements
+
+The [loopback experiment](../../platform/experiments/rc6/README.md)
+compares verified raw and gzip state and optional installation of the
+static session helper before capture. The machine uses the original
+RC.4 v64 parts, including verified demand blocks recovered from packs.
+The existing project helper was rebuilt against musl 1.2.3 and matched
+SHA-256 891e7740366a7127d85744a5bf4fcbbb9d15d0db637e841e39b6dd6e24b2b0d9.
+Only host source and documentation enter this change. The consuming
+lab owns compiler choice and licensing. Capture excludes student files.
+No guest state, static image or toolchain is submitted for publication.
+
+Keep conventional RC.4 delivery unchanged. The maintainer must check
+component permissions, replacement inputs, sources and notices for the
+actual captured bytes. Review reused kernel secrets and device identity
+before any wider use. Unit checks and local recovery tests cannot establish
+those properties. Historical corrective readbacks, physical device checks
+and independent distribution review remain outside this research run.
+The owner must approve any new distribution route and contents separately.
+
+## 2026-12-19 · RC.6 transfer and readiness trials
+
+Local tests overlap the same verified machine and state downloads
+and exercise the existing serial ping protocol. The benchmark server
+can gzip two unchanged emulator resources. The browser checks the
+original decoded bytes. These tests add no guest or third-party inputs.
+The maintainer still needs an independent distribution review of the
+actual guest, source offer and delivery route before publication.
+The production inventory and hosting configuration stay unchanged.
+
+## 2026-12-19 · RC.6 private static verification
+
+The local v64 C development trial stages an opt-in prepared state on
+private tmpfs. It retains conventional boot. The consumer adds Debian
+TinyCC, headers, libtcc1 and the static musl session helper. Review the
+actual guest, companion sources, notices, replacement instructions and
+the proposed delivery route before any distribution. The approved RC.4
+base offer alone does not cover these additions. No upload, public
+route or source change is proposed here. The owner retains authority
+over distribution. Keep the independent verdict and exact inventory
+with the private test evidence. Full CI and physical device testing
+remain pending. Local checks cannot grant clearance.
+
+## RC.6 integration review scope
+
+The source change adds a local two-guest probe. It returns booleans only.
+The consumer owns any compiler additions and private source supplement.
+The PR covers source and local tests only. No additional guest image,
+source hosting route or release tag is approved. Recheck the exact
+paired inventory separately before distributing any capture.
+
+## 2026-12-19 · RC.6 compiler replacement and source scope
+
+The earlier static trial above describes the superseded downstream
+build. The revised local profile uses a source-built TinyCC driver
+and a one-line declaration for puts. It omits TinyCC runtime objects
+and package headers from the guest. The driver links libtcc.a and
+musl. The starter uses the original guest startup objects and libc.
+The helper links musl. Keep the supplement and all notices paired
+with the exact base offer and verify replacement and relinking.
+
+Independent review found a non-profit restriction in an unused
+upstream test in the first private source supplement. Exclude that
+test from downstream packaging and repeat the audit before any
+distribution. No archive, compiler or prepared machine is included
+here. The owner retains the publication decision. Physical devices,
+security and the actual delivery route still require review.
+
+## 2026-12-19 · RC.6 hosted restore review
+
+Shared adds an optional binding for one staged HTTPS directory and
+descriptor. Capture stays local. The consumer supplies the delivery
+location, owns its compiler choices and must verify the exact guest,
+source, notices, replacement path and recovery. Shared code retains
+the MIT notice. No RC.4 inventory or distribution decision changes.
+The owner selected the RC.4 paired archive model for RC.6. Keep public
+distribution pending independent review and explicit approval. Record
+candidate hashes, checks, gaps and the responsible operator in the PR.

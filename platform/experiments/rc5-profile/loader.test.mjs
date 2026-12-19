@@ -8,13 +8,14 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 
-async function fixture(t, bytes, all=false) {
+async function fixture(t, bytes, all=false, assets={}) {
   const dir=await mkdtemp(join(tmpdir(),'rc5-profile-'));
   t.after(()=>rm(dir,{recursive:true,force:true}));
   await copyFile(new URL('./loader.mjs',import.meta.url),join(dir,'loader.mjs'));
   const meta={bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};
   await writeFile(join(dir,'profile-data.mjs'),
-    'export const inventory={"/c-dev.json":'+JSON.stringify(meta)+',"/loader.mjs":'+JSON.stringify(meta)+'}, packs={boot:[],gcc:[]};');
+    'export const inventory='+JSON.stringify({'/c-dev.json':meta,'/loader.mjs':meta,...assets})+
+    ', packs={boot:[],gcc:[]};');
   const api=await import(pathToFileURL(join(dir,'loader.mjs')));
   const {bootProfile,profileVersion}=api;
   assert.equal(profileVersion,1);
@@ -95,4 +96,49 @@ test('initramfs identity separates restored overlays before fetching any state',
   for (const bad of [{path:'../x.cpio'},{path:'a.cpio?x'},{sha256:'bad'},{bytes:0},{bytes:1.5},{bytes:16777217}])
     await assert.rejects(bootProfile('c-dev','./',assert.fail,{initramfs:{...image,...bad}}),/initramfs/);
   assert.equal(fetch.mock.callCount(),0);
+});
+
+test('raw state requires a matching length, digest and the local machine',async t=>{
+  const {machineKey,tryPrepared}=await fixture(t,'{}',true);
+  globalThis.location=new URL('http://127.0.0.1:3011/');
+  document.baseURI=location.href;
+  t.after(()=>{delete globalThis.location;});
+  const owner=new AbortController();
+  const spec={machine:machineKey(),encoding:'raw',sha256:'0'.repeat(64),bytes:2,raw:2};
+  const attempt=patch=>tryPrepared('./',assert.fail,owner.signal,{...spec,...patch},assert.fail);
+  const fetch=t.mock.method(globalThis,'fetch',async()=>new Response('{}'));
+  for(const patch of [{encoding:'other'},{raw:3},{bytes:0,raw:0},{machine:'unknown'},
+                       {raw:33554433,bytes:33554433}])
+    assert.equal(await attempt(patch),null);
+  assert.equal(fetch.mock.callCount(),0);
+  for(const body of ['{','{}','{}!']){
+    fetch.mock.mockImplementation(async()=>new Response(body));
+    assert.equal(await attempt({}),null);
+  }
+  assert.equal(fetch.mock.callCount(),3);
+  assert.equal(fetch.mock.calls[0].arguments[0].pathname,'/prepared.bin');
+});
+
+test('parallel restore cancels pending machine files when state integrity fails',async t=>{
+  const names=['libv86.mjs','v86.wasm','seabios.bin','vgabios.bin'];
+  const assets=Object.fromEntries(names.map(n=>['/'+n,{bytes:2}]));
+  const manifest=JSON.stringify({version:'0.1.0-rc.4','c-dev':{},files:{}});
+  const {machineKey,tryPrepared}=await fixture(t,manifest,true,assets);
+  globalThis.location=new URL('http://127.0.0.1:3011/');
+  document.baseURI=location.href;
+  t.after(()=>{delete globalThis.location;});
+  const reads=new Map();
+  t.mock.method(globalThis,'fetch',async(url,{signal})=>{
+    if(url.pathname==='/c-dev.json')return new Response(manifest);
+    if(url.pathname==='/prepared.gz')return new Response('{}');
+    reads.set(url.pathname,signal);
+    return new Promise((resolve,reject)=>signal.addEventListener('abort',()=>reject(signal.reason)));
+  });
+  const spec={parallel:true,machine:machineKey(),bytes:2,raw:2,sha256:'0'.repeat(64)};
+  let admitted=false;
+  const result=await tryPrepared('./',assert.fail,new AbortController().signal,spec,()=>{admitted=true;});
+  assert.equal(result,null);
+  assert.equal(admitted,false);
+  assert.deepEqual([...reads.keys()],Object.keys(assets));
+  for(const signal of reads.values())assert.ok(signal.aborted);
 });

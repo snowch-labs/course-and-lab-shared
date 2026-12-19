@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
-export async function initializeSession(vm, signal, helper) {
+export async function initializeSession(vm, signal, helper, {staged=false} = {}) {
   signal.throwIfAborted();
   const packet = crypto.getRandomValues(new Uint8Array(48));
   const challenge = Array.from(packet.subarray(32),v=>v.toString(16).padStart(2,'0')).join('');
   try {
-    await vm.create_file('/session',helper);
+    if(!staged) await vm.create_file('/session',helper);
     signal.throwIfAborted();
     await vm.create_file('/fresh',packet.slice());
   } finally { packet.fill(0); }
@@ -34,7 +34,8 @@ export async function initializeSession(vm, signal, helper) {
   vm.add_listener('serial0-output-byte',receive);
   signal.addEventListener('abort',abort,{once:true});
   try {
-    vm.serial0_send("cp /mnt/host/session /tmp/session && chmod 700 /tmp/session && /tmp/session || echo SESSION_FAILED\n");
+    const install = staged ? '' : 'cp /mnt/host/session /tmp/session && chmod 700 /tmp/session && ';
+    vm.serial0_send(install+'/tmp/session || echo SESSION_FAILED\n');
     await promise;
   } finally {
     signal.removeEventListener('abort',abort);
