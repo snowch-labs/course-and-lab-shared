@@ -29,3 +29,14 @@ body:has(.edit-screen[open]) { overflow:hidden }
 @media(max-width:340px) {
   .edit-tools:not([hidden]) { gap:2px }
 }
+.edit-key { touch-action:manipulation }
+.edit-key:enabled:active { background:#bce4d6 }
+.edit-screen .code-editor {
+  padding:max(.5rem,env(safe-area-inset-top)) max(.5rem,env(safe-area-inset-right))
+    max(.5rem,env(safe-area-inset-bottom)) max(.5rem,env(safe-area-inset-left))
+}
+.edit-compact .edit-actions { gap:2px; justify-content:space-between }
+.edit-compact .edit-actions button { padding:0 2px }
+.edit-compact .edit-extra button:last-of-type { grid-column:auto }
+.edit-compact .edit-extra button:only-of-type { grid-column:span 2 }
+.edit-compact .edit-extra label { grid-column:span 4 }

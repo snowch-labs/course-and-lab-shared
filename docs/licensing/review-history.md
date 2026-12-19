@@ -1135,3 +1135,12 @@ Verify the shell manifest and static site inventory together and record
 the browser, compilation and independent review evidence on the PR.
 The owner authorised deployment after checks. Device validation remains
 separate from emulated touch input.
+
+## 2026-12-19 · Compact editor and Bash controls
+
+Original MIT interface changes use existing browser APIs. No new dependency,
+guest, external asset, licence term, release archive or delivery route.
+Compare the shell manifest and Pages inventory, exercise the unchanged
+rc.4 c-dev guest and record independent review, CI and device limitations
+in the PR. The owner retains deployment authority and responsibility for
+continued source availability.

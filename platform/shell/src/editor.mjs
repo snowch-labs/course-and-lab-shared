@@ -163,23 +163,26 @@ export function attachEditor(field) {
     }
   }
 
-  key(tools, 'Tab', () => shift(false), 'Tab — indent code');
-  key(tools, '⇤', () => shift(true), 'Outdent code');
-  key(tools, '←', () => move(-1), 'Move left');
-  key(tools, '→', () => move(1), 'Move right');
+  const tab = key(tools, 'Tab', () => shift(false), 'Tab — indent code');
+  const movement = [
+    key(tools, '⇤', () => shift(true), 'Outdent code'),
+    key(tools, '←', () => move(-1), 'Move left'),
+    key(tools, '→', () => move(1), 'Move right')
+  ];
   const back = key(tools, 'Undo', () => travel(undo, redo));
   const forward = key(tools, 'Redo', () => travel(redo, undo));
-  for (const symbol of '{}();') key(tools, symbol, () => insert(symbol));
+  const symbols = (row, chars, names) => [...chars].map((ch, i) =>
+    key(row, ch, () => insert(ch), names[i] + ' (' + ch + ')'));
+  const primary = symbols(tools, '{}();', ['Left brace','Right brace','Left parenthesis','Right parenthesis','Semicolon']);
+  let compact = false, page = 0;
   const more = key(tools, 'More', () => {
-    extra.hidden = !extra.hidden;
-    more.setAttribute('aria-expanded', String(!extra.hidden));
-    more.textContent = extra.hidden ? 'More' : 'Less';
-    more.title = more.textContent;
-    (extra.hidden ? more : extra).scrollIntoView({block:'nearest'});
+    page = page ? 0 : 1;
+    renderKeys();
+    if (!compact) (page ? extra : more).scrollIntoView({block:'nearest'});
   });
-  more.setAttribute('aria-expanded', 'false');
-  for (const symbol of "[]#<>\"'\\_") key(extra, symbol, () => insert(symbol));
-  key(extra, 'Match', match, 'Find matching bracket');
+  const secondary = symbols(extra, "[]#<>\"'\\_", ['Left bracket','Right bracket','Hash',
+    'Less than','Greater than','Double quote','Single quote','Backslash','Underscore']);
+  const jump = key(extra, 'Match', match, 'Find matching bracket');
   const label = document.createElement('label');
   const auto = document.createElement('input');
   auto.type = 'checkbox';
@@ -187,7 +190,7 @@ export function attachEditor(field) {
   extra.append(label);
   const actions = make('div', 'edit-actions');
   editor.prepend(actions);
-  key(actions, 'Copy code', async () => {
+  const copy = key(actions, 'Copy code', async () => {
     try {
       await navigator.clipboard.writeText(field.value);
       message.textContent = 'Code copied.';
@@ -197,12 +200,51 @@ export function attachEditor(field) {
       message.textContent = 'Code selected. Use your device’s Copy command.';
     }
   });
-  function fit() {
-    if (!dialog.open || !window.visualViewport) return;
-    dialog.style.height = window.visualViewport.height + 'px';
-    dialog.style.top = window.visualViewport.offsetTop + 'px';
+  const next = key(actions, 'Next', () => {
+    page = page % 3 + 1;
+    renderKeys();
+  }, 'Next set of keys');
+  function renderKeys() {
+    const focused = document.activeElement;
+    const restoreFocus = editor.contains(focused) && focused !== field;
+    more.textContent = page ? (compact ? 'Back' : 'Less') : 'More';
+    more.title = more.textContent;
+    more.setAttribute('aria-expanded', String(!!page));
+    extra.hidden = !page;
+    tools.hidden = compact && !!page;
+    if (!compact) {
+      actions.replaceChildren(copy, expand);
+      tools.replaceChildren(tab, ...movement, back, forward, ...primary, more);
+      extra.replaceChildren(...secondary, jump, label);
+    } else if (!page) {
+      actions.replaceChildren(back, forward, more, expand);
+      tools.replaceChildren(tab, ...primary);
+    } else {
+      next.textContent = 'Next ' + page + '/3';
+      next.setAttribute('aria-label', 'Next set of keys, currently ' + page + ' of 3');
+      actions.replaceChildren(copy, next, more, expand);
+      if (page === 1) extra.replaceChildren(...secondary.slice(0, 6));
+      if (page === 2) extra.replaceChildren(...secondary.slice(6), ...movement);
+      if (page === 3) extra.replaceChildren(jump, label);
+    }
+    if (restoreFocus && document.activeElement !== focused)
+      (focused.isConnected && focused.offsetWidth ? focused : more).focus({preventScroll:true});
   }
-  window.visualViewport?.addEventListener('resize', fit);
+  function fit() {
+    const view = window.visualViewport;
+    const short = (view?.height ?? innerHeight) <= 540;
+    if (compact !== short) {
+      compact = short;
+      editor.classList.toggle('edit-compact', compact);
+      page = 0;
+      renderKeys();
+    }
+    if (!dialog.open || !view) return;
+    dialog.style.height = view.height + 'px';
+    dialog.style.top = view.offsetTop + 'px';
+  }
+  (window.visualViewport || window).addEventListener('resize', fit);
+  window.visualViewport?.addEventListener('scroll', () => { if (dialog.open) fit(); });
   function close() {
     home.after(editor);
     dialog.close();
@@ -219,13 +261,15 @@ export function attachEditor(field) {
     field.focus();
     refresh();
   });
+  renderKeys();
+  fit();
   dialog.oncancel = event => { event.preventDefault(); close(); };
 
   field.addEventListener('keydown', event => {
     if (event.isComposing) return;
     const shortcut = event.ctrlKey || event.metaKey;
     const letter = event.key.toLowerCase();
-    if (event.key === 'Escape' && !dialog.open) tools.querySelector('button').focus();
+    if (event.key === 'Escape') (tools.hidden ? extra : tools).querySelector('button').focus();
     else if (event.key === 'Tab' && !shortcut) shift(event.shiftKey);
     else if (shortcut && letter === 'z' && !event.shiftKey) travel(undo, redo);
     else if (shortcut && (letter === 'y' || letter === 'z')) travel(redo, undo);

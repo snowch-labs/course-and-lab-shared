@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "89d3611d56db23d5401ea659d9ba3e75c137bba09b3367a1ca6ea61401897646",
+      "sha256": "7a6c34f8b7f2a3b59c87489ec99ca31562aa487181eec8dd66a780648079e25f",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -201,13 +201,13 @@
     "src/editor.css": {
       "kind": "new",
       "source": null,
-      "sha256": "f6095e73c9b4f0af683b79df80ed6fb9689e052dc9f72cece372a23b5f3b4c77",
+      "sha256": "e4e90250cbc39726745299a4849004151c69ef456029257fabf1e2e4c3e5627f",
       "how": "Editor layout, gutter and expanded view."
     },
     "src/editor.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "befd0727fab8f2d7176bd365456e721e6298ca3705163bfa24ae98da96beea57",
+      "sha256": "0e06ceb0915989030d39e311bf3373a5c95dde2df53b25e2b32468a8386b5326",
       "how": "Text editing, selection, history and bracket navigation."
     },
     "src/header-controls.LICENSE.txt": {
@@ -324,13 +324,13 @@
     "src/terminal.css": {
       "kind": "new",
       "source": null,
-      "sha256": "1aa2fedc52681c714ed98223aadba49e6f981bdd0465731c8c38c40d0d1bcd26",
+      "sha256": "7d784c1ca86ff2aeed7c07e83c68a13fb772109d26351f8768dc58e7e1f7c3e4",
       "how": "Touch terminal layout and keyboard viewport styles."
     },
     "src/terminal.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "fe95f24965c441b41bd3042dbd32edbcc26a8592603c8c63373d1c1961d72e3d",
+      "sha256": "cf6973d6af68a3415575bb6c8c6ec33a039184a902806f213850f2506933b3bf",
       "how": "Shared command history, editing, completion UI and expanded terminal."
     },
     "tests/browser.test.mjs": {
