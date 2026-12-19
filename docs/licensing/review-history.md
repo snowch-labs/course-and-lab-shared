@@ -1243,3 +1243,23 @@ how to review prose when it is unavailable. No skill code or third-party
 text ships with the site. The guest, notices, hosting and source routes
 are unchanged. Record the Pages inventory, checks and any gaps in the PR.
 The maintainer retains responsibility for publication and source access.
+
+## 2026-12-19 · RC.6 local measurements
+
+The [loopback experiment](../../platform/experiments/rc6/README.md)
+compares verified raw and gzip state and optional installation of the
+static session helper before capture. The machine uses the original
+RC.4 v64 parts, including verified demand blocks recovered from packs.
+The existing project helper was rebuilt against musl 1.2.3 and matched
+SHA-256 891e7740366a7127d85744a5bf4fcbbb9d15d0db637e841e39b6dd6e24b2b0d9.
+Only host source and documentation enter this change. The consuming
+lab owns compiler choice and licensing. Capture excludes student files.
+No guest state, static image or toolchain is submitted for publication.
+
+Keep conventional RC.4 delivery unchanged. The maintainer must check
+component permissions, replacement inputs, sources and notices for the
+actual captured bytes. Review reused kernel secrets and device identity
+before any wider use. Unit checks and local recovery tests cannot establish
+those properties. Historical corrective readbacks, physical device checks
+and independent distribution review remain outside this research run.
+The owner must approve any new distribution route and contents separately.

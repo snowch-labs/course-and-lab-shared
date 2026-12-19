@@ -96,3 +96,24 @@ test('initramfs identity separates restored overlays before fetching any state',
     await assert.rejects(bootProfile('c-dev','./',assert.fail,{initramfs:{...image,...bad}}),/initramfs/);
   assert.equal(fetch.mock.callCount(),0);
 });
+
+test('raw state requires a matching length, digest and the local machine',async t=>{
+  const {machineKey,tryPrepared}=await fixture(t,'{}',true);
+  globalThis.location=new URL('http://127.0.0.1:3011/');
+  document.baseURI=location.href;
+  t.after(()=>{delete globalThis.location;});
+  const owner=new AbortController();
+  const spec={machine:machineKey(),encoding:'raw',sha256:'0'.repeat(64),bytes:2,raw:2};
+  const attempt=patch=>tryPrepared('./',assert.fail,owner.signal,{...spec,...patch},assert.fail);
+  const fetch=t.mock.method(globalThis,'fetch',async()=>new Response('{}'));
+  for(const patch of [{encoding:'other'},{raw:3},{bytes:0,raw:0},{machine:'unknown'},
+                       {raw:33554433,bytes:33554433}])
+    assert.equal(await attempt(patch),null);
+  assert.equal(fetch.mock.callCount(),0);
+  for(const body of ['{','{}','{}!']){
+    fetch.mock.mockImplementation(async()=>new Response(body));
+    assert.equal(await attempt({}),null);
+  }
+  assert.equal(fetch.mock.callCount(),3);
+  assert.equal(fetch.mock.calls[0].arguments[0].pathname,'/prepared.bin');
+});

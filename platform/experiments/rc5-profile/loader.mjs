@@ -283,10 +283,13 @@ export async function tryPrepared(root, onError, owner, spec, initialize, image)
         spec.machine !== machineKey(image) || !Number.isSafeInteger(spec.bytes) ||
         spec.bytes < 1 || spec.bytes > 32*1024*1024 || !/^[a-f0-9]{64}$/.test(spec.sha256))
       throw Error('Incompatible state');
-    const body = await receive(new URL('prepared.gz',directory),spec.bytes,signal);
+    const raw = spec.encoding === 'raw';
+    if (raw ? spec.bytes !== spec.raw : ![undefined,'gzip'].includes(spec.encoding))
+      throw Error('Invalid snapshot format');
+    const body = await receive(new URL(raw ? 'prepared.bin' : 'prepared.gz',directory),spec.bytes,signal);
     await check(body,spec.sha256);
     signal.throwIfAborted();
-    const state = await inflateState(body,spec.raw);
+    const state = raw ? body : await inflateState(body,spec.raw);
     vm = await create('c-dev',root,error=>admitted ? onError(error) : cancel(),
       {signal,compilerEvents:true},state);
     await Promise.race([vm.loaded,aborted]);

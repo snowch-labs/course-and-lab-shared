@@ -21,7 +21,7 @@ function fixture(reply) {
   };
   function emit(line) { for (const ch of line+'\r\n') listener(ch.charCodeAt(0)); }
   const owner=new AbortController();
-  return {owner,run:()=>initializeSession(vm,owner.signal,new Uint8Array()),
+  return {owner,vm,run:options=>initializeSession(vm,owner.signal,new Uint8Array(),options),
     state:()=>({listener,seed,challenge,time})};
 }
 
@@ -50,4 +50,19 @@ test('stale time, wrong challenge, failure and cancellation deny admission',asyn
   f.owner.abort();
   await assert.rejects(f.run(),{name:'AbortError'});
   assert.equal(f.state().seed,undefined);
+});
+
+test('staging the helper never stages entropy or the wall clock',async t=>{
+  const seeds=[];
+  for (let i=0;i<2;i++) {
+    const session=fixture((t,n)=>'SESSION_OK '+t+' '+n);
+    const put=t.mock.method(session.vm,'create_file');
+    const send=t.mock.method(session.vm,'serial0_send');
+    await session.run({staged:true});
+    assert.deepEqual(put.mock.calls.map(c=>c.arguments[0]),['/fresh','/wall']);
+    assert.equal(send.mock.calls[0].arguments[0],'/tmp/session || echo SESSION_FAILED\n');
+    seeds.push(session.state().seed);
+  }
+  assert.notDeepEqual(...seeds);
+  await assert.rejects(fixture(()=> 'SESSION_FAILED').run({staged:true}),/initialization/);
 });
