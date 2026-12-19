@@ -1273,3 +1273,16 @@ original decoded bytes. These tests add no guest or third-party inputs.
 The maintainer still needs an independent distribution review of the
 actual guest, source offer and delivery route before publication.
 The production inventory and hosting configuration stay unchanged.
+
+## 2026-12-19 · RC.6 private static verification
+
+The local v64 C development trial stages an opt-in prepared state on
+private tmpfs. It retains conventional boot. The consumer adds Debian
+TinyCC, headers, libtcc1 and the static musl session helper. Review the
+actual guest, companion sources, notices, replacement instructions and
+the proposed delivery route before any distribution. The approved RC.4
+base offer alone does not cover these additions. No upload, public
+route or source change is proposed here. The owner retains authority
+over distribution. Keep the independent verdict and exact inventory
+with the private test evidence. Full CI and physical device testing
+remain pending. Local checks cannot grant clearance.

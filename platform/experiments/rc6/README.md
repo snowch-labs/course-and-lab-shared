@@ -85,3 +85,20 @@ Run `node fixture.test.cjs` to check rejection of missing, damaged and
 wrong-sized blocks. The digest describes the disk inventory alone.
 A future static build must repeat this check against the actual served
 files. The in-memory test does not establish availability on Pages.
+
+## Private static staging
+
+The consumer can pass a copy of its verified file map, the machine
+directory prefix and the fresh in-process capture to stage in static.cjs.
+The helper checks the profile, loader and session pin, the stored and
+expanded sizes, the gzip digest and the complete disk inventory.
+It removes the loose helper and provides the descriptor for the private
+site. Keep the descriptor in a trusted module and the inventory outside
+the served root. The consumer owns lesson controls and compiler inputs.
+
+Use an isolated single-user machine. Keep the site on private tmpfs and
+stop the loopback server after testing. Guest RAM can contain reusable
+identifiers. Never upload a capture, include it in CI artifacts or
+accept an external capture. Run node --test *.test.* in this directory.
+Rebuilding from a single sealed input should match byte for byte.
+A fresh capture includes new state and needs its own review.
