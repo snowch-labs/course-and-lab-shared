@@ -19,7 +19,24 @@ offers the self-contained offline bundle and identical complete source.
 retrieved both anonymously. The owner separately approved merging and
 deploying the [Bash and GCC demo](../../pages/README.md#linux-rc4)
 after CI and independent review. Offer the complete source beside Start
-on the same site. Earlier delivery proposals below apply only to rc.3.
+on the same site. The historical split-host preference applied to rc.3.
+
+## Downstream delivery of unchanged rc.4
+
+A downstream lab may propose the [shared source arrangement](source-distribution.md#downstream-rc4-source-access)
+for an unchanged runtime. The course and the complete source must be on
+the same public site under one responsible operator. The source can be
+served from the shared project path on that site. Also provide a direct
+versioned GitHub Release download. A course can omit its duplicate archive
+only after independent review of that exact arrangement. Record the
+downstream inventory and both URLs in the course PR.
+
+This option leaves the shared demo and self-contained release unchanged.
+It grants no blanket clearance for linking to a separate host alone.
+A different origin, operator, version, binary or licensing arrangement
+requires a new assessment. Keep a course-local copy if eligibility is
+uncertain. Approval of a change to this policy is separate from approval
+to distribute any particular build.
 
 ## Owner decisions for rc.3
 
@@ -34,7 +51,7 @@ on the same site. Earlier delivery proposals below apply only to rc.3.
 | Choice | Status and rationale | Reconsider when |
 |---|---|---|
 | Fresh base and optional C layer | Implemented on main in [PR #12](https://github.com/snowch-labs/course-and-lab-shared/pull/12). Removed BusyBox and static tini from the final guest, avoiding those historical static combinations. Keep pinned build inputs and test both profiles. | A dependency, binary, link mode, compiler, feature or disk changes |
-| GitHub Pages for runtime and GitHub Releases for source | Owner-approved preference. The roughly 257 MB runtime fits the [1 GB site limit](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits). Versioned source downloads avoid creating three repositories per release. Browser code would fetch verified chunks from Pages. Ordinary source download links avoid a dependency on Releases supporting browser fetch. | GPLv2 review raises concerns, access tests fail, or retained runtimes approach storage or bandwidth limits |
+| GitHub Pages runtime with source only on GitHub Releases | Historical rc.3 proposal. See the [current downstream conditions](#downstream-delivery-of-unchanged-rc4) for rc.4. | Reassess equivalent access and continued availability for each new channel. |
 | Sibling site and source directories | Implemented privately. Preserves a fallback with adjacent source access. The full set exceeds one Pages site. | A split host fails review or delivery checks. Stage and verify all sources before moving binary traffic. |
 | Cloudflare R2 or another object store | Deferred. Can accommodate a shared hostname and configurable CORS but adds infrastructure, access policy and recovery work. | Capacity, caching, origin requirements or review justify the operational cost |
 | Offline bundle | Built and checked privately. Contains complete source once and the runtime. At about 1.07 GB it is unsuitable for a single Pages site. | Any runtime, source, notice or build recipe changes |

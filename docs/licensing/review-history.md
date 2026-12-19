@@ -1073,6 +1073,20 @@ keyboard downloads on the release page at publication, after moves
 and weekly. Local archive matching and simulated downloads passed.
 Record the workflow review, hosted checks and live results separately.
 
+## 2026-12-19 — Downstream rc.4 source access
+
+Proposed reuse of the shared Pages source for unchanged C development
+guests on the same origin under the same operator. Retain the adjacent
+versioned release download and all local notices. Reviewed the demo
+decision and separated it from the historical rc.3 hosting preference.
+No release inputs, binaries or deployed files changed. Private corrective
+asset checks are outside this documentation change. The owner must retain
+the exact shared path and hashes while courses depend on them. See the
+[source policy](source-distribution.md#downstream-rc4-source-access)
+for recovery and monitoring. Record anonymous verification and fresh
+independent review in the PRs. Owner approval of policy and separate
+distribution approval remain pending.
+
 ## 2026-12-18 — RC.5 integration branch
 
 Private source experiments based on bbde371 and the current shared main.
