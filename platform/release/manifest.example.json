@@ -4,7 +4,7 @@
   "notes": "notes/example.md",
   "course": {
     "repository": "snowch-labs/c-foundry",
-    "revision": "886723c2250fbc7890c72f9750dee31d0ef023b4"
+    "revision": "<full commit on the course main whose site/ matches course.sha256>"
   },
   "assets": {
     "source": "c-foundry-source.tar",

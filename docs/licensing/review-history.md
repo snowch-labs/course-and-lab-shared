@@ -1375,9 +1375,13 @@ accepted this.
 A release is now a change to `platform/release/manifest.json` and a notes
 template. Licensing review, the independent review and any owner decision
 must be complete in the pull request before the merge. The pipeline
-still checks that the embedded source matches the standalone source and
-that the notes keep the trusted-code warning and the digests. If a public
-download fails, it withdraws the bundle and keeps the source.
+still checks that the embedded source matches the standalone source,
+that the bundle carries its notices and licence texts, that the lessons
+match the course's reviewed `course.sha256` on the course's `main`, and
+that the notes keep the trusted-code and secrets warnings and the
+digests. If any definite check fails after publication, it withdraws the
+bundle and keeps the source. If GitHub does not answer for a minute, it
+fails and withdraws nothing.
 
 Main is protected by a ruleset with no required approvals and only the
 `preflight` check required. Tags have no protection. Anyone with write
