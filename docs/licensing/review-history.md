@@ -1427,3 +1427,29 @@ mock-tested only. The Pages check and the new verify command have not run
 against GitHub. The owner's review of this change and the open branch
 protection finding are pending. The independent licensing review for each
 release is unchanged.
+
+On 2026-12-19 a fourth independent review of 406c5c0 and a sandbox run on
+GitHub led to these changes. A refused redirect or an unexpected status
+on the public download no longer withdraws the bundle. It is retried and
+then counts as no answer, so a new GitHub download host cannot use up a
+tag. Only a complete download with the wrong bytes is definite. The
+inventory must now list the licence texts, the added notices page, the
+source supplement and `linux/release.mjs`, not only carry them in the
+bundle. C Foundry requires the same rows, so a builder fault cannot leave
+them off the deployed site. The tag must use ASCII digits without leading
+zeros, as C Foundry's rule does. A re-check of a published release now
+requires the notes that publish renders for the downloaded files, from
+the template at the tagged commit, so the trusted-code and secrets
+warnings cannot be dropped. The README now recommends "Re-run failed
+jobs", which reuses the attested pair. "Re-run all jobs" before
+publication builds and attests a second pair. An attestation check that
+does not pass while verifying an earlier run's release is no longer
+reported as an incident, because `gh` fails the same way during an
+outage. The README now describes what the sandbox showed. Re-running
+the checks run makes a building release run fail at stage, and the run
+it starts publishes. Two quick pushes can skip one run. Cancelling a run
+may not stop a publication. An unprotected `main` fails every run. The
+sandbox used a synthetic bundle and substituted repository names. The
+real build, the real pins and "Re-run failed jobs" have not run on
+GitHub. The owner's review of this change is pending. The independent
+licensing review for each release is unchanged.
