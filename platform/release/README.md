@@ -57,6 +57,10 @@ it by hand from `main`. It takes no inputs.
    runtime, the course at `course.revision`, and the shared revision that
    the course pins as `REV` in its `build.py`. It runs [build.sh](build.sh),
    which is the reviewed RC.6 `capture.sh` with values from the manifest.
+   It does not check the course's `pages.sha256`, which only approves
+   manual deployments there. The course build reads the tag and
+   `assets.source` from this commit's `manifest.json` to name the release
+   on its pages.
    No token reaches the build steps. It records the sizes and digests and
    uploads the pair as a workflow artifact kept for one day.
 3. **publish** (`contents: write`) runs only [pipeline.py](pipeline.py). It

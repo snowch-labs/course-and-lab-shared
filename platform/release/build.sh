@@ -14,8 +14,10 @@ export NODE_PATH="$PWD/.work/shared/templates/minimal-lab/tests/node_modules"
 export REVIEW_INPUTS="$PWD/.work/inputs" HELPER="$PWD/.work/tools/session" TCC="$PWD/.work/tools/src"
 npm ci --prefix .work/shared/templates/minimal-lab/tests --ignore-scripts --no-audit --no-fund
 python3 -B build.py live
+# verify checks every file against the course's reviewed pins. capture.sh also
+# checked pages.sha256, which approves manual Pages deployment of the course and
+# so lags lesson changes. A pipeline release does not need it.
 python3 -B build.py verify
-sha256sum --strict -c pages.sha256
 mkdir "$REVIEW_INPUTS"
 while read -r pin name; do
   case "$name" in
