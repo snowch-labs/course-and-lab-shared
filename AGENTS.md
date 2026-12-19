@@ -7,9 +7,10 @@ Keep the starter independent of parent paths and include its hidden workflow in 
 
 Before publishing AI-generated or substantially AI-rewritten prose, follow
 the [humanisation review](docs/course-design-guide.md#humanisation-review).
-Run `humaniser:humanise` on the changed prose. If the skill is unavailable,
+Run the [Humanizer skill](https://github.com/blader/humanizer) on the
+changed prose. If the skill is unavailable,
 perform the same editorial checks manually. Record the method, scope and
-outcome in the PR, including why you used the fallback.
+outcome in the PR. Explain any fallback.
 
 Before staging, inspect paths first. Exclude CUDA interface replacements, proprietary headers,
 libcuda, generated binaries, credentials and private session records. Never read excluded

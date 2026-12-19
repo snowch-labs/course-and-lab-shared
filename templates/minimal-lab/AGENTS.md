@@ -7,7 +7,7 @@ Teach one observable skill with real results. Use v64 for any emulated OS.
 Preserve edits and test keyboard access, stale feedback and recovery.
 
 Follow the shared guide’s humanisation review before publication. Run
-`humaniser:humanise` on prose that AI wrote or substantially rewrote.
+the `humanizer` skill on prose that AI wrote or substantially rewrote.
 If the skill is unavailable, follow the manual checks in the guide. Record the
 method, scope, result and any reason for using the fallback in REVIEW.md.
 

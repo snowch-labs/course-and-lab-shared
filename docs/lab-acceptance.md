@@ -13,7 +13,7 @@ item pass, fail, pending or inapplicable with a reason and evidence.
 | --- | --- |
 | Starter CI | Tracked source screening, exact served tree and MIT notice, rejection tests and real HTTP browser run covering wrong and right answers, keyboard submission, narrow layout, saved edits, reset and storage failure |
 | Lesson tests | Replace example assertions with expected results for each objective. Test every advertised runtime and recovery path from the [profile](runtime-profiles.md) |
-| [Humanisation review](course-design-guide.md#humanisation-review) | Identify the AI-generated or substantially AI-rewritten prose you checked. Record the result of `humaniser:humanise` and your editorial checks, or explain why you used the manual review and what you verified. Account for exclusions. |
+| [Humanisation review](course-design-guide.md#humanisation-review) | List the prose AI wrote or substantially rewrote. Record what you changed or verified with the `humanizer` skill and editorial checks. Explain any manual fallback or exclusions. |
 | Teaching review | Follow the [quality guide](course-design-guide.md) and [worksheet](learning-review.md). Separate technical accuracy from understanding. Record what to keep, simplify, defer or reteach in each section |
 | Learner validation | Observe a beginner without coaching. Record first independent success, wrong turns and misconceptions. Ask for an explanation and a new task without hints, then repeat after a delay. Set success criteria before testing and retest failures |
 | Accessibility and UX | Walk the full lesson by keyboard and screen reader. Check focus, status announcements, contrast in both themes, zoom, touch, recovery and clarity of the next step |

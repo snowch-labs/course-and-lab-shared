@@ -812,14 +812,15 @@ order; avoid making optional media necessary to complete a task.
 
 ## Humanisation review
 
-Before publication, run `humaniser:humanise` on all prose that AI wrote or
-substantially rewrote. This includes lessons, exercises, explanations,
+Before publication, run the `humanizer` skill from `blader/humanizer` on all
+prose that AI wrote or substantially rewrote. Use `/humanizer` if your editor
+supports skill shortcuts. Review lessons, exercises, explanations,
 README files, other documentation and release notes. Check short text too,
 including button labels, hints, feedback, error messages, captions and
 accessibility descriptions.
 
-Review the wording in context. A message inside a program still needs
-review, but keep the surrounding code intact. Leave literal commands,
+Review each message where the reader sees it. If it appears in code,
+edit only the wording. Leave source code, literal commands,
 actual program output, quotations, licence texts and machine-readable
 configuration unchanged.
 
