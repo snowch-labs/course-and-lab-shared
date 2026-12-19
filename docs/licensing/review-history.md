@@ -1387,3 +1387,18 @@ Main is protected by a ruleset with no required approvals and only the
 `preflight` check required. Tags have no protection. Anyone with write
 access can therefore publish. The pipeline is mock-tested only. RC.6 and
 earlier releases keep their own workflows and decisions.
+
+A second independent review of 96f0bb2 found that a writer could publish
+the tag during the build and have the real run accept that release. The
+pipeline now attests both file digests with GitHub artifact attestations
+before publication, from the publish job only. The build job runs course
+code and cannot attest. A run that built a pair fails and changes nothing
+if the tag or a published release already exists. A run that only verifies
+an earlier release also checks its attestation, so a release published by
+hand never passes. Consumers verify the attestation instead of looking for
+a successful run. Cancellation, a download outage or no answer from GitHub
+no longer withdraws the bundle. Its source was published in the same
+change and stays beside it. The plan now checks the course home page rule
+and that the course's shared harness commit is on `main` before the build.
+This is still mock-tested only. The attestation step has not run against
+GitHub. The independent licensing review for each release is unchanged.
