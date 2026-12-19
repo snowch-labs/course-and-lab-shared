@@ -1286,3 +1286,11 @@ route or source change is proposed here. The owner retains authority
 over distribution. Keep the independent verdict and exact inventory
 with the private test evidence. Full CI and physical device testing
 remain pending. Local checks cannot grant clearance.
+
+## RC.6 integration review scope
+
+The source change adds a local two-guest probe. It returns booleans only.
+The consumer owns any compiler additions and private source supplement.
+The PR covers source and local tests only. No additional guest image,
+source hosting route or release tag is approved. Recheck the exact
+paired inventory separately before distributing any capture.

@@ -102,3 +102,14 @@ identifiers. Never upload a capture, include it in CI artifacts or
 accept an external capture. Run node --test *.test.* in this directory.
 Rebuilding from a single sealed input should match byte for byte.
 A fresh capture includes new state and needs its own review.
+
+## Two live restores
+
+Pass the isolation function from isolation.cjs to Playwright page.evaluate
+with the static profile directory as its argument. Use only a private
+fixture with trial.mjs and a clean test page. The test opens two guests
+from one snapshot, checks separate files and kernel UUID output and
+stops one while the other continues. A shared boot ID identifies cloned
+kernel state. Never rely on this value for access control or session
+identity. No real guest values leave the test page. The test cannot
+establish isolation from malicious programs or uniqueness of all secrets.
