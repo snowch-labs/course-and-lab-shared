@@ -1294,3 +1294,20 @@ The consumer owns any compiler additions and private source supplement.
 The PR covers source and local tests only. No additional guest image,
 source hosting route or release tag is approved. Recheck the exact
 paired inventory separately before distributing any capture.
+
+## 2026-12-19 · RC.6 compiler replacement and source scope
+
+The earlier static trial above describes the superseded downstream
+build. The revised local profile uses a source-built TinyCC driver
+and a one-line declaration for puts. It omits TinyCC runtime objects
+and package headers from the guest. The driver links libtcc.a and
+musl. The starter uses the original guest startup objects and libc.
+The helper links musl. Keep the supplement and all notices paired
+with the exact base offer and verify replacement and relinking.
+
+Independent review found a non-profit restriction in an unused
+upstream test in the first private source supplement. Exclude that
+test from downstream packaging and repeat the audit before any
+distribution. No archive, compiler or prepared machine is included
+here. The owner retains the publication decision. Physical devices,
+security and the actual delivery route still require review.
