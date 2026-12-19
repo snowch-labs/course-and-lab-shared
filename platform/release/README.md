@@ -68,29 +68,31 @@ it by hand from `main`. It takes no inputs.
    which only approves manual deployments there. `build.sh` sets `SHARED`
    to this commit's checkout. The course build reads the tag and
    `assets.source` from `platform/release/manifest.json` there to name the
-   release on its pages. No token reaches the build steps, and the job
-   cannot request an attestation. It records the sizes and digests and
-   uploads the pair as a workflow artifact kept for one day.
+   release on its pages. The job's token can only read this repository
+   (`contents: read`). No step passes it to the course build, but code on
+   the runner may still reach it, for example in the runner's memory, so
+   treat it as visible to course code. The job has no `id-token: write`,
+   so nothing in it can request an attestation. It checks the pair against
+   the contract below, records the sizes and digests and uploads the pair
+   as a workflow artifact kept for one day.
 3. **publish** (`contents: write`, `actions: read`, `id-token: write`,
    `attestations: write`) runs [pipeline.py](pipeline.py) and GitHub's
    attestation action. It never runs anything from the build. It has three
    steps.
-   - **stage** checks everything and changes nothing. It checks the gates
-     again. It fails if the tag or a published release for it now exists
-     (see "Re-runs and recovery"). It checks the artifact holds only
-     `source.tar`, `offline.tar` and `SHA256SUMS`, that they match what the
-     build recorded, and that `source.tar` and `SHA256SUMS` inside the
-     bundle match the standalone files. It checks the bundle has
-     `OFFLINE.md`, `BUILD-LICENSE.txt` and `web/<course>/review/GPL-2.txt`,
-     `LGPL-2.txt` and `LGPL-2.1.txt` as regular files. It checks
-     `web/<course>/linux/site/index.html` contains the versioned source URL.
-     It recomputes the fixed inventory and profile digests from the bundle,
-     as [build.sh](build.sh) does, and checks any pins. It reads
-     `course.sha256` at the course revision and checks the inventory against
-     it with the course's own rule (see the contract below). It renders the
-     notes. Last, it writes the two file names and digests for the next step.
+   - **stage** checks everything and changes nothing. If a published
+     release for the tag exists now, it names nothing to attest and leaves
+     that release to the publish step (see "Re-runs and recovery").
+     Otherwise it checks the gates again, and fails if the tag exists
+     without a published release. It checks the artifact holds only `source.tar`, `offline.tar` and
+     `SHA256SUMS`, and that they match what the build recorded. It checks
+     every rule of the contract below that the pair can break, including
+     that shared Pages serves the shared source row. It recomputes the
+     fixed inventory and profile digests from the bundle, as
+     [build.sh](build.sh) does, and checks any pins. It renders the notes.
+     Last, it writes the two file names and digests for the next step.
    - **attest** runs `actions/attest-build-provenance` on exactly those two
-     digests, before anything is public.
+     digests, before anything is public. It runs only when stage named
+     them.
    - **publish** repeats the checks of stage. It then runs C Foundry's
      attestation check on both files. It creates a draft, uploads both
      files and checks GitHub's sizes and digests. It checks again that no
@@ -140,13 +142,25 @@ A run never touches another release, and never moves or reuses a published tag.
 - If the plan found a published release for the tag, the run only checks
   it again. It checks the metadata and both digests, downloads both files
   and runs the attestation check on them. A release not created by
-  `github-actions[bot]` fails. A release published by hand also fails,
-  because it has no attestation from this workflow.
-- If a run built a pair and then finds the tag or a published release for
-  it, that is an incident. Someone published while the build ran. The run
-  fails, changes nothing and never treats that release as its own. Find
-  out who published it.
+  `github-actions[bot]` fails. So does a release whose files lack this
+  workflow's attestation for the tagged commit.
+- A second run for the same commit can build while the first one
+  publishes, for example when the checks run was re-run. Publish jobs run
+  one at a time, so the second run finds the release published before its
+  publish job starts. It attests nothing and runs the same check on that
+  release. If the release passes, the run passes with a notice and
+  changes nothing. Its own pair is never published.
+- Any other published release for the tag is an incident. That covers a
+  release for another commit, one that fails the check, and one that
+  appears while this run attests its own pair. The run fails, changes
+  nothing and says "Find out who did it".
 - A tag without a published release stops the run. Check where it came from.
+- While `manifest.json` names a release that is not published yet, every
+  merge to `main` starts a new build of about 75 minutes. The older run
+  then stops with "main has moved on", because only the head of `main`
+  may build. If merges come faster than a build, the release never
+  publishes. Hold other merges until the release is published. The run
+  for the last merge then publishes it.
 - Downloads are retried for about seven minutes. A complete file with the
   wrong digest fails at once.
 - After publication, reads of the release and the tag are retried about
@@ -168,8 +182,8 @@ A run never touches another release, and never moves or reuses a published tag.
 
 To re-run, use "Re-run all jobs" on the failed run or start the workflow by
 hand on `main`. The plan then sees the published release and only verifies
-it. "Re-run failed jobs" would repeat the build path, which stops at a
-published release. A re-run works after `main` moves.
+it. "Re-run failed jobs" also works. Its publish job finds the published
+release and only checks it, as above. A re-run works after `main` moves.
 
 ## What no person checks any more
 
@@ -207,66 +221,116 @@ Weak points:
 - Anyone with write access can start the workflow by hand. It can only
   release what `main` already says.
 
-## Contract for course repositories
+## Contract with C Foundry
 
-A course repository can find a release by polling, without a token:
+This list is the contract. C Foundry's `release.py` deploys a release only
+if every rule holds. Shared checks each rule before it attests the files,
+so it does not burn a tag on a pair C Foundry refuses. The words in
+brackets say which shared job checks the rule. The build job's seal step
+also runs the stage checks on the pair, without the Pages check.
 
-- a published prerelease, not a draft, created by the workflow token
-  (`author.login` is `github-actions[bot]`), with tag `T` and exactly two files,
-  named as in `manifest.json` `assets.source` and `assets.offline`
-  (`c-foundry-source.tar` and `c-foundry-offline.tar` for C Foundry). The
-  `digest` field of each asset in the GitHub API is its pin;
-- tag `T` points at the shared commit whose `platform/release/manifest.json`
-  has `tag` equal to `T`. Its `course.repository` and `course.revision`
-  name the course commit the bundle was built from. Read it at
-  `https://raw.githubusercontent.com/snowch-labs/course-and-lab-shared/<T>/platform/release/manifest.json`;
-- the offline bundle has the RC.6 layout: `SHA256SUMS`, `source.tar` and
-  `web/<course>/...`. The standalone source equals `source.tar` in the bundle.
+The release:
 
-C Foundry's `release.py` also requires the following. The plan checks
-the first two before the build. The build job checks the third before it
-runs course code. The publish job checks the rest before it creates the
-draft.
+1. It is a published prerelease, not a draft, with tag `T` and exactly two
+   files, named as in `manifest.json` `assets.source` and `assets.offline`
+   (`c-foundry-source.tar` and `c-foundry-offline.tar` for C Foundry). Each
+   file is at most 3 GiB. The `digest` field of each asset in the GitHub
+   API is its pin. (stage, publish)
+2. `T` is at most 64 characters. It points at a commit `S` on shared
+   `main`. At `S`, `platform/release/manifest.json` is at most 100,000
+   bytes and has `tag` equal to `T`. Its `course.repository` and
+   `course.revision` name the course commit. C Foundry reads it at
+   `https://raw.githubusercontent.com/snowch-labs/course-and-lab-shared/<S>/platform/release/manifest.json`,
+   never through the tag. (plan, publish)
+3. Both files carry this workflow's attestation for `S`. The command is
+   below. (publish, before anything is public)
 
-- The course revision is on the course's `main`.
-- At the course revision, `site/index.html` contains "Use trusted code
-  only" and "Keep secrets out of the guest" as static text, and a link
-  `href="linux/site/index.html"`. Text and links inside `script`, `style`
-  or `template`, or inside an element marked `hidden`, do not count. The
-  plan's check is strict: each sentence must sit in one run of text.
-- `site/` at the course revision matches `course.sha256` exactly: the same
-  regular files with the same digests.
-- `web/<course>/linux/site/index.html` in the bundle contains
-  `https://github.com/snowch-labs/course-and-lab-shared/releases/download/<T>/<assets.source>`.
-- Every file in `course.sha256` at that revision appears in `SHA256SUMS`
-  as `<course>/<path>` with the same digest. Other `<course>/` rows are
-  allowed only under `linux/` or `review/`. No row is `<course>/release.json`.
-- `SHA256SUMS` has exactly one row outside `<course>/`, under
-  `course-and-lab-shared/`.
-- Shared Pages keeps serving that source copy byte for byte at the same
-  path, with no redirect. Do not move or change it while a release that
-  lists it is live.
+The course, at `course.revision`:
 
-Proof that this pipeline made a release is GitHub's artifact attestation
-for both files. With `S` the commit that tag `T` points at, this must pass
-for each file:
+4. The revision is on the course's `main`. (plan)
+5. `site/index.html` is at most 1 MiB, and small enough for the GitHub
+   contents API to return it. It contains "Use trusted code
+   only" and "Keep secrets out of the guest" as static text, and a link
+   `href="linux/site/index.html"`. Text and links inside `script`, `style`
+   or `template`, or inside an element marked `hidden`, do not count.
+   Shared's check is strict: each sentence must sit in one run of text.
+   (plan)
+6. `site/` matches `course.sha256` exactly: the same regular files with the
+   same digests. (build, before any course code runs)
+
+The pair:
+
+7. `offline.tar` and `source.tar` are plain tar files. The bundle holds
+   `source.tar`, equal to the standalone source, and `SHA256SUMS`, both as
+   regular files. (stage)
+8. Each `SHA256SUMS` row is `<sha256>  <path>`, and no path repeats. Each
+   path is in safe normal form: relative, with no `..`, `.` or empty part
+   and no trailing slash. (stage)
+9. Exactly one row is outside `<course>/`, and it is under
+   `course-and-lab-shared/`. `source.tar` holds that path as a regular
+   file with that digest. (stage)
+10. Every `<course>/<path>` row exists as a regular file with the listed
+    digest. C Foundry looks for `web/<course>/<path>` in the bundle first.
+    Only if that is absent does it look for `<course>/<path>` in
+    `source.tar`. A symlink is refused even when the other archive has a
+    regular copy. No listed path is also the folder of another. (stage)
+11. `<course>/linux/site/index.html` is listed. It contains
+    `https://github.com/snowch-labs/course-and-lab-shared/releases/download/<T>/<assets.source>`.
+    (stage)
+12. Every file in `course.sha256` is listed as `<course>/<path>` with the
+    same digest. Other `<course>/` rows are allowed only under `linux/` or
+    `review/`. No row is `<course>/release.json`. (stage)
+13. The listed course files add up to less than 1 GiB. Shared keeps 64 KiB
+    spare for the `release.json` that C Foundry adds. (stage)
+
+Shared Pages:
+
+14. `https://snowch-labs.github.io/<path>`, for the shared row's path,
+    answers 200 without a redirect and serves exactly that row's bytes.
+    Stage checks this once before attesting. C Foundry checks it at every
+    deployment. Do not move or change the file while a release that lists
+    it is live.
+
+Shared's own verify also requires the author `github-actions[bot]`, the
+title and both digests in the notes. C Foundry does not check those.
+C Foundry also has its own rules for which release to deploy, such as
+`release.pin`. It never moves back to an older release on its own.
+
+### Proof of origin
+
+With `S` the commit that tag `T` points at, this must pass for each file:
 
 ```sh
 gh attestation verify <file> --repo snowch-labs/course-and-lab-shared \
-  --signer-workflow snowch-labs/course-and-lab-shared/.github/workflows/release.yml \
+  --cert-identity https://github.com/snowch-labs/course-and-lab-shared/.github/workflows/release.yml@refs/heads/main \
   --source-ref refs/heads/main --source-digest <S> --deny-self-hosted-runners
 ```
 
-In this repository only the publish job of `release.yml` on `main` has
-the permissions to request one. It attests the two
-files it is about to publish, before they are public, and only when this
-run built them. It runs on a GitHub-hosted runner for a commit on `main`,
-so the attestation names `refs/heads/main` and the commit the tag points
-at. The build job runs course code, so it cannot request one. Any workflow
-with `contents: write` can create a release as `github-actions[bot]`, so
-the author alone proves nothing. The attestation also holds when the
-publishing run did not finish. An attestation alone is not a release: a
-run that fails after attesting publishes nothing.
+`--cert-identity` must match the certificate exactly: this workflow file,
+run from `refs/heads/main`. `--signer-workflow` would also accept another
+workflow on `main` whose path starts with `release.yml`. `gh` refuses the
+two flags together.
+
+Any workflow with `id-token: write` and `attestations: write` can create an
+attestation in this repository, including one that a writer pushes on a
+branch. Only the identity tells them apart. In `release.yml` only the
+publish job has those permissions. It attests the two files it is about to
+publish, before they are public, and only when this run built them. It runs
+on a GitHub-hosted runner for a commit on `main`, so the attestation names
+`refs/heads/main` and the commit the tag points at. Any workflow with
+`contents: write` can create a release as `github-actions[bot]`, so the
+author alone proves nothing.
+
+The attestation ties the bytes of a file to a run of `release.yml` on
+`main` at `S`. It does not tie them to a release. A writer can publish
+attested files by hand, for example from a run that died after attesting.
+C Foundry deploys such a release if every rule holds. Shared's verify
+refuses it unless its author is `github-actions[bot]`. Either way, only
+bytes this pipeline built from a commit on `main` can ever be deployed.
+
+A residual remains. If a run dies after attesting and a later run builds
+again, two attested pairs exist for one commit. Either can be published
+as `T`. A run that fails after attesting publishes nothing by itself.
 
 Each publishing run writes the tag, inventory, both sizes and digests,
 the shared commit, the course revision and the attestation command to its
@@ -275,8 +339,9 @@ run summary.
 ## Limits
 
 The pipeline is tested with mocks only. No real release has run through
-it yet. The attestation step and `gh attestation verify` have not run
-against GitHub. RC.6 continues on its own workflows and files.
+it yet. The attestation step, `gh attestation verify --cert-identity` and
+the stage check of shared Pages have not run against GitHub. RC.6
+continues on its own workflows and files.
 
 The fixed inventory and profile digests computed in Python match the RC.6
 pins in `platform/rc6-build/capture.sh` for the published RC.6 bundle.

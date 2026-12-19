@@ -1402,3 +1402,28 @@ change and stays beside it. The plan now checks the course home page rule
 and that the course's shared harness commit is on `main` before the build.
 This is still mock-tested only. The attestation step has not run against
 GitHub. The independent licensing review for each release is unchanged.
+
+A third independent review of 2571cc5 and an end-to-end simulation found
+that shared could publish a pair that C Foundry refuses, and so burn a tag.
+Before it attests, the publish job now runs C Foundry's own checks on the
+pair. Every inventory row must be where C Foundry looks for it, as a
+regular file with the listed digest. The guest notices page must be listed.
+The shared source row must be in `source.tar` with its digest, and shared
+Pages must serve it directly. `source.tar` must be a tar, and every path
+must be in safe normal form. This matters for source access: C Foundry
+deploys only while shared Pages serves the complete source that the bundle
+lists. The [README](../../platform/release/README.md#contract-with-c-foundry)
+now lists the contract in one place. Consumers verify the attestation with
+the exact certificate identity of `release.yml` on `main`, not a prefix
+match. A second run for the same commit now verifies the release an
+earlier run published, instead of reporting an incident. A course home
+page over 1 MiB is refused with a clear message. The entry above said a
+release published by hand never passes. That was wrong for C Foundry. The
+attestation binds the files to a commit on `main`, not to a release, so a
+hand-published copy of attested files passes C Foundry's check. Only bytes
+the pipeline built from `main` can be deployed. Two attested pairs can
+exist for one commit if a run died after attesting. This is still
+mock-tested only. The Pages check and the new verify command have not run
+against GitHub. The owner's review of this change and the open branch
+protection finding are pending. The independent licensing review for each
+release is unchanged.
