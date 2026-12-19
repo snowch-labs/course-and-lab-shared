@@ -1322,3 +1322,19 @@ the MIT notice. No RC.4 inventory or distribution decision changes.
 The owner selected the RC.4 paired archive model for RC.6. Keep public
 distribution pending independent review and explicit approval. Record
 candidate hashes, checks, gaps and the responsible operator in the PR.
+
+### 2026-12-19 · RC.6 publication handoff
+
+The [manual publisher](../../.github/workflows/rc6-publish.yml) uses the sealed
+C Foundry first-program bundle. A new capture would invalidate the reviewed
+hashes. The owner can stage that bundle on the private draft or supply a
+short-lived, read-only HTTPS link in the release environment secret
+`RC6_BUNDLE_URL`. Keep staging private and expire the link after use.
+
+The [publisher](../../platform/rc6-publish/publisher.py) checks the bundle,
+web inventory and embedded source before uploading any missing files.
+Local checks matched the sealed pair and draft metadata. Live uploads and
+anonymous downloads remain pending. The owner must approve the protected
+run after CI and independent review. If public verification fails, suspend
+the bundle and keep source available. This change leaves licences, release
+inputs and separate Pages approval unchanged.
