@@ -52,3 +52,24 @@ clearance is claimed. Do not accept a downloaded descriptor or anonymous
 state input. Keep conventional boot available. The next decision requires
 physical tablet evidence, a source and notice review of the exact contents,
 provenance and security review, and explicit release approval.
+
+## Transfer and readiness options
+
+Only the loopback harness sets these flags in a trusted descriptor.
+With parallel enabled, the loader checks machine identity and reads
+the pinned manifest first. It then requests the state, emulator and
+firmware together. The loader waits for all integrity checks before
+importing the emulator. Failure cancels pending reads and returns
+control to conventional boot. A user cancellation still stops the run.
+
+With ping enabled, a fresh 128-bit nonce travels on the lab-agent P
+channel after session initialisation and the serial marker. The agent
+must echo the challenge exactly within the existing restore deadline.
+This proves the agent responds. The first actual build exercises shell
+execution. The default still checks a disposable shell command before
+admission. Never replay a learner command after a failure.
+
+Run `node --test ping.test.mjs` here and the loader suite in
+../rc5-profile. The course benchmark checks network timing, recovery
+from a damaged state and real edits. Browser HTTP compression is
+independent of the inner state format and its SHA-256 verification.

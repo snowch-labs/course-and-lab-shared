@@ -1263,3 +1263,13 @@ before any wider use. Unit checks and local recovery tests cannot establish
 those properties. Historical corrective readbacks, physical device checks
 and independent distribution review remain outside this research run.
 The owner must approve any new distribution route and contents separately.
+
+## 2026-12-19 · RC.6 transfer and readiness trials
+
+Local tests overlap the same verified machine and state downloads
+and exercise the existing serial ping protocol. The benchmark server
+can gzip two unchanged emulator resources. The browser checks the
+original decoded bytes. These tests add no guest or third-party inputs.
+The maintainer still needs an independent distribution review of the
+actual guest, source offer and delivery route before publication.
+The production inventory and hosting configuration stay unchanged.

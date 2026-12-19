@@ -11,6 +11,7 @@ function fixture(profiles, helper) {
   const modules = new Map([
     ['session', helper],
     ['runtime.mjs', fs.readFileSync(path.join(__dirname, 'runtime.mjs'))],
+    ['ping.mjs', fs.readFileSync(path.join(__dirname, 'ping.mjs'))],
   ]);
   for (const name of ['loader.mjs', 'session.mjs'])
     modules.set(name, fs.readFileSync(path.join(__dirname, '../rc5-profile', name)));

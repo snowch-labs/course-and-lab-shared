@@ -3,6 +3,7 @@
 import {bootProfile,machineKey,tryPrepared} from './loader.mjs';
 import {initializeSession} from './session.mjs';
 import {connect} from '../guest.mjs';
+import {ping} from './ping.mjs';
 
 function local(root) {
   if (location.hostname !== '127.0.0.1' || new URL(root,location.href).origin !== location.origin)
@@ -54,6 +55,7 @@ export async function restore(root,fail,signal,spec) {
     machine.serial0_send("echo AGENT-READY > /dev/ttyS1\n");
     await guest.ready;
     attempt.throwIfAborted();
+    if (spec.ping === true) return ping(machine,attempt);
     const probe=await guest.run('printf ready');
     if(probe.expired || probe.status || probe.out!=='ready')throw Error('Agent probe failed');
     attempt.throwIfAborted();
