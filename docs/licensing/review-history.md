@@ -1073,6 +1073,96 @@ keyboard downloads on the release page at publication, after moves
 and weekly. Local archive matching and simulated downloads passed.
 Record the workflow review, hosted checks and live results separately.
 
+## 2026-12-19 — Downstream rc.4 source access
+
+Proposed reuse of the shared Pages source for unchanged C development
+guests on the same origin under the same operator. Retain the adjacent
+versioned release download and all local notices. Reviewed the demo
+decision and separated it from the historical rc.3 hosting preference.
+No release inputs, binaries or deployed files changed. Private corrective
+asset checks are outside this documentation change. The owner must retain
+the exact shared path and hashes while courses depend on them. See the
+[source policy](source-distribution.md#downstream-rc4-source-access)
+for recovery and monitoring. Record anonymous verification and fresh
+independent review in the PRs. Owner approval of policy and separate
+distribution approval remain pending.
+
+## 2026-12-18 — RC.5 integration branch
+
+Private source experiments based on bbde371 and the current shared main.
+The opt-in serial channel changes the local benchmark only. No new release
+archive, published version, source channel, hosting or distribution change.
+The course experiment uses a separate Debian TinyCC executable and musl
+SHA-256 source in a scratch guest. No guest payload is committed here.
+Before any distribution the owner and independent reviewer must verify the
+exact inventory, corresponding source, notices, linkage, relinking and CI
+evidence including downstream additions. No release approval is claimed.
+
+## 2026-12-18 — Private RC.5 C profile API v1
+
+The new platform/experiments/rc5-profile loader adapts the project's runtime.mjs,
+Fast session and ceiling pack decoder under the existing MIT terms.
+The builder keeps the RC.4 machine pins. The offline input reader used
+the published complete-offline-release.tar with SHA-256
+0423afb6242fbd0dab8db1ab16158f88d0217785a92cb5745a1cb0ad234e3dca.
+No guest payload, course source or third-party archive was imported here.
+The private downstream build adds static musl and Jansson workers and a
+standalone Debian TinyCC package to selected chapters. Scope the linking
+exception in lib/libtcc1.c to that file. Check the other archive members,
+notices and source paths separately. The downstream owner must establish
+course rights and source access and retain the final corresponding inputs.
+
+Local component verification and paired Chromium runs do not establish
+archive correspondence, recipient recovery or live source availability.
+Full ASSETS/PREVIEW readback, protected CI and independent final artifact
+review remain open. Distribution is on hold. No RC.4 decision is extended.
+
+## 2026-12-18 — Private RC.5 notice correction
+
+Independent inspection of the first private build identified missing MIT
+and font texts. No distribution occurred. The offline reader and profile
+assembler now retain and verify the original MIT licence, notice files and
+237 entries in the authenticated RC.4 terms list. The downstream builder
+owns font, terminal, manual and course notices. Repeat independent review
+on the corrected inventory. The rights, source, relinking, CI, readback
+and owner decisions above remain open.
+
+## 2026-12-18 — Private prepared state assessment
+
+The opt-in v64 loader and original MIT session helper use the pinned
+machine and a static musl 1.2.3 build. The consumer keeps clean base RAM
+in memory only, before course installation. The default build includes
+neither the helper binary nor RAM. Treat a saved state as a new artifact
+containing potentially sensitive Linux and userspace bytes. The earlier
+guest inventory does not clear redistribution of those bytes.
+
+The maintainer must verify complete source and notice coverage including
+the helper and static library, recovery and relinking. The owner must
+resolve historical and course rights, and commission isolation, provenance
+and device checks before considering distribution. Local digest, bounds,
+challenge and fallback tests do not prove all cloned secrets are fresh.
+Protected CI, live readback and independent release clearance remain open.
+Keep distribution on hold independently of the conventional boot path.
+
+## 2026-12-18 — Private initramfs overlay
+
+The optional image builder derives an early init from the pinned MIT
+source in the RC.4 source archive. It changes the C profile lower-layer
+order, links musl 1.2.3 statically and preserves the original device
+entries. The consumer owns the added course files, standalone compiler,
+libraries, notices, file and image pins. Include the original source,
+overlay script, build instructions and replacement inputs in any review.
+The existing initial notices cover the upstream components. They do
+not resolve delivery of the new combined image or its memory contents.
+
+The maintainer must verify payload correspondence, selected image
+identity, relinking, recovery and the exact distribution route. The
+owner must resolve course and compiler rights and historical issues.
+State now contains course and compiler material when an overlay is used.
+Never retain learner input, RAM or session secrets as build evidence.
+Protected CI, full delivery readback, independent review and owner approval
+remain gates. Neither conventional images nor snapshots are cleared.
+
 ## 2026-12-18 — Browser Linux rc.4 on GitHub Pages
 
 The owner requested a Bash and GCC demo and approved merge and deployment

@@ -1,10 +1,65 @@
 # Offering corresponding source
 
-**For rc.4 see the [current decision](decisions.md).** On
-2026-12-16 the owner selected GitHub Pages plus GitHub Releases as the
-preferred delivery model. Independent technical review and resolution
-of outstanding rights and delivery questions are required. The private rc.3 exporter still places site/
-and sources/ alongside each other. See the [decision record](decisions.md).
+Follow the [decision record](decisions.md) and the
+[joint delivery policy](../licence-compliance-and-remediation.md#source-and-binary-delivery).
+The earlier proposal for separate hosting concerned rc.3.
+
+## Downstream rc.4 source access
+
+For the unmodified Browser Linux v0.1.0-rc.4 C development guest,
+offer the following from the public course page immediately beside
+each launch control, accessible by keyboard without booting or signing in.
+
+- Link directly to the [complete source tar on the release](https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar)
+  and the [versioned release with offline bundle](https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4).
+  Generated repository snapshots and the C supplement alone are incomplete.
+- Also offer an equivalent same-site download at no charge. Use a local
+  copy or, for courses on `https://snowch-labs.github.io/`, the
+  [shared Pages gzip](https://snowch-labs.github.io/course-and-lab-shared/linux/complete-corresponding-source.tar.gz).
+  Verify the actual origin after any redirects. Keep reporting, notices,
+  component licences and build and relinking directions accessible locally.
+  Check links in the runtime index as well as in the course.
+- Preserve all notices and credits. Document any course-specific inputs
+  and supply any additional source or replacement materials they require.
+  This route covers no changes to the guest, toolchain or linking.
+
+### Operator commitment and evidence
+
+The owner accepting this route operates both project paths, maintains
+the release and reporting mailbox, and keeps both sources accessible
+for every dependent deployment and earlier recipient for the required
+period. Record each path, version, digest, responsible operator and
+recovery steps before distribution. The shared Pages path is unversioned.
+Do not repoint it while any listed course depends on it. Before a move,
+stage matching source at the replacement location, migrate every affected
+course and retest access. Preserve the original versioned assets.
+
+For example, a proposed course at `https://snowch-labs.github.io/c-foundry/`
+can offer the shared gzip and release tar above under the same operator.
+The fallback is to restore the pinned course-local mirror. The course owner
+must approve the specific URLs and build separately before deployment.
+Check the network route under GPLv2 section 3 and the component terms
+below. A common domain alone cannot prove equivalent access. Escalate
+unresolved rights or access questions for qualified advice.
+
+On changes, before deployment, at publication, after moves and weekly
+while served, test anonymous access from a clean client. Verify both
+downloads against the source embedded in the reviewed offline bundle.
+The tar after decompression must be 816,824,320 bytes with SHA-256
+`9979ae93bf509671d94be769a554af8a1d70cc9c28f0adfc15f3e3780a6a7e08`.
+Check the bundle against SHA-256
+`0423afb6242fbd0dab8db1ab16158f88d0217785a92cb5745a1cb0ad234e3dca`.
+Validate content, build scripts, licence files and navigation from the
+actual serving path. Archive names, HTTP status and HEAD checks alone
+cannot establish integrity. Preserve the CI and independent review record.
+
+On an outage, mismatch or broken source link, stop affected distribution
+immediately, including direct binary access. Keep lawful sources available,
+notify the owner, preserve evidence and assess prior recipients under
+the [incident policy](../licence-compliance-and-remediation.md).
+Restore verified equivalent access, using the local fallback if needed.
+Recheck the route and obtain approval before resuming. A launch guard
+or a failed CI run alone cannot withdraw a deployed site.
 
 ## What the licences say
 
@@ -22,9 +77,11 @@ and sources/ alongside each other. See the [decision record](decisions.md).
   downstream copies. The FAQ is interpretive guidance.
 - [LGPL 2.1 §§4 and 6](https://www.gnu.org/licenses/old-licenses/lgpl-2.1.en.html#section6)
   require separate consideration of the library and the combined work.
-  For internal libkmod assess §6(a) materials and §6(d) equivalent access
+  Where this version applies, assess §6(a) materials and §6(d) access
   from the same place for network delivery. A shared library replacement
-  test alone cannot establish that route.
+  test alone cannot establish that route. For [rc.4](rc4-offline.md),
+  the combined kmod tools use GPLv3 and the internal library uses
+  LGPLv3 with the relinking materials under §4(d)(0).
 - [GPLv3 §6(d)](https://www.gnu.org/licenses/gpl-3.0.en.html#section6)
   requires equivalent access in the same way through the same place at
   no further charge. It expressly permits another server with equivalent

@@ -1,0 +1,98 @@
+// SPDX-License-Identifier: MIT
+import {gzipSync} from 'node:zlib';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,copyFile,writeFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {createHash} from 'node:crypto';
+
+async function fixture(t, bytes, all=false) {
+  const dir=await mkdtemp(join(tmpdir(),'rc5-profile-'));
+  t.after(()=>rm(dir,{recursive:true,force:true}));
+  await copyFile(new URL('./loader.mjs',import.meta.url),join(dir,'loader.mjs'));
+  const meta={bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};
+  await writeFile(join(dir,'profile-data.mjs'),
+    'export const inventory={"/c-dev.json":'+JSON.stringify(meta)+',"/loader.mjs":'+JSON.stringify(meta)+'}, packs={boot:[],gcc:[]};');
+  const api=await import(pathToFileURL(join(dir,'loader.mjs')));
+  const {bootProfile,profileVersion}=api;
+  assert.equal(profileVersion,1);
+  globalThis.document={baseURI:'https://example.invalid/'};
+  t.after(()=>{delete globalThis.document;});
+  return all ? api : bootProfile;
+}
+
+test('profile v1 fails closed before starting a guest',async t=>{
+  const boot=await fixture(t,'{}');
+  const fail=()=>assert.fail('No active session');
+  await assert.rejects(boot('unknown','./',fail),/Invalid boot/);
+  await assert.rejects(boot('c-dev','./',fail,{compilerEvents:'yes'}),/capability/);
+  await assert.rejects(boot('c-dev','./',fail,{signal:AbortSignal.abort()}),{name:'AbortError'});
+  const fetch=t.mock.method(globalThis,'fetch',async()=>new Response('[]'));
+  await assert.rejects(boot('c-dev','./',fail),/SHA-256/);
+  for(const [body,reason] of [['x',/Truncated/],['abc',/Oversized/],['{}',/Unexpected runtime profile/]]){
+    fetch.mock.mockImplementation(async()=>new Response(body));
+    await assert.rejects(boot('c-dev','./',fail),reason);
+  }
+});
+
+test('owner cancellation aborts an in-flight manifest read',async t=>{
+  const boot=await fixture(t,'{}');
+  const owner=new AbortController();
+  t.mock.method(globalThis,'fetch',async(_,options)=>new Promise((resolve,reject)=>{
+    options.signal.addEventListener('abort',()=>reject(options.signal.reason));
+  }));
+  const pending=boot('c-dev','./',()=>assert.fail(),{signal:owner.signal});
+  owner.abort();
+  await assert.rejects(pending,{name:'AbortError'});
+});
+
+test('state expansion is bounded and exact',async t=>{
+  const {inflateState}=await fixture(t,'{}',true);
+  const body=gzipSync('hello');
+  assert.equal(new TextDecoder().decode(await inflateState(body,5)),'hello');
+  await assert.rejects(inflateState(body,4),/overflow/);
+  await assert.rejects(inflateState(body,6),/Truncated/);
+  for(const size of [0,-1,3.5,64*1024*1024+1])
+    await assert.rejects(inflateState(body,size),/size/);
+});
+
+test('only matched private state is fetched and owner abort never turns into a retry',async t=>{
+  const {machineKey,tryPrepared}=await fixture(t,'{}',true);
+  const owner=new AbortController();
+  globalThis.location=new URL('http://127.0.0.1:3011/');
+  t.after(()=>{delete globalThis.location;});
+  const spec={machine:machineKey(),sha256:'0'.repeat(64),bytes:2,raw:2};
+  const run=changes=>tryPrepared('./',()=>assert.fail(),owner.signal,{...spec,...changes},()=>assert.fail());
+  const fetch=t.mock.method(globalThis,'fetch',async()=>new Response('{}'));
+  assert.equal(await run(),null);
+  document.baseURI=location.href;
+  for(const change of [{machine:'old'},{bytes:33*1024*1024},{bytes:-1},{sha256:'x'}])
+    assert.equal(await run(change),null);
+  assert.equal(fetch.mock.callCount(),0);
+  assert.equal(await run(),null);
+  assert.equal(fetch.mock.callCount(),1);
+  fetch.mock.mockImplementation(()=>new Promise(()=>{}));
+  const pending=run();
+  owner.abort();
+  await assert.rejects(pending,{name:'AbortError'});
+});
+
+test('initramfs identity separates restored overlays before fetching any state',async t=>{
+  const {machineKey,tryPrepared,bootProfile}=await fixture(t,'{}',true);
+  const image={path:'first.cpio',sha256:'a'.repeat(64),bytes:1024};
+  const other={...image,sha256:'b'.repeat(64)};
+  assert.notEqual(machineKey(image),machineKey());
+  assert.notEqual(machineKey(image),machineKey(other));
+  globalThis.location=new URL('http://127.0.0.1:3011/');
+  document.baseURI=location.href;
+  t.after(()=>{delete globalThis.location;});
+  const fetch=t.mock.method(globalThis,'fetch',()=>assert.fail());
+  const spec={machine:machineKey(image),bytes:32,raw:64,sha256:'c'.repeat(64)};
+  const owner=new AbortController();
+  assert.equal(await tryPrepared('./',assert.fail,owner.signal,spec,assert.fail,other),null);
+  for (const bad of [{path:'../x.cpio'},{path:'a.cpio?x'},{sha256:'bad'},{bytes:0},{bytes:1.5},{bytes:16777217}])
+    await assert.rejects(bootProfile('c-dev','./',assert.fail,{initramfs:{...image,...bad}}),/initramfs/);
+  assert.equal(fetch.mock.callCount(),0);
+});
