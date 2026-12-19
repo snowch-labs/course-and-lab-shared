@@ -21,6 +21,25 @@ deploying the [Bash and GCC demo](../../pages/README.md#linux-rc4)
 after CI and independent review. Offer the complete source beside Start
 on the same site. The historical split-host preference applied to rc.3.
 
+## Retiring superseded releases
+
+On 2026-12-19 the owner decided to host the current release only. The
+project cannot host every version it builds. Once a new release is live
+and verified, the release it replaces is retired, bundle and source
+together. The [delivery policy](../licence-compliance-and-remediation.md#source-and-binary-delivery)
+states the three limits. This replaces the earlier instruction to preserve
+superseded versions.
+
+rc.6 replaces rc.4. There is no rc.5 release. Nothing has been retired yet.
+Before rc.4 is retired:
+
+- rc.6 must be live on the C Foundry site and pass its hosted check.
+- The rc.4 base source copy on the shared site must stay. The rc.6 guest
+  is built on it and the C Foundry site offers it as the matching source.
+- An independent licensing review must confirm that withdrawing the rc.4
+  bundle and source together meets the licence terms for people who
+  already downloaded them.
+
 ## Downstream delivery of unchanged rc.4
 
 A downstream lab may propose the [shared source arrangement](source-distribution.md#downstream-rc4-source-access)

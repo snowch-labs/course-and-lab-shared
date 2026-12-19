@@ -1361,3 +1361,13 @@ Run 50506544803 ran once from the `feature/rc6-build` branch at commit
 two digests. Any later capture must run from protected `main` and wait for
 the owner's approval in the `release` environment. A later capture produces
 new hashes, which need a new review and new publisher pins.
+
+### 2026-12-19 · Retire superseded releases
+
+The owner decided to host the current release only and to retire the
+previous one, bundle and source together, once its replacement is live and
+verified. The [delivery policy](../licence-compliance-and-remediation.md#source-and-binary-delivery)
+and the [decisions](decisions.md#retiring-superseded-releases) record the
+limits. This changes policy only. No release, download or site was changed.
+rc.4 stays available until the listed checks are done. The independent
+licensing review of this policy change is pending.

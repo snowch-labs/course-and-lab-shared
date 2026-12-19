@@ -58,5 +58,6 @@ python3 platform/distribution/source_check.py
 
 For shell changes run the [shell checks](platform/shell/README.md). For release inputs follow
 [protected verification](platform/distribution/RELEASE.md). Record actual evidence, gaps and
-human decisions in the PR. Keep published versions immutable. Obtain explicit owner approval
+human decisions in the PR. Never change the files of a published version. Retire a superseded version only under the
+[delivery policy](docs/licence-compliance-and-remediation.md#source-and-binary-delivery). Obtain explicit owner approval
 for merging, publishing binaries, changing visibility or deploying a site separately.

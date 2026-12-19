@@ -54,7 +54,21 @@ custodian or offsite restore is required. Temporary CI restoration tests
 still verify archive integrity. Loss of the release host can interrupt
 access. Preserve versioned source, notices and checksums for as long as
 the binaries are offered and longer where licence terms or commitments
-require it. Preserve superseded versions.
+require it.
+
+Host the current release only. Once a new release is live and verified,
+retire the one it replaces by withdrawing its bundle and its source
+together. Three limits apply.
+
+- Keep any source that a binary still being served depends on. This
+  includes a base source copy that a later release or course site points to.
+- Keep the rc.1 and rc.2 source-only corrections. They answer for binaries
+  that were withdrawn without their source.
+- Keep a retired version's source longer where a licence term, a written
+  offer or another commitment requires it.
+
+Record each retirement in the [decisions](licensing/decisions.md) with the
+tag, the date and what was checked first.
 
 Before release, test the exact bundle and source together. At publication,
 after moves and weekly while served, verify anonymous retrieval, hashes,
