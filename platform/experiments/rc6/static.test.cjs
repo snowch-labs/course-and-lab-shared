@@ -22,6 +22,18 @@ test('private staging binds the machine, helper, state and every block before wr
     assert.throws(() => stage(files,'',{body,spec:{...spec,...patch}}));
     assert.equal(files.has('prepared.gz'),false);
   }
+  const prefix = '/lab/linux/';
+  const hosted = new Map([...files].map(([name, value]) => [prefix + name, value]));
+  hosted.set(prefix + 'profile-data.mjs', Buffer.from('export const inventory={};'));
+  for (const url of ['http://lab.test/lab/linux/', 'https://lab.test/other/',
+                     'https://lab.test/lab/linux/?v=1', 'https://u@lab.test/lab/linux/']) {
+    assert.throws(() => stage(hosted, prefix, {body,spec}, url));
+    assert.equal(hosted.has(prefix + 'prepared.gz'), false);
+  }
+  const url = 'https://lab.test/lab/linux/';
+  const sealed = stage(hosted, prefix, {body,spec}, url);
+  const binding = JSON.stringify([url, sealed.descriptor]);
+  assert.ok(hosted.get(prefix + 'profile-data.mjs').includes(JSON.stringify(binding)));
   const result = stage(files,'',{body,spec});
   assert.equal(result.disks.count,2);
   assert.equal(result.descriptor.staged,true);

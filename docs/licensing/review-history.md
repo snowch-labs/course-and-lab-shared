@@ -1311,3 +1311,14 @@ test from downstream packaging and repeat the audit before any
 distribution. No archive, compiler or prepared machine is included
 here. The owner retains the publication decision. Physical devices,
 security and the actual delivery route still require review.
+
+## 2026-12-19 · RC.6 hosted restore review
+
+Shared adds an optional binding for one staged HTTPS directory and
+descriptor. Capture stays local. The consumer supplies the delivery
+location, owns its compiler choices and must verify the exact guest,
+source, notices, replacement path and recovery. Shared code retains
+the MIT notice. No RC.4 inventory or distribution decision changes.
+The owner selected the RC.4 paired archive model for RC.6. Keep public
+distribution pending independent review and explicit approval. Record
+candidate hashes, checks, gaps and the responsible operator in the PR.

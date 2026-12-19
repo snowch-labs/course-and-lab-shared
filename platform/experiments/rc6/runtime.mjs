@@ -42,7 +42,8 @@ export async function capture(root,prepare,stagePin) {
 }
 
 export async function restore(root,fail,signal,spec) {
-  local(root);
+  // Capture stays local. The loader authorises sealed hosted restores.
+  spec = Object.freeze({...spec});
   let guest;
   const vm = await tryPrepared(root,fail,signal,spec,async (machine,attempt)=>{
     performance.mark('loaded');

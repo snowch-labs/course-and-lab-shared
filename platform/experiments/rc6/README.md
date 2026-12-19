@@ -1,4 +1,4 @@
-# RC.6 local startup experiments
+# RC.6 prepared startup
 
 This code runs a single-user benchmark on 127.0.0.1. It does not change
 the deployed loader, the RC.4 archives, or the held RC.5 branch. Never
@@ -55,7 +55,7 @@ provenance and security review, and explicit release approval.
 
 ## Transfer and readiness options
 
-Only the loopback harness sets these flags in a trusted descriptor.
+The trusted builder sets these flags in the descriptor.
 With parallel enabled, the loader checks machine identity and reads
 the pinned manifest first. It then requests the state, emulator and
 firmware together. The loader waits for all integrity checks before
@@ -86,6 +86,22 @@ wrong-sized blocks. The digest describes the disk inventory alone.
 A future static build must repeat this check against the actual served
 files. The in-memory test does not establish availability on Pages.
 
+## Static delivery
+
+The optional fourth argument to stage is the full HTTPS directory for one
+deployment. The path must equal the site inventory prefix. The generated
+profile module binds the exact directory and descriptor together. An absent
+binding, another origin, a moved loader or a changed descriptor prevents
+hosted restoration. A failed restore returns control to conventional boot.
+Capture is always restricted to a blank loopback document.
+
+The binding trusts the reviewed site code and HTTPS origin. It cannot
+protect against a compromised publisher. Treat every byte of the saved
+machine as publicly readable. Use a disposable, network-free guest with
+no learner data, credentials or mounted workspace. Do not use this profile
+for secrets or hostile workloads. Approve distribution separately for each
+inventory after private verification and independent review.
+
 ## Private static staging
 
 The consumer can pass a copy of its verified file map, the machine
@@ -98,8 +114,7 @@ the served root. The consumer owns lesson controls and compiler inputs.
 
 Use an isolated single-user machine. Keep the site on private tmpfs and
 stop the loopback server after testing. Guest RAM can contain reusable
-identifiers. Never upload a capture, include it in CI artifacts or
-accept an external capture. Run node --test *.test.* in this directory.
+identifiers. Never upload a trial capture to CI or accept an external capture. Run node --test *.test.* in this directory.
 Rebuilding from a single sealed input should match byte for byte.
 A fresh capture includes new state and needs its own review.
 

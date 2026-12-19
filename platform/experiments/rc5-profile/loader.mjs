@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // RC.5 API v1 consumes the immutable RC.4 C machine format.
-import {inventory, packs} from './profile-data.mjs';
+import * as profile from './profile-data.mjs';
+const {inventory, packs} = profile;
 export const profileVersion = 1;
 
 // Bound the decoded body, including responses without a trustworthy Content-Length.
@@ -279,7 +280,13 @@ export async function tryPrepared(root, onError, owner, spec, initialize, image)
   const aborted = new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(signal.reason),{once:true}));
   async function restore() {
     const directory = new URL(root,document.baseURI);
-    if (directory.hostname !== '127.0.0.1' || directory.origin !== location.origin ||
+    // A hosted build binds a single descriptor to the module's exact HTTPS directory.
+    // Legacy profiles have no hosted export and remain loopback-only.
+    spec = Object.freeze({...spec});
+    if (directory.origin !== location.origin ||
+        (directory.hostname !== '127.0.0.1' &&
+          (directory.protocol !== 'https:' || directory.href !== new URL('.', import.meta.url).href ||
+           profile.hosted !== JSON.stringify([directory.href, spec]))) ||
         spec.machine !== machineKey(image) || !Number.isSafeInteger(spec.bytes) ||
         spec.bytes < 1 || spec.bytes > 32*1024*1024 || !/^[a-f0-9]{64}$/.test(spec.sha256))
       throw Error('Incompatible state');
