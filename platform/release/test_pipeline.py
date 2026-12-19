@@ -27,7 +27,7 @@ MANIFEST = dict(tag=TAG, title='Browser Linux v0.1.0-rc.7', notes='notes/next.md
                 assets=dict(source=SOURCE, offline=BUNDLE))
 NOTES = ('# {{title}}\n\n~~~text\n{{offline_sha256}}  {{offline_name}}\n{{source_sha256}}  {{source_name}}\n'
          '~~~\n\nInventory {{inventory_sha256}}. Sizes {{source_size}} and {{offline_size}}.\n\n'
-         'Use trusted code only.\n\n[Shared]({{revision}}) [Course]({{course_repository}}/{{course}}) '
+         'Use trusted code only. Keep secrets and sensitive work out of it.\n\n[Shared]({{revision}}) [Course]({{course_repository}}/{{course}}) '
          '[Get]({{source_url}}) [Bundle]({{offline_url}}) {{tag}}\n')
 ENV = dict(GITHUB_ACTIONS='true', GITHUB_REPOSITORY=REPO, GITHUB_REPOSITORY_ID='1497718558',
            GITHUB_REF='refs/heads/main', GITHUB_REF_PROTECTED='true',
@@ -41,15 +41,35 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def pair(root, source=b'source bytes', listing=b'0'*64+b'  c-foundry/index.html\n', home=True):
-    """Write a small pair with the RC.6 layout: SHA256SUMS, source.tar and web/<course>/."""
+# course.sha256 at the course revision, and a listing that agrees with it.
+REVIEWED = '1'*64 + '  course.css\n' + '2'*64 + '  index.html\n'
+LISTING = ('1'*64 + '  c-foundry/course.css\n' + '2'*64 + '  c-foundry/index.html\n'
+           + '3'*64 + '  c-foundry/linux/site/prepared.gz\n' + '4'*64 + '  c-foundry/linux/site/profile-data.mjs\n'
+           + '5'*64 + '  c-foundry/linux/site/trial.mjs\n' + '6'*64 + '  c-foundry/review/GPL-2.txt\n'
+           + '7'*64 + '  course-and-lab-shared/linux/complete-corresponding-source.tar.gz\n').encode()
+# build.sh: the listing without the three per-build rows, and the profile without its hosted binding.
+FIXED = sha(b''.join(line+b'\n' for line in LISTING.splitlines() if b'/linux/site/' not in line))
+TRIAL = b'export const spec={"sha256":"ab","size":3},options={tiny:true,stdin:true};\n'
+HOSTED = (b'export const hosted="[\\"https://snowch-labs.github.io/c-foundry/linux/site/\\",'
+          b'{\\"sha256\\":\\"ab\\",\\"size\\":3}]";\n')
+PROFILE = b'export const profile=1;\n'
+WEB = 'web/c-foundry/'
+NOTICES = ['OFFLINE.md', 'BUILD-LICENSE.txt', WEB+'review/GPL-2.txt', WEB+'review/LGPL-2.txt',
+           WEB+'review/LGPL-2.1.txt']
+
+
+def pair(root, source=b'source bytes', listing=LISTING, drop=(), change=None):
+    """Write a small pair with the RC.6 layout: SHA256SUMS, source.tar, notices and web/<course>/."""
     (root/'source.tar').write_bytes(source)
     (root/'SHA256SUMS').write_bytes(listing)
-    members = [('source.tar', source), ('SHA256SUMS', listing)]
-    if home:
-        members.append(('web/c-foundry/index.html', b'<html>'))
+    members = {'source.tar': source, 'SHA256SUMS': listing, WEB+'index.html': b'<html>',
+               WEB+'linux/site/trial.mjs': TRIAL, WEB+'linux/site/profile-data.mjs': PROFILE+HOSTED,
+               **{name: b'licence text' for name in NOTICES}}
+    members |= change or {}
     with tarfile.open(root/'offline.tar', 'w') as archive:
-        for name, data in members:
+        for name, data in members.items():
+            if name in drop:
+                continue
             item = tarfile.TarInfo(name)
             item.size = len(data)
             archive.addfile(item, io.BytesIO(data))
@@ -67,6 +87,7 @@ class Hub:
                         status='completed', conclusion='success', head_repository=dict(full_name=REPO))
         self.releases, self.tags, self.manifests, self.bytes = {}, {}, {SHA: MANIFEST}, {}
         self.next = 100
+        self.compare, self.reviewed = 'ahead', REVIEWED
         self.lose_patch = False
         self.writes = []
         self.deleted = []
@@ -86,17 +107,27 @@ class Hub:
             return [dict(ref='refs/tags/'+t, object=dict(sha=s)) for t, s in self.tags.items()
                     if t.startswith(prefix)]
         if path.startswith('git/ref/tags/'):
+            if path.split('/', 3)[3] not in self.tags:
+                raise subprocess.CalledProcessError(1, 'gh')  # gh api fails on 404
             return dict(object=dict(type='commit', sha=self.tags[path.split('/', 3)[3]]))
         if path.startswith(f'contents/{p.MANIFEST}?ref='):
             data = json.dumps(self.manifests[path.rsplit('=', 1)[1]]).encode()
             return dict(content=base64.b64encode(data).decode())
         raise KeyError(path)
 
+    def upstream(self, path):
+        course = 'repos/snowch-labs/c-foundry/'
+        if path == f'{course}compare/{COURSE}...main':
+            return dict(status=self.compare)
+        if path == f'{course}contents/course.sha256?ref={COURSE}':
+            return dict(encoding='base64', content=base64.b64encode(self.reviewed.encode()).decode())
+        raise KeyError(path)
+
     def write(self, method, path, fields):
         self.writes.append((method, path, fields))
         if method == 'POST':
             rid, self.next = self.next, self.next+1
-            self.releases[rid] = dict(id=rid, assets=[], **fields)
+            self.releases[rid] = dict(id=rid, assets=[], author=dict(login=p.BOT), **fields)
             return copy.deepcopy(self.releases[rid])
         row = self.releases[int(path.split('/')[1])]
         row.update(draft=fields['draft'], prerelease=fields['prerelease'], body=fields['body'])
@@ -132,7 +163,7 @@ class Hub:
         rid, self.next = self.next, self.next+1
         names = [SOURCE, BUNDLE] if assets is None else assets
         self.releases[rid] = dict(
-            id=rid, tag_name=TAG, target_commitish=SHA, draft=draft, prerelease=True,
+            id=rid, tag_name=TAG, target_commitish=SHA, draft=draft, prerelease=True, author=dict(login=p.BOT),
             name=MANIFEST['title'], body=f"{c['files'][SOURCE][1]} {c['files'][BUNDLE][1]}",
             assets=[dict(id=rid*10+i, name=n, size=c['files'][n][0], state='uploaded',
                          digest='sha256:'+c['files'][n][1], browser_download_url=URL+n)
@@ -159,7 +190,7 @@ class Case(unittest.TestCase):
         (self.tmp/'output').write_text('')
         (self.tmp/'summary').write_text('')
         self.hub = Hub()
-        for target, value in [(p, dict(HERE=self.here, checkout=lambda: SHA, WAIT=0)),
+        for target, value in [(p, dict(HERE=self.here, checkout=lambda: SHA, WAIT=0, upstream=self.hub.upstream)),
                               (p.time, dict(sleep=lambda s: None))]:
             for name, new in value.items():
                 patcher = patch.object(target, name, new)
@@ -268,6 +299,32 @@ class Gates(Case):
         with self.assertRaises(SystemExit):
             p.checked(ENV | dict(GITHUB_REF_PROTECTED='false'), self.hub.read)
 
+    def test_newest_checks_run_decides(self):
+        good, runs, read = self.hub.run, [], self.hub.read
+
+        def rows(path):
+            return dict(workflow_runs=runs) if path.startswith('actions/') else read(path)
+        for bad in (good | dict(conclusion='failure'), good | dict(head_repository=dict(full_name='someone/fork'))):
+            runs[:] = [good, bad]
+            self.assertEqual(p.checked(ENV, rows), SHA)
+            runs[:] = [bad, good]
+            with self.subTest(bad=bad), self.assertRaises(SystemExit):
+                p.checked(ENV, rows)
+
+    def test_course_revision_must_be_on_main(self):
+        for status in ('ahead', 'identical'):
+            self.hub.compare = status
+            p.on_main(MANIFEST)
+        for status in ('behind', 'diverged'):
+            self.hub.compare = status
+            with self.subTest(status=status), self.assertRaises(SystemExit):
+                p.on_main(MANIFEST)
+
+    def test_releases_reads_every_page(self):
+        self.hub.releases = {i: dict(id=i, tag_name='v0.0.1-rc.1') for i in range(99)}
+        self.hub.releases |= {99: dict(id=99, tag_name=TAG), 100: dict(id=100, tag_name=TAG)}
+        self.assertEqual([r['id'] for r in p.releases(self.hub.read, TAG)], [99, 100])
+
     def test_output_rejects_newlines(self):
         p.emit(self.env, dict(a='1'))
         with self.assertRaises(SystemExit):
@@ -302,9 +359,10 @@ class Pair(Case):
         self.assertEqual(p.inspect(self.root, MANIFEST), self.c)
 
     def test_bundle_layout(self):
-        pair(self.root, home=False)
-        with self.assertRaises(SystemExit):
-            p.inspect(self.root, MANIFEST)
+        for name in (WEB+'index.html', WEB+'linux/site/trial.mjs', WEB+'linux/site/profile-data.mjs'):
+            pair(self.root, drop=[name])
+            with self.subTest(missing=name), self.assertRaises(SystemExit):
+                p.inspect(self.root, MANIFEST)
         pair(self.root)
         with tarfile.open(self.root/'offline.tar', 'w') as archive:
             for name in ('source.tar', 'web/c-foundry/index.html'):
@@ -317,6 +375,42 @@ class Pair(Case):
             archive.addfile(link)
         with self.assertRaises(SystemExit):
             p.inspect(self.root, MANIFEST)
+
+    def test_notices_are_regular_files(self):
+        for name in NOTICES:
+            pair(self.root, drop=[name])
+            with self.subTest(missing=name), self.assertRaises(SystemExit):
+                p.inspect(self.root, MANIFEST)
+            with tarfile.open(self.root/'offline.tar', 'a') as archive:
+                link = tarfile.TarInfo(name)
+                link.type = tarfile.SYMTYPE
+                link.linkname = 'source.tar'
+                archive.addfile(link)
+            with self.subTest(symlink=name), self.assertRaises(SystemExit):
+                p.inspect(self.root, MANIFEST)
+
+    def test_build_pins_are_recomputed(self):
+        pinned = MANIFEST | dict(expect=dict(fixed_inventory_sha256=FIXED, profile_sha256=sha(PROFILE)))
+        self.assertEqual(p.inspect(self.root, pinned), self.c)
+        for key in ('fixed_inventory_sha256', 'profile_sha256'):
+            with self.subTest(key=key), self.assertRaises(SystemExit):
+                p.inspect(self.root, MANIFEST | dict(expect={key: 'b'*64}))
+        # Only the three per-build rows are left out of the fixed inventory.
+        for row in LISTING.splitlines():
+            pair(self.root, listing=LISTING.replace(row, b'9'*64+row[64:]))
+            with self.subTest(row=row):
+                if b'/linux/site/' in row:
+                    p.inspect(self.root, pinned)
+                else:
+                    self.assertRaises(SystemExit, p.inspect, self.root, pinned)
+        # Same lengths, so only the shape check can notice.
+        for change in ({WEB+'linux/site/trial.mjs': TRIAL.replace(b'const spec', b'const SPEC')},
+                       {WEB+'linux/site/trial.mjs': TRIAL.replace(b'stdin:true', b'stdin:TRUE')},
+                       {WEB+'linux/site/profile-data.mjs': PROFILE},
+                       {WEB+'linux/site/profile-data.mjs': PROFILE+HOSTED.replace(b'c-foundry', b'other')}):
+            pair(self.root, change=change)
+            with self.subTest(change=change), self.assertRaises(SystemExit):
+                p.inspect(self.root, MANIFEST)
 
     def test_candidate(self):
         self.assertEqual(p.candidate(json.dumps(self.c), MANIFEST), self.c)
@@ -350,6 +444,7 @@ class Notes(Case):
 
     def test_rejects_unsafe_templates(self):
         for old, new in [('{{tag}}', '{{tga}}'), ('{{tag}}', 'x}}'), ('{{tag}}', 'x{{'), ('Use trusted code only.', ''),
+                         ('Keep secrets and sensitive work out of it.', ''),
                          ('{{offline_sha256}}', ''), ('{{source_sha256}}', ''),
                          ('Inventory {{inventory_sha256}}', '')]:
             (self.here/'notes/next.md').write_text(NOTES.replace(old, new))
@@ -369,7 +464,8 @@ class Validate(Case):
         p.validate(row | dict(body='other'), MANIFEST, self.c, SHA, None, draft=True)
         p.validate(row | dict(body='body\r\n'), MANIFEST, self.c, SHA, 'body', draft=True)
         for change in [dict(tag_name='v0.1.0-rc.4'), dict(target_commitish='b'*40), dict(draft=False),
-                       dict(prerelease=False), dict(name='other'), dict(body='other')]:
+                       dict(prerelease=False), dict(name='other'), dict(body='other'),
+                       dict(author=dict(login='snowch'))]:
             with self.subTest(change=change), self.assertRaises(SystemExit):
                 p.validate(row | change, MANIFEST, self.c, SHA, 'body', draft=True)
 
@@ -393,6 +489,39 @@ class Validate(Case):
         p.validate(source_only, MANIFEST, self.c, SHA, 'body', draft=False, suspended=True)
         with self.assertRaises(SystemExit):
             p.validate(row, MANIFEST, self.c, SHA, 'body', draft=False, suspended=True)
+
+
+class Lessons(Case):
+    def check(self, listing, reviewed=REVIEWED):
+        p.lessons(listing, MANIFEST, p.listing(reviewed))
+
+    def test_matches_the_course(self):
+        self.check(LISTING)
+        self.check(LISTING + b'8'*64 + b'  c-foundry/linux/x.js\n' + b'8'*64 + b'  c-foundry/review/x.txt\n')
+        self.assertEqual(p.reviewed(MANIFEST), p.listing(REVIEWED))
+        with self.assertRaises(SystemExit):
+            p.listing('')
+
+    def test_refuses_what_the_course_refuses(self):
+        css = b'1'*64 + b'  c-foundry/course.css\n'
+        shared = b'7'*64 + b'  course-and-lab-shared/linux/complete-corresponding-source.tar.gz\n'
+        for listing in (LISTING.replace(css, b'9'*64 + css[64:]), LISTING.replace(css, b''),
+                        LISTING + b'8'*64 + b'  c-foundry/extra.html\n',
+                        LISTING + b'8'*64 + b'  c-foundry/linuxish/x.js\n',
+                        LISTING.replace(shared, b''), LISTING.replace(shared, shared.replace(b'  course-', b'  other-')),
+                        LISTING + shared.replace(b'linux/', b'other/'),
+                        LISTING + b'bad row\n', LISTING + css, b''):
+            with self.subTest(listing=listing), self.assertRaises(SystemExit):
+                self.check(listing)
+        marker = '8'*64 + '  release.json\n'
+        with self.assertRaises(SystemExit):
+            self.check(LISTING + marker.replace('  ', '  c-foundry/').encode(), REVIEWED + marker)
+
+    def test_reads_course_sha256_as_base64(self):
+        upstream = self.hub.upstream
+        with patch.object(p, 'upstream', lambda path: upstream(path) | dict(encoding='none')), \
+                self.assertRaises(SystemExit):
+            p.reviewed(MANIFEST)
 
 
 class Response:
@@ -533,6 +662,12 @@ class Plan(Case):
         p.plan(self.env, self.hub.read)
         self.assertEqual([self.outputs()[k] for k in ('fixed', 'profile', 'source')], ['1'*64, '2'*64, '3'*64])
 
+    def test_course_revision_off_main_stops(self):
+        self.hub.compare = 'behind'
+        with self.assertRaises(SystemExit):
+            p.plan(self.env, self.hub.read)
+        self.assertEqual(self.outputs(), {})
+
     def test_published_tag_is_only_verified(self):
         self.hub.publish(self.c)
         p.plan(self.env, self.hub.read)
@@ -570,7 +705,8 @@ class Publish(Case):
                          {n: v[1] for n, v in self.c['files'].items()})
         self.assertFalse(row['draft'])
         summary = (self.tmp/'summary').read_text()
-        for value in (TAG, self.c['inventory'], SHA, COURSE, *[str(v) for f in self.c['files'].values() for v in f]):
+        for value in (TAG, self.c['inventory'], SHA, COURSE, *[str(v) for f in self.c['files'].values() for v in f],
+                      p.BOT, 'release.yml'):
             self.assertIn(value, summary)
         self.assertEqual(self.hub.deleted, [])
 
@@ -580,6 +716,7 @@ class Publish(Case):
                  (lambda: self.manifest(None)), (lambda: self.hub.tags.update({TAG: 'b'*40})),
                  (lambda: self.env.update(CANDIDATE=json.dumps(self.c | dict(inventory='b'*64)))),
                  (lambda: self.env.pop('CANDIDATE')),
+                 (lambda: setattr(self.hub, 'reviewed', REVIEWED.replace('1'*64, '9'*64))),
                  (lambda: (self.here/'notes/next.md').write_text('{{title}}'))]
         for change in cases:
             self.setUp()
@@ -644,10 +781,46 @@ class Publish(Case):
         with patch.object(p.delivery, 'write', side_effect=refuse), \
                 patch.object(p.delivery, 'upload_asset', side_effect=self.hub.upload), \
                 patch.object(p.subprocess, 'run', side_effect=self.hub.delete), \
-                self.assertRaises(subprocess.CalledProcessError):
+                self.assertRaises(p.Unsure):
             p.publish(self.env, self.hub.read, self.root)
         self.assertEqual(self.hub.deleted, [])
         self.assertTrue(next(iter(self.hub.releases.values()))['draft'])
+
+    def after(self, prefix, items):
+        """Make reads under prefix give these items once the release was published."""
+        read = self.hub.read
+
+        def slow(path):
+            if self.hub.writes and self.hub.writes[-1][0] == 'PATCH' and path.startswith(prefix) and items:
+                item = items.pop(0)
+                if isinstance(item, Exception):
+                    raise item
+                return read(path) | item
+            return read(path)
+        self.hub.read = slow
+
+    def test_lag_and_read_errors_after_publication_are_retried(self):
+        error = subprocess.CalledProcessError(1, 'gh')
+        lag = [dict(draft=True), error, OSError(), dict(draft=True)]
+        missing = [error, ValueError(), error]
+        self.after('releases/', lag)
+        self.after('git/ref/tags/', missing)
+        self.run_publish()
+        row, = self.hub.releases.values()
+        self.assertEqual((row['draft'], lag, missing, self.hub.deleted), (False, [], [], []))
+
+    def test_no_answer_after_publication_withdraws_nothing(self):
+        for prefix in ('releases/', 'git/ref/tags/'):
+            self.setUp()
+            self.after(prefix, [subprocess.CalledProcessError(1, 'gh')]*p.READS)
+            waits = []
+            with self.subTest(prefix=prefix), patch.object(p.time, 'sleep', waits.append), \
+                    self.assertRaises(p.Unsure):
+                self.run_publish()
+            row, = self.hub.releases.values()
+            self.assertEqual((row['draft'], self.hub.deleted), (False, []))
+            self.assertEqual(sum(waits), (p.READS-1)*p.READ_WAIT)
+            self.assertGreaterEqual(sum(waits), 60)
 
     def test_failure_after_publication_withdraws_only_the_bundle(self):
         def fail(m, c):
@@ -713,6 +886,7 @@ class Recheck(Case):
                    lambda: row['assets'][0].update(state='starter'),
                    lambda: row.update(body='no digests here'),
                    lambda: row.update(name='Other'),
+                   lambda: row.update(author=dict(login='snowch')),
                    lambda: self.hub.manifests.update({SHA: MANIFEST | dict(tag='v0.1.0-rc.8')}),
                    lambda: (self.manifest(MANIFEST | dict(expect=dict(source_sha256='b'*64))),
                             self.hub.manifests.update({SHA: MANIFEST | dict(expect=dict(source_sha256='b'*64))})),
@@ -759,7 +933,8 @@ class Workflow(unittest.TestCase):
         for condition in ("github.repository_id == '1497718558'", "github.ref == 'refs/heads/main'",
                           "github.event.workflow_run.event == 'push'",
                           "github.event.workflow_run.conclusion == 'success'",
-                          'github.event.workflow_run.head_sha == github.sha'):
+                          'github.event.workflow_run.head_sha == github.sha',
+                          'github.event.workflow_run.head_repository.full_name == github.repository'):
             self.assertIn(condition, plan)
 
     def test_least_privilege(self):
@@ -776,6 +951,10 @@ class Workflow(unittest.TestCase):
         runs = re.findall(r'^\s+(?:- )?run: (.*)$', jobs['publish'], re.M)
         self.assertEqual(runs, ['python3 -B platform/release/pipeline.py publish'])
         self.assertNotIn('needs.build.outputs.candidate', jobs['publish'].split('env:')[0])
+        condition = re.sub(r'\s+', ' ', jobs['publish'].split('runs-on:')[0])
+        self.assertIn("if: >- !cancelled() && needs.plan.result == 'success' && "
+                      "(needs.plan.outputs.action == 'verify' || "
+                      "(needs.plan.outputs.action == 'build' && needs.build.result == 'success'))", condition)
 
     def test_actions_pinned_and_no_interpolation_in_scripts(self):
         uses = re.findall(r'uses: (\S+)', WORKFLOW)

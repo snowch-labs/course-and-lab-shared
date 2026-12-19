@@ -31,11 +31,26 @@ MANIFEST = 'platform/release/manifest.json'
 SEALED = Path('/dev/shm/release-sealed')
 MARK = 'Do not publish. Release pipeline draft'
 WARNING = 'Use trusted code only'
+SECRETS = 'Keep secrets and sensitive work out of it.'
+BOT = 'github-actions[bot]'
 COMMIT = re.compile('[0-9a-f]{40}')
 DIGEST = re.compile('[0-9a-f]{64}')
 EXPECT = {'source_sha256', 'fixed_inventory_sha256', 'profile_sha256'}
+ROW = re.compile('([0-9a-f]{64})  (.+)')
+# As C Foundry's release.py: lesson files come from the course, the bundle adds only these.
+RUNTIME = ('linux/', 'review/')
+MIRROR = 'course-and-lab-shared/'
+VARIES = ('prepared.gz', 'trial.mjs', 'profile-data.mjs')
+NOTICES = ('OFFLINE.md', 'BUILD-LICENSE.txt')
+LICENCES = ('GPL-2.txt', 'LGPL-2.txt', 'LGPL-2.1.txt')
 ATTEMPTS = 8
 WAIT = 15
+READS = 7
+READ_WAIT = 10
+
+
+class Unsure(Exception):
+    """GitHub gave no definite answer in time. Nothing is withdrawn on this."""
 
 
 def digest(stream):
@@ -110,6 +125,52 @@ def checked(env, read):
     return sha
 
 
+def upstream(path):
+    """Read another public repository, such as the course."""
+    return json.loads(subprocess.check_output(['gh', 'api', path]))
+
+
+def on_main(m):
+    """The course revision must be on the course's main, where its review happened."""
+    course = m['course']
+    status = upstream(f"repos/{course['repository']}/compare/{course['revision']}...main")['status']
+    # ahead: main has the revision and more. identical: the revision is main.
+    require(status in ('ahead', 'identical'), f"Course revision is not on main of {course['repository']}")
+
+
+def listing(data):
+    """Read SHA256SUMS rows as C Foundry's release.py does."""
+    rows = {}
+    for line in data.splitlines():
+        found = ROW.fullmatch(line)
+        require(found and found[2] not in rows, 'Malformed inventory row')
+        rows[found[2]] = found[1]
+    require(rows, 'Empty inventory')
+    return rows
+
+
+def reviewed(m):
+    """The course's own lesson pins, course.sha256 at the course revision."""
+    course = m['course']
+    blob = upstream(f"repos/{course['repository']}/contents/course.sha256?ref={course['revision']}")
+    require(blob['encoding'] == 'base64', 'Unexpected course.sha256')
+    return listing(base64.b64decode(blob['content']).decode())
+
+
+def lessons(inventory, m, pins):
+    """Refuse a bundle the course would refuse: lessons as reviewed, extra files only under RUNTIME."""
+    prefix = m['course']['repository'].split('/')[1] + '/'
+    rows = listing(inventory.decode())
+    mirror = [name for name in rows if not name.startswith(prefix)]
+    require(len(mirror) == 1 and mirror[0].startswith(MIRROR), 'Expected one shared source row')
+    shipped = {name[len(prefix):]: pin for name, pin in rows.items() if name.startswith(prefix)}
+    for name, pin in pins.items():
+        require(shipped.get(name) == pin, 'Lesson differs from course.sha256: ' + name)
+    for name in shipped:
+        require(name in pins or name.startswith(RUNTIME), 'Unreviewed course file ' + name)
+    require('release.json' not in shipped, 'The inventory uses the course marker path')
+
+
 def releases(read, tag):
     """Every release for the tag that this token can see. Drafts need contents: write."""
     rows, page = [], 1
@@ -132,6 +193,30 @@ def harness(path):
     return found[0]
 
 
+def site(m):
+    return f"https://snowch-labs.github.io/{m['course']['repository'].split('/')[1]}/linux/site/"
+
+
+def fingerprints(bundle, inventory, m):
+    """Recompute build.sh's fixed inventory and profile digests from the bundle."""
+    course = m['course']['repository'].split('/')[1]
+    varying = tuple(f'  {course}/linux/site/{name}'.encode() for name in VARIES)
+    lines = inventory.split(b'\n')
+    if lines[-1] == b'':
+        lines.pop()
+    fixed = hashlib.sha256(b''.join(line+b'\n' for line in lines if not line.endswith(varying))).hexdigest()
+    folder = f'web/{course}/linux/site/'
+    trial = bundle.extractfile(folder+'trial.mjs').read().decode()
+    head, tail = 'export const spec=', ',options={tiny:true,stdin:true};\n'
+    require(trial.startswith(head) and trial.endswith(tail), 'Unexpected trial.mjs')
+    # JSON.stringify([SITE_URL, spec]). The spec text in trial.mjs is JSON.stringify(spec).
+    binding = '[' + json.dumps(site(m), ensure_ascii=False) + ',' + trial[len(head):-len(tail)] + ']'
+    suffix = ('export const hosted=' + json.dumps(binding, ensure_ascii=False) + ';\n').encode()
+    profile = bundle.extractfile(folder+'profile-data.mjs').read()
+    require(profile.endswith(suffix), 'The profile does not end with its hosted binding')
+    return fixed, hashlib.sha256(profile[:-len(suffix)]).hexdigest()
+
+
 def inspect(root, m):
     """Check the pair agrees with itself and with any pins in the manifest."""
     for name in ('source.tar', 'offline.tar', 'SHA256SUMS'):
@@ -141,14 +226,21 @@ def inspect(root, m):
     with (root/'offline.tar').open('rb') as stream:
         offline = digest(stream)
     inventory = hashlib.sha256((root/'SHA256SUMS').read_bytes()).hexdigest()
-    home = 'web/' + m['course']['repository'].split('/')[1] + '/index.html'
+    web = 'web/' + m['course']['repository'].split('/')[1] + '/'
+    layout = ('source.tar', 'SHA256SUMS', web+'index.html', *(web+'linux/site/'+n for n in VARIES[1:]))
+    notices = (*NOTICES, *(web+'review/'+n for n in LICENCES))
     with tarfile.open(root/'offline.tar', 'r:') as bundle:
         members = {e.name: e for e in bundle.getmembers()}
-        require(all(n in members and members[n].isfile() for n in ('source.tar', 'SHA256SUMS', home)),
-                'The bundle layout changed')
+        require(all(n in members and members[n].isfile() for n in layout), 'The bundle layout changed')
+        require(all(n in members and members[n].isfile() for n in notices),
+                'The bundle must carry OFFLINE.md, BUILD-LICENSE.txt and the GPL and LGPL texts')
         require(digest(bundle.extractfile('source.tar')) == source, 'Embedded source differs')
         require(digest(bundle.extractfile('SHA256SUMS')) == inventory, 'Embedded inventory differs')
+        fixed, profile = fingerprints(bundle, (root/'SHA256SUMS').read_bytes(), m)
     require(pins(m).get('source_sha256', source) == source, 'Source differs from the manifest pin')
+    require(pins(m).get('fixed_inventory_sha256', fixed) == fixed,
+            'Fixed inventory differs from the manifest pin')
+    require(pins(m).get('profile_sha256', profile) == profile, 'Profile differs from the manifest pin')
     sizes = {kind: (root/(kind+'.tar')).stat().st_size for kind in ('source', 'offline')}
     return dict(inventory=inventory, files={m['assets']['source']: [sizes['source'], source],
                                             m['assets']['offline']: [sizes['offline'], offline]})
@@ -182,7 +274,8 @@ def render(m, c, sha):
     for key, value in values.items():
         notes = notes.replace('{{'+key+'}}', value)
     require('{{' not in notes and '}}' not in notes, 'Unknown placeholder in the release notes')
-    require(WARNING in notes, 'The release notes must keep the trusted-code warning')
+    require(WARNING in notes and SECRETS in notes,
+            'The release notes must keep the trusted-code and secrets warnings')
     require(all(c['files'][n][1] in notes for n in c['files']) and c['inventory'] in notes,
             'The release notes must state both file digests and the inventory')
     return notes
@@ -195,7 +288,7 @@ def placeholder(env, c):
 def validate(row, m, c, sha, body, draft, suspended=False):
     """Check one release against the expected metadata and files. body None skips the notes."""
     require(row['tag_name'] == m['tag'] and row['target_commitish'] == sha and row['draft'] is draft
-            and row['prerelease'] is True and row['name'] == m['title']
+            and row['prerelease'] is True and row['name'] == m['title'] and row['author']['login'] == BOT
             and (body is None or row['body'].replace('\r\n', '\n').strip() == body),
             'Release metadata changed')
     seen = set()
@@ -250,6 +343,21 @@ def state(read, rid):
             time.sleep(5)
 
 
+def settled(look, what):
+    """Retry a read until it answers. Read errors and lag are retried. A wrong answer fails at once."""
+    for attempt in range(1, READS+1):
+        try:
+            found = look()
+        except (OSError, subprocess.CalledProcessError, ValueError) as error:
+            found = None
+            print(f'Read {attempt} of {what} failed: {error!r}', flush=True)
+        if found is not None:
+            return found
+        if attempt < READS:
+            time.sleep(READ_WAIT)
+    raise Unsure(f'GitHub did not show {what} after {READS} reads')
+
+
 def remove(path):
     subprocess.run(['gh', 'api', '-X', 'DELETE', f'repos/{REPO}/{path}'], check=True)
 
@@ -269,9 +377,13 @@ def withdraw(read, m, rid):
 
 
 def guarded(read, m, rid, step):
-    """Run a step on a public release. On any failure withdraw the bundle and fail."""
+    """Run a step on a public release. On a definite failure withdraw the bundle and fail."""
     try:
         step()
+    except Unsure:
+        # Withdrawing needs the same API that did not answer. A public bundle has its source beside it.
+        print('::error::Publication not confirmed and nothing withdrawn. Re-run the workflow to verify it.')
+        raise
     except BaseException:
         try:
             withdraw(read, m, rid)
@@ -287,7 +399,9 @@ def summary(env, m, c, sha, heading):
     with open(env['GITHUB_STEP_SUMMARY'], 'a') as out:
         out.write(f"## {heading} {m['tag']}\n\n| File | Bytes | SHA-256 |\n|---|---|---|\n{rows}\n"
                   f"- Inventory SHA-256: {inventory}\n- Shared commit: `{sha}`\n"
-                  f"- Course: `{m['course']['repository']}` at `{m['course']['revision']}`\n")
+                  f"- Course: `{m['course']['repository']}` at `{m['course']['revision']}`\n"
+                  f"- Release author: `{BOT}`. Consumers may also require the tag's commit on shared `main`"
+                  f" and a successful `{WORKFLOW}` run for it, with its `publish` job successful.\n")
 
 
 def emit(env, values):
@@ -306,6 +420,7 @@ def plan(env, read):
         print('manifest.json is null. Nothing to release.')
         return
     checked(env, read)
+    on_main(m)
     if any(not r['draft'] for r in releases(read, m['tag'])):
         action = 'verify'
     else:
@@ -313,9 +428,8 @@ def plan(env, read):
         sample = dict(inventory='a'*64, files={n: [1, str(i)*64] for i, n in enumerate(m['assets'].values())})
         render(m, sample, '0'*40)
         action = 'build'
-    name = m['course']['repository'].split('/')[1]
     emit(env, dict(action=action, repository=m['course']['repository'], revision=m['course']['revision'],
-                   site=f'https://snowch-labs.github.io/{name}/linux/site/',
+                   site=site(m),
                    fixed=pins(m).get('fixed_inventory_sha256', ''),
                    profile=pins(m).get('profile_sha256', ''),
                    source=pins(m).get('source_sha256', '')))
@@ -370,6 +484,7 @@ def publish(env, read, root):
         print('Deleted draft', row['id'], 'from an earlier attempt', flush=True)
     c = candidate(env.get('CANDIDATE'), m)
     require(inspect(root, m) == c, 'The downloaded pair differs from what the build job produced')
+    lessons((root/'SHA256SUMS').read_bytes(), m, reviewed(m))
     notes = render(m, c, sha)
     body = placeholder(env, c)
     rid = delivery.write('POST', 'releases', dict(tag_name=m['tag'], target_commitish=sha, draft=True,
@@ -382,16 +497,27 @@ def publish(env, read, root):
         delivery.upload_asset(rid, path, c['files'][path.name][0])
     validate(state(read, rid), m, c, sha, body, draft=True)
 
+    def public():
+        row = read(f'releases/{rid}')
+        if row['draft']:
+            return None  # Not visible yet, or not published.
+        validate(row, m, c, sha, notes, draft=False)
+        return row
+
+    def tag():
+        found = read('git/ref/tags/'+m['tag'])['object']
+        require(found['sha'] == sha, 'Wrong public tag')
+        return found
+
     def release():
         try:
             delivery.write('PATCH', f'releases/{rid}',
                            dict(draft=False, prerelease=True, body=notes, make_latest='false'))
-        except (OSError, subprocess.CalledProcessError, ValueError):
+        except (OSError, subprocess.CalledProcessError, ValueError) as error:
             # A lost response can mean GitHub already published. Never repeat the change.
-            if state(read, rid)['draft']:
-                raise
-        validate(state(read, rid), m, c, sha, notes, draft=False)
-        require(read('git/ref/tags/'+m['tag'])['object']['sha'] == sha, 'Wrong public tag')
+            print(f'Publishing returned {error!r}. Reading what GitHub did.', flush=True)
+        settled(public, 'the published release')
+        settled(tag, 'tag '+m['tag'])
         anonymous(m, c)
 
     guarded(read, m, rid, release)
