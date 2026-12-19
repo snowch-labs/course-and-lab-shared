@@ -19,6 +19,8 @@ Replace example details when adapting. All decisions start pending.
 
 - Intended outcome — predict UTF-8 storage and explain a four-byte limit.
 - CI run, runtime and failure cases — pending.
+- Humanisation review of AI-written or substantially AI-rewritten prose,
+  method, findings and reasons for any fallback or exclusions — pending.
 - Technical accuracy, section review and accessibility walkthrough — pending.
 - Independent transfer and delayed recall with beginners — pending.
 - Licence decision, host checks, rollback and owner approval — pending.

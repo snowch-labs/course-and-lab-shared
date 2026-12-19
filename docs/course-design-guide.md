@@ -810,6 +810,34 @@ explanation, not read the page aloud. Give clear titles, duration, captions
 and transcripts where applicable. Ensure they fit the lesson's prerequisite
 order; avoid making optional media necessary to complete a task.
 
+## Humanisation review
+
+Before publication, run `humaniser:humanise` on all prose that AI wrote or
+substantially rewrote. This includes lessons, exercises, explanations,
+README files, other documentation and release notes. Check short text too,
+including button labels, hints, feedback, error messages, captions and
+accessibility descriptions.
+
+Review the wording in context. A message inside a program still needs
+review, but keep the surrounding code intact. Leave literal commands,
+actual program output, quotations, licence texts and machine-readable
+configuration unchanged.
+
+If the skill is unavailable, carry out the review manually. In either case,
+check the final wording against the same questions.
+
+- Would you say this to the intended reader? Cut filler and repetition.
+- Can the reader tell what happened and what to do next? For example,
+  if a download failed, name the file and suggest a way to retry.
+- Does the wording match the lesson, controls and observed behaviour?
+  Check technical terms, numbers, warnings and qualifications against
+  the source.
+
+Recheck any passages you change. In the pull request or lab review record,
+identify the text you checked, the method you used and what you changed
+or verified. Explain any fallback or exclusions. If no prose qualifies,
+say why. Leave the review pending until you have checked all applicable text.
+
 ## Review and verification
 
 Use the [learning review worksheet](learning-review.md) for a full course,
