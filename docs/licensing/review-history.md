@@ -1243,3 +1243,17 @@ how to review prose when it is unavailable. No skill code or third-party
 text ships with the site. The guest, notices, hosting and source routes
 are unchanged. Record the Pages inventory, checks and any gaps in the PR.
 The maintainer retains responsibility for publication and source access.
+
+## 2026-12-19 · Conventional RC.5 archives
+
+Reused the authenticated RC.4 guest and complete source without changing
+the guest or its links. The [review](rc5-offline.md) records the new
+MIT host files and source layout. Rebuilding with the extracted recipe
+produced two byte-identical archives. Chromium compiled and ran a pthread
+program through the legacy and new loaders, recovered from a compiler
+error and missing optional packs, and rejected a corrupted pack. These
+checks do not repeat the full upstream compile or historical corrective
+readback. No physical tablet was tested. See the PR for full CI, independent
+review, skips and file evidence. Owner approval, anonymous readback at
+publication and weekly monitoring remain required. Preserve earlier
+source and stop affected delivery on failure. Keep private images on hold.

@@ -4,6 +4,14 @@
 [independent subagent review procedure](../licence-compliance-and-remediation.md#independent-licensing-review)
 for each candidate.
 
+## Proposed conventional rc.5
+
+The [RC.5 review](rc5-offline.md) covers a joint offline and source
+release of the unchanged RC.4 guest with an opt-in host API. Require
+independent review, reproducible archives, CI and protected owner approval.
+Keep the shared Pages demo and its source at RC.4. This decision does
+not clear private downstream builds, custom guests or prepared state.
+
 ## Current owner decision for rc.4 and retained versions
 
 On 2026-12-18 the owner adopted the [joint delivery policy](../licence-compliance-and-remediation.md#source-and-binary-delivery).
