@@ -1,0 +1,77 @@
+name: Verify and publish Browser Linux RC.5
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/rc5.yml'
+      - 'platform/rc5-release/**'
+      - 'platform/experiments/rc5-profile/**'
+      - 'templates/browser-linux/site/guest.mjs'
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Reviewed main commit
+        type: string
+        required: true
+      inventory:
+        description: Approved RC.5 inventory SHA-256
+        type: string
+        required: true
+      publish:
+        description: Publish the reviewed archives together as a GitHub prerelease
+        type: boolean
+        default: false
+  schedule:
+    - cron: '19 6 * * 2'
+
+permissions:
+  contents: read
+concurrency:
+  group: rc5-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: bash platform/rc5-release/verify.sh
+  release:
+    needs: check
+    if: >-
+      github.repository_id == '1497718558' && github.actor_id == '147713' &&
+      github.event_name == 'workflow_dispatch' && github.run_attempt == 1 &&
+      github.ref == 'refs/heads/main' && github.ref_protected &&
+      inputs.publish && inputs.revision == github.sha &&
+      inputs.inventory == '917c0ee64553bd4c022c7778777b78c5b8e5a77126f3d5bbba357968fd64a5a5'
+    environment: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      actions: read
+      deployments: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: bash platform/rc5-release/verify.sh
+      - name: Verify owner approval and publish the matched pair
+        run: python3 -B platform/rc5-release/publisher.py publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVIEWED_REVISION: ${{ inputs.revision }}
+          REVIEWED_INVENTORY: ${{ inputs.inventory }}
+          RELEASE_REQUESTED: ${{ inputs.publish }}
+  monitor:
+    if: github.repository_id == '1497718558' && github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: python3 -B platform/rc5-release/publisher.py verify
