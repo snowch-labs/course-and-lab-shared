@@ -77,9 +77,11 @@ or a failed CI run alone cannot withdraw a deployed site.
   downstream copies. The FAQ is interpretive guidance.
 - [LGPL 2.1 §§4 and 6](https://www.gnu.org/licenses/old-licenses/lgpl-2.1.en.html#section6)
   require separate consideration of the library and the combined work.
-  For internal libkmod assess §6(a) materials and §6(d) equivalent access
+  Where this version applies, assess §6(a) materials and §6(d) access
   from the same place for network delivery. A shared library replacement
-  test alone cannot establish that route.
+  test alone cannot establish that route. For [rc.4](rc4-offline.md),
+  the combined kmod tools use GPLv3 and the internal library uses
+  LGPLv3 with the relinking materials under §4(d)(0).
 - [GPLv3 §6(d)](https://www.gnu.org/licenses/gpl-3.0.en.html#section6)
   requires equivalent access in the same way through the same place at
   no further charge. It expressly permits another server with equivalent
