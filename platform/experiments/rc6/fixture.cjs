@@ -79,3 +79,25 @@ function complete(files, prefix) {
   }
 }
 module.exports.complete = complete;
+
+// Check the full read surface, including parts untouched by the smoke lesson.
+// The caller authenticates the profile and manifest before this local audit.
+function auditDisks(files, prefix, manifest) {
+  const inventory = createHash('sha256');
+  let count = 0;
+  for (const disk of ['base', 'c-dev']) {
+    const { size, parts } = manifest[disk];
+    assert.equal(parts.length, Math.ceil(size / manifest.chunk), disk + ' part count');
+    for (const [i, digest] of parts.entries()) {
+      const name = disk + '/' + i + '.bin';
+      const bytes = files.get(prefix + name);
+      assert.ok(bytes, 'Missing ' + name);
+      assert.equal(bytes.length, Math.min(manifest.chunk, size - i * manifest.chunk), name);
+      assert.equal(sha(bytes), digest, name);
+      inventory.update(digest + '  ' + name + '\n');
+      count++;
+    }
+  }
+  return { count, sha256: inventory.digest('hex') };
+}
+module.exports.auditDisks = auditDisks;

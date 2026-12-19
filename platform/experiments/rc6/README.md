@@ -73,3 +73,15 @@ Run `node --test ping.test.mjs` here and the loader suite in
 ../rc5-profile. The course benchmark checks network timing, recovery
 from a damaged state and real edits. Browser HTTP compression is
 independent of the inner state format and its SHA-256 verification.
+
+## Disk inventory before a release build
+
+After reconstructing missing blocks, run auditDisks on the complete
+in-memory map with the authenticated manifest. It checks every base
+and C disk part, including the short final blocks, before boot. The
+returned SHA-256 covers one line per part in disk and numeric order,
+with the lowercase digest, two spaces, the relative path and LF.
+Run `node fixture.test.cjs` to check rejection of missing, damaged and
+wrong-sized blocks. The digest describes the disk inventory alone.
+A future static build must repeat this check against the actual served
+files. The in-memory test does not establish availability on Pages.
