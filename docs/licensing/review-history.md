@@ -1338,3 +1338,20 @@ anonymous downloads remain pending. The owner must approve the protected
 run after CI and independent review. If public verification fails, suspend
 the bundle and keep source available. This change leaves licences, release
 inputs and separate Pages approval unchanged.
+
+### 2026-12-19 · Private Actions build and publication review
+
+The owner requested a new capture in Actions. This supersedes the manual
+handoff above. The [build](../../platform/rc6-build/capture.sh) uses a clean
+Debian container without external networking for compilation and capture.
+[Run 50506544803](https://github.com/snowch-labs/course-and-lab-shared/actions/runs/50506544803)
+rebuilt the same source archive and uploaded both files to a private draft.
+Both downloads matched the GitHub digests. The snapshot, its descriptor and
+the hosted profile binding changed. All other 1,218 inventory rows matched.
+
+The [publisher](../../platform/rc6-publish/publisher.py) checks that run,
+downloads the reviewed pair and verifies it before uploading to the original
+release draft. It applies the [new notes](../../platform/rc6-publish/RELEASE.md)
+when publishing. The owner must approve the exact candidate in GitHub after
+CI and independent review. Public download checks and separate course
+deployment remain pending. Keep source available if the binary is withdrawn.

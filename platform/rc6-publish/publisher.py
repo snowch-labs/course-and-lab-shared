@@ -19,13 +19,13 @@ from gate import require
 RELEASE = 'releases/489187822'
 TAG = 'v0.1.0-rc.6'
 TARGET = 'eddf6355cf85fdab4117fc96e790a96669b52a41'
-PIN = 'e282aad75fc9a262e5880dc7c83ab2933df952299c72ae73d29d6a34d1913822'
+PIN = '276e843dd874c572adc05724fdd22516ab1a744f5ab3a894520e3e51017df8a9'
 BODY = 'c54f734530887790bb422157bb2f0995ba59bc19e542551dbfb014eba98cbb8b'
 SOURCE = 'c-foundry-source.tar'
 BUNDLE = 'c-foundry-offline.tar'
 FILES = {
     SOURCE: (792360960, '136db836e44d3725e116380ac67da343e31785755ff3428015a96a10e7d8d54f'),
-    BUNDLE: (1096796160, '34c1b87754651f619e89022234fcf0963f9fe9f37298761225b4450e230c601c'),
+    BUNDLE: (1096796160, '8f81afd21f98acd9362fb1757c295f6ba5ca00f5aa047a59e8f8d2976f559eb6'),
 }
 BASE = f'https://github.com/{gate.REPO}/releases/download/{TAG}/'
 
@@ -54,47 +54,45 @@ def local(root):
             require(digest(stream) == FILES[SOURCE][1], 'Wrong source digest')
 
 
-class NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *args):
-        return None
+REVIEW = 'releases/489215664'
+RUN = 50506544803
+NOTES = Path(__file__).with_name('RELEASE.md').read_text().strip()
 
 
-def fetch_bundle(url, out):
-    # The signed URL is a release environment secret. Never forward GitHub credentials.
-    require(url.startswith('https://'), 'Missing private HTTPS bundle URL')
-    try:
-        with urllib.request.build_opener(NoRedirect).open(url, timeout=300) as response:
-            size = FILES[BUNDLE][0]
-            require(response.status == 200 and response.headers.get('Content-Length') == str(size),
-                    'Unexpected staging response')
-            while chunk := response.read(1024 * 1024):
-                require(out.tell() + len(chunk) <= size, 'Oversized bundle')
-                out.write(chunk)
-    except Exception:
-        raise SystemExit('Private bundle download failed') from None
+def review_assets():
+    run = gate.api(f'actions/runs/{RUN}')
+    require(run['conclusion'] == 'success' and run['event'] == 'workflow_dispatch'
+            and run['run_attempt'] == 1 and run['actor']['id'] == gate.OWNER
+            and run['head_sha'] == 'dd7df4dbd6650982b901dea9a7b82c0524bba018', 'Unverified capture run')
+    row = gate.api(REVIEW)
+    require(row['id'] == 489215664 and row['draft'] is True and row['prerelease'] is True
+            and row['tag_name'] == f'rc6-review-{RUN}' and row['target_commitish'] == TARGET
+            and row['body'] == 'Do not publish. Inventory SHA-256 ' + PIN, 'Wrong review draft')
+    files = {a['name']: a for a in row['assets']}
+    require(len(row['assets']) == len(FILES) and files.keys() == FILES.keys(), 'Incomplete review pair')
+    for name, asset in files.items():
+        size, pin = FILES[name]
+        require(type(asset['id']) is int and asset['id'] > 0 and asset['state'] == 'uploaded'
+                and asset['size'] == size and asset['digest'] == 'sha256:'+pin, 'Review asset changed')
+    return files
 
 
 def stage(root):
-    present = authorize()
+    authorize()
     root.mkdir(mode=0o700)
-    with (root/BUNDLE).open('xb') as out:
-        if BUNDLE in present:
-            row = state()
-            validate(row)
-            asset = next(a for a in row['assets'] if a['name'] == BUNDLE)
-            require(type(asset['id']) is int and asset['id'] > 0, 'Invalid bundle ID')
+    for name, asset in review_assets().items():
+        with (root/name).open('xb') as out:
             subprocess.run(['gh', 'api', '-H', 'Accept: application/octet-stream',
                             f"repos/{gate.REPO}/releases/assets/{asset['id']}"], stdout=out, check=True)
-        else:
-            fetch_bundle(os.environ.get('RC6_BUNDLE_URL', ''), out)
     local(root)
 
 
-def validate(row, draft=True):
+def validate(row, draft=True, suspended=False):
+    body = row['body'].strip().replace('\r\n', '\n')
     require(row['id'] == 489187822 and row['target_commitish'] == TARGET
             and row['tag_name'] == TAG and row['draft'] is draft and row['prerelease'] is True
             and row['name'] == 'Browser Linux v0.1.0-rc.6 · C Foundry first program'
-            and hashlib.sha256(row['body'].strip().replace('\r\n', '\n').encode()).hexdigest() == BODY,
+            and (hashlib.sha256(body.encode()).hexdigest() == BODY if draft else body == NOTES),
             'Release metadata changed')
     seen = set()
     for a in row['assets']:
@@ -103,7 +101,7 @@ def validate(row, draft=True):
                 and a['size'] == FILES[name][0] and a['digest'] == 'sha256:'+FILES[name][1]
                 and (draft or a['browser_download_url'] == BASE+name), 'Unexpected release asset')
         seen.add(name)
-    require(draft or seen == set(FILES), 'Incomplete public release')
+    require(draft or suspended or seen == set(FILES), 'Incomplete public release')
     return seen
 
 
@@ -158,7 +156,7 @@ def suspend(bundle_id):
         subprocess.run(['gh', 'api', '-X', 'DELETE',
                         f'repos/{gate.REPO}/releases/assets/{bundle_id}'], check=True)
     row = state()
-    require(not row['draft'] and validate(row | dict(draft=True)) == {SOURCE},
+    require(not row['draft'] and validate(row, draft=False, suspended=True) == {SOURCE},
             'Could not confirm binary suspension and source retention')
     print('Binary suspended. Complete source retained.', flush=True)
 
@@ -170,7 +168,7 @@ def transition():
     require(type(bundle_id) is int and bundle_id > 0, 'Missing bundle ID')
     try:
         try:
-            delivery.write('PATCH', RELEASE, dict(draft=False, prerelease=True, make_latest='false'))
+            delivery.write('PATCH', RELEASE, dict(draft=False, prerelease=True, body=NOTES, make_latest='false'))
         except (OSError, subprocess.CalledProcessError, ValueError):
             # A lost response can mean GitHub already published. Never repeat the mutation.
             if state()['draft']:

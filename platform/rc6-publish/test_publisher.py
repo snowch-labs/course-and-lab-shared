@@ -13,6 +13,9 @@ class Tests(unittest.TestCase):
             self.row['assets'].append(dict(id=len(self.row["assets"])+1, name=name, size=size, digest='sha256:'+pin,
                                            state='uploaded', browser_download_url=p.BASE+name))
         change = patch.object(p, 'BODY', p.hashlib.sha256(b'reviewed').hexdigest())
+        notes = patch.object(p, 'NOTES', 'published')
+        notes.start()
+        self.addCleanup(notes.stop)
         change.start()
         self.addCleanup(change.stop)
 
@@ -29,7 +32,7 @@ class Tests(unittest.TestCase):
             p.validate(self.row | dict(assets=self.row['assets']*2))
 
     def test_public_requires_both_files(self):
-        public = self.row | dict(draft=False)
+        public = self.row | dict(draft=False, body='published')
         p.validate(public, False)
         with self.assertRaises(SystemExit):
             p.validate(public | dict(assets=public['assets'][:1]), False)
@@ -54,7 +57,7 @@ class Tests(unittest.TestCase):
             p.authorize()
 
     def test_lost_publication_response(self):
-        public = self.row | dict(draft=False)
+        public = self.row | dict(draft=False, body='published')
         with patch.object(p.delivery, 'write', side_effect=OSError) as write, \
                 patch.object(p, 'state', side_effect=[self.row, public, public]), \
                 patch.object(p.gate, 'api', return_value={'object':{'sha':p.TARGET}}), \
@@ -71,7 +74,7 @@ class Tests(unittest.TestCase):
         remove.assert_not_called()
 
     def test_failed_download_suspends_only_bundle(self):
-        public = self.row | dict(draft=False)
+        public = self.row | dict(draft=False, body='published')
         broken = public | dict(assets=[public['assets'][0], public['assets'][1] | dict(digest=None)])
         retained = public | dict(assets=public['assets'][:1])
         with patch.object(p.delivery, 'write') as write, patch.object(p.subprocess, 'run') as remove, \
@@ -84,25 +87,22 @@ class Tests(unittest.TestCase):
         self.assertTrue(remove.call_args.args[0][-1].endswith('/assets/2'))
 
     def test_unconfirmed_removal_or_lost_source_fails(self):
-        public = self.row | dict(draft=False)
+        public = self.row | dict(draft=False, body='published')
         for assets in (public['assets'], []):
             with patch.object(p, 'state', side_effect=[public, public | dict(assets=assets)]), \
                     patch.object(p.subprocess, 'run'), self.assertRaises(SystemExit):
                 p.suspend(2)
 
-    def test_missing_or_insecure_staging(self):
-        for url in ('', 'http://example.org/bundle', 'file:///tmp/bundle'):
-            with self.assertRaises(SystemExit):
-                p.fetch_bundle(url, None)
-
-    def test_bad_staging_response(self):
-        import io
-        with patch.object(p.urllib.request, 'build_opener') as opener:
-            response = opener.return_value.open.return_value.__enter__.return_value
-            response.status = 200
-            response.headers = {'Content-Length': '1'}
-            with self.assertRaises(SystemExit):
-                p.fetch_bundle('https://example.org/bundle', io.BytesIO())
+    def test_private_review_pair(self):
+        run = dict(conclusion='success', event='workflow_dispatch', run_attempt=1,
+                   actor={'id': p.gate.OWNER}, head_sha='dd7df4dbd6650982b901dea9a7b82c0524bba018')
+        row = self.row | dict(id=int(p.REVIEW.split('/')[1]), tag_name=f'rc6-review-{p.RUN}',
+                              body='Do not publish. Inventory SHA-256 ' + p.PIN)
+        with patch.object(p.gate, 'api', side_effect=[run, row]):
+            self.assertEqual(set(p.review_assets()), set(p.FILES))
+        for change in [dict(assets=[]), dict(draft=False), dict(body='wrong')]:
+            with patch.object(p.gate, 'api', side_effect=[run, row | change]), self.assertRaises(SystemExit):
+                p.review_assets()
 
     def test_empty_draft_upload_order(self):
         with patch.object(p, 'local'), patch.object(p, 'authorize',
