@@ -143,7 +143,7 @@ async function create(name, root, onError, {signal: owner, compilerEvents = fals
       : file('boot.cpio');
     const [js, wasm, bios, vga, linux, initrd] = await Promise.all([
       ...['libv86.mjs','v86.wasm','seabios.bin','vgabios.bin'].map(file),
-      ...(prepared ? [prepared, null] : [file('linux.bin'), initialDisk()]),
+      ...(prepared ? [prepared(), null] : [file('linux.bin'), initialDisk()]),
       ...(!prepared && name === 'c-dev' ? packs.boot.map(install) : []),
     ]);
     signal.throwIfAborted();
@@ -283,12 +283,20 @@ export async function tryPrepared(root, onError, owner, spec, initialize, image)
         spec.machine !== machineKey(image) || !Number.isSafeInteger(spec.bytes) ||
         spec.bytes < 1 || spec.bytes > 32*1024*1024 || !/^[a-f0-9]{64}$/.test(spec.sha256))
       throw Error('Incompatible state');
-    const body = await receive(new URL('prepared.gz',directory),spec.bytes,signal);
-    await check(body,spec.sha256);
-    signal.throwIfAborted();
-    const state = await inflateState(body,spec.raw);
+    const raw = spec.encoding === 'raw';
+    if (raw ? spec.bytes !== spec.raw : ![undefined,'gzip'].includes(spec.encoding))
+      throw Error('Invalid snapshot format');
+    const loadState = async () => {
+      const body = await receive(new URL(raw ? 'prepared.bin' : 'prepared.gz',directory),spec.bytes,signal);
+      await check(body,spec.sha256);
+      signal.throwIfAborted();
+      return raw ? body : inflateState(body,spec.raw);
+    };
+    // In parallel mode create starts the state read alongside its verified machine files.
+    // Promise.all must complete before any emulator code runs.
+    const state = spec.parallel === true ? null : await loadState();
     vm = await create('c-dev',root,error=>admitted ? onError(error) : cancel(),
-      {signal,compilerEvents:true},state);
+      {signal,compilerEvents:true},state ? () => state : loadState);
     await Promise.race([vm.loaded,aborted]);
     signal.throwIfAborted();
     await initialize(vm,signal);
