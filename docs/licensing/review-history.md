@@ -1322,3 +1322,42 @@ the MIT notice. No RC.4 inventory or distribution decision changes.
 The owner selected the RC.4 paired archive model for RC.6. Keep public
 distribution pending independent review and explicit approval. Record
 candidate hashes, checks, gaps and the responsible operator in the PR.
+
+### 2026-12-19 · RC.6 publication handoff
+
+The [manual publisher](../../.github/workflows/rc6-publish.yml) uses the sealed
+C Foundry first-program bundle. A new capture would invalidate the reviewed
+hashes. The owner can stage that bundle on the private draft or supply a
+short-lived, read-only HTTPS link in the release environment secret
+`RC6_BUNDLE_URL`. Keep staging private and expire the link after use.
+
+The [publisher](../../platform/rc6-publish/publisher.py) checks the bundle,
+web inventory and embedded source before uploading any missing files.
+Local checks matched the sealed pair and draft metadata. Live uploads and
+anonymous downloads remain pending. The owner must approve the protected
+run after CI and independent review. If public verification fails, suspend
+the bundle and keep source available. This change leaves licences, release
+inputs and separate Pages approval unchanged.
+
+### 2026-12-19 · Private Actions build and publication review
+
+The owner requested a new capture in Actions. This supersedes the manual
+handoff above. The [build](../../platform/rc6-build/capture.sh) uses a clean
+Debian container without external networking for compilation and capture.
+[Run 50506544803](https://github.com/snowch-labs/course-and-lab-shared/actions/runs/50506544803)
+rebuilt the same source archive and uploaded both files to a private draft.
+Both downloads matched the GitHub digests. The snapshot, its descriptor and
+the hosted profile binding changed. All other 1,218 inventory rows matched.
+
+The [publisher](../../platform/rc6-publish/publisher.py) checks that run,
+downloads the reviewed pair and verifies it before uploading to the original
+release draft. It applies the [new notes](../../platform/rc6-publish/RELEASE.md)
+when publishing. The owner must approve the exact candidate in GitHub after
+CI and independent review. Public download checks and separate course
+deployment remain pending. Keep source available if the binary is withdrawn.
+
+Run 50506544803 ran once from the `feature/rc6-build` branch at commit
+`dd7df4d` to test the capture. The publisher accepts only that run and its
+two digests. Any later capture must run from protected `main` and wait for
+the owner's approval in the `release` environment. A later capture produces
+new hashes, which need a new review and new publisher pins.

@@ -1,0 +1,58 @@
+name: Publish reviewed rc.6 offline release
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Reviewed publisher commit on main
+        required: true
+        type: string
+      inventory:
+        description: Approved rc.6 inventory SHA-256
+        required: true
+        type: string
+      publish:
+        description: Publish both reviewed archives together on the existing rc.6 draft
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+concurrency:
+  group: v64-rc6-publication
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      github.repository_id == '1497718558' && github.actor_id == '147713' &&
+      github.event_name == 'workflow_dispatch' && github.run_attempt == 1 &&
+      github.ref == 'refs/heads/main' && github.ref_protected &&
+      inputs.publish && inputs.revision == github.sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    environment: release
+    permissions:
+      contents: write
+      actions: read
+      deployments: read
+    env:
+      REVIEWED_REVISION: ${{ inputs.revision }}
+      REVIEWED_INVENTORY: ${{ inputs.inventory }}
+      RELEASE_REQUESTED: ${{ inputs.publish }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check owner approval, reviewed main and draft
+        run: python3 -B platform/rc6-publish/publisher.py check
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Recover the reviewed pair without recapturing guest state
+        run: python3 -B platform/rc6-publish/publisher.py stage
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Verify both archives and publish together
+        run: python3 -B platform/rc6-publish/publisher.py publish
+        env:
+          GH_TOKEN: ${{ github.token }}

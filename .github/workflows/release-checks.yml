@@ -4,6 +4,14 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      capture:
+        description: Build a private RC.6 review draft
+        type: boolean
+        default: false
+      revision:
+        description: Exact workflow commit for a private capture
+        type: string
 
 permissions:
   contents: read
@@ -20,6 +28,9 @@ jobs:
         with:
           node-version: '24'
       - run: |
+          python3 -B -m unittest discover -s platform/rc6-publish
+          bash -n platform/rc6-build/capture.sh
+          python3 -B -m unittest discover -s platform/rc6-build
           node --check platform/experiments/rc6/isolation.cjs
           node --test platform/experiments/rc5-profile/*.test.mjs platform/experiments/rc6/*.test.*
   scope:
@@ -42,7 +53,7 @@ jobs:
             git diff --no-renames --name-only -z "$BASE" HEAD > "$RUNNER_TEMP/changed"
             while IFS= read -r -d '' path; do
               case "$path" in
-                .github/workflows/*|pages/*|platform/rc4-publish/*|platform/fast-ci/*|platform/fast-release/*|platform/experiments/*|platform/distribution/*|platform/corrections/*|platform/source-release/*|platform/binary-release/*|platform/correspondence/*|platform/profiles/*|platform/c-dev/*|templates/browser-linux/*|templates/minimal-lab/tests/package*.json|LICENSE)
+                .github/workflows/*|pages/*|platform/rc4-publish/*|platform/rc6-publish/*|platform/rc6-build/*|platform/fast-ci/*|platform/fast-release/*|platform/experiments/*|platform/distribution/*|platform/corrections/*|platform/source-release/*|platform/binary-release/*|platform/correspondence/*|platform/profiles/*|platform/c-dev/*|templates/browser-linux/*|templates/minimal-lab/tests/package*.json|LICENSE)
                   production=true ;;
               esac
             done < "$RUNNER_TEMP/changed"
@@ -174,3 +185,43 @@ jobs:
         working-directory: platform/distribution
         run: |
           python3 release.py --review /mnt/v64/review --guest-cache /mnt/v64/cache
+  rc6-capture:
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.capture &&
+      github.repository_id == '1497718558' && github.actor_id == '147713' &&
+      github.run_attempt == 1 && inputs.revision == github.sha &&
+      github.ref == 'refs/heads/main' && github.ref_protected
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: snowch-labs/c-foundry
+          ref: 886723c2250fbc7890c72f9750dee31d0ef023b4
+          path: course
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: 216e43d5f68d7645f1b9d15c6faae065f0214144
+          path: course/.work/shared
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: eddf6355cf85fdab4117fc96e790a96669b52a41
+          path: runtime
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '24'
+      - name: Capture and test the paired course on a fresh runner
+        run: bash platform/rc6-build/capture.sh
+      - name: Upload only to a new private review draft
+        run: python3 -B platform/rc6-build/draft.py
+        env:
+          GH_TOKEN: ${{ github.token }}
