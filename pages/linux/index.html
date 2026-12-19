@@ -38,7 +38,7 @@ int main(void) {
     return 0;
 }
 </textarea>
-<div id="edit-help" class="note">Tab adds four spaces or indents selected lines. Use ⇤ or Shift+Tab to outdent. Press Escape to leave the text area. More shows extra symbols and bracket tools.</div>
+<div id="edit-help" class="note">Tab adds four spaces or indents selected lines. Use ⇤ or Shift+Tab to outdent. Press Escape to move from the text area to the keys. On short screens, tap More, then Next to find symbols, cursor controls and bracket tools. Back restores the first row.</div>
 <div id="draft" role="status"></div>
 <div class="actions"><button id="compile" disabled>Compile and run</button><span id="hint">GCC · C17</span></div>
 </section>
@@ -49,7 +49,7 @@ int main(void) {
 <form><span aria-hidden="true">$</span><input id="command" maxlength="2048" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="uname -a" disabled><button id="send" disabled>Run</button></form>
 </section>
 </div>
-<p>Each command starts a fresh Bash process in <code>/tmp/lab</code>. Files stay between commands. Try <code>ls -l</code> or <code>cat hello.c</code> after compiling. Tap ↑ or ↓ to recall commands. Tap Tab after a simple command or filename prefix, such as <code>cat hel</code> after compiling. Tap a match if several appear. On a keyboard use Alt+/ for completion and Tab to move focus. Ctrl+C asks the running program to stop. Expand fills the screen with Bash.</p>
+<p>Each command starts a fresh Bash process in <code>/tmp/lab</code>. Files stay between commands. Try <code>ls -l</code> or <code>cat hello.c</code> after compiling. Tap ↑ or ↓ to recall commands. Tap Tab after a simple command or filename prefix, such as <code>cat hel</code> after compiling. Tap a match if several appear. On a keyboard use Alt+/ for completion and Tab to move focus. Ctrl+C asks the running program to stop. On short screens, More shows shell symbols and Clear. Back restores history and Tab. Expand fills the screen with Bash.</p>
 <p><strong>Try a prediction.</strong> After a successful build, edit the greeting without compiling again. What will <code>./hello</code> print? Check it in Bash, then compile again.</p>
 <details class="architecture">
 <summary>How Linux runs in this tab</summary>

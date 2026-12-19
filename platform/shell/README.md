@@ -300,3 +300,16 @@ symbols, optional paired brackets and a matching bracket action. Matching
 skips simple C comments and literals and is a navigation aid, not a parser.
 Line numbers count unwrapped source lines for compiler diagnostics.
 The [Pages checks](../../pages/README.md) exercise the editor with GCC.
+
+### Short screens
+
+With 540 CSS pixels of visible height or less, both tools use one row of
+keys. The controls respond to visual viewport changes, including a software
+keyboard that reduces the visible area. In the editor use More, then Next
+to cycle through symbols, cursor and indentation controls, and bracket
+tools. Back returns to the main keys. Escape moves focus from the textarea
+to the visible keys. Escape from a key closes the expanded editor.
+
+In Bash, More switches history, completion and slash to shell symbols
+and changes Copy to Clear. Ctrl+C stays available on both rows while a
+command can be interrupted. Back restores the main controls.

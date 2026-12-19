@@ -26,7 +26,7 @@ export function attachTerminal({panel, input, output, complete, interrupt}) {
     return b;
   }
 
-  button(heading, 'Copy', async () => {
+  const copy = button(heading, 'Copy', async () => {
     try {
       await navigator.clipboard.writeText(output.textContent);
       feedback.textContent = 'Output copied.';
@@ -39,10 +39,16 @@ export function attachTerminal({panel, input, output, complete, interrupt}) {
       feedback.textContent = 'Output selected. Use your device’s Copy command.';
     }
   });
-  button(heading, 'Clear', () => {
+  const clear = button(heading, 'Clear', () => {
     output.textContent = '';
     feedback.textContent = '';
   });
+  let compact = false, alternate = false;
+  const more = button(heading, 'More', () => {
+    alternate = !alternate;
+    renderKeys();
+  });
+  more.onpointerdown = event => event.preventDefault();
   const dialog = document.createElement('dialog');
   dialog.className = 'terminal-screen';
   dialog.setAttribute('aria-label', 'Terminal');
@@ -69,6 +75,12 @@ export function attachTerminal({panel, input, output, complete, interrupt}) {
 
   function fit() {
     const view = window.visualViewport;
+    const short = (view?.height ?? innerHeight) <= 540;
+    if (short !== compact) {
+      compact = short;
+      alternate = false;
+      renderKeys();
+    }
     if (dialog.open && view) {
       dialog.style.height = view.height + 'px';
       dialog.style.top = view.offsetTop + 'px';
@@ -82,7 +94,10 @@ export function attachTerminal({panel, input, output, complete, interrupt}) {
     }
   }
   input.addEventListener('focus', fit);
-  window.visualViewport?.addEventListener('resize', fit);
+  (window.visualViewport || window).addEventListener('resize', fit);
+  window.visualViewport?.addEventListener('scroll', () => {
+    if (dialog.open) dialog.style.top = window.visualViewport.offsetTop + 'px';
+  });
 
   const previous = button(keys, '↑', () => recall(-1));
   const next = button(keys, '↓', () => recall(1));
@@ -102,6 +117,29 @@ export function attachTerminal({panel, input, output, complete, interrupt}) {
     }
     input.focus();
   }));
+
+  const names = ['Slash', 'Hyphen', 'Pipe', 'Tilde', 'Greater than'];
+  symbols.forEach((b, i) => b.setAttribute('aria-label', names[i] + ' (' + b.textContent + ')'));
+  const [slash, dash, pipe, tilde, redirect] = symbols;
+  function renderKeys() {
+    copy.hidden = alternate;
+    clear.hidden = compact && !alternate;
+    more.hidden = !compact;
+    more.textContent = alternate ? 'Back' : 'More';
+    more.setAttribute('aria-expanded', String(alternate));
+    punctuation.hidden = compact;
+    keys.classList.toggle('terminal-compact', compact);
+    if (!compact) {
+      keys.replaceChildren(previous, next, tab, stop);
+      punctuation.replaceChildren(...symbols);
+    } else if (alternate) {
+      keys.replaceChildren(dash, pipe, tilde, redirect, stop);
+    } else {
+      keys.replaceChildren(previous, next, tab, slash, stop);
+    }
+  }
+  renderKeys();
+  fit();
 
   function update() {
     previous.disabled = input.disabled || !cursor;
@@ -193,6 +231,8 @@ export function attachTerminal({panel, input, output, complete, interrupt}) {
       history.length = cursor = 0;
       input.value = draft = feedback.textContent = '';
       running = false;
+      alternate = false;
+      renderKeys();
       if (dialog.open) shrink();
       update();
     }
