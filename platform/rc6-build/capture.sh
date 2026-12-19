@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 set -euo pipefail
 umask 077
-export SHARED="$PWD/runtime" CHROMIUM="$(command -v google-chrome)"
+export SHARED="$PWD/runtime"
 cd course
 test "$(git rev-parse HEAD)" = 886723c2250fbc7890c72f9750dee31d0ef023b4
 test "$(git -C "$SHARED" rev-parse HEAD)" = eddf6355cf85fdab4117fc96e790a96669b52a41
@@ -23,25 +23,36 @@ while read -r pin name; do
   curl -qfsS --retry 3 --max-time 120 "https://deb.debian.org/debian/pool/main/$file" -o "$REVIEW_INPUTS/$name"
   echo "$pin  $REVIEW_INPUTS/$name" | sha256sum --strict -c -
 done < experiments/rc6/static/inputs.sha256
-# Only the compiler needs Debian. Keep the browser and release credentials outside.
-docker run --rm -v "$PWD/experiments/rc6/static:/kit:ro" \
-  -v "$SHARED/platform/experiments/rc5-profile/session.c:/session.c:ro" \
-  -v "$REVIEW_INPUTS:/inputs:ro" -v "$PWD/.work:/work" \
-  debian@sha256:110eb7328fd5fe79e6ffe98b9049db1d444f645f6978f5b3575aefdf998d4dea \
-  bash -euc 'apt-get update -qq
-    apt-get install --no-install-recommends -qy gcc-14=14.2.0-19 gcc libc6-dev make patch python3 bzip2 xz-utils
-    bash /kit/rebuild.sh /inputs /work/tools /session.c >/tmp/compiler.log
+# Keep compilation and clean capture offline with Debian's original licence texts.
+docker build -t rc6-tools - <<'DOCKER'
+FROM debian@sha256:110eb7328fd5fe79e6ffe98b9049db1d444f645f6978f5b3575aefdf998d4dea
+RUN apt-get update -qq && apt-get install --no-install-recommends -qy gcc-14=14.2.0-19 gcc libc6-dev make patch python3 bzip2 xz-utils chromium
+DOCKER
+docker run --rm --network none --user "$(id -u):$(id -g)" \
+  -v "$PWD:$PWD" -w "$PWD" -v "$SHARED:$SHARED:ro" -v /dev/shm:/dev/shm \
+  -v "$(command -v node):/usr/local/bin/node:ro" -e HOME=/tmp \
+  -e NODE_PATH -e REVIEW_INPUTS -e HELPER -e TCC -e SHARED rc6-tools bash -euc '
+    umask 077
+    chromium --version
+    sha256sum /usr/share/common-licenses/{GPL-2,LGPL-2,LGPL-2.1}
+    bash experiments/rc6/static/rebuild.sh "$REVIEW_INPUTS" "$PWD/.work/tools" \
+      "$SHARED/platform/experiments/rc5-profile/session.c" >/tmp/compiler.log
     tail -2 /tmp/compiler.log
-    chown -R "$(stat -c %u:%g /work)" /work/tools'
+    node experiments/rc6/bench.cjs +staged static >.work/private.jsonl
+  '
+export CHROMIUM="$(command -v google-chrome)"
 google-chrome --version
-node experiments/rc6/bench.cjs +staged static >.work/private.jsonl
 record=$(tail -1 .work/private.jsonl)
 dir=$(jq -er .dir <<<"$record")
 pin=$(jq -er .sha256 <<<"$record")
 node experiments/rc6/static/check.cjs "$dir" "$pin"
 # Only the capture, descriptor and matching hosted binding vary.
 fixed=$(grep -vE '  c-foundry/linux/site/(prepared\.gz|trial\.mjs|profile-data\.mjs)$' "$dir/SHA256SUMS" | sha256sum)
-test "${fixed%% *}" = 1866c81ba0712fcb6652898f170f266396858cc30dbe797adeaca382999f5407
+if [[ "${fixed%% *}" != 1866c81ba0712fcb6652898f170f266396858cc30dbe797adeaca382999f5407 ]]; then
+  grep -E '  c-foundry/(index.html|chapters/|review/)' "$dir/SHA256SUMS"
+  echo "Unexpected fixed inventory $fixed" >&2
+  exit 1
+fi
 node - "$dir/web/c-foundry/linux/site" "$record" <<'JS'
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
