@@ -60,3 +60,5 @@ For shell changes run the [shell checks](platform/shell/README.md). For release 
 [protected verification](platform/distribution/RELEASE.md). Record actual evidence, gaps and
 human decisions in the PR. Keep published versions immutable. Obtain explicit owner approval
 for merging, publishing binaries, changing visibility or deploying a site separately.
+For a release made by the [release pipeline](platform/release/README.md), the owner's approval
+to merge the manifest change is also the approval to publish it.
