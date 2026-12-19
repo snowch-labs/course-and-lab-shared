@@ -40,3 +40,13 @@ class ReviewDraft(unittest.TestCase):
                 with patch.dict(os.environ, env | {key: 'wrong'}), self.assertRaises(SystemExit):
                     draft.main()
             write.assert_not_called()
+
+    def test_capture_needs_protected_main_and_owner_approval(self):
+        checks = Path(__file__).resolve().parents[2]/'.github/workflows/release-checks.yml'
+        job = checks.read_text().split('\n  rc6-capture:\n', 1)[1]
+        rule, rest = job.split('\n    runs-on:', 1)
+        self.assertIn("github.ref == 'refs/heads/main' && github.ref_protected", rule)
+        self.assertNotIn('feature/', rule)
+        self.assertNotIn('||', rule)
+        self.assertIn('\n    environment: release\n', rest.split('\n    steps:', 1)[0])
+

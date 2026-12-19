@@ -1355,3 +1355,9 @@ release draft. It applies the [new notes](../../platform/rc6-publish/RELEASE.md)
 when publishing. The owner must approve the exact candidate in GitHub after
 CI and independent review. Public download checks and separate course
 deployment remain pending. Keep source available if the binary is withdrawn.
+
+Run 50506544803 ran once from the `feature/rc6-build` branch at commit
+`dd7df4d` to test the capture. The publisher accepts only that run and its
+two digests. Any later capture must run from protected `main` and wait for
+the owner's approval in the `release` environment. A later capture produces
+new hashes, which need a new review and new publisher pins.
