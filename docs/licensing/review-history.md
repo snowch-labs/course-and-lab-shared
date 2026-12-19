@@ -1361,3 +1361,25 @@ Run 50506544803 ran once from the `feature/rc6-build` branch at commit
 two digests. Any later capture must run from protected `main` and wait for
 the owner's approval in the `release` environment. A later capture produces
 new hashes, which need a new review and new publisher pins.
+
+## 2026-12-19 · Release on merge
+
+The owner chose on 2026-12-19 to make the merge of a reviewed pull request
+to `main` the only approval for a release. The
+[release pipeline](../../platform/release/README.md) builds, checks,
+publishes and verifies the pair after the push checks pass. It uses no
+`release` environment approval, no workflow inputs and no copied hashes.
+Nobody sees the exact file bytes before they are public. The owner
+accepted this.
+
+A release is now a change to `platform/release/manifest.json` and a notes
+template. Licensing review, the independent review and any owner decision
+must be complete in the pull request before the merge. The pipeline
+still checks that the embedded source matches the standalone source and
+that the notes keep the trusted-code warning and the digests. If a public
+download fails, it withdraws the bundle and keeps the source.
+
+Main is protected by a ruleset with no required approvals and only the
+`preflight` check required. Tags have no protection. Anyone with write
+access can therefore publish. The pipeline is mock-tested only. RC.6 and
+earlier releases keep their own workflows and decisions.

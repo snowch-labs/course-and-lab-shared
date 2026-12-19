@@ -1,0 +1,14 @@
+{
+  "tag": "v0.1.0-rc.7",
+  "title": "Browser Linux v0.1.0-rc.7 · C Foundry first program",
+  "notes": "notes/example.md",
+  "course": {
+    "repository": "snowch-labs/c-foundry",
+    "revision": "886723c2250fbc7890c72f9750dee31d0ef023b4"
+  },
+  "assets": {
+    "source": "c-foundry-source.tar",
+    "offline": "c-foundry-offline.tar"
+  },
+  "expect": {}
+}
