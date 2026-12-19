@@ -39,9 +39,24 @@ record=$(tail -1 .work/private.jsonl)
 dir=$(jq -er .dir <<<"$record")
 pin=$(jq -er .sha256 <<<"$record")
 node experiments/rc6/static/check.cjs "$dir" "$pin"
-# Only the captured machine state and its descriptor may change.
-fixed=$(grep -vE '  c-foundry/linux/site/(prepared\.gz|trial\.mjs)$' "$dir/SHA256SUMS" | sha256sum)
-test "${fixed%% *}" = d561f164ba0fc9145377f2e6a583eb042d0c58716b4453622303831854f9c8ec
+# Only the capture, descriptor and matching hosted binding vary.
+fixed=$(grep -vE '  c-foundry/linux/site/(prepared\.gz|trial\.mjs|profile-data\.mjs)$' "$dir/SHA256SUMS" | sha256sum)
+test "${fixed%% *}" = 1866c81ba0712fcb6652898f170f266396858cc30dbe797adeaca382999f5407
+node - "$dir/web/c-foundry/linux/site" "$record" <<'JS'
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const sha = b => require('node:crypto').createHash('sha256').update(b).digest('hex');
+const read = name => fs.readFileSync(process.argv[2] + '/' + name);
+const spec = JSON.parse(process.argv[3]).descriptor;
+assert.equal(sha(read('prepared.gz')), spec.sha256);
+assert.equal(read('trial.mjs').toString(),
+  'export const spec=' + JSON.stringify(spec) + ',options={tiny:true,stdin:true};\n');
+const binding = JSON.stringify(['https://snowch-labs.github.io/c-foundry/linux/site/', spec]);
+const suffix = 'export const hosted=' + JSON.stringify(binding) + ';\n';
+const profile = read('profile-data.mjs').toString();
+assert.ok(profile.endsWith(suffix));
+assert.equal(sha(profile.slice(0, -suffix.length)), '64f9d1541740000eebfdb858a962a09c58c9d0cf2d2c8ccb454493c0fb237724');
+JS
 out=/dev/shm/rc6-sealed
 mkdir "$out"
 bash experiments/rc6/static/assemble.sh "$dir" "$pin" "$out"

@@ -28,6 +28,8 @@ jobs:
         with:
           node-version: '24'
       - run: |
+          bash -n platform/rc6-build/capture.sh
+          python3 -B -m unittest discover -s platform/rc6-build
           node --check platform/experiments/rc6/isolation.cjs
           node --test platform/experiments/rc5-profile/*.test.mjs platform/experiments/rc6/*.test.*
   scope:

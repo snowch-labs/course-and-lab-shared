@@ -1328,7 +1328,8 @@ candidate hashes, checks, gaps and the responsible operator in the PR.
 The owner requested a fresh private build on a disposable GitHub runner.
 The [capture script](../../platform/rc6-build/capture.sh) checks the existing
 compiler pins, corresponding source and every inventory row except the
-snapshot and its descriptor. Each capture needs new hashes and review.
+snapshot, descriptor and hosted binding. The descriptor and binding must
+match the captured state. Each capture needs new hashes and review.
 The [draft step](../../platform/rc6-build/draft.py) stages the pair together
 for review. It cannot approve it. Keep both drafts private until the owner
 selects a candidate after verification. Course deployment remains separate.
