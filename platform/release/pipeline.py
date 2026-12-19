@@ -6,7 +6,9 @@ workflow runs once the push checks for that commit pass. It needs no inputs
 and no further approval. See README.md.
 """
 import base64
+import contextlib
 import hashlib
+import html.parser
 import http.client
 import json
 import os
@@ -15,6 +17,7 @@ import re
 import subprocess
 import sys
 import tarfile
+import tempfile
 import time
 import urllib.request
 
@@ -29,9 +32,13 @@ WORKFLOW = '.github/workflows/release.yml'
 CHECKS = '.github/workflows/release-checks.yml'
 MANIFEST = 'platform/release/manifest.json'
 SEALED = Path('/dev/shm/release-sealed')
+PAIR = ('source.tar', 'offline.tar', 'SHA256SUMS')
 MARK = 'Do not publish. Release pipeline draft'
 WARNING = 'Use trusted code only'
 SECRETS = 'Keep secrets and sensitive work out of it.'
+# C Foundry's rule for the course home page, site/index.html at the course revision.
+HOME = ('Use trusted code only', 'Keep secrets out of the guest')
+LAUNCH = 'linux/site/index.html'
 BOT = 'github-actions[bot]'
 COMMIT = re.compile('[0-9a-f]{40}')
 DIGEST = re.compile('[0-9a-f]{64}')
@@ -47,6 +54,8 @@ ATTEMPTS = 8
 WAIT = 15
 READS = 7
 READ_WAIT = 10
+PROOF_TRIES = 3
+PROOF_WAIT = 10
 
 
 class Unsure(Exception):
@@ -109,12 +118,25 @@ def checkout():
     return subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=HERE).decode().strip()
 
 
-def checked(env, read):
-    """Release only the current head of main, and only after its push checks passed."""
+def merged(read, commit):
+    """The commit is on main of this repository."""
+    # ahead: main has the commit and more. identical: the commit is main.
+    return read(f'compare/{commit}...main')['status'] in ('ahead', 'identical')
+
+
+def checked(env, read, head=True):
+    """Run only for a commit on main whose push checks passed.
+
+    Building needs the current head of main. Verifying an earlier publication
+    does not, so a release whose run died after publication can be checked later.
+    """
     sha = identity(env)
     require(checkout() == sha, 'The checkout is not the commit being released')
-    require(read('commits/main')['sha'] == sha,
-            'main has moved on. The run for the new head of main will release it.')
+    if head:
+        require(read('commits/main')['sha'] == sha,
+                'main has moved on. The run for the new head of main will release it.')
+    else:
+        require(merged(read, sha), 'The commit is not on main')
     rows = read(f'actions/workflows/release-checks.yml/runs?branch=main&event=push&head_sha={sha}')
     rows = rows['workflow_runs']
     expected = dict(head_sha=sha, head_branch='main', event='push', path=CHECKS,
@@ -136,6 +158,98 @@ def on_main(m):
     status = upstream(f"repos/{course['repository']}/compare/{course['revision']}...main")['status']
     # ahead: main has the revision and more. identical: the revision is main.
     require(status in ('ahead', 'identical'), f"Course revision is not on main of {course['repository']}")
+
+
+def blob(m, path):
+    """A file of the course at the course revision."""
+    course = m['course']
+    found = upstream(f"repos/{course['repository']}/contents/{path}?ref={course['revision']}")
+    require(found.get('type', 'file') == 'file' and found['encoding'] == 'base64', 'Unexpected course file '+path)
+    return base64.b64decode(found['content'])
+
+
+class Visible(html.parser.HTMLParser):
+    """Text and link targets a reader sees without scripts: not in script, style, template or hidden."""
+    VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
+    CONCEALED = {'script', 'style', 'template'}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack, self.text, self.links = [], [], []
+
+    def hidden(self):
+        return any(concealed for _, concealed in self.stack)
+
+    def handle_starttag(self, tag, attrs):
+        concealed = tag in self.CONCEALED or any(name == 'hidden' for name, _ in attrs)
+        if tag == 'a' and not (concealed or self.hidden()):
+            self.links += [value for name, value in attrs if name == 'href']
+        if tag not in self.VOID:
+            self.stack.append((tag, concealed))
+
+    def handle_startendtag(self, tag, attrs):
+        # HTML ignores the slash, so <div hidden/> stays open.
+        self.handle_starttag(tag, attrs)
+
+    def handle_endtag(self, tag):
+        for i in range(len(self.stack)-1, -1, -1):
+            if self.stack[i][0] == tag:
+                del self.stack[i:]
+                return
+
+    def handle_data(self, data):
+        if not self.hidden():
+            self.text.append(' '.join(data.split()))
+
+
+def home(m):
+    """C Foundry refuses a release whose course home page lacks the warning or the guest link."""
+    page = Visible()
+    page.feed(blob(m, 'site/index.html').decode())
+    page.close()
+    for sentence in HOME:
+        require(any(sentence in text for text in page.text),
+                f'site/index.html must say "{sentence}" in visible static HTML')
+    require(LAUNCH in page.links, f'site/index.html must link to {LAUNCH} in visible static HTML')
+
+
+def harness(text):
+    """The shared revision that the course build pins as REV in its build.py."""
+    found = re.findall(r"^REV = '([0-9a-f]{40})'$", text, re.M)
+    require(len(found) == 1, 'Expected one REV line with a full commit in the course build.py')
+    return found[0]
+
+
+def pinned(m, read):
+    """The shared harness the course build uses must be on shared main."""
+    rev = harness(blob(m, 'build.py').decode())
+    require(merged(read, rev), f'The course build.py pins shared revision {rev}, which is not on main')
+    return rev
+
+
+def tree(git, revision):
+    """Hash site/ at the revision as C Foundry does: regular files only."""
+    files = {}
+    for entry in git('ls-tree', '-r', '-z', '--full-tree', revision, 'site').decode().split('\0'):
+        if entry:
+            meta, path = entry.split('\t', 1)
+            mode, kind, ident = meta.split()
+            require(kind == 'blob' and mode in ('100644', '100755'), 'Unexpected lesson entry '+path)
+            files[path.removeprefix('site/')] = hashlib.sha256(git('cat-file', 'blob', ident)).hexdigest()
+    return files
+
+
+def precheck(env, root=Path('course')):
+    """Before the long build: site/ matches course.sha256 and build.py pins the harness the plan checked."""
+    revision, expected = env.get('REVISION', ''), env.get('HARNESS', '')
+
+    def git(*args):
+        return subprocess.check_output(['git', '-C', str(root), *args])
+    require(git('rev-parse', 'HEAD').decode().strip() == revision, 'The course checkout is not the course revision')
+    require(tree(git, revision) == listing(git('show', revision+':course.sha256').decode()),
+            'site/ differs from course.sha256 at '+revision)
+    require(harness(git('show', revision+':build.py').decode()) == expected,
+            'The course build.py pins a different shared revision from the one the plan checked')
 
 
 def listing(data):
@@ -186,13 +300,6 @@ def tagged(read, tag):
     return [r for r in read('git/matching-refs/tags/'+tag) if r['ref'] == 'refs/tags/'+tag]
 
 
-def harness(path):
-    """The shared revision that the course build pins as REV in its build.py."""
-    found = re.findall(r"^REV = '([0-9a-f]{40})'$", Path(path).read_text(), re.M)
-    require(len(found) == 1, 'Expected one REV line with a full commit in the course build.py')
-    return found[0]
-
-
 def site(m):
     return f"https://snowch-labs.github.io/{m['course']['repository'].split('/')[1]}/linux/site/"
 
@@ -219,15 +326,17 @@ def fingerprints(bundle, inventory, m):
 
 def inspect(root, m):
     """Check the pair agrees with itself and with any pins in the manifest."""
-    for name in ('source.tar', 'offline.tar', 'SHA256SUMS'):
+    for name in PAIR:
         require((root/name).is_file() and not (root/name).is_symlink(), 'Missing '+name)
+    require(sorted(p.name for p in root.iterdir()) == sorted(PAIR), 'Unexpected files beside the pair')
     with (root/'source.tar').open('rb') as stream:
         source = digest(stream)
     with (root/'offline.tar').open('rb') as stream:
         offline = digest(stream)
     inventory = hashlib.sha256((root/'SHA256SUMS').read_bytes()).hexdigest()
     web = 'web/' + m['course']['repository'].split('/')[1] + '/'
-    layout = ('source.tar', 'SHA256SUMS', web+'index.html', *(web+'linux/site/'+n for n in VARIES[1:]))
+    layout = ('source.tar', 'SHA256SUMS', web+'index.html', web+LAUNCH,
+              *(web+'linux/site/'+n for n in VARIES[1:]))
     notices = (*NOTICES, *(web+'review/'+n for n in LICENCES))
     with tarfile.open(root/'offline.tar', 'r:') as bundle:
         members = {e.name: e for e in bundle.getmembers()}
@@ -237,6 +346,9 @@ def inspect(root, m):
         require(digest(bundle.extractfile('source.tar')) == source, 'Embedded source differs')
         require(digest(bundle.extractfile('SHA256SUMS')) == inventory, 'Embedded inventory differs')
         fixed, profile = fingerprints(bundle, (root/'SHA256SUMS').read_bytes(), m)
+        # C Foundry refuses a guest page that does not name this release's source.
+        require((base(m)+m['assets']['source']).encode() in bundle.extractfile(web+LAUNCH).read(),
+                f'{web+LAUNCH} must contain {base(m)+m["assets"]["source"]}')
     require(pins(m).get('source_sha256', source) == source, 'Source differs from the manifest pin')
     require(pins(m).get('fixed_inventory_sha256', fixed) == fixed,
             'Fixed inventory differs from the manifest pin')
@@ -301,34 +413,39 @@ def validate(row, m, c, sha, body, draft, suspended=False):
     require(seen == ({m['assets']['source']} if suspended else set(c['files'])), 'Incomplete release')
 
 
-def fetch(opener, url, size, pin):
-    with opener.open(url, timeout=120) as response:
+def fetch(opener, url, size, pin, path=None):
+    with opener.open(url, timeout=120) as response, \
+            (path.open('wb') if path else contextlib.nullcontext()) as out:
         require(response.status == 200, 'Unexpected download status')
         total, sha = 0, hashlib.sha256()
         while chunk := response.read(1024*1024):
             total += len(chunk)
             require(total <= size, 'Public file is too large: ' + url)
             sha.update(chunk)
+            if out:
+                out.write(chunk)
     if total < size:
         raise OSError('Download ended early')
     require(sha.hexdigest() == pin, 'Public bytes differ: ' + url)
 
 
-def anonymous(m, c):
+def anonymous(m, c, keep=None):
     """Download both public files without credentials and compare every byte.
 
-    Missing, slow and cut-off downloads are retried for several minutes.
-    Complete but different bytes fail at once.
+    Missing, slow and cut-off downloads are retried for several minutes. If
+    they still fail, that is an outage, not proof of a bad release. Complete
+    but different bytes fail at once. With keep, the files are saved there.
     """
     opener = urllib.request.build_opener(delivery.TrustedRedirect)
     for name, (size, pin) in c['files'].items():
         for attempt in range(1, ATTEMPTS+1):
             try:
-                fetch(opener, base(m)+name, size, pin)
+                fetch(opener, base(m)+name, size, pin, keep and keep/name)
                 break
             except (OSError, http.client.HTTPException) as error:
                 print(f'Download {attempt} of {name} failed: {error!r}', flush=True)
-                require(attempt < ATTEMPTS, f'Could not download {name} after {ATTEMPTS} attempts')
+                if attempt == ATTEMPTS:
+                    raise Unsure(f'Could not download {name} after {ATTEMPTS} attempts') from error
                 time.sleep(WAIT * attempt)
         print('Verified anonymous download', name, pin, flush=True)
 
@@ -377,19 +494,25 @@ def withdraw(read, m, rid):
 
 
 def guarded(read, m, rid, step):
-    """Run a step on a public release. On a definite failure withdraw the bundle and fail."""
+    """Run a step on a public release. Withdraw the bundle only on a definite failure.
+
+    A definite failure is a check in this file that got a wrong answer. No
+    answer, a download outage, cancellation or an unexpected error is not
+    proof of a bad release, so nothing is withdrawn and the tag stays usable
+    for a later check.
+    """
     try:
         step()
-    except Unsure:
-        # Withdrawing needs the same API that did not answer. A public bundle has its source beside it.
-        print('::error::Publication not confirmed and nothing withdrawn. Re-run the workflow to verify it.')
-        raise
-    except BaseException:
+    except SystemExit:
         try:
             withdraw(read, m, rid)
         except BaseException:
             print('::error::Owner action needed now. Check the bundle is withdrawn and the source is public.')
             raise
+        raise
+    except BaseException:
+        # Withdrawing may need the API that did not answer. A public bundle has its source beside it.
+        print('::error::Publication not confirmed and nothing withdrawn. Re-run the workflow to verify it.')
         raise
 
 
@@ -400,8 +523,27 @@ def summary(env, m, c, sha, heading):
         out.write(f"## {heading} {m['tag']}\n\n| File | Bytes | SHA-256 |\n|---|---|---|\n{rows}\n"
                   f"- Inventory SHA-256: {inventory}\n- Shared commit: `{sha}`\n"
                   f"- Course: `{m['course']['repository']}` at `{m['course']['revision']}`\n"
-                  f"- Release author: `{BOT}`. Consumers may also require the tag's commit on shared `main`"
-                  f" and a successful `{WORKFLOW}` run for it, with its `publish` job successful.\n")
+                  f"- Release author: `{BOT}`. Proof of origin: `{' '.join(proof('<file>', sha))}`"
+                  " succeeds for both files.\n")
+
+
+def proof(path, commit):
+    """C Foundry's proof of origin: GitHub attests the file came from release.yml on main at commit."""
+    return ['gh', 'attestation', 'verify', str(path), '--repo', REPO, '--signer-workflow', f'{REPO}/{WORKFLOW}',
+            '--source-ref', 'refs/heads/main', '--source-digest', commit, '--deny-self-hosted-runners']
+
+
+def attested(path, commit):
+    """Run C Foundry's attestation check on a file. A few tries cover a slow attestation API."""
+    for attempt in range(1, PROOF_TRIES+1):
+        result = subprocess.run(proof(path, commit), capture_output=True, text=True)
+        if result.returncode == 0:
+            print('Attestation verified for', path.name, 'at', commit, flush=True)
+            return
+        print(f'Attestation check {attempt} of {path.name} failed: {result.stderr.strip()}', flush=True)
+        if attempt < PROOF_TRIES:
+            time.sleep(PROOF_WAIT)
+    raise SystemExit(f'No attestation from {WORKFLOW} on main at {commit} for {path.name}')
 
 
 def emit(env, values):
@@ -419,17 +561,21 @@ def plan(env, read):
         emit(env, dict(action='none'))
         print('manifest.json is null. Nothing to release.')
         return
-    checked(env, read)
+    checked(env, read, head=False)
     on_main(m)
+    rev = ''
     if any(not r['draft'] for r in releases(read, m['tag'])):
         action = 'verify'
     else:
+        checked(env, read)
         require(not tagged(read, m['tag']), f"Tag {m['tag']} exists but has no published release")
         sample = dict(inventory='a'*64, files={n: [1, str(i)*64] for i, n in enumerate(m['assets'].values())})
         render(m, sample, '0'*40)
+        home(m)
+        rev = pinned(m, read)
         action = 'build'
     emit(env, dict(action=action, repository=m['course']['repository'], revision=m['course']['revision'],
-                   site=site(m),
+                   site=site(m), harness=rev,
                    fixed=pins(m).get('fixed_inventory_sha256', ''),
                    profile=pins(m).get('profile_sha256', ''),
                    source=pins(m).get('source_sha256', '')))
@@ -458,12 +604,69 @@ def recheck(env, read, m, row):
     require(all(pin in row['body'] for _, pin in files.values()), 'The notes do not state both digests')
     source = files[m['assets']['source']][1]
     require(pins(m).get('source_sha256', source) == source, 'Source differs from the manifest pin')
-    blob = read(f"contents/{MANIFEST}?ref={target['sha']}")
-    require(json.loads(base64.b64decode(blob['content'])) == m,
+    found = read(f"contents/{MANIFEST}?ref={target['sha']}")
+    require(json.loads(base64.b64decode(found['content'])) == m,
             'The tag does not point at a commit with this manifest')
     # A failed re-check only fails the run. It never withdraws a release that was verified when published.
-    anonymous(m, c)
+    with tempfile.TemporaryDirectory(dir=env.get('RUNNER_TEMP') or None) as temp:
+        anonymous(m, c, Path(temp))
+        # A release published by hand, even with the right author, has no attestation from this workflow.
+        for name in sorted(files):
+            attested(Path(temp)/name, target['sha'])
     summary(env, m, c, target['sha'], 'Verified')
+
+
+def action(env):
+    """The plan's decision. A pair built in this run is never treated as an earlier publication."""
+    chosen = env.get('ACTION')
+    require(chosen in ('build', 'verify'), 'Unexpected action')
+    require(chosen == 'build' or not env.get('CANDIDATE'), 'A pair was built but the plan chose to verify')
+    return chosen
+
+
+def incident(m, what):
+    """Someone else published or tagged the release while this run built it. Change nothing."""
+    print(f"::error::{m['tag']} {what} while this run built its own pair. Nothing was changed. "
+          'Find out who did it. If an earlier attempt of this run published it, use Re-run all jobs, '
+          'which only verifies it.', flush=True)
+    raise SystemExit(f"{m['tag']} {what}. Not publishing.")
+
+
+def untouched(read, m):
+    """The tag and every published release for it must still be absent. Return the drafts."""
+    rows = releases(read, m['tag'])
+    if any(not r['draft'] for r in rows):
+        incident(m, 'has a published release')
+    if tagged(read, m['tag']):
+        incident(m, 'exists as a tag')
+    return rows
+
+
+def prepare(env, read, root, m):
+    """Every check on the build path before anything changes. Read only."""
+    sha = checked(env, read)
+    rows = untouched(read, m)
+    for row in rows:
+        require(row['body'].startswith(MARK), f"Unexpected draft {row['id']} for {m['tag']}. Remove it by hand.")
+    c = candidate(env.get('CANDIDATE'), m)
+    require(inspect(root, m) == c, 'The downloaded pair differs from what the build job produced')
+    lessons((root/'SHA256SUMS').read_bytes(), m, reviewed(m))
+    return sha, rows, c, render(m, c, sha)
+
+
+def stage(env, read, root, subjects):
+    """Check the built pair and name its two files for the attestation step. Changes nothing on GitHub."""
+    identity(env)
+    m = load()
+    require(m is not None, 'Nothing to release')
+    if action(env) == 'verify':
+        print('Nothing was built. The publish step verifies', m['tag'], 'again.')
+        return
+    _, _, c, _ = prepare(env, read, root, m)
+    with open(subjects, 'x') as out:
+        for name, (_, pin) in sorted(c['files'].items()):
+            out.write(f'{pin}  {name}\n')
+    print('Attest', json.dumps(c['files'], sort_keys=True))
 
 
 def publish(env, read, root):
@@ -471,31 +674,30 @@ def publish(env, read, root):
     identity(env)
     m = load()
     require(m is not None, 'Nothing to release')
-    sha = checked(env, read)
-    rows = releases(read, m['tag'])
-    public = [r for r in rows if not r['draft']]
-    if public:
-        require(len(public) == 1, 'More than one published release for ' + m['tag'])
+    if action(env) == 'verify':
+        checked(env, read, head=False)
+        public = [r for r in releases(read, m['tag']) if not r['draft']]
+        require(len(public) == 1, f"Expected one published release for {m['tag']}, found {len(public)}")
         return recheck(env, read, m, public[0])
-    require(not tagged(read, m['tag']), f"Tag {m['tag']} exists but has no published release")
+    sha, rows, c, notes = prepare(env, read, root, m)
+    (root/'assets').mkdir()
+    for kind in ('source', 'offline'):
+        (root/(kind+'.tar')).rename(root/'assets'/m['assets'][kind])
+    # The attestation step ran before this one. Check it as C Foundry will, before anything is public.
+    for name in sorted(c['files']):
+        attested(root/'assets'/name, sha)
     for row in rows:
-        require(row['body'].startswith(MARK), f"Unexpected draft {row['id']} for {m['tag']}. Remove it by hand.")
         remove(f"releases/{row['id']}")
         print('Deleted draft', row['id'], 'from an earlier attempt', flush=True)
-    c = candidate(env.get('CANDIDATE'), m)
-    require(inspect(root, m) == c, 'The downloaded pair differs from what the build job produced')
-    lessons((root/'SHA256SUMS').read_bytes(), m, reviewed(m))
-    notes = render(m, c, sha)
     body = placeholder(env, c)
     rid = delivery.write('POST', 'releases', dict(tag_name=m['tag'], target_commitish=sha, draft=True,
                                                   prerelease=True, name=m['title'], body=body))['id']
     require(type(rid) is int and rid > 0, 'Unexpected draft')
-    (root/'assets').mkdir()
     for kind in ('source', 'offline'):
         path = root/'assets'/m['assets'][kind]
-        (root/(kind+'.tar')).rename(path)
         delivery.upload_asset(rid, path, c['files'][path.name][0])
     validate(state(read, rid), m, c, sha, body, draft=True)
+    untouched(read, m)
 
     def public():
         row = read(f'releases/{rid}')
@@ -528,11 +730,13 @@ if __name__ == '__main__':
     command = sys.argv[1:]
     if command == ['plan']:
         plan(os.environ, gate.api)
-    elif command == ['harness']:
-        emit(os.environ, dict(harness=harness(Path('course/build.py'))))
+    elif command == ['course']:
+        precheck(os.environ)
     elif command == ['seal']:
         seal(os.environ)
+    elif command == ['stage']:
+        stage(os.environ, gate.api, Path(os.environ['PAIR']), Path(os.environ['SUBJECTS']))
     elif command == ['publish']:
         publish(os.environ, gate.api, Path(os.environ['PAIR']))
     else:
-        sys.exit('Expected plan, harness, seal or publish')
+        sys.exit('Expected plan, course, seal, stage or publish')

@@ -16,8 +16,11 @@ import urllib.error
 
 import pipeline as p
 
+ATTESTED = p.attested  # The tests stub it. Origin tests the real one.
+
 SHA = 'a'*40
 COURSE = 'c'*40
+HARNESS = 'd'*40
 TAG = 'v0.1.0-rc.7'
 SOURCE = 'c-foundry-source.tar'
 BUNDLE = 'c-foundry-offline.tar'
@@ -34,6 +37,12 @@ ENV = dict(GITHUB_ACTIONS='true', GITHUB_REPOSITORY=REPO, GITHUB_REPOSITORY_ID='
            GITHUB_WORKFLOW_REF=REPO+'/.github/workflows/release.yml@refs/heads/main',
            GITHUB_EVENT_NAME='workflow_run', GITHUB_SHA=SHA, GITHUB_RUN_ID='77')
 URL = f'https://github.com/{REPO}/releases/download/{TAG}/'
+# The course home page and the guest page in the bundle, as C Foundry requires them.
+HOME = ('<!doctype html><html><head><title>C Foundry</title><meta charset="utf-8"></head><body>'
+        '<p>Use trusted code only.<br>Keep secrets out of the guest.</p>'
+        '<a href="linux/site/index.html">Open the guest</a></body></html>')
+LAUNCH = f'<a href="{URL}{SOURCE}">Source</a>'.encode()
+BUILD = f"SHARED = 1\nREV = '{HARNESS}'\nVERSION = 'x'\n"
 WORKFLOW = (Path(__file__).resolve().parents[2]/'.github/workflows/release.yml').read_text()
 
 
@@ -63,6 +72,7 @@ def pair(root, source=b'source bytes', listing=LISTING, drop=(), change=None):
     (root/'source.tar').write_bytes(source)
     (root/'SHA256SUMS').write_bytes(listing)
     members = {'source.tar': source, 'SHA256SUMS': listing, WEB+'index.html': b'<html>',
+               WEB+'linux/site/index.html': LAUNCH,
                WEB+'linux/site/trial.mjs': TRIAL, WEB+'linux/site/profile-data.mjs': PROFILE+HOSTED,
                **{name: b'licence text' for name in NOTICES}}
     members |= change or {}
@@ -88,6 +98,8 @@ class Hub:
         self.releases, self.tags, self.manifests, self.bytes = {}, {}, {SHA: MANIFEST}, {}
         self.next = 100
         self.compare, self.reviewed = 'ahead', REVIEWED
+        self.home, self.build = HOME, BUILD
+        self.merged = {SHA: 'identical', HARNESS: 'ahead'}
         self.lose_patch = False
         self.writes = []
         self.deleted = []
@@ -95,6 +107,8 @@ class Hub:
     def read(self, path):
         if path == 'commits/main':
             return dict(sha=self.main)
+        if path.startswith('compare/') and path.endswith('...main'):
+            return dict(status=self.merged.get(path[len('compare/'):-len('...main')], 'diverged'))
         if path == f'actions/workflows/release-checks.yml/runs?branch=main&event=push&head_sha={SHA}':
             return dict(workflow_runs=[self.run] if self.run else [])
         if path.startswith('releases?per_page=100&page='):
@@ -119,8 +133,10 @@ class Hub:
         course = 'repos/snowch-labs/c-foundry/'
         if path == f'{course}compare/{COURSE}...main':
             return dict(status=self.compare)
-        if path == f'{course}contents/course.sha256?ref={COURSE}':
-            return dict(encoding='base64', content=base64.b64encode(self.reviewed.encode()).decode())
+        for name, value in (('course.sha256', self.reviewed), ('site/index.html', self.home),
+                            ('build.py', self.build)):
+            if path == f'{course}contents/{name}?ref={COURSE}':
+                return dict(type='file', encoding='base64', content=base64.b64encode(value.encode()).decode())
         raise KeyError(path)
 
     def write(self, method, path, fields):
@@ -186,11 +202,13 @@ class Case(unittest.TestCase):
         self.root.mkdir()
         self.c = pair(self.root)
         self.env = dict(ENV, GITHUB_OUTPUT=str(self.tmp/'output'), GITHUB_STEP_SUMMARY=str(self.tmp/'summary'),
-                        CANDIDATE=json.dumps(self.c))
+                        CANDIDATE=json.dumps(self.c), ACTION='build')
         (self.tmp/'output').write_text('')
         (self.tmp/'summary').write_text('')
         self.hub = Hub()
-        for target, value in [(p, dict(HERE=self.here, checkout=lambda: SHA, WAIT=0, upstream=self.hub.upstream)),
+        self.attests = []
+        for target, value in [(p, dict(HERE=self.here, checkout=lambda: SHA, WAIT=0, upstream=self.hub.upstream,
+                                       attested=self.attest)),
                               (p.time, dict(sleep=lambda s: None))]:
             for name, new in value.items():
                 patcher = patch.object(target, name, new)
@@ -200,6 +218,11 @@ class Case(unittest.TestCase):
     def manifest(self, value):
         (self.here/'manifest.json').write_text(json.dumps(value))
 
+    def attest(self, path, commit):
+        """Stand-in for gh attestation verify. Records the file, its digest and the commit."""
+        self.attests.append((path.name, sha(path.read_bytes()) if path.exists() else None, commit,
+                             len(self.hub.writes)))
+
     def outputs(self):
         return dict(row.split('=', 1) for row in (self.tmp/'output').read_text().splitlines())
 
@@ -207,7 +230,7 @@ class Case(unittest.TestCase):
         with patch.object(p.delivery, 'write', side_effect=self.hub.write), \
                 patch.object(p.delivery, 'upload_asset', side_effect=self.hub.upload), \
                 patch.object(p.subprocess, 'run', side_effect=self.hub.delete), \
-                patch.object(p, 'anonymous', downloads or (lambda m, c: None)) as anonymous:
+                patch.object(p, 'anonymous', downloads or (lambda m, c, keep=None: None)) as anonymous:
             p.publish(self.env, self.hub.read, self.root)
         return anonymous
 
@@ -250,13 +273,10 @@ class Manifest(Case):
                 p.load()
 
     def test_harness_revision(self):
-        build = self.tmp/'build.py'
-        build.write_text(f"SHARED = 1\nREV = '{SHA}'\nVERSION = 'x'\n")
-        self.assertEqual(p.harness(build), SHA)
+        self.assertEqual(p.harness(BUILD), HARNESS)
         for body in ("REV = 'abc'\n", f"REV = '{SHA}'\nREV = '{SHA}'\n", f"# REV = '{SHA}'\n", ''):
-            build.write_text(body)
             with self.subTest(body=body), self.assertRaises(SystemExit):
-                p.harness(build)
+                p.harness(body)
 
 
 class Gates(Case):
@@ -298,6 +318,21 @@ class Gates(Case):
             p.checked(ENV, self.hub.read)
         with self.assertRaises(SystemExit):
             p.checked(ENV | dict(GITHUB_REF_PROTECTED='false'), self.hub.read)
+
+    def test_on_main_is_enough_without_head(self):
+        self.hub.main = 'b'*40
+        self.hub.merged[SHA] = 'ahead'
+        self.assertEqual(p.checked(ENV, self.hub.read, head=False), SHA)
+        with self.assertRaises(SystemExit):
+            p.checked(ENV, self.hub.read)
+        for status in ('behind', 'diverged'):
+            self.hub.merged[SHA] = status
+            with self.subTest(status=status), self.assertRaises(SystemExit):
+                p.checked(ENV, self.hub.read, head=False)
+        self.hub.merged[SHA] = 'identical'
+        self.hub.run = None
+        with self.assertRaises(SystemExit):
+            p.checked(ENV, self.hub.read, head=False)
 
     def test_newest_checks_run_decides(self):
         good, runs, read = self.hub.run, [], self.hub.read
@@ -411,6 +446,30 @@ class Pair(Case):
             pair(self.root, change=change)
             with self.subTest(change=change), self.assertRaises(SystemExit):
                 p.inspect(self.root, MANIFEST)
+
+    def test_nothing_beside_the_pair(self):
+        for name in ('subjects.sha256', 'assets', '.hidden'):
+            extra = self.root/name
+            extra.mkdir() if name == 'assets' else extra.write_bytes(b'x')
+            with self.subTest(name=name), self.assertRaises(SystemExit):
+                p.inspect(self.root, MANIFEST)
+            extra.rmdir() if name == 'assets' else extra.unlink()
+        self.assertEqual(p.inspect(self.root, MANIFEST), self.c)
+
+    def test_guest_page_names_this_releases_source(self):
+        page = WEB+'linux/site/index.html'
+        for change in ({page: b'<a href="source.tar">Source</a>'},
+                       {page: LAUNCH.replace(TAG.encode(), b'v0.1.0-rc.6')},
+                       {page: LAUNCH.replace(SOURCE.encode(), BUNDLE.encode())},
+                       {page: LAUNCH.replace(b'/releases/download/', b'/releases/tag/')}):
+            pair(self.root, change=change)
+            with self.subTest(change=change), self.assertRaises(SystemExit):
+                p.inspect(self.root, MANIFEST)
+        pair(self.root, drop=[page])
+        with self.assertRaises(SystemExit):
+            p.inspect(self.root, MANIFEST)
+        with self.assertRaises(SystemExit):
+            p.seal(self.env, self.root)
 
     def test_candidate(self):
         self.assertEqual(p.candidate(json.dumps(self.c), MANIFEST), self.c)
@@ -569,8 +628,9 @@ class Downloads(Case):
 
     def test_gives_up_after_several_minutes(self):
         waits = []
+        # An outage is not proof of a bad release, so it must not count as a definite failure.
         with patch.object(p, 'WAIT', 15), patch.object(p.time, 'sleep', waits.append), \
-                self.assertRaises(SystemExit):
+                self.assertRaises(p.Unsure):
             self.check(TimeoutError())
         self.assertEqual(len(waits), p.ATTEMPTS-1)
         self.assertGreaterEqual(sum(waits), 300)
@@ -654,7 +714,8 @@ class Plan(Case):
         p.plan(self.env, self.hub.read)
         self.assertEqual(self.outputs(), dict(
             action='build', repository='snowch-labs/c-foundry', revision=COURSE,
-            site='https://snowch-labs.github.io/c-foundry/linux/site/', fixed='', profile='', source=''))
+            site='https://snowch-labs.github.io/c-foundry/linux/site/', harness=HARNESS,
+            fixed='', profile='', source=''))
 
     def test_pins_reach_the_build(self):
         self.manifest(MANIFEST | dict(expect=dict(fixed_inventory_sha256='1'*64, profile_sha256='2'*64,
@@ -672,6 +733,30 @@ class Plan(Case):
         self.hub.publish(self.c)
         p.plan(self.env, self.hub.read)
         self.assertEqual(self.outputs()['action'], 'verify')
+        self.assertEqual(self.outputs()['harness'], '')
+
+    def test_verify_does_not_need_the_head_of_main(self):
+        self.hub.publish(self.c)
+        self.hub.main = 'b'*40
+        self.hub.merged[SHA] = 'ahead'
+        p.plan(self.env, self.hub.read)
+        self.assertEqual(self.outputs()['action'], 'verify')
+        (self.tmp/'output').write_text('')
+        self.hub.releases = {}
+        with self.assertRaises(SystemExit):
+            p.plan(self.env, self.hub.read)
+        self.assertEqual(self.outputs(), {})
+
+    def test_course_home_page_and_harness_are_checked_before_the_build(self):
+        for change in (lambda: setattr(self.hub, 'home', HOME.replace('Keep secrets out of the guest', '')),
+                       lambda: setattr(self.hub, 'home', HOME.replace('href="linux/', 'href="/linux/')),
+                       lambda: self.hub.merged.update({HARNESS: 'diverged'}),
+                       lambda: setattr(self.hub, 'build', '')):
+            self.setUp()
+            change()
+            with self.subTest(case=change), self.assertRaises(SystemExit):
+                p.plan(self.env, self.hub.read)
+            self.assertEqual(self.outputs(), {})
 
     def test_stops_early(self):
         self.hub.tags[TAG] = 'b'*40
@@ -691,7 +776,7 @@ class Plan(Case):
 class Publish(Case):
     def test_publishes_both_files_together(self):
         files = {}
-        self.run_publish(lambda m, c: files.update(c['files']))
+        self.run_publish(lambda m, c, keep=None: files.update(c['files']))
         (rid, row), = self.hub.releases.items()
         self.assertEqual([w[0] for w in self.hub.writes], ['POST', 'PATCH'])
         self.assertEqual(self.hub.writes[0][2], dict(
@@ -706,7 +791,7 @@ class Publish(Case):
         self.assertFalse(row['draft'])
         summary = (self.tmp/'summary').read_text()
         for value in (TAG, self.c['inventory'], SHA, COURSE, *[str(v) for f in self.c['files'].values() for v in f],
-                      p.BOT, 'release.yml'):
+                      p.BOT, 'release.yml', ' '.join(p.proof('<file>', SHA))):
             self.assertIn(value, summary)
         self.assertEqual(self.hub.deleted, [])
 
@@ -834,7 +919,7 @@ class Publish(Case):
         for name, after in [('download', None), ('tag', tag_moved), ('digest', corrupt)]:
             self.setUp()
 
-            def downloads(m, c):
+            def downloads(m, c, keep=None):
                 if after is None:
                     fail(m, c)
             write = self.hub.write
@@ -859,16 +944,17 @@ class Recheck(Case):
         super().setUp()
         self.rid = self.hub.publish(self.c)
         self.env.pop('CANDIDATE')
+        self.env['ACTION'] = 'verify'
 
     def test_only_downloads_again(self):
         seen = []
-        self.run_publish(lambda m, c: seen.append(c['files']))
+        self.run_publish(lambda m, c, keep=None: seen.append(c['files']))
         self.assertEqual(seen, [self.c['files']])
         self.assertEqual((self.hub.writes, self.hub.deleted), ([], []))
         self.assertIn('Verified '+TAG, (self.tmp/'summary').read_text())
 
     def test_failed_download_fails_without_changing_the_release(self):
-        def fail(m, c):
+        def fail(m, c, keep=None):
             raise SystemExit('Public bytes differ')
         before = [a['name'] for a in self.hub.releases[self.rid]['assets']]
         with self.assertRaises(SystemExit):
@@ -915,6 +1001,357 @@ class Recheck(Case):
             self.run_publish()
 
 
+class Origin(Case):
+    """Proof of origin is GitHub's attestation for both files, as C Foundry checks it."""
+
+    def test_command_is_c_foundrys(self):
+        self.assertEqual(p.proof(Path('/x/f.tar'), SHA), [
+            'gh', 'attestation', 'verify', '/x/f.tar', '--repo', REPO,
+            '--signer-workflow', REPO+'/.github/workflows/release.yml', '--source-ref', 'refs/heads/main',
+            '--source-digest', SHA, '--deny-self-hosted-runners'])
+
+    def test_wrapper(self):
+        calls, codes = [], [1, 0]
+
+        def run(command, capture_output, text):
+            calls.append(command)
+            return subprocess.CompletedProcess(command, codes.pop(0), '', 'not yet')
+        path = self.tmp/'f.tar'
+        with patch.object(p.subprocess, 'run', side_effect=run):
+            ATTESTED(path, SHA)
+        self.assertEqual(calls, [p.proof(path, SHA)]*2)
+        codes[:] = [1]*p.PROOF_TRIES
+        calls.clear()
+        with patch.object(p.subprocess, 'run', side_effect=run), self.assertRaises(SystemExit):
+            ATTESTED(path, SHA)
+        self.assertEqual(len(calls), p.PROOF_TRIES)
+
+
+class Home(Case):
+    def page(self, body):
+        self.hub.home = '<!doctype html><html><body>' + body + '</body></html>'
+        p.home(MANIFEST)
+
+    def test_accepts_the_rule(self):
+        p.home(MANIFEST)
+        self.page('<main><p>Use trusted code only. <em>Keep secrets out of the guest.</em></p>'
+                  '<p><a class="x" href="linux/site/index.html">Guest</a></p><div hidden><p>x</p></div></main>')
+        self.page('<p hidden>x</p><p>Use trusted code only</p><p>Keep secrets out of the guest</p>'
+                  '<img src="a.png"><a href="linux/site/index.html">Guest</a>')
+
+    def test_refuses_what_c_foundry_refuses(self):
+        good = ('<p>Use trusted code only.</p>', '<p>Keep secrets out of the guest.</p>',
+                '<a href="linux/site/index.html">Guest</a>')
+        variants = {
+            'missing warning': ('', good[1], good[2]),
+            'missing secrets': (good[0], '', good[2]),
+            'missing link': (good[0], good[1], ''),
+            'hidden warning': ('<p hidden>Use trusted code only.</p>', good[1], good[2]),
+            'hidden ancestor': ('<div hidden=""><section><p>Use trusted code only.</p></section></div>',
+                                good[1], good[2]),
+            'self-closing hidden stays open': ('<div hidden/><p>Use trusted code only.</p>', good[1], good[2]),
+            'script': ('<script>document.write("Use trusted code only.")</script>', good[1], good[2]),
+            'template': ('<template><p>Use trusted code only.</p></template>', good[1], good[2]),
+            'style': ('<style>/* Keep secrets out of the guest */</style>', '', good[2]),
+            'comment': ('<!-- Use trusted code only. -->', good[1], good[2]),
+            'attribute': ('<p title="Use trusted code only.">x</p>', good[1], good[2]),
+            'hidden link': (good[0], good[1], '<a hidden href="linux/site/index.html">Guest</a>'),
+            'link in hidden': (good[0], good[1], '<nav hidden><a href="linux/site/index.html">G</a></nav>'),
+            'absolute link': (good[0], good[1], '<a href="/linux/site/index.html">Guest</a>'),
+            'other link': (good[0], good[1], '<a href="linux/site/">Guest</a>'),
+            'link only in script': (good[0], good[1], '<script>x=\'<a href="linux/site/index.html">\'</script>'),
+            'link not an anchor': (good[0], good[1], '<link href="linux/site/index.html">'),
+        }
+        for name, parts in variants.items():
+            with self.subTest(name=name), self.assertRaises(SystemExit):
+                self.page(''.join(parts))
+
+    def test_reads_the_course_revision_as_base64(self):
+        upstream = self.hub.upstream
+        for change in (dict(encoding='none'), dict(type='dir')):
+            with self.subTest(change=change), \
+                    patch.object(p, 'upstream', lambda path: upstream(path) | change), self.assertRaises(SystemExit):
+                p.home(MANIFEST)
+
+
+class Harness(Case):
+    def test_must_be_on_shared_main(self):
+        self.assertEqual(p.pinned(MANIFEST, self.hub.read), HARNESS)
+        self.hub.merged[HARNESS] = 'identical'
+        self.assertEqual(p.pinned(MANIFEST, self.hub.read), HARNESS)
+        for status in ('behind', 'diverged'):
+            self.hub.merged[HARNESS] = status
+            with self.subTest(status=status), self.assertRaises(SystemExit):
+                p.pinned(MANIFEST, self.hub.read)
+        self.hub.merged[HARNESS] = 'ahead'
+        self.hub.build = "REV = 'abc'\n"
+        with self.assertRaises(SystemExit):
+            p.pinned(MANIFEST, self.hub.read)
+
+
+class Precheck(Case):
+    """site/ at the course revision must match course.sha256 before the 75-minute build."""
+
+    def setUp(self):
+        super().setUp()
+        self.course = self.tmp/'course'
+        self.files = {'index.html': b'<p>home</p>', 'chapters/one/lesson.mjs': b'export {}\n'}
+        self.commit()
+
+    def git(self, *args):
+        return subprocess.check_output(['git', '-C', str(self.course), '-c', 'user.name=t', '-c', 'user.email=t@t',
+                                        *args]).decode().strip()
+
+    def commit(self, files=None, pins=None, build=BUILD, link=None):
+        if self.course.exists():
+            subprocess.run(['rm', '-rf', str(self.course)], check=True)
+        (self.course/'site').mkdir(parents=True)
+        self.git('init', '-q')
+        files = self.files if files is None else files
+        for name, data in files.items():
+            (self.course/'site'/name).parent.mkdir(parents=True, exist_ok=True)
+            (self.course/'site'/name).write_bytes(data)
+        if link:
+            (self.course/'site'/link).symlink_to('index.html')
+        pins = {n: sha(d) for n, d in self.files.items()} if pins is None else pins
+        (self.course/'course.sha256').write_text(''.join(f'{v}  {k}\n' for k, v in sorted(pins.items())))
+        (self.course/'build.py').write_text(build)
+        self.git('add', '-A')
+        self.git('commit', '-q', '-m', 'x')
+        return self.git('rev-parse', 'HEAD')
+
+    def check(self, revision=None, harness=HARNESS):
+        p.precheck(dict(REVISION=revision or self.git('rev-parse', 'HEAD'), HARNESS=harness), self.course)
+
+    def test_matches(self):
+        self.check()
+
+    def test_refuses(self):
+        extra = dict(self.files, **{'extra.html': b'x'})
+        changed = dict(self.files, **{'index.html': b'<p>changed</p>'})
+        for name, kwargs in [('changed', dict(files=changed)), ('extra', dict(files=extra)),
+                             ('missing', dict(files={'index.html': self.files['index.html']})),
+                             ('symlink', dict(link='alias.html')),
+                ('listed symlink', dict(link='alias.html', pins={**{n: sha(d) for n, d in self.files.items()},
+                                                                'alias.html': sha(b'index.html')})),
+                             ('other harness', dict(build=f"REV = '{SHA}'\n")),
+                             ('no harness', dict(build=''))]:
+            self.commit(**kwargs)
+            with self.subTest(name=name), self.assertRaises(SystemExit):
+                self.check()
+        self.commit()
+        for env in (dict(revision='b'*40), dict(harness=SHA), dict(harness='x')):
+            with self.subTest(env=env), self.assertRaises(SystemExit):
+                self.check(**env)
+        with self.assertRaises(SystemExit):
+            p.precheck(dict(HARNESS=HARNESS), self.course)
+
+
+class Paths(Case):
+    """The publish job takes its path from the plan and the build, never from what it finds on GitHub."""
+
+    def test_action(self):
+        self.assertEqual(p.action(dict(ACTION='build', CANDIDATE='x')), 'build')
+        self.assertEqual(p.action(dict(ACTION='verify', CANDIDATE='')), 'verify')
+        self.assertEqual(p.action(dict(ACTION='verify')), 'verify')
+        for env in (dict(), dict(ACTION=''), dict(ACTION='none'), dict(ACTION='publish'),
+                    dict(ACTION='verify', CANDIDATE='{}')):
+            with self.subTest(env=env), self.assertRaises(SystemExit):
+                p.action(env)
+
+    def test_stage_names_both_files_for_the_attestation(self):
+        subjects = self.tmp/'subjects.sha256'
+        p.stage(self.env, self.hub.read, self.root, subjects)
+        self.assertEqual(subjects.read_text(), ''.join(
+            f'{pin}  {name}\n' for name, (_, pin) in sorted(self.c['files'].items())))
+        self.assertEqual((self.hub.writes, self.hub.deleted), ([], []))
+        with self.assertRaises(FileExistsError):
+            p.stage(self.env, self.hub.read, self.root, subjects)
+
+    def test_stage_verify_path_attests_nothing(self):
+        self.hub.publish(self.c)
+        subjects = self.tmp/'subjects.sha256'
+        p.stage(self.env | dict(ACTION='verify', CANDIDATE=''), self.hub.read, self.root, subjects)
+        self.assertFalse(subjects.exists())
+
+    def test_stage_refuses_before_writing_subjects(self):
+        cases = [lambda: self.hub.publish(self.c), lambda: self.hub.tags.update({TAG: SHA}),
+                 lambda: setattr(self.hub, 'main', 'b'*40),
+                 lambda: (self.root/'extra').write_bytes(b'x'),
+                 lambda: setattr(self.hub, 'reviewed', REVIEWED.replace('1'*64, '9'*64)),
+                 lambda: self.env.update(CANDIDATE=json.dumps(self.c | dict(inventory='b'*64))),
+                 lambda: self.env.update(ACTION='verify')]
+        for change in cases:
+            self.setUp()
+            change()
+            subjects = self.tmp/'subjects.sha256'
+            with self.subTest(case=cases.index(change)), self.assertRaises(SystemExit):
+                p.stage(self.env, self.hub.read, self.root, subjects)
+            self.assertFalse(subjects.exists())
+            self.assertEqual((self.hub.writes, self.hub.deleted), ([], []))
+
+
+class Race(Case):
+    """A pair was built in this run. A release that exists already is an incident, never ours."""
+
+    def test_foreign_public_release_fails_and_changes_nothing(self):
+        for author in ('github-actions[bot]', 'snowch'):
+            for draftless, tag in ((True, True), (False, True), (True, False)):
+                self.setUp()
+                rid = self.hub.publish(self.c)
+                self.hub.releases[rid]['author'] = dict(login=author)
+                if not draftless:
+                    self.hub.publish(self.c, draft=True)
+                if not tag:
+                    self.hub.tags.clear()  # The tag API can lag behind the release.
+                before = copy.deepcopy(self.hub.releases)
+                with self.subTest(author=author, draftless=draftless, tag=tag), \
+                        self.assertRaises(SystemExit) as caught:
+                    self.run_publish()
+                self.assertIn('Not publishing', str(caught.exception))
+                self.assertEqual((self.hub.writes, self.hub.deleted, self.attests), ([], [], []))
+                self.assertEqual(self.hub.releases, before)
+
+    def test_foreign_tag_fails_and_changes_nothing(self):
+        self.hub.tags[TAG] = SHA
+        with self.assertRaises(SystemExit):
+            self.run_publish()
+        self.assertEqual((self.hub.writes, self.hub.deleted, self.attests), ([], [], []))
+
+    def test_release_published_before_ours_stops_before_publication(self):
+        def upload(rid, path, size):
+            self.hub.upload(rid, path, size)
+            if path.name == BUNDLE:
+                self.hub.publish(self.c)  # Someone else publishes the tag during our upload.
+        with patch.object(p.delivery, 'write', side_effect=self.hub.write), \
+                patch.object(p.delivery, 'upload_asset', side_effect=upload), \
+                patch.object(p.subprocess, 'run', side_effect=self.hub.delete), self.assertRaises(SystemExit):
+            p.publish(self.env, self.hub.read, self.root)
+        self.assertEqual([w[0] for w in self.hub.writes], ['POST'])
+        self.assertEqual(self.hub.deleted, [])
+
+    def test_tag_created_before_ours_stops_before_publication(self):
+        def upload(rid, path, size):
+            self.hub.upload(rid, path, size)
+            self.hub.tags[TAG] = 'b'*40
+        with patch.object(p.delivery, 'write', side_effect=self.hub.write), \
+                patch.object(p.delivery, 'upload_asset', side_effect=upload), \
+                patch.object(p.subprocess, 'run', side_effect=self.hub.delete), self.assertRaises(SystemExit):
+            p.publish(self.env, self.hub.read, self.root)
+        self.assertEqual([w[0] for w in self.hub.writes], ['POST'])
+
+
+class Attest(Case):
+    def test_both_files_are_checked_before_anything_changes(self):
+        old = self.hub.publish(self.c, draft=True)
+        self.hub.releases[old] |= dict(body=p.MARK+'. Run 1. Inventory SHA-256 x')
+        deleted_at = []
+        delete = self.hub.delete
+
+        def spy(command, check):
+            deleted_at.append(len(self.attests))
+            return delete(command, check)
+        self.hub.delete = spy
+        self.run_publish()
+        self.assertEqual(sorted(self.attests), sorted((n, v[1], SHA, 0) for n, v in self.c['files'].items()))
+        self.assertEqual(deleted_at, [2])
+
+    def test_missing_attestation_stops_before_anything_changes(self):
+        old = self.hub.publish(self.c, draft=True)
+        self.hub.releases[old] |= dict(body=p.MARK+'. Run 1. Inventory SHA-256 x')
+
+        def refuse(path, commit):
+            raise SystemExit('No attestation')
+        with patch.object(p, 'attested', refuse), self.assertRaises(SystemExit):
+            self.run_publish()
+        self.assertEqual((self.hub.writes, self.hub.deleted), ([], []))
+
+
+class Interrupted(Case):
+    """Only a definite wrong answer withdraws the bundle."""
+
+    def test_cancellation_outage_or_error_after_publication_withdraws_nothing(self):
+        for error in (KeyboardInterrupt(), p.Unsure('Could not download'), KeyError('assets'), RuntimeError()):
+            self.setUp()
+
+            def downloads(m, c, keep=None):
+                raise error
+            with self.subTest(error=error), self.assertRaises(type(error)):
+                self.run_publish(downloads)
+            row, = self.hub.releases.values()
+            self.assertEqual((row['draft'], len(row['assets']), self.hub.deleted), (False, 2, []))
+
+    def test_download_outage_after_publication_withdraws_nothing(self):
+        opener = type('Opener', (), dict(open=lambda self, url, timeout: (_ for _ in ()).throw(TimeoutError())))()
+        with patch.object(p.urllib.request, 'build_opener', return_value=opener), \
+                patch.object(p.delivery, 'write', side_effect=self.hub.write), \
+                patch.object(p.delivery, 'upload_asset', side_effect=self.hub.upload), \
+                patch.object(p.subprocess, 'run', side_effect=self.hub.delete), self.assertRaises(p.Unsure):
+            p.publish(self.env, self.hub.read, self.root)
+        row, = self.hub.releases.values()
+        self.assertEqual((row['draft'], len(row['assets']), self.hub.deleted), (False, 2, []))
+
+
+class Verify(Case):
+    """No pair was built. An earlier publication is checked again, attestation included."""
+
+    def setUp(self):
+        super().setUp()
+        self.rid = self.hub.publish(self.c)
+        self.env.pop('CANDIDATE')
+        self.env['ACTION'] = 'verify'
+
+    def test_checks_the_attestation_of_the_downloaded_files(self):
+        def downloads(m, c, keep=None):
+            for name in c['files']:
+                (keep/name).write_bytes(name.encode())
+        self.run_publish(downloads)
+        self.assertEqual(sorted(self.attests), sorted((n, sha(n.encode()), SHA, 0) for n in self.c['files']))
+        self.assertEqual((self.hub.writes, self.hub.deleted), ([], []))
+
+    def test_release_published_by_hand_fails(self):
+        def refuse(path, commit):
+            raise SystemExit('No attestation')
+        with patch.object(p, 'attested', refuse), self.assertRaises(SystemExit):
+            self.run_publish()
+        self.assertEqual((self.hub.writes, self.hub.deleted), ([], []))
+        self.assertNotIn('Verified', (self.tmp/'summary').read_text())
+
+    def test_attestation_is_for_the_tagged_commit(self):
+        """The tag names the commit that published. This run may be for a later commit."""
+        tagged = 'e'*40
+        self.hub.tags[TAG] = tagged
+        self.hub.releases[self.rid]['target_commitish'] = tagged
+        self.hub.manifests[tagged] = MANIFEST
+        self.run_publish()
+        self.assertEqual({a[2] for a in self.attests}, {tagged})
+        self.assertEqual(len(self.attests), 2)
+
+    def test_main_may_have_moved(self):
+        self.hub.main = 'b'*40
+        self.hub.merged[SHA] = 'ahead'
+        self.run_publish()
+        self.assertIn('Verified '+TAG, (self.tmp/'summary').read_text())
+        self.hub.merged[SHA] = 'diverged'
+        with self.assertRaises(SystemExit):
+            self.run_publish()
+
+    def test_needs_exactly_one_published_release(self):
+        self.hub.publish(self.c)
+        with self.assertRaises(SystemExit):
+            self.run_publish()
+        self.hub.releases = {}
+        with self.assertRaises(SystemExit):
+            self.run_publish()
+        self.assertEqual((self.hub.writes, self.hub.deleted, self.attests), ([], [], []))
+
+    def test_a_built_pair_is_never_verified(self):
+        self.env['CANDIDATE'] = json.dumps(self.c)
+        with self.assertRaises(SystemExit):
+            self.run_publish()
+        self.assertEqual((self.hub.writes, self.hub.deleted, self.attests), ([], [], []))
+
+
 class Workflow(unittest.TestCase):
     def jobs(self):
         body = WORKFLOW.split('\njobs:\n', 1)[1]
@@ -928,7 +1365,6 @@ class Workflow(unittest.TestCase):
         self.assertNotIn('inputs:', head)
         checks = (Path(__file__).resolve().parents[2]/p.CHECKS).read_text()
         self.assertTrue(checks.startswith('name: Verify v64 release inputs\n'))
-        self.assertIn('cancel-in-progress: false', head)
         plan = self.jobs()['plan']
         for condition in ("github.repository_id == '1497718558'", "github.ref == 'refs/heads/main'",
                           "github.event.workflow_run.event == 'push'",
@@ -937,24 +1373,72 @@ class Workflow(unittest.TestCase):
                           'github.event.workflow_run.head_repository.full_name == github.repository'):
             self.assertIn(condition, plan)
 
+    def test_only_real_release_runs_share_a_group(self):
+        """A completed checks run that is not a release must never cancel a waiting release run."""
+        head = WORKFLOW.split('\njobs:\n', 1)[0]
+        self.assertNotIn('\nconcurrency:', head)
+        jobs = self.jobs()
+        for name in ('plan', 'build'):
+            self.assertNotIn('concurrency:', jobs[name])
+        self.assertEqual(WORKFLOW.count('concurrency:'), 1)
+        self.assertIn('    concurrency:\n      group: release-publish\n      cancel-in-progress: false\n',
+                      jobs['publish'])
+
     def test_least_privilege(self):
         jobs = self.jobs()
         self.assertEqual(list(jobs), ['plan', 'build', 'publish'])
         self.assertNotIn('environment:', WORKFLOW)
         self.assertIn('    permissions:\n      contents: read\n      actions: read\n', jobs['plan'])
         self.assertIn('    permissions:\n      contents: read\n    outputs:', jobs['build'])
-        self.assertNotIn('token', jobs['build'])
-        self.assertNotIn('write', jobs['build'])
-        self.assertIn('    permissions:\n      contents: write\n      actions: read\n', jobs['publish'])
-        self.assertEqual(WORKFLOW.count('write'), 1)
+        # The build job runs course code. It must not be able to mint attestations or write.
+        for word in ('token', 'write', 'id-token', 'attestations', 'attest-build-provenance'):
+            self.assertNotIn(word, jobs['build'])
+            self.assertNotIn(word, jobs['plan'].replace('GH_TOKEN: ${{ github.token }}', ''))
+        self.assertIn('    permissions:\n      contents: write\n      actions: read\n'
+                      '      id-token: write\n      attestations: write\n    steps:', jobs['publish'])
+        self.assertEqual(WORKFLOW.count('write'), 3)
+        self.assertEqual(WORKFLOW.count('id-token'), 1)
         self.assertIn('retention-days: 1', jobs['build'])
         runs = re.findall(r'^\s+(?:- )?run: (.*)$', jobs['publish'], re.M)
-        self.assertEqual(runs, ['python3 -B platform/release/pipeline.py publish'])
+        self.assertEqual(runs, ['python3 -B platform/release/pipeline.py stage',
+                                'python3 -B platform/release/pipeline.py publish'])
         self.assertNotIn('needs.build.outputs.candidate', jobs['publish'].split('env:')[0])
         condition = re.sub(r'\s+', ' ', jobs['publish'].split('runs-on:')[0])
         self.assertIn("if: >- !cancelled() && needs.plan.result == 'success' && "
                       "(needs.plan.outputs.action == 'verify' || "
                       "(needs.plan.outputs.action == 'build' && needs.build.result == 'success'))", condition)
+
+    def test_attestation_step(self):
+        """Attest only built files, after the checks and before the step that publishes."""
+        steps = re.split(r'\n      - ', self.jobs()['publish'])
+        names = [next((line for line in step.splitlines() if 'run:' in line or 'uses:' in line), '')
+                 for step in steps]
+        attest = [i for i, step in enumerate(steps) if 'attest-build-provenance' in step]
+        stage = [i for i, name in enumerate(names) if name.endswith('pipeline.py stage')]
+        publish = [i for i, name in enumerate(names) if name.endswith('pipeline.py publish')]
+        self.assertEqual((len(attest), len(stage), len(publish)), (1, 1, 1))
+        self.assertTrue(stage[0] < attest[0] < publish[0])
+        step = steps[attest[0]]
+        self.assertIn("if: needs.plan.outputs.action == 'build'\n", step)
+        self.assertRegex(step, r'uses: actions/attest-build-provenance@[0-9a-f]{40} # v\d+\.\d+\.\d+\n')
+        self.assertIn('subject-checksums: ${{ runner.temp }}/subjects.sha256', step)
+        self.assertNotIn('subject-path', step)
+        self.assertIn('SUBJECTS: ${{ runner.temp }}/subjects.sha256', steps[stage[0]])
+        for i in (stage[0], publish[0]):
+            self.assertIn('ACTION: ${{ needs.plan.outputs.action }}', steps[i])
+            self.assertIn('CANDIDATE: ${{ needs.build.outputs.candidate }}', steps[i])
+
+    def test_build_checks_the_course_first(self):
+        steps = re.split(r'\n      - ', self.jobs()['build'])
+        check = [i for i, step in enumerate(steps) if 'pipeline.py course' in step]
+        harness = [i for i, step in enumerate(steps) if 'path: course/.work/shared' in step]
+        capture = [i for i, step in enumerate(steps) if 'build.sh' in step]
+        self.assertEqual((len(check), len(harness), len(capture)), (1, 1, 1))
+        self.assertTrue(check[0] < harness[0] < capture[0])
+        self.assertIn('HARNESS: ${{ needs.plan.outputs.harness }}', steps[check[0]])
+        self.assertIn('REVISION: ${{ needs.plan.outputs.revision }}', steps[check[0]])
+        self.assertIn('ref: ${{ needs.plan.outputs.harness }}', steps[harness[0]])
+        self.assertIn('harness: ${{ steps.plan.outputs.harness }}', self.jobs()['plan'])
 
     def test_actions_pinned_and_no_interpolation_in_scripts(self):
         uses = re.findall(r'uses: (\S+)', WORKFLOW)

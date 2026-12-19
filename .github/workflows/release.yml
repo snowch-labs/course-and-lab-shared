@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
 
 permissions: {}
-concurrency:
-  group: release-pipeline
-  cancel-in-progress: false
+# No workflow-level concurrency. Every completed checks run starts this workflow,
+# and a pending run in a group is cancelled by the next one. Only publish jobs
+# of real release runs join the group below.
 
 jobs:
   plan:
@@ -31,6 +31,7 @@ jobs:
       repository: ${{ steps.plan.outputs.repository }}
       revision: ${{ steps.plan.outputs.revision }}
       site: ${{ steps.plan.outputs.site }}
+      harness: ${{ steps.plan.outputs.harness }}
       fixed: ${{ steps.plan.outputs.fixed }}
       profile: ${{ steps.plan.outputs.profile }}
       source: ${{ steps.plan.outputs.source }}
@@ -66,12 +67,14 @@ jobs:
           ref: ${{ needs.plan.outputs.revision }}
           path: course
           persist-credentials: false
-      - name: Read the shared revision the course pins
-        id: harness
-        run: python3 -B runtime/platform/release/pipeline.py harness
+      - name: Check the course before the long build
+        run: python3 -B runtime/platform/release/pipeline.py course
+        env:
+          REVISION: ${{ needs.plan.outputs.revision }}
+          HARNESS: ${{ needs.plan.outputs.harness }}
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          ref: ${{ steps.harness.outputs.harness }}
+          ref: ${{ needs.plan.outputs.harness }}
           path: course/.work/shared
           persist-credentials: false
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -105,9 +108,15 @@ jobs:
        (needs.plan.outputs.action == 'build' && needs.build.result == 'success'))
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    concurrency:
+      group: release-publish
+      cancel-in-progress: false
+    # Only this job may attest. It never runs code from the build.
     permissions:
       contents: write
       actions: read
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -118,9 +127,23 @@ jobs:
         with:
           name: release-pair
           path: ${{ runner.temp }}/pair
+      - name: Check the pair before anything changes
+        run: python3 -B platform/release/pipeline.py stage
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTION: ${{ needs.plan.outputs.action }}
+          CANDIDATE: ${{ needs.build.outputs.candidate }}
+          PAIR: ${{ runner.temp }}/pair
+          SUBJECTS: ${{ runner.temp }}/subjects.sha256
+      - name: Attest both files before they become public
+        if: needs.plan.outputs.action == 'build'
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-checksums: ${{ runner.temp }}/subjects.sha256
       - name: Publish both files together and verify the public downloads
         run: python3 -B platform/release/pipeline.py publish
         env:
           GH_TOKEN: ${{ github.token }}
+          ACTION: ${{ needs.plan.outputs.action }}
           CANDIDATE: ${{ needs.build.outputs.candidate }}
           PAIR: ${{ runner.temp }}/pair
