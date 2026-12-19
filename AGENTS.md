@@ -5,6 +5,13 @@ Keep shared changes here. A migration needs its own scope and review in the cons
 Use [runtime profiles](docs/runtime-profiles.md). Every emulated browser guest requires v64.
 Keep the starter independent of parent paths and include its hidden workflow in exports.
 
+Before publishing AI-generated or substantially AI-rewritten prose, follow
+the [humanisation review](docs/course-design-guide.md#humanisation-review).
+Run the [Humanizer skill](https://github.com/blader/humanizer) on the
+changed prose. If the skill is unavailable,
+perform the same editorial checks manually. Record the method, scope and
+outcome in the PR. Explain any fallback.
+
 Before staging, inspect paths first. Exclude CUDA interface replacements, proprietary headers,
 libcuda, generated binaries, credentials and private session records. Never read excluded
 CUDA implementation files. Follow [licence review](docs/licensing-checklist.md) before importing

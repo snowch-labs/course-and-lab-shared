@@ -1144,3 +1144,12 @@ Compare the shell manifest and Pages inventory, exercise the unchanged
 rc.4 c-dev guest and record independent review, CI and device limitations
 in the PR. The owner retains deployment authority and responsibility for
 continued source availability.
+
+## 2026-12-19 · Humanisation review for shared prose
+
+The two updated Pages guides contain original project text under the
+existing MIT licence. The guide names an editorial skill and describes
+how to review prose when it is unavailable. No skill code or third-party
+text ships with the site. The guest, notices, hosting and source routes
+are unchanged. Record the Pages inventory, checks and any gaps in the PR.
+The maintainer retains responsibility for publication and source access.
