@@ -12,7 +12,7 @@ import html.parser
 import http.client
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import subprocess
 import sys
@@ -29,6 +29,8 @@ from publish import gate
 require = gate.require
 REPO = gate.REPO
 WORKFLOW = '.github/workflows/release.yml'
+# The exact certificate identity of the publish job. --signer-workflow would match it as a prefix.
+SIGNER = f'https://github.com/{REPO}/{WORKFLOW}@refs/heads/main'
 CHECKS = '.github/workflows/release-checks.yml'
 MANIFEST = 'platform/release/manifest.json'
 SEALED = Path('/dev/shm/release-sealed')
@@ -47,6 +49,15 @@ ROW = re.compile('([0-9a-f]{64})  (.+)')
 # As C Foundry's release.py: lesson files come from the course, the bundle adds only these.
 RUNTIME = ('linux/', 'review/')
 MIRROR = 'course-and-lab-shared/'
+# C Foundry fetches the shared source row from shared Pages, at this address plus the row's path.
+PAGES = 'https://snowch-labs.github.io/'
+# C Foundry's limits: each release file, the deployed site, and its manifest read.
+MAX_ASSET = 3 * 1024**3
+SITE_LIMIT = 1024**3
+MARKER_ROOM = 64 * 1024
+MANIFEST_LIMIT = 100_000
+# The contents API returns no content for a file over 1 MiB.
+CONTENTS_LIMIT = 1024**2
 VARIES = ('prepared.gz', 'trial.mjs', 'profile-data.mjs')
 NOTICES = ('OFFLINE.md', 'BUILD-LICENSE.txt')
 LICENCES = ('GPL-2.txt', 'LGPL-2.txt', 'LGPL-2.1.txt')
@@ -76,12 +87,15 @@ def pins(m):
 
 def load(path=None):
     """Return the next release, or None when manifest.json is null."""
-    m = json.loads((path or HERE/'manifest.json').read_text())
+    raw = (path or HERE/'manifest.json').read_bytes()
+    require(len(raw) <= MANIFEST_LIMIT, f'manifest.json is over {MANIFEST_LIMIT} bytes. C Foundry reads no more.')
+    m = json.loads(raw)
     if m is None:
         return None
     require(isinstance(m, dict) and {'tag', 'title', 'notes', 'course', 'assets'} <= set(m)
             <= {'tag', 'title', 'notes', 'course', 'assets', 'expect'}, 'Unexpected manifest fields')
-    require(text(m['tag']) and re.fullmatch(r'v\d+\.\d+\.\d+-rc\.\d+', m['tag']), 'Unexpected tag')
+    require(text(m['tag']) and re.fullmatch(r'v\d+\.\d+\.\d+-rc\.\d+', m['tag']) and len(m['tag']) <= 64,
+            'Unexpected tag')
     require(text(m['title']) and m['title'] and m['title'].strip() == m['title']
             and '\n' not in m['title'], 'Unexpected title')
     require(text(m['notes']) and re.fullmatch(r'notes/[A-Za-z0-9_-][A-Za-z0-9._-]*\.md', m['notes'])
@@ -164,8 +178,18 @@ def blob(m, path):
     """A file of the course at the course revision."""
     course = m['course']
     found = upstream(f"repos/{course['repository']}/contents/{path}?ref={course['revision']}")
-    require(found.get('type', 'file') == 'file' and found['encoding'] == 'base64', 'Unexpected course file '+path)
-    return base64.b64decode(found['content'])
+    require(found.get('type', 'file') == 'file', 'Unexpected course file '+path)
+    large = (f'{path} at the course revision is over 1 MiB, the most the release reads through the contents API.'
+             + (' C Foundry refuses a home page that large.' if path == 'site/index.html' else '')
+             + ' Make it smaller.')
+    require(found.get('size', 0) <= CONTENTS_LIMIT, large)
+    # For a large file the API answers with encoding "none" and no content.
+    require(found['encoding'] != 'none', f'{path} at the course revision is too large for the contents API, '
+            'which returns no content for it. Make it smaller.')
+    require(found['encoding'] == 'base64', 'Unexpected course file '+path)
+    data = base64.b64decode(found['content'])
+    require(len(data) <= CONTENTS_LIMIT, large)
+    return data
 
 
 class Visible(html.parser.HTMLParser):
@@ -258,6 +282,10 @@ def listing(data):
     for line in data.splitlines():
         found = ROW.fullmatch(line)
         require(found and found[2] not in rows, 'Malformed inventory row')
+        path = PurePosixPath(found[2])
+        # Safe normal form: relative, no "..", and written as Python normalises it.
+        require(not path.is_absolute() and '..' not in path.parts and str(path) == found[2],
+                'Unsafe path '+found[2])
         rows[found[2]] = found[1]
     require(rows, 'Empty inventory')
     return rows
@@ -265,10 +293,7 @@ def listing(data):
 
 def reviewed(m):
     """The course's own lesson pins, course.sha256 at the course revision."""
-    course = m['course']
-    blob = upstream(f"repos/{course['repository']}/contents/course.sha256?ref={course['revision']}")
-    require(blob['encoding'] == 'base64', 'Unexpected course.sha256')
-    return listing(base64.b64decode(blob['content']).decode())
+    return listing(blob(m, 'course.sha256').decode())
 
 
 def lessons(inventory, m, pins):
@@ -324,8 +349,63 @@ def fingerprints(bundle, inventory, m):
     return fixed, hashlib.sha256(profile[:-len(suffix)]).hexdigest()
 
 
+def regular(archive, name):
+    """Read a member as C Foundry does: None when absent, otherwise it must be a regular file."""
+    try:
+        item = archive.getmember(name)
+    except KeyError:
+        return None
+    require(item.isfile(), 'Not a regular file: '+name)
+    return item
+
+
+def tar(path):
+    try:
+        return tarfile.open(path, 'r:')
+    except tarfile.TarError as error:
+        raise SystemExit(f'{path.name} is not a tar file: {error}') from None
+
+
+def unpacked(bundle, sources, inventory, m):
+    """Find and hash every SHA256SUMS row where C Foundry unpacks it. Return the shared source row.
+
+    A course row comes from web/<course>/ in the bundle, or else from <course>/ in
+    source.tar. The one shared row comes from source.tar.
+    """
+    prefix = m['course']['repository'].split('/')[1] + '/'
+    rows = listing(inventory.decode())
+    mirror = [name for name in rows if not name.startswith(prefix)]
+    require(len(mirror) == 1 and mirror[0].startswith(MIRROR), 'Expected one shared source row')
+    item = regular(sources, mirror[0])
+    require(item, 'source.tar does not contain the shared source row '+mirror[0])
+    require(digest(sources.extractfile(item)) == rows[mirror[0]],
+            'The shared source in source.tar differs from SHA256SUMS')
+    shared = (mirror[0], item.size, rows[mirror[0]])
+    names = [name[len(prefix):] for name in rows if name.startswith(prefix)]
+    require(LAUNCH in names, f'SHA256SUMS must list {prefix}{LAUNCH}')
+    total = 0
+    for name in names:
+        archive, item = bundle, regular(bundle, 'web/'+prefix+name)
+        if not item:
+            archive, item = sources, regular(sources, prefix+name)
+        require(item, 'Missing course file '+name)
+        require(digest(archive.extractfile(item)) == rows[prefix+name], 'Course file differs from SHA256SUMS: '+name)
+        total += item.size
+    # C Foundry writes each row to its path, so no row may be the folder of another.
+    folders = {str(parent) for name in names for parent in PurePosixPath(name).parents}
+    require(not folders & set(names), 'A course file in SHA256SUMS is also a folder')
+    # C Foundry adds a small release.json before it checks the size. Leave room for it.
+    require(total + MARKER_ROOM < SITE_LIMIT, 'The course files exceed the GitHub Pages size limit')
+    return shared
+
+
 def inspect(root, m):
     """Check the pair agrees with itself and with any pins in the manifest."""
+    return examine(root, m)[0]
+
+
+def examine(root, m):
+    """inspect, and also return the shared source row that shared Pages must serve."""
     for name in PAIR:
         require((root/name).is_file() and not (root/name).is_symlink(), 'Missing '+name)
     require(sorted(p.name for p in root.iterdir()) == sorted(PAIR), 'Unexpected files beside the pair')
@@ -338,7 +418,7 @@ def inspect(root, m):
     layout = ('source.tar', 'SHA256SUMS', web+'index.html', web+LAUNCH,
               *(web+'linux/site/'+n for n in VARIES[1:]))
     notices = (*NOTICES, *(web+'review/'+n for n in LICENCES))
-    with tarfile.open(root/'offline.tar', 'r:') as bundle:
+    with tar(root/'offline.tar') as bundle, tar(root/'source.tar') as sources:
         members = {e.name: e for e in bundle.getmembers()}
         require(all(n in members and members[n].isfile() for n in layout), 'The bundle layout changed')
         require(all(n in members and members[n].isfile() for n in notices),
@@ -346,6 +426,7 @@ def inspect(root, m):
         require(digest(bundle.extractfile('source.tar')) == source, 'Embedded source differs')
         require(digest(bundle.extractfile('SHA256SUMS')) == inventory, 'Embedded inventory differs')
         fixed, profile = fingerprints(bundle, (root/'SHA256SUMS').read_bytes(), m)
+        shared = unpacked(bundle, sources, (root/'SHA256SUMS').read_bytes(), m)
         # C Foundry refuses a guest page that does not name this release's source.
         require((base(m)+m['assets']['source']).encode() in bundle.extractfile(web+LAUNCH).read(),
                 f'{web+LAUNCH} must contain {base(m)+m["assets"]["source"]}')
@@ -354,8 +435,9 @@ def inspect(root, m):
             'Fixed inventory differs from the manifest pin')
     require(pins(m).get('profile_sha256', profile) == profile, 'Profile differs from the manifest pin')
     sizes = {kind: (root/(kind+'.tar')).stat().st_size for kind in ('source', 'offline')}
+    require(all(size <= MAX_ASSET for size in sizes.values()), 'A release file is over 3 GiB')
     return dict(inventory=inventory, files={m['assets']['source']: [sizes['source'], source],
-                                            m['assets']['offline']: [sizes['offline'], offline]})
+                                            m['assets']['offline']: [sizes['offline'], offline]}), shared
 
 
 def candidate(value, m):
@@ -450,6 +532,29 @@ def anonymous(m, c, keep=None):
         print('Verified anonymous download', name, pin, flush=True)
 
 
+class Direct(urllib.request.HTTPRedirectHandler):
+    """C Foundry fetches the shared source without following redirects, so a redirect fails here too."""
+
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+def mirrored(path, size, pin):
+    """Shared Pages must serve the shared source row byte for byte at its path, as C Foundry fetches it."""
+    opener = urllib.request.build_opener(Direct)
+    url = PAGES + path
+    for attempt in range(1, PROOF_TRIES+1):
+        try:
+            fetch(opener, url, size, pin)
+            print('Shared Pages serves', url, pin, flush=True)
+            return
+        except (OSError, http.client.HTTPException) as error:
+            print(f'Read {attempt} of {url} failed: {error!r}', flush=True)
+            if attempt < PROOF_TRIES:
+                time.sleep(PROOF_WAIT)
+    raise SystemExit(f'Shared Pages does not serve {url} directly. C Foundry would not deploy this release.')
+
+
 def state(read, rid):
     for attempt in range(4):
         try:
@@ -529,7 +634,7 @@ def summary(env, m, c, sha, heading):
 
 def proof(path, commit):
     """C Foundry's proof of origin: GitHub attests the file came from release.yml on main at commit."""
-    return ['gh', 'attestation', 'verify', str(path), '--repo', REPO, '--signer-workflow', f'{REPO}/{WORKFLOW}',
+    return ['gh', 'attestation', 'verify', str(path), '--repo', REPO, '--cert-identity', SIGNER,
             '--source-ref', 'refs/heads/main', '--source-digest', commit, '--deny-self-hosted-runners']
 
 
@@ -610,7 +715,7 @@ def recheck(env, read, m, row):
     # A failed re-check only fails the run. It never withdraws a release that was verified when published.
     with tempfile.TemporaryDirectory(dir=env.get('RUNNER_TEMP') or None) as temp:
         anonymous(m, c, Path(temp))
-        # A release published by hand, even with the right author, has no attestation from this workflow.
+        # The attestation ties the bytes to this workflow on main at the tagged commit, not to this release.
         for name in sorted(files):
             attested(Path(temp)/name, target['sha'])
     summary(env, m, c, target['sha'], 'Verified')
@@ -625,11 +730,35 @@ def action(env):
 
 
 def incident(m, what):
-    """Someone else published or tagged the release while this run built it. Change nothing."""
-    print(f"::error::{m['tag']} {what} while this run built its own pair. Nothing was changed. "
-          'Find out who did it. If an earlier attempt of this run published it, use Re-run all jobs, '
-          'which only verifies it.', flush=True)
+    """Something other than this pipeline, for this commit, published or tagged the release. Change nothing."""
+    print(f"::error::{m['tag']} {what}. This run changed nothing. A release this workflow made from this "
+          'commit would have passed the check. Find out who did it.', flush=True)
     raise SystemExit(f"{m['tag']} {what}. Not publishing.")
+
+
+def published(read, m):
+    return [r for r in releases(read, m['tag']) if not r['draft']]
+
+
+def earlier(env, read, m):
+    """A pair was built, but the tag is published already. Verify it as an earlier run's, or stop.
+
+    Another run for this commit can publish first, for example when its checks run was
+    re-run. Its files carry this workflow's attestation for this commit, so this run only
+    verifies them. A release that fails that check is an incident. The check cannot tell an
+    earlier run from a person who published attested files by hand. Either way the files
+    are what this workflow built from this commit.
+    """
+    sha = checked(env, read, head=False)
+    public = published(read, m)
+    if len(public) != 1 or [r['object']['sha'] for r in tagged(read, m['tag'])] != [sha]:
+        incident(m, 'has a published release that is not for this commit')
+    try:
+        recheck(env, read, m, public[0])
+    except SystemExit as error:
+        incident(m, f'has a published release that fails the check ({error})')
+    print(f"::notice::An earlier run published {m['tag']} from this commit. This run verified it and "
+          'changed nothing.', flush=True)
 
 
 def untouched(read, m):
@@ -649,24 +778,38 @@ def prepare(env, read, root, m):
     for row in rows:
         require(row['body'].startswith(MARK), f"Unexpected draft {row['id']} for {m['tag']}. Remove it by hand.")
     c = candidate(env.get('CANDIDATE'), m)
-    require(inspect(root, m) == c, 'The downloaded pair differs from what the build job produced')
+    found, shared = examine(root, m)
+    require(found == c, 'The downloaded pair differs from what the build job produced')
     lessons((root/'SHA256SUMS').read_bytes(), m, reviewed(m))
+    mirrored(*shared)
     return sha, rows, c, render(m, c, sha)
 
 
-def stage(env, read, root, subjects):
-    """Check the built pair and name its two files for the attestation step. Changes nothing on GitHub."""
+def subjects(c):
+    """The two files and their digests, as the attestation step reads them."""
+    return ''.join(f'{pin}  {name}\n' for name, (_, pin) in sorted(c['files'].items()))
+
+
+def stage(env, read, root, named):
+    """Check the built pair and name its two files for the attestation step. Changes nothing on GitHub.
+
+    The subjects file is empty, and the output attest is false, when nothing is to be attested.
+    """
     identity(env)
     m = load()
     require(m is not None, 'Nothing to release')
+    lines = ''
     if action(env) == 'verify':
         print('Nothing was built. The publish step verifies', m['tag'], 'again.')
-        return
-    _, _, c, _ = prepare(env, read, root, m)
-    with open(subjects, 'x') as out:
-        for name, (_, pin) in sorted(c['files'].items()):
-            out.write(f'{pin}  {name}\n')
-    print('Attest', json.dumps(c['files'], sort_keys=True))
+    elif published(read, m):
+        print(m['tag'], 'is published already. Nothing is attested. The publish step checks that release.')
+    else:
+        _, _, c, _ = prepare(env, read, root, m)
+        lines = subjects(c)
+        print('Attest', json.dumps(c['files'], sort_keys=True))
+    with open(named, 'x') as out:
+        out.write(lines)
+    emit(env, dict(attest='true' if lines else 'false'))
 
 
 def publish(env, read, root):
@@ -676,10 +819,21 @@ def publish(env, read, root):
     require(m is not None, 'Nothing to release')
     if action(env) == 'verify':
         checked(env, read, head=False)
-        public = [r for r in releases(read, m['tag']) if not r['draft']]
+        public = published(read, m)
         require(len(public) == 1, f"Expected one published release for {m['tag']}, found {len(public)}")
         return recheck(env, read, m, public[0])
+    require(env.get('SUBJECTS'), 'No SUBJECTS')
+    named = Path(env['SUBJECTS']).read_text()
+    if published(read, m):
+        # Publish jobs run one at a time. A release that appeared after stage named files
+        # to attest was not made by another run of this workflow.
+        if named:
+            incident(m, 'was published while this run attested its own pair')
+        return earlier(env, read, m)
+    require(named, f"stage attested nothing because {m['tag']} was published, and now it is not. "
+                   'Find out who removed it.')
     sha, rows, c, notes = prepare(env, read, root, m)
+    require(named == subjects(c), 'The attested files differ from this pair')
     (root/'assets').mkdir()
     for kind in ('source', 'offline'):
         (root/(kind+'.tar')).rename(root/'assets'/m['assets'][kind])

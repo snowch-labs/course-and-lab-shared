@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Mock-only tests. Each check in pipeline.py has a test that fails without it."""
 import base64
+import contextlib
 import copy
 import hashlib
 import io
@@ -17,6 +18,7 @@ import urllib.error
 import pipeline as p
 
 ATTESTED = p.attested  # The tests stub it. Origin tests the real one.
+MIRRORED = p.mirrored  # The same. Pages tests the real one.
 
 SHA = 'a'*40
 COURSE = 'c'*40
@@ -50,14 +52,6 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-# course.sha256 at the course revision, and a listing that agrees with it.
-REVIEWED = '1'*64 + '  course.css\n' + '2'*64 + '  index.html\n'
-LISTING = ('1'*64 + '  c-foundry/course.css\n' + '2'*64 + '  c-foundry/index.html\n'
-           + '3'*64 + '  c-foundry/linux/site/prepared.gz\n' + '4'*64 + '  c-foundry/linux/site/profile-data.mjs\n'
-           + '5'*64 + '  c-foundry/linux/site/trial.mjs\n' + '6'*64 + '  c-foundry/review/GPL-2.txt\n'
-           + '7'*64 + '  course-and-lab-shared/linux/complete-corresponding-source.tar.gz\n').encode()
-# build.sh: the listing without the three per-build rows, and the profile without its hosted binding.
-FIXED = sha(b''.join(line+b'\n' for line in LISTING.splitlines() if b'/linux/site/' not in line))
 TRIAL = b'export const spec={"sha256":"ab","size":3},options={tiny:true,stdin:true};\n'
 HOSTED = (b'export const hosted="[\\"https://snowch-labs.github.io/c-foundry/linux/site/\\",'
           b'{\\"sha256\\":\\"ab\\",\\"size\\":3}]";\n')
@@ -65,24 +59,59 @@ PROFILE = b'export const profile=1;\n'
 WEB = 'web/c-foundry/'
 NOTICES = ['OFFLINE.md', 'BUILD-LICENSE.txt', WEB+'review/GPL-2.txt', WEB+'review/LGPL-2.txt',
            WEB+'review/LGPL-2.1.txt']
+# Course files the bundle ships under web/c-foundry/, and one that only source.tar carries.
+SHIPPED = {'course.css': b'body{}', 'index.html': b'<html>', 'linux/site/index.html': LAUNCH,
+           'linux/site/prepared.gz': b'prepared', 'linux/site/profile-data.mjs': PROFILE+HOSTED,
+           'linux/site/trial.mjs': TRIAL, 'review/GPL-2.txt': b'licence text'}
+SUPPLEMENT = 'c-foundry/review/source-supplement.tar'
+MIRROR = 'course-and-lab-shared/linux/complete-corresponding-source.tar.gz'
+SOURCES = {SUPPLEMENT: b'supplement', MIRROR: b'shared source'}
+CSS = sha(SHIPPED['course.css'])
 
 
-def pair(root, source=b'source bytes', listing=LISTING, drop=(), change=None):
-    """Write a small pair with the RC.6 layout: SHA256SUMS, source.tar, notices and web/<course>/."""
+def rows(files):
+    return ''.join(f'{sha(data)}  {name}\n' for name, data in sorted(files.items())).encode()
+
+
+# course.sha256 at the course revision, and a listing that agrees with it and with the shipped bytes.
+REVIEWED = f"{CSS}  course.css\n{sha(SHIPPED['index.html'])}  index.html\n"
+LISTING = rows({'c-foundry/'+n: d for n, d in SHIPPED.items()} | SOURCES)
+# build.sh: the listing without the three per-build rows, and the profile without its hosted binding.
+FIXED = sha(b''.join(line+b'\n' for line in LISTING.splitlines() if not line.endswith(
+    (b'/prepared.gz', b'/trial.mjs', b'/profile-data.mjs'))))
+
+
+def archive(members):
+    """A tar of regular files. A tuple value is a symlink to its second item."""
+    data = io.BytesIO()
+    with tarfile.open(fileobj=data, mode='w') as out:
+        for name, value in members.items():
+            item = tarfile.TarInfo(name)
+            if isinstance(value, tuple):
+                item.type, item.linkname = tarfile.SYMTYPE, value[1]
+                out.addfile(item)
+            else:
+                item.size = len(value)
+                out.addfile(item, io.BytesIO(value))
+    return data.getvalue()
+
+
+def pair(root, source=None, listing=None, drop=(), change=None, sources=None):
+    """Write a small pair with the RC.6 layout: SHA256SUMS, source.tar, notices and web/<course>/.
+
+    Unless listing is given, SHA256SUMS lists the course files as shipped after change.
+    """
+    source = archive(SOURCES if sources is None else sources) if source is None else source
+    web = {WEB+n: d for n, d in SHIPPED.items()} | {name: b'licence text' for name in NOTICES}
+    web |= change or {}
+    if listing is None:
+        # A symlink keeps the row of the file it replaced.
+        shipped = {n: d if isinstance(web.get(WEB+n, d), tuple) else web.get(WEB+n, d) for n, d in SHIPPED.items()}
+        listing = rows({'c-foundry/'+n: d for n, d in shipped.items()} | SOURCES)
     (root/'source.tar').write_bytes(source)
     (root/'SHA256SUMS').write_bytes(listing)
-    members = {'source.tar': source, 'SHA256SUMS': listing, WEB+'index.html': b'<html>',
-               WEB+'linux/site/index.html': LAUNCH,
-               WEB+'linux/site/trial.mjs': TRIAL, WEB+'linux/site/profile-data.mjs': PROFILE+HOSTED,
-               **{name: b'licence text' for name in NOTICES}}
-    members |= change or {}
-    with tarfile.open(root/'offline.tar', 'w') as archive:
-        for name, data in members.items():
-            if name in drop:
-                continue
-            item = tarfile.TarInfo(name)
-            item.size = len(data)
-            archive.addfile(item, io.BytesIO(data))
+    members = {'source.tar': source, 'SHA256SUMS': listing, **web}
+    (root/'offline.tar').write_bytes(archive({n: d for n, d in members.items() if n not in drop}))
     offline = (root/'offline.tar').read_bytes()
     return dict(inventory=sha(listing), files={SOURCE: [len(source), sha(source)],
                                                BUNDLE: [len(offline), sha(offline)]})
@@ -205,10 +234,13 @@ class Case(unittest.TestCase):
                         CANDIDATE=json.dumps(self.c), ACTION='build')
         (self.tmp/'output').write_text('')
         (self.tmp/'summary').write_text('')
+        # What the stage step named for the attestation step in this job.
+        self.env['SUBJECTS'] = str(self.tmp/'attested.sha256')
+        (self.tmp/'attested.sha256').write_text(p.subjects(self.c))
         self.hub = Hub()
-        self.attests = []
+        self.attests, self.mirrors = [], []
         for target, value in [(p, dict(HERE=self.here, checkout=lambda: SHA, WAIT=0, upstream=self.hub.upstream,
-                                       attested=self.attest)),
+                                       attested=self.attest, mirrored=lambda *row: self.mirrors.append(row))),
                               (p.time, dict(sleep=lambda s: None))]:
             for name, new in value.items():
                 patcher = patch.object(target, name, new)
@@ -431,13 +463,13 @@ class Pair(Case):
             with self.subTest(key=key), self.assertRaises(SystemExit):
                 p.inspect(self.root, MANIFEST | dict(expect={key: 'b'*64}))
         # Only the three per-build rows are left out of the fixed inventory.
-        for row in LISTING.splitlines():
-            pair(self.root, listing=LISTING.replace(row, b'9'*64+row[64:]))
-            with self.subTest(row=row):
-                if b'/linux/site/' in row:
-                    p.inspect(self.root, pinned)
-                else:
-                    self.assertRaises(SystemExit, p.inspect, self.root, pinned)
+        with tarfile.open(self.root/'offline.tar') as bundle:
+            self.assertEqual(p.fingerprints(bundle, LISTING, MANIFEST), (FIXED, sha(PROFILE)))
+            for row in LISTING.splitlines():
+                fixed, _ = p.fingerprints(bundle, LISTING.replace(row, b'9'*64+row[64:]), MANIFEST)
+                with self.subTest(row=row):
+                    self.assertEqual(fixed == FIXED, row.endswith((b'/prepared.gz', b'/trial.mjs',
+                                                                   b'/profile-data.mjs')))
         # Same lengths, so only the shape check can notice.
         for change in ({WEB+'linux/site/trial.mjs': TRIAL.replace(b'const spec', b'const SPEC')},
                        {WEB+'linux/site/trial.mjs': TRIAL.replace(b'stdin:true', b'stdin:TRUE')},
@@ -562,8 +594,8 @@ class Lessons(Case):
             p.listing('')
 
     def test_refuses_what_the_course_refuses(self):
-        css = b'1'*64 + b'  c-foundry/course.css\n'
-        shared = b'7'*64 + b'  course-and-lab-shared/linux/complete-corresponding-source.tar.gz\n'
+        css = f'{CSS}  c-foundry/course.css\n'.encode()
+        shared = f"{sha(SOURCES[MIRROR])}  {MIRROR}\n".encode()
         for listing in (LISTING.replace(css, b'9'*64 + css[64:]), LISTING.replace(css, b''),
                         LISTING + b'8'*64 + b'  c-foundry/extra.html\n',
                         LISTING + b'8'*64 + b'  c-foundry/linuxish/x.js\n',
@@ -801,7 +833,7 @@ class Publish(Case):
                  (lambda: self.manifest(None)), (lambda: self.hub.tags.update({TAG: 'b'*40})),
                  (lambda: self.env.update(CANDIDATE=json.dumps(self.c | dict(inventory='b'*64)))),
                  (lambda: self.env.pop('CANDIDATE')),
-                 (lambda: setattr(self.hub, 'reviewed', REVIEWED.replace('1'*64, '9'*64))),
+                 (lambda: setattr(self.hub, 'reviewed', REVIEWED.replace(CSS, '9'*64))),
                  (lambda: (self.here/'notes/next.md').write_text('{{title}}'))]
         for change in cases:
             self.setUp()
@@ -1005,10 +1037,11 @@ class Origin(Case):
     """Proof of origin is GitHub's attestation for both files, as C Foundry checks it."""
 
     def test_command_is_c_foundrys(self):
+        # The exact certificate identity. --signer-workflow is a prefix match and gh refuses both together.
         self.assertEqual(p.proof(Path('/x/f.tar'), SHA), [
             'gh', 'attestation', 'verify', '/x/f.tar', '--repo', REPO,
-            '--signer-workflow', REPO+'/.github/workflows/release.yml', '--source-ref', 'refs/heads/main',
-            '--source-digest', SHA, '--deny-self-hosted-runners'])
+            '--cert-identity', f'https://github.com/{REPO}/.github/workflows/release.yml@refs/heads/main',
+            '--source-ref', 'refs/heads/main', '--source-digest', SHA, '--deny-self-hosted-runners'])
 
     def test_wrapper(self):
         calls, codes = [], [1, 0]
@@ -1164,6 +1197,7 @@ class Paths(Case):
         p.stage(self.env, self.hub.read, self.root, subjects)
         self.assertEqual(subjects.read_text(), ''.join(
             f'{pin}  {name}\n' for name, (_, pin) in sorted(self.c['files'].items())))
+        self.assertEqual(self.outputs(), dict(attest='true'))
         self.assertEqual((self.hub.writes, self.hub.deleted), ([], []))
         with self.assertRaises(FileExistsError):
             p.stage(self.env, self.hub.read, self.root, subjects)
@@ -1172,13 +1206,22 @@ class Paths(Case):
         self.hub.publish(self.c)
         subjects = self.tmp/'subjects.sha256'
         p.stage(self.env | dict(ACTION='verify', CANDIDATE=''), self.hub.read, self.root, subjects)
-        self.assertFalse(subjects.exists())
+        self.assertEqual((subjects.read_text(), self.outputs()), ('', dict(attest='false')))
+
+    def test_stage_attests_nothing_when_the_tag_is_published(self):
+        """For example the checks run was re-run, and the first release run published. Publish checks it."""
+        self.hub.publish(self.c)
+        (self.root/'source.tar').write_bytes(b'not even a tar')  # Nothing of this run's pair is read.
+        subjects = self.tmp/'subjects.sha256'
+        p.stage(self.env, self.hub.read, self.root, subjects)
+        self.assertEqual((subjects.read_text(), self.outputs()), ('', dict(attest='false')))
+        self.assertEqual((self.hub.writes, self.hub.deleted, self.attests, self.mirrors), ([], [], [], []))
 
     def test_stage_refuses_before_writing_subjects(self):
-        cases = [lambda: self.hub.publish(self.c), lambda: self.hub.tags.update({TAG: SHA}),
+        cases = [lambda: self.hub.publish(self.c, draft=True), lambda: self.hub.tags.update({TAG: SHA}),
                  lambda: setattr(self.hub, 'main', 'b'*40),
                  lambda: (self.root/'extra').write_bytes(b'x'),
-                 lambda: setattr(self.hub, 'reviewed', REVIEWED.replace('1'*64, '9'*64)),
+                 lambda: setattr(self.hub, 'reviewed', REVIEWED.replace(CSS, '9'*64)),
                  lambda: self.env.update(CANDIDATE=json.dumps(self.c | dict(inventory='b'*64))),
                  lambda: self.env.update(ACTION='verify')]
         for change in cases:
@@ -1188,6 +1231,7 @@ class Paths(Case):
             with self.subTest(case=cases.index(change)), self.assertRaises(SystemExit):
                 p.stage(self.env, self.hub.read, self.root, subjects)
             self.assertFalse(subjects.exists())
+            self.assertEqual(self.outputs(), {})
             self.assertEqual((self.hub.writes, self.hub.deleted), ([], []))
 
 
@@ -1352,6 +1396,278 @@ class Verify(Case):
         self.assertEqual((self.hub.writes, self.hub.deleted, self.attests), ([], [], []))
 
 
+class Contract(Case):
+    """Before attesting, refuse every pair C Foundry's unpack and compare would refuse."""
+
+    def refuses(self, message, **kwargs):
+        pair(self.root, **kwargs)
+        with self.assertRaisesRegex(SystemExit, message):
+            p.inspect(self.root, MANIFEST)
+        with self.assertRaisesRegex(SystemExit, message):
+            p.seal(self.env, self.root)
+
+    def test_consistent_pair_names_the_shared_source(self):
+        self.assertEqual(p.examine(self.root, MANIFEST),
+                         (self.c, (MIRROR, len(SOURCES[MIRROR]), sha(SOURCES[MIRROR]))))
+
+    def test_rows_must_match_the_shipped_bytes(self):
+        for name, wrong in (('course.css', 'c-foundry/course.css'), ('supplement', SUPPLEMENT)):
+            listing = re.sub(rf'(?m)^[0-9a-f]{{64}}  {re.escape(wrong)}$'.encode(), f"{'9'*64}  {wrong}".encode(),
+                             LISTING)
+            self.assertNotEqual(listing, LISTING)
+            with self.subTest(name=name):
+                self.refuses('Course file differs from SHA256SUMS: '+wrong.removeprefix('c-foundry/'),
+                             listing=listing)
+
+    def test_the_bundle_copy_comes_first(self):
+        # source.tar has a matching copy, but C Foundry takes the bundle's.
+        sources = SOURCES | {'c-foundry/course.css': SHIPPED['course.css']}
+        self.refuses('Course file differs from SHA256SUMS: course.css', sources=sources,
+                     change={WEB+'course.css': b'other'}, listing=LISTING)
+
+    def test_every_listed_file_exists(self):
+        self.refuses('Missing course file course.css', drop=[WEB+'course.css'])
+        self.refuses('Missing course file review/source-supplement.tar', sources={MIRROR: SOURCES[MIRROR]})
+        extra = LISTING + f"{sha(b'x')}  c-foundry/linux/extra.js\n".encode()
+        self.refuses('Missing course file linux/extra.js', listing=extra)
+
+    def test_listed_files_are_regular(self):
+        self.refuses('Not a regular file: '+WEB+'course.css', change={WEB+'course.css': ('link', 'index.html')})
+        # The bundle's symlink is refused even when source.tar has a regular copy.
+        self.refuses('Not a regular file: '+WEB+'course.css', change={WEB+'course.css': ('link', 'index.html')},
+                     sources=SOURCES | {'c-foundry/course.css': SHIPPED['course.css']})
+        self.refuses('Not a regular file: '+SUPPLEMENT, sources=SOURCES | {SUPPLEMENT: ('link', MIRROR)})
+
+    def test_the_guest_notices_page_is_listed(self):
+        row = f"{sha(LAUNCH)}  c-foundry/linux/site/index.html\n".encode()
+        self.assertIn(row, LISTING)
+        self.refuses('SHA256SUMS must list c-foundry/linux/site/index.html', listing=LISTING.replace(row, b''))
+
+    def test_exactly_one_shared_source_row(self):
+        row = f"{sha(SOURCES[MIRROR])}  {MIRROR}\n".encode()
+        other = MIRROR.replace('linux/', 'other/')
+        for listing in (LISTING.replace(row, b''), LISTING.replace(row, row.replace(b'course-and-lab-shared/', b'x/')),
+                        LISTING + row.replace(MIRROR.encode(), other.encode())):
+            with self.subTest(listing=listing):
+                self.refuses('Expected one shared source row', listing=listing, sources=SOURCES | {other: b'x'})
+
+    def test_the_shared_source_is_in_source_tar(self):
+        self.refuses('source.tar does not contain the shared source row', sources={SUPPLEMENT: b'supplement'})
+        self.refuses('The shared source in source.tar differs', sources=SOURCES | {MIRROR: b'other'})
+        self.refuses('Not a regular file: '+MIRROR, sources=SOURCES | {MIRROR: ('link', SUPPLEMENT)})
+        # Only source.tar counts. A copy in the bundle does not.
+        self.refuses('source.tar does not contain the shared source row', sources={SUPPLEMENT: b'supplement'},
+                     change={'web/'+MIRROR: SOURCES[MIRROR]})
+
+    def test_source_tar_is_a_tar(self):
+        for data in (b'source bytes', b''):
+            with self.subTest(data=data):
+                self.refuses('source.tar is not a tar file', source=data)
+        pair(self.root)
+        (self.root/'offline.tar').write_bytes(b'offline bytes')
+        with self.assertRaisesRegex(SystemExit, 'offline.tar is not a tar file'):
+            p.inspect(self.root, MANIFEST)
+
+    def test_paths_are_safe_and_normal(self):
+        for name in ('c-foundry/linux/../linux/x.js', '/c-foundry/x.js', 'c-foundry/./x.js', 'c-foundry//x.js',
+                     './c-foundry/x.js', 'c-foundry/x.js/', 'c-foundry/..', '../c-foundry/x.js'):
+            with self.subTest(name=name):
+                self.refuses('Unsafe path', listing=LISTING + f"{sha(b'x')}  {name}\n".encode(),
+                             change={'web/'+name.lstrip('/'): b'x'})
+                with self.assertRaisesRegex(SystemExit, 'Unsafe path'):
+                    p.listing(f"{'1'*64}  {name.removeprefix('c-foundry/')}\n")
+
+    def test_no_file_is_also_a_folder(self):
+        listing = LISTING + f"{sha(b'x')}  c-foundry/review\n".encode()
+        self.refuses('A course file in SHA256SUMS is also a folder', listing=listing,
+                     sources=SOURCES | {'c-foundry/review': b'x'})
+
+    def test_size_limits(self):
+        total = sum(len(d) for d in SHIPPED.values()) + len(SOURCES[SUPPLEMENT])
+        with patch.object(p, 'SITE_LIMIT', total + p.MARKER_ROOM + 1):
+            p.inspect(self.root, MANIFEST)
+        with patch.object(p, 'SITE_LIMIT', total + p.MARKER_ROOM), \
+                self.assertRaisesRegex(SystemExit, 'exceed the GitHub Pages size limit'):
+            p.inspect(self.root, MANIFEST)
+        biggest = max(size for size, _ in self.c['files'].values())
+        with patch.object(p, 'MAX_ASSET', biggest):
+            p.inspect(self.root, MANIFEST)
+        with patch.object(p, 'MAX_ASSET', biggest - 1), self.assertRaisesRegex(SystemExit, 'over 3 GiB'):
+            p.inspect(self.root, MANIFEST)
+
+    def test_publish_job_checks_the_contract_and_pages_before_anything_changes(self):
+        p.stage(self.env, self.hub.read, self.root, self.tmp/'subjects.sha256')
+        self.assertEqual(self.mirrors, [(MIRROR, len(SOURCES[MIRROR]), sha(SOURCES[MIRROR]))])
+        self.setUp()
+        self.c = pair(self.root, sources={SUPPLEMENT: b'supplement'})
+        self.env['CANDIDATE'] = json.dumps(self.c)
+        with self.assertRaisesRegex(SystemExit, 'shared source row'):
+            self.run_publish()
+        self.assertEqual((self.hub.writes, self.hub.deleted, self.attests, self.mirrors), ([], [], [], []))
+
+
+class Pages(Case):
+    """Shared Pages must serve the shared source row directly, as C Foundry downloads it."""
+    ROW = (MIRROR, len(SOURCES[MIRROR]), sha(SOURCES[MIRROR]))
+
+    def serve(self, *responses):
+        urls, handlers, waits = [], [], []
+
+        class Opener:
+            def open(self, url, timeout):
+                urls.append(url)
+                item = responses[len(urls)-1]
+                if isinstance(item, Exception):
+                    raise item
+                return item
+
+        def build(*args):
+            handlers.extend(args)
+            return Opener()
+        with patch.object(p.urllib.request, 'build_opener', build), patch.object(p.time, 'sleep', waits.append):
+            MIRRORED(*self.ROW)
+        return urls, handlers, waits
+
+    def test_served(self):
+        urls, handlers, _ = self.serve(Response(SOURCES[MIRROR]))
+        self.assertEqual(urls, ['https://snowch-labs.github.io/' + MIRROR])
+        self.assertEqual(handlers, [p.Direct])
+
+    def test_redirects_are_not_followed(self):
+        self.assertIsNone(p.Direct().redirect_request(None, None, 301, 'Moved', {}, 'https://example.com/'))
+        self.assertTrue(issubclass(p.Direct, p.urllib.request.HTTPRedirectHandler))
+
+    def test_missing_or_unreachable_fails_after_retries(self):
+        missing = urllib.error.HTTPError('u', 404, 'Not Found', {}, None)
+        for responses in ([missing]*p.PROOF_TRIES, [TimeoutError()]*p.PROOF_TRIES,
+                          [Response(SOURCES[MIRROR], cut=3)]*p.PROOF_TRIES):
+            with self.subTest(responses=responses), self.assertRaisesRegex(SystemExit, 'does not serve'):
+                self.serve(*responses)
+        urls, _, waits = self.serve(missing, Response(SOURCES[MIRROR]))
+        self.assertEqual((len(urls), waits), (2, [p.PROOF_WAIT]))
+
+    def test_wrong_bytes_fail_at_once(self):
+        for data in (b'other bytes!!', SOURCES[MIRROR] + b'x'):
+            with self.subTest(data=data), self.assertRaises(SystemExit):
+                self.serve(Response(data))
+
+
+class Limits(Case):
+    def test_course_files_over_one_mebibyte(self):
+        upstream = self.hub.upstream
+        p.home(MANIFEST)
+        for change in (dict(size=p.CONTENTS_LIMIT+1), dict(encoding='none', content=''),
+                       dict(content=base64.b64encode(HOME.encode() + b' '*p.CONTENTS_LIMIT).decode())):
+            with self.subTest(change=change), \
+                    patch.object(p, 'upstream', lambda path: upstream(path) | change), \
+                    self.assertRaisesRegex(SystemExit, 'site/index.html at the course revision is (over 1 MiB|too large)'):
+                p.home(MANIFEST)
+        with patch.object(p, 'upstream', lambda path: upstream(path) | dict(size=p.CONTENTS_LIMIT)):
+            p.home(MANIFEST)
+
+    def test_manifest_size_and_tag_length(self):
+        self.manifest(MANIFEST | dict(title='x'*(p.MANIFEST_LIMIT-len(json.dumps(MANIFEST | dict(title=''))))))
+        p.load()
+        self.manifest(MANIFEST | dict(title='x'*p.MANIFEST_LIMIT))
+        with self.assertRaisesRegex(SystemExit, 'over 100000 bytes'):
+            p.load()
+        for tag, ok in (('v1.2.3-rc.' + '1'*54, True), ('v1.2.3-rc.' + '1'*55, False)):
+            self.manifest(MANIFEST | dict(tag=tag))
+            with self.subTest(tag=len(tag)):
+                if ok:
+                    p.load()
+                else:
+                    self.assertRaises(SystemExit, p.load)
+
+
+class Earlier(Case):
+    """A pair was built, but the tag was published before this publish job started."""
+
+    def setUp(self):
+        super().setUp()
+        self.rid = self.hub.publish(self.c)
+        (self.tmp/'attested.sha256').write_text('')  # stage saw the release and named nothing.
+
+    def test_an_earlier_runs_release_is_only_verified(self):
+        out = io.StringIO()
+        with patch('sys.stdout', out):
+            seen = []
+            self.run_publish(lambda m, c, keep=None: seen.append(c['files']))
+        self.assertEqual(seen, [self.c['files']])
+        self.assertEqual(sorted(a[0] for a in self.attests), sorted(self.c['files']))
+        self.assertEqual({a[2] for a in self.attests}, {SHA})
+        self.assertEqual((self.hub.writes, self.hub.deleted, self.mirrors), ([], [], []))
+        self.assertIn('An earlier run published', out.getvalue())
+        self.assertNotIn('Find out', out.getvalue())
+        self.assertIn('Verified '+TAG, (self.tmp/'summary').read_text())
+
+    def test_main_may_have_moved(self):
+        self.hub.main = 'b'*40
+        self.hub.merged[SHA] = 'ahead'
+        self.run_publish()
+        self.assertEqual(self.hub.writes, [])
+
+    def incident(self, *patches):
+        out = io.StringIO()
+        with patch('sys.stdout', out), contextlib.ExitStack() as stack:
+            for item in patches:
+                stack.enter_context(item)
+            with self.assertRaisesRegex(SystemExit, 'Not publishing'):
+                self.run_publish()
+        self.assertIn('Find out who did it', out.getvalue())
+        self.assertEqual((self.hub.writes, self.hub.deleted), ([], []))
+
+    def test_a_release_without_this_runs_attestation_is_an_incident(self):
+        def refuse(path, commit):
+            raise SystemExit('No attestation')
+        self.incident(patch.object(p, 'attested', refuse))
+
+    def test_a_release_failing_any_check_is_an_incident(self):
+        self.hub.releases[self.rid]['author'] = dict(login='snowch')
+        self.incident()
+
+    def test_a_release_for_another_commit_is_an_incident(self):
+        self.hub.tags[TAG] = 'e'*40
+        self.hub.releases[self.rid]['target_commitish'] = 'e'*40
+        self.hub.manifests['e'*40] = MANIFEST
+        self.incident()
+        self.assertEqual(self.attests, [])
+
+    def test_two_published_releases_are_an_incident(self):
+        self.hub.publish(self.c)
+        self.incident()
+
+    def test_a_release_that_appears_after_stage_named_files_is_an_incident(self):
+        (self.tmp/'attested.sha256').write_text(p.subjects(self.c))
+        self.incident()
+        self.assertEqual(self.attests, [])
+
+    def test_an_outage_is_not_an_incident(self):
+        def outage(m, c, keep=None):
+            raise p.Unsure('Could not download')
+        with self.assertRaises(p.Unsure):
+            self.run_publish(outage)
+        self.assertEqual((self.hub.writes, self.hub.deleted), ([], []))
+
+    def test_nothing_attested_and_nothing_published_stops(self):
+        self.hub.releases.clear()
+        self.hub.tags.clear()
+        with self.assertRaisesRegex(SystemExit, 'stage attested nothing'):
+            self.run_publish()
+        self.assertEqual((self.hub.writes, self.hub.deleted, self.attests), ([], [], []))
+
+    def test_the_attested_files_must_be_this_pair(self):
+        self.hub.releases.clear()
+        self.hub.tags.clear()
+        (self.tmp/'attested.sha256').write_text(p.subjects(self.c).replace(self.c['files'][SOURCE][1], 'b'*64))
+        with self.assertRaisesRegex(SystemExit, 'The attested files differ'):
+            self.run_publish()
+        self.assertEqual((self.hub.writes, self.hub.deleted, self.attests), ([], [], []))
+        del self.env['SUBJECTS']
+        with self.assertRaisesRegex(SystemExit, 'No SUBJECTS'):
+            self.run_publish()
+
+
 class Workflow(unittest.TestCase):
     def jobs(self):
         body = WORKFLOW.split('\njobs:\n', 1)[1]
@@ -1419,12 +1735,13 @@ class Workflow(unittest.TestCase):
         self.assertEqual((len(attest), len(stage), len(publish)), (1, 1, 1))
         self.assertTrue(stage[0] < attest[0] < publish[0])
         step = steps[attest[0]]
-        self.assertIn("if: needs.plan.outputs.action == 'build'\n", step)
+        self.assertIn("if: needs.plan.outputs.action == 'build' && steps.stage.outputs.attest == 'true'\n", step)
+        self.assertIn('id: stage\n', steps[stage[0]])
         self.assertRegex(step, r'uses: actions/attest-build-provenance@[0-9a-f]{40} # v\d+\.\d+\.\d+\n')
         self.assertIn('subject-checksums: ${{ runner.temp }}/subjects.sha256', step)
         self.assertNotIn('subject-path', step)
-        self.assertIn('SUBJECTS: ${{ runner.temp }}/subjects.sha256', steps[stage[0]])
         for i in (stage[0], publish[0]):
+            self.assertIn('SUBJECTS: ${{ runner.temp }}/subjects.sha256', steps[i])
             self.assertIn('ACTION: ${{ needs.plan.outputs.action }}', steps[i])
             self.assertIn('CANDIDATE: ${{ needs.build.outputs.candidate }}', steps[i])
 
