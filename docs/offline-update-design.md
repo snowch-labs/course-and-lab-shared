@@ -17,7 +17,10 @@ where the CUDA Python Lab code differs, this document says so. The code is
 On 2026-12-20 the owner decided that a course must offer offline support
 (issue #46). A copy of the lessons only, with honest text that the
 runtime needs a connection, is an interim state until the course's
-runtime can save itself. For a course that pins a runtime, the
+runtime can save itself. On 2026-12-20 the owner also decided when that
+state ends: a complete offline copy is required from the course's first
+release that pins a runtime able to save itself. For C Foundry that is
+its move to `runtime-linux` v0.2.0-rc.1. For a course that pins a runtime, the
 [runtime release contract](design/runtime-release-contract.md#offline-copies)
 says how the runtime saves itself. This document covers the course's
 side.
@@ -234,6 +237,7 @@ One Course status section and one primary action at a time:
 | Metadata check failed | The failure, verified availability unchanged. Retry |
 | Online, and the saved runtime version was withdrawn for a rights reason | Why the saved copy will not start. Update offline copy to the version the course pins. If the course still pins the withdrawn version, no update is available until the course is updated |
 | Online, and the saved runtime version was retired only because a newer one exists | "Update available". The saved copy keeps running. Update offline copy, never forced |
+| Online, and the saved runtime version was suspended, or retired for another reason that is not rights | A warning with the reason and the reporting link. The saved copy keeps running. Update offline copy to the version the course pins. If the course still pins that version, no update is available until the course is updated. After a failed source check, also the correction notice and the corrected source link, when `status.json` has them |
 
 The badge on the Offline control follows the same state; see the
 [header and controls design](header-and-controls.md#status-badge). Remove

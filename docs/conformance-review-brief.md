@@ -38,10 +38,10 @@ as learner validation.
 
 | Document | Follow it when | Rule ids | How each rule is checked |
 | --- | --- | --- | --- |
-| [Shared course and lab quality guide](course-design-guide.md) | Every course | CDG-1 to CDG-60 | 1 automated, 11 browser, 48 human |
+| [Shared course and lab quality guide](course-design-guide.md) | Every course | CDG-1 to CDG-61 | 1 automated, 12 browser, 48 human |
 | [Header and controls](header-and-controls.md) | Every course | HC-1 to HC-37 | 1 automated, 35 browser, 1 human |
-| [Shared execution environment](shared-environment-design.md) | The course runs learner code in an environment it manages | SE-1 to SE-18, SE-20 to SE-28 | 21 browser, 6 human |
-| [Offline copy and updates](offline-update-design.md) | Every course: offline support is required, and most rules apply once it offers an offline copy | OU-1 to OU-13 | 1 automated, 11 browser, 1 human |
+| [Shared execution environment](shared-environment-design.md) | The course runs learner code in an environment it manages | SE-1 to SE-18, SE-20 to SE-30 | 23 browser, 6 human |
+| [Offline copy and updates](offline-update-design.md) | Every course: offline support is required, and most rules apply once it offers an offline copy | OU-1 to OU-14 | 1 automated, 12 browser, 1 human |
 | [Learning review worksheet](learning-review.md) | Every course review | LR-1 to LR-6 | 6 human |
 | [Lab acceptance](lab-acceptance.md) | Before a course is declared ready | LA-1 to LA-10 | 1 automated, 9 human |
 | [Choose the smallest environment that teaches the skill](runtime-profiles.md) | Every course | RP-1 to RP-5 | 2 browser, 3 human |
@@ -54,7 +54,7 @@ as learner validation.
 | [Release pipeline](../platform/release/README.md) | The course is released by shared's pipeline: "Contract with C Foundry" | REL-4 to REL-6, REL-12 to REL-13 | 5 automated |
 | [Lab platform](../platform/README.md) | The course runs a browser guest: "Lab migration" | PLT-1 to PLT-4 | 2 browser, 2 human |
 
-198 rules in 15 documents.
+202 rules in 15 documents.
 
 | Condition | A rule with this condition applies when |
 | --- | --- |
@@ -63,7 +63,7 @@ as learner validation.
 | `snapshot` | The course restores an emulated machine from a snapshot. |
 | `multi-document` | Lessons live on more than one HTML page, so moving between some lessons loads a new document. |
 | `offline-copy` | The course offers learners a saved offline copy. |
-| `tool-references` | The course supplies references for the tools its lessons use. |
+| `tool-references` | The course offers a Manuals control that lists references for its tools. |
 | `teaches-tool` | A lesson teaches a command-line tool, service or protocol. |
 | `terminal` | The course has a terminal. |
 | `migration` | The course, or part of it, was moved from an earlier lab. |

@@ -20,9 +20,14 @@ says "Hash navigation reuses the same document". The
 lesson change", and Manuals follows the hash route. A course with one
 page per chapter gets none of this for free.
 
-Open question: must a course with more than one page use soft routing
-or fast restore, or is a cold start on each page acceptable? Rules
-CDG-37, SE-3, SE-8 and SE-28.
+Resolved on 2026-12-20. The owner decided that a Linux guest keeps
+running between pages, with one document and soft routing. A course with
+more than one page must have the environment ready within 3 seconds and
+the first build done within 5 seconds after a page change. Fast restore
+or a cold start counts only if it meets both. The owner may relax this
+later if TinyCC becomes the default. The
+[shared environment design](shared-environment-design.md#why-the-environment-survives-a-lesson-change)
+now says so (rules SE-8 and SE-29). CDG-37, SE-3 and SE-28 are unchanged.
 
 ## 2. Cold starts: share or accept
 
@@ -31,8 +36,9 @@ says "share it across lessons in the reading window". The shared
 environment design lists "Accept cold starts. Simple, and correct" as an
 option for a course with one page per lesson.
 
-Open question: is "accept cold starts" a permitted choice, or only a
-description of the cost? Rules CDG-37 and SE-8.
+Resolved on 2026-12-20 by the same decision. A cold start is allowed
+only if it meets the targets, so a Linux guest cannot use it. Rules
+SE-8 and SE-29.
 
 ## 3. Offline copy and the runtime release contract
 
@@ -55,8 +61,11 @@ C Foundry's deploy adds its own `release.json` that names the release
 tag. Rule 12 of the [release pipeline](../platform/release/README.md#contract-with-c-foundry)
 forbids a course row with that name.
 
-Open question: which file keeps the name, and what is the other one
-called? Rules OU-3 and REL-12.
+Resolved on 2026-12-20. The shell's file keeps `release.json`. C
+Foundry's deploy marker becomes `deployment.json` when it adopts the
+shell's offline build, and release rule 12 then forbids that name
+instead. The [release pipeline](../platform/release/README.md#contract-with-c-foundry)
+records this. Rules OU-3 and REL-12.
 
 ## 5. Where source links and warnings must appear
 
@@ -71,9 +80,11 @@ the control that starts the runtime and the same links in the first-start
 introduction. It awaits the owner's approval and an independent licensing
 review ([decisions](licensing/decisions.md#source-link-placement)).
 
-Open question: should the pipeline's check cover every page with a
-launch control now, before the move to a pinned runtime? Rules SD-1,
-RRC-2 and REL-5.
+Resolved on 2026-12-20. The pipeline's check will cover every page with
+a launch control, in a change made after the RC.10 release so that RC.10
+is not delayed. Until then rule 5 checks only `site/index.html`. Where
+the links sit on each page is the proposal above. Rules SD-1, RRC-2 and
+REL-5.
 
 ## 6. Run time limit
 
@@ -81,8 +92,12 @@ The shared environment design and the shell use 90 seconds including
 startup, taken from a worker course. A Linux guest that boots on the
 first Run needs longer. Nothing says how long.
 
-Open question: should the guidance set a limit, or a rule for choosing
-one, for a machine backend? Rules SE-16 and HC-24.
+Resolved on 2026-12-20. A machine backend has three limits: startup at
+least 2 minutes and at least ten times the slowest measured start to
+first build, a build 120 seconds, and a program run set per lesson, 30
+seconds by default. A worker keeps 90 seconds. The
+[shared environment design](shared-environment-design.md#stop-errors-and-timeouts)
+now says so (rule SE-30). Rules SE-16 and HC-24.
 
 ## 7. Offline is optional, but the platform aims for it
 
@@ -94,9 +109,12 @@ without failing any rule.
 Partly resolved. On 2026-12-20 the owner decided on #46 that a course
 must offer offline support, and that a lessons-only copy with honest
 text is only an interim state. The [offline design](offline-update-design.md)
-now says so (rule OU-8). Still open: whether the course design guide
-and the runtime profiles should say it too, and by when a course must
-offer a complete copy. Rules RP-5, OU-2 and OU-8.
+now says so (rule OU-8).
+
+Resolved on 2026-12-20. The course design guide and the runtime profiles
+now say it too. A complete copy is required from the course's first
+release that pins a runtime able to save itself. Rules CDG-61, RP-5,
+OU-2 and OU-8.
 
 ## 8. Manuals: optional or expected
 
@@ -104,5 +122,7 @@ The header design lists Manuals "when the course supplies tool
 references". The course design guide says "A course may add" it. A
 course that gives references in the lesson text can read it either way.
 
-Open question: does a course that names tool references in its text
-have to offer the Manuals control? Rules HC-4, HC-30 and CDG-43.
+Resolved on 2026-12-20. No. The Manuals control is optional. A lesson
+must still name its tool references in its text (CDG-43). HC-4 and HC-30
+apply only to a course that offers the control. Rules HC-4, HC-30 and
+CDG-43.

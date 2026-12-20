@@ -29,5 +29,7 @@ Record launch, readiness and first useful result separately.
 
 Use [shared lifecycle](shared-environment-design.md), [header controls](header-and-controls.md)
 and [offline design](offline-update-design.md) where applicable. A native operation
-with no persistent process needs no runner panel. Offer offline controls only
-when the complete experience can be verified and repaired.
+with no persistent process needs no runner panel. Offer the full offline
+control only when the complete experience can be verified and repaired. Until
+then offer the lessons-only copy with honest text, as the
+[offline design](offline-update-design.md) says.

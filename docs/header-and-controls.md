@@ -20,7 +20,8 @@ subtitle, and the shared controls in this order:
 
 1. **Code runner**, with a terminal icon, when the course has a managed
    execution environment.
-2. **Manuals**, with a book icon, when the course supplies tool references.
+2. **Manuals**, with a book icon, if the course offers it. It is optional.
+   A lesson still names its tool references in its text.
 3. **Offline**, with a cloud-download icon, when the course offers a complete
    offline copy. It opens App status.
 4. **Theme**, with a sun or moon icon. Its action switches between light and
