@@ -1780,3 +1780,23 @@ not change the place, but it is a weaker reading of "next to".
 
 **Pending.** The owner's approval and an independent licensing review.
 Until both are recorded, the earlier rule stands.
+
+## 2026-12-20 · Answers to the runtime contract's open points
+
+**Scope.** The owner approved answers to the open points of the runtime
+release contract (section 9, decisions 20 to 36) and to the open guidance
+questions. They are recorded in the contract, the
+[decisions](decisions.md#runtime-release-answers-of-2026-12-20) and the
+guidance. No binary, source file, release or deployed page changed.
+
+**Licensing effect.** Three source files per release, the snapshot's
+source rows, licence rows for TinyCC's headers and helper library, the
+RC.4 notices kept under a new path, hard links stored as copies, the
+directions comment in every entry module, redirect handling in the
+source checks, the 24-hour limit for a failing weekly check, no use of
+immutable releases, and a source list beside the capture artifact.
+
+**Pending.** The next independent licensing review of the runtime
+checks each of these against the built files. The choice between a warm
+and a normal capture is open. The host list for build tools does not yet
+name the Debian snapshot archive given as a fallback.

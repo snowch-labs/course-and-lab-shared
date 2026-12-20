@@ -24,6 +24,12 @@ opinion. The owner then decided the three points the amendment had left
 open: ordinary retirement, what an update moves to, and the name of the
 address setting (section 9, decisions 17 to 19).
 
+Later on 2026-12-20 the owner approved answers to the gaps that section 9
+listed as open, and three points from the runtime's release workflow
+(section 9, decisions 20 to 36). Where a decision touches licensing, the
+next independent licensing review of the runtime checks it. The choice
+between a warm and a normal snapshot capture stays open.
+
 The owner decided on 2026-12-20 to use one repository per runtime.
 Courses become lessons only and pin a runtime version. This repository
 becomes the platform. The owner also decided, in line with the FSF FAQ
@@ -233,6 +239,28 @@ row the inventory lists, including files carried forward unchanged from
 an earlier version, and the relinking materials for statically linked
 LGPL code. The workflow attests every file before anything is public.
 
+**Source files.** Each release carries three source files (decision 25):
+
+1. The base source, `complete-corresponding-source.tar.gz`, with the
+   RC.4 bytes (decision 11).
+2. The supplement source: the pinned TinyCC source as fetched, including
+   its headers and the helper library's source, the musl source,
+   `session.c`, the build scripts and pin lists, the licence texts and
+   notices, and a README with build and relinking steps. It holds no
+   course file.
+3. The runtime repository source: the runtime repository at the release
+   commit, as one archive. It holds the loader, the frame, the service
+   worker, and the capture scripts and settings.
+
+**Build inputs.** Every input whose code ends up in a shipped file is
+inside a source file on the release (decision 26). Release source is
+never deleted, so the releases are the store. If an input disappears
+upstream, the next build takes it from the previous release's source
+file, checked by SHA-256. Tools used only to build, such as the Debian
+GCC image, are pinned by digest, with the Debian snapshot archive as the
+fallback address. Their code does not end up in a shipped file, so they
+need no source on the release.
+
 ### Inventory
 
 ```json
@@ -242,9 +270,9 @@ LGPL code. The workflow attests every file before anything is public.
   "tag": "runtime-linux-v0.2.0-rc.1",
   "commit": "<40 hex digits: the commit the tag points at>",
   "files": [
-    {"path": "runtime-linux/v0.2.0-rc.1/index.html", "size": 0, "sha256": "<64 hex>", "kind": "notice"},
-    {"path": "runtime-linux/v0.2.0-rc.1/linux.bin", "size": 0, "sha256": "<64 hex>", "kind": "runtime"},
-    {"path": "runtime-linux/v0.2.0-rc.1/licences/GPL-2.txt", "size": 0, "sha256": "<64 hex>", "kind": "licence"},
+    {"path": "index.html", "size": 0, "sha256": "<64 hex>", "kind": "notice"},
+    {"path": "linux.bin", "size": 0, "sha256": "<64 hex>", "kind": "runtime"},
+    {"path": "licences/GPL-2.txt", "size": 0, "sha256": "<64 hex>", "kind": "licence"},
     {"url": "https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/base-source.tar.gz",
      "size": 0, "sha256": "<64 hex>", "kind": "source"}
   ],
@@ -252,24 +280,24 @@ LGPL code. The workflow attests every file before anything is public.
     {
       "name": "linux",
       "licences": ["GPL-2.0-only"],
-      "files": ["runtime-linux/v0.2.0-rc.1/linux.bin"],
-      "notices": ["runtime-linux/v0.2.0-rc.1/notices/linux.txt"],
+      "files": ["linux.bin"],
+      "notices": ["notices/linux.txt"],
       "source": ["https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/base-source.tar.gz"]
     }
   ],
-  "licences": {"GPL-2.0-only": "runtime-linux/v0.2.0-rc.1/licences/GPL-2.txt"}
+  "licences": {"GPL-2.0-only": "licences/GPL-2.txt"}
 }
 ```
 
 Rules:
 
-1. A Pages row has a `path` relative to `https://snowch-labs.github.io/`,
-   under `<runtime>/<version>/`. It follows today's rule 8: relative, no
-   `..`, `.` or empty part, no trailing slash, no repeats, and no path is
-   also the folder of another. A course forms a Pages row's URL as
-   `runtime_url` (section 5) followed by the row's path inside the
-   version folder, that is, the path without its leading
-   `<runtime>/<version>/`.
+1. A Pages row has a `path` relative to the version folder, for example
+   `linux.bin` (decision 32). Its address is `runtime_url` (section 5)
+   followed by the path. Today that puts the file at
+   `https://snowch-labs.github.io/<runtime>/<version>/<path>`. The path
+   follows today's rule 8: relative, no `..`, `.` or empty part, no
+   trailing slash, no repeats, and no path is also the folder of
+   another.
 2. A source row has a `url`:
    `https://github.com/snowch-labs/<runtime>/releases/download/<tag>/<file>`,
    with this release's tag. Each file name appears once.
@@ -278,25 +306,41 @@ Rules:
    exceptions), `licence` and `source`.
 4. Every `runtime` file belongs to at least one component.
 5. Every component lists its licences, its notice files and at least one
-   source row.
+   source row. The snapshot's component lists the base, supplement and
+   runtime repository source files. The check fails if any guest
+   component has a source row that the snapshot's component lacks
+   (decision 31).
 6. Every licence named by a component maps to a `licence` row.
 7. A source file may be carried forward unchanged from an earlier version
    only if it has the same size and SHA-256 in that version's attested
    inventory, and every binary attributed to that component is byte for
    byte the earlier version's.
-8. The file `SHA256SUMS` holds exactly the `files` rows: the Pages path
-   for Pages rows and the file name for source rows, in today's row
-   format.
+8. The file `SHA256SUMS` holds exactly the `files` rows: the path for
+   Pages rows and the file name for source rows, in today's row format.
+   The offline manifest uses the same paths.
+9. Every row is a plain file. A hard link in a build input becomes a
+   separate copy on Pages and in the offline archive. Two rows may share
+   a SHA-256 (decision 23).
 
 ### Snapshot
 
 A snapshot is a `runtime` file with its own component. That component
 names every component of the guest image and their licences. Its source
 is every source row of those components, plus the capture scripts, the
-harness and its configuration (review finding 4). A capture contains no
-course files. A recipient may use a modified snapshot from their own
-origin. The binding to the runtime path is a fast-start check, not a
-restriction.
+harness and its configuration (review finding 4). In the inventory these
+are the base, supplement and runtime repository source files (rule 5).
+A capture contains no course files. A recipient may use a modified
+snapshot from their own origin. The binding to the runtime path is a
+fast-start check, not a restriction.
+
+The loader restores only when the page that runs it shares the runtime's
+origin (decision 27). A course always starts the runtime in the
+runtime's own frame, so this holds. A page anywhere else boots normally:
+slower, but complete. This is reasoned from the code, not tested in the
+frame. A later move to other addresses must test it again. On a loopback
+address such as 127.0.0.1, the loader restores from any folder. This is
+intended (decision 28): it lets the offline archive run from any local
+folder, and lets a recipient run a modified copy.
 
 The runtime tree serves the disk blocks that a restore needs as single
 files as well as inside packs. Both are runtime files and rows of the
@@ -306,6 +350,13 @@ release workflow accepts only a snapshot with the reviewed SHA-256. Two
 captures never give the same bytes, so a new capture is a new snapshot
 that needs its own review. Copies of supplement files in the guest's
 host folder are removed before the state is saved.
+
+The capture artifact is kept for 90 days (decision 34). Any signed-in
+GitHub user can download it in that time, so it holds, beside the
+snapshot, a list of the three source files with their SHA-256, or links
+to them. A release made after the artifact expires needs a new capture
+and a new review (decision 35). A release should follow its review
+within weeks.
 
 ### Licence texts
 
@@ -329,6 +380,9 @@ is the authoritative one.
 | GPL-2.0 | mawk |
 | LGPL-2.0, LGPL-2.1, LGPL-3.0 as each package specifies | glibc (LGPL-2.1 and component exceptions), libacl1, libattr1 and other shared libraries |
 | LGPL-2.1 | TinyCC (RC.7 supplement) |
+| LGPL-2.1 or later, with `varargs.h` in the public domain | TinyCC's own headers (decision 21) |
+| GPL-2.0 or later with a runtime linking exception | TinyCC's helper library `libtcc1.c` (decision 21) |
+| LGPL-2.1 or later | `va_list.c` and the alloca files in TinyCC's helper library (decision 21) |
 | GPL-3.0, original GPL-2+ grant kept | kmod tools |
 | LGPL-3.0, original LGPL-2.1+ grant kept, with Apache-2.0 for OpenSSL 3 | libkmod and shared helpers |
 | GPL-3.0 with the Bash parser exception | Bash and bundled Readline |
@@ -378,13 +432,23 @@ link is a plain `<a href>` usable by keyboard. It shows:
 The page stands alone, because anyone can load the runtime path without
 a course (review finding 5). It carries no written offer (section 4).
 
+The base tree from RC.4 has its own `index.html` and `terms.html`. The
+runtime's generated notices page replaces that `index.html` in the
+version folder (decision 22). The RC.4 pages are kept under
+`notices/rc4/`, with their text unchanged except that each source link
+points to the source file on the release. The release check fails if
+any served page links to a path in the version folder that is not an
+inventory row.
+
 ### Directions for third parties
 
 A page that is not a known consumer may load the runtime. So the runtime
 carries its directions in band:
 
-- the loader module starts with a comment giving the notices page URL and
-  the release page URL;
+- every module that a page or the frame loads to start the runtime
+  starts with a comment giving the notices page URL and the release page
+  URL. Today that is `runtime.mjs`, `loader.mjs` and the frame's module.
+  The release check fails if one lacks it (decision 29);
 - the guest image holds a file, such as
   `/usr/share/doc/<runtime>/SOURCE.txt`, giving the same URLs. For
   `runtime-linux-v0.2.0-rc.1` the RC.4 disk is unchanged, so this file
@@ -474,6 +538,8 @@ a move. They are reasoned, not tested: each course gets its own storage;
 the runtime is then on another origin from the course, so the frame,
 any worker the runtime starts and the snapshot binding need rework; data
 saved under the old address is lost; notices that name addresses change.
+The snapshot restores only on the runtime's own origin (section 2,
+"Snapshot"), so a move must test the restore again.
 
 ### Offline copies
 
@@ -552,9 +618,18 @@ keeps working until the next online visit.
 The block covers rights withdrawals only. A saved copy of a version
 retired or suspended for another reason is not stopped. When a saved
 version is retired only because a newer one exists, the page offers the
-update and the saved copy keeps running. The update is not forced. What
-the page tells the learner about a version suspended, or retired for
-another reason, is open (section 9).
+update and the saved copy keeps running. The update is not forced.
+
+When a saved version was suspended, or retired for another reason that
+is not rights, the page warns when online and the saved copy keeps
+running (decision 20). The warning gives the reason, the reporting link
+and the update offer. The update moves to the version the course pins.
+If the course still pins that version, the warning says no update is
+available until the course is updated. For a version suspended after a
+source check failed, the warning also shows the correction notice and
+the corrected source link, when `status.json` has one. Offline nothing
+changes. `status.json` carries a reason text for each suspended or
+retired version.
 
 The block, and every hash check before a start, are choices of the
 project's own frame and worker, which are MIT files and not part of any
@@ -637,6 +712,17 @@ reviewed it. The owner may seek a qualified opinion later.
    every hosted version, then deploys, then fetches every Pages row and
    compares the bytes.
 
+Redirects (decision 24):
+
+- Build tools that fetch inputs accept only these hosts: `github.com`,
+  `objects.githubusercontent.com`, `release-assets.githubusercontent.com`,
+  and `deb.debian.org` for Debian inputs. Adding a host is a reviewed
+  change.
+- The source checks follow any HTTPS redirect, as a learner's browser
+  does, and pass when the size and SHA-256 match. A redirect to a host
+  not on the list opens a warning issue. It is not a failure. A redirect
+  to plain HTTP is transient.
+
 A deploy can report success before Pages serves the new files. In spike
 test 3 one deploy reported success 24 seconds before any new file was
 served. Then old and new content alternated for about three minutes, so
@@ -656,7 +742,8 @@ is transient, not definite (section 6).
 - On a definite failure (section 6) of a hosted version's source, the
   workflow starts a removal-only deploy at once to suspend that
   version's binary. On a transient failure it retries hourly and
-  suspends after 24 hours. The incident procedure in
+  suspends after 24 hours, counted from when the failure's issue opens
+  (decision 36). The incident procedure in
   [licence-compliance-and-remediation.md](../licence-compliance-and-remediation.md#respond-to-a-report-or-failed-check)
   then applies.
 - A removed file may still be served from cache for roughly 10 to 15
@@ -842,8 +929,9 @@ On every pull request, before every deploy and weekly:
      --source-ref refs/heads/main --source-digest <commit> --deny-self-hosted-runners
    ```
 
-4. Pages serves every Pages row of that version under `runtime_url`
-   with status 200, no redirect and the listed bytes. Every source file
+4. Pages serves every Pages row of that version at `runtime_url`
+   followed by the row's path, with status 200, no redirect and the
+   listed bytes. Every source file
    downloads anonymously with the listed bytes.
 5. The static HTML rules hold.
 6. The course's `site/` holds no forbidden file.
@@ -878,7 +966,7 @@ right is for the licensing review.
 A failure is definite when a check got a wrong answer: wrong bytes, size,
 digest or metadata, a 404 or 410, or a definite attestation failure as
 C Foundry's `RELEASE.md` defines it ("Verdicts"). Anything else is
-transient: no answer, a timeout, another status, an unexpected redirect,
+transient: no answer, a timeout, another status, a redirect to plain HTTP,
 a rate limit or a cancelled run. Right after a Pages deploy, a 404 or
 old bytes are also transient until the check has retried for longer
 than the delays measured in spike test 3 (section 4, "Going live").
@@ -982,7 +1070,10 @@ Facts observed for later use:
   the full size and no compression. The bytes matched for every file.
 - GitHub's immutable releases setting exists for these repositories and
   is off. The test could not turn it on, so it created no test release.
-  Whether the setting blocks asset deletion is still open.
+  On 2026-12-20 the owner decided not to use it (decision 33). It would
+  block taking down a retired version's offline archive and removing a
+  source file in an incident, which the project's rules require to be
+  possible.
 
 What is known about the limits:
 
@@ -998,9 +1089,8 @@ What is known about the limits:
   and a removed file still served from cache (above).
 - Unverified: per-file limits for Pages deployed from Actions, artifact
   size and deploy time limits, bandwidth, GitHub's per-asset release
-  limit (believed to be 2 GiB; C Foundry allows 3 GiB), and whether
-  GitHub's immutable releases block asset deletion. The contract does
-  not depend on immutable releases. Source
+  limit (believed to be 2 GiB; C Foundry allows 3 GiB). The project does
+  not use immutable releases (decision 33). Source
   availability rests on the project's rule never to delete or replace a
   source file and on the weekly check, which detects a breach. The tag
   ruleset keeps the release URL fixed. Neither stops someone with write
@@ -1097,7 +1187,10 @@ and RC.9, their tags, assets and both live sites stay as they are.
    The loader needs a document, so the runtime runs in the frame, not in
    a worker. Read the runtime's address from one setting (section 3).
 4. Publish `runtime-linux-v0.2.0-rc.1`, check its source anonymously,
-   then deploy its Pages site. Repeat spike test 1 on the real paths.
+   then deploy its Pages site. Repeat spike tests 1 and 2 on the real
+   paths with the reviewed capture: restore from the real version path,
+   in the frame and from a saved offline copy, and refusal from a moved
+   copy (decision 30).
 5. Make C Foundry lessons only, with `runtime.json` and the HTML in
    section 5. Its live RC.7 site lists the shared base row, so the shared
    copy stays while RC.7 is live (rule 14).
@@ -1211,7 +1304,7 @@ build, in `runtime-linux` pull request #2:
     `complete-corresponding-source.tar.gz`. Same bytes, same name.
 
 On 2026-12-20 the owner decided five of the six points in `runtime-linux`
-pull request #3, in a comment there. The sixth is open (question 2):
+pull request #3, in a comment there. The sixth is decision 21, below. The five:
 
 12. Course logic stays out of the runtime. The runtime offers the
     compilers. Each course decides when to use which, so files such as
@@ -1258,67 +1351,76 @@ with the hosted copy on retirement (section 4); and the rc.4 copy on
 shared Pages may come down later by a recorded retirement decision,
 with the rc.4 release file kept as the source.
 
-#### Open
-
-From issue #46:
-
-1. What the page tells a learner whose saved copy is of a version
-   suspended, or retired for a reason other than a newer version, when
-   the reason is not rights, and whether it offers the update. For a
-   version suspended after a source failure, whether the page shows the
-   correction notice. Decision 17 covers a version retired only because
-   a newer one exists.
-
-From `runtime-linux` pull request #3:
-
-2. The TinyCC header. The snapshot's TinyCC has a one-line `stdio.h`
-   that declares only `puts`. The owner wants both GCC and TinyCC
-   offered on every C Foundry lesson, to compare their speed, which that
-   header cannot do. A feasibility test comes first: can the snapshot's
-   TinyCC compile every lesson program with the guest's own C library
-   headers and TinyCC's own headers. The decision follows that result,
-   and the capture is redone once, after it.
-
-Contract gaps found in `runtime-linux` pull requests #2 and #3:
-
-3. The notices page path. The RC.4 tree has its own `index.html`, which
-   links to a source path that does not exist on a runtime site.
-   Replace it or move it.
-4. Hard links. 132 files in the tree are hard links. The row format
-   assumes plain files. Say how the Pages and archive steps store them.
-5. Redirect hosts. Release downloads now also redirect to
-   `objects.githubusercontent.com`. The contract names no host list.
-6. The supplement's source file. RC.7's `source-supplement.tar` also
-   holds course files. Say what a runtime-only supplement source file
-   contains.
-7. Build inputs that can disappear, such as Debian's TinyCC package and
-   the pinned GCC image. Say where they are kept.
-8. Restore is same-origin only. The loader restores only when the page
-   and the runtime share an origin. Sections 2 and 5 do not say so. It
-   matters for a later move to subdomains.
-9. Loopback is not bound. The loader restores from any 127.0.0.1
-   folder. That suits the offline archive but is not written down.
-10. "The loader module". A page imports `runtime.mjs`, which imports
-    `loader.mjs`. Both carry the directions comment. Section 2 names one
-    module.
-11. Spike test 2 on the real path. Migration step 4 repeats test 1 on
-    the real paths. Whether it should also repeat test 2 with the real
-    capture.
-12. The snapshot's component must list every guest component, the
-    supplement and the runtime repository's capture files at the
-    release commit as its source (section 2). The inventory work has to
-    do this.
-
 Gaps closed by decisions 12, 13 and 15: capture-side files are course
 files; the tree serves disk blocks both ways; a snapshot is one capture,
 carried by digest.
 
-Found in the review of this amendment:
+On 2026-12-20 the owner approved answers to the points this section
+listed as open, and to three points from the runtime's release workflow:
 
-13. Pages row paths. Rule 1 gives a Pages row a path from
-    `https://snowch-labs.github.io/`, and a course forms the row's URL
-    from `runtime_url`. Say how rows are written if a version is hosted
-    under another address.
+20. A saved copy of a version suspended, or retired for another reason
+    that is not rights, keeps running. When online, the page warns with
+    the reason, the reporting link and the update offer, and after a
+    failed source check with any correction notice (section 3,
+    "Withdrawn versions").
+21. The TinyCC header, from `runtime-linux` pull request #3. The runtime
+    ships TinyCC with real headers: the guest's C library headers,
+    TinyCC's own headers and its helper library `libtcc1`. GCC stays the
+    default. TinyCC is an opt-in fast build on every lesson that allows
+    it, and the output names the compiler. A course marks the lessons
+    that need GCC, and its tests build with both. The pinned TinyCC
+    version stays for the first release. The default may switch later
+    if GCC proves too slow in use. A feasibility test built all 29
+    runnable C Foundry lesson programs with TinyCC, with output identical
+    to GCC's. The capture is redone once with the headers, then reviewed
+    (decision 15). The licence rows are in section 2, "Licence texts".
+22. The notices page replaces the RC.4 `index.html`. The RC.4 pages are
+    kept under `notices/rc4/` with fixed source links (section 2,
+    "Notices page").
+23. Hard links become plain copies on Pages and in the offline archive
+    (section 2, "Inventory", rule 9).
+24. Build tools accept a fixed list of hosts. The source checks follow
+    any HTTPS redirect and pass on matching bytes (section 4, "Going
+    live", and section 6).
+25. Each release carries three source files: base, supplement with no
+    course file, and the runtime repository (section 2, "Files on the
+    release").
+26. The releases are the store for build inputs. Build-only tools are
+    pinned by digest with a fallback address (section 2, "Files on the
+    release").
+27. Restore is same-origin only, which always holds in the frame
+    (section 2, "Snapshot").
+28. Restore from any loopback folder is intended (section 2,
+    "Snapshot").
+29. Every module used to start the runtime carries the directions
+    comment (section 2, "Directions for third parties").
+30. Migration step 4 repeats spike tests 1 and 2 on the real paths with
+    the reviewed capture (section 8).
+31. The snapshot's source rows are the base, supplement and runtime
+    repository source files, and the inventory check enforces it
+    (section 2, "Inventory", rule 5).
+32. Pages row paths are relative to the version folder (section 2,
+    "Inventory", rule 1).
+33. GitHub's immutable releases setting is not used (section 7).
+34. The capture artifact is kept for 90 days, with a list of the source
+    files beside the snapshot (section 2, "Snapshot").
+35. A release after the artifact expires needs a new capture and a new
+    review (section 2, "Snapshot").
+36. A failing weekly source check is a definite fault 24 hours after its
+    issue opens. The version's binary then comes down (section 4,
+    "Weekly check and suspension").
+
+#### Open
+
+1. Warm or normal snapshot. After a restore the first GCC build takes 7
+   to 16 seconds, because the compiler must be read into the guest. A
+   capture taken after one throwaway GCC build may remove most of that
+   wait, at the cost of a larger snapshot. It is being measured. The
+   owner chooses before the one reviewed capture (decision 15). A warm
+   capture is still one capture, checked by the same review.
+2. Decision 26 names the Debian snapshot archive as the fallback address
+   for build-only tools. The host list in decision 24 does not include
+   it. Adding it is a reviewed change.
 
 ### For the licensing review and a qualified opinion
 

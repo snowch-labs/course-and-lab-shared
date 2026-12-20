@@ -65,6 +65,11 @@ owner decided this alone, on the FAQ and the contract's conditions. No
 lawyer reviewed it. The FAQ is the FSF's view. It is not a licence term,
 and other copyright holders may not share it. The owner may seek a
 qualified opinion later. If an opinion disagrees, reopen this decision.
+On 2026-12-20 the owner decided when to seek one: before a course is run
+by someone else, before a custom domain or any move off
+`snowch-labs.github.io`, before the first release that is not a
+prerelease, and on any report that disputes the source route. Not
+before then.
 The contract's position on who distributes the runtime files is also the
 project's own. No lawyer reviewed that either. The source route and that
 position rest on the same unreviewed reading, so one opinion should
@@ -122,7 +127,11 @@ the copy keeps working until the next online visit. An update moves to
 the version the course pins. If the course still pins a withdrawn
 version, the page says that no update is available until the course is
 updated. A saved version retired only because a newer one exists keeps
-running, and the update is offered, not forced. The runtime's address
+running, and the update is offered, not forced. A saved copy of a
+version suspended, or retired for another reason that is not rights,
+also keeps running. When online, the page warns with the reason, the
+reporting link and the update offer, and after a failed source check
+with any correction notice (contract decision 20). The runtime's address
 is one setting, `runtime_url` in the course's `runtime.json`. The
 contract adds,
 from the review on #46, that Repair and Update never fetch a retired or
@@ -149,6 +158,39 @@ The owner accepted that risk. A second automated review checked the
 revised contract and these amendments at 0c26ede on 2026-12-20 and found
 nothing blocking. Its findings were applied in this change. Neither
 review is a legal opinion.
+
+## Runtime release answers of 2026-12-20
+
+Later on 2026-12-20 the owner approved answers to the open points of the
+[runtime release contract](../design/runtime-release-contract.md), section
+9, decisions 20 to 36. These touch licensing:
+
+- Each release carries three source files: the base, a supplement with
+  no course file, and the runtime repository at the release commit. The
+  snapshot's component lists all three, and the inventory check enforces
+  it (decisions 25 and 31).
+- Every input whose code ends up in a shipped file is in a release source
+  file. The releases are the store if an input disappears upstream
+  (decision 26).
+- TinyCC ships with real headers and its helper library. New licence
+  rows cover the headers, `libtcc1.c` with its runtime linking exception
+  and the LGPL helper files (decision 21).
+- The new notices page replaces the RC.4 `index.html`. The RC.4 pages and
+  their notices stay under `notices/rc4/` (decision 22). Hard links
+  become full copies, so each notice path holds its text (decision 23).
+- Every module used to start the runtime carries the directions comment
+  (decision 29).
+- The source checks follow any HTTPS redirect and compare the bytes
+  (decision 24). A failing weekly check suspends the binary 24 hours
+  after its issue opens (decision 36).
+- GitHub's immutable releases setting is not used, because it would
+  block removals the project's rules require. Source retention rests on
+  the never-delete rule and the weekly check (decision 33).
+- The capture artifact is kept for 90 days with a list of the source
+  files beside the snapshot (decision 34).
+
+The next independent licensing review of the runtime checks each of
+these. No review of them has happened yet.
 
 ## Source link placement
 
