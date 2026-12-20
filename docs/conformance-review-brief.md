@@ -1,0 +1,81 @@
+# Conformance review brief
+
+Use this brief for every review of a course or a migration, whether a
+person or an agent does it. Give it to the reviewer as the instruction,
+together with the course's shared revision.
+
+## What the review must do
+
+1. Read every document in the list below that applies to the course.
+   Do not limit the review to one document, even when the change seems
+   to touch only one area. Earlier reviews missed whole documents this
+   way.
+2. Decide which conditions hold for the course. The conditions are in
+   the second table. Record them as the `profile` in the course's
+   `CONFORMANCE.json`.
+3. Answer every rule id in [`conformance/rules.json`](../conformance/rules.json)
+   whose conditions hold. Use the rule list at the course's pinned shared
+   revision, not at `main`. Each answer is one of meets, partly,
+   does-not-meet, not-applicable or needs-person, with evidence. Link an
+   issue for partly and does-not-meet.
+4. Write the answers into `CONFORMANCE.json`, not into prose. The format
+   is in the [conformance README](../conformance/README.md#answer-file).
+   Run the validator. A review is not complete while it fails.
+5. Run the browser checks that exist for the course's served site
+   (see the README) and record their results as evidence.
+6. If you find a requirement in the guidance that has no rule id, report
+   it. Do not answer it in prose only. Shared adds a rule for it.
+
+A rule's `check` says how it is decided: `automated` by a script,
+`browser` by using the served course in a real browser, and `human` by
+a person's judgement. An agent may record evidence for a `human` rule
+but must answer needs-person where the guidance asks for a person, such
+as learner validation.
+
+## Documents and rule ids
+
+<!-- Generated from conformance/rules.json by conformance/check.py --write-brief. Do not edit by hand. -->
+
+| Document | Follow it when | Rule ids | How each rule is checked |
+| --- | --- | --- | --- |
+| [Shared course and lab quality guide](course-design-guide.md) | Every course | CDG-1 to CDG-60 | 1 automated, 11 browser, 48 human |
+| [Header and controls](header-and-controls.md) | Every course | HC-1 to HC-34 | 1 automated, 32 browser, 1 human |
+| [Shared execution environment](shared-environment-design.md) | The course runs learner code in an environment it manages | SE-1 to SE-18, SE-20 to SE-28 | 21 browser, 6 human |
+| [Offline copy and updates](offline-update-design.md) | The course offers an offline copy | OU-1 to OU-7 | 1 automated, 6 browser |
+| [Learning review worksheet](learning-review.md) | Every course review | LR-1 to LR-6 | 6 human |
+| [Lab acceptance](lab-acceptance.md) | Before a course is declared ready | LA-1 to LA-10 | 1 automated, 9 human |
+| [Choose the smallest environment that teaches the skill](runtime-profiles.md) | Every course | RP-1 to RP-5 | 2 browser, 3 human |
+| [Migrate one lesson at a time](migrating-a-lab.md) | The course was migrated | MIG-1 to MIG-10 | 2 browser, 8 human |
+| [Start a lab repository](creating-a-lab.md) | Every course: the last step, porting shared changes | CAL-1 | 1 human |
+| [Licence review before import and distribution](licensing-checklist.md) | Every course | LC-1 to LC-3 | 3 human |
+| [Licence compliance and remediation](licence-compliance-and-remediation.md) | Every course | LCR-1 to LCR-3 | 3 human |
+| [Offering corresponding source](licensing/source-distribution.md) | The course launches the rc.4 guest or a release built on it | SD-1 to SD-3 | 1 browser, 2 human |
+| [Runtime release contract](design/runtime-release-contract.md) | The course pins a runtime: section 5 | RRC-1 to RRC-5 | 3 automated, 2 human |
+| [Release pipeline](../platform/release/README.md) | The course is released by shared's pipeline: "Contract with C Foundry" | REL-4 to REL-6, REL-12 to REL-13 | 5 automated |
+| [Lab platform](../platform/README.md) | The course runs a browser guest: "Lab migration" | PLT-1 to PLT-4 | 2 browser, 2 human |
+
+183 rules in 15 documents.
+
+| Condition | A rule with this condition applies when |
+| --- | --- |
+| `managed-environment` | The course runs learner code in an execution environment it starts and manages: a worker or an emulated machine. |
+| `browser-guest` | The course runs an emulated operating system in the browser. |
+| `snapshot` | The course restores an emulated machine from a snapshot. |
+| `multi-document` | Lessons live on more than one HTML page, so moving between some lessons loads a new document. |
+| `offline-copy` | The course offers learners a saved offline copy. |
+| `tool-references` | The course supplies references for the tools its lessons use. |
+| `teaches-tool` | A lesson teaches a command-line tool, service or protocol. |
+| `terminal` | The course has a terminal. |
+| `migration` | The course, or part of it, was moved from an earlier lab. |
+| `pinned-runtime` | The course pins a runtime under the runtime release contract, in runtime.json. |
+| `release-pipeline` | The course is released by shared's release pipeline in platform/release. |
+| `rc4-guest` | The course launches Browser Linux v0.1.0-rc.4, or a later shared release built on its base, and links the rc.4 source. |
+
+<!-- End of generated list. -->
+
+## Reviewing a change to shared's guidance
+
+When a pull request in shared adds or changes a sentence that a course
+must follow, check that it has a rule in `conformance/rules.json`. The
+automated check finds a rule whose quoted text has gone. It cannot find
+a new requirement that has no rule. Only the reviewer can.

@@ -90,6 +90,17 @@ jobs:
         run: |
           test "$SCOPE" = success
           [[ "$REQUIRED" == false || ( "$REQUIRED" == true && "$VERIFIED" == success && "$FAST" == success ) ]]
+      - name: Check the conformance rules against the guidance
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          python3 -B -m unittest discover -s conformance -v
+          if [[ -n "$BASE" ]]; then
+            git fetch --depth=1 --no-tags origin "$BASE"
+            python3 -B conformance/check.py --base "$BASE"
+          else
+            python3 -B conformance/check.py
+          fi
       - name: Test private rc.4 gates
         run: |
           for script in platform/fast-{ci,release}/*.sh; do bash -n "$script"; done

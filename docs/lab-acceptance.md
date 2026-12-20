@@ -23,3 +23,8 @@ The starter automates the first row only. Add project-specific tests to required
 CI. Treat missing applicable evidence as pending. Report gaps explicitly and
 obtain human review before declaring readiness. A passing PR run grants no
 publication permission.
+
+Every review of a course or a migration follows the
+[conformance review brief](conformance-review-brief.md). It answers each
+applicable rule in the [rule list](../conformance/README.md) in the
+course's `CONFORMANCE.json`, not only the rules of one document.

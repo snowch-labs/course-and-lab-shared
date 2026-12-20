@@ -1,6 +1,9 @@
 # Working in course-and-lab-shared
 
 Read the [quality guide](docs/course-design-guide.md) and [acceptance criteria](docs/lab-acceptance.md).
+For any review of a course or migration, follow the [conformance review brief](docs/conformance-review-brief.md).
+When a change adds, rewords or removes guidance that a course must follow, update
+[conformance/rules.json](conformance/README.md) in the same change.
 Keep shared changes here. A migration needs its own scope and review in the consuming lab.
 Use [runtime profiles](docs/runtime-profiles.md). Every emulated browser guest requires v64.
 Keep the starter independent of parent paths and include its hidden workflow in exports.

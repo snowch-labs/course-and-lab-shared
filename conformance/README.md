@@ -1,0 +1,196 @@
+# Conformance rules
+
+This folder lists every rule in shared's guidance that a course must
+follow, each with a stable id. A course answers each rule that applies
+to it in its own `CONFORMANCE.json`, and a validator checks the answers.
+Shared's CI checks that the list still matches the guidance.
+
+An audit of C Foundry on 2026-12-20 (C Foundry issue #10) found that a
+migrated course had missed whole guidance documents. Its reviews had
+been scoped to one document. A list with ids makes a review answer every
+rule, whichever document it is in.
+
+The folder sits at the top of the repository, not under `platform/`,
+because its rules come from `docs/` and from platform READMEs alike, and
+it ships nothing to learners.
+
+| File | What it is |
+| --- | --- |
+| [`rules.json`](rules.json) | The rules, the conditions that select them and the classification of every guidance document |
+| [`check.py`](check.py) | Shared's check that the rules still match the guidance. Runs in CI |
+| [`validate.py`](validate.py) | The check a course runs on its `CONFORMANCE.json` |
+| [`conformance.schema.json`](conformance.schema.json) | JSON Schema for `CONFORMANCE.json` |
+| `test_check.py`, `test_validate.py` | Unit tests |
+
+The [reviewer brief](../docs/conformance-review-brief.md) is the standard
+instruction for any review of a course or migration. Its list of
+documents is generated from `rules.json`. The
+[open questions](../docs/conformance-open-questions.md) record where the
+guidance disagrees with itself.
+
+## The rule list
+
+Each rule has:
+
+| Field | Meaning |
+| --- | --- |
+| `id` | The document's prefix and a number, such as `HC-3`. Never renumbered or reused |
+| `document` | The guidance file, from the repository root |
+| `section` | The heading the rule sits under. Subsections count as part of it |
+| `quote` | A fragment of the rule's own words, at least 20 characters, as it appears in that section. Line breaks and repeated spaces are ignored |
+| `text` | A short statement of the rule |
+| `applies_when` | Conditions that must all hold for the rule to apply. An empty list means every course |
+| `check` | `automated`, `browser` or `human` |
+| `script` | For `automated` only: the script in this repository that checks it, or `course` when the course's own build must check it |
+
+`documents` lists each normative document with its id prefix and when a
+course follows it. `informative` lists every other file under `docs/`
+with the reason it has no rules. `retired` lists ids that are no longer
+rules, so they are never used again.
+
+The list was seeded from the audit's 178 rows and checked against the
+guidance at the time. Changes from the audit:
+
+- SE-19 is retired. The audit gave it to the proposed arrival and
+  idle-warning prompts, which the document calls a design proposal.
+- The audit's REL-rest row is not an id. Rules 4, 12 and 13 of the
+  release pipeline are now REL-4, REL-12 and REL-13 because a course can
+  break them. Rules 1 to 3, 7 to 11 and 14 are shared's own release
+  rules, which the pipeline enforces before any deploy. A course has
+  nothing to answer for them.
+- New rules: SE-28 (every later run reuses the environment, including
+  other lessons), RRC-4 (what the course checks), RRC-5 (what a course
+  never ships) and LA-10 (every review follows the brief and answers the
+  rules in `CONFORMANCE.json`), added with this list.
+
+## What the check does
+
+`check.py` fails when:
+
+- a rule's quote is no longer in its section, or its heading is gone;
+- an id is repeated, malformed, retired, or has another document's
+  prefix;
+- a rule names an unknown condition or check, or an automated rule's
+  script does not exist;
+- a file under `docs/` is neither a listed document nor informative, or
+  a listed document has no rules;
+- the generated list in the reviewer brief is stale;
+- with `--base <revision>`, an id that existed at that revision has gone
+  without being retired, or has moved to another document.
+
+CI runs it in the preflight job with the pull request's base, so a
+change to a quoted sentence fails until the rule is updated.
+
+```sh
+python3 -B -m unittest discover -s conformance
+python3 conformance/check.py --base origin/main
+```
+
+### Its limit
+
+The check only knows the rules it has. A new sentence that a course must
+follow, added to a document with no matching rule, passes. Only a review
+catches it. The [reviewer brief](../docs/conformance-review-brief.md#reviewing-a-change-to-shareds-guidance)
+asks every reviewer of a guidance change to look for this. A fragment
+match also cannot tell whether a reworded sentence still means the
+same: when a quote is updated, check the rule's `text` too.
+
+## When guidance changes
+
+In the same pull request as the guidance change:
+
+1. **A rule's wording changed.** Update its `quote`, `section` and, if
+   the meaning changed, its `text`. Keep the id.
+2. **A new rule.** Add it with the next unused number for its document's
+   prefix. Do not reuse a retired number.
+3. **A rule removed.** Move its id to `retired` with a reason. Do not
+   delete it.
+4. **A rule moved to another document.** Retire the old id and add a new
+   one under the new document's prefix.
+5. **A new document under `docs/`.** Add it to `documents` with a new
+   prefix and its rules, or to `informative` with a reason.
+6. Run `python3 conformance/check.py --write-brief` to regenerate the
+   brief, then run the tests.
+
+A course pins a shared revision, so its answers follow the rules at that
+revision. When a course moves its pin, the validator lists the new ids
+it must answer.
+
+## Answer file
+
+A course keeps `CONFORMANCE.json` at its root. The schema is
+[`conformance.schema.json`](conformance.schema.json).
+
+```json
+{
+  "schema": 1,
+  "shared_revision": "<the 40-character shared commit the course pins>",
+  "profile": {"managed-environment": true, "offline-copy": false, "...": false},
+  "answers": {
+    "HC-1": {"verdict": "meets", "evidence": "site/index.html:10, home link"},
+    "HC-3": {"verdict": "does-not-meet", "evidence": "No Code runner control",
+             "issue": "https://github.com/snowch-labs/<course>/issues/12",
+             "waiver": {"decision": "https://github.com/snowch-labs/<course>/issues/12#issuecomment-1",
+                        "date": "2026-12-20"}},
+    "OU-2": {"verdict": "not-applicable", "evidence": "No offline copy yet"}
+  }
+}
+```
+
+- `profile` gives every condition in `rules.json` as true or false.
+- Every rule whose conditions all hold needs an answer: `meets`,
+  `partly`, `does-not-meet`, `not-applicable` (with the reason as
+  evidence) or `needs-person`.
+- `partly` and `does-not-meet` need a linked GitHub issue. A `waiver`,
+  linking the owner's decision and its date, is optional and only for
+  those two verdicts. A waiver does not remove the need for the issue.
+
+The validator fails on a missing answer, an unknown or retired id, a
+condition missing from the profile, or an unmet rule without an issue.
+A course runs the copy from the shared revision it pins:
+
+```sh
+rev=$(cat SHARED_REVISION)
+base=https://raw.githubusercontent.com/snowch-labs/course-and-lab-shared/$rev/conformance
+curl -fsSLo /tmp/rules.json "$base/rules.json"
+curl -fsSLo /tmp/validate.py "$base/validate.py"
+python3 /tmp/validate.py CONFORMANCE.json --rules /tmp/rules.json
+```
+
+No course has an answer file yet. Adding one, and the CI step, is each
+course's own pull request.
+
+## Browser checks a course can run today
+
+Shared's header check runs against a served course. It needs Node 22
+or later, the `playwright` npm package (it imports `playwright/test`) and
+Chrome or Chromium. Run it from a shared checkout at the course's pinned
+revision, against one or more served addresses:
+
+```sh
+npm install --prefix /tmp/pw --no-audit --no-fund --ignore-scripts playwright@1.66.0
+NODE_PATH=/tmp/pw/node_modules CHROMIUM=/usr/bin/google-chrome \
+  node platform/shell/tests/header-controls.cjs http://127.0.0.1:8000/
+```
+
+It prints `PASS` and the address for each course that passes. This was
+run against the shell demo on 2026-12-20 and passed.
+
+It checks the Theme control, the Offline or App status control and, if
+present, the Code runner control: names, labels, 48 px targets, both
+themes at 320, 390, 820 and 1440 px, no page overflow, keyboard use of
+the runner panel and App status dialog, and that the theme persists
+across a reload. Its result is evidence for HC-34 and part of HC-3,
+HC-5, HC-6, HC-12 to HC-15, HC-25, HC-33 and CDG-52. It does not prove
+that an offline copy is complete.
+
+Not yet built. Each would be a script here that a course runs against its
+served site:
+
+- **Two lessons, one environment.** Start the environment, build in
+  lesson A, move to lesson B by the course's own navigation, build
+  again, and assert that the environment started once. Evidence for
+  CDG-37, SE-3 and SE-28.
+- **Saved state survives navigation.** Enter a prediction, a quiz answer
+  and a run, leave and return, and assert that all three are still
+  there. Evidence for CDG-33, SE-7 and SE-25.
