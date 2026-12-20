@@ -11,6 +11,19 @@ findings were applied in the same pull request. Neither review is a
 legal opinion. Section 7 records the results of spike tests 1 to 5,
 run on 2026-12-20. Section 9 records the owner's decisions on them.
 
+On 2026-12-20 the owner also decided how a learner saves a pinned
+runtime for offline use (issue #46): the runtime saves itself, and a
+course never stores runtime files. Section 3 ("The runtime's address"
+and "Offline copies"), section 5 and section 7 ("Results of 2026-12-20:
+offline tests") record it. An independent automated licensing review
+of this amendment, at 8a877c7, found nothing that needs a design change.
+It asked for five wording fixes and recommended seven more. All were
+applied in the same pull request (see the
+[review history](../licensing/review-history.md)). It is not a legal
+opinion. The owner then decided the three points the amendment had left
+open: ordinary retirement, what an update moves to, and the name of the
+address setting (section 9, decisions 17 to 19).
+
 The owner decided on 2026-12-20 to use one repository per runtime.
 Courses become lessons only and pin a runtime version. This repository
 becomes the platform. The owner also decided, in line with the FSF FAQ
@@ -102,6 +115,11 @@ This is the project's working position, not a legal conclusion.
   browser fetches them from the runtime site. Every course under this
   contract is also operated by `snowch-labs` ("One operator", above), so
   for these courses the question does not change who owes what.
+- A saved offline copy is the learner's own copy, kept in their browser
+  at their request, of files the runtime site served to them. The
+  runtime's own service worker makes and serves it (section 3, "Offline
+  copies"). A course never holds runtime files, on its site or in the
+  learner's browser.
 - The contract does not rely on that answer. The course page still
   carries the warnings, the runtime name and exact version, and direct
   links to the runtime's notices page, source files and release page in
@@ -248,7 +266,10 @@ Rules:
 1. A Pages row has a `path` relative to `https://snowch-labs.github.io/`,
    under `<runtime>/<version>/`. It follows today's rule 8: relative, no
    `..`, `.` or empty part, no trailing slash, no repeats, and no path is
-   also the folder of another.
+   also the folder of another. A course forms a Pages row's URL as
+   `runtime_url` (section 5) followed by the row's path inside the
+   version folder, that is, the path without its leading
+   `<runtime>/<version>/`.
 2. A source row has a `url`:
    `https://github.com/snowch-labs/<runtime>/releases/download/<tag>/<file>`,
    with this release's tag. Each file name appears once.
@@ -276,6 +297,15 @@ harness and its configuration (review finding 4). A capture contains no
 course files. A recipient may use a modified snapshot from their own
 origin. The binding to the runtime path is a fast-start check, not a
 restriction.
+
+The runtime tree serves the disk blocks that a restore needs as single
+files as well as inside packs. Both are runtime files and rows of the
+inventory. A snapshot is captured once: a workflow keeps the capture as
+an artifact, the licensing review checks those exact bytes, and the
+release workflow accepts only a snapshot with the reviewed SHA-256. Two
+captures never give the same bytes, so a new capture is a new snapshot
+that needs its own review. Copies of supplement files in the guest's
+host folder are removed before the state is saved.
 
 ### Licence texts
 
@@ -306,7 +336,8 @@ is the authoritative one.
 | GPL-3.0, GCC Runtime Library Exception notices kept | GCC, binutils and GCC runtime code, conveyed under ordinary GPLv3 |
 | BSD-3-Clause and public domain | Dash |
 | 0BSD | Toybox |
-| MIT | musl 1.2.3 and project init files in the base, musl again in the RC.7 supplement |
+| MIT | musl 1.2.3 and project init files in the base, musl again in the RC.7 supplement, and the session helper in the supplement |
+| MIT | the project's own web files: loader, runtime module, service worker, frame page and module, offline manifest |
 | BSD-2-Clause and MIT, with SoftFloat and Zstandard notices | v64 emulator |
 | LGPL-3.0 with component GPL terms | SeaBIOS |
 | MIT and Apache-2.0 with LLVM exception | Rust standard library in the emulator |
@@ -355,7 +386,9 @@ carries its directions in band:
 - the loader module starts with a comment giving the notices page URL and
   the release page URL;
 - the guest image holds a file, such as
-  `/usr/share/doc/<runtime>/SOURCE.txt`, giving the same URLs.
+  `/usr/share/doc/<runtime>/SOURCE.txt`, giving the same URLs. For
+  `runtime-linux-v0.2.0-rc.1` the RC.4 disk is unchanged, so this file
+  is added the first time the base is rebuilt (section 9, decision 9).
 
 ### Tags and versions
 
@@ -386,8 +419,12 @@ over, with the runtime's files in place of the pair.
 ```text
 snowch-labs.github.io/<runtime>/
   index.html                      list of hosted versions
+  status.json                     hosted, retired and suspended versions
   v0.2.0-rc.1/index.html          notices page
   v0.2.0-rc.1/licences/, notices/
+  v0.2.0-rc.1/sw.js               the runtime's service worker
+  v0.2.0-rc.1/frame.html          the page a course starts the runtime in
+  v0.2.0-rc.1/offline-manifest.json
   v0.2.0-rc.1/...                 runtime files
 ```
 
@@ -415,6 +452,134 @@ release. The base file for `runtime-linux-v0.2.0-rc.1` has the same
 bytes and SHA-256 as the shared row in the RC.7 inventory. Copy it from
 the RC.7 source archive rather than compress it again, so its earlier
 review still applies.
+
+### The runtime's address
+
+On 2026-12-20 the owner decided that a runtime's address is a single
+setting, not an assumed sibling path (#46), and named it `runtime_url`
+(section 9, decision 19). A course reads the runtime's address from one
+place, `runtime_url` in its `runtime.json` (section 5). Nothing else in
+a course, the runtime, the release checks or the browser tests may build
+a runtime or source address from a fixed path, such as a sibling folder
+on the same host. The runtime's own files refer to each other by
+relative address inside the runtime site. The snapshot binding in
+`profile-data.mjs` is written from the same address when the snapshot is
+captured.
+
+Today `runtime_url` is `https://snowch-labs.github.io/<runtime>/<version>/`.
+A later move to one subdomain per course is a separate decision. With
+one setting it is a configuration change and a new snapshot capture,
+not a redesign. The owner's comment on #46 lists the expected effects of
+a move. They are reasoned, not tested: each course gets its own storage;
+the runtime is then on another origin from the course, so the frame,
+any worker the runtime starts and the snapshot binding need rework; data
+saved under the old address is lost; notices that name addresses change.
+
+### Offline copies
+
+On 2026-12-20 the owner chose option C of #46, with the archive as a
+plain link: the runtime saves itself. Option B, where a course's service
+worker saves the runtime, is not used. Option D, where a course copies
+the runtime onto its own site, is rejected. The tests behind this choice
+are in section 7, "Results of 2026-12-20: offline tests".
+
+Each hosted version serves these files beside its runtime files. They
+are runtime files like any other: rows of the inventory, covered by the
+version's licensing review.
+
+| File | What it does |
+| --- | --- |
+| `sw.js` | The runtime's service worker. Its scope is the version folder. On the learner's explicit request it saves every file in the offline manifest into one cache for that version, and then serves every saved file from it, including the notices page, notices and licence texts, also offline. |
+| `frame.html` and its module | The page a course loads in a same-origin frame to start the runtime. The loader runs in this page, because it needs a document. The frame talks to the course page by `postMessage`. The frame page shows, as static HTML, the runtime name and version and a link to the notices page. A save request it receives runs only after a user action in the frame or in a course page under this contract. |
+| `offline-manifest.json` | Path, size and SHA-256 of every file in the version folder except itself. It is a Pages row of the inventory, so a course's pin covers it. Its other rows equal the inventory's Pages rows. |
+
+The runtime site also serves `status.json` at its root, outside every
+version folder, so a removal deploy keeps it. It lists each version as
+hosted, retired or suspended, and marks a version withdrawn for a rights
+reason, with a short notice. Each deploy of the runtime site writes it
+from the repository's records of hosted, retired and suspended versions.
+Only the owner's recorded decision in an incident sets the rights mark
+(section 2). `status.json` is project data, not part of any version. It
+is in no inventory and carries no code. Its notice texts are reviewed in
+the deploy's pull request. The runtime's worker never stores
+`status.json`. The frame reads it with `cache: 'no-store'`. Its format
+only ever gains fields. A version once listed is never removed from it.
+
+The save follows these rules:
+
+1. It starts only on the learner's explicit request. Nothing saves the
+   runtime in advance.
+2. Each file is checked for size and SHA-256 of its decoded bytes
+   against the manifest, and stored as a new response of those bytes.
+   Content-Length is never trusted: Pages compresses `.wasm` and `.bin`,
+   so Content-Length is the compressed size.
+3. The manifest is kept with the saved copy, so the copy can be verified
+   offline. A repair fetches only files that fail and reuses the rest.
+4. A file that answers 503 is retried. A 429 makes the save back off.
+   Pages returned both during the tests.
+5. The page asks for persistent storage when the learner saves. No test
+   browser granted it, so nothing relies on it.
+6. No source file is saved in the browser. A page cannot read a release
+   asset, because the release host sends no CORS headers. The source
+   files and the offline archive are offered as plain download links
+   beside the save control (section 5).
+7. Repair and Update never fetch a retired or suspended version, from
+   the runtime site or from anywhere else, and never fall back to a
+   course site.
+8. The manifest lists every `notice` and `licence` row of the version.
+   The release check fails if one is missing. The notices page says, in
+   text that does not need a connection, that its source links need
+   one, that the project keeps these files at these addresses, that the
+   runtime's offline archive on the release holds the source, and how
+   to report missing source.
+
+A course starts the runtime through the frame. Only a start in the frame
+reaches the runtime's worker: a page that imports the runtime directly
+sends the runtime's requests through the course's own worker, which
+passes them to the network, so that start fails offline (section 5).
+
+**Withdrawn versions.** When the page is online, the frame reads
+`status.json` before it starts a saved copy. If the version was
+withdrawn for a rights reason, it does not start the saved copy. The
+course page says why. An update always moves to the version the course
+pins, because a learner only runs a runtime the course was tested with.
+If the course now pins another version, the page offers that update. If
+the course still pins the withdrawn version, nothing may be fetched, and
+the page explains that no update is available until the course is
+updated. Offline, the page cannot read `status.json`, so the saved copy
+keeps working until the next online visit.
+
+The block covers rights withdrawals only. A saved copy of a version
+retired or suspended for another reason is not stopped. When a saved
+version is retired only because a newer one exists, the page offers the
+update and the saved copy keeps running. The update is not forced. What
+the page tells the learner about a version suspended, or retired for
+another reason, is open (section 9).
+
+The block, and every hash check before a start, are choices of the
+project's own frame and worker, which are MIT files and not part of any
+covered work. They decide only what the project's page starts. They
+never delete or alter the saved files. Removal happens only on the
+learner's request. A recipient may run, study, modify and relink the
+covered works by other means, from their own origin or from the offline
+archive (section 2), as for a modified snapshot.
+
+Limits that the tests measured:
+
+- The loader reads `document`, so the emulator cannot run in a worker
+  without loader changes. The frame is the place it runs.
+- A worker in a version folder cannot take a wider scope. Pages sends no
+  `Service-Worker-Allowed` header.
+- Every page on `snowch-labs.github.io` shares one Cache Storage and one
+  quota. Any page there can list and delete another's caches.
+
+Reasoned, not tested:
+
+- Clearing site data, or eviction under storage pressure, removes every
+  course's saved copy, the runtime's copy and saved learner work at
+  once, because storage belongs to the origin. The
+  [offline design](../offline-update-design.md) gives a course's duties
+  that follow from this.
 
 ## 4. Source availability and ordering
 
@@ -565,8 +730,9 @@ and without signing in.
 - "Use trusted code only" and "Keep secrets out of the guest", each in
   one run of text;
 - the runtime name and exact version;
-- beside each launch control: a link to
-  `https://snowch-labs.github.io/<runtime>/<version>/index.html`, a link
+- beside each launch control: a link to the notices page,
+  `index.html` at the runtime's `runtime_url` (today
+  `https://snowch-labs.github.io/<runtime>/<version>/index.html`), a link
   to each source file at its release-asset URL with size and SHA-256,
   under "Complete corresponding source for exactly this version", and a
   link to the release page;
@@ -582,6 +748,28 @@ review what CSS can hide.
 A course service worker passes runtime and source requests through to
 the network unchanged and never stores them in Cache Storage.
 
+The course's worker and the runtime's worker divide the requests by
+scope. The course's worker controls the course's pages and stores only
+the course's own files. The runtime's worker controls the runtime's
+frame, so it sees every request the runtime makes there (section 3,
+"Offline copies"). In the tests of 2026-12-20, with both workers
+installed, a start in the frame used only the runtime's worker. A start
+by importing the runtime into the course page went only through the
+course's worker to the network, and failed offline. So a course must
+start the runtime through its frame whenever a saved copy may exist.
+Under the owner's decision a course always starts it there.
+
+The panel that holds the control to save the runtime for offline use
+carries the same items as a launch control: the runtime name and exact
+version, a link to the notices page, a link to each source file at its
+release-asset URL with size and SHA-256 under "Complete corresponding
+source for exactly this version", a link to the release page, a link to
+the runtime's offline archive, and the reporting route. They are plain
+`<a href>` links. A page cannot fetch release assets, so these are
+links, not saves. The panel's text counts as static HTML for this rule
+when the panel is open. The launch-control links on the same page still
+apply.
+
 ### Pins
 
 ```json
@@ -591,15 +779,19 @@ the network unchanged and never stores them in Cache Storage.
       "repository": "snowch-labs/runtime-linux",
       "tag": "runtime-linux-v0.2.0-rc.1",
       "commit": "<40 hex digits>",
-      "inventory_sha256": "<64 hex digits>"
+      "inventory_sha256": "<64 hex digits>",
+      "runtime_url": "https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.1/"
     }
   ]
 }
 ```
 
 The course keeps this as `runtime.json` and its deploy copies it to the
-site root. It changes only in a reviewed pull request, because a new pin
-changes what the course distributes (review finding 9). No workflow
+site root. `runtime_url` is the runtime's address, ending in `/`, the
+single setting in section 3. A course reads the runtime's address only
+from `runtime_url`. The file changes only in a reviewed pull request,
+because a new pin changes what the course distributes (review
+finding 9). No workflow
 changes a pin.
 
 ### What the course checks
@@ -616,9 +808,9 @@ On every pull request, before every deploy and weekly:
      --source-ref refs/heads/main --source-digest <commit> --deny-self-hosted-runners
    ```
 
-4. Pages serves every Pages row of that version with status 200, no
-   redirect and the listed bytes. Every source file downloads anonymously
-   with the listed bytes.
+4. Pages serves every Pages row of that version under `runtime_url`
+   with status 200, no redirect and the listed bytes. Every source file
+   downloads anonymously with the listed bytes.
 5. The static HTML rules hold.
 6. The course's `site/` holds no forbidden file.
 
@@ -630,6 +822,10 @@ On every pull request, before every deploy and weekly:
 - Any snapshot or saved machine state (review finding 4).
 - Prebuilt programs for learners.
 - Any file whose SHA-256 matches a row of a runtime inventory.
+
+These rules also cover the course's Cache Storage and every file its
+build or retention step places on the course site, including retained
+releases.
 
 The check rejects these by name, by content signature (ELF,
 WebAssembly, gzip, tar, cpio) and by digest. Lesson text and source that
@@ -678,6 +874,7 @@ Each test runs before build work, on throwaway public repositories under
 | 4 | Attestation identity in a reusable workflow | Attest inside a reusable workflow called by commit. Read the certificate and try both identities with `gh attestation verify`. | Section 1 is confirmed or changed. |
 | 5 | Anonymous release download | From a clean client with no GitHub credentials, download each RC.7 source file. Record the redirect chain, hosts and status. Try GitHub's immutable releases setting on a test release. | Bytes match. Whether immutable releases are available and block asset deletion is recorded. |
 | 6 | Runtime offline archive | Unpack it, serve it on 127.0.0.1 with no network. | Boots, restores, and every notice and source file opens locally. |
+| 7 | Offline copy of a pinned runtime | Save the runtime through its own worker in a frame, and through a course's worker. Block the host. Start, restore and build. Remove the version and mark it retired. | Records which option works offline in each engine, storage per engine, and what a removed version's saved copy does. |
 
 ### Results of 2026-12-20
 
@@ -697,7 +894,8 @@ are measurements, not a legal opinion.
 | 3 | Pass, with findings | Pages accepted and served sites of 0.61, 0.65, 1.05 and 1.10 GB. Full checks of the 1.05 and 1.10 GB sites found every file answering 200 and every runtime file byte for byte the same. Three of five deploys switched in one step within about one second. Two did not (below). |
 | 4 | Pass | Section 1 is confirmed. An attestation made inside a reusable workflow called by commit names that workflow at that commit. `gh attestation verify` passes it only with that identity, and fails it with the caller's identity and with the default check. |
 | 5 | Partly | All three RC.7 source files downloaded anonymously with matching size and SHA-256. Immutable releases were not tested. |
-| 6 | Not tested | The runtime offline archive does not exist yet. |
+| 6 | Not tested | The runtime offline archive does not exist yet. A sandbox archive booted from 127.0.0.1 in test 7. |
+| 7 | Measured | See "Results of 2026-12-20: offline tests" below. |
 
 Notes on tests 1 and 2:
 
@@ -774,20 +972,96 @@ What is known about the limits:
   ruleset keeps the release URL fixed. Neither stops someone with write
   access from deleting an asset.
 
+### Results of 2026-12-20: offline tests
+
+These tests ran on 2026-12-20 for issue #46, in the same two sandbox
+repositories. The full record, with run links, is the
+[test comment on #46](https://github.com/snowch-labs/course-and-lab-shared/issues/46#issuecomment-7892949957).
+The runtime site served a tree built from `runtime-linux` at `541918a`
+with the snapshot binding moved to the sandbox path, plus a test
+service worker, frame and offline manifest: 1,210 files and 303,455,158
+bytes. A small course was served at three paths, each with its own
+worker. Every start restored the snapshot and ran GCC. Engines: Google
+Chrome 158, Firefox 162 and WebKit through Playwright 1.66 on Linux, and
+Safari 27.2 on macOS 15.8 through `safaridriver`. "Offline" means every
+request went to a dead proxy, or, for Safari, packet filter rules
+dropped traffic to Pages. An automated agent ran the tests. They are
+measurements, not a legal opinion.
+
+| Fact | Result |
+| --- | --- |
+| Runtime in a same-origin frame at its own path, with its own worker (option C) | Works offline end to end in all four engines. The snapshot restored in the frame. Ready in 0.86 to 1.27 s, start and GCC in 5.9 to 13.3 s. The runtime's worker served every request from its copy. |
+| Course page imports the runtime directly after a C save | Fails offline in all engines: the requests went through the course's worker to the network and never reached the runtime's worker. |
+| Worker and SharedWorker started from the runtime path | Their fetches were served from the runtime's copy, also offline. The loader reads `document`, so the emulator itself was not run in a worker. |
+| Course worker saves the runtime (option B) | Works offline in all four engines. Each course keeps its own copy: two courses use about 0.6 GB. |
+| Both workers installed | A direct start used only the course's worker. A frame start used only the runtime's worker. `crossOriginIsolated` was false everywhere: cooperative mode, one core. |
+| Integrity | A tampered block was found and repaired by fetching one file. A save interrupted at about 420 files resumed and reused what it had. |
+| Removal | In Chrome, Firefox and WebKit, with the version folder removed and `status.json` saying retired, saved copies of both options still started online and offline. Online, `status.json` was readable from the course page and from the frame. Offline it was not. A fresh browser could not start the removed version. The runtime's worker stayed in control although its `sw.js` then answered 404. |
+| Offline archive on 127.0.0.1 | A sandbox archive, the version folder and a small start page, booted, restored and ran GCC from `http://127.0.0.1` with every other host blocked, in Chrome, Firefox and WebKit. A Pages page reaching 127.0.0.1 is blocked by default in all three; WebKit has no permission to allow it. |
+| Release assets from a page | Not readable. The release download answers without `Access-Control-Allow-Origin`, so a page gets a CORS error or an opaque response. |
+
+Storage measured per engine:
+
+| Engine | Quota reported | One copy | `persist()` | Save time | Over quota |
+| --- | --- | --- | --- | --- | --- |
+| Chrome 158 | about 10.7 GB, growing with use | 304 MB | false | 15 to 22 s | Not reached with three copies |
+| Firefox 162 | about 10.7 GB | 294 MB | no answer in 10 s (a prompt) | 9 to 19 s | Not reached with three copies |
+| WebKit on Linux | about 1.05 GB | 303 MB | false | 8 to 32 s | The fourth copy failed with a quota error |
+| Safari 27.2, macOS | about 82 GB | 303 MB | false | 10 s | Not reached with two copies |
+
+Other findings:
+
+- Stored usage is close to the decoded size (303 MB), not the transfer
+  size (253 MB). A gzip response stored as received keeps the
+  compressed Content-Length but reads back decoded bytes.
+- Pages answered 503 for up to 7 of 1,210 files on a first save, and
+  five retries fixed them all. A fourth 0.3 GB save from one runner
+  within about a minute got 429 for 104 to 202 files, and then the
+  frame itself failed to load.
+- A version-folder worker cannot take a wider scope. Pages sends no
+  `Service-Worker-Allowed` header.
+- Every page on `snowch-labs.github.io` shares one Cache Storage. The
+  course page could list and delete the runtime's cache.
+- Firefox and WebKit ran a redeployed course worker within 14 to 19 s.
+  Chrome still ran the old worker about 25 s after two navigations.
+
+Not tested:
+
+- Phones and tablets: iOS, iPadOS and Android.
+- Whether Safari keeps a saved copy across restarts, and when it evicts
+  unused site data. Safari's test sessions keep no data.
+- A 0.3 GB save over a slow link, and how it fares against the worker's
+  lifetime. Background Fetch.
+- Many learners saving at once from one address, such as a classroom
+  behind one network address, against Pages' rate limits.
+- A course embedded by another site (storage partitioning).
+- A deployed `suspended` state. It would use the same file and code
+  path as `retired`.
+- The rights-withdrawal block. Only a retired state with a notice was
+  deployed. No saved copy was refused.
+- Which browser "clear" actions remove saved copies, and how each engine
+  evicts. The real offline archive, which does not exist yet: the
+  sandbox archive's notices and source were not opened locally.
+
 ## 8. Migration and amendments
 
-Nothing already published changes. RC.1, RC.2, RC.4, RC.6, RC.7 and RC.8,
-their tags, assets and both live sites stay as they are.
+Nothing already published changes. RC.1, RC.2, RC.4, RC.6, RC.7, RC.8
+and RC.9, their tags, assets and both live sites stay as they are.
 
 1. RC.7 and RC.8 are finished. #39 was closed without merging. #43 sets
-   the manifest back to `null`.
+   the manifest back to `null`. RC.9 was published on 2026-12-20. Pull
+   request #48 sets the manifest back to `null` after it.
 2. This contract and the amendments below are reviewed and merged. The
    amendments were made on 2026-12-20. A second automated review found
    nothing blocking, and its findings were applied.
 3. Create `runtime-linux` with the protections in section 1. Move the
    Linux build there. Capture the snapshot for
    `snowch-labs.github.io/runtime-linux/v0.2.0-rc.1/`. It is a new binary
-   and needs its own review.
+   and needs its own review. Add the files in section 3, "Offline
+   copies": the runtime's service worker, the frame page and its module,
+   the offline manifest, and `status.json` at the runtime site's root.
+   The loader needs a document, so the runtime runs in the frame, not in
+   a worker. Read the runtime's address from one setting (section 3).
 4. Publish `runtime-linux-v0.2.0-rc.1`, check its source anonymously,
    then deploy its Pages site. Repeat spike test 1 on the real paths.
 5. Make C Foundry lessons only, with `runtime.json` and the HTML in
@@ -847,8 +1121,10 @@ the owner answered it alone (section 4).
 
 ### For the owner
 
-None are open. On 2026-12-20 the owner decided two points from the
-spike results of that date (section 7):
+#### Decided
+
+On 2026-12-20 the owner decided two points from the spike results of
+that date (section 7):
 
 1. `runtime-linux-v0.2.0-rc.1` ships cooperative mode only, with no
    service worker shim. Parallel mode is a later change with its own
@@ -860,11 +1136,83 @@ spike results of that date (section 7):
    three and a half minutes for new content and at least 11 minutes for
    a removed file.
 
+On 2026-12-20 the owner decided these points on offline copies, in
+issue #46:
+
+3. A course must offer offline support. A copy of the lessons only, with
+   honest text that Linux needs a connection, is an interim state, not
+   an end state.
+4. Option C, with the archive as a plain link. The runtime saves itself
+   through its own service worker at its version path. A course starts
+   Linux through the runtime's frame and never stores runtime files.
+   The save panel links the runtime's offline archive as an ordinary
+   download. Option B is not used. Option D is rejected (section 3,
+   "Offline copies").
+5. If the page is online and sees that the saved version was withdrawn
+   for a rights reason, it does not start the saved copy. It explains
+   why and offers to update to the version the course pins (decision
+   18). Offline, the saved copy keeps working until the next online
+   visit.
+6. A save asks for persistent storage. A course offers export and import
+   of learner work and progress as a file. The offline panel says what
+   clearing site data removes ([offline design](../offline-update-design.md)).
+7. The runtime's address is a single setting, not an assumed sibling
+   path (section 3, "The runtime's address"). A custom domain with one
+   subdomain per course is a later decision.
+
+On 2026-12-20 the owner decided four points for the first runtime
+build, in `runtime-linux` pull request #2:
+
+8. The supplement is part of the runtime. TinyCC, musl and the session
+   helper ship with it, as in RC.7 and RC.8.
+9. The RC.4 disk stays unchanged for `runtime-linux-v0.2.0-rc.1`. The
+   in-guest `SOURCE.txt` (section 2, "Directions for third parties") is
+   added the first time the base is rebuilt. Until then the RC.4 base
+   source meets rule 7, because every base binary is byte for byte the
+   earlier version's.
+10. The runtime repository keeps pinned copies of shared's code, compared
+    with their sources in its CI, rather than calling reusable checks
+    from shared.
+11. The base source file keeps the RC.7 name,
+    `complete-corresponding-source.tar.gz`. Same bytes, same name.
+
+On 2026-12-20 the owner decided five of the six points in `runtime-linux`
+pull request #3, in a comment there. The sixth is open (question 2):
+
+12. Course logic stays out of the runtime. The runtime offers the
+    compilers. Each course decides when to use which, so files such as
+    C Foundry's `eligibility.mjs` and `start.mjs` belong to the course.
+13. Writing back the 140 disk blocks that the packs also hold is
+    accepted. The tree serves these blocks as single files as well as in
+    packs (section 2, "Snapshot"). The tree grows to about 303.5 MB.
+14. `compiler-channel.mjs` is dropped. It can return with a test when a
+    course needs it.
+15. Capture once, carry by digest. A workflow captures the snapshot and
+    keeps it as an artifact. The licensing review checks those exact
+    bytes. The release workflow accepts only a snapshot with the
+    reviewed SHA-256 (section 2, "Snapshot").
+16. The copies of `tcc`, `stdio.h` and `session` in the guest's host
+    folder are removed before the state is saved.
+
+On 2026-12-20 the owner decided the three points the amendment had left
+open, in issue #46:
+
+17. Ordinary retirement. When a saved version is retired only because a
+    newer one exists, the page offers the update and the saved copy
+    keeps running. The update is not forced.
+18. An update moves to the version the course pins. A learner only runs
+    a runtime the course was tested with. If a version is withdrawn for
+    a rights reason and the course still pins it, the page explains that
+    no update is available until the course is updated.
+19. The address setting is named `runtime_url`, not `base`. It stays in
+    the course's `runtime.json` (section 5).
+
 The earlier points for the owner were decided. On 2026-12-20 the owner
 decided that the rc.1 and rc.2 page also says "report missing source",
 to match the rule that the project makes no written offer. The
 correction itself does not change: both release pages keep the source
-files and the private contact for missing source. Published release notes keep their words.
+files and the private contact for missing source. Published release
+notes keep their words.
 
 The owner decided the other points on 2026-12-20
 ([decisions.md](../licensing/decisions.md#release-source)): never
@@ -875,6 +1223,68 @@ change, with the limits in section 1; the offline bundle comes down
 with the hosted copy on retirement (section 4); and the rc.4 copy on
 shared Pages may come down later by a recorded retirement decision,
 with the rc.4 release file kept as the source.
+
+#### Open
+
+From issue #46:
+
+1. What the page tells a learner whose saved copy is of a version
+   suspended, or retired for a reason other than a newer version, when
+   the reason is not rights, and whether it offers the update. For a
+   version suspended after a source failure, whether the page shows the
+   correction notice. Decision 17 covers a version retired only because
+   a newer one exists.
+
+From `runtime-linux` pull request #3:
+
+2. The TinyCC header. The snapshot's TinyCC has a one-line `stdio.h`
+   that declares only `puts`. The owner wants both GCC and TinyCC
+   offered on every C Foundry lesson, to compare their speed, which that
+   header cannot do. A feasibility test comes first: can the snapshot's
+   TinyCC compile every lesson program with the guest's own C library
+   headers and TinyCC's own headers. The decision follows that result,
+   and the capture is redone once, after it.
+
+Contract gaps found in `runtime-linux` pull requests #2 and #3:
+
+3. The notices page path. The RC.4 tree has its own `index.html`, which
+   links to a source path that does not exist on a runtime site.
+   Replace it or move it.
+4. Hard links. 132 files in the tree are hard links. The row format
+   assumes plain files. Say how the Pages and archive steps store them.
+5. Redirect hosts. Release downloads now also redirect to
+   `objects.githubusercontent.com`. The contract names no host list.
+6. The supplement's source file. RC.7's `source-supplement.tar` also
+   holds course files. Say what a runtime-only supplement source file
+   contains.
+7. Build inputs that can disappear, such as Debian's TinyCC package and
+   the pinned GCC image. Say where they are kept.
+8. Restore is same-origin only. The loader restores only when the page
+   and the runtime share an origin. Sections 2 and 5 do not say so. It
+   matters for a later move to subdomains.
+9. Loopback is not bound. The loader restores from any 127.0.0.1
+   folder. That suits the offline archive but is not written down.
+10. "The loader module". A page imports `runtime.mjs`, which imports
+    `loader.mjs`. Both carry the directions comment. Section 2 names one
+    module.
+11. Spike test 2 on the real path. Migration step 4 repeats test 1 on
+    the real paths. Whether it should also repeat test 2 with the real
+    capture.
+12. The snapshot's component must list every guest component, the
+    supplement and the runtime repository's capture files at the
+    release commit as its source (section 2). The inventory work has to
+    do this.
+
+Gaps closed by decisions 12, 13 and 15: capture-side files are course
+files; the tree serves disk blocks both ways; a snapshot is one capture,
+carried by digest.
+
+Found in the review of this amendment:
+
+13. Pages row paths. Rule 1 gives a Pages row a path from
+    `https://snowch-labs.github.io/`, and a course forms the row's URL
+    from `runtime_url`. Say how rows are written if a version is hosted
+    under another address.
 
 ### For the licensing review and a qualified opinion
 
@@ -895,3 +1305,18 @@ with the rc.4 release file kept as the source.
 4. Whether section 5's boundary, lesson text and source allowed and
    anything run as code forbidden, defines binaries correctly.
 5. Whether the snapshot's source in section 2 is complete.
+6. Whether a copy that a learner's browser keeps at the learner's
+   request, from files the runtime site served, is a further
+   distribution, and whether it matters whose code makes and serves it.
+   If it is, whether the source links offered beside the save control
+   and on the notices page at the moment of saving are enough. After a
+   version is no longer served, whether the project owes those
+   recipients anything beyond keeping the release source. The project
+   removes release source only by the owner's recorded decision in an
+   incident (section 2). Whether it owes holders of saved copies
+   anything when that happens, given that it can reach them only through
+   `status.json` when they are online. Whether the project's page may
+   refuse to start a saved copy withdrawn for a rights reason, as
+   decided in section 9. This is the "cached copies" question from the
+   review of #37, raised again in the review on #46. One opinion could
+   cover it with questions 1 and 3.

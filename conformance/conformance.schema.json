@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/snowch-labs/course-and-lab-shared/blob/main/conformance/conformance.schema.json",
+  "title": "A course's answers to shared's conformance rules",
+  "description": "The shape of CONFORMANCE.json. validate.py also checks what a schema cannot: every applicable rule id is answered and no answer names an unknown or retired id.",
+  "type": "object",
+  "required": ["schema", "shared_revision", "profile", "answers"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": 1},
+    "shared_revision": {
+      "description": "The shared commit the course pins. Validate against rules.json at this commit.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "profile": {
+      "description": "Every condition in rules.json, true or false for this course.",
+      "type": "object",
+      "additionalProperties": {"type": "boolean"}
+    },
+    "answers": {
+      "description": "One answer per rule id. Every rule whose conditions all hold must be answered.",
+      "type": "object",
+      "propertyNames": {"pattern": "^[A-Z]+-[1-9][0-9]*$"},
+      "additionalProperties": {"$ref": "#/$defs/answer"}
+    }
+  },
+  "$defs": {
+    "answer": {
+      "type": "object",
+      "required": ["verdict", "evidence"],
+      "additionalProperties": false,
+      "properties": {
+        "verdict": {"enum": ["meets", "partly", "does-not-meet", "not-applicable", "needs-person"]},
+        "evidence": {
+          "description": "File and line, test, browser observation or reason. For not-applicable, why the rule does not apply.",
+          "type": "string",
+          "minLength": 1
+        },
+        "issue": {
+          "description": "Required for partly and does-not-meet.",
+          "type": "string",
+          "pattern": "^https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/issues/[1-9][0-9]*$"
+        },
+        "waiver": {
+          "description": "The owner's decision to accept a rule that is not met, for now. Only for partly and does-not-meet.",
+          "type": "object",
+          "required": ["decision", "date"],
+          "additionalProperties": false,
+          "properties": {
+            "decision": {
+              "type": "string",
+              "pattern": "^https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/(issues|pull)/[1-9][0-9]*(#[A-Za-z0-9_-]+)?$"
+            },
+            "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"}
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"verdict": {"enum": ["partly", "does-not-meet"]}}},
+          "then": {"required": ["issue"]},
+          "else": {"not": {"required": ["waiver"]}}
+        }
+      ]
+    }
+  }
+}

@@ -1,14 +1,1 @@
-{
-  "tag": "v0.1.0-rc.9",
-  "title": "Browser Linux v0.1.0-rc.9 · C Foundry Chapters 1–2",
-  "notes": "notes/v0.1.0-rc.9.md",
-  "course": {
-    "repository": "snowch-labs/c-foundry",
-    "revision": "53fdf6f7a063e1e07b3475e041b95e339f1e6a16"
-  },
-  "assets": {
-    "source": "c-foundry-source.tar",
-    "offline": "c-foundry-offline.tar"
-  },
-  "expect": {}
-}
+null

@@ -26,6 +26,10 @@ subtitle, and the shared controls in this order:
 4. **Theme**, with a sun or moon icon. Its action switches between light and
    dark.
 
+For a course that pins a runtime, a complete offline copy is the
+course's own files and the runtime's saved copy, both verified (see the
+[offline and update design](offline-update-design.md)).
+
 Do not add a control for a capability the course does not provide. A course
 without a complete offline copy uses **App status** with an info icon instead
 of Offline; never show a control that implies an unavailable download. Keep
@@ -180,6 +184,12 @@ The Offline (or App status) control opens a native modal dialog.
   version, release detail, Check for updates, course-specific notes, and
   Remove offline copy (or Clear saved files for a partial copy) with an
   inline confirmation.
+- **Storage:** a plain statement of what clearing site data removes, and
+  Export work and Import work for the learner's work and progress. For a
+  course that pins a runtime, the same runtime and source links as a
+  launch control (runtime release contract, section 5), and the
+  runtime's offline archive, as ordinary download links beside Save
+  offline copy.
 - Opening it does not download anything. Only an explicit action starts a
   save or update. The [offline and update design](offline-update-design.md)
   defines the states behind each message.

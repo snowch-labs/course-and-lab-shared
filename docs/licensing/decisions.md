@@ -104,6 +104,36 @@ runtime's own hosted versions never wait. This repository's own Pages
 site and legacy workflows keep the separate approval until its demo
 becomes a consumer under the contract.
 
+**Offline copies.** On 2026-12-20 the owner decided how a learner saves
+a runtime for offline use (issue #46). The runtime saves itself through
+its own service worker at its version path. A course starts it through
+the runtime's frame and never stores runtime files, on its site or in
+the learner's browser. The save panel carries the same runtime and
+source links as a launch control, and links the runtime's offline
+archive, as ordinary downloads. A course's worker saving the runtime is
+not used, and a course copying the runtime onto its own
+site is rejected. When the page is online and sees that a saved version
+was withdrawn for a rights reason, it does not start that copy. Offline,
+the copy keeps working until the next online visit. An update moves to
+the version the course pins. If the course still pins a withdrawn
+version, the page says that no update is available until the course is
+updated. A saved version retired only because a newer one exists keeps
+running, and the update is offered, not forced. The runtime's address
+is one setting, `runtime_url` in the course's `runtime.json`. The
+contract adds,
+from the review on #46, that Repair and Update never fetch a retired or
+suspended version. See the contract, section 3, "Offline copies". An
+automated licensing review compared the options before the decision. An
+independent automated licensing review of the amendment found nothing
+that needs a design change. Its wording fixes and recommendations were
+applied before merge. Recorded for a qualified opinion (contract
+section 9, question 6): whether a copy kept in a learner's browser is a
+further distribution; if so, whether the source links offered when it
+was saved are enough; what the project owes holders of saved copies if
+source is removed under the incident exception; and whether the
+project's page may refuse to start a copy withdrawn for a rights
+reason.
+
 **Review.** An independent automated licensing review checked the first
 draft of the contract at 31da8de. Its conditions were applied, except the
 written offer it recommended as a fallback, which the owner declined, and
@@ -139,8 +169,8 @@ On 2026-12-19 the owner made the merge of a reviewed pull request to
 `main` the only approval for a release by the
 [release pipeline](../../platform/release/README.md). See the
 [history](review-history.md#2026-12-19--release-on-merge). The pipeline
-published v0.1.0-rc.7 and v0.1.0-rc.8 this way on 2026-12-20. rc.8 was
-the latest on 2026-12-20.
+published v0.1.0-rc.7, v0.1.0-rc.8 and v0.1.0-rc.9 this way on
+2026-12-20. rc.9 was the latest on 2026-12-20.
 
 The [decisions table](#decisions-required-before-distribution) asks for
 a reviewed digest before distribution. For these releases nobody sees
@@ -154,7 +184,7 @@ and give the web inventory's digest, which is not attested separately.
 Release notes can be edited later, so the attestation is the record to
 rely on. It does not show that anyone reviewed those bytes, or that they
 are complete or meet the licences. A manifest may pin digests under
-`expect`. Neither rc.7 nor rc.8 did.
+`expect`. None of rc.7, rc.8 and rc.9 did.
 
 ## Retiring superseded versions
 

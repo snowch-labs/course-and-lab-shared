@@ -173,7 +173,11 @@ independent report and owner decisions before requesting distribution.
    If individual contact is impractical, review an accessible correction
    notice at the original distribution points with the owner. Record
    delivery, unresolved copies and follow-up. A successor release alone
-   cannot correct earlier distributions.
+   cannot correct earlier distributions. Copies saved in learners'
+   browsers cannot be reached by the project. For an affected runtime
+   version, the runtime site's `status.json` carries the correction
+   notice, with the corrected source file's link, and the page shows it
+   when the learner is next online.
 
 ## Confirm rights before resuming
 

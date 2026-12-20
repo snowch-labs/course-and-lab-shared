@@ -14,16 +14,28 @@ Detail taken only from the CUDA C++ Lab documents is marked **(C++ Lab)**;
 where the CUDA Python Lab code differs, this document says so. The code is
 `@lab-platform/shell` in [platform/shell](../platform/shell/README.md).
 
+On 2026-12-20 the owner decided that a course must offer offline support
+(issue #46). A copy of the lessons only, with honest text that the
+runtime needs a connection, is an interim state until the course's
+runtime can save itself. For a course that pins a runtime, the
+[runtime release contract](design/runtime-release-contract.md#offline-copies)
+says how the runtime saves itself. This document covers the course's
+side.
+
 ## What the learner is promised
 
 - Online visits and reloads open the published course without a full
   download. An open lesson is never replaced automatically. Hash navigation
   reuses the same document and release.
 - **Save offline copy** saves the whole current course, including lessons
-  never visited and every file execution needs.
+  never visited and every file execution needs. A course that pins a
+  runtime saves its own files itself and asks the runtime, through the
+  runtime's frame, to save the pinned version. The course's own copy
+  never holds runtime files.
 - **Downloaded and ready to use offline** appears only after every file of the
   saved release passes a byte-count and SHA-256 check. A transfer that reached
-  100% is not enough.
+  100% is not enough. For a course that pins a runtime, the runtime's
+  saved copy must verify too.
 - **Update offline copy** saves a replacement through the same verified
   transfer, then offers **Restart to update**. No second download or second
   offline opt-in is needed.
@@ -39,8 +51,33 @@ where the CUDA Python Lab code differs, this document says so. The code is
 The promise covers files stored in this browser profile. Eviction, removal by
 the learner or profile loss can break it. On an explicit save the page asks
 for persistent storage where supported; refusal does not block saving.
+No browser granted it in the tests of 2026-12-20, so the design never
+relies on it.
 Offline use needs HTTPS or localhost, storage access and a controlling service
 worker. External links and separately installed tools are outside the copy.
+
+### One origin holds every course
+
+Every course and the runtime are served from `snowch-labs.github.io`.
+Browser storage belongs to the origin, not to a course. So clearing site
+data, or eviction when the device is short of space, removes every
+course's saved copy, the runtime's saved copy and all saved learner work
+at once. This is reasoned from how browsers keep storage, not tested.
+The quota is shared, and any page on the origin can read or
+delete what another stored. The quotas measured on 2026-12-20 are in the
+[runtime release contract](design/runtime-release-contract.md#results-of-2026-12-20-offline-tests):
+about 1 GB in WebKit on Linux, and far more in Chrome, Firefox and
+Safari on a desktop. Phones were not tested.
+
+On 2026-12-20 the owner decided that every offline option includes:
+
+- a request for persistent storage when the learner saves;
+- **Export work** and **Import work**, which save a learner's drafts,
+  predictions, results and progress to a file and restore them from
+  one, so the work does not live only in browser storage;
+- a plain statement in the offline panel of what clearing site data
+  removes: the offline copies of every course and of the runtime, and
+  saved work on this site that has not been exported.
 
 ## Four identities
 
@@ -80,7 +117,9 @@ immutable copy of every file under the release's own directory.
 - The manifest and the worker are not in their own file list.
 - Every runtime dependency is listed: lazy modules, workers, WebAssembly,
   fonts, captions, posters, downloads. A later button must not need an
-  unlisted network file.
+  unlisted network file. A runtime pinned under the runtime release
+  contract is not listed. The course's `runtime.json` names it, and the
+  runtime saves itself.
 - The hashes detect incomplete saves and mixed deployments. They are not a
   signed release; authenticity rests on HTTPS and deployment access.
 - A clean checkout embeds its revision. Another build says it is a
@@ -94,9 +133,10 @@ bytes under a release URL.
 Before publishing, the build retains the **two** most recent prior releases
 with their manifests and every declared file. It reuses a local file only when
 its size and SHA-256 match, and verifies downloaded prior files before copying
-them. Retention failure stops publication. Retained releases do not count
-towards the current download. An old open tab can therefore still fetch its
-original runtime after a deployment. Archives in a release must be built
+them. Retention failure stops publication. Retained releases never hold
+runtime files, and do not count towards the current download. An old
+open tab can therefore still fetch its original runtime after a
+deployment. Archives in a release must be built
 reproducibly, so unchanged content gives identical bytes.
 
 ## Routing
@@ -149,7 +189,8 @@ same request rather than starting a competing one.
 1. On an explicit save, update or repair, request persistent storage where
    supported.
 2. Reuse files that already pass size and SHA-256 checks; request only the
-   rest.
+   rest. Check the decoded bytes, never Content-Length: GitHub Pages
+   compresses some files, so Content-Length is the compressed size.
 3. Use Background Fetch when the browser has it, and import each response
    only after verifying it. API presence is not success: if native transfer
    fails to start, the same request continues in the page.
@@ -159,6 +200,10 @@ same request rather than starting a competing one.
    changing the selection.
 6. Select a first saved copy at once only if no other selection needs
    keeping. Otherwise store it as pending and offer a restart.
+
+**Retries.** Retry a file that answers 503, and back off when the host
+answers 429. GitHub Pages returned both during large saves on
+2026-12-20.
 
 **Stalls.** A native transfer that stops reporting progress is handed to the
 page under the same request ID and consent. The CUDA Python Lab worker does
@@ -187,10 +232,22 @@ One Course status section and one primary action at a time:
 | Transfer running or paused | Stage, progress and any error. Cancel download, or Resume download in this tab |
 | Verified replacement ready | "Update ready". Restart to update, with Later |
 | Metadata check failed | The failure, verified availability unchanged. Retry |
+| Online, and the saved runtime version was withdrawn for a rights reason | Why the saved copy will not start. Update offline copy to the version the course pins. If the course still pins the withdrawn version, no update is available until the course is updated |
+| Online, and the saved runtime version was retired only because a newer one exists | "Update available". The saved copy keeps running. Update offline copy, never forced |
 
 The badge on the Offline control follows the same state; see the
 [header and controls design](header-and-controls.md#status-badge). Remove
 offline copy becomes Clear saved files when the copy is partial.
+
+For a course that pins a runtime, the panel beside **Save offline
+copy** also carries the same runtime and source links as a launch
+control
+([runtime release contract, section 5](design/runtime-release-contract.md#its-own-html)),
+and the runtime's offline archive, as ordinary download links. A page
+cannot fetch release assets, so these are links, not part of the saved
+copy. A runtime update always moves to the version the course pins. Remove
+offline copy deletes the course's own caches. It does not delete the
+runtime's saved copy, which other courses on the origin may use.
 
 CUDA C++ Lab also offers **Restart to use saved update** as a secondary action
 when a different, explicitly saved replacement is verified **(C++ Lab)**. The
@@ -265,5 +322,10 @@ emulation can let a cold worker reach the server and pass falsely.
 7. Remove the copy: drafts, preferences and sibling apps remain.
 8. Metadata timeout or a stale response: no misleading update offer.
 9. An old open tab after a deployment can still start its runtime.
+10. For a course that pins a runtime: save, refuse the host, reload,
+    and start the runtime through its frame. The course's caches hold no
+    runtime file.
+11. Export work, clear site data, import the file: drafts, predictions,
+    results and progress return.
 
 Automated checks do not replace testing on a physical Android or iOS device.

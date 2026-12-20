@@ -1681,3 +1681,73 @@ That record exists, but no one independent has confirmed the owner's
 rights. The manifest again pins no digests. The review is automated and
 is not a legal opinion. Merging this change is the owner's decision to
 publish.
+
+## 2026-12-20 · Offline copies of a pinned runtime
+
+The runtime release contract, the offline design and the header design
+were amended to record the owner's decisions of 2026-12-20 on issue #46.
+The runtime saves itself through its own service worker at its version
+path, with a manifest of path, size and SHA-256 for every file, checked
+on decoded bytes. A course starts the runtime through the runtime's
+frame and never stores runtime files. The save panel carries the same
+runtime and source links as a launch control, and the runtime's offline
+archive, as ordinary download links, because a page cannot read release
+assets. A course's worker saving the
+runtime (option B) is not used. A course copying the runtime onto its
+site (option D) is rejected. When the page is online and sees that a
+saved version was withdrawn for a rights reason, it does not start the
+saved copy and offers the update. Offline, the copy keeps working until
+the next online visit, because the page cannot know. The runtime's
+address is one setting. The contract adds, from the review on #46, that
+Repair and Update never fetch a retired or suspended version. The owner
+later named the setting and decided which version an update moves to
+(below).
+
+The contract also records the storage facts measured on 2026-12-20, the
+owner's decisions from `runtime-linux` pull requests #2 and #3, the
+TinyCC header as open with the owner's direction, and the contract gaps
+from both pull requests as open questions. The session helper was added to the MIT row of the licence
+table, as pull request #2 found.
+
+An independent automated licensing review on #46 compared options A to
+F before the decision. It found no new distribution in options B and C
+on its reading and recommended C with the archive linked. That review
+covered the options, not this amendment.
+
+An independent automated licensing review of this amendment, at
+8a877c7, found nothing that needs a design change and asked for five
+wording fixes before merge. The save panel must carry the same source
+directions as a launch control. The saved copy must serve its notices
+and licence texts offline and say how to get the source. Lawyer
+question 6 must name the incident exception to never deleting source
+and ask whether the page may refuse a withdrawn copy. Three points the
+owner did not decide must be marked open: the name `base`, which
+version an update moves to, and the Repair and Update rule, which came
+from the review on #46. The open list must take in the owner's
+decisions on `runtime-linux` pull request #3. It also recommended
+licence rows for the project's web files, wording that the block is the
+project's page and not a restriction on the covered works, rules that
+keep `status.json` dependable, and clearer labels for untested facts. It
+is not a legal opinion. The five fixes and the seven recommendations
+were applied in the same pull request, before merge.
+
+Later on 2026-12-20 the owner decided the three points the amendment
+had left open (issue #46). A saved version retired only because a newer
+one exists keeps running, and the update is offered, not forced. An
+update moves to the version the course pins. If a version withdrawn for
+a rights reason is still pinned, the page says that no update is
+available until the course is updated. The address setting is named
+`runtime_url`, not the draft's `base`. Still open: what the page shows
+for a version suspended, or retired for another reason, when the reason
+is not rights.
+
+Still open for a qualified opinion (contract section 9, question 6):
+whether a copy kept in a learner's browser at the learner's request is
+a further distribution, and whether it matters whose code makes it; if
+so, whether the source links offered at the moment of saving are
+enough; what the project owes holders of saved copies if source is
+removed under the incident exception, when it can reach them only
+through `status.json`; and whether the project's page may refuse to
+start a saved copy withdrawn for a rights reason. Not tested: phones,
+Safari persistence across restarts, slow links and many learners saving
+at once from one network address.
