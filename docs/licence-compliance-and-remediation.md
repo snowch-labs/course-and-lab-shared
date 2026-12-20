@@ -80,8 +80,10 @@ or correspondence fails, suspend affected binary delivery immediately,
 keep lawful source available and follow the incident procedure below.
 Under the runtime release contract, a failure with no definite answer,
 such as a timeout or rate limit, is retried hourly and suspends delivery
-after 24 hours. A definite failure suspends it at once. Verify the
-corrected delivery before resuming.
+after 24 hours. A definite failure starts the removal deploy at once.
+On GitHub Pages a removed file may still be served from cache for
+roughly 10 to 15 minutes, so the check confirms the removal with
+retries. Verify the corrected delivery before resuming.
 
 This policy supersedes staffing and backup requirements, and the
 instruction to preserve superseded versions, in earlier

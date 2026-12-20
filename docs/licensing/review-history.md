@@ -1611,3 +1611,54 @@ rc.2 page now says "report missing source or a concern", to match the
 no written offer rule. The correction is unchanged: both release pages
 keep the source files and the private contact for missing source.
 Published release notes and the rc.3 assembler keep their old words.
+
+## 2026-12-20 · Runtime release contract spike results
+
+An automated agent ran tests 1 to 5 of section 7 of the
+[runtime release contract](../design/runtime-release-contract.md) on
+2026-12-20, in the public sandbox repositories
+`snowch-labs/pipeline-sandbox-shared` and
+`snowch-labs/pipeline-sandbox-course`. They are measurements, not a
+legal opinion. The contract records the results in section 7. Nothing
+was changed in this repository's releases, its Pages site or any course.
+
+- Test 1, partly. The RC.7 runtime boots in cooperative mode from a
+  sibling path with no shim. A service worker shim gives cross-origin
+  isolation. Parallel mode did not start, because the RC.7 runtime has
+  no parallel build and its kernel has SMP off.
+- Test 2, pass with a deviation. The existing RC.7 capture was rebound
+  by editing one string. The capture process for a runtime path is not
+  yet proven.
+- Test 3, pass with findings. Pages accepted 1.05 GB and 1.10 GB sites,
+  so the project's own 1 GB check is the only guard. A deploy can
+  report success before Pages serves the new files, and old and new
+  content alternated for about three minutes once. A removed file was
+  still served from cache on about one request in three for at least
+  11 minutes after a removal-only deploy.
+- Test 4, pass. An attestation made inside a reusable workflow names
+  that workflow, so the attest step stays in the runtime's own
+  `release.yml`.
+- Test 5, partly. Every RC.7 source file downloaded anonymously with
+  matching bytes. Immutable releases were not tested: the setting is off
+  and the test could not change it.
+
+The contract now says that a removal deploy starts at once but a
+removed file may be served from cache for roughly 10 to 15 minutes, and
+that checks after a deploy wait and retry before a verdict. The delivery
+policy in
+[licence-compliance-and-remediation.md](../licence-compliance-and-remediation.md)
+says the same. It is rendered on Pages, so `pages/SITE.sha256` changes
+with it. The public page changes only when the shared Pages site is
+next deployed, which still needs the owner's separate approval.
+
+Still open:
+
+- Test 6, the runtime offline archive, which does not exist yet.
+- Whether immutable releases block asset deletion.
+- Parallel mode, which needs a new runtime build and its own test.
+- A real snapshot capture for a runtime path.
+
+On 2026-12-20 the owner decided two points from these results, recorded
+in section 9 of the contract: `runtime-linux-v0.2.0-rc.1` ships
+cooperative mode only with no shim, and checks after a Pages deploy
+retry for up to 15 minutes.

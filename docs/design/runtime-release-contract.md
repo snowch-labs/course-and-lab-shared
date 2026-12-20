@@ -8,7 +8,8 @@ issue #37 asks for this contract and its review before any build work
 starts. A second automated review checked the revised contract and these
 amendments at 0c26ede on 2026-12-20 and found nothing blocking. Its
 findings were applied in the same pull request. Neither review is a
-legal opinion. Section 9 lists the points awaiting the owner.
+legal opinion. Section 7 records the results of spike tests 1 to 5,
+run on 2026-12-20. Section 9 records the owner's decisions on them.
 
 The owner decided on 2026-12-20 to use one repository per runtime.
 Courses become lessons only and pin a runtime version. This repository
@@ -175,10 +176,14 @@ The verifier permissions match what C Foundry's `release.yml` uses today.
 ### Where the attest step lives
 
 The attest and Pages deploy steps stay in each repository's own workflow
-file. Reusable platform workflows, pinned by commit, only check. If the
-attest step ran inside a reusable workflow, the certificate would
-probably name the platform's workflow, not the runtime's. That is not
-confirmed (spike test 4). Until then the identity a consumer pins is
+file. Reusable platform workflows, pinned by commit, only check. Spike
+test 4 confirmed this on 2026-12-20. An attestation made inside a
+reusable workflow called by commit names that reusable workflow at that
+commit as its certificate identity, not the caller's workflow. It fails
+`gh attestation verify` with the caller's identity and with `gh`'s
+default check. The certificate names the caller only in other fields,
+such as the build config and source repository, and `--cert-identity`
+does not match those. The identity a consumer pins is
 `https://github.com/snowch-labs/<runtime>/.github/workflows/release.yml@refs/heads/main`.
 
 ## 2. Runtime release outputs
@@ -389,16 +394,19 @@ snowch-labs.github.io/<runtime>/
 - A version path is immutable while the version is hosted.
 - Loaders fetch exact file URLs and refuse redirects, as
   `platform/c-dev/runtime.mjs` does. Pages answers a folder URL that
-  lacks its trailing slash with a redirect.
+  lacks its trailing slash with a 301 redirect (spike test 1).
 - A Pages deploy replaces the whole site, so each deploy includes every
   version in `hosted.json` and fails if one is missing (review
   finding 3).
 
-A Pages site holds 1 GB. The code today allows 1 GiB
-(`SITE_LIMIT` in pipeline.py). The contract uses 1,000,000,000 bytes,
-the stricter figure, because the real limit is not verified. Spike test
-3 records it. The code takes the contract's figure when the contract
-takes effect.
+GitHub documents 1 GB as the most a published Pages site may hold. The
+code today allows 1 GiB (`SITE_LIMIT` in pipeline.py). The contract
+uses 1,000,000,000 bytes, the stricter figure, as the project's own
+limit. In spike test 3 Pages accepted and served sites of 1,050,000,000
+and 1,100,000,000 bytes. It did not enforce the limit, and nothing
+promises that it will accept a larger site. So the project's own size
+check is the only guard. The code takes the contract's figure when the
+contract takes effect.
 At about 0.30 GB per version, two hosted versions take about 0.60 GB.
 Source takes no Pages space.
 
@@ -464,17 +472,34 @@ reviewed it. The owner may seek a qualified opinion later.
    every hosted version, then deploys, then fetches every Pages row and
    compares the bytes.
 
+A deploy can report success before Pages serves the new files. In spike
+test 3 one deploy reported success 24 seconds before any new file was
+served. Then old and new content alternated for about three minutes, so
+one correct answer did not prove that the switch was complete. The check
+after a deploy therefore waits and retries before it gives a verdict. It
+must keep retrying for longer than the delays measured: about three and
+a half minutes for a new or changed file, and at least 11 minutes for a
+removed file (below). On 2026-12-20 the owner decided that it retries
+for up to 15 minutes (section 9). A wrong answer seen inside the window
+is transient, not definite (section 6).
+
 ### Weekly check and suspension
 
 - Every week, and after any failure every hour, the runtime repository
   downloads every source file of every hosted or retained version and
   compares the bytes.
 - On a definite failure (section 6) of a hosted version's source, the
-  workflow suspends that version's binary at once with a removal-only
-  deploy. On a transient failure it retries hourly and suspends after 24
-  hours. The incident procedure in
+  workflow starts a removal-only deploy at once to suspend that
+  version's binary. On a transient failure it retries hourly and
+  suspends after 24 hours. The incident procedure in
   [licence-compliance-and-remediation.md](../licence-compliance-and-remediation.md#respond-to-a-report-or-failed-check)
   then applies.
+- A removed file may still be served from cache for roughly 10 to 15
+  minutes after the removal deploy. In spike test 3 a file removed by a
+  removal-only deploy still answered 200 with its old bytes on about one
+  request in three for at least 11 minutes. Pages responses carry
+  `cache-control: max-age=600`. The check after the deploy confirms the
+  removal with retries.
 - A deploy that only removes versions never waits on source checks.
   Once the amendments in section 8 merge, it never waits on an owner
   approval either (section 1). Until then the owner must approve it at
@@ -494,6 +519,9 @@ reviewed it. The owner may seek a qualified opinion later.
 1. A pull request removes the version from `hosted.json`. Its check
    fails if a known consumer still pins the version.
 2. The runtime site deploys without it. The binary comes down first.
+   Its files may still be served from cache for roughly 10 to 15
+   minutes, so the check confirms the removal with retries ("Weekly
+   check and suspension", above).
 3. The offline archive is withdrawn from the release.
 4. The release's source files stay. They are never deleted or replaced,
    also after no binary of that version is served anywhere, except under
@@ -621,13 +649,15 @@ A failure is definite when a check got a wrong answer: wrong bytes, size,
 digest or metadata, a 404 or 410, or a definite attestation failure as
 C Foundry's `RELEASE.md` defines it ("Verdicts"). Anything else is
 transient: no answer, a timeout, another status, an unexpected redirect,
-a rate limit or a cancelled run.
+a rate limit or a cancelled run. Right after a Pages deploy, a 404 or
+old bytes are also transient until the check has retried for longer
+than the delays measured in spike test 3 (section 4, "Going live").
 
 | When | Definite | Transient |
 | --- | --- | --- |
 | Before publication or deploy | Stop. Change nothing. | Stop. Change nothing. Try again later. |
 | After publication | Withdraw the offline archive. Keep every source file. Owner decides. | Change nothing. Re-run to verify. |
-| Weekly source check | Suspend the version's binary at once. | Retry hourly. Suspend after 24 hours. |
+| Weekly source check | Start the removal deploy at once to suspend the version's binary. Confirm the removal with retries. | Retry hourly. Suspend after 24 hours. |
 | Course check | Fail. Keep the live site. A definite source failure starts the runtime's source check at once. | Retry later. |
 
 Never backwards: the runtime site drops a version only through
@@ -649,19 +679,96 @@ Each test runs before build work, on throwaway public repositories under
 | 5 | Anonymous release download | From a clean client with no GitHub credentials, download each RC.7 source file. Record the redirect chain, hosts and status. Try GitHub's immutable releases setting on a test release. | Bytes match. Whether immutable releases are available and block asset deletion is recorded. |
 | 6 | Runtime offline archive | Unpack it, serve it on 127.0.0.1 with no network. | Boots, restores, and every notice and source file opens locally. |
 
+### Results of 2026-12-20
+
+Tests 1 to 5 ran on 2026-12-20 in two public sandbox repositories:
+`snowch-labs/pipeline-sandbox-shared` played the runtime and
+`snowch-labs/pipeline-sandbox-course` played the course. They served
+the `web/c-foundry/linux/` tree of the RC.7 offline bundle, 1,209 files
+and 303,468,665 bytes. Every check of a Pages site ran inside GitHub
+Actions. The browser was headless Chrome 158 driven by Playwright 1.66,
+on runners with 4 host threads. An automated agent ran the tests. They
+are measurements, not a legal opinion.
+
+| # | Result | What was measured |
+| --- | --- | --- |
+| 1 | Partly | Without a shim the runtime booted in cooperative mode from the sibling path: agent ready at 5.2 s, GCC build done at 11.3 s. A service worker shim written for the test gave `crossOriginIsolated` true with both `require-corp` and `credentialless`. Every runtime fetch answered 200, also under the course page's `default-src 'self'` CSP. Parallel mode never started, with or without the shim. |
+| 2 | Pass, with a deviation | A restore from the course page at `v0` worked (first command at 3.2 s). From the `v1` copy the loader refused before fetching the snapshot and booted normally. A restore on an isolated page also worked. |
+| 3 | Pass, with findings | Pages accepted and served sites of 0.61, 0.65, 1.05 and 1.10 GB. Full checks of the 1.05 and 1.10 GB sites found every file answering 200 and every runtime file byte for byte the same. Three of five deploys switched in one step within about one second. Two did not (below). |
+| 4 | Pass | Section 1 is confirmed. An attestation made inside a reusable workflow called by commit names that workflow at that commit. `gh attestation verify` passes it only with that identity, and fails it with the caller's identity and with the default check. |
+| 5 | Partly | All three RC.7 source files downloaded anonymously with matching size and SHA-256. Immutable releases were not tested. |
+| 6 | Not tested | The runtime offline archive does not exist yet. |
+
+Notes on tests 1 and 2:
+
+- Parallel mode is unproven. The RC.7 runtime cannot start it: it ships
+  no `v86-parallel.wasm` and no `vcpu-worker.js`, its loader pins one
+  core and asks for no parallel mode, and its kernel is built with SMP
+  off. With two emulated cores, a changed loader and the shim, the
+  emulator reported "v86-parallel.wasm unavailable" and the guest saw
+  one CPU. Two cores made boot about three times slower and a GCC build
+  about six times slower. Proving parallel mode needs a new runtime
+  build: an SMP kernel, the parallel WebAssembly, its worker and a
+  loader that asks for them. Section 9 records the owner's decision.
+- Test 2 did not capture a new snapshot. It rebound the existing RC.7
+  capture by editing one string, the runtime directory URL in
+  `profile-data.mjs`. This tests the loader's binding rule on Pages. The
+  capture process for a runtime path is not yet proven.
+
+Notes on test 3:
+
+- One 1.05 GB deploy reported success 24 seconds before Pages served any
+  new file. Then, for about three minutes, requests for a changed file
+  alternated between old and new content. Every request answered 200.
+- After a removal-only deploy, a removed runtime file still answered 200
+  with its old bytes on 318 of 973 requests, alternating with 404, until
+  observation ended 11 minutes after the deploy reported success. These
+  were CDN cache hits. With `max-age=600`, such copies can last about 13
+  minutes after the removal. In another deploy a removed file went to
+  404 at once.
+- A new file answered 404 until the switch. No request for a file
+  present in both versions ever failed. A query string did not bypass
+  the CDN cache.
+- `actions/deploy-pages` caps its `timeout` input at 600,000 ms.
+- Section 4 ("Going live", "Weekly check and suspension") and section 6
+  now say what the checks do about these delays.
+
+Facts observed for later use:
+
+- Pages sends `access-control-allow-origin: *` and
+  `cache-control: max-age=600` on every response. It sends no
+  `Cross-Origin-Opener-Policy`, `Cross-Origin-Embedder-Policy` or
+  `Cross-Origin-Resource-Policy`.
+- Pages compresses `.wasm` and `.bin` files with gzip for a browser, so
+  Content-Length is the compressed size. For example, `v86.wasm` is
+  832,948 bytes on the wire and 3,457,068 bytes decoded. Files that are
+  already gzip are sent as they are.
+- A folder URL without its trailing slash answers 301 to the URL with
+  the slash.
+- A release asset download is one 302 from `github.com` to a signed URL
+  on `release-assets.githubusercontent.com` that expires, then 200 with
+  the full size and no compression. The bytes matched for every file.
+- GitHub's immutable releases setting exists for these repositories and
+  is off. The test could not turn it on, so it created no test release.
+  Whether the setting blocks asset deletion is still open.
+
 What is known about the limits:
 
-- A published Pages site may be at most 1 GB. This repository already
-  relies on it (pipeline.py, #37).
+- GitHub documents 1 GB as the most a published Pages site may hold.
+  This repository already relies on it (pipeline.py, #37). Pages did not
+  enforce it in spike test 3 (section 3).
 - Pages gives a site no way to set response headers, so COOP and COEP
   need a service worker shim. The v64 spike says the same
-  (spike-v64.md, "Safari/iOS"). Not re-checked against GitHub's
-  documentation, which could not be reached from the drafting session.
+  (spike-v64.md, "Safari/iOS"). Spike test 1 confirmed that Pages sends
+  neither header. Not re-checked against GitHub's documentation, which
+  could not be reached from the drafting session.
+- A deploy is not always atomic. Test 3 found mixed old and new content
+  and a removed file still served from cache (above).
 - Unverified: per-file limits for Pages deployed from Actions, artifact
-  size and deploy time limits, bandwidth, whether a deploy is atomic,
-  GitHub's per-asset release limit (believed to be 2 GiB; C Foundry
-  allows 3 GiB), and whether GitHub's immutable releases are available
-  here. The contract does not depend on immutable releases. Source
+  size and deploy time limits, bandwidth, GitHub's per-asset release
+  limit (believed to be 2 GiB; C Foundry allows 3 GiB), and whether
+  GitHub's immutable releases block asset deletion. The contract does
+  not depend on immutable releases. Source
   availability rests on the project's rule never to delete or replace a
   source file and on the weekly check, which detects a breach. The tag
   ruleset keeps the release URL fixed. Neither stops someone with write
@@ -738,11 +845,26 @@ the owner answered it alone (section 4).
 
 ## 9. Open questions
 
-None are open for the owner. On 2026-12-20 the owner decided that the
-rc.1 and rc.2 page also says "report missing source", to match the rule
-that the project makes no written offer. The correction itself does not
-change: both release pages keep the source files and the private
-contact for missing source. Published release notes keep their words.
+### For the owner
+
+None are open. On 2026-12-20 the owner decided two points from the
+spike results of that date (section 7):
+
+1. `runtime-linux-v0.2.0-rc.1` ships cooperative mode only, with no
+   service worker shim. Parallel mode is a later change with its own
+   build and test. Test 1 showed the RC.7 runtime working in
+   cooperative mode from a sibling path, and that parallel mode needs a
+   new runtime build before it can be tested.
+2. The check after a Pages deploy retries for up to 15 minutes before a
+   verdict (section 4, "Going live"). Test 3 measured delays of about
+   three and a half minutes for new content and at least 11 minutes for
+   a removed file.
+
+The earlier points for the owner were decided. On 2026-12-20 the owner
+decided that the rc.1 and rc.2 page also says "report missing source",
+to match the rule that the project makes no written offer. The
+correction itself does not change: both release pages keep the source
+files and the private contact for missing source. Published release notes keep their words.
 
 The owner decided the other points on 2026-12-20
 ([decisions.md](../licensing/decisions.md#release-source)): never
@@ -754,7 +876,7 @@ with the hosted copy on retirement (section 4); and the rc.4 copy on
 shared Pages may come down later by a recorded retirement decision,
 with the rc.4 release file kept as the source.
 
-For the licensing review and a qualified opinion:
+### For the licensing review and a qualified opinion
 
 1. Whether release files on another host under the same operator meet
    "the same place" for the kernel (GPL-2.0-only), glibc and TinyCC
