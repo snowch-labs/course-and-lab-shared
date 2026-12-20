@@ -21,7 +21,7 @@ const guides = new Map([
   ['learning-review', 'Review a lesson'],
   ['lab-acceptance', 'Check readiness'],
   ['site-licensing', 'Licences and source access'],
-  ['licence-compliance-and-remediation', 'Report a concern or request source'],
+  ['licence-compliance-and-remediation', 'Report a concern or missing source'],
   ['licensing-checklist', 'Review licences'],
 ]);
 function page(file, title, body) {
@@ -58,7 +58,7 @@ page('index', 'Course and lab guides', `
   `<section><small>0${i+1} / ${label}</small><ul>${links.slice([0,3,5][i], [3,5,links.length][i]).join('')}</ul></section>`).join('')}</div></section>
 <section><h2>Browser Linux rc.4</h2>
 <p><a href="./linux/">Open Bash and GCC</a> to edit, compile and run a C program in your browser.</p>
-<a href="./licence-compliance-and-remediation.html#report-a-concern">Request source for an earlier release</a></section>`);
+<a href="./licence-compliance-and-remediation.html#report-a-concern">Report missing source for an earlier release</a></section>`);
 
 for (const [name, title] of guides) {
   const source = readFileSync('docs/' + name + '.md', 'utf8');

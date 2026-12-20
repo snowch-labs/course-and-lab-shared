@@ -1482,6 +1482,10 @@ page now says that source is offered as a download beside each release,
 asks readers to report source they cannot find, and says that it makes
 no separate offer to supply source on request. The reporting route, the
 rc.1 and rc.2 corrections and every source download are unchanged. The
-policy page, the release notes and the page for earlier recipients still
-use the words "request source". The owner has not yet decided whether to
-change those.
+owner also asked for the same change on the policy page and in the link
+labels. They now say "report missing source". That covers the policy
+page, the site's landing page and demo page, the README, the due
+diligence page and the release notes example. Four places keep the old
+words. The page for rc.1 and rc.2 recipients keeps them because that
+correction was a specific commitment. The published RC.6 and RC.7 notes
+and the rc.3 assembly script are records of what was released.
