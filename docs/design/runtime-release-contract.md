@@ -689,7 +689,7 @@ same question:
 
 | What the FAQ asks | How the contract meets it |
 | --- | --- |
-| A link or cross-reference next to the binaries | Exact release-asset links, with size and SHA-256, in the same row as each binary on the notices page (section 2). On every course page that can start the runtime, the same links once in the source block, with a "Source and licences" link to it beside the control that starts the runtime, and in the first-start introduction (section 5) |
+| A link or cross-reference next to the binaries | Exact release-asset links, with size and SHA-256, in the same row as each binary on the notices page (section 2). On every course page that can start the runtime, the same links once in the source block, with a "Source and licences" link to it beside the control that starts the runtime, one short link in a full-screen view that can start it, and the links in the first-start introduction (section 5) |
 | A positive arrangement with the other site | The same owner controls the Pages site and the release. The tag ruleset blocks moving or deleting tags, and the project's rule is that no source file is ever deleted or replaced (section 1, and below). |
 | Source available for as long as the binaries are | Source is published and checked before any Pages deploy, checked weekly, and never deleted or replaced, except by the owner's recorded decision in an incident, with a corrected file beside it (section 2). A failed check suspends the binary. |
 | Clear instructions | The heading and labels on the notices page, the build and relinking instructions on the release, and the in-band directions (section 2) |
@@ -835,8 +835,8 @@ and without signing in.
 The owner decided this placement on 2026-12-20, after an independent
 licensing review whose fixes were applied (section 9, decision 37, and
 the [decisions](../licensing/decisions.md#source-link-placement)). It
-replaces the earlier rule of full links beside each launch control. A
-recheck of the review's fixes is to follow.
+replaces the earlier rule of full links beside each launch control.
+The same reviewer rechecked the fixes at ef8ea2d on 2026-12-20 and found nothing blocking.
 
 **The source block.** Each page carries it once, headed "Source and
 licences". It holds:
@@ -1443,7 +1443,8 @@ Later on 2026-12-20 the owner decided four more points:
     replaces "beside each launch control", also in the condition of the
     runtime releases decision. An independent licensing review found the
     placement meets the licence texts and asked for fixes first. They
-    were applied before the decision. A recheck of them is to follow.
+    were applied before the decision. The same reviewer rechecked the
+    fixes at ef8ea2d on 2026-12-20 and found nothing blocking.
 38. A course page that lacks its block or its link is fixed, or its
     launch is turned off, for that course. The runtime's binary does not
     come down for every course. It comes down only if its notices page
@@ -1462,6 +1463,36 @@ Later on 2026-12-20 the owner decided four more points:
 1. Decision 26 names the Debian snapshot archive as the fallback address
    for build-only tools. The host list in decision 24 does not include
    it. Adding it is a reviewed change.
+
+Offered by the licensing recheck of 2026-12-20 as optional points. None
+blocks the placement decision:
+
+2. A time limit for decision 38. Nothing says how soon a course page
+   that lacks its links is fixed or its launch turned off. While the gap
+   lasts, the course does not meet the access duties itself (section 1,
+   "Who distributes"). The recheck suggests "within 24 hours of a failed
+   check or a report", as in decision 36, in section 5, the condition in
+   the decisions and rule RRC-12.
+3. rc.4 course pages. Decision 38 covers runtime releases. The rc.4
+   rules still say "On an outage, mismatch or broken source link, stop
+   affected distribution immediately". If the owner wants the same
+   per-course scope for rc.4 course pages, a sentence in
+   [source-distribution.md](../licensing/source-distribution.md) would
+   say so. As written, "affected distribution" can already be read as
+   that course's launch.
+4. Decision 40 could say that the throwaway build compiles a file from
+   the runtime repository, never a course file, so that "a capture
+   contains no course files" stays true by construction.
+
+Found by the same recheck, for the runtime:
+
+5. Where the source list sits. Decision 39 puts the list in the capture
+   artifact, beside the snapshot. The runtime's capture run currently
+   puts the base and repository links in the run summary. Either the run
+   adds a small list file to the snapshot artifact, or this contract
+   names the run summary. The recheck also advises uploading the
+   supplement source before the snapshot, so that a failed upload never
+   leaves the snapshot public without its source.
 
 ### For the licensing review and a qualified opinion
 

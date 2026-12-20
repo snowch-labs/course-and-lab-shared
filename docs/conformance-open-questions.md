@@ -3,7 +3,7 @@
 An audit of C Foundry on 2026-12-20 checked every shared guidance
 document, not only the teaching rules. It found eight places where the
 documents disagree or assume something a course may not have. They are
-recorded here for the owner. Questions 9 and 10 came later, from a
+recorded here for the owner. Questions 9 to 11 came later, from a
 licensing review. Except where a note says so, nothing here
 changes a rule. A migration can cite either side of an open question, so
 a review should name the question when it relies on one side.
@@ -160,3 +160,19 @@ the rc.4 base source asset and the repository archive at the capture
 commit. This concerns the runtime, not a course rule. The
 [contract](design/runtime-release-contract.md#snapshot) records it as
 decision 39.
+
+## 11. Fixing a course page that lacks its source links
+
+Added on 2026-12-20 from the licensing recheck of the source link
+placement. Under decision 38 of the
+[contract](design/runtime-release-contract.md#its-own-html), a course
+page that lacks its source block or link is fixed, or its launch is
+turned off, for that course. Nothing says how soon. The rc.4
+[source rules](licensing/source-distribution.md#downstream-rc4-source-access)
+still say to stop affected distribution immediately, and do not say
+whether that means only the course's launch.
+
+Open questions for the owner: should a course page be fixed, or its
+launch turned off, within 24 hours of a failed check or a report, as
+the recheck suggests? Should rc.4 course pages have the same per-course
+scope? Rules RRC-12 and SD-1. The contract lists these as open 2 and 3.

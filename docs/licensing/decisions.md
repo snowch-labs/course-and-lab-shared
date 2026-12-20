@@ -213,8 +213,7 @@ these. No review of them has happened yet.
 ## Source link placement
 
 **Decided by the owner on 2026-12-20,** after an independent licensing
-review. The review's fixes were applied before the decision. A recheck of
-those fixes is to follow.
+review. The review's fixes were applied before the decision. The same reviewer rechecked the fixes at ef8ea2d on 2026-12-20 and found nothing blocking.
 
 **Why.** Under the earlier rule a course with many editors on one page
 repeated a sentence and five links after every editor. On 2026-12-20 the
@@ -298,7 +297,10 @@ that reason. The phrase "next to the binaries" appears again. On a long
 page, the header link may be scrolled out of view when a learner uses a
 Build and run far below it. The review judged the page to be the place,
 so the link in the header and the block on the same page meet "next
-to". The FAQ wording does not settle that point either way.
+to". The FAQ wording does not settle that point either way. The recheck
+read the FAQ directly and kept that view. A header that stays in view,
+or a link in the lesson's status line while the runtime downloads, is
+optional margin, not a requirement.
 
 **Margin kept.** The exact links stay on every page in static HTML, not
 only on the notices page. The header link is visible at every width.
@@ -313,8 +315,9 @@ before merge: the new rules carry interim wording until approved;
 following the header link never changes the course's route; a
 full-screen view carries a short link; the block sits outside anything
 a lesson change hides. They were applied at 7a30d73, before the owner's
-decision. The interim wording was removed when the owner decided. A
-recheck of the fixes is to follow. The review is not a legal opinion.
+decision. The interim wording was removed when the owner decided. The
+same reviewer rechecked the fixes at ef8ea2d on 2026-12-20 and found
+nothing blocking. The review is not a legal opinion.
 It could not read the FAQ, which was unreachable from its environment.
 The FAQ was read afterwards, as above.
 

@@ -1826,7 +1826,8 @@ meets the others.
 
 **Fixed in the same pull request, not yet rechecked.** The new rules
 HC-35 to HC-38, RRC-10 and RRC-11 now say they apply in addition to the
-earlier rule until approved. Following the header link never changes the
+earlier rule until approved (at 7a30d73; the interim wording was removed
+at ef8ea2d when the owner decided). Following the header link never changes the
 lesson or route, and the header design's verification and the planned
 browser checks test it. A full-screen view that can start the guest
 carries a short link (HC-38). The block sits outside anything a lesson
@@ -1879,6 +1880,40 @@ at each control. The FAQ does not settle whether a header link meets
 "next to the binaries" for a control far down a long page. The review
 judged that the page is the place.
 
-**Pending.** A recheck of the review's fixes. The next independent
-licensing review of the runtime checks decisions 20 to 40. Still open:
+**Pending.** The next independent licensing review of the runtime
+checks decisions 20 to 40. Still open:
 the Debian snapshot host for build-only tools (contract section 9).
+
+## 2026-12-20 · Recheck of the source link placement fixes
+
+**Scope.** The reviewer of the entry "Independent review of the proposed
+source link placement" rechecked pull request #51 at ef8ea2d. It read
+the FSF FAQ directly from `www.gnu.org` (the GPLv2 FAQ and the current
+FAQ, entries SourceAndBinaryOnDifferentSites, AnonFTPAndSendSources,
+HowCanIMakeSureEachDownloadGetsSource and DistributeWithSourceOnInternet)
+and ran the conformance check (204 rules match). It is not a legal
+opinion.
+
+**Result.** Nothing blocking. Each finding of the review was applied
+correctly. The FAQ quotations in the decisions and the contract are
+exact. The conclusion stands: no FAQ entry asks for a link at each
+control. The ease test ("equally easy to get to") compares how easy the
+servers are to reach, and an anonymous release download one step from
+the page meets it. A header that stays in view, or a link in the
+lesson's status line while the runtime downloads, is optional margin,
+not a requirement. The reworded condition matches the owner's decision,
+and decisions 37 to 40 agree across the contract, the decisions, this
+history and the rules. Wording fixes were applied: the contract's FAQ
+table names the full-screen link; the "recheck is to follow" notes
+were replaced.
+
+**Offered to the owner, recorded as open.** A time limit for fixing or
+turning off a course page that lacks its links; the same per-course
+scope for rc.4 course pages; stating that the warm capture's throwaway
+build uses a runtime file, never a course file. See the contract,
+section 9, open 2 to 4, and open question 11.
+
+**For the runtime.** The capture run should put its source list in the
+snapshot artifact, as decision 39 says, or the contract should name the
+run summary. It should upload the supplement source before the snapshot.
+Recorded as open 5 in the contract, section 9.
