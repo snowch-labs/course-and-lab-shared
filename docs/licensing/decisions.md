@@ -61,6 +61,10 @@ owner decided this alone, on the FAQ and the contract's conditions. No
 lawyer reviewed it. The FAQ is the FSF's view. It is not a licence term,
 and other copyright holders may not share it. The owner may seek a
 qualified opinion later. If an opinion disagrees, reopen this decision.
+The contract's position on who distributes the runtime files is also the
+project's own. No lawyer reviewed that either. The source route and that
+position rest on the same unreviewed reading, so one opinion should
+cover both.
 
 **No written offer.** The project makes no written offer under GPLv2
 §3(b) or LGPL-2.1 §6(c). The owner declined one, because a GPLv2 §3(b)
