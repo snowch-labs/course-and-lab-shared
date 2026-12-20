@@ -45,7 +45,8 @@ its complete corresponding source, build instructions, notices and
 required relinking materials. Publish the same complete source as a
 direct download on the same versioned release page alongside the bundle.
 Verify the embedded and standalone source against the same reviewed
-SHA-256. Never offer a binary-only interval. Source-only corrections
+SHA-256. For a release by the release pipeline, the [decisions](licensing/decisions.md#releases-by-the-release-pipeline)
+say how its digests are established. Never offer a binary-only interval. Source-only corrections
 remain available independently of withdrawn binaries.
 
 The owner maintains the versioned release assets and monitors the private
@@ -62,7 +63,7 @@ hosted copy and the offline bundle. Keep its source files on its release.
 Never delete or replace them. Also keep:
 
 - any source that a binary still being served depends on, such as a base
-  source copy that a later release or course site points to;
+  source copy that a served release or course site links to as its source;
 - the rc.1 and rc.2 source-only corrections.
 
 Record each retirement in the [decisions](licensing/decisions.md#retiring-superseded-versions)
@@ -73,9 +74,13 @@ after moves and weekly while served, verify anonymous retrieval, hashes,
 archive contents and keyboard access without launching a guest. If access
 or correspondence fails, suspend affected binary delivery immediately,
 keep lawful source available and follow the incident procedure below.
-Verify the corrected delivery before resuming.
+Under the runtime release contract, a failure with no definite answer,
+such as a timeout or rate limit, is retried hourly and suspends delivery
+after 24 hours. A definite failure suspends it at once. Verify the
+corrected delivery before resuming.
 
-This policy supersedes staffing and backup requirements in earlier
+This policy supersedes staffing and backup requirements, and the
+instruction to preserve superseded versions, in earlier
 [retention instructions](../platform/correspondence/RETENTION.md) and
 archived release guides, including the [rc.4 build guide](../platform/fast-release/README.md).
 It grants no publication or deployment approval.
@@ -112,8 +117,12 @@ permission, reinstate rights or give a legal opinion.
 
 The owner obtains qualified advice for unresolved rights questions,
 including conflicting terms, termination and reinstatement. Record
-the basis for resolving each issue. The owner must separately approve
-publication and deployment of the exact reviewed materials. CI tests
+the basis for resolving each issue. The owner must approve publication
+and deployment of the reviewed materials. Where the [decisions](licensing/decisions.md)
+say so, merging the reviewed change is that approval: for a release by
+the release pipeline, and for a Pages deploy under the runtime release
+contract. A runtime site deploy that only removes hosted versions needs
+no approval. CI tests
 the build and the publication hold. The maintainer must verify the
 independent report and owner decisions before requesting distribution.
 
@@ -179,7 +188,10 @@ Resume only after documenting rights, independent verification, passing
 checks, the response to previous recipients and explicit owner approval
 for the specific distribution. Verify public access immediately after
 any authorised restoration. If verification fails, suspend affected
-delivery again. Approval to merge is separate from publication and deployment.
+delivery again. Approval to merge is separate from publication and deployment,
+except where the decisions make a merge that approval. A merge that
+brings back a suspended version counts only if its pull request records
+the steps above.
 
 ## Close and learn
 

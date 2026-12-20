@@ -34,6 +34,8 @@ has an exact link to every source file beside it in static HTML, with
 size and SHA-256 (contract sections 2 and 5). No copy on the same site
 is required. Source is published and checked anonymously before any
 Pages deploy, and checked weekly. A failed check suspends the binary.
+These conditions are part of the decision. If one stops holding for a
+version, its binary comes down.
 
 **Basis.** The owner relied on these two FAQ answers.
 
@@ -61,25 +63,39 @@ and other copyright holders may not share it. The owner may seek a
 qualified opinion later. If an opinion disagrees, reopen this decision.
 
 **No written offer.** The project makes no written offer under GPLv2
-§3(b) or LGPL-2.1 §6(c). The owner declined one, because it would oblige
-the project to supply source to any third party who asks, for three
-years.
+§3(b) or LGPL-2.1 §6(c). The owner declined one, because a GPLv2 §3(b)
+offer must stay valid for at least three years for any third party, and
+an LGPL-2.1 §6(c) offer for at least three years for the same user. The
+route relied on is equivalent access from the same place, under the
+final paragraph of GPLv2 §3.
 
 **Retention.** Release source files are never deleted or replaced, also
 after the version's binary is no longer served. This is how the project
-keeps its releases. It is not a promise or an offer to anyone.
+keeps its releases. Keeping source after a binary is withdrawn adds no
+promise or offer beyond what the licences, the rc.1 and rc.2 corrections
+and the rc.4 operator commitment already require.
 
 **Deploy approval.** In this design, merging a reviewed change to a
 runtime's `release/hosted.json` or to a course's `runtime.json` also
 approves the matching Pages deploy. Merging the manifest change already
-approves a release by the release pipeline in the same way. A deploy
-that only removes versions, for example to suspend a binary, never waits
-for approval. Any other Pages deploy still needs the owner's separate
-approval.
+approves a release by the release pipeline in the same way. A deploy of
+a runtime's Pages site that only removes hosted versions, for example to
+suspend a binary, never waits for approval. No deploy that removes
+source, or the rc.4 runtime or base source from shared Pages, is
+approved by a merge or exempt. That is a retirement under
+[Retiring superseded versions](#retiring-superseded-versions). Any other
+Pages deploy still needs the owner's separate approval.
 
 **Review.** An independent automated licensing review checked the first
-draft of the contract at 31da8de. Its findings were applied. The revised
-contract and these amendments have not had a second review yet. Neither
+draft of the contract at 31da8de. Its conditions were applied, except the
+written offer it recommended as a fallback, which the owner declined, and
+its three-year retention period, which the owner replaced with never
+deleting release source. It rated release-only source as moderate risk on
+the literal "same place" wording for the GPL-2.0-only kernel and the
+LGPL-2.1 glibc and TinyCC, and low to moderate only with a written offer.
+The owner accepted that risk. A second automated review checked the
+revised contract and these amendments at 0c26ede on 2026-12-20 and found
+nothing blocking. Its findings were applied in this change. Neither
 review is a legal opinion.
 
 ## Releases by the release pipeline
@@ -88,21 +104,22 @@ On 2026-12-19 the owner made the merge of a reviewed pull request to
 `main` the only approval for a release by the
 [release pipeline](../../platform/release/README.md). See the
 [history](review-history.md#2026-12-19--release-on-merge). The pipeline
-published v0.1.0-rc.7 and v0.1.0-rc.8 this way on 2026-12-20. rc.8 is
-the current release.
+published v0.1.0-rc.7 and v0.1.0-rc.8 this way on 2026-12-20. rc.8 was
+the latest on 2026-12-20.
 
 The [decisions table](#decisions-required-before-distribution) asks for
 a reviewed digest before distribution. For these releases nobody sees
 the exact bytes before they are public, so no digest is reviewed in
 advance. The licensing review and the independent review check the
 manifest, the notes and the pinned course build in the pull request
-before the merge. The pipeline then attests both files from `release.yml`
-on `main` before publishing them. The release notes give the SHA-256 of
-both files and of the web inventory. Those digests, with the
-attestation, identify what was distributed. The attestation shows which
-run built the files from which commit. It does not show that anyone
-reviewed those bytes. A manifest may pin digests under `expect`. Neither
-rc.7 nor rc.8 did.
+before the merge. The pipeline then attests both files before publishing
+them. The attestation binds the digests of both files to a run of
+`release.yml` on `main` at a named commit. The release notes repeat them
+and give the web inventory's digest, which is not attested separately.
+Release notes can be edited later, so the attestation is the record to
+rely on. It does not show that anyone reviewed those bytes, or that they
+are complete or meet the licences. A manifest may pin digests under
+`expect`. Neither rc.7 nor rc.8 did.
 
 ## Retiring superseded versions
 
@@ -112,8 +129,9 @@ project cannot host every version it builds. A runtime under the
 at most two versions at once. This replaces the instruction to preserve
 superseded versions in the
 [delivery policy](../licence-compliance-and-remediation.md#source-and-binary-delivery).
-It also replaces held PR #36. That pull request would have withdrawn a
-retired version's bundle and source together. That part is not adopted.
+It also replaces PR #36, which is closed without merging. That pull
+request would have withdrawn a retired version's bundle and source
+together. That part is not adopted.
 
 When a version is retired, its binary comes down first: any hosted copy
 and the offline bundle. Its source files stay on its release. They are
@@ -126,7 +144,8 @@ never deleted or replaced. Two kinds of other source also stay:
 - The rc.1 and rc.2 source-only corrections. They answer for binaries
   that were withdrawn without their source.
 
-rc.8 supersedes rc.4. There is no rc.5 release. Nothing has been retired.
+rc.8 supersedes rc.4, rc.6 and rc.7. There is no rc.5 release. Nothing
+has been retired.
 Before rc.4 is retired:
 
 - rc.8 or a later release must be live on the C Foundry site and pass
@@ -157,9 +176,12 @@ to distribute any particular build.
 Note added on 2026-12-20. This section still applies to unchanged rc.4.
 Runtime releases under the [runtime release contract](../design/runtime-release-contract.md)
 offer source as files on the runtime's release, linked beside each
-binary, with no copy on the same site. The contract is the new
-assessment this section asks for. Its review and the owner's decision
-are under [Runtime releases](#runtime-releases).
+binary, with no copy on the same site. For runtime releases under the
+contract, the contract, its licensing reviews and the owner's decision of
+2026-12-20 are the new assessment this section asks for. They clear the
+route, not any build. Each runtime release still needs its own CI and
+independent licensing review, and they assess no other version or
+arrangement. See [Runtime releases](#runtime-releases).
 
 ## Owner decisions for rc.3
 

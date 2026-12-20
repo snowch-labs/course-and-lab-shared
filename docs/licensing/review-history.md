@@ -1509,17 +1509,21 @@ are recorded in the [decisions](decisions.md#runtime-releases).
   with a dated note. The owner may seek an opinion later.
 - No written offer under GPLv2 §3(b) or LGPL-2.1 §6(c) is made.
 - Release source files are never deleted or replaced. This replaces the
-  contract's earlier "at least three years". It is a practice, not a
-  promise or an offer.
+  contract's earlier "at least three years". It is a practice. It adds
+  no promise or offer beyond what the licences, the rc.1 and rc.2
+  corrections and the rc.4 operator commitment already require.
 - For runtime releases, merging a reviewed change to `release/hosted.json`
   or to a course's `runtime.json` also approves the matching Pages
-  deploy. A deploy that only removes versions never waits for approval.
-  Other deploys, including the current shared site, keep the separate
-  approval.
-- Only current versions are hosted. A retired version's binary comes down
-  first and its source stays. This replaces held PR #36, which would
-  have withdrawn bundle and source together. rc.8 supersedes rc.4, there
-  is no rc.5 and nothing has been retired.
+  deploy. A deploy of a runtime's Pages site that only removes hosted
+  versions never waits for approval. A deploy that removes source, or
+  the rc.4 runtime or base source from shared Pages, is a retirement and
+  is neither approved by a merge nor exempt. Other deploys, including
+  the current shared site, keep the separate approval.
+- Only current versions are to be hosted. A retired version's binary
+  comes down first and its source stays. This replaces PR #36, closed
+  without merging, which would have withdrawn bundle and source
+  together. rc.8 supersedes rc.4, rc.6 and rc.7, there is no rc.5 and
+  nothing has been retired.
 
 The decisions record also gains an entry for releases by the release
 pipeline. It closes the follow-up from the rc.7 and rc.8 reviews. No
@@ -1532,8 +1536,42 @@ This change updates `AGENTS.md`, the decisions record,
 and the contract. The delivery policy is rendered on Pages, so
 `pages/SITE.sha256` records the new
 `licence-compliance-and-remediation.html`. No release, download or
-deployed site changed. An independent automated licensing review checked
-the first draft of the contract at 31da8de and its findings were
-applied. The revised contract and these amendments have not had a
-second independent review. That review is pending. Neither review is a
-legal opinion.
+deployed site changed. The public policy page changes only when the
+shared Pages site is next deployed, which still needs the owner's
+separate approval.
+
+An independent automated licensing review checked the first draft of
+the contract at 31da8de. Its conditions were applied, except the written
+offer it recommended as a fallback, which the owner declined, and its
+three-year retention period, which the owner replaced with never
+deleting release source. It rated release-only source as moderate risk
+on the literal "same place" wording for the GPL-2.0-only kernel and the
+LGPL-2.1 glibc and TinyCC, and low to moderate only with a written
+offer. The owner accepted that risk. A second automated review checked
+the revised contract and these amendments at 0c26ede on 2026-12-20 and
+found nothing blocking. Its findings were applied in this change. They
+scope the removal-only exemption, record suspensions, align the 24-hour
+grace for transient failures with the delivery policy, narrow the "no
+promise" wording, correct the written-offer reason for LGPL-2.1, and add
+missing rows to the contract's starting licence list. Neither review is
+a legal opinion.
+
+The contract now states who distributes the runtime's files. It is the
+project's working position, not a legal conclusion. Whether a third
+party's page that causes a fetch has duties of its own stays an open
+question for a qualified opinion.
+
+Awaiting the owner. The current readings stay until the owner decides:
+
+- whether never deleting source has an incident exception, for source
+  that must not be distributed or that holds a secret;
+- whether never deleting source applies to every published release or to
+  runtime releases only;
+- whether merging approves the Pages deploy only for changes to
+  `hosted.json` and `runtime.json`, or for every reviewed change;
+- whether the offline bundle comes down with the hosted copy on
+  retirement;
+- whether earlier rc.4 recipients keep the shared Pages gzip after no
+  served binary depends on it, or the rc.4 release tar alone is enough;
+- that runtime repositories can then never be made private, deleted or
+  transferred.

@@ -5,8 +5,10 @@ owner's decisions on source hosting, the GPL-2.0 "same place" question,
 retention, deploy approval and retirement. This contract takes effect
 when they merge. Nothing here is built. Step 2 of the order of work in
 issue #37 asks for this contract and its review before any build work
-starts. The revised contract and the amendments have not had a second
-licensing review yet.
+starts. A second automated review checked the revised contract and these
+amendments at 0c26ede on 2026-12-20 and found nothing blocking. Its
+findings were applied in the same pull request. Neither review is a
+legal opinion. Section 9 lists the points awaiting the owner.
 
 The owner decided on 2026-12-20 to use one repository per runtime.
 Courses become lessons only and pin a runtime version. This repository
@@ -79,9 +81,47 @@ operator, and that holds only while these stay true:
 
 - no repository under `snowch-labs` has a custom Pages domain;
 - no repository is made private, deleted or transferred while any of its
-  binaries is served or its source is in retention (section 4).
+  binaries is served or it holds release source (section 4), which is
+  always.
 
 Any change to these needs a new licensing assessment first.
+
+### Who distributes
+
+This is the project's working position, not a legal conclusion.
+
+- The runtime's files are served only from the runtime repository's
+  Pages site and its GitHub release. Their operator, `snowch-labs`,
+  distributes them, whichever page caused the browser to fetch them.
+  That is why the source links, notices and licence texts sit with the
+  runtime (section 2, "Notices page").
+- A course page does not hold or send runtime files. The learner's
+  browser fetches them from the runtime site. Every course under this
+  contract is also operated by `snowch-labs` ("One operator", above), so
+  for these courses the question does not change who owes what.
+- The contract does not rely on that answer. The course page still
+  carries the warnings, the runtime name and exact version, and direct
+  links to the runtime's notices page, source files and release page in
+  static HTML (section 5, "Its own HTML"). So a course meets the access
+  duties itself even if it were treated as a distributor.
+- A third party's page that loads the runtime from the runtime site
+  receives the same files from the same operator. The loader's header
+  comment, the file in the guest and the notices page give that
+  recipient the source links (section 2, "Directions for third
+  parties"). The project has no control over such pages and does not
+  list them as consumers (section 4, "Finding the pins").
+- Anyone who copies the runtime files to their own host distributes them
+  and takes on the licences' duties. The notices and licence texts
+  shipped with the runtime set those duties out. The offline archive is
+  self-contained for the same reason (section 2, "Files on the
+  release").
+- If a course is ever operated by someone else, or holds any runtime file
+  or snapshot, that is a new arrangement and needs a new assessment
+  ("One operator", above, and section 5, "What a course never ships").
+
+Whether a page that causes a fetch could be treated as distributing is
+a question for a qualified opinion (section 9). The design is built so
+that the answer does not change what recipients receive.
 
 ### Protection and approval
 
@@ -96,9 +136,11 @@ Merging the manifest change approves the release
 merging a reviewed change to `release/hosted.json` or to a course's
 `runtime.json` also approves the matching Pages deploy
 ([decisions.md](../licensing/decisions.md#runtime-releases)). A deploy
-that only removes versions, such as a suspension, never waits for
-approval. Any other Pages deploy still needs the owner's separate
-approval. Until the amendments in section 8 merge, every Pages deploy
+of a runtime's Pages site that only removes hosted versions, such as a
+suspension, never waits for approval. No deploy that removes source, or
+the RC.4 runtime or base source from shared Pages, is approved by a
+merge or exempt. That is a retirement under the decisions. Any other
+Pages deploy still needs the owner's separate approval. Until the amendments in section 8 merge, every Pages deploy
 job waits on an owner approval in the `github-pages` environment.
 
 ### Permissions
@@ -234,7 +276,7 @@ is the authoritative one.
 | --- | --- |
 | GPL-2.0-only with file-level exceptions | Linux kernel and modules |
 | GPL-2.0 | mawk |
-| LGPL-2.0, LGPL-2.1, LGPL-3.0 as each package specifies | glibc (LGPL-2.1), libacl1, libattr1 and other shared libraries |
+| LGPL-2.0, LGPL-2.1, LGPL-3.0 as each package specifies | glibc (LGPL-2.1 and component exceptions), libacl1, libattr1 and other shared libraries |
 | LGPL-2.1 | TinyCC (RC.7 supplement) |
 | GPL-3.0, original GPL-2+ grant kept | kmod tools |
 | LGPL-3.0, original LGPL-2.1+ grant kept, with Apache-2.0 for OpenSSL 3 | libkmod and shared helpers |
@@ -251,6 +293,10 @@ is the authoritative one.
 | Python licence terms | Python 3.11 |
 | Sleepycat | Berkeley DB |
 | CMU BSD-4-Clause, with acknowledgement | Cyrus SASL |
+| KTH BSD-4-Clause, RSA-MD, OpenSSL and SSLeay, original notices kept | Cyrus SASL optional files `include/makemd5.c` and `common/crypto-compat.c` |
+| Bill Paul BSD-4-Clause, with its advertising statement | libtirpc header `crypt.x` |
+| Berkeley and BSD clauses kept in source | TCP wrappers (`strcasecmp.c`), libbsd (`arc4random.3bsd`) |
+| MIT | dynamic tini, as the rc.3 register records |
 | MIT and component terms, with USC and Berkeley acknowledgements | Kerberos |
 | ISC, X11, BSD and GPL terms | pkgconf |
 | GFDL, Creative Commons and package grants | Manuals that ship |
@@ -368,15 +414,17 @@ same question:
 | What the FAQ asks | How the contract meets it |
 | --- | --- |
 | A link or cross-reference next to the binaries | Exact release-asset links, with size and SHA-256, in the same row as each binary on the notices page and beside every launch control (sections 2 and 5) |
-| A positive arrangement with the other site | The same owner controls the Pages site and the release. The tag ruleset blocks moving or deleting tags, and no source file is ever deleted or replaced (section 1, and below). |
+| A positive arrangement with the other site | The same owner controls the Pages site and the release. The tag ruleset blocks moving or deleting tags, and the project's rule is that no source file is ever deleted or replaced (section 1, and below). |
 | Source available for as long as the binaries are | Source is published and checked before any Pages deploy, checked weekly, and never deleted or replaced. A failed check suspends the binary. |
 | Clear instructions | The heading and labels on the notices page, the build and relinking instructions on the release, and the in-band directions (section 2) |
 
 No written offer is made. The owner decided on 2026-12-20 not to make a
-GPLv2 §3(b) or LGPL-2.1 §6(c) written offer, because it would oblige
-the project to supply source to any third party who asks, for three
-years. The contract relies on
-the release-download route with the conditions above.
+GPLv2 §3(b) or LGPL-2.1 §6(c) written offer, because a GPLv2 §3(b)
+offer must stay valid for at least three years for any third party, and
+an LGPL-2.1 §6(c) offer for at least three years for the same user. The
+contract relies on the release-download route with the conditions above:
+equivalent access from the same place, under the final paragraph of
+GPLv2 §3.
 
 The FAQ is the FSF's view, not a licence term, and other copyright
 holders may not share it. The decisions record asks the owner and a
@@ -405,9 +453,10 @@ reviewed it. The owner may seek a qualified opinion later.
 - Every week, and after any failure every hour, the runtime repository
   downloads every source file of every hosted or retained version and
   compares the bytes.
-- On a 404 or 410 for a hosted version's source, or any other failure
-  that lasts more than 24 hours, the workflow suspends that version's
-  binary at once with a removal-only deploy. The incident procedure in
+- On a definite failure (section 6) of a hosted version's source, the
+  workflow suspends that version's binary at once with a removal-only
+  deploy. On a transient failure it retries hourly and suspends after 24
+  hours. The incident procedure in
   [licence-compliance-and-remediation.md](../licence-compliance-and-remediation.md#respond-to-a-report-or-failed-check)
   then applies.
 - A deploy that only removes versions never waits on source checks.
@@ -416,6 +465,13 @@ reviewed it. The owner may seek a qualified opinion later.
   once.
 - A failure on a retired version's source is an incident with no binary
   to suspend.
+- A suspension is recorded in the runtime repository, for example in
+  `release/suspended.json`. Every deploy leaves out a suspended version,
+  and its check does not count it as missing. Only a reviewed pull
+  request that clears the suspension and records the incident steps in
+  the delivery policy's
+  [Confirm rights before resuming](../licence-compliance-and-remediation.md#confirm-rights-before-resuming)
+  brings it back.
 
 ### Coming down
 
@@ -425,13 +481,15 @@ reviewed it. The owner may seek a qualified opinion later.
 3. The offline archive is withdrawn from the release.
 4. The release's source files stay. They are never deleted or replaced,
    also after no binary of that version is served anywhere. This is how
-   the project keeps its releases. It is not a promise or an offer to
-   anyone. The owner also keeps a private copy.
+   the project keeps its releases. Keeping source after a binary is
+   withdrawn adds no promise or offer beyond what the licences, the rc.1
+   and rc.2 corrections and the rc.4 operator commitment already
+   require. The owner also keeps a private copy.
 
 The retirement policy of 2026-12-20
 ([decisions.md](../licensing/decisions.md#retiring-superseded-versions))
-replaces held PR #36, which would have withdrawn a release's bundle and
-source together.
+replaces PR #36, closed without merging, which would have withdrawn a
+release's bundle and source together.
 
 ### Finding the pins
 
@@ -553,7 +611,7 @@ a rate limit or a cancelled run.
 | Before publication or deploy | Stop. Change nothing. | Stop. Change nothing. Try again later. |
 | After publication | Withdraw the offline archive. Keep every source file. Owner decides. | Change nothing. Re-run to verify. |
 | Weekly source check | Suspend the version's binary at once. | Retry hourly. Suspend after 24 hours. |
-| Course check | Fail. Keep the live site. | Retry later. |
+| Course check | Fail. Keep the live site. A definite source failure starts the runtime's source check at once. | Retry later. |
 
 Never backwards: the runtime site drops a version only through
 `hosted.json` or a suspension, no source file is ever removed, and no
@@ -585,17 +643,22 @@ What is known about the limits:
   size and deploy time limits, bandwidth, whether a deploy is atomic,
   GitHub's per-asset release limit (believed to be 2 GiB; C Foundry
   allows 3 GiB), and whether GitHub's immutable releases are available
-  here. The contract does not depend on immutable releases. The tag
-  ruleset and the rule never to delete a source file carry the guarantee.
+  here. The contract does not depend on immutable releases. Source
+  availability rests on the project's rule never to delete or replace a
+  source file and on the weekly check, which detects a breach. The tag
+  ruleset keeps the release URL fixed. Neither stops someone with write
+  access from deleting an asset.
 
 ## 8. Migration and amendments
 
 Nothing already published changes. RC.1, RC.2, RC.4, RC.6, RC.7 and RC.8,
 their tags, assets and both live sites stay as they are.
 
-1. RC.7 is finished (#39 sets the manifest back to `null`).
+1. RC.7 and RC.8 are finished. #39 was closed without merging. #43 sets
+   the manifest back to `null`.
 2. This contract and the amendments below are reviewed and merged. The
-   amendments were made on 2026-12-20. Their second review is pending.
+   amendments were made on 2026-12-20. A second automated review found
+   nothing blocking, and its findings were applied.
 3. Create `runtime-linux` with the protections in section 1. Move the
    Linux build there. Capture the snapshot for
    `snowch-labs.github.io/runtime-linux/v0.2.0-rc.1/`. It is a new binary
@@ -619,7 +682,7 @@ Each line was checked against the file at `8a191f0`. All were made on
 2026-12-20, with the owner's decisions of that date. The last three rows
 record decisions taken after this table was first drafted.
 
-| Where | Says now | Change | Done |
+| Where | Said at 8a191f0 | Change | Done |
 | --- | --- | --- | --- |
 | decisions.md, lines 26 to 29 | "The course and the complete source must be on the same public site under one responsible operator." | Add the runtime-release rule: source as release files, linked beside each binary, under sections 2 and 4. | Yes. New section "Runtime releases" and a dated note in this section. |
 | decisions.md, lines 35 to 37 | "It grants no blanket clearance for linking to a separate host alone. A different origin, operator, version, binary or licensing arrangement requires a new assessment." | Record this contract as that assessment, its review and the owner's decision. | Yes. Same dated note and "Runtime releases". |
@@ -628,7 +691,7 @@ record decisions taken after this table was first drafted.
 | source-distribution.md, lines 40 to 43 | "Check the network route under GPLv2 section 3 ... A common domain alone cannot prove equivalent access." | Record the check made for runtime releases. | Yes. |
 | AGENTS.md, lines 61 to 64, and decisions.md, line 67 | Owner approval for deploying a site is separate from merging. | Only if merging a reviewed change is also to approve the matching Pages deploys. Exempt removal-only deploys. | Yes. The owner decided merging approves the matching deploy. |
 | decisions.md, line 65 | The owner and a qualified reviewer decide whether the network route satisfies every licence. | Record the owner's decision for runtime releases. | Yes. The owner decided without a qualified opinion. The line stays. |
-| licence-compliance-and-remediation.md, line 57, and AGENTS.md, line 61 | "Preserve superseded versions." and "Keep published versions immutable." | Host current versions only. A retired version's binary comes down. Its source stays. | Yes. Replaces held PR #36. |
+| licence-compliance-and-remediation.md, line 57, and AGENTS.md, line 61 | "Preserve superseded versions." and "Keep published versions immutable." | Host current versions only. A retired version's binary comes down. Its source stays. | Yes. Replaces PR #36, closed without merging. |
 | This contract, section 4 | Source kept "for at least three years after the version's last distribution". | Release source is never deleted or replaced. | Yes. |
 
 The decisions amendment quotes both FAQ answers exactly as section 4
@@ -659,11 +722,27 @@ the owner answered it alone (section 4).
 
 For the owner:
 
-1. Whether the policy page, the navigation label and the release notes
-   template should stop saying "request source". The owner decided to
-   reword the invitation in site-licensing.md, which read like an
-   open-ended offer of source for any earlier release. Pull request #41
-   does that. Those other places still use the words.
+1. Whether any remaining place should stop saying "request source". The
+   owner decided to reword the invitation in site-licensing.md, which
+   read like an open-ended offer of source for any earlier release. Pull
+   request #41 does that, and also rewords the policy page, the link
+   labels and the release notes example to "report missing source". It
+   keeps the old words on the rc.1 and rc.2 page and in published notes.
+2. Whether never deleting source has an incident exception, for a
+   published source file that turns out to hold material the project may
+   not distribute, or a secret. As written there is none. That conflicts
+   with "Contain" in the incident policy.
+3. Whether never deleting source applies to every published release, as
+   written now, or to runtime releases only.
+4. Whether merging approves the Pages deploy only for changes to
+   `hosted.json` and `runtime.json`, as written now, or for every
+   reviewed change.
+5. Whether the offline bundle comes down with the hosted copy on
+   retirement, as written now.
+6. Whether earlier rc.4 recipients keep the shared Pages gzip after no
+   served binary depends on it, or the rc.4 release tar alone is enough.
+7. That a runtime repository can then never be made private, deleted or
+   transferred (section 1).
 
 For the licensing review and a qualified opinion:
 
@@ -677,8 +756,10 @@ For the licensing review and a qualified opinion:
    question stays here in case the owner seeks one.
 2. How long the earlier invitation binds the project for releases made
    while it stood.
-3. Who distributes when a course page causes a runtime on another path
-   to be fetched, including by pages that are not known consumers.
+3. Whether a page operated by a third party, which causes a runtime to
+   be fetched from the runtime site, has duties of its own. Section 1,
+   "Who distributes", states the project's working position for
+   everything else.
 4. Whether section 5's boundary, lesson text and source allowed and
    anything run as code forbidden, defines binaries correctly.
 5. Whether the snapshot's source in section 2 is complete.
