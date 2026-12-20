@@ -3,7 +3,7 @@
 For rc.4 see the [approved channels and limits](decisions.md).
 Earlier binaries remain withdrawn and rc.3 remains private. This review
 does not cover downstream deployments.
-[Report a concern or request source](../licence-compliance-and-remediation.md#report-a-concern).
+[Report a concern or missing source](../licence-compliance-and-remediation.md#report-a-concern).
 
 | Question | Record |
 |---|---|

@@ -5,7 +5,7 @@ we published a source correction on both original release pages.
 Choose [rc.1](https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.1)
 or [rc.2](https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.2).
 Both pages provide the same two files. You can also
-[request source or report a concern](../licence-compliance-and-remediation.md#report-a-concern).
+[report missing source or a concern](../licence-compliance-and-remediation.md#report-a-concern).
 You do not need to launch Linux, disclose personal details publicly or
 supply a copy of the archive. Mirror and course maintainers should pause
 redistribution and retain their original version records.

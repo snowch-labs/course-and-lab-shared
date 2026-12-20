@@ -1474,6 +1474,25 @@ still tells readers to check digests against a review record. The review
 is automated and is not a legal opinion. Merging this change is the
 owner's decision to publish.
 
+On 2026-12-20 the owner asked to reword the invitation on the licensing
+page. It said that anyone who received an earlier release could request
+corresponding source. An independent automated review of the runtime
+release contract had noted that this reads like an open-ended offer. The
+page now says that source is offered as a download beside each release
+and asks readers to report source they cannot find. The reporting route, the
+rc.1 and rc.2 corrections and every source download are unchanged. The
+owner also asked for the same change on the policy page and in the link
+labels. They now say "report missing source". That covers the policy
+page, the site's landing page and demo page, the README, the due
+diligence page and the release notes example. Four places keep the old
+words. The page for rc.1 and rc.2 recipients keeps them because that
+correction was a specific commitment. The published RC.6 and RC.7 notes
+and the rc.3 assembly script are records of what was released. An independent automated review of this
+change found that no past release relied on the invitation or on a
+written offer. It advised against a sentence saying that the page makes
+no offer of source on request, because the rc.1 and rc.2 page and the
+incident duties still stand. That sentence was removed.
+
 On 2026-12-20 an independent automated review checked the notes and
 manifest for v0.1.0-rc.8 against the course build at 2110b8b and found
 nothing blocking. RC.8 fixes the clean snapshot option, which in RC.7
@@ -1490,3 +1509,105 @@ notes, which closes one RC.7 follow-up. The decisions record still asks
 for a reviewed digest and has no entry for releases by the pipeline, and
 the manifest again pins no digests. The review is automated and is not a
 legal opinion. Merging this change is the owner's decision to publish.
+
+## 2026-12-20 · Runtime release amendments
+
+The owner made these decisions on 2026-12-20, in conversation, for the
+[runtime release contract](../design/runtime-release-contract.md). They
+are recorded in the [decisions](decisions.md#runtime-releases).
+
+- A runtime's source is offered only as files on its GitHub release,
+  with exact links, size and SHA-256 beside each hosted binary and each
+  course launch control. No copy on the same site is required. The basis
+  is the FSF FAQ on binaries and source on different sites, which the
+  decisions record quotes.
+- The owner answered the GPL-2.0 "same place" question for runtime
+  releases alone, without a qualified opinion. No lawyer reviewed it. The
+  FAQ is the FSF's view and other copyright holders may not share it.
+  The earlier requirement for a qualified reviewer stays in the record
+  with a dated note. The owner may seek an opinion later.
+- No written offer under GPLv2 §3(b) or LGPL-2.1 §6(c) is made.
+- Release source files are never deleted or replaced. This replaces the
+  contract's earlier "at least three years". It is a practice. It adds
+  no promise or offer beyond what the licences, the rc.1 and rc.2
+  corrections and the rc.4 operator commitment already require.
+- For runtime releases, merging a reviewed change to `release/hosted.json`
+  or to a course's `runtime.json` also approves the matching Pages
+  deploy. A deploy of a runtime's Pages site that only removes hosted
+  versions never waits for approval. A deploy that removes source, or
+  the rc.4 runtime or base source from shared Pages, is a retirement and
+  is neither approved by a merge nor exempt. Other deploys, including
+  the current shared site, keep the separate approval.
+- Only current versions are to be hosted. A retired version's binary
+  comes down first and its source stays. This replaces PR #36, closed
+  without merging, which would have withdrawn bundle and source
+  together. rc.8 supersedes rc.4, rc.6 and rc.7, there is no rc.5 and
+  nothing has been retired.
+
+The decisions record also gains an entry for releases by the release
+pipeline. It closes the follow-up from the rc.7 and rc.8 reviews. No
+digest is reviewed before publication. The attestation and the digests
+in the release notes identify what was distributed.
+
+This change updates `AGENTS.md`, the decisions record,
+[source-distribution.md](source-distribution.md), the delivery policy in
+[licence-compliance-and-remediation.md](../licence-compliance-and-remediation.md)
+and the contract. The delivery policy is rendered on Pages, so
+`pages/SITE.sha256` records the new
+`licence-compliance-and-remediation.html`. No release, download or
+deployed site changed. The public policy page changes only when the
+shared Pages site is next deployed, which still needs the owner's
+separate approval.
+
+An independent automated licensing review checked the first draft of
+the contract at 31da8de. Its conditions were applied, except the written
+offer it recommended as a fallback, which the owner declined, and its
+three-year retention period, which the owner replaced with never
+deleting release source. It rated release-only source as moderate risk
+on the literal "same place" wording for the GPL-2.0-only kernel and the
+LGPL-2.1 glibc and TinyCC, and low to moderate only with a written
+offer. The owner accepted that risk. A second automated review checked
+the revised contract and these amendments at 0c26ede on 2026-12-20 and
+found nothing blocking. Its findings were applied in this change. They
+scope the removal-only exemption, record suspensions, align the 24-hour
+grace for transient failures with the delivery policy, narrow the "no
+promise" wording, correct the written-offer reason for LGPL-2.1, and add
+missing rows to the contract's starting licence list. Neither review is
+a legal opinion.
+
+The contract now states who distributes the runtime's files. It is the
+project's working position, not a legal conclusion. Whether a third
+party's page that causes a fetch has duties of its own stays an open
+question for a qualified opinion.
+
+Later on 2026-12-20 the owner decided the six points the second review
+left open. They are recorded in the [decisions](decisions.md#release-source)
+and the contract.
+
+- A published release's source file may be removed only on the owner's
+  recorded decision in an incident, under "Contain", with a corrected,
+  separately named source file beside it and the binary suspended if it
+  no longer corresponds.
+- Never deleting source covers every published release. Shared and each
+  runtime repository stay public and are never made private, deleted or
+  transferred.
+- Under the runtime release contract, merging a reviewed change to the
+  protected `main` of a runtime or course repository approves the Pages
+  deploy of that commit, lesson-only edits included, after its checks
+  pass. This widens the first decision above. A deploy that removes
+  source, or the rc.4 runtime or base source from shared Pages, and a
+  deploy that restores a suspended version, are still not approved by a
+  merge alone. Shared's own Pages site and legacy workflows keep the
+  separate approval until its demo becomes a consumer.
+- On retirement the offline bundle comes down with the hosted copy. The
+  source stays.
+- The rc.4 copy on shared Pages may come down later, only by the owner's
+  recorded retirement decision, after no served binary depends on it.
+  The rc.4 release file stays as the source. source-distribution.md has
+  a dated note amending its earlier "both sources" commitment.
+
+On 2026-12-20 the owner also decided the last open point. The rc.1 and
+rc.2 page now says "report missing source or a concern", to match the
+no written offer rule. The correction is unchanged: both release pages
+keep the source files and the private contact for missing source.
+Published release notes and the rc.3 assembler keep their old words.

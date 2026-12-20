@@ -21,6 +21,180 @@ deploying the [Bash and GCC demo](../../pages/README.md#linux-rc4)
 after CI and independent review. Offer the complete source beside Start
 on the same site. The historical split-host preference applied to rc.3.
 
+## Runtime releases
+
+On 2026-12-20 the owner made these decisions for runtime releases under
+the [runtime release contract](../design/runtime-release-contract.md).
+They apply to that design only. The rules for rc.4 and its downstream
+courses in this record stay.
+
+**Source on the release only.** A runtime's source is offered as files
+on its GitHub release. Each hosted binary and each course launch control
+has an exact link to every source file beside it in static HTML, with
+size and SHA-256 (contract sections 2 and 5). No copy on the same site
+is required. Source is published and checked anonymously before any
+Pages deploy, and checked weekly. A failed check suspends the binary.
+These conditions are part of the decision. If one stops holding for a
+version, its binary comes down.
+
+**Basis.** The owner relied on these two FAQ answers.
+
+FSF FAQ, as read by the owner on 2026-12-20. The GPL-2.0 FAQ
+([SourceAndBinaryOnDifferentSites](https://www.gnu.org/licenses/old-licenses/gpl-2.0-faq.html#SourceAndBinaryOnDifferentSites)),
+"Can I put the binaries on my Internet server and put the source on a
+different Internet site?":
+
+> The GPL says you must offer access to copy the source code “from the same place”; that is, next to the binaries. However, if you make arrangements with another site to keep the necessary source code available, and put a link or cross-reference to the source code next to the binaries, we think that qualifies as “from the same place”.
+>
+> Note, however, that it is not enough to find some site that happens to have the appropriate source code today, and tell people to look there. Tomorrow that site may have deleted that source code, or simply replaced it with a newer version of the same program. Then you would no longer be complying with the GPL requirements. To make a reasonable effort to comply, you need to make a positive arrangement with the other site, and thus ensure that the source will be available there for as long as you keep the binaries available
+
+The current GPL FAQ
+([SourceAndBinaryOnDifferentSites](https://www.gnu.org/licenses/gpl-faq.html#SourceAndBinaryOnDifferentSites)),
+same question:
+
+> Yes. Section 6(d) allows this. However, you must provide clear instructions people can follow to obtain the source, and you must take care to make sure that the source remains available for as long as you distribute the object code
+
+**No qualified opinion.** The [decisions table](#decisions-required-before-distribution)
+asks the owner and a qualified reviewer whether a network route
+satisfies every licence, particularly GPLv2 §3. For runtime releases the
+owner decided this alone, on the FAQ and the contract's conditions. No
+lawyer reviewed it. The FAQ is the FSF's view. It is not a licence term,
+and other copyright holders may not share it. The owner may seek a
+qualified opinion later. If an opinion disagrees, reopen this decision.
+The contract's position on who distributes the runtime files is also the
+project's own. No lawyer reviewed that either. The source route and that
+position rest on the same unreviewed reading, so one opinion should
+cover both.
+
+**No written offer.** The project makes no written offer under GPLv2
+§3(b) or LGPL-2.1 §6(c). The owner declined one, because a GPLv2 §3(b)
+offer must stay valid for at least three years for any third party, and
+an LGPL-2.1 §6(c) offer for at least three years for the same user. The
+route relied on is equivalent access from the same place, under the
+final paragraph of GPLv2 §3.
+
+**Retention.** Release source files are never deleted or replaced, also
+after the version's binary is no longer served. The only exception is an
+incident: see [Release source](#release-source). This is how the
+project keeps its releases. Keeping source after a binary is withdrawn
+adds no promise or offer beyond what the licences, the rc.1 and rc.2
+corrections and the rc.4 operator commitment already require.
+
+**Deploy approval.** In this design, merging a reviewed change to a
+runtime's `release/hosted.json` or to a course's `runtime.json` also
+approves the matching Pages deploy. Merging the manifest change already
+approves a release by the release pipeline in the same way. A deploy of
+a runtime's Pages site that only removes hosted versions, for example to
+suspend a binary, never waits for approval. No deploy that removes
+source, or the rc.4 runtime or base source from shared Pages, is
+approved by a merge or exempt. That is a retirement under
+[Retiring superseded versions](#retiring-superseded-versions). Any other
+Pages deploy still needs the owner's separate approval.
+
+Note added later on 2026-12-20. The owner widened this. Merging a
+reviewed change to the protected `main` of a runtime or course
+repository approves the Pages deploy of that commit, lesson-only edits
+included. The deploy runs from the merged commit on `main` and only
+after its checks pass. Two kinds of deploy are still not approved by a
+merge: one that removes source, or the rc.4 runtime or base source from
+shared Pages, which is a retirement; and one that brings back a
+suspended version, which needs the pull request that clears the
+suspension and records the incident steps. Removal-only deploys of a
+runtime's own hosted versions never wait. This repository's own Pages
+site and legacy workflows keep the separate approval until its demo
+becomes a consumer under the contract.
+
+**Review.** An independent automated licensing review checked the first
+draft of the contract at 31da8de. Its conditions were applied, except the
+written offer it recommended as a fallback, which the owner declined, and
+its three-year retention period, which the owner replaced with never
+deleting release source. It rated release-only source as moderate risk on
+the literal "same place" wording for the GPL-2.0-only kernel and the
+LGPL-2.1 glibc and TinyCC, and low to moderate only with a written offer.
+The owner accepted that risk. A second automated review checked the
+revised contract and these amendments at 0c26ede on 2026-12-20 and found
+nothing blocking. Its findings were applied in this change. Neither
+review is a legal opinion.
+
+## Release source
+
+On 2026-12-20 the owner decided that never deleting source covers every
+published release, in this repository and in each runtime repository,
+not only runtime releases. So this repository and each runtime
+repository stay public and are never made private, deleted or
+transferred.
+
+On 2026-12-20 the owner added one exception. A published release's
+source file may be removed only on the owner's recorded decision in an
+incident, under "Contain" in the
+[incident procedure](../licence-compliance-and-remediation.md#respond-to-a-report-or-failed-check).
+Examples are a secret, or material the project may not distribute. A
+corrected, separately named source file is published beside it. The
+binary is suspended if it no longer corresponds. Nothing else removes a
+release source file.
+
+## Releases by the release pipeline
+
+On 2026-12-19 the owner made the merge of a reviewed pull request to
+`main` the only approval for a release by the
+[release pipeline](../../platform/release/README.md). See the
+[history](review-history.md#2026-12-19--release-on-merge). The pipeline
+published v0.1.0-rc.7 and v0.1.0-rc.8 this way on 2026-12-20. rc.8 was
+the latest on 2026-12-20.
+
+The [decisions table](#decisions-required-before-distribution) asks for
+a reviewed digest before distribution. For these releases nobody sees
+the exact bytes before they are public, so no digest is reviewed in
+advance. The licensing review and the independent review check the
+manifest, the notes and the pinned course build in the pull request
+before the merge. The pipeline then attests both files before publishing
+them. The attestation binds the digests of both files to a run of
+`release.yml` on `main` at a named commit. The release notes repeat them
+and give the web inventory's digest, which is not attested separately.
+Release notes can be edited later, so the attestation is the record to
+rely on. It does not show that anyone reviewed those bytes, or that they
+are complete or meet the licences. A manifest may pin digests under
+`expect`. Neither rc.7 nor rc.8 did.
+
+## Retiring superseded versions
+
+On 2026-12-20 the owner decided to host the current versions only. The
+project cannot host every version it builds. A runtime under the
+[runtime release contract](../design/runtime-release-contract.md) hosts
+at most two versions at once. This replaces the instruction to preserve
+superseded versions in the
+[delivery policy](../licence-compliance-and-remediation.md#source-and-binary-delivery).
+It also replaces PR #36, which is closed without merging. That pull
+request would have withdrawn a retired version's bundle and source
+together. That part is not adopted.
+
+When a version is retired, its binary comes down first: any hosted copy
+and the offline bundle. Its source files stay on its release. They are
+never deleted or replaced. Two kinds of other source also stay:
+
+- Source that a served binary depends on. The rc.4 base source on shared
+  Pages stays while any served runtime depends on it. The rc.6, rc.7 and
+  rc.8 guests are built on it, and the C Foundry site links to it as the
+  base source. On 2026-12-20 the owner decided that this copy may come
+  down later, only by the owner's recorded retirement decision, after no
+  served binary depends on it. The source file on the rc.4 release then
+  stays as the source for earlier recipients. It is never deleted.
+- The rc.1 and rc.2 source-only corrections. They answer for binaries
+  that were withdrawn without their source.
+
+rc.8 supersedes rc.4, rc.6 and rc.7. There is no rc.5 release. Nothing
+has been retired. On retirement the offline bundle comes down with any
+hosted copy, as the owner confirmed on 2026-12-20. The source stays.
+Before rc.4 is retired:
+
+- rc.8 or a later release must be live on the C Foundry site and pass
+  its hosted check.
+- No deployed page may still load the rc.4 runtime on shared Pages.
+- An independent licensing review must check the retirement.
+
+Record each retirement here with the tag, the date and what was checked
+first.
+
 ## Downstream delivery of unchanged rc.4
 
 A downstream lab may propose the [shared source arrangement](source-distribution.md#downstream-rc4-source-access)
@@ -38,6 +212,16 @@ requires a new assessment. Keep a course-local copy if eligibility is
 uncertain. Approval of a change to this policy is separate from approval
 to distribute any particular build.
 
+Note added on 2026-12-20. This section still applies to unchanged rc.4.
+Runtime releases under the [runtime release contract](../design/runtime-release-contract.md)
+offer source as files on the runtime's release, linked beside each
+binary, with no copy on the same site. For runtime releases under the
+contract, the contract, its licensing reviews and the owner's decision of
+2026-12-20 are the new assessment this section asks for. They clear the
+route, not any build. Each runtime release still needs its own CI and
+independent licensing review, and they assess no other version or
+arrangement. See [Runtime releases](#runtime-releases).
+
 ## Owner decisions for rc.3
 
 | Approved scope | What this means |
@@ -51,7 +235,7 @@ to distribute any particular build.
 | Choice | Status and rationale | Reconsider when |
 |---|---|---|
 | Fresh base and optional C layer | Implemented on main in [PR #12](https://github.com/snowch-labs/course-and-lab-shared/pull/12). Removed BusyBox and static tini from the final guest, avoiding those historical static combinations. Keep pinned build inputs and test both profiles. | A dependency, binary, link mode, compiler, feature or disk changes |
-| GitHub Pages runtime with source only on GitHub Releases | Historical rc.3 proposal. See the [current downstream conditions](#downstream-delivery-of-unchanged-rc4) for rc.4. | Reassess equivalent access and continued availability for each new channel. |
+| GitHub Pages runtime with source only on GitHub Releases | Historical rc.3 proposal. See the [current downstream conditions](#downstream-delivery-of-unchanged-rc4) for rc.4. From 2026-12-20 this is the route for [runtime releases](#runtime-releases). | Reassess equivalent access and continued availability for each new channel. |
 | Sibling site and source directories | Implemented privately. Preserves a fallback with adjacent source access. The full set exceeds one Pages site. | A split host fails review or delivery checks. Stage and verify all sources before moving binary traffic. |
 | Cloudflare R2 or another object store | Deferred. Can accommodate a shared hostname and configurable CORS but adds infrastructure, access policy and recovery work. | Capacity, caching, origin requirements or review justify the operational cost |
 | Offline bundle | Built and checked privately. Contains complete source once and the runtime. At about 1.07 GB it is unsuitable for a single Pages site. | Any runtime, source, notice or build recipe changes |
@@ -65,6 +249,16 @@ to distribute any particular build.
 | Owner and qualified reviewer | Does the proposed network route satisfy every applicable licence, particularly GPLv2 §3? | Reviewed URLs, screens, licence route, access terms and fallback decision |
 | Owner as sole maintainer | Is delivery reliable and supported? | Security review, monitored reporting route, anonymous checks, versioned inventories and embedded source comparison |
 | Owner | May these precise materials be distributed? | Reviewed digest, CI run, approved destinations and explicit, separately recorded publication and deployment decisions |
+
+Notes added on 2026-12-20. For runtime releases the owner answered the
+third question alone, without a qualified reviewer. See
+[Runtime releases](#runtime-releases). For releases by the release
+pipeline, merging the reviewed change is the decision in the last row.
+The digests are established as described under
+[Releases by the release pipeline](#releases-by-the-release-pipeline).
+For runtime releases, merging a reviewed change to the protected `main`
+of a runtime or course repository also approves the Pages deploy of that
+commit, with the limits under [Runtime releases](#runtime-releases).
 
 Keep the affected distribution on hold if a decision remains unresolved.
 Reopen the relevant entries on a new report, upstream terms change, mirror

@@ -2,10 +2,10 @@
 
 ## Report a concern
 
-**For private reports and source requests**
+**For private reports**
 
 Email [chsnow123@gmail.com](mailto:chsnow123@gmail.com) to report a
-licence concern privately or request missing source. Use the subject
+licence concern privately or report missing source. Use the subject
 “Snowch Labs licence report” and include the lab or download URL,
 release or commit, profile and affected file if known. A short description
 is enough. You do not need to establish a legal violation to request help.
@@ -45,7 +45,8 @@ its complete corresponding source, build instructions, notices and
 required relinking materials. Publish the same complete source as a
 direct download on the same versioned release page alongside the bundle.
 Verify the embedded and standalone source against the same reviewed
-SHA-256. Never offer a binary-only interval. Source-only corrections
+SHA-256. For a release by the release pipeline, the [decisions](licensing/decisions.md#releases-by-the-release-pipeline)
+say how its digests are established. Never offer a binary-only interval. Source-only corrections
 remain available independently of withdrawn binaries.
 
 The owner maintains the versioned release assets and monitors the private
@@ -54,16 +55,36 @@ custodian or offsite restore is required. Temporary CI restoration tests
 still verify archive integrity. Loss of the release host can interrupt
 access. Preserve versioned source, notices and checksums for as long as
 the binaries are offered and longer where licence terms or commitments
-require it. Preserve superseded versions.
+require it.
+
+Host the current versions only. The project cannot host every version it
+builds. To retire a superseded version, take its binary down first: any
+hosted copy and the offline bundle. Keep its source files on its release.
+Never delete or replace them. The only exception is the owner's recorded
+decision under step 4 below, for example for a secret or material the
+project may not distribute. Publish a corrected, separately named source
+file beside it, and suspend the binary if it no longer corresponds.
+Also keep:
+
+- any source that a binary still being served depends on, such as a base
+  source copy that a served release or course site links to as its source;
+- the rc.1 and rc.2 source-only corrections.
+
+Record each retirement in the [decisions](licensing/decisions.md#retiring-superseded-versions)
+with the tag, the date and what was checked first.
 
 Before release, test the exact bundle and source together. At publication,
 after moves and weekly while served, verify anonymous retrieval, hashes,
 archive contents and keyboard access without launching a guest. If access
 or correspondence fails, suspend affected binary delivery immediately,
 keep lawful source available and follow the incident procedure below.
-Verify the corrected delivery before resuming.
+Under the runtime release contract, a failure with no definite answer,
+such as a timeout or rate limit, is retried hourly and suspends delivery
+after 24 hours. A definite failure suspends it at once. Verify the
+corrected delivery before resuming.
 
-This policy supersedes staffing and backup requirements in earlier
+This policy supersedes staffing and backup requirements, and the
+instruction to preserve superseded versions, in earlier
 [retention instructions](../platform/correspondence/RETENTION.md) and
 archived release guides, including the [rc.4 build guide](../platform/fast-release/README.md).
 It grants no publication or deployment approval.
@@ -100,8 +121,13 @@ permission, reinstate rights or give a legal opinion.
 
 The owner obtains qualified advice for unresolved rights questions,
 including conflicting terms, termination and reinstatement. Record
-the basis for resolving each issue. The owner must separately approve
-publication and deployment of the exact reviewed materials. CI tests
+the basis for resolving each issue. The owner must approve publication
+and deployment of the reviewed materials. Where the [decisions](licensing/decisions.md)
+say so, merging the reviewed change is that approval: for a release by
+the release pipeline, and for the Pages deploy of a merged commit under
+the runtime release contract. A runtime site deploy that only removes
+hosted versions needs no approval. A deploy that removes source, or that
+brings back a suspended version, is not approved by a merge alone. CI tests
 the build and the publication hold. The maintainer must verify the
 independent report and owner decisions before requesting distribution.
 
@@ -126,7 +152,9 @@ independent report and owner decisions before requesting distribution.
    If required source is unavailable or there is credible evidence of
    unauthorised distribution, the owner or authorised operator must
    promptly suspend affected downloads and deployments. Keep lawful
-   source access available. Record when each channel stopped serving the
+   source access available. Remove a published source file only on the
+   owner's recorded decision, with a corrected, separately named file
+   beside it. Record when each channel stopped serving the
    affected files. Agents must escalate to the owner for actions outside
    their authority.
 5. **Correct and verify.** Recover the exact reviewed source from
@@ -167,7 +195,10 @@ Resume only after documenting rights, independent verification, passing
 checks, the response to previous recipients and explicit owner approval
 for the specific distribution. Verify public access immediately after
 any authorised restoration. If verification fails, suspend affected
-delivery again. Approval to merge is separate from publication and deployment.
+delivery again. Approval to merge is separate from publication and deployment,
+except where the decisions make a merge that approval. A merge that
+brings back a suspended version counts only if its pull request records
+the steps above.
 
 ## Close and learn
 

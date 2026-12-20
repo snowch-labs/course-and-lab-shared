@@ -58,7 +58,24 @@ python3 platform/distribution/source_check.py
 
 For shell changes run the [shell checks](platform/shell/README.md). For release inputs follow
 [protected verification](platform/distribution/RELEASE.md). Record actual evidence, gaps and
-human decisions in the PR. Keep published versions immutable. Obtain explicit owner approval
+human decisions in the PR. Never change or replace the files of a published version. Withdraw a
+binary only after a failed check or on retirement under the
+[delivery policy](docs/licence-compliance-and-remediation.md#source-and-binary-delivery).
+Never delete or replace a published release's source files. The only exception is the owner's
+recorded decision in an incident under "Contain" in the
+[incident procedure](docs/licence-compliance-and-remediation.md#respond-to-a-report-or-failed-check),
+with a corrected, separately named source file published beside it. This repository and each
+runtime repository stay public and are never made private, deleted or transferred.
+Obtain explicit owner approval
 for merging, publishing binaries, changing visibility or deploying a site separately.
 For a release made by the [release pipeline](platform/release/README.md), the owner's approval
-to merge the manifest change is also the approval to publish it.
+to merge the manifest change is also the approval to publish it. Under the
+[runtime release contract](docs/design/runtime-release-contract.md), the owner's approval to merge
+a reviewed change to the protected `main` of a runtime or course repository is also the approval
+to deploy that commit to Pages, lesson-only edits included. The deploy runs from the merged commit
+on `main` and only after its checks pass. A deploy of a runtime's Pages site that only removes hosted
+versions never waits for approval. No deploy that removes source, or the RC.4 runtime or base source from
+shared Pages, is approved by a merge or exempt. That is a retirement under the decisions. A suspended
+version comes back only through the pull request that clears the suspension and records the incident
+steps. This repository's own Pages site and legacy workflows keep the separate approval until its
+demo becomes a consumer under the contract.
