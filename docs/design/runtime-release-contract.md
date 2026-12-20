@@ -30,8 +30,12 @@ listed as open, and three points from the runtime's release workflow
 next independent licensing review of the runtime checks it. The owner
 then decided where a course page shows the source links, what happens
 when a course page lacks them, the source beside the capture artifact,
-and a warm capture (decisions 37 to 40). One point stays open: the
-Debian snapshot host (section 9).
+and a warm capture (decisions 37 to 40). Later the same day the owner
+set a 24-hour limit for fixing a course page that lacks its links, gave
+rc.4 course pages the same per-course scope, and fixed what the warm
+capture's throwaway build compiles (decisions 41 to 43). Two points stay
+open: the Debian snapshot host, and where the capture run puts its
+source list (section 9).
 
 The owner decided on 2026-12-20 to use one repository per runtime.
 Courses become lessons only and pin a runtime version. This repository
@@ -366,8 +370,10 @@ review within weeks.
 
 While GCC is the default compiler, the capture is warm (decision 40): it
 is taken after one throwaway GCC build, so GCC is already in the
-snapshot's memory. Its source rows are the same as a normal capture's.
-If TinyCC becomes the default, a normal capture may replace it. That is
+snapshot's memory. The throwaway build compiles a file from the runtime
+repository, never a course file, so a capture contains no course files
+by construction (decision 43). Its source rows are the same as a normal
+capture's. If TinyCC becomes the default, a normal capture may replace it. That is
 a new snapshot with its own review.
 
 ### Licence texts
@@ -880,7 +886,9 @@ the links are on screen the first time a browser fetches the runtime.
 If a course page lacks its block or its link, that course is fixed or
 its launch is turned off. The runtime's binary stays up for every other
 course. It comes down only if its notices page or a source file fails
-(decision 38).
+(decision 38). The fix comes within 24 hours of the gap being found, by
+a check or a report. If the page is not fixed by then, that course's
+launch is turned off until it is (decision 41).
 
 Links name the exact pinned version, never "latest". A course that loads
 two runtimes shows both sets. Third-party code that the course site
@@ -1458,35 +1466,31 @@ Later on 2026-12-20 the owner decided four more points:
     normal capture may replace it, as a new snapshot with its own review
     (section 2, "Snapshot").
 
+Later on 2026-12-20 the owner adopted the three optional points of the
+licensing recheck:
+
+41. A course page that lacks its source block or link is fixed, or its
+    launch turned off, within 24 hours of the gap being found, the same
+    limit as for a transient failure in decision 36. At 24 hours an
+    unfixed page has its course's launch turned off until it is fixed
+    (section 5).
+42. rc.4 course pages get the same per-course scope as decision 38. A
+    page that lacks its rc.4 links is fixed, or that course's launch
+    turned off, within the same 24 hours. Other courses and the rc.4
+    source are not affected
+    ([source-distribution.md](../licensing/source-distribution.md#downstream-rc4-source-access)).
+43. The warm capture's throwaway build compiles a file from the runtime
+    repository, never a course file (section 2, "Snapshot").
+
 #### Open
 
 1. Decision 26 names the Debian snapshot archive as the fallback address
    for build-only tools. The host list in decision 24 does not include
    it. Adding it is a reviewed change.
 
-Offered by the licensing recheck of 2026-12-20 as optional points. None
-blocks the placement decision:
+Found by the licensing recheck of 2026-12-20, for the runtime:
 
-2. A time limit for decision 38. Nothing says how soon a course page
-   that lacks its links is fixed or its launch turned off. While the gap
-   lasts, the course does not meet the access duties itself (section 1,
-   "Who distributes"). The recheck suggests "within 24 hours of a failed
-   check or a report", as in decision 36, in section 5, the condition in
-   the decisions and rule RRC-12.
-3. rc.4 course pages. Decision 38 covers runtime releases. The rc.4
-   rules still say "On an outage, mismatch or broken source link, stop
-   affected distribution immediately". If the owner wants the same
-   per-course scope for rc.4 course pages, a sentence in
-   [source-distribution.md](../licensing/source-distribution.md) would
-   say so. As written, "affected distribution" can already be read as
-   that course's launch.
-4. Decision 40 could say that the throwaway build compiles a file from
-   the runtime repository, never a course file, so that "a capture
-   contains no course files" stays true by construction.
-
-Found by the same recheck, for the runtime:
-
-5. Where the source list sits. Decision 39 puts the list in the capture
+2. Where the source list sits. Decision 39 puts the list in the capture
    artifact, beside the snapshot. The runtime's capture run currently
    puts the base and repository links in the run summary. Either the run
    adds a small list file to the snapshot artifact, or this contract

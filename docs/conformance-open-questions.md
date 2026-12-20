@@ -172,7 +172,9 @@ turned off, for that course. Nothing says how soon. The rc.4
 still say to stop affected distribution immediately, and do not say
 whether that means only the course's launch.
 
-Open questions for the owner: should a course page be fixed, or its
-launch turned off, within 24 hours of a failed check or a report, as
-the recheck suggests? Should rc.4 course pages have the same per-course
-scope? Rules RRC-12 and SD-1. The contract lists these as open 2 and 3.
+Resolved on 2026-12-20. The owner adopted both suggestions. A course
+page is fixed, or its launch turned off, within 24 hours of the gap
+being found. At 24 hours an unfixed page has its course's launch turned
+off until it is fixed. rc.4 course pages have the same per-course scope.
+The [contract](design/runtime-release-contract.md#its-own-html) records
+these as decisions 41 and 42 (rules RRC-12 and SD-4).

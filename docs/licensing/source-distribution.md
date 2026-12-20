@@ -27,6 +27,14 @@ The owner decided this placement on 2026-12-20
 ([decisions](decisions.md#source-link-placement)). It replaces the
 earlier rule of the links immediately beside each launch control.
 
+A course page that lacks its block or its link is handled for that
+course only, as for runtime releases. It is fixed, or that course's
+launch is turned off, within 24 hours of the gap being found. At 24
+hours an unfixed page has its course's launch turned off until it is
+fixed. Other courses and the rc.4 source are not affected. The outage
+rule below still applies when the source itself is missing, wrong or
+unreachable (contract, section 9, decision 42).
+
 - Link directly to the [complete source tar on the release](https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar)
   and the [versioned release with offline bundle](https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4).
   Generated repository snapshots and the C supplement alone are incomplete.

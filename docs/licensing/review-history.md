@@ -1907,13 +1907,34 @@ history and the rules. Wording fixes were applied: the contract's FAQ
 table names the full-screen link; the "recheck is to follow" notes
 were replaced.
 
-**Offered to the owner, recorded as open.** A time limit for fixing or
-turning off a course page that lacks its links; the same per-course
-scope for rc.4 course pages; stating that the warm capture's throwaway
-build uses a runtime file, never a course file. See the contract,
-section 9, open 2 to 4, and open question 11.
+**Offered to the owner.** A time limit for fixing or turning off a
+course page that lacks its links; the same per-course scope for rc.4
+course pages; stating that the warm capture's throwaway build uses a
+runtime file, never a course file. The owner adopted all three the same
+day (next entry).
 
 **For the runtime.** The capture run should put its source list in the
 snapshot artifact, as decision 39 says, or the contract should name the
 run summary. It should upload the supplement source before the snapshot.
-Recorded as open 5 in the contract, section 9.
+Recorded as open 2 in the contract, section 9.
+
+## 2026-12-20 · Owner decision on the recheck's optional points
+
+**Decision.** The owner adopted the three optional points of the
+recheck above. A course page that lacks its source block or link is
+fixed, or its launch turned off, within 24 hours of the gap being found,
+the same limit as for a transient failure in decision 36. At 24 hours
+an unfixed page has its course's launch turned off until it is fixed
+(contract decision 41). rc.4 course pages have the same per-course scope
+as decision 38 (decision 42). The warm capture's throwaway build
+compiles a file from the runtime repository, never a course file
+(decision 43).
+
+**Licensing effect.** During the 24 hours a course page may lack its
+links while its course still starts the runtime. The runtime's notices
+page, its source files and the first-start links are not affected. The
+next independent licensing review of the runtime checks decision 43
+against the capture.
+
+**Still open.** The Debian snapshot host for build-only tools, and where
+the capture run puts its source list (contract section 9, open 1 and 2).

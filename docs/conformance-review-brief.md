@@ -49,12 +49,12 @@ as learner validation.
 | [Start a lab repository](creating-a-lab.md) | Every course: the last step, porting shared changes | CAL-1 | 1 human |
 | [Licence review before import and distribution](licensing-checklist.md) | Every course | LC-1 to LC-3 | 3 human |
 | [Licence compliance and remediation](licence-compliance-and-remediation.md) | Every course | LCR-1 to LCR-3 | 3 human |
-| [Offering corresponding source](licensing/source-distribution.md) | The course launches the rc.4 guest or a release built on it | SD-1 to SD-3 | 1 browser, 2 human |
+| [Offering corresponding source](licensing/source-distribution.md) | The course launches the rc.4 guest or a release built on it | SD-1 to SD-4 | 1 browser, 3 human |
 | [Runtime release contract](design/runtime-release-contract.md) | The course pins a runtime: section 5 and the course's side of section 3 | RRC-1 to RRC-12 | 3 automated, 5 browser, 4 human |
 | [Release pipeline](../platform/release/README.md) | The course is released by shared's pipeline: "Contract with C Foundry" | REL-4 to REL-6, REL-12 to REL-13 | 5 automated |
 | [Lab platform](../platform/README.md) | The course runs a browser guest: "Lab migration" | PLT-1 to PLT-4 | 2 browser, 2 human |
 
-204 rules in 15 documents.
+205 rules in 15 documents.
 
 | Condition | A rule with this condition applies when |
 | --- | --- |

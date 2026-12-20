@@ -70,6 +70,10 @@ guidance at the time. Changes from the audit:
   control that starts the runtime and in full-screen views, the links
   in the first-start introduction, and fixing or turning off a course
   page that lacks them. SD-1, RRC-2 and RRC-8 were reworded with them.
+- SD-4 and the reworded RRC-12 record the owner's decisions of
+  2026-12-20 on the licensing recheck: a course page that lacks its
+  links is fixed, or its launch turned off, within 24 hours, for rc.4
+  course pages too.
 
 ## What the check does
 

@@ -39,8 +39,10 @@ checked anonymously before any Pages deploy, and checked weekly. A
 failed check suspends the binary. These conditions are part of the
 decision. If a version's notices page or a source file fails, its binary
 comes down. If a course page lacks its block or its link, that course is
-fixed, or its launch is turned off. The runtime's binary stays up for
-every other course.
+fixed, or its launch is turned off, within 24 hours of the gap being
+found. At 24 hours an unfixed page has its course's launch turned off
+until it is fixed. The runtime's binary stays up for every other course
+(contract decisions 38 and 41).
 
 Note added later on 2026-12-20. The owner reworded this condition when
 deciding the source link placement. It said before: "Each hosted binary
@@ -205,7 +207,8 @@ licensing:
   commit (decision 39).
 - The capture on `main` is warm while GCC is the default, taken after
   one throwaway GCC build. Its source rows are the same as a normal
-  capture's (decision 40).
+  capture's (decision 40). The throwaway build compiles a file from the
+  runtime repository, never a course file (decision 43).
 
 The next independent licensing review of the runtime checks each of
 these. No review of them has happened yet.
@@ -239,8 +242,11 @@ guest:
 - The save panel keeps its full set. The notices page keeps the links in
   the same row as each binary. Both are unchanged.
 - A course page that lacks its block or its link is fixed, or its launch
-  is turned off, for that course. The runtime's binary does not come
-  down for every course.
+  is turned off, for that course, within 24 hours of the gap being
+  found. At 24 hours an unfixed page has its course's launch turned off
+  until it is fixed. The runtime's binary does not come down for every
+  course. rc.4 course pages have the same per-course scope (contract
+  decisions 38, 41 and 42).
 
 This replaces "beside each launch control", also in the condition under
 [Runtime releases](#runtime-releases), which is reworded there. The
