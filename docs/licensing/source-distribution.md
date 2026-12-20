@@ -4,6 +4,13 @@ Follow the [decision record](decisions.md) and the
 [joint delivery policy](../licence-compliance-and-remediation.md#source-and-binary-delivery).
 The earlier proposal for separate hosting concerned rc.3.
 
+Runtime releases under the [runtime release contract](../design/runtime-release-contract.md)
+use exact links to source files on the runtime's GitHub release instead
+of a download on the same site. The links sit beside each binary and
+each launch control, with size and SHA-256. See the
+[decision of 2026-12-20](decisions.md#runtime-releases). The rc.4 rules
+below are unchanged.
+
 ## Downstream rc.4 source access
 
 For the unmodified Browser Linux v0.1.0-rc.4 C development guest,
@@ -42,6 +49,10 @@ Check the network route under GPLv2 section 3 and the component terms
 below. A common domain alone cannot prove equivalent access. Escalate
 unresolved rights or access questions for qualified advice.
 
+For runtime releases the owner made this check on 2026-12-20, on the
+FSF FAQ and the contract's conditions, without qualified advice. See the
+[decision](decisions.md#runtime-releases).
+
 On changes, before deployment, at publication, after moves and weekly
 while served, test anonymous access from a clean client. Verify both
 downloads against the source embedded in the reviewed offline bundle.
@@ -70,7 +81,10 @@ or a failed CI run alone cannot withdraw a deployed site.
   does not define the place by DNS hostname. Whether a Pages index and
   separate Releases downloads satisfy that condition for Linux and other
   GPLv2 works remains open. Neither common ownership nor a shared domain
-  alone establishes equivalent access.
+  alone establishes equivalent access. On 2026-12-20 the owner accepted
+  release downloads for runtime releases without a qualified opinion
+  ([decision](decisions.md#runtime-releases)). That does not settle the
+  legal question.
 - The [GNU GPLv2 FAQ on separate sites](https://www.gnu.org/licenses/old-licenses/gpl-2.0-faq.en.html#SourceAndBinaryOnDifferentSites)
   describes an arrangement to keep source available and links next to
   the binaries. Assess the actual arrangement, including outages and

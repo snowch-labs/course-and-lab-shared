@@ -1490,3 +1490,50 @@ notes, which closes one RC.7 follow-up. The decisions record still asks
 for a reviewed digest and has no entry for releases by the pipeline, and
 the manifest again pins no digests. The review is automated and is not a
 legal opinion. Merging this change is the owner's decision to publish.
+
+## 2026-12-20 · Runtime release amendments
+
+The owner made these decisions on 2026-12-20, in conversation, for the
+[runtime release contract](../design/runtime-release-contract.md). They
+are recorded in the [decisions](decisions.md#runtime-releases).
+
+- A runtime's source is offered only as files on its GitHub release,
+  with exact links, size and SHA-256 beside each hosted binary and each
+  course launch control. No copy on the same site is required. The basis
+  is the FSF FAQ on binaries and source on different sites, which the
+  decisions record quotes.
+- The owner answered the GPL-2.0 "same place" question for runtime
+  releases alone, without a qualified opinion. No lawyer reviewed it. The
+  FAQ is the FSF's view and other copyright holders may not share it.
+  The earlier requirement for a qualified reviewer stays in the record
+  with a dated note. The owner may seek an opinion later.
+- No written offer under GPLv2 §3(b) or LGPL-2.1 §6(c) is made.
+- Release source files are never deleted or replaced. This replaces the
+  contract's earlier "at least three years". It is a practice, not a
+  promise or an offer.
+- For runtime releases, merging a reviewed change to `release/hosted.json`
+  or to a course's `runtime.json` also approves the matching Pages
+  deploy. A deploy that only removes versions never waits for approval.
+  Other deploys, including the current shared site, keep the separate
+  approval.
+- Only current versions are hosted. A retired version's binary comes down
+  first and its source stays. This replaces held PR #36, which would
+  have withdrawn bundle and source together. rc.8 supersedes rc.4, there
+  is no rc.5 and nothing has been retired.
+
+The decisions record also gains an entry for releases by the release
+pipeline. It closes the follow-up from the rc.7 and rc.8 reviews. No
+digest is reviewed before publication. The attestation and the digests
+in the release notes identify what was distributed.
+
+This change updates `AGENTS.md`, the decisions record,
+[source-distribution.md](source-distribution.md), the delivery policy in
+[licence-compliance-and-remediation.md](../licence-compliance-and-remediation.md)
+and the contract. The delivery policy is rendered on Pages, so
+`pages/SITE.sha256` records the new
+`licence-compliance-and-remediation.html`. No release, download or
+deployed site changed. An independent automated licensing review checked
+the first draft of the contract at 31da8de and its findings were
+applied. The revised contract and these amendments have not had a
+second independent review. That review is pending. Neither review is a
+legal opinion.
