@@ -29,8 +29,7 @@ Source is offered as a download beside each release. If you cannot find
 the source for a release you received,
 [report it](licence-compliance-and-remediation.md#report-a-concern).
 Include the version or original download address if you have it.
-Use the private contact for personal information. This page makes no
-separate offer to supply source on request. A later build cannot
+Use the private contact for personal information. A later build cannot
 supply matching source for a different version automatically.
 
 ## How we review a distribution
