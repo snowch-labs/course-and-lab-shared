@@ -1473,3 +1473,20 @@ and has no entry for releases by the pipeline. C Foundry's OFFLINE.md
 still tells readers to check digests against a review record. The review
 is automated and is not a legal opinion. Merging this change is the
 owner's decision to publish.
+
+On 2026-12-20 an independent automated review checked the notes and
+manifest for v0.1.0-rc.8 against the course build at 2110b8b and found
+nothing blocking. RC.8 fixes the clean snapshot option, which in RC.7
+compared the compressed Content-Length with the supplement's size. The
+lesson now checks the decoded size and the SHA-256 of the supplement. It
+still refuses to start the snapshot when the supplement is missing, the
+wrong size or the wrong digest. The rest of the notes match the reviewed
+RC.7 notes, including the source download, the notices and relinking
+statement and both warnings. The reporting link now reads "Report a
+concern or missing source", as the owner asked on the same day. After
+the review, the notes say that the fix has not yet run on the hosted
+site. C Foundry's OFFLINE.md now points to the digests in the release
+notes, which closes one RC.7 follow-up. The decisions record still asks
+for a reviewed digest and has no entry for releases by the pipeline, and
+the manifest again pins no digests. The review is automated and is not a
+legal opinion. Merging this change is the owner's decision to publish.
