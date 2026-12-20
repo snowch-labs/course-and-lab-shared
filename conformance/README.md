@@ -62,6 +62,9 @@ guidance at the time. Changes from the audit:
   other lessons), RRC-4 (what the course checks), RRC-5 (what a course
   never ships) and LA-10 (every review follows the brief and answers the
   rules in `CONFORMANCE.json`), added with this list.
+- OU-8 to OU-12 and RRC-6 to RRC-8 record the owner's decisions of
+  2026-12-20 on offline copies (shared issue #46), added in the same
+  pull request.
 
 ## What the check does
 

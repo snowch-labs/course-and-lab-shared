@@ -36,12 +36,16 @@ description of the cost? Rules CDG-37 and SE-8.
 
 ## 3. Offline copy and the runtime release contract
 
-The offline design says a saved copy includes "every file execution
+The offline design said a saved copy includes "every file execution
 needs". The [runtime release contract](design/runtime-release-contract.md#its-own-html)
 says a course service worker never stores runtime requests.
 
-Open question: how do the two documents divide the work? The owner
-decided on this in shared issue #46. Rules OU-2 and RRC-3.
+Resolved by the owner's decisions of 2026-12-20 on shared issue #46.
+The runtime saves itself through its own service worker, and a course
+starts it through the runtime's frame. The course's worker still never
+stores runtime files. The [contract](design/runtime-release-contract.md#offline-copies)
+and the [offline design](offline-update-design.md) now say so. Rules
+OU-2, RRC-3 and RRC-6.
 
 ## 4. Two files named release.json
 
@@ -79,12 +83,15 @@ one, for a machine backend? Rules SE-16 and HC-24.
 
 The header design and the runtime profiles offer offline controls only
 for a complete, verified copy. The [platform design brief](platform-design-brief.md)
-lists working offline as a principle. A course can leave offline out
+lists working offline as a principle. A course could leave offline out
 without failing any rule.
 
-Open question: should an offline copy become a requirement for a
-course with a managed environment, once the runtime can save itself?
-Rules RP-5 and OU-2.
+Partly resolved. On 2026-12-20 the owner decided on #46 that a course
+must offer offline support, and that a lessons-only copy with honest
+text is only an interim state. The [offline design](offline-update-design.md)
+now says so (rule OU-8). Still open: whether the course design guide
+and the runtime profiles should say it too, and by when a course must
+offer a complete copy. Rules RP-5, OU-2 and OU-8.
 
 ## 8. Manuals: optional or expected
 

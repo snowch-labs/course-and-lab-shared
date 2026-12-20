@@ -104,6 +104,22 @@ runtime's own hosted versions never wait. This repository's own Pages
 site and legacy workflows keep the separate approval until its demo
 becomes a consumer under the contract.
 
+**Offline copies.** On 2026-12-20 the owner decided how a learner saves
+a runtime for offline use (issue #46). The runtime saves itself through
+its own service worker at its version path. A course starts it through
+the runtime's frame and never stores runtime files, on its site or in
+the learner's browser. The save panel links the runtime's offline
+archive and source files as ordinary downloads. A course's worker saving
+the runtime is not used, and a course copying the runtime onto its own
+site is rejected. When the page is online and sees that a saved version
+was withdrawn for a rights reason, it does not start that copy. Offline,
+the copy keeps working until the next online visit. Repair and Update
+never fetch a retired or suspended version. See the contract, section 3,
+"Offline copies". An automated licensing review compared the options
+before the decision. A review of the amendment is pending. Whether a
+copy kept in a learner's browser is a further distribution is recorded
+for a qualified opinion (contract section 9).
+
 **Review.** An independent automated licensing review checked the first
 draft of the contract at 31da8de. Its conditions were applied, except the
 written offer it recommended as a fallback, which the owner declined, and

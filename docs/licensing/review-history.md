@@ -1681,3 +1681,40 @@ That record exists, but no one independent has confirmed the owner's
 rights. The manifest again pins no digests. The review is automated and
 is not a legal opinion. Merging this change is the owner's decision to
 publish.
+
+## 2026-12-20 · Offline copies of a pinned runtime
+
+The runtime release contract, the offline design and the header design
+were amended to record the owner's decisions of 2026-12-20 on issue #46.
+The runtime saves itself through its own service worker at its version
+path, with a manifest of path, size and SHA-256 for every file, checked
+on decoded bytes. A course starts the runtime through the runtime's
+frame and never stores runtime files. The save panel links the
+runtime's offline archive and source files as ordinary downloads,
+because a page cannot read release assets. A course's worker saving the
+runtime (option B) is not used. A course copying the runtime onto its
+site (option D) is rejected. When the page is online and sees that a
+saved version was withdrawn for a rights reason, it does not start the
+saved copy and offers the update. Offline, the copy keeps working until
+the next online visit, because the page cannot know. Repair and Update
+never fetch a retired or suspended version. The runtime's address is one
+setting, `base` in a course's `runtime.json`.
+
+The contract also records the storage facts measured on 2026-12-20, the
+four owner decisions from `runtime-linux` pull request #2, and the
+undecided points and contract gaps from pull requests #2 and #3 as open
+questions. The session helper was added to the MIT row of the licence
+table, as pull request #2 found.
+
+An independent automated licensing review on #46 compared options A to
+F before the decision. It found no new distribution in options B and C
+on its reading and recommended C with the archive linked. That review
+covered the options, not this amendment. An independent automated
+review of this amendment is pending. Neither is a legal opinion.
+
+Still open for a qualified opinion: whether a copy kept in a learner's
+browser at the learner's request is a further distribution, whether it
+matters whose code makes it, and what is owed to those recipients after
+a version is no longer served (contract section 9, question 6). Not
+tested: phones, Safari persistence across restarts, slow links and many
+learners saving at once from one network address.

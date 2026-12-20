@@ -34,7 +34,7 @@
   {
    "path": "docs/offline-update-design.md",
    "prefix": "OU",
-   "follow": "The course offers an offline copy"
+   "follow": "Every course: offline support is required, and most rules apply once it offers an offline copy"
   },
   {
    "path": "docs/learning-review.md",
@@ -79,7 +79,7 @@
   {
    "path": "docs/design/runtime-release-contract.md",
    "prefix": "RRC",
-   "follow": "The course pins a runtime: section 5"
+   "follow": "The course pins a runtime: section 5 and the course's side of section 3"
   },
   {
    "path": "platform/release/README.md",
@@ -182,6 +182,11 @@
   {"id": "OU-5", "document": "docs/offline-update-design.md", "section": "Status presentation", "quote": "One Course status section and one primary action at a time", "text": "Status presentation and coordinated restart follow the design.", "applies_when": ["offline-copy"], "check": "browser"},
   {"id": "OU-6", "document": "docs/offline-update-design.md", "section": "What the learner is promised", "quote": "deletes only this app's caches and registration", "text": "Removing the offline copy keeps learner work and sibling apps.", "applies_when": ["offline-copy"], "check": "browser"},
   {"id": "OU-7", "document": "docs/offline-update-design.md", "section": "Verification", "quote": "Use independently built releases, a real service worker, CacheStorage and HTTP responses.", "text": "Run verification 1 to 9 with a real service worker and a blocked host.", "applies_when": ["offline-copy"], "check": "browser"},
+  {"id": "OU-8", "document": "docs/offline-update-design.md", "section": "Offline copy and updates", "quote": "the owner decided that a course must offer offline support", "text": "A course offers offline support. A lessons-only copy with honest text is an interim state.", "applies_when": [], "check": "browser"},
+  {"id": "OU-9", "document": "docs/offline-update-design.md", "section": "One origin holds every course", "quote": "which save a learner's drafts, predictions, results and progress to a file", "text": "Export work and Import work save and restore the learner's work and progress as a file.", "applies_when": ["offline-copy"], "check": "browser"},
+  {"id": "OU-10", "document": "docs/offline-update-design.md", "section": "One origin holds every course", "quote": "a plain statement in the offline panel of what clearing site data removes", "text": "The offline panel says what clearing site data removes.", "applies_when": ["offline-copy"], "check": "browser"},
+  {"id": "OU-11", "document": "docs/offline-update-design.md", "section": "Transfer", "quote": "Retry a file that answers 503, and back off when the host answers 429.", "text": "Saves check decoded bytes, retry 503 and back off on 429.", "applies_when": ["offline-copy"], "check": "human"},
+  {"id": "OU-12", "document": "docs/offline-update-design.md", "section": "Status presentation", "quote": "Online, and the saved runtime version was withdrawn for a rights reason", "text": "Online, a saved runtime withdrawn for a rights reason does not start; the panel says why and offers the update.", "applies_when": ["offline-copy", "pinned-runtime"], "check": "browser"},
   {"id": "CDG-1", "document": "docs/course-design-guide.md", "section": "Teach as simply as possible", "quote": "Start with the smallest meaningful example.", "text": "Smallest meaningful example; concepts in prerequisite order.", "applies_when": [], "check": "human"},
   {"id": "CDG-2", "document": "docs/course-design-guide.md", "section": "Teach as simply as possible", "quote": "Keep an unbroken beginner path.", "text": "Unbroken beginner path; the outline stays freely navigable.", "applies_when": [], "check": "human"},
   {"id": "CDG-3", "document": "docs/course-design-guide.md", "section": "Teach as simply as possible", "quote": "Do not reveal an experiment's answer before soliciting a meaningful prediction.", "text": "Predict, run, observe, explain; no answer before a prediction.", "applies_when": [], "check": "human"},
@@ -292,6 +297,9 @@
   {"id": "RRC-3", "document": "docs/design/runtime-release-contract.md", "section": "Its own HTML", "quote": "A course service worker passes runtime and source requests through to the network unchanged and never stores them in Cache Storage.", "text": "A course service worker passes runtime and source requests through and never stores them.", "applies_when": ["pinned-runtime"], "check": "human"},
   {"id": "RRC-4", "document": "docs/design/runtime-release-contract.md", "section": "What the course checks", "quote": "On every pull request, before every deploy and weekly:", "text": "The course checks its pins, attestation, served files and HTML on every pull request, before every deploy and weekly.", "applies_when": ["pinned-runtime"], "check": "automated", "script": "course"},
   {"id": "RRC-5", "document": "docs/design/runtime-release-contract.md", "section": "What a course never ships", "quote": "Any snapshot or saved machine state", "text": "The course never ships code run in the guest, snapshots, prebuilt programs or runtime files.", "applies_when": ["pinned-runtime"], "check": "automated", "script": "course"},
+  {"id": "RRC-6", "document": "docs/design/runtime-release-contract.md", "section": "Its own HTML", "quote": "So a course must start the runtime through its frame whenever a saved copy may exist.", "text": "The course starts the runtime through the runtime's frame, never by importing it.", "applies_when": ["pinned-runtime"], "check": "browser"},
+  {"id": "RRC-7", "document": "docs/design/runtime-release-contract.md", "section": "Pins", "quote": "A course reads the runtime's address only from `base`.", "text": "The runtime's address is one setting, base in runtime.json; nothing builds it from a fixed path.", "applies_when": ["pinned-runtime"], "check": "human"},
+  {"id": "RRC-8", "document": "docs/design/runtime-release-contract.md", "section": "Its own HTML", "quote": "also offers the runtime's offline archive and each source file as ordinary download links", "text": "The panel that saves the runtime links its offline archive and source files as plain downloads.", "applies_when": ["pinned-runtime", "offline-copy"], "check": "browser"},
   {"id": "REL-4", "document": "platform/release/README.md", "section": "Contract with C Foundry", "quote": "The revision is on the course's `main`.", "text": "The released course revision is on the course's main.", "applies_when": ["release-pipeline"], "check": "automated", "script": "platform/release/pipeline.py"},
   {"id": "REL-5", "document": "platform/release/README.md", "section": "Contract with C Foundry", "quote": "It contains \"Use trusted code only\" and \"Keep secrets out of the guest\" as static text", "text": "site/index.html has both warnings as static text and links to linux/site/index.html.", "applies_when": ["release-pipeline"], "check": "automated", "script": "platform/release/pipeline.py"},
   {"id": "REL-6", "document": "platform/release/README.md", "section": "Contract with C Foundry", "quote": "`site/` matches `course.sha256` exactly", "text": "site/ matches course.sha256 exactly.", "applies_when": ["release-pipeline"], "check": "automated", "script": "platform/release/pipeline.py"},
