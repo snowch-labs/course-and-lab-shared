@@ -1561,17 +1561,31 @@ project's working position, not a legal conclusion. Whether a third
 party's page that causes a fetch has duties of its own stays an open
 question for a qualified opinion.
 
-Awaiting the owner. The current readings stay until the owner decides:
+Later on 2026-12-20 the owner decided the six points the second review
+left open. They are recorded in the [decisions](decisions.md#release-source)
+and the contract.
 
-- whether never deleting source has an incident exception, for source
-  that must not be distributed or that holds a secret;
-- whether never deleting source applies to every published release or to
-  runtime releases only;
-- whether merging approves the Pages deploy only for changes to
-  `hosted.json` and `runtime.json`, or for every reviewed change;
-- whether the offline bundle comes down with the hosted copy on
-  retirement;
-- whether earlier rc.4 recipients keep the shared Pages gzip after no
-  served binary depends on it, or the rc.4 release tar alone is enough;
-- that runtime repositories can then never be made private, deleted or
+- A published release's source file may be removed only on the owner's
+  recorded decision in an incident, under "Contain", with a corrected,
+  separately named source file beside it and the binary suspended if it
+  no longer corresponds.
+- Never deleting source covers every published release. Shared and each
+  runtime repository stay public and are never made private, deleted or
   transferred.
+- Under the runtime release contract, merging a reviewed change to the
+  protected `main` of a runtime or course repository approves the Pages
+  deploy of that commit, lesson-only edits included, after its checks
+  pass. This widens the first decision above. A deploy that removes
+  source, or the rc.4 runtime or base source from shared Pages, and a
+  deploy that restores a suspended version, are still not approved by a
+  merge alone. Shared's own Pages site and legacy workflows keep the
+  separate approval until its demo becomes a consumer.
+- On retirement the offline bundle comes down with the hosted copy. The
+  source stays.
+- The rc.4 copy on shared Pages may come down later, only by the owner's
+  recorded retirement decision, after no served binary depends on it.
+  The rc.4 release file stays as the source. source-distribution.md has
+  a dated note amending its earlier "both sources" commitment.
+
+One point stays with the owner: whether any remaining place should stop
+saying "request source" (contract section 9). It depends on PR #41.

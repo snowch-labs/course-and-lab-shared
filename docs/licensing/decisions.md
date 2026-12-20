@@ -74,10 +74,11 @@ route relied on is equivalent access from the same place, under the
 final paragraph of GPLv2 §3.
 
 **Retention.** Release source files are never deleted or replaced, also
-after the version's binary is no longer served. This is how the project
-keeps its releases. Keeping source after a binary is withdrawn adds no
-promise or offer beyond what the licences, the rc.1 and rc.2 corrections
-and the rc.4 operator commitment already require.
+after the version's binary is no longer served. The only exception is an
+incident: see [Release source](#release-source). This is how the
+project keeps its releases. Keeping source after a binary is withdrawn
+adds no promise or offer beyond what the licences, the rc.1 and rc.2
+corrections and the rc.4 operator commitment already require.
 
 **Deploy approval.** In this design, merging a reviewed change to a
 runtime's `release/hosted.json` or to a course's `runtime.json` also
@@ -90,6 +91,19 @@ approved by a merge or exempt. That is a retirement under
 [Retiring superseded versions](#retiring-superseded-versions). Any other
 Pages deploy still needs the owner's separate approval.
 
+Note added later on 2026-12-20. The owner widened this. Merging a
+reviewed change to the protected `main` of a runtime or course
+repository approves the Pages deploy of that commit, lesson-only edits
+included. The deploy runs from the merged commit on `main` and only
+after its checks pass. Two kinds of deploy are still not approved by a
+merge: one that removes source, or the rc.4 runtime or base source from
+shared Pages, which is a retirement; and one that brings back a
+suspended version, which needs the pull request that clears the
+suspension and records the incident steps. Removal-only deploys of a
+runtime's own hosted versions never wait. This repository's own Pages
+site and legacy workflows keep the separate approval until its demo
+becomes a consumer under the contract.
+
 **Review.** An independent automated licensing review checked the first
 draft of the contract at 31da8de. Its conditions were applied, except the
 written offer it recommended as a fallback, which the owner declined, and
@@ -101,6 +115,23 @@ The owner accepted that risk. A second automated review checked the
 revised contract and these amendments at 0c26ede on 2026-12-20 and found
 nothing blocking. Its findings were applied in this change. Neither
 review is a legal opinion.
+
+## Release source
+
+On 2026-12-20 the owner decided that never deleting source covers every
+published release, in this repository and in each runtime repository,
+not only runtime releases. So this repository and each runtime
+repository stay public and are never made private, deleted or
+transferred.
+
+On 2026-12-20 the owner added one exception. A published release's
+source file may be removed only on the owner's recorded decision in an
+incident, under "Contain" in the
+[incident procedure](../licence-compliance-and-remediation.md#respond-to-a-report-or-failed-check).
+Examples are a secret, or material the project may not distribute. A
+corrected, separately named source file is published beside it. The
+binary is suspended if it no longer corresponds. Nothing else removes a
+release source file.
 
 ## Releases by the release pipeline
 
@@ -144,12 +175,16 @@ never deleted or replaced. Two kinds of other source also stay:
 - Source that a served binary depends on. The rc.4 base source on shared
   Pages stays while any served runtime depends on it. The rc.6, rc.7 and
   rc.8 guests are built on it, and the C Foundry site links to it as the
-  base source.
+  base source. On 2026-12-20 the owner decided that this copy may come
+  down later, only by the owner's recorded retirement decision, after no
+  served binary depends on it. The source file on the rc.4 release then
+  stays as the source for earlier recipients. It is never deleted.
 - The rc.1 and rc.2 source-only corrections. They answer for binaries
   that were withdrawn without their source.
 
 rc.8 supersedes rc.4, rc.6 and rc.7. There is no rc.5 release. Nothing
-has been retired.
+has been retired. On retirement the offline bundle comes down with any
+hosted copy, as the owner confirmed on 2026-12-20. The source stays.
 Before rc.4 is retired:
 
 - rc.8 or a later release must be live on the C Foundry site and pass
@@ -221,8 +256,9 @@ third question alone, without a qualified reviewer. See
 pipeline, merging the reviewed change is the decision in the last row.
 The digests are established as described under
 [Releases by the release pipeline](#releases-by-the-release-pipeline).
-For runtime releases, merging a reviewed change to `release/hosted.json`
-or to a course's `runtime.json` also approves the matching Pages deploy.
+For runtime releases, merging a reviewed change to the protected `main`
+of a runtime or course repository also approves the Pages deploy of that
+commit, with the limits under [Runtime releases](#runtime-releases).
 
 Keep the affected distribution on hold if a decision remains unresolved.
 Reopen the relevant entries on a new report, upstream terms change, mirror

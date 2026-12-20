@@ -82,7 +82,9 @@ operator, and that holds only while these stay true:
 - no repository under `snowch-labs` has a custom Pages domain;
 - no repository is made private, deleted or transferred while any of its
   binaries is served or it holds release source (section 4), which is
-  always.
+  always. The owner confirmed on 2026-12-20 that shared and each runtime
+  repository stay public and are never made private, deleted or
+  transferred.
 
 Any change to these needs a new licensing assessment first.
 
@@ -133,15 +135,24 @@ checks, no force push, no bypass actors
 
 Merging the manifest change approves the release
 ([AGENTS.md](../../AGENTS.md)). On 2026-12-20 the owner decided that
-merging a reviewed change to `release/hosted.json` or to a course's
-`runtime.json` also approves the matching Pages deploy
-([decisions.md](../licensing/decisions.md#runtime-releases)). A deploy
-of a runtime's Pages site that only removes hosted versions, such as a
-suspension, never waits for approval. No deploy that removes source, or
-the RC.4 runtime or base source from shared Pages, is approved by a
-merge or exempt. That is a retirement under the decisions. Any other
-Pages deploy still needs the owner's separate approval. Until the amendments in section 8 merge, every Pages deploy
-job waits on an owner approval in the `github-pages` environment.
+merging a reviewed change to the protected `main` of a runtime or course
+repository also approves the Pages deploy of that commit, lesson-only
+edits included ([decisions.md](../licensing/decisions.md#runtime-releases)).
+The deploy runs from the merged commit on `main` and only after its
+checks pass. A deploy of a runtime's Pages site that only removes hosted
+versions, such as a suspension, never waits for approval. Two kinds of
+deploy are not approved by a merge alone:
+
+- a deploy that removes source, or the RC.4 runtime or base source from
+  shared Pages. That is a retirement under the decisions;
+- a deploy that brings back a suspended version. It needs the pull
+  request that clears the suspension and records the incident steps
+  (section 4).
+
+Shared's own Pages site and legacy workflows keep the separate owner
+approval until its demo becomes a consumer (section 8, step 6). Until
+the amendments in section 8 merge, every Pages deploy job waits on an
+owner approval in the `github-pages` environment.
 
 ### Permissions
 
@@ -176,8 +187,13 @@ A runtime release is a GitHub prerelease in `<runtime>`, not marked
 latest, created by `github-actions[bot]` from the release workflow on
 `main`. Its files are never changed, deleted or replaced, with two
 exceptions for the offline archive: it is withdrawn after a definite
-failure, as today, and when the version is retired (section 4). Source
-files have no exception.
+failure, as today, and when the version is retired (section 4). A
+source file has one exception: the owner's recorded decision in an
+incident, under "Contain" in the
+[incident procedure](../licence-compliance-and-remediation.md#respond-to-a-report-or-failed-check),
+for example for a secret or material the project may not distribute. A
+corrected, separately named source file is then published beside it,
+and the binary is suspended if it no longer corresponds.
 
 ### Files on the release
 
@@ -415,7 +431,7 @@ same question:
 | --- | --- |
 | A link or cross-reference next to the binaries | Exact release-asset links, with size and SHA-256, in the same row as each binary on the notices page and beside every launch control (sections 2 and 5) |
 | A positive arrangement with the other site | The same owner controls the Pages site and the release. The tag ruleset blocks moving or deleting tags, and the project's rule is that no source file is ever deleted or replaced (section 1, and below). |
-| Source available for as long as the binaries are | Source is published and checked before any Pages deploy, checked weekly, and never deleted or replaced. A failed check suspends the binary. |
+| Source available for as long as the binaries are | Source is published and checked before any Pages deploy, checked weekly, and never deleted or replaced, except by the owner's recorded decision in an incident, with a corrected file beside it (section 2). A failed check suspends the binary. |
 | Clear instructions | The heading and labels on the notices page, the build and relinking instructions on the release, and the in-band directions (section 2) |
 
 No written offer is made. The owner decided on 2026-12-20 not to make a
@@ -480,7 +496,8 @@ reviewed it. The owner may seek a qualified opinion later.
 2. The runtime site deploys without it. The binary comes down first.
 3. The offline archive is withdrawn from the release.
 4. The release's source files stay. They are never deleted or replaced,
-   also after no binary of that version is served anywhere. This is how
+   also after no binary of that version is served anywhere, except under
+   the incident exception in section 2. This is how
    the project keeps its releases. Keeping source after a binary is
    withdrawn adds no promise or offer beyond what the licences, the rc.1
    and rc.2 corrections and the rc.4 operator commitment already
@@ -614,8 +631,9 @@ a rate limit or a cancelled run.
 | Course check | Fail. Keep the live site. A definite source failure starts the runtime's source check at once. | Retry later. |
 
 Never backwards: the runtime site drops a version only through
-`hosted.json` or a suspension, no source file is ever removed, and no
-course changes its pin by itself.
+`hosted.json` or a suspension, no source file is removed except under
+the incident exception in section 2, and no course changes its pin by
+itself.
 
 ## 7. Unknowns to prove first
 
@@ -728,21 +746,16 @@ For the owner:
    request #41 does that, and also rewords the policy page, the link
    labels and the release notes example to "report missing source". It
    keeps the old words on the rc.1 and rc.2 page and in published notes.
-2. Whether never deleting source has an incident exception, for a
-   published source file that turns out to hold material the project may
-   not distribute, or a secret. As written there is none. That conflicts
-   with "Contain" in the incident policy.
-3. Whether never deleting source applies to every published release, as
-   written now, or to runtime releases only.
-4. Whether merging approves the Pages deploy only for changes to
-   `hosted.json` and `runtime.json`, as written now, or for every
-   reviewed change.
-5. Whether the offline bundle comes down with the hosted copy on
-   retirement, as written now.
-6. Whether earlier rc.4 recipients keep the shared Pages gzip after no
-   served binary depends on it, or the rc.4 release tar alone is enough.
-7. That a runtime repository can then never be made private, deleted or
-   transferred (section 1).
+
+The owner decided the other open points on 2026-12-20
+([decisions.md](../licensing/decisions.md#release-source)): never
+deleting source has a narrow incident exception (section 2); it covers
+every published release, so shared and each runtime repository stay
+public (section 1); merging approves the Pages deploy of every reviewed
+change, with the limits in section 1; the offline bundle comes down
+with the hosted copy on retirement (section 4); and the rc.4 copy on
+shared Pages may come down later by a recorded retirement decision,
+with the rc.4 release file kept as the source.
 
 For the licensing review and a qualified opinion:
 

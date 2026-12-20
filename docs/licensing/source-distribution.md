@@ -41,6 +41,13 @@ Do not repoint it while any listed course depends on it. Before a move,
 stage matching source at the replacement location, migrate every affected
 course and retest access. Preserve the original versioned assets.
 
+Note added on 2026-12-20. The owner amended "keeps both sources
+accessible" above. The shared Pages copy may come down later, only by
+the owner's recorded retirement decision, after no served binary depends
+on it. The source file on the rc.4 release then stays as the source for
+earlier recipients. It is never deleted. See the
+[retirement decision](decisions.md#retiring-superseded-versions).
+
 For example, a proposed course at `https://snowch-labs.github.io/c-foundry/`
 can offer the shared gzip and release tar above under the same operator.
 The fallback is to restore the pinned course-local mirror. The course owner

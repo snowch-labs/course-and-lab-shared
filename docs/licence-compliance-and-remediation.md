@@ -60,7 +60,11 @@ require it.
 Host the current versions only. The project cannot host every version it
 builds. To retire a superseded version, take its binary down first: any
 hosted copy and the offline bundle. Keep its source files on its release.
-Never delete or replace them. Also keep:
+Never delete or replace them. The only exception is the owner's recorded
+decision under step 4 below, for example for a secret or material the
+project may not distribute. Publish a corrected, separately named source
+file beside it, and suspend the binary if it no longer corresponds.
+Also keep:
 
 - any source that a binary still being served depends on, such as a base
   source copy that a served release or course site links to as its source;
@@ -120,9 +124,10 @@ including conflicting terms, termination and reinstatement. Record
 the basis for resolving each issue. The owner must approve publication
 and deployment of the reviewed materials. Where the [decisions](licensing/decisions.md)
 say so, merging the reviewed change is that approval: for a release by
-the release pipeline, and for a Pages deploy under the runtime release
-contract. A runtime site deploy that only removes hosted versions needs
-no approval. CI tests
+the release pipeline, and for the Pages deploy of a merged commit under
+the runtime release contract. A runtime site deploy that only removes
+hosted versions needs no approval. A deploy that removes source, or that
+brings back a suspended version, is not approved by a merge alone. CI tests
 the build and the publication hold. The maintainer must verify the
 independent report and owner decisions before requesting distribution.
 
@@ -147,7 +152,9 @@ independent report and owner decisions before requesting distribution.
    If required source is unavailable or there is credible evidence of
    unauthorised distribution, the owner or authorised operator must
    promptly suspend affected downloads and deployments. Keep lawful
-   source access available. Record when each channel stopped serving the
+   source access available. Remove a published source file only on the
+   owner's recorded decision, with a corrected, separately named file
+   beside it. Record when each channel stopped serving the
    affected files. Agents must escalate to the owner for actions outside
    their authority.
 5. **Correct and verify.** Recover the exact reviewed source from
