@@ -65,13 +65,11 @@ guidance at the time. Changes from the audit:
 - OU-8 to OU-13 and RRC-6 to RRC-9 record the owner's decisions of
   2026-12-20 on offline copies (shared issue #46) and the licensing
   review of that amendment, added in the same pull request.
-- HC-35 to HC-38, RRC-10 and RRC-11 record the proposed placement of
+- HC-35 to HC-38, RRC-10 to RRC-12 record the owner's placement of
   source links of 2026-12-20: one block per page, a link beside the
-  control that starts the runtime and in full-screen views, and the
-  links in the first-start introduction. SD-1, RRC-2 and RRC-8 were
-  reworded with them. The list has no field for a proposed rule, and a
-  retired id can never come back, so each of these rules says in its
-  text that it applies in addition to the earlier rule until approved.
+  control that starts the runtime and in full-screen views, the links
+  in the first-start introduction, and fixing or turning off a course
+  page that lacks them. SD-1, RRC-2 and RRC-8 were reworded with them.
 
 ## What the check does
 

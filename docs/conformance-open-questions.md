@@ -75,11 +75,12 @@ Rule 5 of the release pipeline checks only `site/index.html`. The
 and section 5 of the contract ask for them on every page that starts the
 runtime. Chapter pages pass today's check and would fail the contract's.
 
-Where on the page: a change proposed on 2026-12-20 puts the full links
-once per page in a "Source and licences" block, with a link to it beside
-the control that starts the runtime and the same links in the first-start
-introduction. It awaits the owner's approval and an independent licensing
-review ([decisions](licensing/decisions.md#source-link-placement)).
+Where on the page: the owner decided on 2026-12-20 to put the full
+links once per page in a "Source and licences" block, with a link to it
+beside the control that starts the runtime, the same links in the
+first-start introduction, and one short link in a full-screen view that
+can start the runtime
+([decisions](licensing/decisions.md#source-link-placement)).
 
 Resolved on 2026-12-20. The pipeline's check will cover every page with
 a launch control, in a change made after the RC.10 release so that RC.10
@@ -137,12 +138,12 @@ condition, and if one stops holding the runtime's binary comes down. So
 one course's markup mistake obliges taking the runtime down for every
 course.
 
-Open question for the owner: when that condition is reworded, should it
-be split as the review suggests? If a course page lacks its block or
-link, fix that course or turn off its launch. Take the runtime's binary
-down only if its notices page or a source file fails. Rules SD-1,
-RRC-2 and RRC-10. The [contract](design/runtime-release-contract.md#open)
-lists it as open 3.
+Resolved on 2026-12-20. The owner decided as the review suggested. A
+course page that lacks its block or link is fixed, or its launch is
+turned off, for that course. The runtime's binary comes down only if its
+notices page or a source file fails. The
+[contract](design/runtime-release-contract.md#its-own-html) records it as
+decision 38 (rule RRC-12). Rules SD-1, RRC-2, RRC-10 and RRC-12.
 
 ## 10. Source beside the capture artifact
 
@@ -152,9 +153,10 @@ download it, weeks before the release. The supplement source file may
 not be public until the release, so a list of source files beside the
 artifact does not give access to it.
 
-Open question for the owner: should the capture run upload the
-supplement source file as an artifact of the same run, with the same
-retention, and link the rc.4 base asset and the repository archive at
-the capture commit, as the review suggests? This concerns the runtime,
-not a course rule. The [contract](design/runtime-release-contract.md#open)
-lists it as open 4.
+Resolved on 2026-12-20. The owner decided as the review suggested. The
+capture run uploads the supplement source file as an artifact of the
+same run, with the same retention, and the capture artifact links it,
+the rc.4 base source asset and the repository archive at the capture
+commit. This concerns the runtime, not a course rule. The
+[contract](design/runtime-release-contract.md#snapshot) records it as
+decision 39.

@@ -27,8 +27,11 @@ address setting (section 9, decisions 17 to 19).
 Later on 2026-12-20 the owner approved answers to the gaps that section 9
 listed as open, and three points from the runtime's release workflow
 (section 9, decisions 20 to 36). Where a decision touches licensing, the
-next independent licensing review of the runtime checks it. The choice
-between a warm and a normal snapshot capture stays open.
+next independent licensing review of the runtime checks it. The owner
+then decided where a course page shows the source links, what happens
+when a course page lacks them, the source beside the capture artifact,
+and a warm capture (decisions 37 to 40). One point stays open: the
+Debian snapshot host (section 9).
 
 The owner decided on 2026-12-20 to use one repository per runtime.
 Courses become lessons only and pin a runtime version. This repository
@@ -354,9 +357,18 @@ host folder are removed before the state is saved.
 The capture artifact is kept for 90 days (decision 34). Any signed-in
 GitHub user can download it in that time, so it holds, beside the
 snapshot, a list of the three source files with their SHA-256, or links
-to them. A release made after the artifact expires needs a new capture
-and a new review (decision 35). A release should follow its review
-within weeks.
+to them. The same run uploads the supplement source file as an artifact
+with the same retention. The list links that artifact, the rc.4 base
+source asset and the runtime repository archive at the capture commit
+(decision 39). A release made after the artifact expires needs a new
+capture and a new review (decision 35). A release should follow its
+review within weeks.
+
+While GCC is the default compiler, the capture is warm (decision 40): it
+is taken after one throwaway GCC build, so GCC is already in the
+snapshot's memory. Its source rows are the same as a normal capture's.
+If TinyCC becomes the default, a normal capture may replace it. That is
+a new snapshot with its own review.
 
 ### Licence texts
 
@@ -667,17 +679,17 @@ different Internet site?":
 
 > The GPL says you must offer access to copy the source code “from the same place”; that is, next to the binaries. However, if you make arrangements with another site to keep the necessary source code available, and put a link or cross-reference to the source code next to the binaries, we think that qualifies as “from the same place”.
 >
-> Note, however, that it is not enough to find some site that happens to have the appropriate source code today, and tell people to look there. Tomorrow that site may have deleted that source code, or simply replaced it with a newer version of the same program. Then you would no longer be complying with the GPL requirements. To make a reasonable effort to comply, you need to make a positive arrangement with the other site, and thus ensure that the source will be available there for as long as you keep the binaries available
+> Note, however, that it is not enough to find some site that happens to have the appropriate source code today, and tell people to look there. Tomorrow that site may have deleted that source code, or simply replaced it with a newer version of the same program. Then you would no longer be complying with the GPL requirements. To make a reasonable effort to comply, you need to make a positive arrangement with the other site, and thus ensure that the source will be available there for as long as you keep the binaries available.
 
 The current GPL FAQ
 ([SourceAndBinaryOnDifferentSites](https://www.gnu.org/licenses/gpl-faq.html#SourceAndBinaryOnDifferentSites)),
 same question:
 
-> Yes. Section 6(d) allows this. However, you must provide clear instructions people can follow to obtain the source, and you must take care to make sure that the source remains available for as long as you distribute the object code
+> Yes. Section 6(d) allows this. However, you must provide clear instructions people can follow to obtain the source, and you must take care to make sure that the source remains available for as long as you distribute the object code.
 
 | What the FAQ asks | How the contract meets it |
 | --- | --- |
-| A link or cross-reference next to the binaries | Exact release-asset links, with size and SHA-256, in the same row as each binary on the notices page (section 2). Proposed on 2026-12-20 (until approved, the full links beside each launch control): on every course page that can start the runtime, the same links once in the source block, with a "Source and licences" link to it beside the control that starts the runtime, and in the first-start introduction (section 5) |
+| A link or cross-reference next to the binaries | Exact release-asset links, with size and SHA-256, in the same row as each binary on the notices page (section 2). On every course page that can start the runtime, the same links once in the source block, with a "Source and licences" link to it beside the control that starts the runtime, and in the first-start introduction (section 5) |
 | A positive arrangement with the other site | The same owner controls the Pages site and the release. The tag ruleset blocks moving or deleting tags, and the project's rule is that no source file is ever deleted or replaced (section 1, and below). |
 | Source available for as long as the binaries are | Source is published and checked before any Pages deploy, checked weekly, and never deleted or replaced, except by the owner's recorded decision in an incident, with a corrected file beside it (section 2). A failed check suspends the binary. |
 | Clear instructions | The heading and labels on the notices page, the build and relinking instructions on the release, and the in-band directions (section 2) |
@@ -820,12 +832,11 @@ and without signing in.
 - a "Source and licences" link to that block beside the control that
   starts the runtime, described below.
 
-PROPOSED on 2026-12-20, awaiting the owner's approval and a recheck of
-the fixes that the independent licensing review asked for. Until both
-are recorded in the
-[decisions](../licensing/decisions.md#source-link-placement), a course
-keeps the full links beside each launch control, as before. The rules
-below apply in addition to it until then.
+The owner decided this placement on 2026-12-20, after an independent
+licensing review whose fixes were applied (section 9, decision 37, and
+the [decisions](../licensing/decisions.md#source-link-placement)). It
+replaces the earlier rule of full links beside each launch control. A
+recheck of the review's fixes is to follow.
 
 **The source block.** Each page carries it once, headed "Source and
 licences". It holds:
@@ -865,6 +876,11 @@ licences" link, because the header is inert behind it. The first-start
 introduction appears at the first start in a browser, from the header
 or from a lesson's run control. It carries the block's links too, so
 the links are on screen the first time a browser fetches the runtime.
+
+If a course page lacks its block or its link, that course is fixed or
+its launch is turned off. The runtime's binary stays up for every other
+course. It comes down only if its notices page or a source file fails
+(decision 38).
 
 Links name the exact pinned version, never "latest". A course that loads
 two runtimes shows both sets. Third-party code that the course site
@@ -1416,33 +1432,36 @@ listed as open, and to three points from the runtime's release workflow:
     issue opens. The version's binary then comes down (section 4,
     "Weekly check and suspension").
 
+Later on 2026-12-20 the owner decided four more points:
+
+37. Source link placement (section 5, "Its own HTML"). Each course page
+    that can start the runtime carries the full source links once, in a
+    "Source and licences" block. A link to it sits beside the control
+    that starts the runtime, and the first-start introduction carries
+    the links. A modal or full-screen view that can start the runtime
+    carries one short link. A lesson's Build and run needs none. This
+    replaces "beside each launch control", also in the condition of the
+    runtime releases decision. An independent licensing review found the
+    placement meets the licence texts and asked for fixes first. They
+    were applied before the decision. A recheck of them is to follow.
+38. A course page that lacks its block or its link is fixed, or its
+    launch is turned off, for that course. The runtime's binary does not
+    come down for every course. It comes down only if its notices page
+    or a source file fails (section 5).
+39. The capture run uploads the supplement source file as an artifact
+    of the same run, with the same retention. The capture artifact's
+    source list links it, the rc.4 base source asset and the runtime
+    repository archive at the capture commit (section 2, "Snapshot").
+40. The capture on `main` is warm while GCC is the default: it is taken
+    after one throwaway GCC build. If TinyCC becomes the default, a
+    normal capture may replace it, as a new snapshot with its own review
+    (section 2, "Snapshot").
+
 #### Open
 
-1. Warm or normal snapshot. After a restore the first GCC build takes 7
-   to 16 seconds, because the compiler must be read into the guest. A
-   capture taken after one throwaway GCC build may remove most of that
-   wait, at the cost of a larger snapshot. It is being measured. The
-   owner chooses before the one reviewed capture (decision 15). A warm
-   capture is still one capture, checked by the same review.
-2. Decision 26 names the Debian snapshot archive as the fallback address
+1. Decision 26 names the Debian snapshot archive as the fallback address
    for build-only tools. The host list in decision 24 does not include
    it. Adding it is a reviewed change.
-3. A course page and the runtime's binary. Under the runtime releases
-   decision, the course-page source links are a condition, and if one
-   stops holding the binary comes down. So one course's markup mistake
-   obliges taking the runtime down for every course. The licensing
-   review of the proposed link placement suggests separating them when
-   that condition is reworded: if a course page lacks its block or link,
-   fix that course or turn off its launch; take the runtime's binary down
-   only if its notices page or a source file fails.
-4. Source beside the capture artifact. The capture artifact (decision
-   34) is offered for download weeks before the release, and the
-   supplement source file may not be public until the release. A list of
-   source files helps only if each can be downloaded when the artifact
-   is uploaded. The licensing review suggests uploading the supplement
-   source file as an artifact of the same run, with the same retention,
-   and linking the rc.4 base asset and the repository archive at the
-   capture commit.
 
 ### For the licensing review and a qualified opinion
 

@@ -10,7 +10,7 @@ of a download on the same site. The links sit beside each binary, with
 size and SHA-256, and on each course page as the contract's section 5
 places them. See the
 [decision of 2026-12-20](decisions.md#runtime-releases) and the
-[proposed placement](decisions.md#source-link-placement).
+[placement decision](decisions.md#source-link-placement).
 
 ## Downstream rc.4 source access
 
@@ -23,10 +23,9 @@ places a runtime's links: once per page in a source block headed
 that starts Linux, and in the first-start introduction. A lesson's
 Build and run needs no block or link of its own.
 
-PROPOSED on 2026-12-20, awaiting the owner's approval and a recheck of
-the fixes that the independent licensing review asked for
-([decisions](decisions.md#source-link-placement)). Until both are
-recorded, offer them immediately beside each launch control, as before.
+The owner decided this placement on 2026-12-20
+([decisions](decisions.md#source-link-placement)). It replaces the
+earlier rule of the links immediately beside each launch control.
 
 - Link directly to the [complete source tar on the release](https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar)
   and the [versioned release with offline bundle](https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4).

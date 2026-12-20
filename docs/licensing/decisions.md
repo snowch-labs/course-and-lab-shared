@@ -29,21 +29,24 @@ They apply to that design only. The rules for rc.4 and its downstream
 courses in this record stay.
 
 **Source on the release only.** A runtime's source is offered as files
-on its GitHub release. Each hosted binary and each course launch control
-has an exact link to every source file beside it in static HTML, with
-size and SHA-256 (contract sections 2 and 5). No copy on the same site
-is required. Source is published and checked anonymously before any
-Pages deploy, and checked weekly. A failed check suspends the binary.
-These conditions are part of the decision. If one stops holding for a
-version, its binary comes down.
+on its GitHub release. Each hosted binary has an exact link to every
+source file beside it in static HTML, with size and SHA-256 (contract
+section 2). Each course page that can start the runtime carries the same
+links once, with a link to them beside the control that starts it, as
+[Source link placement](#source-link-placement) says (contract section
+5). No copy on the same site is required. Source is published and
+checked anonymously before any Pages deploy, and checked weekly. A
+failed check suspends the binary. These conditions are part of the
+decision. If a version's notices page or a source file fails, its binary
+comes down. If a course page lacks its block or its link, that course is
+fixed, or its launch is turned off. The runtime's binary stays up for
+every other course.
 
-A change to where the course page shows these links is proposed below,
-under [Source link placement](#source-link-placement). It is not yet
-decided. Until it is, the words above stand. If the owner approves it,
-these words are reworded then. The licensing review of the proposal
-also suggests separating a course page's links from the runtime's
-binary in this condition. That is open for the owner (contract section
-9, open 3).
+Note added later on 2026-12-20. The owner reworded this condition when
+deciding the source link placement. It said before: "Each hosted binary
+and each course launch control has an exact link to every source file
+beside it". The owner also separated a course page's links from the
+runtime's binary.
 
 **Basis.** The owner relied on these two FAQ answers.
 
@@ -54,13 +57,13 @@ different Internet site?":
 
 > The GPL says you must offer access to copy the source code “from the same place”; that is, next to the binaries. However, if you make arrangements with another site to keep the necessary source code available, and put a link or cross-reference to the source code next to the binaries, we think that qualifies as “from the same place”.
 >
-> Note, however, that it is not enough to find some site that happens to have the appropriate source code today, and tell people to look there. Tomorrow that site may have deleted that source code, or simply replaced it with a newer version of the same program. Then you would no longer be complying with the GPL requirements. To make a reasonable effort to comply, you need to make a positive arrangement with the other site, and thus ensure that the source will be available there for as long as you keep the binaries available
+> Note, however, that it is not enough to find some site that happens to have the appropriate source code today, and tell people to look there. Tomorrow that site may have deleted that source code, or simply replaced it with a newer version of the same program. Then you would no longer be complying with the GPL requirements. To make a reasonable effort to comply, you need to make a positive arrangement with the other site, and thus ensure that the source will be available there for as long as you keep the binaries available.
 
 The current GPL FAQ
 ([SourceAndBinaryOnDifferentSites](https://www.gnu.org/licenses/gpl-faq.html#SourceAndBinaryOnDifferentSites)),
 same question:
 
-> Yes. Section 6(d) allows this. However, you must provide clear instructions people can follow to obtain the source, and you must take care to make sure that the source remains available for as long as you distribute the object code
+> Yes. Section 6(d) allows this. However, you must provide clear instructions people can follow to obtain the source, and you must take care to make sure that the source remains available for as long as you distribute the object code.
 
 **No qualified opinion.** The [decisions table](#decisions-required-before-distribution)
 asks the owner and a qualified reviewer whether a network route
@@ -121,10 +124,10 @@ becomes a consumer under the contract.
 a runtime for offline use (issue #46). The runtime saves itself through
 its own service worker at its version path. A course starts it through
 the runtime's frame and never stores runtime files, on its site or in
-the learner's browser. The save panel carries the same runtime and
-source links as a launch control (the full set; under the proposed
-[placement](#source-link-placement) the wording becomes "the full runtime
-and source links"), and links the runtime's offline
+the learner's browser. The save panel carries the full runtime and
+source links (reworded on 2026-12-20 with the
+[placement](#source-link-placement); the meaning is unchanged), and
+links the runtime's offline
 archive, as ordinary downloads. A course's worker saving the runtime is
 not used, and a course copying the runtime onto its own
 site is rejected. When the page is online and sees that a saved version
@@ -169,7 +172,8 @@ review is a legal opinion.
 
 Later on 2026-12-20 the owner approved answers to the open points of the
 [runtime release contract](../design/runtime-release-contract.md), section
-9, decisions 20 to 36. These touch licensing:
+9, decisions 20 to 36, and later decisions 39 and 40. These touch
+licensing:
 
 - Each release carries three source files: the base, a supplement with
   no course file, and the runtime repository at the release commit. The
@@ -194,43 +198,60 @@ Later on 2026-12-20 the owner approved answers to the open points of the
   block removals the project's rules require. Source retention rests on
   the never-delete rule and the weekly check (decision 33).
 - The capture artifact is kept for 90 days with a list of the source
-  files beside the snapshot (decision 34).
+  files beside the snapshot (decision 34). Later on 2026-12-20 the owner
+  decided that the same run uploads the supplement source file as an
+  artifact with the same retention, and that the list links it, the
+  rc.4 base source asset and the repository archive at the capture
+  commit (decision 39).
+- The capture on `main` is warm while GCC is the default, taken after
+  one throwaway GCC build. Its source rows are the same as a normal
+  capture's (decision 40).
 
 The next independent licensing review of the runtime checks each of
 these. No review of them has happened yet.
 
 ## Source link placement
 
-**PROPOSED on 2026-12-20. Awaiting the owner's approval and a recheck
-of the fixes that the independent licensing review asked for.** Until
-both are recorded here, the earlier rule stands: the full source links
-beside each launch control.
+**Decided by the owner on 2026-12-20,** after an independent licensing
+review. The review's fixes were applied before the decision. A recheck of
+those fixes is to follow.
 
 **Why.** Under the earlier rule a course with many editors on one page
 repeated a sentence and five links after every editor. On 2026-12-20 the
 owner asked to "relax this to give the best user experience and still
 meet license obligations".
 
-**Proposal.** On each course page that can start a runtime or the rc.4
+**Decision.** On each course page that can start a runtime or the rc.4
 guest:
 
 - The full links appear once, in a "Source and licences" block of
   visible static HTML: runtime name and exact version, notices page,
   each source file with size and SHA-256, release page and reporting
-  route. It is never in a panel the learner must open.
+  route. It is never in a panel the learner must open, and it sits
+  outside anything a lesson change hides.
 - A "Source and licences" link to the block sits beside the control that
   starts the runtime. With the shared header that is Code runner.
+  Following it never changes the lesson or route.
 - The first-start introduction carries the same links, so they are on
   screen the first time a browser fetches the runtime.
-- A lesson's Build and run carries no links. One short link to the block
-  is allowed.
+- A modal or full-screen view that can start or use the guest carries
+  one short link. A lesson's Build and run needs none. One short link
+  there is allowed.
 - The save panel keeps its full set. The notices page keeps the links in
   the same row as each binary. Both are unchanged.
+- A course page that lacks its block or its link is fixed, or its launch
+  is turned off, for that course. The runtime's binary does not come
+  down for every course.
 
-The [contract, section 5](../design/runtime-release-contract.md#its-own-html),
-the [rc.4 source rules](source-distribution.md#downstream-rc4-source-access)
+This replaces "beside each launch control", also in the condition under
+[Runtime releases](#runtime-releases), which is reworded there. The
+[contract, section 5](../design/runtime-release-contract.md#its-own-html)
+(decisions 37 and 38), the
+[rc.4 source rules](source-distribution.md#downstream-rc4-source-access)
 and the [header design](../header-and-controls.md#source-and-licences)
-carry the wording.
+carry the wording. The demo decision for rc.4 above ("Offer the complete
+source beside Start") concerns the shared demo page, which has one Start
+control. It stays as it is.
 
 **Basis.** This is the project's careful reading. It is not legal advice
 and no lawyer reviewed it. The licence texts tie the source to the place
@@ -252,37 +273,50 @@ beside the control that starts the runtime. It leads to exact links on
 the same page, one step away and reachable by keyboard before any boot.
 The first-start introduction shows them at the first download.
 
+**The FAQ, read again.** On 2026-12-20 at about 23:11 UTC the GPLv2 FAQ
+and the current GPL FAQ were fetched from `www.gnu.org`. Both quotations
+under [Runtime releases](#runtime-releases) match the entry
+SourceAndBinaryOnDifferentSites word for word. Each had dropped its
+final full stop, which is now restored. Three more entries bear on this
+decision:
+
+- GPLv2 FAQ, AnonFTPAndSendSources: "You can make the sources and
+  binaries available on different machines, provided they are equally
+  easy to get to, and provided that you have information next to the
+  binaries saying where to find the sources."
+- Current FAQ, AnonFTPAndSendSources: "No matter what you do, the source
+  should be just as easy to access as the object code, though."
+- Both FAQs, HowCanIMakeSureEachDownloadGetsSource: "As long as you make
+  the source and binaries available so that the users can see what's
+  available and take what they want, you have done what is required of
+  you."
+
+None of them asks for a link at each control. The first two set an ease
+test. The block meets it only because it is one step away, on the same
+page and never in a closed panel. The rule keeps those conditions for
+that reason. The phrase "next to the binaries" appears again. On a long
+page, the header link may be scrolled out of view when a learner uses a
+Build and run far below it. The review judged the page to be the place,
+so the link in the header and the block on the same page meet "next
+to". The FAQ wording does not settle that point either way.
+
 **Margin kept.** The exact links stay on every page in static HTML, not
 only on the notices page. The header link is visible at every width.
 Nothing is hidden in a closed panel. The rc.4 same-site copy stays.
 
-**What the review should check.** Whether one block and one link per
-page meet "next to the object code" for the GPL-2.0-only kernel and the
-LGPL-2.1 libraries as well as GPLv3 section 6(d). Whether a lesson's
-Build and run that starts the runtime needs its own short link. Whether
-the first-start introduction must always show, not only once per
-browser.
-
 **Independent licensing review, 2026-12-20.** A fresh automated review
-checked this proposal at a535438. Verdict: fix first. It found that the
-placement meets the licence texts: one block and one link per page,
-no link on each Build and run, and the first-start links once per
-browser. It asked for these fixes before merge, which are applied in
-the same pull request but not yet rechecked: the new conformance rules
-carry the interim wording; following the header link never changes the
-course's route; a full-screen view that can start the guest carries a
-short link; the block sits outside anything a lesson change hides. Two
-of its points wait for the owner (contract section 9, open 3 and 4). It
-is not a legal opinion. The answers above are recorded here as part of
-the decision once the owner approves.
-
-**What this changes in a recorded decision.** Under [Runtime
-releases](#runtime-releases) the owner made "an exact link to every
-source file beside it" at "each course launch control" a condition of
-the decision. This proposal changes that condition. The owner's approval
-is therefore needed. The demo decision for rc.4 above ("Offer the
-complete source beside Start") concerns the shared demo page, which has
-one Start control. It stays as it is.
+checked the proposal at a535438. Verdict: fix first. It found that one
+block and one header link per page meet the licence texts, that a
+lesson's Build and run needs no link of its own, and that showing the
+first-start links once per browser is enough. It asked for these fixes
+before merge: the new rules carry interim wording until approved;
+following the header link never changes the course's route; a
+full-screen view carries a short link; the block sits outside anything
+a lesson change hides. They were applied at 7a30d73, before the owner's
+decision. The interim wording was removed when the owner decided. A
+recheck of the fixes is to follow. The review is not a legal opinion.
+It could not read the FAQ, which was unreachable from its environment.
+The FAQ was read afterwards, as above.
 
 ## Release source
 

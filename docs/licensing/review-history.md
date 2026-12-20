@@ -1765,9 +1765,13 @@ needs no links. See [Source link placement](decisions.md#source-link-placement).
 
 **Checks.** Read GPLv2 section 3, GPLv3 section 6(d) and LGPL-2.1
 sections 4 and 6 from the Debian copies in `/usr/share/common-licenses`.
-The gnu.org pages, including the FAQ, could not be fetched from the
-drafting environment, so the FAQ wording relied on is the copy already
-quoted in the decisions, as read by the owner on 2026-12-20. Searched
+The FSF FAQ was read later the same day, at about 23:11 UTC, from
+`www.gnu.org`: the GPLv2 FAQ and the current GPL FAQ, entries
+SourceAndBinaryOnDifferentSites, AnonFTPAndSendSources,
+DoesTheGPLAllowDownloadFee and HowCanIMakeSureEachDownloadGetsSource.
+The quotations in the decisions and the contract match word for word,
+except that each had dropped its final full stop. See
+[Source link placement](decisions.md#source-link-placement). Searched
 the guidance, rules, checks and templates for the earlier rule. No
 check in this repository tests placement beside each control. The
 release pipeline checks only the course home page.
@@ -1811,7 +1815,8 @@ obligation registers, and the shell's editor, terminal and runner code.
 It could not fetch the FSF FAQ, because the review environment could
 not reach `www.gnu.org`. It relied on the FAQ wording already quoted in
 the decisions and the contract, and could not check that wording against
-the site. It is not a legal opinion.
+the site. The FAQ was read afterwards and the wording checked (see the
+next entry). It is not a legal opinion.
 
 **Verdict.** Fix first. The placement meets the licence texts: one block
 and one link per page, no link on each Build and run, and the
@@ -1838,3 +1843,42 @@ the supplement source beside the capture artifact (open 4). The review
 also offered two optional margins, not adopted: a link in the lesson's
 status line while the runtime downloads, and showing the first-start
 links again when the pinned version changes.
+
+## 2026-12-20 · Owner decision on source link placement
+
+**Decision.** After the independent review above, with its fixes applied
+at 7a30d73, the owner approved the source link placement. Each course
+page carries the full links once, a link to them sits beside the
+control that starts the runtime, the first-start introduction carries
+them, and a full-screen view that can start the guest carries one short
+link. This replaces "beside each launch control", also in the condition
+of the runtime releases decision. The owner also decided that a course
+page lacking its links is fixed or turned off for that course, and the
+runtime's binary does not come down for every course. See
+[Source link placement](decisions.md#source-link-placement) and contract
+decisions 37 and 38.
+
+**Same day, for the runtime.** The capture run uploads the supplement
+source file as an artifact with the same retention, linked from the
+capture artifact with the base source and the repository archive
+(decision 39). The capture on `main` is warm while GCC is the default
+(decision 40).
+
+**FAQ read again.** At about 23:11 UTC the GPLv2 FAQ and the current GPL
+FAQ were fetched from `www.gnu.org`. The entries read were
+SourceAndBinaryOnDifferentSites, AnonFTPAndSendSources,
+DoesTheGPLAllowDownloadFee, DistributeWithSourceOnInternet,
+DistributingSourceIsInconvenient and
+HowCanIMakeSureEachDownloadGetsSource. The two quotations the owner
+relied on are exact. Each had dropped its final full stop, now restored
+in the decisions and the contract. AnonFTPAndSendSources adds an ease
+test: "equally easy to get to" (GPLv2 FAQ) and "just as easy to access as
+the object code" (current FAQ). The rule keeps the block one step away
+and never in a closed panel for that reason. No entry asks for a link
+at each control. The FAQ does not settle whether a header link meets
+"next to the binaries" for a control far down a long page. The review
+judged that the page is the place.
+
+**Pending.** A recheck of the review's fixes. The next independent
+licensing review of the runtime checks decisions 20 to 40. Still open:
+the Debian snapshot host for build-only tools (contract section 9).

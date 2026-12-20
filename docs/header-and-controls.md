@@ -28,7 +28,7 @@ subtitle, and the shared controls in this order:
    dark.
 
 A course that runs a guest whose licences need source links also carries a
-**Source and licences** link right after Code runner (proposed, see
+**Source and licences** link right after Code runner (see
 [Source and licences](#source-and-licences)).
 
 For a course that pins a runtime, a complete offline copy is the
@@ -147,7 +147,6 @@ header or from Run.
 - For a course that runs a guest whose licences need source links, the
   same links as the page's source block, as plain `<a href>` links, under
   the heading "Source and licences". They count in addition to the block.
-  This item is proposed (see [Source and licences](#source-and-licences)).
 - Actions: **Back to lesson** and **Runner settings**. Escape acknowledges and
   closes. A backdrop click does nothing. It never expires.
 - Focus starts on the heading so a short screen starts at the explanation;
@@ -162,11 +161,9 @@ header or from Run.
 
 ## Source and licences
 
-PROPOSED on 2026-12-20, awaiting the owner's approval and a recheck of
-the fixes that the independent licensing review asked for
-([decisions](licensing/decisions.md#source-link-placement)). Until both
-are recorded, follow the earlier rule: the full links beside each launch
-control. This section's rules apply in addition to it until then.
+The owner decided this layout on 2026-12-20
+([decisions](licensing/decisions.md#source-link-placement)). It replaces
+the earlier rule of full links beside each launch control.
 
 A course that runs a Linux guest, or any guest whose licences need
 source links, shows those links once per page, not after every editor.
@@ -340,7 +337,7 @@ lspci --help
   interrupted download, a newer release, a restart and a removal.
 - Manuals: absent without references; content changes with the lesson; the
   terminal receives the exact command; copyable text without a terminal.
-- Source and licences (proposed): from a deep lesson link, activate the
+- Source and licences: from a deep lesson link, activate the
   header link before Linux starts and again while a program runs. Each
   time the lesson and route stay the same, and the block is in view and
   has focus. In each full-screen view that can start the guest, the short
