@@ -1361,3 +1361,98 @@ Run 50506544803 ran once from the `feature/rc6-build` branch at commit
 two digests. Any later capture must run from protected `main` and wait for
 the owner's approval in the `release` environment. A later capture produces
 new hashes, which need a new review and new publisher pins.
+
+## 2026-12-19 · Release on merge
+
+The owner chose on 2026-12-19 to make the merge of a reviewed pull request
+to `main` the only approval for a release. The
+[release pipeline](../../platform/release/README.md) builds, checks,
+publishes and verifies the pair after the push checks pass. It uses no
+`release` environment approval, no workflow inputs and no copied hashes.
+Nobody sees the exact file bytes before they are public. The owner
+accepted this.
+
+A release is now a change to `platform/release/manifest.json` and a notes
+template. Licensing review, the independent review and any owner decision
+must be complete in the pull request before the merge. The pipeline
+still checks that the embedded source matches the standalone source,
+that the bundle carries its notices and licence texts, that the lessons
+match the course's reviewed `course.sha256` on the course's `main`, and
+that the notes keep the trusted-code and secrets warnings and the
+digests. If any definite check fails after publication, it withdraws the
+bundle and keeps the source. If GitHub does not answer for a minute, it
+fails and withdraws nothing.
+
+Main is protected by a ruleset with no required approvals and only the
+`preflight` check required. Tags have no protection. Anyone with write
+access can therefore publish. The pipeline is mock-tested only. RC.6 and
+earlier releases keep their own workflows and decisions.
+
+A second independent review of 96f0bb2 found that a writer could publish
+the tag during the build and have the real run accept that release. The
+pipeline now attests both file digests with GitHub artifact attestations
+before publication, from the publish job only. The build job runs course
+code and cannot attest. A run that built a pair fails and changes nothing
+if the tag or a published release already exists. A run that only verifies
+an earlier release also checks its attestation, so a release published by
+hand never passes. Consumers verify the attestation instead of looking for
+a successful run. Cancellation, a download outage or no answer from GitHub
+no longer withdraws the bundle. Its source was published in the same
+change and stays beside it. The plan now checks the course home page rule
+and that the course's shared harness commit is on `main` before the build.
+This is still mock-tested only. The attestation step has not run against
+GitHub. The independent licensing review for each release is unchanged.
+
+A third independent review of 2571cc5 and an end-to-end simulation found
+that shared could publish a pair that C Foundry refuses, and so burn a tag.
+Before it attests, the publish job now runs C Foundry's own checks on the
+pair. Every inventory row must be where C Foundry looks for it, as a
+regular file with the listed digest. The guest notices page must be listed.
+The shared source row must be in `source.tar` with its digest, and shared
+Pages must serve it directly. `source.tar` must be a tar, and every path
+must be in safe normal form. This matters for source access: C Foundry
+deploys only while shared Pages serves the complete source that the bundle
+lists. The [README](../../platform/release/README.md#contract-with-c-foundry)
+now lists the contract in one place. Consumers verify the attestation with
+the exact certificate identity of `release.yml` on `main`, not a prefix
+match. A second run for the same commit now verifies the release an
+earlier run published, instead of reporting an incident. A course home
+page over 1 MiB is refused with a clear message. The entry above said a
+release published by hand never passes. That was wrong for C Foundry. The
+attestation binds the files to a commit on `main`, not to a release, so a
+hand-published copy of attested files passes C Foundry's check. Only bytes
+the pipeline built from `main` can be deployed. Two attested pairs can
+exist for one commit if a run died after attesting. This is still
+mock-tested only. The Pages check and the new verify command have not run
+against GitHub. The owner's review of this change and the open branch
+protection finding are pending. The independent licensing review for each
+release is unchanged.
+
+On 2026-12-19 a fourth independent review of 406c5c0 and a sandbox run on
+GitHub led to these changes. A refused redirect or an unexpected status
+on the public download no longer withdraws the bundle. It is retried and
+then counts as no answer, so a new GitHub download host cannot use up a
+tag. Only a complete download with the wrong bytes is definite. The
+inventory must now list the licence texts, the added notices page, the
+source supplement and `linux/release.mjs`, not only carry them in the
+bundle. C Foundry requires the same rows, so a builder fault cannot leave
+them off the deployed site. The tag must use ASCII digits without leading
+zeros, as C Foundry's rule does. A re-check of a published release now
+requires the notes that publish renders for the downloaded files, from
+the template at the tagged commit, so the trusted-code and secrets
+warnings cannot be dropped. The README now recommends "Re-run failed
+jobs", which reuses the attested pair. "Re-run all jobs" before
+publication builds and attests a second pair. An attestation check that
+does not pass while verifying an earlier run's release is no longer
+reported as an incident, because `gh` fails the same way during an
+outage. The README now describes what the sandbox showed. Re-running
+the checks run makes a building release run fail at stage, and the run
+it starts publishes. Two quick pushes can skip one run. Cancelling a run
+may not stop a publication. An unprotected `main` fails every run. The
+sandbox used a synthetic bundle and substituted repository names. The
+real build, the real pins and "Re-run failed jobs" have not run on
+GitHub. The owner's review of this change is pending. The independent
+licensing review for each release is unchanged.
+On 2026-12-20 a fifth review found that a ruleset now blocks updating
+and deleting `v*` tags, so the README now says that a stray tag uses up
+its version and gives the build job's timeout instead of a build time.

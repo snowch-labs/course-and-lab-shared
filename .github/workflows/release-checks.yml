@@ -31,6 +31,8 @@ jobs:
           python3 -B -m unittest discover -s platform/rc6-publish
           bash -n platform/rc6-build/capture.sh
           python3 -B -m unittest discover -s platform/rc6-build
+          python3 -B -m unittest discover -s platform/release
+          bash -n platform/release/build.sh
           node --check platform/experiments/rc6/isolation.cjs
           node --test platform/experiments/rc5-profile/*.test.mjs platform/experiments/rc6/*.test.*
   scope:
@@ -53,7 +55,7 @@ jobs:
             git diff --no-renames --name-only -z "$BASE" HEAD > "$RUNNER_TEMP/changed"
             while IFS= read -r -d '' path; do
               case "$path" in
-                .github/workflows/*|pages/*|platform/rc4-publish/*|platform/rc6-publish/*|platform/rc6-build/*|platform/fast-ci/*|platform/fast-release/*|platform/experiments/*|platform/distribution/*|platform/corrections/*|platform/source-release/*|platform/binary-release/*|platform/correspondence/*|platform/profiles/*|platform/c-dev/*|templates/browser-linux/*|templates/minimal-lab/tests/package*.json|LICENSE)
+                .github/workflows/*|pages/*|platform/rc4-publish/*|platform/rc6-publish/*|platform/rc6-build/*|platform/release/*|platform/fast-ci/*|platform/fast-release/*|platform/experiments/*|platform/distribution/*|platform/corrections/*|platform/source-release/*|platform/binary-release/*|platform/correspondence/*|platform/profiles/*|platform/c-dev/*|templates/browser-linux/*|templates/minimal-lab/tests/package*.json|LICENSE)
                   production=true ;;
               esac
             done < "$RUNNER_TEMP/changed"
