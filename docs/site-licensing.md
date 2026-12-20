@@ -25,8 +25,9 @@ the interface. Individual guest and emulator terms still apply.
 See [Pages assembly and verification](../pages/README.md).
 
 For rc.1 or rc.2, [identify your version and check the correction status](licensing/historical-source.md).
-If you received an earlier release, you can
-[request corresponding source or report a concern](licence-compliance-and-remediation.md#report-a-concern).
+Source is offered as a download beside each release. If you cannot find
+the source for a release you received,
+[report it](licence-compliance-and-remediation.md#report-a-concern).
 Include the version or original download address if you have it.
 Use the private contact for personal information. A later build cannot
 supply matching source for a different version automatically.

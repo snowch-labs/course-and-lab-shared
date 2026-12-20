@@ -104,7 +104,7 @@ releases remain withdrawn. The UTF-8 lab works independently.
 
 ## Licence
 
-[Report a licence concern or request missing source](docs/licence-compliance-and-remediation.md#report-a-concern).
+[Report a licence concern or missing source](docs/licence-compliance-and-remediation.md#report-a-concern).
 See [licences and source access](docs/site-licensing.md) and the
 [compliance and remediation policy](docs/licence-compliance-and-remediation.md).
 The [licensing due diligence record](docs/licensing/due-diligence.md)

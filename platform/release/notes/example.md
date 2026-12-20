@@ -28,4 +28,4 @@ State only measurements of this release, with how they were taken.
 
 Use trusted code only. The guest contains cloned machine state. Keep secrets and sensitive work out of it.
 
-[Shared revision](https://github.com/snowch-labs/course-and-lab-shared/tree/{{revision}}) · [Course revision](https://github.com/{{course_repository}}/tree/{{course}}) · [Report a concern or request source](https://github.com/snowch-labs/course-and-lab-shared/blob/{{revision}}/docs/licence-compliance-and-remediation.md)
+[Shared revision](https://github.com/snowch-labs/course-and-lab-shared/tree/{{revision}}) · [Course revision](https://github.com/{{course_repository}}/tree/{{course}}) · [Report a concern or missing source](https://github.com/snowch-labs/course-and-lab-shared/blob/{{revision}}/docs/licence-compliance-and-remediation.md)

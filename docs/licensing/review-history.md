@@ -1474,6 +1474,25 @@ still tells readers to check digests against a review record. The review
 is automated and is not a legal opinion. Merging this change is the
 owner's decision to publish.
 
+On 2026-12-20 the owner asked to reword the invitation on the licensing
+page. It said that anyone who received an earlier release could request
+corresponding source. An independent automated review of the runtime
+release contract had noted that this reads like an open-ended offer. The
+page now says that source is offered as a download beside each release
+and asks readers to report source they cannot find. The reporting route, the
+rc.1 and rc.2 corrections and every source download are unchanged. The
+owner also asked for the same change on the policy page and in the link
+labels. They now say "report missing source". That covers the policy
+page, the site's landing page and demo page, the README, the due
+diligence page and the release notes example. Four places keep the old
+words. The page for rc.1 and rc.2 recipients keeps them because that
+correction was a specific commitment. The published RC.6 and RC.7 notes
+and the rc.3 assembly script are records of what was released. An independent automated review of this
+change found that no past release relied on the invitation or on a
+written offer. It advised against a sentence saying that the page makes
+no offer of source on request, because the rc.1 and rc.2 page and the
+incident duties still stand. That sentence was removed.
+
 On 2026-12-20 an independent automated review checked the notes and
 manifest for v0.1.0-rc.8 against the course build at 2110b8b and found
 nothing blocking. RC.8 fixes the clean snapshot option, which in RC.7
