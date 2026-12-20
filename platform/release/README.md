@@ -77,7 +77,8 @@ sandbox.
    run only verifies it. Before a build it also checks what C Foundry would
    refuse about the course: the home page rule in the contract below, and
    that the shared revision the course pins as `REV` in its `build.py` is
-   on shared `main`. A build takes about 75 minutes, so these fail early.
+   on shared `main`. The build job may run for up to 75 minutes, its
+   timeout, so these fail early.
 2. **build** (`contents: read`) checks out this commit as the shared
    runtime and the course at `course.revision`. Before it runs any course
    code, it checks that `site/` at the course revision matches the course's
@@ -195,8 +196,12 @@ A run never touches another release, and never moves or reuses a published tag.
   appears while this run attests its own pair. The run fails, changes
   nothing and says "Find out who did it".
 - A tag without a published release stops the run. Check where it came from.
+  The tag ruleset below blocks deleting or moving a `v*` tag. So that
+  version is used up. Release under a new tag in a new pull request.
 - While `manifest.json` names a release that is not published yet, every
-  merge to `main` starts a new build of about 75 minutes. The older run
+  merge to `main` starts a new build. The build job may run for up to
+  75 minutes, its timeout. The RC.6 capture job took about 5 minutes on
+  GitHub, on 2026-12-19 in run 50506544803. The older run
   then stops with "main has moved on", because only the head of `main`
   may build. If merges come faster than a build, the release never
   publishes. Hold other merges until the release is published. The run
@@ -271,16 +276,24 @@ Merging is now the approval, so this matters. Ruleset 29595369
   requires linear history.
 - It has no bypass actors. There is no classic branch protection.
 
+Ruleset 30007117 "Protect release tags", read on 2026-12-20, covers `v*`
+tags. It blocks updating and deleting them and has no bypass actors. It
+allows creating them. So no one can move a release tag to another
+commit. Withdrawal, deleting a draft and publication are not affected.
+Withdrawal deletes an asset, not a tag. Publication creates the tag.
+Publication under this ruleset has not yet run on GitHub.
+
 Weak points:
 
 - With zero approvals, anyone with write access can merge their own pull
   request and so publish a release.
 - Only `preflight` is required. The release tests in `rc6-local-tests` do
   not block a merge, but a failure blocks the release.
-- No ruleset covers tags. Anyone with write access can create, move or
-  delete a tag, including a release tag. The pipeline checks the tag
-  only when it runs.
-- Repository admins can change or turn off the ruleset.
+- Anyone with write access can create a `v*` tag. A stray tag can never
+  be deleted, so its version is used up. So is the version of a release
+  deleted after publication, because its tag stays. Release under a new
+  tag.
+- Repository admins can change or turn off the rulesets.
 - Anyone with write access can start the workflow by hand. It can only
   release what `main` already says.
 

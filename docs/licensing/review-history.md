@@ -1453,3 +1453,6 @@ sandbox used a synthetic bundle and substituted repository names. The
 real build, the real pins and "Re-run failed jobs" have not run on
 GitHub. The owner's review of this change is pending. The independent
 licensing review for each release is unchanged.
+On 2026-12-20 a fifth review found that a ruleset now blocks updating
+and deleting `v*` tags, so the README now says that a stray tag uses up
+its version and gives the build job's timeout instead of a build time.
