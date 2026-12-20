@@ -139,8 +139,8 @@ On 2026-12-19 the owner made the merge of a reviewed pull request to
 `main` the only approval for a release by the
 [release pipeline](../../platform/release/README.md). See the
 [history](review-history.md#2026-12-19--release-on-merge). The pipeline
-published v0.1.0-rc.7 and v0.1.0-rc.8 this way on 2026-12-20. rc.8 was
-the latest on 2026-12-20.
+published v0.1.0-rc.7, v0.1.0-rc.8 and v0.1.0-rc.9 this way on
+2026-12-20. rc.9 was the latest on 2026-12-20.
 
 The [decisions table](#decisions-required-before-distribution) asks for
 a reviewed digest before distribution. For these releases nobody sees
@@ -154,7 +154,7 @@ and give the web inventory's digest, which is not attested separately.
 Release notes can be edited later, so the attestation is the record to
 rely on. It does not show that anyone reviewed those bytes, or that they
 are complete or meet the licences. A manifest may pin digests under
-`expect`. Neither rc.7 nor rc.8 did.
+`expect`. None of rc.7, rc.8 and rc.9 did.
 
 ## Retiring superseded versions
 
