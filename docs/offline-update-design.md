@@ -232,7 +232,8 @@ One Course status section and one primary action at a time:
 | Transfer running or paused | Stage, progress and any error. Cancel download, or Resume download in this tab |
 | Verified replacement ready | "Update ready". Restart to update, with Later |
 | Metadata check failed | The failure, verified availability unchanged. Retry |
-| Online, and the saved runtime version was withdrawn for a rights reason | Why the saved copy will not start. Update offline copy to the current version |
+| Online, and the saved runtime version was withdrawn for a rights reason | Why the saved copy will not start. Update offline copy to the version the course pins. If the course still pins the withdrawn version, no update is available until the course is updated |
+| Online, and the saved runtime version was retired only because a newer one exists | "Update available". The saved copy keeps running. Update offline copy, never forced |
 
 The badge on the Offline control follows the same state; see the
 [header and controls design](header-and-controls.md#status-badge). Remove
@@ -242,8 +243,9 @@ For a course that pins a runtime, the panel beside **Save offline
 copy** also carries the same runtime and source links as a launch
 control
 ([runtime release contract, section 5](design/runtime-release-contract.md#its-own-html)),
-and the runtime's offline archive, as ordinary download links. A page cannot fetch
-release assets, so these are links, not part of the saved copy. Remove
+and the runtime's offline archive, as ordinary download links. A page
+cannot fetch release assets, so these are links, not part of the saved
+copy. A runtime update always moves to the version the course pins. Remove
 offline copy deletes the course's own caches. It does not delete the
 runtime's saved copy, which other courses on the origin may use.
 

@@ -110,11 +110,17 @@ its own service worker at its version path. A course starts it through
 the runtime's frame and never stores runtime files, on its site or in
 the learner's browser. The save panel carries the same runtime and
 source links as a launch control, and links the runtime's offline
-archive, as ordinary downloads. A course's worker saving
-the runtime is not used, and a course copying the runtime onto its own
+archive, as ordinary downloads. A course's worker saving the runtime is
+not used, and a course copying the runtime onto its own
 site is rejected. When the page is online and sees that a saved version
 was withdrawn for a rights reason, it does not start that copy. Offline,
-the copy keeps working until the next online visit. The contract adds,
+the copy keeps working until the next online visit. An update moves to
+the version the course pins. If the course still pins a withdrawn
+version, the page says that no update is available until the course is
+updated. A saved version retired only because a newer one exists keeps
+running, and the update is offered, not forced. The runtime's address
+is one setting, `runtime_url` in the course's `runtime.json`. The
+contract adds,
 from the review on #46, that Repair and Update never fetch a retired or
 suspended version. See the contract, section 3, "Offline copies". An
 automated licensing review compared the options before the decision. An

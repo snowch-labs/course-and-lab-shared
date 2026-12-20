@@ -1699,9 +1699,9 @@ saved version was withdrawn for a rights reason, it does not start the
 saved copy and offers the update. Offline, the copy keeps working until
 the next online visit, because the page cannot know. The runtime's
 address is one setting. The contract adds, from the review on #46, that
-Repair and Update never fetch a retired or suspended version. Still
-open: the setting's name (the draft uses `base` in `runtime.json`) and
-which version an update moves to.
+Repair and Update never fetch a retired or suspended version. The owner
+later named the setting and decided which version an update moves to
+(below).
 
 The contract also records the storage facts measured on 2026-12-20, the
 owner's decisions from `runtime-linux` pull requests #2 and #3, the
@@ -1731,6 +1731,16 @@ keep `status.json` dependable, and clearer labels for untested facts. It
 is not a legal opinion. The five fixes and the seven recommendations
 were applied in the same pull request, before merge.
 
+Later on 2026-12-20 the owner decided the three points the amendment
+had left open (issue #46). A saved version retired only because a newer
+one exists keeps running, and the update is offered, not forced. An
+update moves to the version the course pins. If a version withdrawn for
+a rights reason is still pinned, the page says that no update is
+available until the course is updated. The address setting is named
+`runtime_url`, not the draft's `base`. Still open: what the page shows
+for a version suspended, or retired for another reason, when the reason
+is not rights.
+
 Still open for a qualified opinion (contract section 9, question 6):
 whether a copy kept in a learner's browser at the learner's request is
 a further distribution, and whether it matters whose code makes it; if
@@ -1738,6 +1748,6 @@ so, whether the source links offered at the moment of saving are
 enough; what the project owes holders of saved copies if source is
 removed under the incident exception, when it can reach them only
 through `status.json`; and whether the project's page may refuse to
-start a saved copy withdrawn for a rights reason. Not
-tested: phones, Safari persistence across restarts, slow links and many
-learners saving at once from one network address.
+start a saved copy withdrawn for a rights reason. Not tested: phones,
+Safari persistence across restarts, slow links and many learners saving
+at once from one network address.

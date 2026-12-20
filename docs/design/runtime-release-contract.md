@@ -20,7 +20,9 @@ of this amendment, at 8a877c7, found nothing that needs a design change.
 It asked for five wording fixes and recommended seven more. All were
 applied in the same pull request (see the
 [review history](../licensing/review-history.md)). It is not a legal
-opinion.
+opinion. The owner then decided the three points the amendment had left
+open: ordinary retirement, what an update moves to, and the name of the
+address setting (section 9, decisions 17 to 19).
 
 The owner decided on 2026-12-20 to use one repository per runtime.
 Courses become lessons only and pin a runtime version. This repository
@@ -265,8 +267,9 @@ Rules:
    under `<runtime>/<version>/`. It follows today's rule 8: relative, no
    `..`, `.` or empty part, no trailing slash, no repeats, and no path is
    also the folder of another. A course forms a Pages row's URL as
-   `base` (section 5) followed by the row's path inside the version
-   folder, that is, the path without its leading `<runtime>/<version>/`.
+   `runtime_url` (section 5) followed by the row's path inside the
+   version folder, that is, the path without its leading
+   `<runtime>/<version>/`.
 2. A source row has a `url`:
    `https://github.com/snowch-labs/<runtime>/releases/download/<tag>/<file>`,
    with this release's tag. Each file name appears once.
@@ -453,16 +456,17 @@ review still applies.
 ### The runtime's address
 
 On 2026-12-20 the owner decided that a runtime's address is a single
-setting, not an assumed sibling path (#46). A course reads the runtime's
-base address from one place. This draft names it `base` in
-`runtime.json` (section 5). The name is open (section 9). Nothing else in a course, the runtime, the release checks or the browser
-tests may build a runtime or source address from a fixed path, such as
-a sibling folder on the same host. The runtime's own files refer to each
-other by relative address inside the runtime site. The snapshot binding
-in `profile-data.mjs` is written from the same base when the snapshot is
+setting, not an assumed sibling path (#46), and named it `runtime_url`
+(section 9, decision 19). A course reads the runtime's address from one
+place, `runtime_url` in its `runtime.json` (section 5). Nothing else in
+a course, the runtime, the release checks or the browser tests may build
+a runtime or source address from a fixed path, such as a sibling folder
+on the same host. The runtime's own files refer to each other by
+relative address inside the runtime site. The snapshot binding in
+`profile-data.mjs` is written from the same address when the snapshot is
 captured.
 
-Today the base is `https://snowch-labs.github.io/<runtime>/<version>/`.
+Today `runtime_url` is `https://snowch-labs.github.io/<runtime>/<version>/`.
 A later move to one subdomain per course is a separate decision. With
 one setting it is a configuration change and a new snapshot capture,
 not a redesign. The owner's comment on #46 lists the expected effects of
@@ -537,13 +541,20 @@ passes them to the network, so that start fails offline (section 5).
 **Withdrawn versions.** When the page is online, the frame reads
 `status.json` before it starts a saved copy. If the version was
 withdrawn for a rights reason, it does not start the saved copy. The
-course page says why and offers to update to the current version. Which
-version that is, and what the page says when the course still pins the
-withdrawn version, is open (section 9). Offline, the page cannot read `status.json`, so the saved copy
-keeps working until the next online visit. The decision covers rights
-withdrawals only. A saved copy of a version retired or suspended for
-another reason is not stopped. What the page tells the learner then is
-open (section 9).
+course page says why. An update always moves to the version the course
+pins, because a learner only runs a runtime the course was tested with.
+If the course now pins another version, the page offers that update. If
+the course still pins the withdrawn version, nothing may be fetched, and
+the page explains that no update is available until the course is
+updated. Offline, the page cannot read `status.json`, so the saved copy
+keeps working until the next online visit.
+
+The block covers rights withdrawals only. A saved copy of a version
+retired or suspended for another reason is not stopped. When a saved
+version is retired only because a newer one exists, the page offers the
+update and the saved copy keeps running. The update is not forced. What
+the page tells the learner about a version suspended, or retired for
+another reason, is open (section 9).
 
 The block, and every hash check before a start, are choices of the
 project's own frame and worker, which are MIT files and not part of any
@@ -720,7 +731,7 @@ and without signing in.
   one run of text;
 - the runtime name and exact version;
 - beside each launch control: a link to the notices page,
-  `index.html` at the runtime's `base` (today
+  `index.html` at the runtime's `runtime_url` (today
   `https://snowch-labs.github.io/<runtime>/<version>/index.html`), a link
   to each source file at its release-asset URL with size and SHA-256,
   under "Complete corresponding source for exactly this version", and a
@@ -769,17 +780,18 @@ apply.
       "tag": "runtime-linux-v0.2.0-rc.1",
       "commit": "<40 hex digits>",
       "inventory_sha256": "<64 hex digits>",
-      "base": "https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.1/"
+      "runtime_url": "https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.1/"
     }
   ]
 }
 ```
 
 The course keeps this as `runtime.json` and its deploy copies it to the
-site root. `base` is the runtime's address, ending in `/`, the single
-setting in section 3. A course reads the runtime's address only from
-`base`. The file changes only in a reviewed pull request, because a new pin
-changes what the course distributes (review finding 9). No workflow
+site root. `runtime_url` is the runtime's address, ending in `/`, the
+single setting in section 3. A course reads the runtime's address only
+from `runtime_url`. The file changes only in a reviewed pull request,
+because a new pin changes what the course distributes (review
+finding 9). No workflow
 changes a pin.
 
 ### What the course checks
@@ -796,8 +808,8 @@ On every pull request, before every deploy and weekly:
      --source-ref refs/heads/main --source-digest <commit> --deny-self-hosted-runners
    ```
 
-4. Pages serves every Pages row of that version under `base` with
-   status 200, no redirect and the listed bytes. Every source file
+4. Pages serves every Pages row of that version under `runtime_url`
+   with status 200, no redirect and the listed bytes. Every source file
    downloads anonymously with the listed bytes.
 5. The static HTML rules hold.
 6. The course's `site/` holds no forbidden file.
@@ -1138,8 +1150,9 @@ issue #46:
    "Offline copies").
 5. If the page is online and sees that the saved version was withdrawn
    for a rights reason, it does not start the saved copy. It explains
-   why and offers to update to the current version. Offline, the saved
-   copy keeps working until the next online visit.
+   why and offers to update to the version the course pins (decision
+   18). Offline, the saved copy keeps working until the next online
+   visit.
 6. A save asks for persistent storage. A course offers export and import
    of learner work and progress as a file. The offline panel says what
    clearing site data removes ([offline design](../offline-update-design.md)).
@@ -1164,7 +1177,7 @@ build, in `runtime-linux` pull request #2:
     `complete-corresponding-source.tar.gz`. Same bytes, same name.
 
 On 2026-12-20 the owner decided five of the six points in `runtime-linux`
-pull request #3, in a comment there. The sixth is open (question 4):
+pull request #3, in a comment there. The sixth is open (question 2):
 
 12. Course logic stays out of the runtime. The runtime offers the
     compilers. Each course decides when to use which, so files such as
@@ -1180,6 +1193,19 @@ pull request #3, in a comment there. The sixth is open (question 4):
     reviewed SHA-256 (section 2, "Snapshot").
 16. The copies of `tcc`, `stdio.h` and `session` in the guest's host
     folder are removed before the state is saved.
+
+On 2026-12-20 the owner decided the three points the amendment had left
+open, in issue #46:
+
+17. Ordinary retirement. When a saved version is retired only because a
+    newer one exists, the page offers the update and the saved copy
+    keeps running. The update is not forced.
+18. An update moves to the version the course pins. A learner only runs
+    a runtime the course was tested with. If a version is withdrawn for
+    a rights reason and the course still pins it, the page explains that
+    no update is available until the course is updated.
+19. The address setting is named `runtime_url`, not `base`. It stays in
+    the course's `runtime.json` (section 5).
 
 The earlier points for the owner were decided. On 2026-12-20 the owner
 decided that the rc.1 and rc.2 page also says "report missing source",
@@ -1203,20 +1229,15 @@ with the rc.4 release file kept as the source.
 From issue #46:
 
 1. What the page tells a learner whose saved copy is of a version
-   retired or suspended for a reason other than rights, and whether it
-   offers the update. For a version suspended after a source failure,
-   whether the page shows that notice.
-2. Whether "the current version" in decision 5 is the version the course
-   pins now or the newest hosted version, when the course has not yet
-   moved its pin. If the course still pins the withdrawn version,
-   nothing may be fetched. The page then says that the runtime is
-   unavailable until the course moves its pin.
-3. The name and place of the single address setting. This draft uses
-   `base` in `runtime.json`.
+   suspended, or retired for a reason other than a newer version, when
+   the reason is not rights, and whether it offers the update. For a
+   version suspended after a source failure, whether the page shows the
+   correction notice. Decision 17 covers a version retired only because
+   a newer one exists.
 
 From `runtime-linux` pull request #3:
 
-4. The TinyCC header. The snapshot's TinyCC has a one-line `stdio.h`
+2. The TinyCC header. The snapshot's TinyCC has a one-line `stdio.h`
    that declares only `puts`. The owner wants both GCC and TinyCC
    offered on every C Foundry lesson, to compare their speed, which that
    header cannot do. A feasibility test comes first: can the snapshot's
@@ -1226,30 +1247,30 @@ From `runtime-linux` pull request #3:
 
 Contract gaps found in `runtime-linux` pull requests #2 and #3:
 
-5. The notices page path. The RC.4 tree has its own `index.html`, which
+3. The notices page path. The RC.4 tree has its own `index.html`, which
    links to a source path that does not exist on a runtime site.
    Replace it or move it.
-6. Hard links. 132 files in the tree are hard links. The row format
+4. Hard links. 132 files in the tree are hard links. The row format
    assumes plain files. Say how the Pages and archive steps store them.
-7. Redirect hosts. Release downloads now also redirect to
+5. Redirect hosts. Release downloads now also redirect to
    `objects.githubusercontent.com`. The contract names no host list.
-8. The supplement's source file. RC.7's `source-supplement.tar` also
+6. The supplement's source file. RC.7's `source-supplement.tar` also
    holds course files. Say what a runtime-only supplement source file
    contains.
-9. Build inputs that can disappear, such as Debian's TinyCC package and
+7. Build inputs that can disappear, such as Debian's TinyCC package and
    the pinned GCC image. Say where they are kept.
-10. Restore is same-origin only. The loader restores only when the page
-    and the runtime share an origin. Sections 2 and 5 do not say so. It
-    matters for a later move to subdomains.
-11. Loopback is not bound. The loader restores from any 127.0.0.1
-    folder. That suits the offline archive but is not written down.
-12. "The loader module". A page imports `runtime.mjs`, which imports
+8. Restore is same-origin only. The loader restores only when the page
+   and the runtime share an origin. Sections 2 and 5 do not say so. It
+   matters for a later move to subdomains.
+9. Loopback is not bound. The loader restores from any 127.0.0.1
+   folder. That suits the offline archive but is not written down.
+10. "The loader module". A page imports `runtime.mjs`, which imports
     `loader.mjs`. Both carry the directions comment. Section 2 names one
     module.
-13. Spike test 2 on the real path. Migration step 4 repeats test 1 on
+11. Spike test 2 on the real path. Migration step 4 repeats test 1 on
     the real paths. Whether it should also repeat test 2 with the real
     capture.
-14. The snapshot's component must list every guest component, the
+12. The snapshot's component must list every guest component, the
     supplement and the runtime repository's capture files at the
     release commit as its source (section 2). The inventory work has to
     do this.
@@ -1260,10 +1281,10 @@ carried by digest.
 
 Found in the review of this amendment:
 
-15. Pages row paths. Rule 1 gives a Pages row a path from
+13. Pages row paths. Rule 1 gives a Pages row a path from
     `https://snowch-labs.github.io/`, and a course forms the row's URL
-    from `base`. Say how rows are written if a version is hosted under
-    another address.
+    from `runtime_url`. Say how rows are written if a version is hosted
+    under another address.
 
 ### For the licensing review and a qualified opinion
 
