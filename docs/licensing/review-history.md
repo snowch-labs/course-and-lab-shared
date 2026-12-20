@@ -1473,3 +1473,15 @@ and has no entry for releases by the pipeline. C Foundry's OFFLINE.md
 still tells readers to check digests against a review record. The review
 is automated and is not a legal opinion. Merging this change is the
 owner's decision to publish.
+
+On 2026-12-20 the owner asked to reword the invitation on the licensing
+page. It said that anyone who received an earlier release could request
+corresponding source. An independent automated review of the runtime
+release contract had noted that this reads like an open-ended offer. The
+page now says that source is offered as a download beside each release,
+asks readers to report source they cannot find, and says that it makes
+no separate offer to supply source on request. The reporting route, the
+rc.1 and rc.2 corrections and every source download are unchanged. The
+policy page, the release notes and the page for earlier recipients still
+use the words "request source". The owner has not yet decided whether to
+change those.
