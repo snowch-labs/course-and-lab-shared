@@ -1456,3 +1456,20 @@ licensing review for each release is unchanged.
 On 2026-12-20 a fifth review found that a ruleset now blocks updating
 and deleting `v*` tags, so the README now says that a stray tag uses up
 its version and gives the build job's timeout instead of a build time.
+
+On 2026-12-20 an independent automated review checked the notes and
+manifest for v0.1.0-rc.7 against the course build at 5b98be0 and found
+nothing blocking. It is the first release by the pipeline. The notes
+keep the source download, the notices and relinking statement, both
+warnings and the link for concerns and source requests. After the
+review, the notes name where the base source and the supplement sit and
+point to the supplement's README for rebuilding, relinking and replacing
+components. They no longer say that OFFLINE.md describes rebuilding, and
+they say that the release reports no new measurements. The manifest pins
+no digests, because this is the first build of this pair. The guest
+design is the one reviewed for RC.6. Two follow-ups remain open. The
+decisions record still asks for a reviewed digest before distribution
+and has no entry for releases by the pipeline. C Foundry's OFFLINE.md
+still tells readers to check digests against a review record. The review
+is automated and is not a legal opinion. Merging this change is the
+owner's decision to publish.
