@@ -639,9 +639,11 @@ the network route satisfies every licence, particularly GPLv2 §3.
 
 For the owner:
 
-1. The existing invitation in site-licensing.md, lines 28 and 29, reads
-   like an open-ended offer of source for any earlier release. Keep it,
-   reword it, or limit it in time. This contract does not change it.
+1. Whether the policy page, the navigation label and the release notes
+   template should stop saying "request source". The owner decided to
+   reword the invitation in site-licensing.md, which read like an
+   open-ended offer of source for any earlier release. Pull request #41
+   does that. Those other places still use the words.
 
 For the licensing review and a qualified opinion:
 
@@ -649,7 +651,8 @@ For the licensing review and a qualified opinion:
    "the same place" for the kernel (GPL-2.0-only), glibc and TinyCC
    (LGPL-2.1) (decisions.md, line 65). The FSF FAQ supports it. It is
    not a licence term.
-2. How long the existing invitation binds the project.
+2. How long the earlier invitation binds the project for releases made
+   while it stood.
 3. Who distributes when a course page causes a runtime on another path
    to be fetched, including by pages that are not known consumers.
 4. Whether section 5's boundary, lesson text and source allowed and
