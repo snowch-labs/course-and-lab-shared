@@ -62,9 +62,14 @@ called? Rules OU-3 and REL-12.
 
 Rule 5 of the release pipeline checks only `site/index.html`. The
 [source rules](licensing/source-distribution.md#downstream-rc4-source-access)
-and section 5 of the contract ask for them beside each launch control on
-every page that starts the runtime. Chapter pages pass today's check
-and would fail the contract's.
+and section 5 of the contract ask for them on every page that starts the
+runtime. Chapter pages pass today's check and would fail the contract's.
+
+Where on the page: a change proposed on 2026-12-20 puts the full links
+once per page in a "Source and licences" block, with a link to it beside
+the control that starts the runtime and the same links in the first-start
+introduction. It awaits the owner's approval and an independent licensing
+review ([decisions](licensing/decisions.md#source-link-placement)).
 
 Open question: should the pipeline's check cover every page with a
 launch control now, before the move to a pinned runtime? Rules SD-1,

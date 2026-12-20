@@ -1751,3 +1751,32 @@ through `status.json`; and whether the project's page may refuse to
 start a saved copy withdrawn for a rights reason. Not tested: phones,
 Safari persistence across restarts, slow links and many learners saving
 at once from one network address.
+
+## 2026-12-20 · Proposed source link placement
+
+**Scope.** A proposed change to where a course page shows the runtime's
+source links, and the rc.4 links under the downstream source rules. No
+binary, source file, release, host or deployed page changed.
+
+**Proposal.** The full links once per page in a "Source and licences"
+block, a link to it beside the control that starts the runtime, and the
+same links in the first-start introduction. A lesson's Build and run
+needs no links. See [Source link placement](decisions.md#source-link-placement).
+
+**Checks.** Read GPLv2 section 3, GPLv3 section 6(d) and LGPL-2.1
+sections 4 and 6 from the Debian copies in `/usr/share/common-licenses`.
+The gnu.org pages, including the FAQ, could not be fetched from the
+drafting environment, so the FAQ wording relied on is the copy already
+quoted in the decisions, as read by the owner on 2026-12-20. Searched
+the guidance, rules, checks and templates for the earlier rule. No
+check in this repository tests placement beside each control. The
+release pipeline checks only the course home page.
+
+**Risks.** The earlier rule was a condition of the owner's decision on
+runtime releases. The automated review of the contract rated the
+release-only route as moderate risk on the literal "same place" wording
+for GPL-2.0-only and LGPL-2.1 components. Fewer links on the page does
+not change the place, but it is a weaker reading of "next to".
+
+**Pending.** The owner's approval and an independent licensing review.
+Until both are recorded, the earlier rule stands.

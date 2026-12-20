@@ -602,7 +602,7 @@ same question:
 
 | What the FAQ asks | How the contract meets it |
 | --- | --- |
-| A link or cross-reference next to the binaries | Exact release-asset links, with size and SHA-256, in the same row as each binary on the notices page and beside every launch control (sections 2 and 5) |
+| A link or cross-reference next to the binaries | Exact release-asset links, with size and SHA-256, in the same row as each binary on the notices page (section 2). On every course page that can start the runtime, the same links once in the source block, with a "Source and licences" link to it beside the control that starts the runtime, and in the first-start introduction (section 5) |
 | A positive arrangement with the other site | The same owner controls the Pages site and the release. The tag ruleset blocks moving or deleting tags, and the project's rule is that no source file is ever deleted or replaced (section 1, and below). |
 | Source available for as long as the binaries are | Source is published and checked before any Pages deploy, checked weekly, and never deleted or replaced, except by the owner's recorded decision in an incident, with a corrected file beside it (section 2). A failed check suspends the binary. |
 | Clear instructions | The heading and labels on the notices page, the build and relinking instructions on the release, and the in-band directions (section 2) |
@@ -729,14 +729,49 @@ and without signing in.
 
 - "Use trusted code only" and "Keep secrets out of the guest", each in
   one run of text;
+- one source block, described below;
+- a "Source and licences" link to that block beside the control that
+  starts the runtime, described below.
+
+PROPOSED on 2026-12-20, awaiting the owner's approval and an
+independent licensing review. Until both are recorded in the
+[decisions](../licensing/decisions.md#source-link-placement), a course
+keeps the full links beside each launch control, as before.
+
+**The source block.** Each page carries it once, headed "Source and
+licences". It holds:
+
 - the runtime name and exact version;
-- beside each launch control: a link to the notices page,
-  `index.html` at the runtime's `runtime_url` (today
-  `https://snowch-labs.github.io/<runtime>/<version>/index.html`), a link
-  to each source file at its release-asset URL with size and SHA-256,
-  under "Complete corresponding source for exactly this version", and a
-  link to the release page;
+- a link to the notices page, `index.html` at the runtime's
+  `runtime_url` (today
+  `https://snowch-labs.github.io/<runtime>/<version>/index.html`);
+- a link to each source file at its release-asset URL with size and
+  SHA-256, under "Complete corresponding source for exactly this
+  version";
+- a link to the release page;
 - a link to the reporting route.
+
+The block is never inside a closed `details`, a dialog, a popover or any
+other panel that the learner must open. In a course that is one
+document, the block stays in the document across lesson changes, for
+example in the footer. If the block is not in the footer, the footer
+links to it.
+
+**Where the runtime starts.** A link with the visible text "Source and
+licences" sits beside the control that starts the runtime and leads to
+the block on the same page. With the shared header that control is Code
+runner, and the link follows it in the header
+([header and controls](../header-and-controls.md#source-and-licences)).
+It stays visible at every width without opening a menu. A page with no
+such header control carries the link beside each control that can start
+the runtime.
+
+Other controls that can start or use the runtime, such as a lesson's
+Build and run, need no block and no link of their own. A course may add
+one short "Source and licences" link there. The first-start
+introduction appears at the first start in a browser, from the header
+or from a lesson's run control. It carries the block's links too, so
+the links are on screen the first time a browser fetches the runtime.
 
 Links name the exact pinned version, never "latest". A course that loads
 two runtimes shows both sets. Third-party code that the course site
@@ -760,15 +795,14 @@ start the runtime through its frame whenever a saved copy may exist.
 Under the owner's decision a course always starts it there.
 
 The panel that holds the control to save the runtime for offline use
-carries the same items as a launch control: the runtime name and exact
+carries the same items as the source block: the runtime name and exact
 version, a link to the notices page, a link to each source file at its
 release-asset URL with size and SHA-256 under "Complete corresponding
-source for exactly this version", a link to the release page, a link to
-the runtime's offline archive, and the reporting route. They are plain
-`<a href>` links. A page cannot fetch release assets, so these are
+source for exactly this version", a link to the release page, and the
+reporting route. It also links the runtime's offline archive. They are
+plain `<a href>` links. A page cannot fetch release assets, so these are
 links, not saves. The panel's text counts as static HTML for this rule
-when the panel is open. The launch-control links on the same page still
-apply.
+when the panel is open. The source block on the same page still applies.
 
 ### Pins
 

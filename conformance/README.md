@@ -65,6 +65,10 @@ guidance at the time. Changes from the audit:
 - OU-8 to OU-13 and RRC-6 to RRC-9 record the owner's decisions of
   2026-12-20 on offline copies (shared issue #46) and the licensing
   review of that amendment, added in the same pull request.
+- HC-35 to HC-37, RRC-10 and RRC-11 record the proposed placement of
+  source links of 2026-12-20: one block per page, a link beside the
+  control that starts the runtime, and the links in the first-start
+  introduction. SD-1, RRC-2 and RRC-8 were reworded with them.
 
 ## What the check does
 

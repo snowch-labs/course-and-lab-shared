@@ -240,8 +240,8 @@ The badge on the Offline control follows the same state; see the
 offline copy becomes Clear saved files when the copy is partial.
 
 For a course that pins a runtime, the panel beside **Save offline
-copy** also carries the same runtime and source links as a launch
-control
+copy** also carries the same runtime and source links as the page's
+source block
 ([runtime release contract, section 5](design/runtime-release-contract.md#its-own-html)),
 and the runtime's offline archive, as ordinary download links. A page
 cannot fetch release assets, so these are links, not part of the saved

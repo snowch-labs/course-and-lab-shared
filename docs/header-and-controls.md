@@ -26,6 +26,10 @@ subtitle, and the shared controls in this order:
 4. **Theme**, with a sun or moon icon. Its action switches between light and
    dark.
 
+A course that runs a guest whose licences need source links also carries a
+**Source and licences** link right after Code runner. See
+[Source and licences](#source-and-licences).
+
 For a course that pins a runtime, a complete offline copy is the
 course's own files and the runtime's saved copy, both verified (see the
 [offline and update design](offline-update-design.md)).
@@ -139,6 +143,9 @@ header or from Run.
 
 - Title "Code runs on your device", with the purpose and the idle policy,
   which names the selected period and the Code runner control.
+- For a course that runs a guest whose licences need source links, the
+  same links as the page's source block, as plain `<a href>` links, under
+  the heading "Source and licences". They count in addition to the block.
 - Actions: **Back to lesson** and **Runner settings**. Escape acknowledges and
   closes. A backdrop click does nothing. It never expires.
 - Focus starts on the heading so a short screen starts at the explanation;
@@ -150,6 +157,49 @@ header or from Run.
 - Acknowledgement is stored only after an explicit choice. Before showing it
   in an already open tab, the shell rechecks storage for another tab's
   acknowledgement.
+
+## Source and licences
+
+PROPOSED on 2026-12-20, awaiting the owner's approval and an independent
+licensing review ([decisions](licensing/decisions.md#source-link-placement)).
+Until both are recorded, follow the earlier rule: the full links beside
+each launch control.
+
+A course that runs a Linux guest, or any guest whose licences need
+source links, shows those links once per page, not after every editor.
+The [runtime release contract](design/runtime-release-contract.md#its-own-html)
+and, for the rc.4 guest, the
+[source rules](licensing/source-distribution.md#downstream-rc4-source-access)
+say what the links are.
+
+- **The block.** One section per page, headed "Source and licences", in
+  visible static HTML. It holds the runtime name and exact version, the
+  notices page, each source file with its size and SHA-256, the release
+  page and the reporting route. Put it at the end of the page, in or
+  just above the footer. It is never inside a closed disclosure, dialog,
+  popover or menu. In a course that is one document it stays in place
+  across lesson changes. If it is not in the footer, the footer links to
+  it.
+- **The header link.** A plain link with the visible text "Source and
+  licences" follows Code runner and points to the block, for example
+  `<a href="#source-and-licences">`. It is not a button and opens no
+  panel. It wraps with the other controls on phones and stays visible at
+  every width. Its target is at least 44 px tall. Keyboard order is Code
+  runner, then this link.
+- **Lessons.** A lesson's Build and run, terminal or editor carries no
+  source links. A course may add one short "Source and licences" link
+  after the editor, pointing to the same block. It never repeats the
+  block.
+- **First start.** The first-start introduction carries the same links
+  (see above).
+- **Warnings.** "Use trusted code only" and "Keep secrets out of the
+  guest" appear once per page. They may sit in the block.
+- **Offline.** The App status panel keeps its own full set beside Save
+  offline copy (below). An offline or archive copy of the course keeps
+  its block on every page, as the online pages do.
+
+A page without the shared header puts the link beside each control that
+can start the guest.
 
 ## Recovery dialog
 
@@ -186,8 +236,8 @@ The Offline (or App status) control opens a native modal dialog.
   inline confirmation.
 - **Storage:** a plain statement of what clearing site data removes, and
   Export work and Import work for the learner's work and progress. For a
-  course that pins a runtime, the same runtime and source links as a
-  launch control (runtime release contract, section 5), and the
+  course that pins a runtime, the same runtime and source links as the
+  page's source block (runtime release contract, section 5), and the
   runtime's offline archive, as ordinary download links beside Save
   offline copy.
 - Opening it does not download anything. Only an explicit action starts a
