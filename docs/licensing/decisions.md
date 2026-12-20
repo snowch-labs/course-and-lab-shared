@@ -39,7 +39,11 @@ version, its binary comes down.
 
 A change to where the course page shows these links is proposed below,
 under [Source link placement](#source-link-placement). It is not yet
-decided. Until it is, the words above stand.
+decided. Until it is, the words above stand. If the owner approves it,
+these words are reworded then. The licensing review of the proposal
+also suggests separating a course page's links from the runtime's
+binary in this condition. That is open for the owner (contract section
+9, open 3).
 
 **Basis.** The owner relied on these two FAQ answers.
 
@@ -118,7 +122,9 @@ a runtime for offline use (issue #46). The runtime saves itself through
 its own service worker at its version path. A course starts it through
 the runtime's frame and never stores runtime files, on its site or in
 the learner's browser. The save panel carries the same runtime and
-source links as a launch control, and links the runtime's offline
+source links as a launch control (the full set; under the proposed
+[placement](#source-link-placement) the wording becomes "the full runtime
+and source links"), and links the runtime's offline
 archive, as ordinary downloads. A course's worker saving the runtime is
 not used, and a course copying the runtime onto its own
 site is rejected. When the page is online and sees that a saved version
@@ -167,7 +173,7 @@ Later on 2026-12-20 the owner approved answers to the open points of the
 
 - Each release carries three source files: the base, a supplement with
   no course file, and the runtime repository at the release commit. The
-  snapshot's component lists all three, and the inventory check enforces
+  snapshot's component lists all three, and the inventory check will enforce
   it (decisions 25 and 31).
 - Every input whose code ends up in a shipped file is in a release source
   file. The releases are the store if an input disappears upstream
@@ -181,7 +187,8 @@ Later on 2026-12-20 the owner approved answers to the open points of the
 - Every module used to start the runtime carries the directions comment
   (decision 29).
 - The source checks follow any HTTPS redirect and compare the bytes
-  (decision 24). A failing weekly check suspends the binary 24 hours
+  (decision 24). A definite failure of a source check suspends the
+  binary at once. A failure that stays transient suspends it 24 hours
   after its issue opens (decision 36).
 - GitHub's immutable releases setting is not used, because it would
   block removals the project's rules require. Source retention rests on
@@ -194,10 +201,10 @@ these. No review of them has happened yet.
 
 ## Source link placement
 
-**PROPOSED on 2026-12-20. Awaiting the owner's approval and an
-independent licensing review. Neither has happened.** Until both are
-recorded here, the earlier rule stands: the full source links beside
-each launch control.
+**PROPOSED on 2026-12-20. Awaiting the owner's approval and a recheck
+of the fixes that the independent licensing review asked for.** Until
+both are recorded here, the earlier rule stands: the full source links
+beside each launch control.
 
 **Why.** Under the earlier rule a course with many editors on one page
 repeated a sentence and five links after every editor. On 2026-12-20 the
@@ -255,6 +262,19 @@ LGPL-2.1 libraries as well as GPLv3 section 6(d). Whether a lesson's
 Build and run that starts the runtime needs its own short link. Whether
 the first-start introduction must always show, not only once per
 browser.
+
+**Independent licensing review, 2026-12-20.** A fresh automated review
+checked this proposal at a535438. Verdict: fix first. It found that the
+placement meets the licence texts: one block and one link per page,
+no link on each Build and run, and the first-start links once per
+browser. It asked for these fixes before merge, which are applied in
+the same pull request but not yet rechecked: the new conformance rules
+carry the interim wording; following the header link never changes the
+course's route; a full-screen view that can start the guest carries a
+short link; the block sits outside anything a lesson change hides. Two
+of its points wait for the owner (contract section 9, open 3 and 4). It
+is not a legal opinion. The answers above are recorded here as part of
+the decision once the owner approves.
 
 **What this changes in a recorded decision.** Under [Runtime
 releases](#runtime-releases) the owner made "an exact link to every

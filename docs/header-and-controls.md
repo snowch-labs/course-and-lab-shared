@@ -28,8 +28,8 @@ subtitle, and the shared controls in this order:
    dark.
 
 A course that runs a guest whose licences need source links also carries a
-**Source and licences** link right after Code runner. See
-[Source and licences](#source-and-licences).
+**Source and licences** link right after Code runner (proposed, see
+[Source and licences](#source-and-licences)).
 
 For a course that pins a runtime, a complete offline copy is the
 course's own files and the runtime's saved copy, both verified (see the
@@ -147,6 +147,7 @@ header or from Run.
 - For a course that runs a guest whose licences need source links, the
   same links as the page's source block, as plain `<a href>` links, under
   the heading "Source and licences". They count in addition to the block.
+  This item is proposed (see [Source and licences](#source-and-licences)).
 - Actions: **Back to lesson** and **Runner settings**. Escape acknowledges and
   closes. A backdrop click does nothing. It never expires.
 - Focus starts on the heading so a short screen starts at the explanation;
@@ -161,10 +162,11 @@ header or from Run.
 
 ## Source and licences
 
-PROPOSED on 2026-12-20, awaiting the owner's approval and an independent
-licensing review ([decisions](licensing/decisions.md#source-link-placement)).
-Until both are recorded, follow the earlier rule: the full links beside
-each launch control.
+PROPOSED on 2026-12-20, awaiting the owner's approval and a recheck of
+the fixes that the independent licensing review asked for
+([decisions](licensing/decisions.md#source-link-placement)). Until both
+are recorded, follow the earlier rule: the full links beside each launch
+control. This section's rules apply in addition to it until then.
 
 A course that runs a Linux guest, or any guest whose licences need
 source links, shows those links once per page, not after every editor.
@@ -178,18 +180,27 @@ say what the links are.
   notices page, each source file with its size and SHA-256, the release
   page and the reporting route. Put it at the end of the page, in or
   just above the footer. It is never inside a closed disclosure, dialog,
-  popover or menu. In a course that is one document it stays in place
-  across lesson changes. If it is not in the footer, the footer links to
-  it.
+  popover or menu. In a course that is one document it sits outside any
+  element that a lesson change hides or replaces. Text inside a `hidden`
+  element does not count. SHA-256 values wrap at 320 px. If it is not in
+  the footer, the footer links to it.
 - **The header link.** A plain link with the visible text "Source and
   licences" follows Code runner and points to the block, for example
   `<a href="#source-and-licences">`. It is not a button and opens no
   panel. It wraps with the other controls on phones and stays visible at
   every width. Its target is at least 44 px tall. Keyboard order is Code
-  runner, then this link.
-- **Lessons.** A lesson's Build and run, terminal or editor carries no
-  source links. A course may add one short "Source and licences" link
-  after the editor, pointing to the same block. It never repeats the
+  runner, then this link. Following it never changes the lesson or the
+  route, even while a program runs and before Linux starts. A course
+  whose router reads the URL hash leaves this target out of routing, or
+  scrolls to and focuses the block without a route change.
+- **Lessons.** A lesson's Build and run, terminal or editor needs no
+  source links of its own. A course may add one short "Source and
+  licences" link after the editor, pointing to the same block. It never
+  repeats the block.
+- **Full-screen views.** A modal or full-screen view that can start or
+  use the guest, such as the expanded terminal or the expanded editor,
+  carries one short "Source and licences" link, because the header is
+  inert behind it. Activating the link closes the view and moves to the
   block.
 - **First start.** The first-start introduction carries the same links
   (see above).
@@ -329,6 +340,11 @@ lspci --help
   interrupted download, a newer release, a restart and a removal.
 - Manuals: absent without references; content changes with the lesson; the
   terminal receives the exact command; copyable text without a terminal.
+- Source and licences (proposed): from a deep lesson link, activate the
+  header link before Linux starts and again while a program runs. Each
+  time the lesson and route stay the same, and the block is in view and
+  has focus. In each full-screen view that can start the guest, the short
+  link closes the view and moves to the block.
 
 The source course's reusable check is `tests/header-controls.cjs` in the shell
 package. It takes one or more served course addresses. The UI check does not

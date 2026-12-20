@@ -1775,7 +1775,7 @@ release pipeline checks only the course home page.
 **Risks.** The earlier rule was a condition of the owner's decision on
 runtime releases. The automated review of the contract rated the
 release-only route as moderate risk on the literal "same place" wording
-for GPL-2.0-only and LGPL-2.1 components. Fewer links on the page does
+for GPL-2.0-only and LGPL-2.1 components. Fewer links on the page do
 not change the place, but it is a weaker reading of "next to".
 
 **Pending.** The owner's approval and an independent licensing review.
@@ -1800,3 +1800,41 @@ immutable releases, and a source list beside the capture artifact.
 checks each of these against the built files. The choice between a warm
 and a normal capture is open. The host list for build tools does not yet
 name the Debian snapshot archive given as a fallback.
+
+## 2026-12-20 · Independent review of the proposed source link placement
+
+**Scope.** A fresh automated licensing review, with no part in drafting
+the change, checked pull request #51 at a535438. It read GPLv2 section
+3, GPLv3 section 6 and LGPL-2.1 sections 4 and 6 from the Debian copies
+in `/usr/share/common-licenses`, the contract's licence list and the
+obligation registers, and the shell's editor, terminal and runner code.
+It could not fetch the FSF FAQ, because the review environment could
+not reach `www.gnu.org`. It relied on the FAQ wording already quoted in
+the decisions and the contract, and could not check that wording against
+the site. It is not a legal opinion.
+
+**Verdict.** Fix first. The placement meets the licence texts: one block
+and one link per page, no link on each Build and run, and the
+first-start links once per browser. GPLv2 section 3 and LGPL-2.1
+sections 4 and 6 are the strictest terms that apply, and the same block
+meets the others.
+
+**Fixed in the same pull request, not yet rechecked.** The new rules
+HC-35 to HC-38, RRC-10 and RRC-11 now say they apply in addition to the
+earlier rule until approved. Following the header link never changes the
+lesson or route, and the header design's verification and the planned
+browser checks test it. A full-screen view that can start the guest
+carries a short link (HC-38). The block sits outside anything a lesson
+change hides. The header design marks the header link and the
+first-start links as proposed. The decision 36 summary now says a
+definite failure suspends at once. Interim notes were added to the
+recorded condition, the save panel sentence and the contract's FAQ
+table. The other wording fixes were applied.
+
+**Waiting for the owner.** The placement itself. Whether to separate a
+course page's links from the runtime's binary when the recorded
+condition is reworded (contract section 9, open 3). Whether to upload
+the supplement source beside the capture artifact (open 4). The review
+also offered two optional margins, not adopted: a link in the lesson's
+status line while the runtime downloads, and showing the first-start
+links again when the pinned version changes.

@@ -23,8 +23,8 @@ places a runtime's links: once per page in a source block headed
 that starts Linux, and in the first-start introduction. A lesson's
 Build and run needs no block or link of its own.
 
-PROPOSED on 2026-12-20, awaiting the owner's approval and an
-independent licensing review
+PROPOSED on 2026-12-20, awaiting the owner's approval and a recheck of
+the fixes that the independent licensing review asked for
 ([decisions](decisions.md#source-link-placement)). Until both are
 recorded, offer them immediately beside each launch control, as before.
 

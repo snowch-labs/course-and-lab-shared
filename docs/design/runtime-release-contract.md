@@ -677,7 +677,7 @@ same question:
 
 | What the FAQ asks | How the contract meets it |
 | --- | --- |
-| A link or cross-reference next to the binaries | Exact release-asset links, with size and SHA-256, in the same row as each binary on the notices page (section 2). On every course page that can start the runtime, the same links once in the source block, with a "Source and licences" link to it beside the control that starts the runtime, and in the first-start introduction (section 5) |
+| A link or cross-reference next to the binaries | Exact release-asset links, with size and SHA-256, in the same row as each binary on the notices page (section 2). Proposed on 2026-12-20 (until approved, the full links beside each launch control): on every course page that can start the runtime, the same links once in the source block, with a "Source and licences" link to it beside the control that starts the runtime, and in the first-start introduction (section 5) |
 | A positive arrangement with the other site | The same owner controls the Pages site and the release. The tag ruleset blocks moving or deleting tags, and the project's rule is that no source file is ever deleted or replaced (section 1, and below). |
 | Source available for as long as the binaries are | Source is published and checked before any Pages deploy, checked weekly, and never deleted or replaced, except by the owner's recorded decision in an incident, with a corrected file beside it (section 2). A failed check suspends the binary. |
 | Clear instructions | The heading and labels on the notices page, the build and relinking instructions on the release, and the in-band directions (section 2) |
@@ -820,10 +820,12 @@ and without signing in.
 - a "Source and licences" link to that block beside the control that
   starts the runtime, described below.
 
-PROPOSED on 2026-12-20, awaiting the owner's approval and an
-independent licensing review. Until both are recorded in the
+PROPOSED on 2026-12-20, awaiting the owner's approval and a recheck of
+the fixes that the independent licensing review asked for. Until both
+are recorded in the
 [decisions](../licensing/decisions.md#source-link-placement), a course
-keeps the full links beside each launch control, as before.
+keeps the full links beside each launch control, as before. The rules
+below apply in addition to it until then.
 
 **The source block.** Each page carries it once, headed "Source and
 licences". It holds:
@@ -840,22 +842,26 @@ licences". It holds:
 
 The block is never inside a closed `details`, a dialog, a popover or any
 other panel that the learner must open. In a course that is one
-document, the block stays in the document across lesson changes, for
-example in the footer. If the block is not in the footer, the footer
-links to it.
+document, the block sits outside any element that a lesson change hides
+or replaces, for example in the footer. Text inside a `hidden` element
+does not count. If the block is not in the footer, the footer links to
+it.
 
 **Where the runtime starts.** A link with the visible text "Source and
 licences" sits beside the control that starts the runtime and leads to
 the block on the same page. With the shared header that control is Code
 runner, and the link follows it in the header
 ([header and controls](../header-and-controls.md#source-and-licences)).
-It stays visible at every width without opening a menu. A page with no
-such header control carries the link beside each control that can start
-the runtime.
+It stays visible at every width without opening a menu. Following it
+never changes the course's lesson or route, even while a program runs
+and before the runtime starts. A page with no such header control
+carries the link beside each control that can start the runtime.
 
 Other controls that can start or use the runtime, such as a lesson's
 Build and run, need no block and no link of their own. A course may add
-one short "Source and licences" link there. The first-start
+one short "Source and licences" link there. A modal or full-screen view
+that can start or use the runtime carries one short "Source and
+licences" link, because the header is inert behind it. The first-start
 introduction appears at the first start in a browser, from the header
 or from a lesson's run control. It carries the block's links too, so
 the links are on screen the first time a browser fetches the runtime.
@@ -1397,7 +1403,7 @@ listed as open, and to three points from the runtime's release workflow:
 30. Migration step 4 repeats spike tests 1 and 2 on the real paths with
     the reviewed capture (section 8).
 31. The snapshot's source rows are the base, supplement and runtime
-    repository source files, and the inventory check enforces it
+    repository source files, and the inventory check will enforce it
     (section 2, "Inventory", rule 5).
 32. Pages row paths are relative to the version folder (section 2,
     "Inventory", rule 1).
@@ -1421,6 +1427,22 @@ listed as open, and to three points from the runtime's release workflow:
 2. Decision 26 names the Debian snapshot archive as the fallback address
    for build-only tools. The host list in decision 24 does not include
    it. Adding it is a reviewed change.
+3. A course page and the runtime's binary. Under the runtime releases
+   decision, the course-page source links are a condition, and if one
+   stops holding the binary comes down. So one course's markup mistake
+   obliges taking the runtime down for every course. The licensing
+   review of the proposed link placement suggests separating them when
+   that condition is reworded: if a course page lacks its block or link,
+   fix that course or turn off its launch; take the runtime's binary down
+   only if its notices page or a source file fails.
+4. Source beside the capture artifact. The capture artifact (decision
+   34) is offered for download weeks before the release, and the
+   supplement source file may not be public until the release. A list of
+   source files helps only if each can be downloaded when the artifact
+   is uploaded. The licensing review suggests uploading the supplement
+   source file as an artifact of the same run, with the same retention,
+   and linking the rc.4 base asset and the repository archive at the
+   capture commit.
 
 ### For the licensing review and a qualified opinion
 

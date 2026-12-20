@@ -3,7 +3,8 @@
 An audit of C Foundry on 2026-12-20 checked every shared guidance
 document, not only the teaching rules. It found eight places where the
 documents disagree or assume something a course may not have. They are
-recorded here for the owner. Except where a note says so, nothing here
+recorded here for the owner. Questions 9 and 10 came later, from a
+licensing review. Except where a note says so, nothing here
 changes a rule. A migration can cite either side of an open question, so
 a review should name the question when it relies on one side.
 
@@ -126,3 +127,34 @@ Resolved on 2026-12-20. No. The Manuals control is optional. A lesson
 must still name its tool references in its text (CDG-43). HC-4 and HC-30
 apply only to a course that offers the control. Rules HC-4, HC-30 and
 CDG-43.
+
+## 9. A course page's source links and the runtime's binary
+
+Added on 2026-12-20 from the independent licensing review of the
+proposed [source link placement](licensing/decisions.md#source-link-placement).
+Under the runtime releases decision, the course-page source links are a
+condition, and if one stops holding the runtime's binary comes down. So
+one course's markup mistake obliges taking the runtime down for every
+course.
+
+Open question for the owner: when that condition is reworded, should it
+be split as the review suggests? If a course page lacks its block or
+link, fix that course or turn off its launch. Take the runtime's binary
+down only if its notices page or a source file fails. Rules SD-1,
+RRC-2 and RRC-10. The [contract](design/runtime-release-contract.md#open)
+lists it as open 3.
+
+## 10. Source beside the capture artifact
+
+Added on 2026-12-20 from the same review. The snapshot capture is kept
+as a workflow artifact for 90 days, and any signed-in GitHub user can
+download it, weeks before the release. The supplement source file may
+not be public until the release, so a list of source files beside the
+artifact does not give access to it.
+
+Open question for the owner: should the capture run upload the
+supplement source file as an artifact of the same run, with the same
+retention, and link the rc.4 base asset and the repository archive at
+the capture commit, as the review suggests? This concerns the runtime,
+not a course rule. The [contract](design/runtime-release-contract.md#open)
+lists it as open 4.
