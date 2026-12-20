@@ -738,16 +738,13 @@ the owner answered it alone (section 4).
 
 ## 9. Open questions
 
-For the owner:
+None are open for the owner. On 2026-12-20 the owner decided that the
+rc.1 and rc.2 page also says "report missing source", to match the rule
+that the project makes no written offer. The correction itself does not
+change: both release pages keep the source files and the private
+contact for missing source. Published release notes keep their words.
 
-1. Whether any remaining place should stop saying "request source". The
-   owner decided to reword the invitation in site-licensing.md, which
-   read like an open-ended offer of source for any earlier release. Pull
-   request #41 does that, and also rewords the policy page, the link
-   labels and the release notes example to "report missing source". It
-   keeps the old words on the rc.1 and rc.2 page and in published notes.
-
-The owner decided the other open points on 2026-12-20
+The owner decided the other points on 2026-12-20
 ([decisions.md](../licensing/decisions.md#release-source)): never
 deleting source has a narrow incident exception (section 2); it covers
 every published release, so shared and each runtime repository stay

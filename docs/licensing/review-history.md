@@ -1587,5 +1587,8 @@ and the contract.
   The rc.4 release file stays as the source. source-distribution.md has
   a dated note amending its earlier "both sources" commitment.
 
-One point stays with the owner: whether any remaining place should stop
-saying "request source" (contract section 9). It depends on PR #41.
+On 2026-12-20 the owner also decided the last open point. The rc.1 and
+rc.2 page now says "report missing source or a concern", to match the
+no written offer rule. The correction is unchanged: both release pages
+keep the source files and the private contact for missing source.
+Published release notes and the rc.3 assembler keep their old words.
