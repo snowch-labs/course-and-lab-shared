@@ -813,7 +813,7 @@ def earlier(env, read, m):
     try:
         recheck(env, read, m, public[0])
     except Unproven as error:
-        # A slow attestation service fails the same way as a missing attestation.
+        # This check does not tell a slow attestation service from a missing attestation.
         print(f"::error::{m['tag']} is published for this commit, but its attestation could not be "
               f'confirmed ({error}). This run changed nothing. Re-run it later. If it fails again, '
               'the files may not come from this workflow. Then treat it as an incident.', flush=True)

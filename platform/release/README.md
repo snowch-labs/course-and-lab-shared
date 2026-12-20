@@ -188,9 +188,8 @@ A run never touches another release, and never moves or reuses a published tag.
   If the release passes, the run passes with a notice and changes
   nothing. Its own pair is never published.
 - If that check cannot confirm the attestation, the run fails and says
-  so, without the incident message. `gh` fails the same way when the
-  attestation service is slow as when there is no attestation. Re-run
-  later. If it fails again, treat it as an incident.
+  so, without the incident message. This check does not tell a slow
+  attestation service from a missing attestation. Re-run later. If it fails again, treat it as an incident.
 - Any other published release for the tag is an incident. That covers a
   release for another commit, one that fails another check, and one that
   appears while this run attests its own pair. The run fails, changes
