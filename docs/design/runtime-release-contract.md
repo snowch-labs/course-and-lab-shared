@@ -326,7 +326,10 @@ snowch-labs.github.io/<runtime>/
   finding 3).
 
 A Pages site holds 1 GB. The code today allows 1 GiB
-(`SITE_LIMIT` in pipeline.py). The contract uses 1,000,000,000 bytes.
+(`SITE_LIMIT` in pipeline.py). The contract uses 1,000,000,000 bytes,
+the stricter figure, because the real limit is not verified. Spike test
+3 records it. The code takes the contract's figure when the contract
+takes effect.
 At about 0.30 GB per version, two hosted versions take about 0.60 GB.
 Source takes no Pages space.
 
@@ -363,8 +366,9 @@ same question:
 | Clear instructions | The heading and labels on the notices page, the build and relinking instructions on the release, and the in-band directions (section 2) |
 
 No written offer is made. The owner decided on 2026-12-20 not to make a
-GPLv2 §3(b) or LGPL-2.1 §6(c) written offer, because it would add
-obligations to any third party for three years. The contract relies on
+GPLv2 §3(b) or LGPL-2.1 §6(c) written offer, because it would oblige
+the project to supply source to any third party who asks, for three
+years. The contract relies on
 the release-download route with the conditions above.
 
 The FAQ is the FSF's view, not a licence term. Line 65 of decisions.md
