@@ -4,7 +4,7 @@
   "notes": "notes/v0.1.0-rc.10.md",
   "course": {
     "repository": "snowch-labs/c-foundry",
-    "revision": "2f2763f9c4f94be1227c39d452f2cc077fede991"
+    "revision": "c2a8e03e437389a6325fe71cb40fd26f717e8ba8"
   },
   "assets": {
     "source": "c-foundry-source.tar",
