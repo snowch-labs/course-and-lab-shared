@@ -1657,6 +1657,8 @@ Still open:
 - Whether immutable releases block asset deletion.
 - Parallel mode, which needs a new runtime build and its own test.
 - A real snapshot capture for a runtime path.
-- Two proposals awaiting the owner, in section 9 of the contract:
-  cooperative mode only for `runtime-linux-v0.2.0-rc.1`, and a 15-minute
-  retry window for checks after a Pages deploy.
+
+On 2026-12-20 the owner decided two points from these results, recorded
+in section 9 of the contract: `runtime-linux-v0.2.0-rc.1` ships
+cooperative mode only with no shim, and checks after a Pages deploy
+retry for up to 15 minutes.

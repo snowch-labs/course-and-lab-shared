@@ -9,7 +9,7 @@ starts. A second automated review checked the revised contract and these
 amendments at 0c26ede on 2026-12-20 and found nothing blocking. Its
 findings were applied in the same pull request. Neither review is a
 legal opinion. Section 7 records the results of spike tests 1 to 5,
-run on 2026-12-20. Section 9 lists the points awaiting the owner.
+run on 2026-12-20. Section 9 records the owner's decisions on them.
 
 The owner decided on 2026-12-20 to use one repository per runtime.
 Courses become lessons only and pin a runtime version. This repository
@@ -479,9 +479,9 @@ one correct answer did not prove that the switch was complete. The check
 after a deploy therefore waits and retries before it gives a verdict. It
 must keep retrying for longer than the delays measured: about three and
 a half minutes for a new or changed file, and at least 11 minutes for a
-removed file (below). A retry window of 15 minutes is proposed and
-awaits the owner (section 9). A wrong answer seen inside the window is
-transient, not definite (section 6).
+removed file (below). On 2026-12-20 the owner decided that it retries
+for up to 15 minutes (section 9). A wrong answer seen inside the window
+is transient, not definite (section 6).
 
 ### Weekly check and suspension
 
@@ -709,7 +709,7 @@ Notes on tests 1 and 2:
   one CPU. Two cores made boot about three times slower and a GCC build
   about six times slower. Proving parallel mode needs a new runtime
   build: an SMP kernel, the parallel WebAssembly, its worker and a
-  loader that asks for them. Section 9 has a proposal.
+  loader that asks for them. Section 9 records the owner's decision.
 - Test 2 did not capture a new snapshot. It rebound the existing RC.7
   capture by editing one string, the runtime directory URL in
   `profile-data.mjs`. This tests the loader's binding rule on Pages. The
@@ -847,18 +847,18 @@ the owner answered it alone (section 4).
 
 ### For the owner
 
-Two proposals from the spike results of 2026-12-20 (section 7) await
-the owner's decision. Neither is decided.
+None are open. On 2026-12-20 the owner decided two points from the
+spike results of that date (section 7):
 
-1. Proposal: `runtime-linux-v0.2.0-rc.1` ships cooperative mode only,
-   with no service worker shim. Parallel mode becomes a later change
-   with its own test. Test 1 showed the RC.7 runtime working in
+1. `runtime-linux-v0.2.0-rc.1` ships cooperative mode only, with no
+   service worker shim. Parallel mode is a later change with its own
+   build and test. Test 1 showed the RC.7 runtime working in
    cooperative mode from a sibling path, and that parallel mode needs a
    new runtime build before it can be tested.
-2. Proposal: the check after a Pages deploy retries for up to 15
-   minutes before a verdict (section 4, "Going live"). Test 3 measured
-   delays of about three and a half minutes for new content and at
-   least 11 minutes for a removed file.
+2. The check after a Pages deploy retries for up to 15 minutes before a
+   verdict (section 4, "Going live"). Test 3 measured delays of about
+   three and a half minutes for new content and at least 11 minutes for
+   a removed file.
 
 The earlier points for the owner were decided. On 2026-12-20 the owner
 decided that the rc.1 and rc.2 page also says "report missing source",
