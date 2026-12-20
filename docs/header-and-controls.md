@@ -186,8 +186,10 @@ The Offline (or App status) control opens a native modal dialog.
   inline confirmation.
 - **Storage:** a plain statement of what clearing site data removes, and
   Export work and Import work for the learner's work and progress. For a
-  course that pins a runtime, the runtime's offline archive and source
-  files as ordinary download links beside Save offline copy.
+  course that pins a runtime, the same runtime and source links as a
+  launch control (runtime release contract, section 5), and the
+  runtime's offline archive, as ordinary download links beside Save
+  offline copy.
 - Opening it does not download anything. Only an explicit action starts a
   save or update. The [offline and update design](offline-update-design.md)
   defines the states behind each message.

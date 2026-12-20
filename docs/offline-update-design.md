@@ -62,7 +62,8 @@ Every course and the runtime are served from `snowch-labs.github.io`.
 Browser storage belongs to the origin, not to a course. So clearing site
 data, or eviction when the device is short of space, removes every
 course's saved copy, the runtime's saved copy and all saved learner work
-at once. The quota is shared, and any page on the origin can read or
+at once. This is reasoned from how browsers keep storage, not tested.
+The quota is shared, and any page on the origin can read or
 delete what another stored. The quotas measured on 2026-12-20 are in the
 [runtime release contract](design/runtime-release-contract.md#results-of-2026-12-20-offline-tests):
 about 1 GB in WebKit on Linux, and far more in Chrome, Firefox and
@@ -238,8 +239,10 @@ The badge on the Offline control follows the same state; see the
 offline copy becomes Clear saved files when the copy is partial.
 
 For a course that pins a runtime, the panel beside **Save offline
-copy** also offers the runtime's offline archive and each of its source
-files as ordinary download links to the release. A page cannot fetch
+copy** also carries the same runtime and source links as a launch
+control
+([runtime release contract, section 5](design/runtime-release-contract.md#its-own-html)),
+and the runtime's offline archive, as ordinary download links. A page cannot fetch
 release assets, so these are links, not part of the saved copy. Remove
 offline copy deletes the course's own caches. It does not delete the
 runtime's saved copy, which other courses on the origin may use.
