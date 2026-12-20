@@ -1662,3 +1662,22 @@ On 2026-12-20 the owner decided two points from these results, recorded
 in section 9 of the contract: `runtime-linux-v0.2.0-rc.1` ships
 cooperative mode only with no shim, and checks after a Pages deploy
 retry for up to 15 minutes.
+
+On 2026-12-20 an independent automated review checked the notes and
+manifest for v0.1.0-rc.9 against the course build at 53fdf6f and found
+nothing blocking. RC.9 adds two chapter pages with ten lessons and two
+tasks. They run GCC on the unchanged RC.4 base guest and link the RC.4
+base source, which the release's source archive carries. Original course
+work is now under the MIT licence, so the sentence that course content
+rights are unchanged was removed. Third-party terms and the shared
+runtime are unchanged since RC.8. The notes keep the source download,
+the notices and relinking statement, both warnings and the reporting
+link. After the review, the notes say where the MIT text is in the
+source supplement, say what the hosted check covers, note that chapter
+links ending in a folder fail in the offline preview, and correct what
+the home lesson shares with the chapter pages. The course's licensing
+review had held the chapter pages until the owner recorded provenance.
+That record exists, but no one independent has confirmed the owner's
+rights. The manifest again pins no digests. The review is automated and
+is not a legal opinion. Merging this change is the owner's decision to
+publish.
