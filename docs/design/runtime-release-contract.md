@@ -620,7 +620,7 @@ version's licensing review.
 | --- | --- |
 | `sw.js` | The runtime's service worker. Its scope is the version folder. It keeps each file that a start in the frame fetches, once the file passes its check, unless the learner turned keeping off (save rules 1 and 9). On the learner's explicit request it saves the rest of the offline manifest, or one of its sets, into the same cache for that version. It serves every kept or saved file from that cache, including the notices page, notices and licence texts, also offline. |
 | `frame.html` and its module | The page a course loads in a same-origin frame to start the runtime. The loader runs in this page, because it needs a document. The frame talks to the course page by `postMessage`. The frame page shows, as static HTML, the runtime name and version and a link to the notices page. A save request it receives runs only after a user action in the frame or in a course page under this contract. |
-| `offline-manifest.json` | Path, size and SHA-256 of every file in the version folder except itself. It is a Pages row of the inventory, so a course's pin covers it. Its other rows equal the inventory's Pages rows. It may group the rows into sets: a core set, saved first, and add-on sets. Every `notice` and `licence` row is in the core set. A row may be in more than one set, and is saved once (save rule 10). |
+| `offline-manifest.json` | Path, size and SHA-256 of every file in the version folder except itself. It is a Pages row of the inventory, so a course's pin covers it. Its other rows equal the inventory's Pages rows. It may group the rows into sets: a core set, saved first, and add-on sets. Every `notice` and `licence` row is in the core set. A row may be in more than one set, and is saved once (save rule 10). Each row also carries its inventory `kind`, so the worker can find the `notice` and `licence` rows (save rule 9). The manifest of v0.2.0-rc.1 has no `kind`, so the first runtime version that keeps files adds it. |
 
 The runtime site also serves `status.json` at its root, outside every
 version folder, so a removal deploy keeps it. It lists each version as
@@ -669,13 +669,13 @@ The save follows these rules:
    runtime's offline archive on the release holds the source, and how
    to report missing source.
 9. Before keeping keeps any other file of a version, it keeps that
-   version's `offline-manifest.json` and every `notice` and `licence`
-   row of it (rule 8), including the notices page and `terms.html`,
-   each checked as in rule 2. If one of them cannot be kept, keeping
-   keeps nothing more of that version until it can. So no kept binary is
-   in the browser without its notices. These are the only files keeping
-   fetches that a start did not. Online, the notices page also stays one
-   link away from every course page, as before.
+   version's `offline-manifest.json` and every row of it whose kind is
+   `notice` or `licence` (rule 8), including the notices page and
+   `terms.html`, each checked as in rule 2. If one of them cannot be
+   kept, keeping keeps nothing more of that version until it can. So no
+   kept binary is in the browser without its notices. These are the only
+   files keeping fetches that a start did not. Online, the notices page
+   also stays one link away from every course page, as before.
 10. A save may cover the whole manifest or one set. The core set comes
     first. An add-on set is offered when a lesson first needs it. A row
     shared by two sets is saved once.

@@ -105,7 +105,9 @@ version built for it (contract decision 46).
    runtime file a start fetches, checked against its SHA-256, with the
    runtime's notices page, notice files and licence texts. The course's own worker
    keeps each course page the learner visits, checked against
-   `release.json`. Nothing extra is downloaded, so this needs no consent.
+   `release.json`. Apart from the offline manifest and the notice and
+   licence files (contract save rule 9), nothing extra is downloaded, so
+   this needs no consent.
    A repeat visit then fetches no runtime file and does not depend on
    the browser's ordinary cache.
 3. **Offer the rest.** After the learner's first successful build, the

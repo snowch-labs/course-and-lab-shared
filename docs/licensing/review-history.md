@@ -2279,9 +2279,19 @@ All five were applied in the same pull request. The recheck is a
 careful reading, not legal advice.
 
 **Owner decision on rule 9.** The owner chose every notice and licence
-file, the recheck's recommended set: about 6.4 MB in 244 files for the
-current version before compression. This replaces the earlier answer of
-the notices page, the terms and the licence texts.
+file, the recheck's recommended set: about 6.7 MB in 256 files, plus
+the 185 KB manifest, for the current version before compression. This
+replaces the earlier answer of the notices page, the terms and the
+licence texts.
+
+**Confirmation review.** A second review of the final wording asked for
+three fixes. The published offline manifest has no `kind` field, so
+rule 9 could not find the notice and licence rows; the manifest's row
+in the file table now says each row carries its `kind`, and that the
+first runtime version that keeps files adds it. Step 2 of the offline
+design now names the manifest and the notice and licence files as the
+only extra download. The size is now about 6.7 MB in 256 files, plus
+the 185 KB manifest. All three were applied in the same pull request.
 
 **Pending.** The owner's approval of the final wording in its pull
 request.

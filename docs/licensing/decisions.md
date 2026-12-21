@@ -163,12 +163,12 @@ worker keeps each runtime file a start fetches, checked against the
 manifest, without asking. Before any other file of a version, it keeps
 the version's offline manifest and every notice and licence file, each
 checked, and keeps nothing more if one fails. This is the one extra
-download keeping makes, about 6.4 MB in 244 files for the current
-version before compression. The owner first named the notices page, the
-terms and the licence texts, then chose every notice and licence file on
-the licensing recheck's advice, because the per-package notice files
-hold most copyright statements. Any other download for
-offline use still needs the learner's yes, given after the first
+download keeping makes, about 6.7 MB in 256 files, plus the 185 KB
+manifest, for the current version before compression. The owner first
+named the notices page, the terms and the licence texts, then chose
+every notice and licence file on the licensing recheck's advice,
+because the per-package notice files hold most copyright statements.
+Any other download for offline use still needs the learner's yes, given after the first
 successful build or in settings, and no start or fetch is made only so
 that a file can be kept. The save may be split into sets, core first,
 and a lesson does not offer an add-on's commands offline until its set
