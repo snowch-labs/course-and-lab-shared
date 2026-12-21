@@ -37,8 +37,14 @@ capture's throwaway build compiles (decisions 41 to 43). On 2026-12-21
 the owner decided to rely on the GCC Runtime Library Exception for
 GCC's start-up code in the supplement (decision 44), and added the
 Debian snapshot archive to the build host list as a fallback (decision
-45). The capture run now puts its source list in `capture.json`. No
-point in section 9 waits for the owner.
+45). The capture run now puts its source list in `capture.json`.
+
+Later on 2026-12-21 the owner decided that a runtime is kept as the
+learner goes, and the rest is saved for offline use only when the
+learner says yes (decision 46). This amends save rule 1 in section 3,
+"Offline copies". It applies from the first runtime version built for
+it. The next independent licensing review of the runtime checks it
+before that version is released.
 
 The owner decided on 2026-12-20 to use one repository per runtime.
 Courses become lessons only and pin a runtime version. This repository
@@ -136,6 +142,12 @@ This is the project's working position, not a legal conclusion.
   runtime's own service worker makes and serves it (section 3, "Offline
   copies"). A course never holds runtime files, on its site or in the
   learner's browser.
+- A kept copy is made the same way, without a request: the runtime's
+  worker keeps the runtime files that the runtime site has already
+  served to that browser during the learner's own visits, after
+  checking each one. It downloads nothing else except the offline
+  manifest and the notices and licence texts named in save rule 9
+  (decision 46).
 - The contract does not rely on that answer. The course page still
   carries the warnings, the runtime name and exact version, and direct
   links to the runtime's notices page, source files and release page in
@@ -606,9 +618,9 @@ version's licensing review.
 
 | File | What it does |
 | --- | --- |
-| `sw.js` | The runtime's service worker. Its scope is the version folder. On the learner's explicit request it saves every file in the offline manifest into one cache for that version, and then serves every saved file from it, including the notices page, notices and licence texts, also offline. |
+| `sw.js` | The runtime's service worker. Its scope is the version folder. It keeps each file that a start in the frame fetches, once the file passes its check, unless the learner turned keeping off (save rules 1 and 9). On the learner's explicit request it saves the rest of the offline manifest, or one of its sets, into the same cache for that version. It serves every kept or saved file from that cache, including the notices page, notices and licence texts, also offline. |
 | `frame.html` and its module | The page a course loads in a same-origin frame to start the runtime. The loader runs in this page, because it needs a document. The frame talks to the course page by `postMessage`. The frame page shows, as static HTML, the runtime name and version and a link to the notices page. A save request it receives runs only after a user action in the frame or in a course page under this contract. |
-| `offline-manifest.json` | Path, size and SHA-256 of every file in the version folder except itself. It is a Pages row of the inventory, so a course's pin covers it. Its other rows equal the inventory's Pages rows. |
+| `offline-manifest.json` | Path, size and SHA-256 of every file in the version folder except itself. It is a Pages row of the inventory, so a course's pin covers it. Its other rows equal the inventory's Pages rows. It may group the rows into sets: a core set, saved first, and add-on sets. Every `notice` and `licence` row is in the core set. A row may be in more than one set, and is saved once (save rule 10). Each row also carries its inventory `kind`, so the worker can find the `notice` and `licence` rows (save rule 9). The manifest of v0.2.0-rc.1 has no `kind`, so the first runtime version that keeps files adds it. |
 
 The runtime site also serves `status.json` at its root, outside every
 version folder, so a removal deploy keeps it. It lists each version as
@@ -624,8 +636,15 @@ only ever gains fields. A version once listed is never removed from it.
 
 The save follows these rules:
 
-1. It starts only on the learner's explicit request. Nothing saves the
-   runtime in advance.
+1. The runtime's worker may keep, without asking, each file that a
+   start in the frame has fetched, once it passes the check in rule 2.
+   This is keeping. Keeping downloads nothing else, except the files in
+   rule 9. The learner can turn keeping off. It is on until they do. Any
+   other download for offline use starts only on the learner's explicit
+   request: a yes to the course's offer, or the save button in its
+   settings. This is saving. Nothing saves the runtime in advance
+   (decision 46). No start is made, and no file is fetched, only so that
+   it can be kept.
 2. Each file is checked for size and SHA-256 of its decoded bytes
    against the manifest, and stored as a new response of those bytes.
    Content-Length is never trusted: Pages compresses `.wasm` and `.bin`,
@@ -649,13 +668,37 @@ The save follows these rules:
    one, that the project keeps these files at these addresses, that the
    runtime's offline archive on the release holds the source, and how
    to report missing source.
+9. Before keeping keeps any other file of a version, it keeps that
+   version's `offline-manifest.json` and every row of it whose kind is
+   `notice` or `licence` (rule 8), including the notices page and
+   `terms.html`, each checked as in rule 2. If one of them cannot be
+   kept, keeping keeps nothing more of that version until it can. So no
+   kept binary is in the browser without its notices. These are the only
+   files keeping fetches that a start did not. Online, the notices page
+   also stays one link away from every course page, as before.
+10. A save may cover the whole manifest or one set. The core set comes
+    first. An add-on set is offered when a lesson first needs it. A row
+    shared by two sets is saved once.
+11. A kept copy is never reported as saved. The frame reports kept and
+    saved files separately. Only a save that verifies every file of the
+    core set, or of the whole manifest, makes the version ready offline.
+12. Offline, a request for a file that is neither kept nor saved fails,
+    and the runtime stops. There is no error inside the guest. So a
+    course does not offer a command offline until the set that holds
+    its files is saved (section 5).
+13. When a course pins a new version, keeping starts again in that
+    version's cache. Nothing is downloaded for the new version until the
+    learner says yes to the update, which the course offers once. The
+    old version's files stay until the learner removes them, because
+    other courses may use them.
 
 A course starts the runtime through the frame. Only a start in the frame
 reaches the runtime's worker: a page that imports the runtime directly
 sends the runtime's requests through the course's own worker, which
 passes them to the network, so that start fails offline (section 5).
 
-**Withdrawn versions.** When the page is online, the frame reads
+**Withdrawn versions.** In this part a saved copy includes a kept copy
+(save rule 1). When the page is online, the frame reads
 `status.json` before it starts a saved copy. If the version was
 withdrawn for a rights reason, it does not start the saved copy. The
 course page says why. An update always moves to the version the course
@@ -956,6 +999,19 @@ reporting route. It also links the runtime's offline archive. They are
 plain `<a href>` links. A page cannot fetch release assets, so these are
 links, not saves. The panel's text counts as static HTML for this rule
 when the panel is open. The source block on the same page still applies.
+
+Each offer to save for offline use, the first and each add-on set's, is
+also a control that saves the runtime (decision 46). Each is a short
+notice, so it carries a
+"Source and licences" link to the page's source block beside its save
+button, as the control that starts the runtime does. The full items
+stay in the settings panel that holds the save button. Neither the
+offer nor the panel saves a source file: the source files and the
+offline archive stay plain links.
+
+Offline, a lesson does not offer a command whose files are in an add-on
+set that is not saved (save rule 12). It says which set the command
+needs and offers to save it when online.
 
 ### Pins
 
@@ -1538,6 +1594,54 @@ On 2026-12-21 the owner decided:
     checked by its pinned SHA-256, whichever host served it (section 4,
     "Going live"). This settles open 1.
 
+Later on 2026-12-21 the owner decided:
+
+46. Keep as you go. The owner adopted these four steps:
+    1. "Start at once, as now. No prompt."
+    2. "Keep every runtime file the lesson fetches in the site's own
+       storage, checked against its SHA-256. No extra download, so no
+       consent needed."
+    3. "After the first successful build, offer the rest: 'Save the
+       whole course for offline use? About 290 MB more.' If yes, it
+       downloads in the background while they keep working, with
+       progress in the header."
+    4. "Remember the answer in course settings, and show there how much
+       is saved and a button to remove it."
+
+    With it the owner decided:
+    - the offer is not shown again after "Not now", and the settings
+      button stays;
+    - on a runtime version change the update is offered once, with no
+      silent download;
+    - a learner may turn keeping off, with a settings checkbox that is
+      on by default;
+    - kept files carry every notice and licence file of the version,
+      with the offline manifest, kept first and checked. This is the one
+      extra download keeping makes (save rule 9). The owner first named
+      the notices page, the terms and the licence texts, then chose
+      every notice and licence file on the licensing recheck's advice;
+    - the offline save is split into sets, core first, with add-on sets
+      offered when a lesson first needs them, and a lesson does not
+      offer an add-on's commands offline until its set is saved.
+
+    Later the same day the owner accepted the offer wording "Save this
+    course for offline use? About N MB more.", with N worked out from
+    what is missing, and that Remove also removes the runtime version's
+    kept and saved files, after a warning that other courses will
+    download them again.
+
+    This amends save rule 1 and adds rules 9 to 13. Decisions 5 and 20
+    apply to a kept copy as to a saved copy (section 3, "Offline
+    copies"). It also adds the offer and the add-on guard to section 5.
+    It applies from the first runtime version built for it. Courses keep
+    their own visited pages already, under the
+    [offline design](../offline-update-design.md). An independent
+    licensing recheck of this amendment on 2026-12-21 found that keeping
+    is not a new act of conveying and that sets do not affect equivalent
+    access to the source. Its wording fixes are applied. The next
+    independent licensing review of the runtime checks the version that
+    implements it before that version is released (question 6 below).
+
 #### Open
 
 None. Open 1, the Debian snapshot host, was settled by decision 45.
@@ -1581,4 +1685,9 @@ supplement source first (section 2, "Snapshot").
    refuse to start a saved copy withdrawn for a rights reason, as
    decided in section 9. This is the "cached copies" question from the
    review of #37, raised again in the review on #46. One opinion could
-   cover it with questions 1 and 3.
+   cover it with questions 1 and 3. Decision 46 adds kept copies: files
+   the runtime worker keeps from a learner's visits without a request.
+   Whether keeping them changes who conveys what, whether the notices
+   kept with them (save rule 9) meet the notice duties, and whether
+   splitting the save into sets affects "equivalent access" under the
+   GPL and LGPL.

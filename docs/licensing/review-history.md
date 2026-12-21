@@ -2217,3 +2217,81 @@ at about 12:19 UTC. C Foundry then deployed it from course revision
 8adcfda at about 12:25 UTC, and its hosted check passed. The manifest
 is set back to `null` in a later pull request. The manifest pinned no
 digests. Nothing was retired by this release.
+
+## 2026-12-21 · Proposed amendment: keep as you go
+
+**Decision.** The owner decided that a course pinning a runtime starts
+at once with no prompt, and that the runtime keeps each file a lesson
+fetches, checked against its SHA-256. After the first successful build
+the course offers the rest for offline use. The answer is remembered in
+settings, with what is saved and a way to remove it. The owner also
+decided that the offer is not shown again after "Not now", that a
+version change offers the update once, that a learner may turn keeping
+off, that kept files carry the notices page, `terms.html` and the
+licence texts, and that the save is split into sets with an add-on
+guard. This is contract decision 46. It amends save rule 1, which said
+nothing is saved except on the learner's explicit request.
+
+**Licensing position as drafted.** Keeping stores only files the
+runtime site already served to that browser, plus the offline manifest
+and the notices of save rule 9. Every other download for offline use
+needs the learner's yes. Source files and the offline archive stay
+plain links beside every control that saves, and each offer carries a
+"Source and licences" link. The core set holds every notice and licence
+row.
+
+**Pending, as first drafted.** A licensing recheck of the amendment, and
+the owner's approval of the wording.
+
+## 2026-12-21 · Owner choices and licensing recheck of keep as you go
+
+**Owner choices.** The owner accepted three choices in the draft:
+keeping may fetch the notices page, the terms and the licence texts, as
+the one extra download it makes; the offer reads "Save this course for
+offline use? About N MB more.", with N worked out from what is missing;
+and Remove also removes the runtime version's kept and saved files,
+after a warning that other courses will download them again.
+
+**Recheck.** An independent licensing recheck read the draft at
+08d3162. Its verdict was fix first. It found the basis sound: keeping
+is not a new act of conveying, because it enables no other party to
+receive a copy, and the conditions for the copy are the ones already
+met for a saved copy, if the kept copy carries its notices. Splitting
+the save into sets does not affect equivalent access to the source,
+because the place and the source offered there do not change. It asked
+for five fixes:
+
+- Rule 9 should keep every `notice` and `licence` row, with the offline
+  manifest, first and checked, and keep nothing more if one fails. The
+  per-package notice files hold most copyright statements, and the
+  notices page links to them. The draft also wrongly said that rule 9's
+  files were the only ones keeping fetches beyond a start, leaving out
+  the manifest.
+- Decisions 5 and 20 must apply to a kept copy, so that a version
+  withdrawn for a rights reason cannot start from kept files.
+- Rule 1 must say that no start or fetch is made only to keep files.
+- Every offer to save, add-on offers included, carries the "Source and
+  licences" link.
+- "Ready" reads more clearly as "Kept files alone never make a copy
+  ready".
+
+All five were applied in the same pull request. The recheck is a
+careful reading, not legal advice.
+
+**Owner decision on rule 9.** The owner chose every notice and licence
+file, the recheck's recommended set: about 6.7 MB in 256 files, plus
+the 185 KB manifest, for the current version before compression. This
+replaces the earlier answer of the notices page, the terms and the
+licence texts.
+
+**Confirmation review.** A second review of the final wording asked for
+three fixes. The published offline manifest has no `kind` field, so
+rule 9 could not find the notice and licence rows; the manifest's row
+in the file table now says each row carries its `kind`, and that the
+first runtime version that keeps files adds it. Step 2 of the offline
+design now names the manifest and the notice and licence files as the
+only extra download. The size is now about 6.7 MB in 256 files, plus
+the 185 KB manifest. All three were applied in the same pull request.
+
+**Pending.** The owner's approval of the final wording in its pull
+request.

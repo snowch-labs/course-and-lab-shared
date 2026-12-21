@@ -158,6 +158,36 @@ source is removed under the incident exception; and whether the
 project's page may refuse to start a copy withdrawn for a rights
 reason.
 
+**Keep as you go.** On 2026-12-21 the owner decided that the runtime's
+worker keeps each runtime file a start fetches, checked against the
+manifest, without asking. Before any other file of a version, it keeps
+the version's offline manifest and every notice and licence file, each
+checked, and keeps nothing more if one fails. This is the one extra
+download keeping makes, about 6.7 MB in 256 files, plus the 185 KB
+manifest, for the current version before compression. The owner first
+named the notices page, the terms and the licence texts, then chose
+every notice and licence file on the licensing recheck's advice,
+because the per-package notice files hold most copyright statements.
+Any other download for offline use still needs the learner's yes, given after the first
+successful build or in settings, and no start or fetch is made only so
+that a file can be kept. The save may be split into sets, core first,
+and a lesson does not offer an add-on's commands offline until its set
+is saved. Source files and the offline archive stay plain links beside
+every control that saves, the first offer and each add-on offer
+included. A version withdrawn for a rights reason does not start from
+kept files either, and the warnings of decision 20 apply to them. This
+amends save rule 1 (contract decision 46). It applies from the first
+runtime version built for it.
+
+An independent licensing recheck of the amendment on 2026-12-21 found
+that keeping is not a new act of conveying: it enables no other party to
+receive a copy, and the conditions for the copy are the ones already met
+for a saved copy, if the kept copy carries its notices. It found that
+splitting the save into sets does not affect equivalent access to the
+source, because the place and the source offered there do not change.
+Its wording fixes were applied in the same pull request. It is a careful
+reading, not legal advice. Recorded with contract section 9, question 6.
+
 **Review.** An independent automated licensing review checked the first
 draft of the contract at 31da8de. Its conditions were applied, except the
 written offer it recommended as a fallback, which the owner declined, and

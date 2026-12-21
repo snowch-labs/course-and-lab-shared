@@ -41,7 +41,7 @@ as learner validation.
 | [Shared course and lab quality guide](course-design-guide.md) | Every course | CDG-1 to CDG-67 | 1 automated, 18 browser, 48 human |
 | [Header and controls](header-and-controls.md) | Every course | HC-1 to HC-38 | 1 automated, 36 browser, 1 human |
 | [Shared execution environment](shared-environment-design.md) | The course runs learner code in an environment it manages | SE-1 to SE-18, SE-20 to SE-30 | 23 browser, 6 human |
-| [Offline copy and updates](offline-update-design.md) | Every course: offline support is required, and most rules apply once it offers an offline copy | OU-1 to OU-14 | 1 automated, 12 browser, 1 human |
+| [Offline copy and updates](offline-update-design.md) | Every course: offline support is required, and most rules apply once it offers an offline copy | OU-1 to OU-19 | 1 automated, 17 browser, 1 human |
 | [Learning review worksheet](learning-review.md) | Every course review | LR-1 to LR-6 | 6 human |
 | [Lab acceptance](lab-acceptance.md) | Before a course is declared ready | LA-1 to LA-10 | 1 automated, 9 human |
 | [Choose the smallest environment that teaches the skill](runtime-profiles.md) | Every course | RP-1 to RP-5 | 2 browser, 3 human |
@@ -50,11 +50,11 @@ as learner validation.
 | [Licence review before import and distribution](licensing-checklist.md) | Every course | LC-1 to LC-3 | 3 human |
 | [Licence compliance and remediation](licence-compliance-and-remediation.md) | Every course | LCR-1 to LCR-3 | 3 human |
 | [Offering corresponding source](licensing/source-distribution.md) | The course launches the rc.4 guest or a release built on it | SD-1 to SD-4 | 1 browser, 3 human |
-| [Runtime release contract](design/runtime-release-contract.md) | The course pins a runtime: section 5 and the course's side of section 3 | RRC-1 to RRC-12 | 3 automated, 5 browser, 4 human |
+| [Runtime release contract](design/runtime-release-contract.md) | The course pins a runtime: section 5 and the course's side of section 3 | RRC-1 to RRC-15 | 3 automated, 8 browser, 4 human |
 | [Release pipeline](../platform/release/README.md) | The course is released by shared's pipeline: "Contract with C Foundry" | REL-4 to REL-6, REL-12 to REL-13 | 5 automated |
 | [Lab platform](../platform/README.md) | The course runs a browser guest: "Lab migration" | PLT-1 to PLT-4 | 2 browser, 2 human |
 
-212 rules in 15 documents.
+220 rules in 15 documents.
 
 | Condition | A rule with this condition applies when |
 | --- | --- |
