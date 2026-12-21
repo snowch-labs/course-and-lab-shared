@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "7a6c34f8b7f2a3b59c87489ec99ca31562aa487181eec8dd66a780648079e25f",
+      "sha256": "6af91c9a524bf3f6da52d6a5be265fce0c30803a8eef6e6b0c50e88d96dabc0e",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -111,7 +111,7 @@
     "package.json": {
       "kind": "new",
       "source": null,
-      "sha256": "66244ce1ffe02bb87704a7686ce02b55389252409b1a81c8d0b8c332becc4375",
+      "sha256": "be38cbcbb164869da4185037aabcf6c77c62d93c0d66df17bab678483392b3ed",
       "how": "Package metadata for @lab-platform/shell 0.1.0; no dependencies."
     },
     "presets/cuda-python-lab.mjs": {
@@ -222,11 +222,11 @@
     "src/header-controls.mjs": {
       "kind": "extracted",
       "source": "src/header-controls.mjs",
-      "sha256": "e180d47e632ee9531fc0172b2dd99e817f1465aad0493fcbf6504f282e48d440",
+      "sha256": "73b11ca7d78657cb0e49da5ebcfb11124d37b6bcea2e64701e0947567e9f19d8",
       "sourceSha256": "dc5ee90140da14e6fed3b02ed92b9d8ad43fb808732339f4a2c8a6959a034ead",
       "identicalToSource": false,
       "identicalAtMainHead": true,
-      "how": "Wrapped as mountHeaderControls({statusOnly, baseMeta, runnerSelector, text}); visible text became configuration; the icon helper is exported; the menu_book symbol (official path from the course src/icons/material/menu_book.svg) was added for the Manuals control."
+      "how": "Wrapped as mountHeaderControls({statusOnly, baseMeta, runnerSelector, text}); visible text became configuration; the icon helper is exported; the menu_book symbol (official path from the course src/icons/material/menu_book.svg) was added for the Manuals control. The Offline control also shows a pinned runtime’s save (data-runtime-state) as busy and reads its status text."
     },
     "src/manuals.css": {
       "kind": "new",
@@ -294,6 +294,18 @@
       "identicalAtMainHead": true,
       "how": "Import path of release-contract.mjs only."
     },
+    "src/runtime-frame.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "2ff64fa3902c2909d88b40dfcc1e42c8151a0f9687a29066d70bd893d56b8e3e",
+      "how": "NEW: reads the runtime pin, opens one runtime frame per document, sends frame commands, plain-word failures, and frameMachine for machineBackend."
+    },
+    "src/runtime-offline.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "ba3aaafa5df72d1dd7228761f32f980d773000d7ea2bedf91e7c18aab1aeffd3",
+      "how": "NEW: the pinned runtime’s section in App status: save through the frame with header progress, check, remove after a warning, source items beside Save, status warnings."
+    },
     "src/runtime-recovery.css": {
       "kind": "extracted",
       "source": "src/runtime-recovery.css",
@@ -354,6 +366,36 @@
       "sha256": "d0b71fc5d3143192d5d5ed3508e3cc2ed4304893405336e7ebb0986777feebb2",
       "how": "NEW: configuration-isolation tests."
     },
+    "tests/fixtures/runtime/index.html": {
+      "kind": "new",
+      "source": null,
+      "sha256": "e4f58f5375c797ef632732cf5a96066e2b38f6f19d3ad38e752a8cc9c56176d3",
+      "how": "NEW: test course page on a runtime frame."
+    },
+    "tests/fixtures/runtime/page.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "0acd6fb526cdcf36ca8b95ff5b925a94c7c0dffc19391355ada1c946a5b6b222",
+      "how": "NEW: test course wiring for the runtime frame."
+    },
+    "tests/fixtures/runtime/runtime-demo/v0.0.1/frame.html": {
+      "kind": "new",
+      "source": null,
+      "sha256": "22d6c3d7c5fcdcf8f0ab4af0673811c18b5b6c75b8f898825120b8e562d0724d",
+      "how": "NEW: fake runtime frame page for the tests."
+    },
+    "tests/fixtures/runtime/runtime-demo/v0.0.1/frame.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "4f12c4516e9fa67c4b5357f8c1b6693127144a91666025a988a4cf2d2d1dc37f",
+      "how": "NEW: fake runtime frame that speaks the frame protocol without a guest."
+    },
+    "tests/fixtures/runtime/runtime.json": {
+      "kind": "new",
+      "source": null,
+      "sha256": "43adab44cec92d3a5539f9f145ac7d835773e52e0c033c14921b75d9db0ec8df",
+      "how": "NEW: test runtime pin; the test server fills in its own address."
+    },
     "tests/header-controls.cjs": {
       "kind": "extracted",
       "source": "docs/testing/header-controls.cjs",
@@ -389,6 +431,18 @@
       "identicalToSource": false,
       "identicalAtMainHead": true,
       "how": "The release test of the source file, run through build-offline.mjs with the cuda-python-lab preset; configuration, metadata-age and media-range tests added."
+    },
+    "tests/runtime-browser.test.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "fb58c4b80fa7069b178186eb3f9405df332465a056c5c901add3b2ed68e93d8f",
+      "how": "NEW: browser journeys for a two-lesson course on a fake runtime frame."
+    },
+    "tests/runtime-frame.test.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "103310d91084db05206666fa6aeae6afbcfa8fbad8f250486d2657b80fbce180",
+      "how": "NEW: runtime frame client, frameMachine and runtime panel text, with a fake frame over a MessageChannel."
     }
   }
 }

@@ -195,6 +195,62 @@ and its queued Run are cancelled together. Wait for a new Run after retry.
 A second fingerprint check prevents reusing files when inputs change during
 verification. See the [private Fast session exercise](../experiments/emulator-lz4/fast/SESSIONS.md).
 
+## Runtime frame (new component)
+
+A course that pins a runtime release in `runtime.json` starts Linux through
+the runtime's own `frame.html`, not a copy of the machine. The frame lives in
+the runtime's folder on the same origin, so its files stay outside the
+course's service worker scope (RRC-3).
+
+```js
+import {machineBackend} from './code-runner.mjs';
+import {readRuntimePin, openRuntimeFrame, frameMachine} from './runtime-frame.mjs';
+import {mountRuntimeOffline} from './runtime-offline.mjs';
+
+const pinned = readRuntimePin(new URL('runtime.json', document.baseURI));
+const runtime = () => pinned.then(pin => openRuntimeFrame(pin.runtime_url));
+const createBackend = machineBackend(() => frameMachine(runtime, {
+  build: (guest, request) => guest.run(buildScript(request), request.input),
+}));
+// The course supplies the release's size, report address and offline archive
+mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
+```
+
+- `readRuntimePin` accepts one runtime with a release tag, an `https` (or
+  local test) address on the page's origin whose path ends in the tag's
+  version, such as `/v0.2.0-rc.1/`, with no query. It refuses anything else.
+- `openRuntimeFrame` adds one hidden frame per page, the first time a build
+  needs Linux, and keeps it across lesson changes. It checks the sender and
+  origin of every message. `call(cmd, args, onProgress)` rejects with a plain
+  sentence. The frame's own error code is in `error.detail.frameCode`.
+- `frameMachine` turns the frame into a machine for `machineBackend`, so Stop,
+  Stop startup, Free memory and the idle release all stop Linux in the frame.
+  The next build starts it again in the same frame. `exec` runs
+  `tasks[request.task]` with a guest whose `run(script, input)` resolves with
+  status, output, errors and whether the time ran out. An unknown task is
+  refused.
+- `mountRuntimeOffline` adds a Linux section to App status: status and
+  warnings with a Report link, the size, Save for offline use with progress,
+  a Source and licences link beside the button (RRC-15), the source items and
+  offline archive (RRC-8), the clearing-site-data statement (OU-10), Verify,
+  and Remove with its warning that other courses will download Linux again.
+  While saving, the header's Offline control shows busy.
+- Failures read as plain sentences and never show a module address.
+- Saving needs a click. The click reaches the same-origin frame as user
+  activation, so call `save` only from a click handler.
+
+Set `timeoutMs` on the runner: the default includes the start of Linux.
+
+Deferred, waiting for runtime-linux v0.2.0-rc.2 or tracker #67:
+
+- Cancelling one build. The rc.1 frame has no cancel command, so leaving a
+  page or pressing Stop during a build stops Linux. `capabilities(hello)`
+  reads `cancel`, `keep`, `sets` and `memory` so a later frame can turn
+  these on without changing a course.
+- Keeping each fetched file as you go, add-on sets, and the offer after the
+  first successful build. `offerText` already words that offer.
+- Moving the router into shared and the machine adapter into runtime-linux.
+
 ## Manuals (new component)
 
 ```js
