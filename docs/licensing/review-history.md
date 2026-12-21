@@ -2067,3 +2067,20 @@ in a release source file (decision 26), and the pinned SHA-256 ties the
 bytes to the reviewed input. The shared release build in
 `platform/release/build.sh` still fetches from `deb.debian.org` only.
 No independent licensing review of this decision has happened yet.
+
+## 2026-12-21 · Course fix for the RC.10 source links
+
+**Change.** C Foundry `c1f8d4e` fixes the gap the owner accepted for
+RC.10 only (above). When the course deploys a release from that
+revision, it writes the release's three source links, with sizes and
+SHA-256, into the home lesson and both chapter pages as static HTML.
+v0.1.0-rc.11 pairs that revision. The offline bundle's own pages are
+built before the release files exist and do not change. There the
+links still show only on the home lesson, after its release check, and
+without sizes or SHA-256. Closing that needs a change to the shared
+release build. The RC.10 acceptance does not cover it, so it is a point
+for the owner before RC.11 merges.
+
+**Licensing effect.** None found beyond the gap above, which the RC.10
+recheck read as short of the project's own placement rule, not a licence
+breach. No independent licensing review of RC.11 has happened yet.
