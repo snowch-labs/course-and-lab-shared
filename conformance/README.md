@@ -106,6 +106,13 @@ guidance at the time. Changes from the audit:
 - RRC-4 now records the owner's decision of 2026-12-21 on the source
   file check (contract decision 49): size on a pull request, full
   download before every deploy and weekly.
+- CDG-68 to CDG-75 record the owner's home page decision of 2026-12-21:
+  orientation first, one Start or Continue link, the contents with done
+  marks, where progress is kept, what a home page without a try-it
+  exercise still carries, no decorative images, phone first, and when a
+  lesson is done. HC-1, HC-2, HC-13, HC-14 and HC-22 were reworded with
+  it: the header is one row from 320 px, controls may show icons only
+  below 900 px, and the Source and licences link keeps its text.
 
 ## What the check does
 

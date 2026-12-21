@@ -16,7 +16,9 @@ is `@lab-platform/shell` in [platform/shell](../platform/shell/README.md).
 ## Header pattern
 
 The header holds a home link with the course mark and name, a short subject
-subtitle, and the shared controls in this order:
+subtitle, and the shared controls in this order. The subtitle hides below
+1120 CSS px. Below 480 CSS px the course name may hide too, leaving the
+mark as the home link, with the course name as its accessible name:
 
 1. **Code runner**, with a terminal icon, when the course has a managed
    execution environment.
@@ -49,10 +51,15 @@ editor, not in the header.
 - Use bundled official Material Symbols Rounded at 24 px, followed by a short
   visible label with an 8 px gap. Labels are Code runner, Manuals, Offline,
   App status and Theme.
-- Keep every label visible at every width, on one line. Do not shrink text,
-  clip labels or switch to icons only. A tooltip supplements the label; it
-  does not replace it on touch screens.
+- At 900 CSS px and wider, keep every label visible, on one line. Below
+  900 px, Code runner, Manuals, Offline or App status, and Theme may show
+  their icons only. The label then stays as the control's accessible name
+  and its tooltip. Do not shrink text or clip a label that is shown.
+- The **Source and licences** link keeps its visible text at every width,
+  because the runtime release contract asks for a link with that visible
+  text. On a phone it may wrap onto two lines.
 - Each control is at least 48 px tall and grows to fit its icon and label.
+  A control that shows its icon only is at least 44 px wide.
 - Controls have a quiet transparent surface, a visible keyboard focus outline,
   and matching alignment and spacing.
 - The accessible name and tooltip describe the action or the full status. The
@@ -94,9 +101,14 @@ Manuals carry none.
 
 ### Phones
 
-The header wraps into rows on narrow screens. Wrapping keeps the keyboard
-order and never hides the focused element. Panels anchored to a control stay
-inside the viewport and scroll on short screens.
+The header is one row at every width from 320 CSS px. The owner decided
+this on 2026-12-21 with the home page rules of the
+[course design guide](course-design-guide.md#the-home-page): a phone
+shows the lesson, not two or three rows of controls. The icon-only
+controls and the hidden subtitle and course name above are how it fits.
+The keyboard order stays the same, and nothing hides the focused element.
+Panels anchored to a control stay inside the viewport and scroll on
+short screens.
 
 ### Theme
 
@@ -355,9 +367,12 @@ lspci --help
 
 ## Verification
 
-- Both themes and widths of 320, 360, 390, 820 and 1440 px: labels visible,
-  targets at least 48 px, no horizontal scrolling, panels inside the
-  viewport. Also check 200% zoom and reduced motion.
+- Both themes and widths of 320, 360, 390, 820 and 1440 px: the header is
+  one row; labels visible at 900 px and wider; below that, each icon-only
+  control has its accessible name and tooltip; "Source and licences"
+  visible at every width; targets at least 48 px tall and 44 px wide; no
+  horizontal scrolling; panels inside the viewport. Also check 200% zoom
+  and reduced motion.
 - Keyboard: every control reachable in order; each form opens and closes as in
   the table above; focus returns as stated.
 - Opening and closing the runner panel does not change the runner state.

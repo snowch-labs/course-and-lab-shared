@@ -791,6 +791,59 @@ as the learner goes: it starts at once, keeps the files the learner's
 visits fetch, and offers to save the rest after the first successful
 build ([keep as you go](offline-update-design.md#keep-as-you-go)).
 
+### The home page
+
+**The home page orients the learner and lists the contents.** The owner
+decided on 2026-12-21 how a course's home page is laid out. A learner
+arrives, sees what the course teaches and whether it suits them, and
+starts or continues in one step.
+
+- **Orientation first.** The page opens with what the course teaches,
+  who it is for and what the learner needs. Say plainly when nothing
+  needs installing, when no sign-up is needed and when the course works
+  offline once saved. Keep it to a heading, a sentence or two and a few
+  short facts.
+- **One Start or Continue link near the top.** Before any lesson is
+  done it reads "Start" and leads to the first lesson. After that it
+  reads "Continue: Lesson X", with the lesson's number and title, and
+  leads to the first lesson in course order that is not done. It is a
+  plain link.
+- **The contents are on the home page.** List every chapter with a
+  one-line summary, then its lessons and its task as plain links, each
+  with a done mark. A chapter not yet written may be named as coming
+  next, with no links.
+- **Say where progress is kept.** Done marks and the Continue link come
+  from the learner's browser only. Say so on the page, for example
+  "Your progress is kept in this browser."
+- **No try-it exercise needed.** A course with chapters does not need a
+  try-it exercise on the home page. The Start link leads to the first
+  lesson, where the learner first runs code. The home page still
+  carries what the
+  [runtime release contract](design/runtime-release-contract.md#its-own-html)
+  asks of it, with or without an exercise. The contract names the home
+  page, and the header's Code runner can start the runtime there. So it
+  keeps both warnings, "Use trusted code only" and "Keep secrets out of
+  the guest", in visible static HTML near the start of the main content
+  and outside any disclosure. It keeps the "Source and licences" block
+  and the header link to it. It keeps the link that the release
+  pipeline's home page check needs
+  ([release rule 5](../platform/release/README.md#contract-with-c-foundry)).
+- **No decorative images.** Use no image whose only purpose is
+  decoration. A diagram belongs on the home page only if it teaches
+  something, such as how the chapters build on each other.
+- **Phone first.** Design the home page for a 390 px phone first, then
+  widen it. The header stays one row at that width, as the
+  [header design](header-and-controls.md#phones) says. The contents read
+  as one column on a phone and may use two columns on wider screens.
+
+**When a lesson is done.** A lesson is marked done when the learner
+passes its check. A lesson with no check is marked done when the
+learner opens the next lesson. A chapter task is done when the learner
+passes its check. The home page, the chapter page and the lesson's own
+place marker show the same marks. Keep them with the course's other
+learner state, under the course's own storage key, so two courses never
+share marks.
+
 ### Reserve prime page space for learning
 
 **Prime page space should be reserved for learning.** Give the greatest visual
