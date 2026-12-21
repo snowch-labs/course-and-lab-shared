@@ -2127,3 +2127,26 @@ the project's own placement rule, not a licence breach, because whoever
 has the bundle already has the source in the same archive. The hosted
 pages meet the rule. The placement rule does not change. The review was
 automated and is not a legal opinion.
+
+## 2026-12-21 · First RC.11 release run failed in build
+
+**What happened.** The first attempt of the release run for v0.1.0-rc.11
+(run 50771980115, on 3b9dc89) failed in its build job at 09:40 UTC. The
+course build downloads the rc.4 source file from this repository's
+Pages site to check it. That download failed with curl exit code 56, a
+failure while receiving data. A Pages deploy of the same commit had
+started at 09:38 UTC, about two minutes earlier. The failed attempt
+published nothing: the publish job was skipped. "Re-run failed jobs"
+passed, and the release was published at 10:10 UTC. C Foundry then
+deployed it and its hosted check passed.
+
+**Gap.** The download is in the course's own `build.py` (`check_pages`),
+which shared runs from the course checkout. It uses `curl` with
+`--retry 2`, which retries only the errors curl treats as transient. The
+log does not show whether it retried. A Pages deploy of the same commit
+can overlap the build, so the download needs to wait out a deploy or
+retry more errors. That fix belongs in the course repository and is not
+made here.
+
+**Licensing effect.** None. Nothing was published by the failed attempt,
+and the source stayed available throughout.

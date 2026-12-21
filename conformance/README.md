@@ -74,6 +74,13 @@ guidance at the time. Changes from the audit:
   2026-12-20 on the licensing recheck: a course page that lacks its
   links is fixed, or its launch turned off, within 24 hours, for rc.4
   course pages too.
+- CDG-62 to CDG-67 and MIG-11 record the owner's decision of 2026-12-21
+  on one lesson per page: one lesson on screen at a time at its own
+  address, a chapter page that lists its lessons, where each lesson
+  sits, lesson changes that keep the runtime and the learner's work,
+  plain links, focus and announcement, and splitting chapter pages in a
+  migration. SE-8's quote follows its reworded sentence, which now says
+  a new HTML document for each lesson, not a page.
 
 ## What the check does
 

@@ -20,8 +20,11 @@ original data intact while you fix the import.
    the final served output. Preserve existing licences.
 3. **Prove one slice.** Use a branch and isolated preview storage. Map old lesson
    URLs, preserve edits through an export or versioned copy, and leave the
-   original data intact. Pin the [profile](runtime-profiles.md), replace legacy
-   emulators with v64 and rebuild incompatible snapshots. Test the hardest
+   original data intact. Give each lesson its own page under the
+   [one lesson per page](course-design-guide.md#keep-the-learner-tax-of-each-lesson-low) rule,
+   and map links into an old chapter page to the new lesson addresses.
+   Pin the [profile](runtime-profiles.md), replace legacy emulators with
+   v64 and rebuild incompatible snapshots. Test the hardest
    prerequisite early. For C, verify compiler diagnostics, Make and pkg-config
    library discovery from a clean boot. Record cold install timeouts separately
    from warmed results. Never hide a failed cold run behind a retry.
