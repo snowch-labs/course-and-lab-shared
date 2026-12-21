@@ -31,7 +31,10 @@ mark as the home link, with the course name as its accessible name:
 
 A course that runs a guest whose licences need source links also carries a
 **Source and licences** link right after Code runner (see
-[Source and licences](#source-and-licences)).
+[Source and licences](#source-and-licences)). It looks like the other
+controls: the Material Symbols `license` icon and a plain label, in the
+same row. It stays a link to the block, not a button. The owner decided
+this on 2026-12-21.
 
 For a course that pins a runtime, a complete offline copy is the
 course's own files and the runtime's saved copy, both verified (see the
@@ -57,7 +60,8 @@ editor, not in the header.
   and its tooltip. Do not shrink text or clip a label that is shown.
 - The **Source and licences** link keeps its visible text at every width,
   because the runtime release contract asks for a link with that visible
-  text. On a phone it may wrap onto two lines.
+  text. On a phone it may wrap onto two lines, and below 360 CSS px its
+  icon may hide.
 - Each control is at least 48 px tall and grows to fit its icon and label.
   A control that shows its icon only is at least 44 px wide.
 - Controls have a quiet transparent surface, a visible keyboard focus outline,

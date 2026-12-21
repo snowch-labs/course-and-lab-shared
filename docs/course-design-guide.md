@@ -823,9 +823,10 @@ starts or continues in one step.
   asks of it, with or without an exercise. The contract names the home
   page, and the header's Code runner can start the runtime there. So it
   keeps both warnings, "Use trusted code only" and "Keep secrets out of
-  the guest", in visible static HTML near the start of the main content
-  and outside any disclosure. It keeps the "Source and licences" block
-  and the header link to it. It keeps the link that the release
+  the guest", in visible static HTML. Once its source block is one line,
+  they sit near the start of the main content, outside any disclosure,
+  as the contract places them on a page with no Build and run. It keeps
+  the "Source and licences" block and the header link to it. It keeps the link that the release
   pipeline's home page check needs
   ([release rule 5](../platform/release/README.md#contract-with-c-foundry)).
 - **No decorative images.** Use no image whose only purpose is
