@@ -129,7 +129,7 @@
     "src/app-status.css": {
       "kind": "extracted",
       "source": "src/app-status.css",
-      "sha256": "1d0c4bec450e6f2a883d4eaa764fd7d000365c7824950420c0274840addb541c",
+      "sha256": "f03b0c734072f8c93ad7b7ab211794ad43e717dc25242e8156241fcbda596e68",
       "sourceSha256": "f7cb1f9dc5b33bda9f4cdb48464fb3d23921838cfe9a3f79a0f03b63d2925386",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -297,13 +297,13 @@
     "src/runtime-frame.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "b2895894ee6b545b68840aaccdbdb33c9af0a466c76064973e970f2dddf40ed4",
+      "sha256": "3c235a8c5475cd2f18b6103508b927f7742404713fb442c89f44936896a8f2dd",
       "how": "NEW: reads the runtime pin, opens one runtime frame per document, sends frame commands, plain-word failures, and frameMachine for machineBackend."
     },
     "src/runtime-offline.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "5f5eca65ccd692f800c1666d24ef38387f8547e6e4b7aff2877029c7dd710aeb",
+      "sha256": "e0d265df12d146f23f6daddf6aa2d9d0e12dcc1423b9e73816b41835e2613ed1",
       "how": "NEW: the pinned runtime’s section in App status: save through the frame with header progress, check, remove after a warning, source items beside Save, status warnings."
     },
     "src/runtime-recovery.css": {
@@ -465,7 +465,7 @@
     "tests/runtime-frame.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "9357bcb9a79c3e1cc584770b22927aebda1da2ef3228b0ea198b419519774288",
+      "sha256": "85697e689b3b0c7f41956ba9315337042a1dfccdb086cd108a70c012bcb2f5f2",
       "how": "NEW: runtime frame client, frameMachine and runtime panel text, with a fake frame over a MessageChannel."
     },
     "tests/runtime-real.test.mjs": {
