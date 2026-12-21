@@ -46,8 +46,9 @@ page, so changing lesson does not unload the document, and the worker the
 document owns stays alive. That is the whole mechanism; nothing persists the
 environment across page loads.
 
-A course with one HTML page per lesson loses the environment on every
-navigation, because a dedicated worker belongs to its document. Caching the
+A course that loads a new HTML document for each lesson loses the
+environment on every navigation, because a dedicated worker belongs to its
+document. Caching the
 runtime files avoids a network transfer but not the startup. Such a course has
 three options:
 
@@ -75,6 +76,12 @@ the course offers. Fast restore or a cold start is allowed only if it
 meets both targets. With GCC as the default compiler, only keeping the
 environment running meets them today. The owner may relax the targets
 later if TinyCC becomes the default.
+
+In this section a page means an HTML document. The course design guide's
+[one lesson per page](course-design-guide.md#keep-the-learner-tax-of-each-lesson-low) rule is
+about what is on screen: one lesson at a time, each at its own address.
+One document that swaps the lesson content meets both rules, and the
+environment keeps running across every lesson change.
 
 A service worker is not a home for the environment: the browser may stop it at
 any time. A SharedWorker's lifetime and support are not reliable enough on

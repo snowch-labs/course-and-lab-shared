@@ -140,6 +140,37 @@ idea allows, so that the learner spends their effort on that one idea.
   legitimately need more room, and padding or cutting text to reach a
   number does not lower the tax.
 
+**One lesson per page.** A chapter's lessons all on one long page
+overwhelm the learner. They must scroll past other lessons, keep their
+place and judge how much is left. All of that is learner tax. The owner
+decided on 2026-12-21 that every course shows one lesson per page. This
+is a design rule about what is on screen, not a word or length limit.
+
+- **One lesson on screen at a time.** A learner never scrolls past other
+  lessons to reach theirs. Each lesson has its own address, so a link,
+  back and forward, and a reload land on the same lesson.
+- **The chapter page lists its lessons.** Where a course groups lessons
+  into chapters, the chapter page is a short list of the chapter's
+  lessons, each with a one-line objective and a done mark. It does not
+  hold the lessons themselves.
+- **Each lesson shows where it sits.** Show the chapter and the lesson's
+  place in it, such as "Lesson 2 of 5", with links to the previous and
+  next lessons. The last lesson leads to the chapter task, or to the
+  next chapter.
+- **Moving between lessons keeps everything.** A lesson change never
+  restarts the runtime and never loses the learner's work or progress.
+  A course that runs learner code keeps one document and swaps only the
+  lesson content, as the
+  [shared environment design](shared-environment-design.md#why-the-environment-survives-a-lesson-change)
+  describes. One lesson per page does not mean one document per lesson.
+- **Each lesson opens from a plain link.** A lesson's address is an
+  ordinary link, so it opens in a new tab and from the saved offline
+  copy, as well as by the course's own navigation.
+- **Move focus and announce the change.** On a lesson change, move focus
+  to the new lesson's heading and announce the change to screen readers,
+  for example by updating the page title and naming the lesson in a
+  polite live region.
+
 <a id="cuda-python-example"></a>
 
 **Example — the opening lessons of CUDA Python Lab.** The first four
