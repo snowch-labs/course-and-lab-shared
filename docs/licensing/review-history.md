@@ -2374,4 +2374,10 @@ decision 49, the owner's answer to migration question 4.
 right size but wrong bytes passes a pull request. It is caught before
 the next deploy or by the weekly run, so no deploy relies on a size
 check alone. This was added after the licensing recheck of decisions 47
-and 48, and is not yet reviewed.
+and 48. A second licensing recheck on 2026-12-21, of the rebased pull
+request, found that it does not weaken equivalent access or the
+withdrawal rules, and that the accepted risk is stated accurately. It
+asked for one fix: a course deploy puts out pages that start the
+runtime, not binaries, so decision 49 now says that no such page goes
+out unless every source file was downloaded in full with the listed
+bytes. The review is not a legal opinion.

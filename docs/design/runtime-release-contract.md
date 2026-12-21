@@ -1775,8 +1775,9 @@ Later on 2026-12-21 the owner decided:
     - The accepted risk: a source file with the right size but wrong
       bytes passes a pull request. It is caught before the next deploy,
       which downloads it in full, or by the weekly run.
-    - Nothing is deployed on a size check alone, so no binary goes out
-      beside a source file that was not checked byte for byte.
+    - Nothing is deployed on a size check alone, so no course page that
+      can start the runtime goes out unless every source file was
+      downloaded in full with the listed bytes.
     - This was added after the licensing recheck of decisions 47 and 48.
 
 #### Open
