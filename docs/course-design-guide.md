@@ -786,7 +786,10 @@ belong in the header, following the
 [header and controls design](header-and-controls.md). Every course offers
 offline support and follows the [offline and update design](offline-update-design.md).
 A lessons-only copy is allowed only until the course pins a runtime that can
-save itself.
+save itself. A course that pins a runtime offers offline use by keeping
+as the learner goes: it starts at once, keeps the files the learner's
+visits fetch, and offers to save the rest after the first successful
+build ([keep as you go](offline-update-design.md#keep-as-you-go)).
 
 ### Reserve prime page space for learning
 

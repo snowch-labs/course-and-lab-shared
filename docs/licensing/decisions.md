@@ -158,6 +158,36 @@ source is removed under the incident exception; and whether the
 project's page may refuse to start a copy withdrawn for a rights
 reason.
 
+**Keep as you go.** On 2026-12-21 the owner decided that the runtime's
+worker keeps each runtime file a start fetches, checked against the
+manifest, without asking. Before any other file of a version, it keeps
+the version's offline manifest and every notice and licence file, each
+checked, and keeps nothing more if one fails. This is the one extra
+download keeping makes, about 6.7 MB in 256 files, plus the 185 KB
+manifest, for the current version before compression. The owner first
+named the notices page, the terms and the licence texts, then chose
+every notice and licence file on the licensing recheck's advice,
+because the per-package notice files hold most copyright statements.
+Any other download for offline use still needs the learner's yes, given after the first
+successful build or in settings, and no start or fetch is made only so
+that a file can be kept. The save may be split into sets, core first,
+and a lesson does not offer an add-on's commands offline until its set
+is saved. Source files and the offline archive stay plain links beside
+every control that saves, the first offer and each add-on offer
+included. A version withdrawn for a rights reason does not start from
+kept files either, and the warnings of decision 20 apply to them. This
+amends save rule 1 (contract decision 46). It applies from the first
+runtime version built for it.
+
+An independent licensing recheck of the amendment on 2026-12-21 found
+that keeping is not a new act of conveying: it enables no other party to
+receive a copy, and the conditions for the copy are the ones already met
+for a saved copy, if the kept copy carries its notices. It found that
+splitting the save into sets does not affect equivalent access to the
+source, because the place and the source offered there do not change.
+Its wording fixes were applied in the same pull request. It is a careful
+reading, not legal advice. Recorded with contract section 9, question 6.
+
 **Review.** An independent automated licensing review checked the first
 draft of the contract at 31da8de. Its conditions were applied, except the
 written offer it recommended as a fallback, which the owner declined, and
@@ -257,7 +287,8 @@ guest:
   the same row as each binary. Both are unchanged.
 - A course page that lacks its block or its link is fixed, or its launch
   is turned off, for that course, within 24 hours of the gap being
-  found. At 24 hours an unfixed page has its course's launch turned off
+  found. A block that the header link does not open, with scripts on,
+  counts as a missing link. At 24 hours an unfixed page has its course's launch turned off
   until it is fixed. The runtime's binary does not come down for every
   course. rc.4 course pages have the same per-course scope (contract
   decisions 38, 41 and 42).
@@ -340,6 +371,107 @@ same reviewer rechecked the fixes at ef8ea2d on 2026-12-20 and found
 nothing blocking. The review is not a legal opinion.
 It could not read the FAQ, which was unreachable from its environment.
 The FAQ was read afterwards, as above.
+
+**Amended on 2026-12-21.** From decision 47 the block is one line,
+closed by default, and the header link opens it
+([collapsed source block](#collapsed-source-block)). Once its recheck
+is done, this replaces "It is never in a panel the learner must open"
+in the decision, "and never in a closed panel" in the basis, and
+"Nothing is hidden in a closed panel" under margin kept. The ease test
+is then met because the exact links are on the same page and one step
+from the control that starts the runtime, as before: the header link
+moves to the block and opens it. The rest of this decision stands.
+
+## Collapsed source block
+
+**Decided by the owner on 2026-12-21. Needs licensing recheck** before
+it applies. Until then the block stays open, as in
+[source link placement](#source-link-placement).
+
+**Why.** With one lesson per page, the full block with its SHA-256
+values takes a large share of a short page. The owner asked whether it
+could be hidden without breaking the licences.
+
+**Decision.**
+
+- The "Source and licences" block on a course page becomes one line,
+  closed by default: a `details` element whose `summary` reads "Source
+  and licences".
+- The line stays visible on every page that can start or save the
+  runtime. It opens without scripts, by keyboard and by screen reader.
+  The header link and each full-screen view's short link open it, by a
+  small script where the browser does not. It also opens when printed,
+  and when another link leads into it, where the browser or a small
+  script can do so.
+- The content inside stays complete, in the page's static HTML, and
+  stays in the offline copy.
+- "Use trusted code only" and "Keep secrets out of the guest" move out
+  of the block, beside the lesson's Build and run, in the same course
+  release that collapses the block. A page whose block is still open
+  may keep them in it.
+- The header link, the first-start introduction, the full-screen views'
+  short link and the save panel's full set do not change. Following
+  the header link opens the block.
+- The `details` wraps the block from outside, so an element that a
+  course build fills inside it, and any check of that element, does not
+  change.
+- The course release that collapses the block is approved only once
+  the course's check refuses the warnings inside any `details`, and
+  refuses a block inside another closed panel.
+
+The [contract, section 5](../design/runtime-release-contract.md#its-own-html)
+(decision 47), the [header design](../header-and-controls.md#source-and-licences)
+and the [rc.4 source rules](source-distribution.md#downstream-rc4-source-access)
+carry the wording. It reaches learners with the next course release
+after the recheck.
+
+**Basis.** This is the project's careful reading. It is not legal advice
+and no lawyer reviewed it. GPLv3 section 6(d) asks for "clear
+directions next to the object code". GPLv2 section 3 and LGPL-2.1
+sections 4 and 6(d) accept equivalent access to the source from the
+same place. The header link stays beside the control that starts the
+runtime. The summary line names the source on every such page. With
+scripts on, which the runtime needs to start, the header link moves to
+the block and opens it, so the full links are one step from that
+control, as before. The first-start introduction still shows them in
+full at the first download. The open
+block on every page, and the size and SHA-256 beside each link, were
+the project's own rules, not licence terms.
+
+This changes one condition of the earlier basis. [Source link
+placement](#source-link-placement) says the block meets the FAQ's ease
+test "only because it is one step away, on the same page and never in a
+closed panel". There, the closed panel is a condition, not only margin.
+A closed block is still on the same page. The runtime needs scripts to
+start, and with scripts on the header link moves to the block and opens
+it. So the exact links are one step from the control that starts the
+runtime, as before. Without scripts no runtime is fetched; the summary
+line still opens the block by one more activation. The project relies
+on the first case, not the second.
+
+**For the recheck.**
+
+1. Is a closed disclosure, whose visible line reads "Source and
+   licences" and opens to the full links, "clear directions next to the
+   object code"? Is it still equivalent access from the same place?
+2. Does it meet the notice duties for the course's own MIT and Apache
+   notices, which today sit visibly after the block? The rule does not
+   move them. May they move inside the block?
+3. Does anything in earlier decisions need the open block? The basis of
+   [source link placement](#source-link-placement), quoted above, is
+   the one place found.
+
+**Licensing recheck, 2026-12-21.** A fresh automated review checked the
+proposal. Verdict: fix first. It found that a closed block meets the
+licence texts on one condition: the header link opens the block
+whenever scripts run. The course's own MIT and Apache notices may stay
+outside the block or move inside, if the links stay plain static links
+and the files they point to stay served and in the offline copy. Source
+link placement's basis named the closed panel as a condition, so it is
+amended above. The review asked for three wording fixes: this amendment
+and basis, one strength for opening the block everywhere, and decision
+38's scope. All three were applied in the same pull request. It found
+decision 48 safe. The review is not a legal opinion.
 
 ## Source links in v0.1.0-rc.10
 
