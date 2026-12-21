@@ -723,6 +723,9 @@ class Lessons(Case):
         self.assertFalse(filled(offline_sources(digest, TAG), at=name))
         inner = good[len(p.FILLED):-len('</div>')]
         supplement = '../../../review/source-supplement.tar'
+        link = f'<a href="{supplement}" download>'
+        wrong = good.replace(digest, 'e'*64)
+        row = f'<li><a href="{supplement}" download>s</a>, SHA-256 <code>{digest}</code></li>'
         crafted = {
             'empty': p.FILLED + '</div>',
             'same-origin module script': good.replace('</ul>', '</ul><script type="module" src="../../../review/x.mjs"></script>'),
@@ -774,7 +777,37 @@ class Lessons(Case):
                 .replace('</ul>', f'</ul><p>SHA-256 <code>{digest}</code></p>'),
             'a supplement link outside its row': good.replace('</ul>', f'</ul><p><a href="{supplement}">s</a></p>'),
             'a supplement row without the digest': good.replace('</ul>', f'<li><a href="{supplement}">s</a></li></ul>'),
+            # The supplement link written another way is still a link to the supplement.
+            'a wrong digest on a row with reordered link attributes, beside a good row':
+                wrong.replace(link, f'<a download href="{supplement}">').replace('</ul>', row + '</ul>'),
+            'a wrong digest on a row with a single-quoted href, beside a good row':
+                wrong.replace(link, f"<a href='{supplement}' download>").replace('</ul>', row + '</ul>'),
+            'a wrong digest on a row with A HREF, beside a good row':
+                wrong.replace(link, f'<A HREF="{supplement}" download>').replace('</ul>', row + '</ul>'),
+            'a wrong digest on a row with an entity in the href, beside a good row':
+                wrong.replace(link, f'<a href="{supplement[:-4]}&#46;tar" download>').replace('</ul>', row + '</ul>'),
+            'a wrong digest on a row with two spaces before href, beside a good row':
+                wrong.replace(link, f'<a  href="{supplement}" download>').replace('</ul>', row + '</ul>'),
+            'a wrong digest on a row written <li >, beside a good row':
+                wrong.replace('<li>', '<li >').replace('</ul>', row + '</ul>'),
+            'a supplement link with reordered attributes in a paragraph':
+                good.replace('</ul>', f'</ul><p><a download href="{supplement}">s</a></p>'),
+            'a supplement link with an unquoted href in a paragraph':
+                good.replace('</ul>', f'</ul><p><a href={supplement}>s</a></p>'),
+            'a wrong digest and the right one in one row':
+                good.replace(f'<code>{digest}</code>', f'<code>{"e"*64}</code> SHA-256 <code>{digest}</code>'),
+            'the digest split across two code elements':
+                good.replace(f'<code>{digest}</code>', f'<code>{digest[:32]}</code><code>{digest[32:]}</code>'),
+            'the digest in capitals': good.replace(digest, digest.upper()),
+            'the digest with an entity': good.replace(f'<code>{digest}', f'<code>&#99;{digest[1:]}'),
         }
+        for case, body in {'rows written <li >': good.replace('<li>', '<li >'),
+                           'rows written <LI>': good.replace('<li>', '<LI>').replace('</li>', '</LI>'),
+                           'a row with two links to the supplement': good.replace(link, f'<a href="{supplement}">x</a> ' + link),
+                           'a second good row': good.replace('</ul>', row + '</ul>')}.items():
+            with self.subTest(case=case):
+                self.assertNotEqual(body, good)
+                self.assertTrue(filled(body))
         for case, body in crafted.items():
             with self.subTest(case=case):
                 self.assertNotEqual(body, good)

@@ -385,8 +385,9 @@ The pair:
     - links to these three and nothing else, each at least once: the
       page's own `review/source-supplement.tar`, its `review/index.html`
       and this release's tag page;
-    - the supplement's SHA-256 from the bundle's inventory, in each list
-      item that links to the supplement. Stage does not check the size
+    - every link to the supplement, however it is written, in a list item
+      whose only `code` is the supplement's SHA-256 from the bundle's
+      inventory. Stage does not check the size
       shown: the inventory holds digests only. The course's `check.cjs`
       checks it against the file.
     C Foundry's release.py checks that nothing outside the element differs

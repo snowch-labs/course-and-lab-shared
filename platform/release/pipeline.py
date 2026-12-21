@@ -336,9 +336,11 @@ SOURCE_TAGS = {
 class Sources(html.parser.HTMLParser):
     """Parse a filled element's content and note anything outside SOURCE_TAGS."""
 
-    def __init__(self, hrefs):
+    def __init__(self, hrefs, supplement):
         super().__init__(convert_charrefs=False)
         self.hrefs, self.seen, self.open, self.bad = hrefs, set(), [], False
+        # Each list item: how many links to the supplement it holds, and the text of each code in it.
+        self.supplement, self.rows, self.loose = supplement, [], False
 
     def handle_starttag(self, tag, attrs):
         parents, allowed = SOURCE_TAGS.get(tag, (set(), {}))
@@ -350,6 +352,15 @@ class Sources(html.parser.HTMLParser):
             href = dict(attrs).get('href')
             self.bad |= href not in self.hrefs
             self.seen.add(href)
+            if href == self.supplement:
+                if 'li' in self.open:
+                    self.rows[-1][0] += 1
+                else:
+                    self.loose = True
+        if tag == 'li':
+            self.rows.append([0, []])
+        if tag == 'code' and 'li' in self.open:
+            self.rows[-1][1].append('')
         self.open.append(tag)
 
     def handle_endtag(self, tag):
@@ -357,6 +368,8 @@ class Sources(html.parser.HTMLParser):
 
     def handle_data(self, data):
         self.bad |= '<' in data
+        if self.open[-1:] == ['code'] and 'li' in self.open:
+            self.rows[-1][1][-1] += data
 
     def handle_startendtag(self, tag, attrs):
         self.bad = True
@@ -371,8 +384,9 @@ def filled(page, reviewed, name, tag, supplement):
     """Whether page is the reviewed page with only its hidden release source element filled.
 
     The element may hold only text and the markup in SOURCE_TAGS. Its links must be
-    the page's own supplement and added licences, and this release's page. Each list
-    item that links to the supplement must give its SHA-256 from the bundle's inventory.
+    the page's own supplement and added licences, and this release's page. Every link
+    to the supplement must be in a list item whose only code is the supplement's
+    SHA-256 from the bundle's inventory.
     """
     try:
         page, reviewed = page.decode(), reviewed.decode()
@@ -394,18 +408,17 @@ def filled(page, reviewed, name, tag, supplement):
         return False
     up = '../' * name.count('/')
     hrefs = {up+'review/source-supplement.tar', up+'review/index.html', f'https://github.com/{REPO}/releases/tag/{tag}'}
-    parser = Sources(hrefs)
+    parser = Sources(hrefs, up+'review/source-supplement.tar')
     parser.feed(body)
     # A tag still unfinished at the end would take in what follows the element in a browser.
     unfinished = parser.rawdata
     parser.close()
     if unfinished or parser.bad or parser.open or parser.rawdata or parser.seen != hrefs:
         return False
-    # The supplement's SHA-256 stands in the same list item as each link to it.
-    link = f'<a href="{up}review/source-supplement.tar"'
-    rows = [row for row in re.findall(r'<li>(.*?)</li>', body, re.S) if link in row]
-    return (bool(rows) and sum(row.count(link) for row in rows) == body.count(link)
-            and all(f'SHA-256 <code>{supplement}</code>' in row for row in rows))
+    # Every link to the supplement, however it is spelled, is in a list item whose
+    # only code is the supplement's SHA-256 from the inventory.
+    rows = [codes for links, codes in parser.rows if links]
+    return not parser.loose and bool(rows) and all(codes == [supplement] for codes in rows)
 
 
 def lessons(inventory, m, pins, page=None):
