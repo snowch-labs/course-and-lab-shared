@@ -2208,3 +2208,12 @@ It did not see this release's capture, source files or digests, a real
 phone or tablet, or another browser. The manifest pins no digests.
 Nothing is retired by this release. The review is automated and is not
 a legal opinion. Merging is the owner's decision to publish.
+
+## 2026-12-21 · v0.1.0-rc.12 published
+
+The pull request for v0.1.0-rc.12 was merged as 741b588. The release
+run (50797405796) passed on its first attempt and published the release
+at about 12:19 UTC. C Foundry then deployed it from course revision
+8adcfda at about 12:25 UTC, and its hosted check passed. The manifest
+is set back to `null` in a later pull request. The manifest pinned no
+digests. Nothing was retired by this release.
