@@ -963,9 +963,10 @@ that the learner must open.
 - It opens without scripts, as any `details` does. It opens by keyboard,
   and a screen reader announces it as a control that is collapsed or
   expanded.
-- It is closed by default. It opens when the page is printed, and when
-  a link leads into it, such as the header link, where the browser or a
-  small script can do so.
+- It is closed by default. The header link and each full-screen view's
+  short link open it, by a small script where the browser does not. It
+  also opens when the page is printed, and when another link leads into
+  it, where the browser or a small script can do so.
 - Its content stays complete: every item listed above, as plain
   `<a href>` links in the page's static HTML. A closed `details` hides
   them from view, not from the page.
@@ -976,6 +977,9 @@ that the learner must open.
   included. Text in a `hidden` element inside it still does not count.
 - An offline or archive copy of a page carries the block in the same
   way.
+- The course release that collapses the block is approved only once
+  the course's check refuses the warnings inside any `details`, and
+  refuses a block inside another closed panel.
 
 In a course that is one document, the block sits outside any element
 that a lesson change hides or replaces, for example in the footer. Text
@@ -1006,7 +1010,8 @@ its launch is turned off. The runtime's binary stays up for every other
 course. It comes down only if its notices page or a source file fails
 (decision 38). The fix comes within 24 hours of the gap being found, by
 a check or a report. If the page is not fixed by then, that course's
-launch is turned off until it is (decision 41).
+launch is turned off until it is (decision 41). A block that the
+header link does not open, with scripts on, counts as a missing link.
 
 Links name the exact pinned version, never "latest". A course that loads
 two runtimes shows both sets. Third-party code that the course site
@@ -1110,7 +1115,9 @@ On every pull request, before every deploy and weekly:
   exception: a match on a `licence` row is allowed when the course ships
   that file as a licence text, its own or one that covers third-party
   code the course site serves, for example its MIT `LICENSE.txt`. The
-  check prints each such match. A match on any other row fails,
+  check allows the match only on a `licence` row, and prints the course
+  path and the row. A person confirms that the course serves the file
+  as a licence text. A match on any other row fails,
   `notice` rows included. This exception is proposed and waits for the
   owner and the licensing recheck (decision 48).
 
@@ -1599,7 +1606,9 @@ Later on 2026-12-20 the owner decided four more points:
     47 amends it: the block becomes one line, closed by default, once
     its recheck is done.
 38. A course page that lacks its block or its link is fixed, or its
-    launch is turned off, for that course. The runtime's binary does not
+    launch is turned off, for that course. A block that the header link
+    does not open, with scripts on, counts as a missing link. The
+    runtime's binary does not
     come down for every course. It comes down only if its notices page
     or a source file fails (section 5).
 39. The capture run uploads the supplement source file as an artifact
@@ -1698,8 +1707,10 @@ Later on 2026-12-21 the owner decided:
       "Source and licences". The summary line stays visible on every
       page that can start or save the runtime. It opens without
       scripts, by keyboard and by screen reader.
-    - It is closed by default. It opens when printed, and when a link
-      leads into it, where practical.
+    - It is closed by default. The header link and each full-screen
+      view's short link open it, by a small script where the browser
+      does not. It also opens when printed, and when another link leads
+      into it, where the browser or a small script can do so.
     - Its content stays complete, and stays in the offline copy.
     - The warnings "Use trusted code only" and "Keep secrets out of the
       guest" move out of the block, beside the lesson's Build and run,
@@ -1707,21 +1718,28 @@ Later on 2026-12-21 the owner decided:
       block is still open may keep them in it.
     - The `details` wraps the block from outside, so an element a course
       build fills inside it does not change.
+    - The course release that collapses the block is approved only once
+      the course's check refuses the warnings inside any `details`, and
+      refuses a block inside another closed panel.
     - Basis, a careful reading and not legal advice. GPLv3 section 6(d)
       asks for "clear directions next to the object code". GPLv2
       section 3 and LGPL-2.1 sections 4 and 6(d) accept equivalent
       access to the source from the same place. The header link is the
       pointer beside the control that starts the runtime, and the
-      summary line names the source on every such page. The full links
-      are one step further, and the first-start introduction still
-      shows them in full at the first download. The open block on
+      summary line names the source on every such page. With scripts
+      on, which the runtime needs to start, the header link moves to
+      the block and opens it, so the full links are one step from that
+      control, as before. The first-start introduction still shows them
+      in full at the first download. The open block on
       every page, and the sizes and SHA-256 beside each link, were the
       project's own rules, not licence terms.
     - This amends decision 37 and the "never in a closed panel"
       condition in its basis
       ([decisions](../licensing/decisions.md#collapsed-source-block)).
-      The questions for the recheck are question 7 below. It reaches
-      learners with the next course release after the recheck.
+      The questions for the recheck are question 7 below. The recheck
+      of 2026-12-21 asked for three wording fixes, applied in the same
+      pull request. It reaches learners with the next course release
+      after the recheck.
 48. Licence texts may match a runtime inventory row (section 5, "What
     a course never ships"). Proposed on 2026-12-21; waits for the
     owner's approval. Needs licensing recheck.
@@ -1731,15 +1749,19 @@ Later on 2026-12-21 the owner decided:
       the rule as written refuses it.
     - The proposal: a match on a `licence` row is allowed when the course
       ships that file as a licence text, its own or one that covers
-      third-party code the course site serves. The check prints each
-      such match. Any other match fails, `notice` rows included.
+      third-party code the course site serves. The check allows the
+      match only on a `licence` row, and prints the course path and the
+      row. A person confirms that the course serves the file as a
+      licence text. Any other match fails, `notice` rows included.
     - Why `licence` only. A licence text is not code, and the licences
       ask that it travel with the work it covers. A `notice` row is the
       runtime's own notices page, terms or a package's copyright notice.
       A course needs none of these as its own file. It links to them on
       the runtime site. Shipping one would put runtime material on the
       course site.
-    - The questions for the recheck are question 8 below.
+    - The questions for the recheck are question 8 below. The recheck
+      of 2026-12-21 found it safe. It confirmed that C Foundry's
+      `LICENSE.txt` has the same SHA-256 as the runtime's `LICENSE` row.
 
 #### Open
 
@@ -1808,6 +1830,11 @@ supplement source first (section 2, "Snapshot").
      The project's
      [source link placement](../licensing/decisions.md#source-link-placement)
      kept that as margin.
+   - The recheck of 2026-12-21 answered: yes, if the header link opens
+     the block whenever scripts run; the course's own notices may stay
+     outside or move inside; and source link placement's basis needed
+     amending, which is done
+     ([decisions](../licensing/decisions.md#collapsed-source-block)).
 8. The licence text exception (decision 48). Needs licensing recheck.
    - May a course ship a licence text with the same bytes as a
      runtime's `licence` row, as its own licence text or for
@@ -1815,3 +1842,5 @@ supplement source first (section 2, "Snapshot").
      runtime files?
    - Should a course ever ship a file that matches a `notice` row? The
      proposal says no.
+   - The recheck of 2026-12-21 found the exception safe and narrow
+     enough, and agreed that `notice` rows stay refused.

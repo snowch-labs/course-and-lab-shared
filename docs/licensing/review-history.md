@@ -2331,3 +2331,33 @@ contract decision 48.
 the licences ask that it travel with the work it covers. The proposal
 waits for the owner's approval and a licensing recheck (contract
 section 9, question 8).
+
+## 2026-12-21 · Licensing recheck of the collapsed source block
+
+**Verdict: fix first.** A fresh automated review checked decisions 47
+and 48. It found that a closed block meets the licence texts on one
+condition: the header link opens the block whenever scripts run. The
+runtime needs scripts to start, so anyone who receives it has scripts
+on, and the exact links stay one step from the control that starts it.
+The course's own MIT and Apache notices may stay outside the block or
+move inside. It confirmed that C Foundry's `LICENSE.txt` has the same
+SHA-256 as the runtime's `LICENSE` row, kind `licence`, and found
+decision 48 safe.
+
+It asked for three wording fixes, all applied in the same pull request:
+
+- Source link placement's basis named "never in a closed panel" as a
+  condition of the ease test, so its amendment note, the collapsed
+  block's basis and contract decision 47 now say what changes and why
+  the test still holds.
+- The header link and each full-screen view's short link open the
+  block, by a small script where the browser does not, in every place
+  the rule appears.
+- A block that the header link does not open, with scripts on, counts
+  as a missing link (decision 38).
+
+Its optional wording for decision 48 was taken: the check prints the
+course path and the row, and a person confirms the file is served as a
+licence text. The course release that collapses the block is approved
+only once its check refuses the warnings inside any `details` and a
+block inside another closed panel. The review is not a legal opinion.

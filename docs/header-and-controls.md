@@ -187,12 +187,17 @@ say what the links are.
   and licences", visible on every page that can start or save the guest.
   It is never inside another closed disclosure, dialog, popover or menu.
   It opens without scripts, by keyboard, and a screen reader announces
-  it as collapsed or expanded. It opens when the page is printed and
-  when a link leads into it, where the browser or a small script can do
-  so. Its content stays complete in the page's static HTML. The
+  it as collapsed or expanded. The header link and each full-screen
+  view's short link open it, by a small script where the browser does
+  not. It also opens when the page is printed, and when another link
+  leads into it, where the browser or a small script can do so. Its
+  content stays complete in the page's static HTML. The
   `details` wraps the block from outside: an element the course build
   fills inside it stays unchanged. The `details` has no `hidden`
-  attribute, `hidden="until-found"` included.
+  attribute, `hidden="until-found"` included. The course release that
+  collapses the block is approved only once the course's check refuses
+  the warnings inside any `details`, and refuses a block inside another
+  closed panel.
 - **The header link.** A plain link with the visible text "Source and
   licences" follows Code runner and points to the block, for example
   `<a href="#source-and-licences">`. It opens the block if it is closed,
