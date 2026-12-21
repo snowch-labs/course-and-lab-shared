@@ -148,18 +148,20 @@ decision 38 (rule RRC-12). Rules SD-1, RRC-2, RRC-10 and RRC-12.
 ## 10. Source beside the capture artifact
 
 Added on 2026-12-20 from the same review. The snapshot capture is kept
-as a workflow artifact for 90 days, and any signed-in GitHub user can
-download it, weeks before the release. The supplement source file may
+as a workflow artifact for up to 90 days, and any signed-in GitHub user
+can download it, weeks before the release. The supplement source file may
 not be public until the release, so a list of source files beside the
 artifact does not give access to it.
 
 Resolved on 2026-12-20. The owner decided as the review suggested. The
 capture run uploads the supplement source file as an artifact of the
-same run, with the same retention, and the capture artifact links it,
+same run, kept at least as long, and the capture artifact links it,
 the rc.4 base source asset and the repository archive at the capture
 commit. This concerns the runtime, not a course rule. The
 [contract](design/runtime-release-contract.md#snapshot) records it as
-decision 39.
+decision 39. As built, a capture run on `main` keeps the snapshot 89
+days and the supplement source 90, GitHub's maximum. The list is
+`digest.sources` in the capture report, `capture.json`.
 
 ## 11. Fixing a course page that lacks its source links
 

@@ -33,9 +33,11 @@ when a course page lacks them, the source beside the capture artifact,
 and a warm capture (decisions 37 to 40). Later the same day the owner
 set a 24-hour limit for fixing a course page that lacks its links, gave
 rc.4 course pages the same per-course scope, and fixed what the warm
-capture's throwaway build compiles (decisions 41 to 43). Two points stay
-open: the Debian snapshot host, and where the capture run puts its
-source list (section 9).
+capture's throwaway build compiles (decisions 41 to 43). On 2026-12-21
+the owner decided to rely on the GCC Runtime Library Exception for
+GCC's start-up code in the supplement (decision 44). The capture run
+now puts its source list in `capture.json`. One point stays open: the
+Debian snapshot host (section 9).
 
 The owner decided on 2026-12-20 to use one repository per runtime.
 Courses become lessons only and pin a runtime version. This repository
@@ -382,14 +384,19 @@ captures never give the same bytes, so a new capture is a new snapshot
 that needs its own review. Copies of supplement files in the guest's
 host folder are removed before the state is saved.
 
-The capture artifact is kept for 90 days (decision 34). Any signed-in
-GitHub user can download it in that time, so it holds, beside the
-snapshot, a list of the three source files with their SHA-256, or links
-to them. The same run uploads the supplement source file as an artifact
-with the same retention. The list links that artifact, the rc.4 base
-source asset and the runtime repository archive at the capture commit
-(decision 39). A release made after the artifact expires needs a new
-capture and a new review (decision 35). A release should follow its
+A capture run on `main` keeps the snapshot artifact for 89 days and
+the supplement source artifact for 90 days, the most GitHub allows, so
+the source always outlives the snapshot (decision 34). Any signed-in
+GitHub user can download them in that time, so the snapshot artifact
+holds, beside the snapshot, a list of the three source files with their
+SHA-256, or links to them. The list is in the capture report,
+`capture.json`, under `digest.sources`. The run uploads the supplement
+source file first, checked against its pin, and the snapshot only if
+every later step passes. The list links that artifact, the rc.4 base
+source asset and the runtime repository archive at the capture commit,
+and the run checks that each link answers (decision 39). A release made
+after the snapshot artifact expires needs a new capture and a new review
+(decision 35). A release should follow its
 review within weeks.
 
 While GCC is the default compiler, the capture is warm (decision 40): it
@@ -1458,7 +1465,10 @@ listed as open, and to three points from the runtime's release workflow:
     "Inventory", rule 1).
 33. GitHub's immutable releases setting is not used (section 7).
 34. The capture artifact is kept for 90 days, with a list of the source
-    files beside the snapshot (section 2, "Snapshot").
+    files beside the snapshot (section 2, "Snapshot"). As built, a run
+    on `main` keeps the snapshot 89 days and the supplement source 90,
+    GitHub's maximum, so the source outlives the snapshot. The list is
+    `digest.sources` in `capture.json`.
 35. A release after the artifact expires needs a new capture and a new
     review (section 2, "Snapshot").
 36. A failing weekly source check is a definite fault 24 hours after its
@@ -1483,7 +1493,8 @@ Later on 2026-12-20 the owner decided four more points:
     come down for every course. It comes down only if its notices page
     or a source file fails (section 5).
 39. The capture run uploads the supplement source file as an artifact
-    of the same run, with the same retention. The capture artifact's
+    of the same run, kept one day longer than the snapshot (decision
+    34). The capture artifact's
     source list links it, the rc.4 base source asset and the runtime
     repository archive at the capture commit (section 2, "Snapshot").
 40. The capture on `main` is warm while GCC is the default: it is taken
@@ -1523,15 +1534,11 @@ On 2026-12-21 the owner decided:
    for build-only tools. The host list in decision 24 does not include
    it. Adding it is a reviewed change.
 
-Found by the licensing recheck of 2026-12-20, for the runtime:
-
-2. Where the source list sits. Decision 39 puts the list in the capture
-   artifact, beside the snapshot. The runtime's capture run currently
-   puts the base and repository links in the run summary. Either the run
-   adds a small list file to the snapshot artifact, or this contract
-   names the run summary. The recheck also advises uploading the
-   supplement source before the snapshot, so that a failed upload never
-   leaves the snapshot public without its source.
+The licensing recheck of 2026-12-20 asked where the capture run puts
+its source list, and advised uploading the supplement source before the
+snapshot. Both are settled as built: the list is `digest.sources` in
+`capture.json`, inside the snapshot artifact, and the run uploads the
+supplement source first (section 2, "Snapshot").
 
 ### For the licensing review and a qualified opinion
 

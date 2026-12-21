@@ -2031,3 +2031,21 @@ files keep their sizes and SHA-256 on every page. The home lesson, the
 only page that can start this release's guest, shows the three links.
 The placement rule does not change. The review was automated and is
 not a legal opinion.
+
+## 2026-12-21 · Capture artifact retention as built
+
+**Correction.** Decision 34 of the contract keeps the capture artifact
+for 90 days, and decision 39 gave the supplement source artifact the
+same retention. GitHub keeps an artifact for at most 90 days. As built,
+a capture run on `main` keeps the snapshot artifact 89 days and the
+supplement source artifact 90 days, so the source always outlives the
+snapshot. The run uploads the supplement source first, and the snapshot
+only if every later step passes. The source list is `digest.sources` in
+the capture report, `capture.json`, inside the snapshot artifact, and
+the run checks that each link answers. The contract, the decisions and
+open question 10 now say so. This settles the recheck's note on where
+the list sits and the order of uploads, which the contract had listed
+as open 2.
+
+**Licensing effect.** None beyond the correction. A snapshot artifact
+is never downloadable without its source artifact.
