@@ -90,6 +90,30 @@ test('lessons build through one frame that a lesson change keeps; Free memory st
   assert.equal(await page.locator('iframe').count(), 1);
 });
 
+test('an rc.2-shaped frame: builds run, and the runner shows the emulator memory it reports', {skip}, async t => {
+  const page = await open(t);
+  const url = await serve(t);
+  await page.goto(url);
+  await page.evaluate(() => localStorage.setItem('fake-runtime-mode', 'rc2'));
+  await page.goto(url + '?rc2');
+  assert.match(await build(page), /ran: \.\/program/);
+  await page.click('#code-runner-open');
+  await page.waitForFunction(() => /288\.0 MiB/.test(document.querySelector('[data-runner-memory]').textContent));
+});
+
+test('Linux that stops by itself while idle: the runner says so, and the next build starts it again', {skip}, async t => {
+  const page = await open(t);
+  const url = await serve(t);
+  await page.goto(url);
+  await page.evaluate(() => localStorage.setItem('fake-runtime-mode', 'crash-idle'));
+  await page.goto(url + '?crash-idle');
+  assert.match(await build(page), /ran: \.\/program/);
+  await page.waitForFunction(() => /stopped unexpectedly/.test(document.querySelector('[data-runner-status]').textContent));
+  assert.doesNotMatch(await page.textContent('[data-runner-status]'), /https?:/);
+  assert.match(await build(page), /ran: \.\/program/);
+  assert.equal((await frameCounts(page)).start, 2);
+});
+
 test('App status saves the runtime on a click, with progress in the header, and removes it after a warning', {skip}, async t => {
   const page = await open(t);
   await page.goto(await serve(t));
@@ -157,17 +181,126 @@ test('failures reach the learner in plain words, with no addresses', {skip}, asy
   const url = await serve(t);
   await page.goto(url);
   for (const [mode, expected] of [['withdrawn', /This version of Linux was withdrawn, so it cannot start/],
-    ['crash', /Linux stopped unexpectedly/]]) {
+    ['crash', /Linux stopped unexpectedly/], ['damaged', /The saved copy of Linux is damaged/],
+    ['crash-event', /Linux stopped: it needs a file that is not saved on this device/]]) {
     await page.evaluate(value => localStorage.setItem('fake-runtime-mode', value), mode);
     await page.goto(url + '?' + mode);
     const output = await build(page);
     assert.match(output, expected, mode);
-    assert.doesNotMatch(output, /https?:|\.mjs/, mode);
+    assert.doesNotMatch(output, /https?:|\.mjs|usr\/lib/, mode);
+    if (mode === 'withdrawn') {
+      await page.click('#app-status-open');
+      await page.waitForSelector('#runtime-warning:not([hidden])');
+      assert.equal(await page.isDisabled('#runtime-save'), true, 'no Save for a withdrawn version');
+      await page.keyboard.press('Escape');
+    }
+    if (mode === 'damaged') {
+      // The copy reads as saved until the start finds it damaged.
+      await page.evaluate(() => localStorage.setItem('fake-runtime-saved', 'complete'));
+      await page.click('#app-status-open');
+      await page.waitForFunction(() => /incomplete/.test(document.querySelector('#runtime-offline-status').textContent));
+      assert.equal(await page.textContent('#runtime-save'), 'Save again to finish');
+      await page.keyboard.press('Escape');
+      await page.evaluate(() => localStorage.removeItem('fake-runtime-saved'));
+    }
   }
   await page.evaluate(() => localStorage.setItem('fake-runtime-mode', 'suspended'));
   await page.goto(url + '?suspended');
   await page.click('#app-status-open');
   await page.waitForSelector('#runtime-warning:not([hidden])');
-  assert.match(await page.textContent('#runtime-warning'), /suspended: a source file is missing\. It still runs\. Report a concern/);
+  assert.match(await page.textContent('#runtime-warning'), /suspended: a source file is missing\. It still runs\. It cannot be saved for offline use\. Report a concern/);
   assert.match(await page.getAttribute('#runtime-warning a', 'href'), /\/course\/report$/);
+});
+
+test('the runtime panel escapes its text, needs its source items, and shows what the copy and status allow', {skip}, async t => {
+  const page = await open(t);
+  await page.goto((await serve(t)) + 'harness.html');
+  await page.waitForFunction(() => globalThis.harness);
+
+  // Text from options and the page is shown as text, never as markup.
+  assert.deepEqual(await page.evaluate(() => {
+    const {api} = harness.mount('escaped', {label: '<b id="inj1">x</b>',
+      archive: {url: '"><b id="inj2">', size: 1, sha256: '<b id="inj3">'}, text: {title: '<b id="inj4">'}});
+    return [document.querySelectorAll('[id^="inj"]').length, api.section.querySelector('#runtime-name').textContent,
+      api.section.querySelector('h3').textContent, api.section.querySelector('#runtime-sources li:last-child code').textContent];
+  }), [0, '<b id="inj1">x</b>', '<b id="inj4">', '<b id="inj3">']);
+
+  // No source links on the page: no Save (RRC-8).
+  assert.match(await page.evaluate(() => {
+    try { harness.mount('nolinks', {sources: '.not-on-this-page'}); return 'mounted'; } catch (error) { return error.message; }
+  }), /runtime source links \(\.not-on-this-page\) are missing/);
+
+  // Verify that finds a damaged file turns a complete copy into one to finish.
+  assert.deepEqual(await page.evaluate(async () => {
+    const {api} = harness.mount('verify', {runtime: {saved: 'complete', verify: {complete: false, missing: [], damaged: ['a']}}});
+    await api.refresh();
+    const before = api.section.querySelector('#runtime-offline-status').textContent;
+    await api.verify();
+    return [before, api.state.saved, api.section.querySelector('#runtime-save').textContent,
+      api.section.querySelector('#runtime-offline-status').textContent];
+  }), ['Linux is saved on this device for offline use.', 'partial', 'Save again to finish',
+    '1 saved Linux file is missing or damaged. Save again to repair the copy.']);
+
+  // A start refused as damaged: the saved copy reads as incomplete, at once
+  // and when the panel next reads the frame, until a save completes.
+  assert.deepEqual(await page.evaluate(async () => {
+    const {api, fake} = harness.mount('damaged', {runtime: {saved: 'complete'}});
+    await api.refresh();
+    const before = api.section.querySelector('#runtime-save').textContent;
+    fake.damaged = true;
+    fake.emit({event: 'damaged'});
+    const live = [api.section.querySelector('#runtime-offline-status').textContent, api.section.querySelector('#runtime-save').textContent];
+    await api.refresh();
+    const again = api.state.saved;
+    fake.damaged = false;
+    await api.save();
+    return [before, ...live, again, api.state.saved];
+  }), ['Save Linux for offline use', 'The saved copy of Linux is incomplete. Save again to finish it; saved files are kept.',
+    'Save again to finish', 'partial', 'complete']);
+
+  // Save is off when the site's status warns: the frame would refuse it.
+  assert.deepEqual(await page.evaluate(async () => {
+    const result = [];
+    for (const [name, entry] of [['hosted', {state: 'hosted'}], ['withdrawn', {state: 'retired', withdrawn: true, notice: 'a claim'}],
+      ['suspended', {state: 'suspended', reason: 'a source file is missing'}], ['retired', {state: 'retired', superseded: true}]]) {
+      const {api} = harness.mount('status-' + name, {runtime: {entry}});
+      await api.refresh();
+      result.push([name, api.section.querySelector('#runtime-save').disabled,
+        /cannot be saved/.test(api.section.querySelector('#runtime-warning').textContent)]);
+    }
+    return result;
+  }), [['hosted', false, false], ['withdrawn', true, false], ['suspended', true, true], ['retired', true, true]]);
+
+  // A save of 1,216 files: the progress bar shows each file; the status
+  // line is announced about a dozen times, not once a file.
+  const announced = await page.evaluate(async () => {
+    const {api} = harness.mount('progress', {runtime: {total: 1216}});
+    const status = api.section.querySelector('#runtime-offline-status');
+    const texts = [];
+    const observer = new MutationObserver(() => texts.push(status.textContent));
+    observer.observe(status, {childList: true, characterData: true, subtree: true});
+    const bar = api.section.querySelector('#runtime-progress-bar');
+    let most = 0;
+    const watcher = new MutationObserver(() => { most = Math.max(most, bar.value); });
+    watcher.observe(api.section.querySelector('#runtime-progress-text'), {childList: true, characterData: true, subtree: true});
+    await api.save();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    observer.disconnect();
+    watcher.disconnect();
+    return {texts, most, note: api.section.querySelector('#runtime-progress-text').textContent};
+  });
+  assert.equal(announced.most, 1216);
+  assert.equal(announced.note, 'Saving Linux: 1,216 of 1,216 files.');
+  assert.ok(announced.texts.length >= 10 && announced.texts.length <= 16, String(announced.texts.length));
+  assert.equal(announced.texts.at(-1), 'Linux is saved for offline use, and every file was checked.');
+
+  // On a 320 px phone the source list wraps inside App status and the
+  // panel's Source and licences link is a full-size target.
+  await page.setViewportSize({width: 320, height: 640});
+  assert.deepEqual(await page.evaluate(() => {
+    const dialog = document.querySelector('#progress');
+    dialog.showModal();
+    const link = dialog.querySelector('#runtime-sources-link');
+    return [dialog.scrollWidth <= dialog.clientWidth, link.getBoundingClientRect().height >= 44];
+  }), [true, true]);
 });

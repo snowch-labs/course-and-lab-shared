@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "1e74057f8c22d1051e0e2eaedc4765d2654d723ab8a12039a38e7406b1d64113",
+      "sha256": "4038df7848c9812b13013d3db60113ab641fdf73aa539c92d13838fd01b5a646",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -129,7 +129,7 @@
     "src/app-status.css": {
       "kind": "extracted",
       "source": "src/app-status.css",
-      "sha256": "faa667a2913a97a6e3a714514532f584837de5913fce2711aed82a88c6792bec",
+      "sha256": "1d0c4bec450e6f2a883d4eaa764fd7d000365c7824950420c0274840addb541c",
       "sourceSha256": "f7cb1f9dc5b33bda9f4cdb48464fb3d23921838cfe9a3f79a0f03b63d2925386",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -297,13 +297,13 @@
     "src/runtime-frame.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "e9bbade04dc7343a5d689a1e4fe4269e1ac69cfcfea840f460fa1bd0bb08936d",
+      "sha256": "d9e32ec95d304579bc887cc240a11ab99138df3d11ec1c949570a991bdfb32d2",
       "how": "NEW: reads the runtime pin, opens one runtime frame per document, sends frame commands, plain-word failures, and frameMachine for machineBackend."
     },
     "src/runtime-offline.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "f904fde0bd26e98c94984fefe7ba07d280bff1a579239b8e6f8f07bb4f2c5b19",
+      "sha256": "5f5eca65ccd692f800c1666d24ef38387f8547e6e4b7aff2877029c7dd710aeb",
       "how": "NEW: the pinned runtime’s section in App status: save through the frame with header progress, check, remove after a warning, source items beside Save, status warnings."
     },
     "src/runtime-recovery.css": {
@@ -378,6 +378,18 @@
       "sha256": "d40fac68d6e3bf7f4549c884d65e436123781479907dbeb0724c359ac2ea467b",
       "how": "NEW: test course wiring for the real runtime frame: GCC and TinyCC builds, and counts of frame commands for timings."
     },
+    "tests/fixtures/runtime/harness.html": {
+      "kind": "new",
+      "source": null,
+      "sha256": "a50f3ae050efd7791158d7dd387c8f27526d163735cd88a43a9eebfa3982a552",
+      "how": "NEW: test page for the runtime section of App status on a fake runtime."
+    },
+    "tests/fixtures/runtime/harness.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "a6071cee97d7d0da64d2b8ad192f8ed5a5c0fc8d9d5329295bdf1a9214da4e20",
+      "how": "NEW: test wiring for the runtime section of App status on a fake runtime."
+    },
     "tests/fixtures/runtime/index.html": {
       "kind": "new",
       "source": null,
@@ -399,7 +411,7 @@
     "tests/fixtures/runtime/runtime-demo/v0.0.1/frame.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "4f12c4516e9fa67c4b5357f8c1b6693127144a91666025a988a4cf2d2d1dc37f",
+      "sha256": "c31d77b7570b7fb79494af72efbaf43534074db50686aab93535e26ebff72fe8",
       "how": "NEW: fake runtime frame that speaks the frame protocol without a guest."
     },
     "tests/fixtures/runtime/runtime.json": {
@@ -447,13 +459,13 @@
     "tests/runtime-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "0db6966abd65355be999cd5d0bbe7e5d424da9692d6f04613330b0d97003c001",
+      "sha256": "cf63971cb9d2362fda5177c3c5c0ab9307b090f30bb3cf38d4d737a725c923c8",
       "how": "NEW: browser journeys for a two-lesson course on a fake runtime frame."
     },
     "tests/runtime-frame.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "e03bb5887805179757b8effb3d879321518f0ce0f9d0f358403f571c0285d8bc",
+      "sha256": "8e53a06034a5e8085f474daa5ffed395c258b3167614e25c4a19b80e503b5625",
       "how": "NEW: runtime frame client, frameMachine and runtime panel text, with a fake frame over a MessageChannel."
     },
     "tests/runtime-real.test.mjs": {

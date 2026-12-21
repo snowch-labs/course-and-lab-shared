@@ -223,18 +223,37 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   needs Linux, and keeps it across lesson changes. It checks the sender and
   origin of every message. `call(cmd, args, onProgress)` rejects with a plain
   sentence. The frame's own error code is in `error.detail.frameCode`.
+  `ready` fails if the frame's ready message names another version than the
+  pin. If the frame loads but never says ready, for example because
+  `frame.html` is missing, `ready` fails about 5 seconds later instead of
+  waiting the full minute. `onEvent(listener)` receives the frame's events,
+  which carry no `id`. `damaged` turns true when a reply reports the saved
+  copy as damaged, and turns false again once a save completes.
 - `frameMachine` turns the frame into a machine for `machineBackend`, so Stop,
   Stop startup, Free memory and the idle release all stop Linux in the frame.
   The next build starts it again in the same frame. `exec` runs
   `tasks[request.task]` with a guest whose `run(script, input)` resolves with
   status, output, errors and whether the time ran out. An unknown task is
-  refused.
+  refused. If the frame reports a `crash` event while Linux runs (rc.2 and
+  later), the runner hears about it in plain words.
+- `capabilities(hello)` works out what the frame offers from the fields its
+  `hello` returns. v0.2.0-rc.1 sends none of these. From rc.2 the fields are
+  `keep`, `sets`, `kept` and `tinycc`, and `status` adds
+  `memory: {guest, emulator}`. The runner's memory figure is
+  `memory.emulator`.
 - `mountRuntimeOffline` adds a Linux section to App status: status and
   warnings with a Report link, the size, Save for offline use with progress,
   a Source and licences link beside the button (RRC-15), the source items and
   offline archive (RRC-8), the clearing-site-data statement (OU-10), Verify,
   and Remove with its warning that other courses will download Linux again.
-  While saving, the header's Offline control shows busy.
+  While saving, the header's Offline control shows busy. The status line
+  speaks at the start, at each tenth of the files or every 5 seconds, and at
+  the end. The progress bar shows every file. If the site's status warns,
+  Save is turned off, because the frame refuses to save a version the site
+  no longer hosts. After a start reports the copy as damaged, the panel shows
+  it as incomplete, with "Save again to finish". The function throws if the
+  page has no `.runtime-sources` links, because the source items must sit
+  beside Save (RRC-8).
 - Failures read as plain sentences and never show a module address. A
   withdrawn or damaged runtime does not open the runner's reload dialog,
   because reloading cannot fix it.
@@ -251,12 +270,21 @@ hover and focus outline. It stays a plain link, and its text stays its
 accessible name. Pass `sourcesSelector: null` to leave it undecorated. To
 take it out of the header, delete the link from the course's header.
 
-Deferred, waiting for runtime-linux v0.2.0-rc.2 or tracker #67:
+Trust and framing:
 
-- Cancelling one build. The rc.1 frame has no cancel command, so leaving a
-  page or pressing Stop during a build stops Linux. `capabilities(hello)`
-  reads `cancel`, `keep`, `sets` and `memory` so a later frame can turn
-  these on without changing a course.
+- Same origin is the trust boundary. The runtime and every course on the
+  same Pages host can script each other, and a sandbox would not change that.
+  The frame keeps its own CSP. A course that sets its own CSP must allow
+  `frame-src 'self'`.
+- Pages cannot send `frame-ancestors`, so another site could frame a course
+  and trick a click on Save or Remove. Remove needs two clicks. This is not
+  yet handled; one option is to turn both off when the page is framed.
+
+Deferred, waiting for a later runtime-linux version or tracker #67:
+
+- Cancelling one build. No runtime version has a cancel command yet (rc.2
+  has none), so leaving a page or pressing Stop during a build stops Linux.
+  The shell does not depend on one; this is a runtime follow-up.
 - Keeping each fetched file as you go, add-on sets, and the offer after the
   first successful build. `offerText` already words that offer.
 - Moving the router into shared and the machine adapter into runtime-linux.
