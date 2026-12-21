@@ -14,6 +14,9 @@ repo-setup.sh apply <owner/repo> --type course|runtime|shared|sandbox [--dry-run
 1. Open a terminal that has `gh` and `jq`. A Codespaces terminal, a Copilot
    terminal or your own machine works.
 2. Sign in as an organisation owner or repository admin: `gh auth login`.
+   In a Codespace run `unset GITHUB_TOKEN` first, and stay in that terminal
+   tab. The built-in token covers only the repository the Codespace was
+   opened on.
 3. Run `check` first. It changes nothing.
 4. Run `apply --dry-run` and read each call.
 5. Run `apply`. It asks you to type the repository name. `--yes` skips that.
