@@ -57,6 +57,12 @@ NUMBER = '(?:0|[1-9][0-9]*)'
 TAG = re.compile(fr'v{NUMBER}\.{NUMBER}\.{NUMBER}-rc\.{NUMBER}')
 # As C Foundry's release.py: lesson files come from the course, the bundle adds only these.
 RUNTIME = ('linux/', 'review/')
+# C Foundry's lesson pages hold this element hidden. Its build fills it in the
+# offline bundle's pages with links to the source the bundle carries. That is
+# the only change a bundle may make to a lesson file. C Foundry's release.py
+# checks the same and deploys the reviewed page.
+HIDDEN = '<div id="release-sources" data-release hidden>'
+FILLED = '<div id="release-sources">'
 MIRROR = 'course-and-lab-shared/'
 # C Foundry fetches the shared source row from shared Pages, at this address plus the row's path.
 PAGES = 'https://snowch-labs.github.io/'
@@ -312,14 +318,41 @@ def reviewed(m):
     return listing(blob(m, 'course.sha256').decode())
 
 
-def lessons(inventory, m, pins):
-    """Refuse a bundle the course would refuse: lessons as reviewed, extra files only under RUNTIME."""
+def filled(page, reviewed):
+    """Whether page is the reviewed page with only its hidden release source element filled."""
+    try:
+        page, reviewed = page.decode(), reviewed.decode()
+    except UnicodeDecodeError:
+        return False
+    start = reviewed.find(HIDDEN)
+    end = reviewed.find('</div>', start)
+    if start < 0 or end < 0 or reviewed.count(HIDDEN) != 1 or '<div' in reviewed[start+len(HIDDEN):end]:
+        return False
+    end += len('</div>')
+    middle = page[start:len(page)-(len(reviewed)-end)]
+    return (page[:start] == reviewed[:start] and page[start+len(middle):] == reviewed[end:]
+            and middle.startswith(FILLED) and middle.endswith('</div>')
+            and '<div' not in middle[len(FILLED):-len('</div>')])
+
+
+def lessons(inventory, m, pins, page=None):
+    """Refuse a bundle the course would refuse: lessons as reviewed, extra files only under RUNTIME.
+
+    page(name) reads a lesson file from the bundle. A lesson page may differ from
+    its pin only by its filled release source element (filled()).
+    """
     prefix = m['course']['repository'].split('/')[1] + '/'
     rows = listing(inventory.decode())
     mirror = [name for name in rows if not name.startswith(prefix)]
     require(len(mirror) == 1 and mirror[0].startswith(MIRROR), 'Expected one shared source row')
     shipped = {name[len(prefix):]: pin for name, pin in rows.items() if name.startswith(prefix)}
     for name, pin in pins.items():
+        if page and name.endswith('.html') and shipped.get(name) not in (None, pin):
+            data, original = page(name), blob(m, 'site/'+name)
+            require(hashlib.sha256(original).hexdigest() == pin, 'Lesson differs from course.sha256: ' + name)
+            require(hashlib.sha256(data).hexdigest() == shipped[name] and filled(data, original),
+                    'Lesson differs from course.sha256: ' + name)
+            continue
         require(shipped.get(name) == pin, 'Lesson differs from course.sha256: ' + name)
     for name in shipped:
         require(name in pins or name.startswith(RUNTIME), 'Unreviewed course file ' + name)
@@ -843,7 +876,13 @@ def prepare(env, read, root, m):
     c = candidate(env.get('CANDIDATE'), m)
     found, shared = examine(root, m)
     require(found == c, 'The downloaded pair differs from what the build job produced')
-    lessons((root/'SHA256SUMS').read_bytes(), m, reviewed(m))
+    web = 'web/' + m['course']['repository'].split('/')[1] + '/'
+    with tar(root/'offline.tar') as bundle:
+        def page(name):
+            item = regular(bundle, web+name)
+            require(item, 'Missing course file '+name)
+            return bundle.extractfile(item).read()
+        lessons((root/'SHA256SUMS').read_bytes(), m, reviewed(m), page)
     mirrored(*shared)
     return sha, rows, c, render(m, c, sha)
 

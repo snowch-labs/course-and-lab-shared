@@ -656,6 +656,37 @@ class Lessons(Case):
         with self.assertRaises(SystemExit):
             self.check(LISTING + marker.replace('  ', '  c-foundry/').encode(), REVIEWED + marker)
 
+    def test_a_lesson_page_may_differ_only_by_its_filled_release_source_element(self):
+        hidden = b'<main>x</main><footer>' + p.HIDDEN.encode() + b'<p><a>s</a></p></div><p>end</p></footer>'
+        offline = (b'<div id="release-sources"><ul><li><a href="review/source-supplement.tar">s</a>, 10 bytes. '
+                   b'SHA-256 <code>' + b'a'*64 + b'</code></li></ul></div>')
+        reviewed = f"{CSS}  course.css\n{sha(hidden)}  index.html\n"
+
+        def check(page, original=hidden):
+            files = SHIPPED | {'index.html': page}
+            listing = rows({'c-foundry/'+n: d for n, d in files.items()} | SOURCES)
+            with patch.object(p, 'blob', lambda m, path: {'site/index.html': original}[path]):
+                p.lessons(listing, MANIFEST, p.listing(reviewed), {'index.html': page}.get)
+
+        check(hidden)
+        check(hidden.replace(p.HIDDEN.encode() + b'<p><a>s</a></p></div>', offline))
+        bad = (hidden.replace(b'<main>x', b'<main>y'),
+               hidden.replace(p.HIDDEN.encode() + b'<p><a>s</a></p></div>', offline + b'<script>x</script>'),
+               hidden.replace(p.HIDDEN.encode() + b'<p><a>s</a></p></div>', b'<div id="release-sources"><div>x</div></div>'),
+               hidden.replace(p.HIDDEN.encode() + b'<p><a>s</a></p></div>', b'<div id="release-sources" hidden>x</div>'),
+               hidden.replace(p.HIDDEN.encode() + b'<p><a>s</a></p></div>', b'<div class="x">x</div>'),
+               b'\xff')
+        for page in bad:
+            with self.subTest(page=page), self.assertRaises(SystemExit):
+                check(page)
+        # The reviewed page read from the course must match its pin.
+        with self.assertRaises(SystemExit):
+            check(hidden.replace(p.HIDDEN.encode() + b'<p><a>s</a></p></div>', offline), hidden + b' ')
+        # Without the bundle's pages, any change is refused, as before.
+        with self.assertRaises(SystemExit):
+            files = SHIPPED | {'index.html': hidden.replace(p.HIDDEN.encode() + b'<p><a>s</a></p></div>', offline)}
+            p.lessons(rows({'c-foundry/'+n: d for n, d in files.items()} | SOURCES), MANIFEST, p.listing(reviewed))
+
     def test_reads_course_sha256_as_base64(self):
         upstream = self.hub.upstream
         with patch.object(p, 'upstream', lambda path: upstream(path) | dict(encoding='none')), \
