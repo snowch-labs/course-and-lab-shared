@@ -2217,3 +2217,33 @@ at about 12:19 UTC. C Foundry then deployed it from course revision
 8adcfda at about 12:25 UTC, and its hosted check passed. The manifest
 is set back to `null` in a later pull request. The manifest pinned no
 digests. Nothing was retired by this release.
+
+## 2026-12-21 · Proposed amendment: keep as you go
+
+**Decision.** The owner decided that a course pinning a runtime starts
+at once with no prompt, and that the runtime keeps each file a lesson
+fetches, checked against its SHA-256. After the first successful build
+the course offers the rest for offline use. The answer is remembered in
+settings, with what is saved and a way to remove it. The owner also
+decided that the offer is not shown again after "Not now", that a
+version change offers the update once, that a learner may turn keeping
+off, that kept files carry the notices page, `terms.html` and the
+licence texts, and that the save is split into sets with an add-on
+guard. This is contract decision 46. It amends save rule 1, which said
+nothing is saved except on the learner's explicit request.
+
+**Licensing position as drafted.** Keeping stores only files the
+runtime site already served to that browser, plus the notices page,
+`terms.html` and the licence texts. Every other download for offline
+use needs the learner's yes. Source files and the offline archive stay
+plain links beside every control that saves, and the course's offer
+carries a "Source and licences" link. The core set holds every notice
+and licence row.
+
+**Pending.** A licensing recheck of the amendment, before the first
+runtime version that keeps files is released. Its questions: whether
+keeping fetched files changes who conveys what; whether the notices
+kept meet the notice duties, given that most per-package notice files
+arrive only with the core set; and whether splitting the save into sets
+affects equivalent access to the source under the GPL and LGPL. The
+wording also awaits the owner's approval in its pull request.

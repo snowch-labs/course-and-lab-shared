@@ -158,6 +158,21 @@ source is removed under the incident exception; and whether the
 project's page may refuse to start a copy withdrawn for a rights
 reason.
 
+**Keep as you go.** On 2026-12-21 the owner decided that the runtime's
+worker keeps each runtime file a start fetches, checked against the
+manifest, without asking, with the version's notices page, `terms.html`
+and licence texts. Any other download for offline use still needs the
+learner's yes, given after the first successful build or in settings.
+The save may be split into sets, core first, and a lesson does not offer
+an add-on's commands offline until its set is saved. Source files and
+the offline archive stay plain links beside every control that saves.
+This amends save rule 1 (contract decision 46). It applies from the
+first runtime version built for it. A licensing recheck is needed before
+that version is released: whether keeping changes who conveys what,
+whether the notices kept meet the notice duties, and whether splitting
+the save into sets affects equivalent access to the source. Recorded
+with contract section 9, question 6.
+
 **Review.** An independent automated licensing review checked the first
 draft of the contract at 31da8de. Its conditions were applied, except the
 written offer it recommended as a fallback, which the owner declined, and
