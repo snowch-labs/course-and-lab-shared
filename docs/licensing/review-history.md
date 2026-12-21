@@ -2180,6 +2180,31 @@ runtime: offline pages that point at the bundle's own source files.
 **Licensing effect.** None found. As the RC.11 recheck read the same
 gap, it is short of the project's own placement rule, not a licence
 breach, because whoever has the bundle already has the source in the
-same archive. The placement rule does not change. No independent
-licensing review of RC.12 has happened yet. This is a careful reading,
+same archive. The placement rule does not change. An independent
+licensing recheck of RC.12 before its pull request repeated the browser
+check and found the behaviour above. It agreed that the gap is short of
+the placement rule, not a licence breach. This is a careful reading,
 not legal advice.
+
+## 2026-12-21 · v0.1.0-rc.12 release notes
+
+On 2026-12-21 an independent automated recheck read shared c97d740,
+paired with C Foundry 8adcfda, before the pull request. Its verdict was
+nothing blocking. It found the notes accurate, and the runtime
+unchanged since RC.11. On the course site, the deployment writes this
+release's three source links, with sizes and SHA-256 taken from checked
+values, into all 16 pages. The recheck kept the filled pages from a
+local run of the course's release-candidate test over the published
+RC.9 bundle. Each page has one visible static block, every relative
+link resolves, and the 16 footers match, so a page change keeps the
+block. At widths from 320 to 1280 pixels the block and every link and
+digest stayed visible. It repeated the browser check of the offline
+bundle's own pages and found the behaviour recorded above. It found
+nothing new that needs a notice: no new fonts, icons, images or
+third-party code, and the 13 new pages are in the source supplement. It
+made two optional wording points: cite this recheck in the entry above,
+and say where the supplement link resolves offline. Both were applied.
+It did not see this release's capture, source files or digests, a real
+phone or tablet, or another browser. The manifest pins no digests.
+Nothing is retired by this release. The review is automated and is not
+a legal opinion. Merging is the owner's decision to publish.

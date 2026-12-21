@@ -389,8 +389,9 @@ The offline bundle holds 16 pages, built in the same way as in RC.11.
 On them the release's three source links show only once the home lesson
 has run its release check: on the home lesson, and on pages opened from
 it in the same window. A page loaded on its own, or read without
-scripts, does not show them. They show no size or SHA-256. A local
-browser check of the course pages found this at `8adcfda`. It found the
+scripts, does not show them. They show no size or SHA-256. The
+supplement link resolves once `source.tar` is extracted into `web/`, as
+`OFFLINE.md` describes. A local browser check of the course pages found this at `8adcfda`. It found the
 same at `c1f8d4e`, RC.11's pages, whose text above names only the home
 lesson.
 
