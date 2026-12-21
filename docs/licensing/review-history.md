@@ -2295,3 +2295,38 @@ the 185 KB manifest. All three were applied in the same pull request.
 
 **Pending.** The owner's approval of the final wording in its pull
 request.
+
+## 2026-12-21 · Owner decision on a collapsed source block
+
+**Decision.** The owner decided that the "Source and licences" block on
+a course page becomes one line, closed by default, that opens to the
+full links without scripts. Its content stays complete and stays in the
+offline copy. The two warnings move out of the block, beside the
+lesson's Build and run. The `details` wraps the block from outside, so
+an element that a course build fills inside it does not change. See
+[collapsed source block](decisions.md#collapsed-source-block) and
+contract decision 47.
+
+**Licensing effect.** Not yet reviewed. The decision gives up a margin
+that the basis of source link placement relied on: the block "never in
+a closed panel". It needs a licensing recheck before it applies, with
+three questions: whether a closed disclosure is clear directions next
+to the object code, whether the course's own MIT and Apache notices are
+still met, and whether any earlier decision needs the open block. Until
+the recheck, the block stays open.
+
+## 2026-12-21 · Proposed licence text exception
+
+**Proposal.** The course check refuses any course file whose SHA-256
+matches a row of a runtime inventory. A course's own MIT `LICENSE.txt`
+has the same bytes as the runtime's `LICENSE` row, of kind `licence`, so
+the rule as written refuses it. The proposal allows a match on a
+`licence` row when the course ships the file as a licence text, its own
+or one for third-party code the course site serves. The check prints
+each such match. Any other match fails, `notice` rows included. See
+contract decision 48.
+
+**Licensing effect.** Not yet reviewed. A licence text is not code, and
+the licences ask that it travel with the work it covers. The proposal
+waits for the owner's approval and a licensing recheck (contract
+section 9, question 8).

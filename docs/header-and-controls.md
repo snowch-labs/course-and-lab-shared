@@ -176,20 +176,34 @@ say what the links are.
   visible static HTML. It holds the runtime name and exact version, the
   notices page, each source file with its size and SHA-256, the release
   page and the reporting route. Put it at the end of the page, in or
-  just above the footer. It is never inside a closed disclosure, dialog,
-  popover or menu. In a course that is one document it sits outside any
-  element that a lesson change hides or replaces. Text inside a `hidden`
-  element does not count. SHA-256 values wrap at 320 px. If it is not in
-  the footer, the footer links to it.
+  just above the footer. In a course that is one document it sits
+  outside any element that a lesson change hides or replaces. Text
+  inside a `hidden` element does not count. SHA-256 values wrap at
+  320 px. If it is not in the footer, the footer links to it.
+- **One line, closed.** Once its licensing recheck is done, the block is
+  one line, closed by default (contract decision 47). Until then it is
+  never inside a closed disclosure, dialog, popover or menu. After the
+  recheck the block is a `details` element whose `summary` reads "Source
+  and licences", visible on every page that can start or save the guest.
+  It is never inside another closed disclosure, dialog, popover or menu.
+  It opens without scripts, by keyboard, and a screen reader announces
+  it as collapsed or expanded. It opens when the page is printed and
+  when a link leads into it, where the browser or a small script can do
+  so. Its content stays complete in the page's static HTML. The
+  `details` wraps the block from outside: an element the course build
+  fills inside it stays unchanged. The `details` has no `hidden`
+  attribute, `hidden="until-found"` included.
 - **The header link.** A plain link with the visible text "Source and
   licences" follows Code runner and points to the block, for example
-  `<a href="#source-and-licences">`. It is not a button and opens no
-  panel. It wraps with the other controls on phones and stays visible at
-  every width. Its target is at least 44 px tall. Keyboard order is Code
-  runner, then this link. Following it never changes the lesson or the
-  route, even while a program runs and before Linux starts. A course
-  whose router reads the URL hash leaves this target out of routing, or
-  scrolls to and focuses the block without a route change.
+  `<a href="#source-and-licences">`. It opens the block if it is closed,
+  by a small script where the browser does not. It is not a button and
+  opens no other panel. It wraps with the other controls on phones and
+  stays visible at every width. Its target is at least 44 px tall.
+  Keyboard order is Code runner, then this link. Following it never
+  changes the lesson or the route, even while a program runs and before
+  Linux starts. A course whose router reads the URL hash leaves this
+  target out of routing, or scrolls to and focuses the block without a
+  route change.
 - **Lessons.** A lesson's Build and run, terminal or editor needs no
   source links of its own. A course may add one short "Source and
   licences" link after the editor, pointing to the same block. It never
@@ -197,15 +211,19 @@ say what the links are.
 - **Full-screen views.** A modal or full-screen view that can start or
   use the guest, such as the expanded terminal or the expanded editor,
   carries one short "Source and licences" link, because the header is
-  inert behind it. Activating the link closes the view and moves to the
-  block.
+  inert behind it. Activating the link closes the view, moves to the
+  block and opens it.
 - **First start.** The first-start introduction carries the same links
   (see above).
 - **Warnings.** "Use trusted code only" and "Keep secrets out of the
-  guest" appear once per page. They may sit in the block.
+  guest" appear once per page, in visible static HTML, beside the
+  lesson's first Build and run. A page with no Build and run shows them
+  near the start of its main content. They are never in the block or
+  any other disclosure.
 - **Offline.** The App status panel keeps its own full set beside Save
   offline copy (below). An offline or archive copy of the course keeps
-  its block on every page, as the online pages do.
+  its block on every page, as the online pages do, one line and closed
+  in the same way.
 
 A page without the shared header puts the link beside each control that
 can start the guest.
@@ -345,9 +363,11 @@ lspci --help
   terminal receives the exact command; copyable text without a terminal.
 - Source and licences: from a deep lesson link, activate the
   header link before Linux starts and again while a program runs. Each
-  time the lesson and route stay the same, and the block is in view and
-  has focus. In each full-screen view that can start the guest, the short
-  link closes the view and moves to the block.
+  time the lesson and route stay the same, and the block is open, in
+  view and has focus. In each full-screen view that can start the guest,
+  the short link closes the view, moves to the block and opens it. With
+  scripts off, the summary line opens the block by keyboard. Print
+  preview shows the block open.
 
 The source course's reusable check is `tests/header-controls.cjs` in the shell
 package. It takes one or more served course addresses. The UI check does not

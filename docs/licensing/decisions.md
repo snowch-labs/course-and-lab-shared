@@ -371,6 +371,76 @@ nothing blocking. The review is not a legal opinion.
 It could not read the FAQ, which was unreachable from its environment.
 The FAQ was read afterwards, as above.
 
+**Amended on 2026-12-21.** The owner decided that the block becomes one
+line, closed by default, once a licensing recheck is done
+([collapsed source block](#collapsed-source-block)). The rest of this
+decision stands.
+
+## Collapsed source block
+
+**Decided by the owner on 2026-12-21. Needs licensing recheck** before
+it applies. Until then the block stays open, as in
+[source link placement](#source-link-placement).
+
+**Why.** With one lesson per page, the full block with its SHA-256
+values takes a large share of a short page. The owner asked whether it
+could be hidden without breaking the licences.
+
+**Decision.**
+
+- The "Source and licences" block on a course page becomes one line,
+  closed by default: a `details` element whose `summary` reads "Source
+  and licences".
+- The line stays visible on every page that can start or save the
+  runtime. It opens without scripts, by keyboard and by screen reader.
+  It opens when printed, and when a link leads into it, where practical.
+- The content inside stays complete, in the page's static HTML, and
+  stays in the offline copy.
+- "Use trusted code only" and "Keep secrets out of the guest" move out
+  of the block, beside the lesson's Build and run.
+- The header link, the first-start introduction, the full-screen views'
+  short link and the save panel's full set do not change. Following
+  the header link opens the block.
+- The `details` wraps the block from outside, so an element that a
+  course build fills inside it, and any check of that element, does not
+  change.
+
+The [contract, section 5](../design/runtime-release-contract.md#its-own-html)
+(decision 47), the [header design](../header-and-controls.md#source-and-licences)
+and the [rc.4 source rules](source-distribution.md#downstream-rc4-source-access)
+carry the wording. It reaches learners with the next course release
+after the recheck.
+
+**Basis.** This is the project's careful reading. It is not legal advice
+and no lawyer reviewed it. GPLv3 section 6(d) asks for "clear
+directions next to the object code". GPLv2 section 3 and LGPL-2.1
+sections 4 and 6(d) accept equivalent access to the source from the
+same place. The header link stays beside the control that starts the
+runtime. The summary line names the source on every such page. The
+full links are one activation further, and the first-start
+introduction still shows them in full at the first download. The open
+block on every page, and the size and SHA-256 beside each link, were
+the project's own rules, not licence terms.
+
+This gives up one margin. [Source link placement](#source-link-placement)
+says the block meets the FAQ's ease test "only because it is one step
+away, on the same page and never in a closed panel". A closed block is
+on the same page, and the header link opens it. Without scripts, in a
+browser that does not open a `details` for a link into it, it is one
+more activation away.
+
+**For the recheck.**
+
+1. Is a closed disclosure, whose visible line reads "Source and
+   licences" and opens to the full links, "clear directions next to the
+   object code"? Is it still equivalent access from the same place?
+2. Does it meet the notice duties for the course's own MIT and Apache
+   notices, which today sit visibly after the block? The rule does not
+   move them. May they move inside the block?
+3. Does anything in earlier decisions need the open block? The basis of
+   [source link placement](#source-link-placement), quoted above, is
+   the one place found.
+
 ## Source links in v0.1.0-rc.10
 
 v0.1.0-rc.10 was published on 2026-12-21. Each of its pages has a

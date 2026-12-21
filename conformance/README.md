@@ -86,6 +86,17 @@ guidance at the time. Changes from the audit:
   the settings rows, the add-on guard, a new runtime version, keeping
   and its notices, and the source link beside every offer. OU-10 and
   OU-12 now name kept files.
+- HC-39, RRC-16 and RRC-17 record the owner's decision of 2026-12-21 on
+  a collapsed source block (contract decision 47): one line, closed by
+  default, that opens without scripts, once its licensing recheck is
+  done, and the two warnings beside Build and run, outside the block.
+  HC-36's quote moved to the new wording. HC-35, HC-38, RRC-2, RRC-10
+  and SD-1 were reworded with them.
+- RRC-18 records the proposed licence text exception (contract decision
+  48): a course file may match a runtime inventory row only if the row
+  is a `licence` row and the course ships the file as a licence text.
+  It waits for the owner and the licensing recheck. RRC-5 was reworded
+  with it.
 
 ## What the check does
 
@@ -221,6 +232,8 @@ served site:
 - **Source and licences link.** From a deep lesson link, activate the
   header link before the guest starts and again while a program runs.
   Assert that the lesson and route stay the same and that the block is
-  in view and focused. In each full-screen view that can start the
-  guest, assert that the short link closes the view and moves to the
-  block. Evidence for HC-35, HC-36, HC-38 and RRC-10.
+  open, in view and focused. In each full-screen view that can start the
+  guest, assert that the short link closes the view, moves to the block
+  and opens it. With scripts off, assert that the summary line opens the
+  block by keyboard. Evidence for HC-35, HC-36, HC-38, HC-39, RRC-10 and
+  RRC-16.

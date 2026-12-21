@@ -21,7 +21,9 @@ without booting or signing in. Place them as the
 places a runtime's links: once per page in a source block headed
 "Source and licences", with a link to that block beside the control
 that starts Linux, and in the first-start introduction. A lesson's
-Build and run needs no block or link of its own.
+Build and run needs no block or link of its own. Once its licensing
+recheck is done, the block is one line, closed by default, as the
+contract describes (decision 47).
 
 The owner decided this placement on 2026-12-20
 ([decisions](decisions.md#source-link-placement)). It replaces the
