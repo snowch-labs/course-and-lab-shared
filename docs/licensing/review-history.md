@@ -2150,3 +2150,31 @@ made here.
 
 **Licensing effect.** None. Nothing was published by the failed attempt,
 and the source stayed available throughout.
+
+## 2026-12-21 · Offline bundle pages in v0.1.0-rc.12
+
+**Status.** Open. It needs the owner before RC.12 merges.
+
+**Finding.** v0.1.0-rc.12 pairs C Foundry `8adcfda`, which has one page
+per lesson: 16 pages in place of three. The shared build ships them
+unchanged, as it did for RC.11. A local browser check laid the pages of
+`8adcfda` over the published RC.9 offline bundle, without the
+deployment step. The release's three source links showed on the home
+lesson once its release check ran, and stayed shown on pages opened
+from it in the same window. A page loaded on its own, or reloaded,
+showed none. With scripts off, no page showed them. No page showed a
+size or SHA-256. The same check on `c1f8d4e` gave the same result. So
+RC.11's pages also showed the links on pages opened from the home
+lesson, which its record does not say. They showed on more pages than
+that record says, not fewer.
+
+**What is needed.** The owner's acceptances covered RC.10 and RC.11
+only. RC.12 needs either the owner's acceptance for RC.12 or the
+tracked fix: offline pages that point at the bundle's own source files.
+No acceptance for RC.12 is recorded here.
+
+**Licensing effect.** Not yet reviewed for RC.12. The RC.11 recheck
+read the same gap as short of the project's own placement rule, not a
+licence breach, because the bundle carries the complete paired source
+as `source.tar`. No independent licensing review of RC.12 has happened
+yet.

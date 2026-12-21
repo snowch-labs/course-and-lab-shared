@@ -382,6 +382,26 @@ tracked: the offline pages will point at the bundle's own source files.
 See the
 [history](review-history.md#2026-12-21--owner-decision-on-the-rc11-offline-bundle-pages).
 
+## Offline bundle pages in v0.1.0-rc.12
+
+**Open. The owner has not decided this for RC.12.**
+
+v0.1.0-rc.12 pairs C Foundry `8adcfda`, which has one page per lesson.
+The offline bundle holds 16 pages, built in the same way as in RC.11.
+On them the release's three source links show only once the home lesson
+has run its release check: on the home lesson, and on pages opened from
+it in the same window. A page loaded on its own, or read without
+scripts, does not show them. They show no size or SHA-256. A local
+browser check of the course pages found this at `8adcfda`. It found the
+same at `c1f8d4e`, RC.11's pages, whose text above names only the home
+lesson. The bundle still carries the complete paired source as
+`source.tar`.
+
+The owner's acceptances covered RC.10 and RC.11 only. Before RC.12
+merges, the owner either accepts the gap for RC.12 or the tracked fix
+lands. See the
+[history](review-history.md#2026-12-21--offline-bundle-pages-in-v010-rc12).
+
 ## Release source
 
 On 2026-12-20 the owner decided that never deleting source covers every
