@@ -163,6 +163,12 @@ is a design rule about what is on screen, not a word or length limit.
   lesson content, as the
   [shared environment design](shared-environment-design.md#why-the-environment-survives-a-lesson-change)
   describes. One lesson per page does not mean one document per lesson.
+  Leaving a lesson while the runtime starts must not stop it, from any
+  page, the home page included. Until the shared shell can cancel a
+  single build, two known limits remain: leaving a lesson while a build
+  is running, or while a program is running, may stop the runtime. These
+  are limits to remove, not permissions. Work and progress must still be
+  kept in both cases.
 - **Each lesson opens from a plain link.** A lesson's address is an
   ordinary link, so it opens in a new tab and from the saved offline
   copy, as well as by the course's own navigation.
