@@ -45,8 +45,9 @@ version built for it.
 - **Downloaded and ready to use offline** appears only after every file of the
   saved release passes a byte-count and SHA-256 check. A transfer that reached
   100% is not enough. For a course that pins a runtime, the runtime's
-  saved copy must verify too. Files kept from visits are never called
-  ready, however many there are.
+  saved copy must verify too. Kept files alone never make a copy ready,
+  however many there are. A save that checks every file of the set,
+  kept ones included, does (save rule 11).
 - **Update offline copy** saves a replacement through the same verified
   transfer, then offers **Restart to update**. No second download or second
   offline opt-in is needed.
@@ -102,7 +103,7 @@ version built for it (contract decision 46).
 1. **Start at once.** No prompt and no download question.
 2. **Keep what the lesson fetches.** The runtime's worker keeps each
    runtime file a start fetches, checked against its SHA-256, with the
-   runtime's notices page and licence texts. The course's own worker
+   runtime's notices page, notice files and licence texts. The course's own worker
    keeps each course page the learner visits, checked against
    `release.json`. Nothing extra is downloaded, so this needs no consent.
    A repeat visit then fetches no runtime file and does not depend on
@@ -125,8 +126,8 @@ N is worked out on the page from what is still missing, rounded to the
 nearest 10 MB. Where the runtime's save is split into sets, the first
 offer covers the course and the runtime's core set. It adds one sentence
 naming what comes later, for example "Debugging tools are offered when a
-lesson needs them." The offer carries a "Source and licences" link to
-the page's source block
+lesson needs them." Every offer, the first and each add-on set's,
+carries a "Source and licences" link to the page's source block
 ([runtime release contract, section 5](design/runtime-release-contract.md#its-own-html)).
 
 - **Not now** hides the offer for good. The save button in settings
@@ -352,6 +353,10 @@ One Course status section and one primary action at a time:
 | Online, and the saved runtime version was withdrawn for a rights reason | Why the saved copy will not start. Update offline copy to the version the course pins. If the course still pins the withdrawn version, no update is available until the course is updated |
 | Online, and the saved runtime version was retired only because a newer one exists | "Update available". The saved copy keeps running. Update offline copy, never forced |
 | Online, and the saved runtime version was suspended, or retired for another reason that is not rights | A warning with the reason and the reporting link. The saved copy keeps running. Update offline copy to the version the course pins. If the course still pins that version, no update is available until the course is updated. After a failed source check, also the correction notice and the corrected source link, when `status.json` has them |
+
+In the last three rows a saved runtime version includes runtime files
+kept from visits (contract decision 46): a version withdrawn for a
+rights reason does not start from kept files either.
 
 The badge on the Offline control follows the same state; see the
 [header and controls design](header-and-controls.md#status-badge). Remove

@@ -145,8 +145,9 @@ This is the project's working position, not a legal conclusion.
 - A kept copy is made the same way, without a request: the runtime's
   worker keeps the runtime files that the runtime site has already
   served to that browser during the learner's own visits, after
-  checking each one. It downloads nothing else except the notices and
-  licence texts named in save rule 9 (decision 46).
+  checking each one. It downloads nothing else except the offline
+  manifest and the notices and licence texts named in save rule 9
+  (decision 46).
 - The contract does not rely on that answer. The course page still
   carries the warnings, the runtime name and exact version, and direct
   links to the runtime's notices page, source files and release page in
@@ -642,7 +643,8 @@ The save follows these rules:
    other download for offline use starts only on the learner's explicit
    request: a yes to the course's offer, or the save button in its
    settings. This is saving. Nothing saves the runtime in advance
-   (decision 46).
+   (decision 46). No start is made, and no file is fetched, only so that
+   it can be kept.
 2. Each file is checked for size and SHA-256 of its decoded bytes
    against the manifest, and stored as a new response of those bytes.
    Content-Length is never trusted: Pages compresses `.wasm` and `.bin`,
@@ -666,10 +668,12 @@ The save follows these rules:
    one, that the project keeps these files at these addresses, that the
    runtime's offline archive on the release holds the source, and how
    to report missing source.
-9. The first time keeping keeps any file of a version, it also keeps
-   that version's notices page, `terms.html`, and every licence text
-   that the runtime's `release/licences.json` names. So no kept binary
-   is in the browser without them. These are the only files keeping
+9. Before keeping keeps any other file of a version, it keeps that
+   version's `offline-manifest.json` and every `notice` and `licence`
+   row of it (rule 8), including the notices page and `terms.html`,
+   each checked as in rule 2. If one of them cannot be kept, keeping
+   keeps nothing more of that version until it can. So no kept binary is
+   in the browser without its notices. These are the only files keeping
    fetches that a start did not. Online, the notices page also stays one
    link away from every course page, as before.
 10. A save may cover the whole manifest or one set. The core set comes
@@ -693,7 +697,8 @@ reaches the runtime's worker: a page that imports the runtime directly
 sends the runtime's requests through the course's own worker, which
 passes them to the network, so that start fails offline (section 5).
 
-**Withdrawn versions.** When the page is online, the frame reads
+**Withdrawn versions.** In this part a saved copy includes a kept copy
+(save rule 1). When the page is online, the frame reads
 `status.json` before it starts a saved copy. If the version was
 withdrawn for a rights reason, it does not start the saved copy. The
 course page says why. An update always moves to the version the course
@@ -995,8 +1000,9 @@ plain `<a href>` links. A page cannot fetch release assets, so these are
 links, not saves. The panel's text counts as static HTML for this rule
 when the panel is open. The source block on the same page still applies.
 
-The course's offer to save for offline use is also a control that saves
-the runtime (decision 46). It is a short notice, so it carries a
+Each offer to save for offline use, the first and each add-on set's, is
+also a control that saves the runtime (decision 46). Each is a short
+notice, so it carries a
 "Source and licences" link to the page's source block beside its save
 button, as the control that starts the runtime does. The full items
 stay in the settings panel that holds the save button. Neither the
@@ -1609,19 +1615,31 @@ Later on 2026-12-21 the owner decided:
       silent download;
     - a learner may turn keeping off, with a settings checkbox that is
       on by default;
-    - kept files carry the notices page, the page of all copyright and
-      licence texts, and the licence texts;
+    - kept files carry their notices. The owner named the notices page,
+      the terms and the licence texts, as the one extra download keeping
+      makes. The licensing recheck recommended every notice and licence
+      file. Save rule 9 is drafted that way until the owner chooses;
     - the offline save is split into sets, core first, with add-on sets
       offered when a lesson first needs them, and a lesson does not
       offer an add-on's commands offline until its set is saved.
 
-    This amends save rule 1 and adds rules 9 to 13 (section 3, "Offline
-    copies"), and adds the offer and the add-on guard to section 5. It
-    applies from the first runtime version built for it. Courses keep
+    Later the same day the owner accepted the offer wording "Save this
+    course for offline use? About N MB more.", with N worked out from
+    what is missing, and that Remove also removes the runtime version's
+    kept and saved files, after a warning that other courses will
+    download them again.
+
+    This amends save rule 1 and adds rules 9 to 13. Decisions 5 and 20
+    apply to a kept copy as to a saved copy (section 3, "Offline
+    copies"). It also adds the offer and the add-on guard to section 5.
+    It applies from the first runtime version built for it. Courses keep
     their own visited pages already, under the
-    [offline design](../offline-update-design.md). A licensing recheck
-    of this amendment is needed before that runtime version is released
-    (question 6 below).
+    [offline design](../offline-update-design.md). An independent
+    licensing recheck of this amendment on 2026-12-21 found that keeping
+    is not a new act of conveying and that sets do not affect equivalent
+    access to the source. Its wording fixes are applied. The next
+    independent licensing review of the runtime checks the version that
+    implements it before that version is released (question 6 below).
 
 #### Open
 

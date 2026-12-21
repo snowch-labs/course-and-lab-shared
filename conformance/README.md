@@ -84,8 +84,8 @@ guidance at the time. Changes from the audit:
 - OU-15 to OU-19 and RRC-13 to RRC-15 record the owner's keep as you go
   decision of 2026-12-21 (contract decision 46): the offer, Not now,
   the settings rows, the add-on guard, a new runtime version, keeping
-  and its notices, and the source link beside the offer. OU-10 now
-  names kept files.
+  and its notices, and the source link beside every offer. OU-10 and
+  OU-12 now name kept files.
 
 ## What the check does
 
