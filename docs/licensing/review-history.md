@@ -2012,3 +2012,22 @@ rests on eligibility: TinyCC, the session helper and musl were compiled
 by GCC alone. The next independent licensing review of the runtime
 checks the notice and the link check against the built programs. This
 is a careful reading, not legal advice.
+
+## 2026-12-21 · Owner decision on the RC.10 source links
+
+**Decision.** v0.1.0-rc.10 was published on 2026-12-21 at 05:45 UTC.
+Its own three source links, to the course source, the source supplement
+and the release page, show no size or SHA-256. A chapter page shows
+them only once the home lesson has loaded in the same window. The
+recheck of the release notes above left this to the owner. On
+2026-12-21 the owner accepted it for RC.10 only, because the release
+page lists both release files with their SHA-256. The fix is tracked
+for the next release: the three links visible on every page, with sizes
+and SHA-256.
+
+**Licensing effect.** None found. The recheck read the gap as short of
+the project's own placement rule, not a licence breach. The RC.4 source
+files keep their sizes and SHA-256 on every page. The home lesson, the
+only page that can start this release's guest, shows the three links.
+The placement rule does not change. The review was automated and is
+not a legal opinion.
