@@ -375,10 +375,19 @@ The pair:
     only in its release source element. The reviewed page holds
     `<div id="release-sources" data-release hidden>`. The course build
     replaces it, up to its `</div>`, with `<div id="release-sources">` and
-    links to the source the offline bundle carries, with no nested `div`.
-    Stage reads the reviewed page at the course revision and checks that
-    nothing else differs. C Foundry's release.py checks the same and
-    deploys the reviewed page, so deployed pages do not change.
+    links to the source the offline bundle carries. Stage reads the
+    reviewed page at the course revision and checks that nothing outside
+    the element differs. It also checks what the element holds:
+    - only text and `p`, `ul`, `li`, `span`, `code` and `a`, nested as the
+      course writes them, with no comments, declarations or `div` in any
+      letter case;
+    - only the attributes and values in `SOURCE_TAGS`;
+    - links to these three and nothing else, each at least once: the
+      page's own `review/source-supplement.tar`, its `review/index.html`
+      and this release's tag page;
+    - the supplement's SHA-256 from the bundle's inventory.
+    C Foundry's release.py checks that nothing outside the element differs
+    and deploys the reviewed page, so deployed pages do not change.
     On 2026-12-20 the owner decided that the shell's offline build keeps
     the name `release.json`. When C Foundry adopts that build, its deploy
     marker becomes `deployment.json`, and this rule then forbids that

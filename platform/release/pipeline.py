@@ -59,8 +59,9 @@ TAG = re.compile(fr'v{NUMBER}\.{NUMBER}\.{NUMBER}-rc\.{NUMBER}')
 RUNTIME = ('linux/', 'review/')
 # C Foundry's lesson pages hold this element hidden. Its build fills it in the
 # offline bundle's pages with links to the source the bundle carries. That is
-# the only change a bundle may make to a lesson file. C Foundry's release.py
-# checks the same and deploys the reviewed page.
+# the only change a bundle may make to a lesson file, and filled() checks what
+# the element holds. C Foundry's release.py checks that nothing outside the
+# element differs and deploys the reviewed page.
 HIDDEN = '<div id="release-sources" data-release hidden>'
 FILLED = '<div id="release-sources">'
 MIRROR = 'course-and-lab-shared/'
@@ -318,8 +319,61 @@ def reviewed(m):
     return listing(blob(m, 'course.sha256').decode())
 
 
-def filled(page, reviewed):
-    """Whether page is the reviewed page with only its hidden release source element filled."""
+# Markup the course build may write inside a filled release source element: each
+# tag, the parents it may have (None is the element itself), and its attributes
+# with the values each may take (None: any value). A strict content model keeps
+# a browser's parse the same as this one, so nothing can close the element early.
+SOURCE_TAGS = {
+    'p': ({None}, {'class': {'source-links'}}),
+    'ul': ({None}, {'class': {'source-files'}}),
+    'li': ({'ul'}, {}),
+    'a': ({'p', 'li'}, {'href': None, 'id': {'release-page'}, 'download': {None, ''}}),
+    'span': ({'p', 'li', 'a'}, {'class': {'release-label'}}),
+    'code': ({'p', 'li'}, {}),
+}
+
+
+class Sources(html.parser.HTMLParser):
+    """Parse a filled element's content and note anything outside SOURCE_TAGS."""
+
+    def __init__(self, hrefs):
+        super().__init__(convert_charrefs=False)
+        self.hrefs, self.seen, self.open, self.bad = hrefs, set(), [], False
+
+    def handle_starttag(self, tag, attrs):
+        parents, allowed = SOURCE_TAGS.get(tag, (set(), {}))
+        self.bad |= (self.open[-1] if self.open else None) not in parents
+        self.bad |= len({name for name, _ in attrs}) != len(attrs)
+        for name, value in attrs:
+            self.bad |= name not in allowed or allowed[name] is not None and value not in allowed[name]
+        if tag == 'a':
+            href = dict(attrs).get('href')
+            self.bad |= href not in self.hrefs
+            self.seen.add(href)
+        self.open.append(tag)
+
+    def handle_endtag(self, tag):
+        self.bad |= not self.open or self.open.pop() != tag
+
+    def handle_data(self, data):
+        self.bad |= '<' in data
+
+    def handle_startendtag(self, tag, attrs):
+        self.bad = True
+
+    def handle_comment(self, data):
+        self.bad = True
+
+    handle_decl = handle_pi = unknown_decl = handle_comment
+
+
+def filled(page, reviewed, name, tag, supplement):
+    """Whether page is the reviewed page with only its hidden release source element filled.
+
+    The element may hold only text and the markup in SOURCE_TAGS. Its links must be
+    the page's own supplement and added licences, and this release's page, and it
+    must give the supplement's SHA-256 from the bundle's inventory.
+    """
     try:
         page, reviewed = page.decode(), reviewed.decode()
     except UnicodeDecodeError:
@@ -329,10 +383,22 @@ def filled(page, reviewed):
     if start < 0 or end < 0 or reviewed.count(HIDDEN) != 1 or '<div' in reviewed[start+len(HIDDEN):end]:
         return False
     end += len('</div>')
+    if not supplement or len(page) < start + len(reviewed) - end:
+        return False
     middle = page[start:len(page)-(len(reviewed)-end)]
-    return (page[:start] == reviewed[:start] and page[start+len(middle):] == reviewed[end:]
-            and middle.startswith(FILLED) and middle.endswith('</div>')
-            and '<div' not in middle[len(FILLED):-len('</div>')])
+    if not (page[:start] == reviewed[:start] and page[start+len(middle):] == reviewed[end:]
+            and middle.startswith(FILLED) and middle.endswith('</div>')):
+        return False
+    body = middle[len(FILLED):-len('</div>')]
+    if '<!' in body or '<?' in body or re.search(r'</?div', body, re.I):
+        return False
+    up = '../' * name.count('/')
+    hrefs = {up+'review/source-supplement.tar', up+'review/index.html', f'https://github.com/{REPO}/releases/tag/{tag}'}
+    parser = Sources(hrefs)
+    parser.feed(body)
+    parser.close()
+    return (not parser.bad and not parser.open and not parser.rawdata and parser.seen == hrefs
+            and f'SHA-256 <code>{supplement}</code>' in body)
 
 
 def lessons(inventory, m, pins, page=None):
@@ -350,7 +416,8 @@ def lessons(inventory, m, pins, page=None):
         if page and name.endswith('.html') and shipped.get(name) not in (None, pin):
             data, original = page(name), blob(m, 'site/'+name)
             require(hashlib.sha256(original).hexdigest() == pin, 'Lesson differs from course.sha256: ' + name)
-            require(hashlib.sha256(data).hexdigest() == shipped[name] and filled(data, original),
+            require(hashlib.sha256(data).hexdigest() == shipped[name]
+                    and filled(data, original, name, m['tag'], shipped.get('review/source-supplement.tar')),
                     'Lesson differs from course.sha256: ' + name)
             continue
         require(shipped.get(name) == pin, 'Lesson differs from course.sha256: ' + name)
