@@ -2049,3 +2049,81 @@ as open 2.
 
 **Licensing effect.** None beyond the correction. A snapshot artifact
 is never downloadable without its source artifact.
+
+## 2026-12-21 · Owner decision on the Debian snapshot host
+
+**Decision.** Decision 26 of the contract named the Debian snapshot
+archive as the fallback address for build-only tools, but the host list
+in decision 24 did not include it. That was open 1 in section 9. On
+2026-12-21 the owner added `snapshot.debian.org` to the host list as a
+fallback behind `deb.debian.org` (decision 45). A build tries the
+normal mirror first. Every Debian input is still checked by its pinned
+SHA-256, whichever host served it. No point in section 9 now waits for
+the owner.
+
+**Licensing effect.** None found. The decision changes where a build
+may fetch an input, not what ships. An input whose code ships is still
+in a release source file (decision 26), and the pinned SHA-256 ties the
+bytes to the reviewed input. The shared release build in
+`platform/release/build.sh` still fetches from `deb.debian.org` only.
+The independent recheck of v0.1.0-rc.11 below read the decision and
+found that the text says what it changes and what it does not.
+
+## 2026-12-21 · Course fix for the RC.10 source links
+
+**Change.** C Foundry `c1f8d4e` fixes the gap the owner accepted for
+RC.10 only (above). When the course deploys a release from that
+revision, it writes the release's three source links, with sizes and
+SHA-256, into the home lesson and both chapter pages as static HTML.
+v0.1.0-rc.11 pairs that revision. The offline bundle's own pages are
+built before the release files exist and do not change. There the
+links still show only on the home lesson, after its release check, and
+without sizes or SHA-256. Closing that needs a change to the shared
+release build. The RC.10 acceptance does not cover it. The owner
+accepted it for RC.11 only (below).
+
+**Licensing effect.** None found. The independent recheck of
+v0.1.0-rc.11 below read the offline gap as short of the project's own
+placement rule, not a licence breach.
+
+## 2026-12-21 · v0.1.0-rc.11 release notes
+
+On 2026-12-21 an independent automated recheck read shared 0c5fa17,
+paired with C Foundry c1f8d4e. Its verdict was nothing blocking. On the
+course site, the deployment writes this release's three source links,
+with sizes and SHA-256 taken from checked values, into the home lesson
+and both chapter pages. It found that these meet the placement rule on
+every page. It found the notes, decision 45 and the RC.10 close-out
+accurate. It asked for one fix: the two entries above said that no
+independent review had happened. They now cite this recheck. It made
+two optional wording points for the notes: say that the links are on
+each page of the course site, and say that the bundle carries the
+complete paired source as source.tar. Both were applied. It ran the
+course's release-candidate test locally over the published RC.9 bundle,
+and it passed. It did not see a real deployment of RC.11, its capture
+or source build, or the hosted check. It left the offline bundle's own
+pages to the owner (below). It also found that C Foundry's Manuals
+keyboard test fails on some runs on `main`. That test is in code this
+release does not change, and it does not gate the release. The manifest
+pins no digests. Nothing is retired by this release. The review is
+automated and is not a legal opinion. Merging is the owner's decision
+to publish.
+
+## 2026-12-21 · Owner decision on the RC.11 offline bundle pages
+
+**Decision.** In v0.1.0-rc.11 the offline bundle's own pages are built
+before the release files exist. There the release's three source links
+show only on the home lesson, after its release check, and without
+sizes or SHA-256. The recheck above left this to the owner. On
+2026-12-21 the owner accepted it for RC.11 only. The bundle carries the
+complete paired source as `source.tar`, the same bytes as the
+standalone source file. The course's deployment checks that the two
+match, and `OFFLINE.md` tells the reader to extract it. The fix is
+tracked: the offline pages will point at the bundle's own source files,
+which the build can name without knowing their digests.
+
+**Licensing effect.** None found. The recheck read the gap as short of
+the project's own placement rule, not a licence breach, because whoever
+has the bundle already has the source in the same archive. The hosted
+pages meet the rule. The placement rule does not change. The review was
+automated and is not a legal opinion.

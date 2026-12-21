@@ -203,6 +203,11 @@ licensing:
   (decision 24). A definite failure of a source check suspends the
   binary at once. A failure that stays transient suspends it 24 hours
   after its issue opens (decision 36).
+- On 2026-12-21 the owner added the Debian snapshot archive,
+  `snapshot.debian.org`, to the build tools' host list, as a fallback
+  behind `deb.debian.org`. Every Debian input is still checked by its
+  pinned SHA-256 (decision 45). This changes only where a build may
+  fetch an input. What ships, and its source, do not change.
 - GitHub's immutable releases setting is not used, because it would
   block removals the project's rules require. Source retention rests on
   the never-delete rule and the weekly check (decision 33).
@@ -351,10 +356,31 @@ every page, with sizes and SHA-256.
 On 2026-12-21 the owner accepted this for RC.10 only. The release page
 lists both release files with their SHA-256. The independent recheck
 read the gap as short of the project's own wording, not a licence
-breach. The fix is tracked for the next release: the three links
-visible on every page, with sizes and SHA-256. The rule itself does
-not change. See the
+breach. The rule itself does not change. See the
 [history](review-history.md#2026-12-21--owner-decision-on-the-rc10-source-links).
+
+The fix is in C Foundry `c1f8d4e`, which v0.1.0-rc.11 pairs. When the
+course deploys a release from that revision, it writes the three links,
+with sizes and SHA-256, into every lesson page on its site, as static
+HTML. The offline bundle's own pages are built before the release files
+exist and do not change. There the three links still show only on the
+home lesson, after its release check, and without sizes or SHA-256.
+Closing that gap needs a change to the shared release build. The RC.10
+acceptance does not cover it.
+
+## Offline bundle pages in v0.1.0-rc.11
+
+On v0.1.0-rc.11's offline bundle pages, the release's three source links
+show only on the home lesson, after its release check, and without sizes
+or SHA-256. On 2026-12-21 the owner accepted this for RC.11 only. The
+bundle carries the complete paired source as `source.tar`, the same
+bytes as the standalone source file. The course's deployment checks that
+the two match, and `OFFLINE.md` tells the reader to extract it. The
+independent recheck read the gap as short of the project's own wording,
+not a licence breach. The rule itself does not change. The fix is
+tracked: the offline pages will point at the bundle's own source files.
+See the
+[history](review-history.md#2026-12-21--owner-decision-on-the-rc11-offline-bundle-pages).
 
 ## Release source
 
