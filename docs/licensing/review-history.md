@@ -2295,3 +2295,89 @@ the 185 KB manifest. All three were applied in the same pull request.
 
 **Pending.** The owner's approval of the final wording in its pull
 request.
+
+## 2026-12-21 · Owner decision on a collapsed source block
+
+**Decision.** The owner decided that the "Source and licences" block on
+a course page becomes one line, closed by default, that opens to the
+full links without scripts. Its content stays complete and stays in the
+offline copy. The two warnings move out of the block, beside the
+lesson's Build and run, in the course release that collapses the block.
+The `details` wraps the block from outside, so
+an element that a course build fills inside it does not change. See
+[collapsed source block](decisions.md#collapsed-source-block) and
+contract decision 47.
+
+**Licensing effect.** Not yet reviewed. The decision gives up a margin
+that the basis of source link placement relied on: the block "never in
+a closed panel". It needs a licensing recheck before it applies, with
+three questions: whether a closed disclosure is clear directions next
+to the object code, whether the course's own MIT and Apache notices are
+still met, and whether any earlier decision needs the open block. Until
+the recheck, the block stays open.
+
+## 2026-12-21 · Proposed licence text exception
+
+**Proposal.** The course check refuses any course file whose SHA-256
+matches a row of a runtime inventory. A course's own MIT `LICENSE.txt`
+has the same bytes as the runtime's `LICENSE` row, of kind `licence`, so
+the rule as written refuses it. The proposal allows a match on a
+`licence` row when the course ships the file as a licence text, its own
+or one for third-party code the course site serves. The check prints
+each such match. Any other match fails, `notice` rows included. See
+contract decision 48.
+
+**Licensing effect.** Not yet reviewed. A licence text is not code, and
+the licences ask that it travel with the work it covers. The proposal
+waits for the owner's approval and a licensing recheck (contract
+section 9, question 8).
+
+## 2026-12-21 · Licensing recheck of the collapsed source block
+
+**Verdict: fix first.** A fresh automated review checked decisions 47
+and 48. It found that a closed block meets the licence texts on one
+condition: the header link opens the block whenever scripts run. The
+runtime needs scripts to start, so anyone who receives it has scripts
+on, and the exact links stay one step from the control that starts it.
+The course's own MIT and Apache notices may stay outside the block or
+move inside. It confirmed that C Foundry's `LICENSE.txt` has the same
+SHA-256 as the runtime's `LICENSE` row, kind `licence`, and found
+decision 48 safe.
+
+It asked for three wording fixes, all applied in the same pull request:
+
+- Source link placement's basis named "never in a closed panel" as a
+  condition of the ease test, so its amendment note, the collapsed
+  block's basis and contract decision 47 now say what changes and why
+  the test still holds.
+- The header link and each full-screen view's short link open the
+  block, by a small script where the browser does not, in every place
+  the rule appears.
+- A block that the header link does not open, with scripts on, counts
+  as a missing link (decision 38).
+
+Its optional wording for decision 48 was taken: the check prints the
+course path and the row, and a person confirms the file is served as a
+licence text. The course release that collapses the block is approved
+only once its check refuses the warnings inside any `details` and a
+block inside another closed panel. The review is not a legal opinion.
+
+## 2026-12-21 · Owner decision on the course's source file check
+
+**Decision.** On a pull request, the course checks that each source
+file is reachable anonymously and has the listed size, from a HEAD
+request or a one-byte range request. Before every deploy and weekly it
+downloads each one in full with the listed bytes. This is contract
+decision 49, the owner's answer to migration question 4.
+
+**Licensing effect.** The accepted risk is that a source file with the
+right size but wrong bytes passes a pull request. It is caught before
+the next deploy or by the weekly run, so no deploy relies on a size
+check alone. This was added after the licensing recheck of decisions 47
+and 48. A second licensing recheck on 2026-12-21, of the rebased pull
+request, found that it does not weaken equivalent access or the
+withdrawal rules, and that the accepted risk is stated accurately. It
+asked for one fix: a course deploy puts out pages that start the
+runtime, not binaries, so decision 49 now says that no such page goes
+out unless every source file was downloaded in full with the listed
+bytes. The review is not a legal opinion.

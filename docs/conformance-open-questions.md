@@ -80,7 +80,10 @@ links once per page in a "Source and licences" block, with a link to it
 beside the control that starts the runtime, the same links in the
 first-start introduction, and one short link in a full-screen view that
 can start the runtime
-([decisions](licensing/decisions.md#source-link-placement)).
+([decisions](licensing/decisions.md#source-link-placement)). On
+2026-12-21 the owner decided that the block becomes one line, closed by
+default, once a licensing recheck is done
+([collapsed source block](licensing/decisions.md#collapsed-source-block)).
 
 Resolved on 2026-12-20. The pipeline's check will cover every page with
 a launch control, in a change made after the RC.10 release so that RC.10

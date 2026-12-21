@@ -21,14 +21,17 @@ without booting or signing in. Place them as the
 places a runtime's links: once per page in a source block headed
 "Source and licences", with a link to that block beside the control
 that starts Linux, and in the first-start introduction. A lesson's
-Build and run needs no block or link of its own.
+Build and run needs no block or link of its own. Once its licensing
+recheck is done, the block is one line, closed by default, as the
+contract describes (decision 47).
 
 The owner decided this placement on 2026-12-20
 ([decisions](decisions.md#source-link-placement)). It replaces the
 earlier rule of the links immediately beside each launch control.
 
 A course page that lacks its block or its link is handled for that
-course only, as for runtime releases. It is fixed, or that course's
+course only, as for runtime releases. A block that the header link does
+not open, with scripts on, counts as a missing link. It is fixed, or that course's
 launch is turned off, within 24 hours of the gap being found. At 24
 hours an unfixed page has its course's launch turned off until it is
 fixed. Other courses and the rc.4 source are not affected. The outage
