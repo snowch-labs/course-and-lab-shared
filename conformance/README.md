@@ -65,6 +65,15 @@ guidance at the time. Changes from the audit:
 - OU-8 to OU-13 and RRC-6 to RRC-9 record the owner's decisions of
   2026-12-20 on offline copies (shared issue #46) and the licensing
   review of that amendment, added in the same pull request.
+- HC-35 to HC-38, RRC-10 to RRC-12 record the owner's placement of
+  source links of 2026-12-20: one block per page, a link beside the
+  control that starts the runtime and in full-screen views, the links
+  in the first-start introduction, and fixing or turning off a course
+  page that lacks them. SD-1, RRC-2 and RRC-8 were reworded with them.
+- SD-4 and the reworded RRC-12 record the owner's decisions of
+  2026-12-20 on the licensing recheck: a course page that lacks its
+  links is fixed, or its launch turned off, within 24 hours, for rc.4
+  course pages too.
 
 ## What the check does
 
@@ -197,3 +206,9 @@ served site:
 - **Saved state survives navigation.** Enter a prediction, a quiz answer
   and a run, leave and return, and assert that all three are still
   there. Evidence for CDG-33, SE-7 and SE-25.
+- **Source and licences link.** From a deep lesson link, activate the
+  header link before the guest starts and again while a program runs.
+  Assert that the lesson and route stay the same and that the block is
+  in view and focused. In each full-screen view that can start the
+  guest, assert that the short link closes the view and moves to the
+  block. Evidence for HC-35, HC-36, HC-38 and RRC-10.

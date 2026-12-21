@@ -60,8 +60,21 @@ three options:
 - **Fast restore.** Accept a new environment per page and make startup cheap,
   for example by restoring an emulated machine from a snapshot. Each page load
   then pays the restore time.
-- **Accept cold starts.** Simple, and correct, but every lesson pays the full
-  startup.
+- **Cold starts.** Simple, and correct, but every lesson pays the full
+  startup. Allowed only if it meets the targets below.
+
+On 2026-12-20 the owner decided that a Linux guest keeps running between
+pages: a course with more than one page keeps one document and replaces
+only the lesson content, as in soft routing. Every course with more than
+one page meets two targets when the learner moves to another page by the
+course's own navigation: the environment is ready within 3 seconds, and
+the first build on the new page finishes within 5 seconds. Measure the
+median of 5 runs, each in a new browser, at 100 Mbit/s with 40 ms
+latency, on the project's CI runner. Record both times for each compiler
+the course offers. Fast restore or a cold start is allowed only if it
+meets both targets. With GCC as the default compiler, only keeping the
+environment running meets them today. The owner may relax the targets
+later if TinyCC becomes the default.
 
 A service worker is not a home for the environment: the browser may stop it at
 any time. A SharedWorker's lifetime and support are not reliable enough on
@@ -202,6 +215,18 @@ The shell cannot enforce it.
 
 The run limit is 90 seconds in the source course, including startup and any
 wait for a header preparation. The message names the configured limit.
+
+On 2026-12-20 the owner set separate limits for a machine backend, such as a
+Linux guest. Each message names its own limit.
+
+- **Startup:** at least 2 minutes, and at least ten times the slowest
+  measured time from start to first build. It never counts against the
+  learner's program.
+- **Build:** 120 seconds.
+- **Program run:** set per lesson, 30 seconds by default, and stated beside
+  the run control.
+
+A worker backend keeps the 90-second limit.
 
 ### Idle release
 

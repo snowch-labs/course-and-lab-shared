@@ -371,6 +371,10 @@ The pair:
 12. Every file in `course.sha256` is listed as `<course>/<path>` with the
     same digest. Other `<course>/` rows are allowed only under `linux/` or
     `review/`. No row is `<course>/release.json`. (stage)
+    On 2026-12-20 the owner decided that the shell's offline build keeps
+    the name `release.json`. When C Foundry adopts that build, its deploy
+    marker becomes `deployment.json`, and this rule then forbids that
+    name instead.
 13. The listed course files add up to less than 1 GiB. Shared keeps 64 KiB
     spare for the `release.json` that C Foundry adds. (stage)
 
