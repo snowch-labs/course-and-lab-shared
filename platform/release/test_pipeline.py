@@ -763,6 +763,17 @@ class Lessons(Case):
             'the digest outside code': good.replace(f'<code>{digest}</code>', digest),
             'a hidden element': good.replace(p.FILLED, '<div id="release-sources" hidden>'),
             'another element': good.replace(p.FILLED, '<div id="release-source">'),
+            # A tag unfinished at the end takes in the element's </div> and the footer in a browser.
+            'an unclosed single quote at the end': p.FILLED + inner + "<p class='source-links</div>",
+            'a tag without > at the end': p.FILLED + inner + '<p class="source-links"</div>',
+            'an unclosed double quote at the end': p.FILLED + inner + '<p class="source-links>x</p></div>',
+            'an unfinished paragraph at the end': p.FILLED + inner + '<p>x</p><p</div>',
+            'the digest beside another row': good.replace(f'SHA-256 <code>{digest}</code>', 'SHA-256 <code>' + 'e'*64 + '</code>')
+                .replace('</ul>', f'<li>SHA-256 <code>{digest}</code></li></ul>'),
+            'the digest in another paragraph': good.replace(f'SHA-256 <code>{digest}</code>', 'SHA-256 <code>' + 'e'*64 + '</code>')
+                .replace('</ul>', f'</ul><p>SHA-256 <code>{digest}</code></p>'),
+            'a supplement link outside its row': good.replace('</ul>', f'</ul><p><a href="{supplement}">s</a></p>'),
+            'a supplement row without the digest': good.replace('</ul>', f'<li><a href="{supplement}">s</a></li></ul>'),
         }
         for case, body in crafted.items():
             with self.subTest(case=case):

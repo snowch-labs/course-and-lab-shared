@@ -380,12 +380,15 @@ The pair:
     the element differs. It also checks what the element holds:
     - only text and `p`, `ul`, `li`, `span`, `code` and `a`, nested as the
       course writes them, with no comments, declarations or `div` in any
-      letter case;
+      letter case, and no tag left unfinished at the end;
     - only the attributes and values in `SOURCE_TAGS`;
     - links to these three and nothing else, each at least once: the
       page's own `review/source-supplement.tar`, its `review/index.html`
       and this release's tag page;
-    - the supplement's SHA-256 from the bundle's inventory.
+    - the supplement's SHA-256 from the bundle's inventory, in each list
+      item that links to the supplement. Stage does not check the size
+      shown: the inventory holds digests only. The course's `check.cjs`
+      checks it against the file.
     C Foundry's release.py checks that nothing outside the element differs
     and deploys the reviewed page, so deployed pages do not change.
     On 2026-12-20 the owner decided that the shell's offline build keeps
