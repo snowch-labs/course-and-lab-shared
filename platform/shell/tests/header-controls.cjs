@@ -86,6 +86,38 @@ const assert = require("node:assert/strict");
                 "bundled visible SVG icon",
               );
             }
+            // A course's Source and licences link looks like the controls
+            // and stays a link to its block, with its visible text as its name.
+            const sources = page.locator("header a[data-source-link]");
+            if (await sources.count()) {
+              const caption = sources.locator("[data-header-label]");
+              await expect(caption).toHaveText("Source and licences");
+              await expect(caption).toBeVisible();
+              await expect(
+                sources.locator('.lab-header-visual [data-symbol="license"]'),
+              ).toHaveCount(1);
+              assert.equal(await sources.getAttribute("aria-label"), null);
+              assert.match(await sources.getAttribute("href"), /#/);
+              const box = await sources.boundingBox();
+              const cb = await caption.boundingBox();
+              const ib = await sources.locator(".lab-header-visual").boundingBox();
+              assert(box.width >= 48 && box.height >= 48, "link touch target");
+              assert(ib.width === 24 && ib.height === 24, "24px link icon");
+              assert(cb.x >= ib.x + ib.width + 7.5, "link icon and label gap");
+              assert(
+                cb.x + cb.width <= box.x + box.width + 0.5,
+                "link label fits inside the link",
+              );
+              await sources.focus();
+              assert(
+                await sources.evaluate(
+                  (node) =>
+                    getComputedStyle(node).outlineStyle !== "none" &&
+                    getComputedStyle(node).textDecorationLine === "none",
+                ),
+                "link focus outline, no underline",
+              );
+            }
             const runner = page.locator(
               "header #code-runner-open,header #runner-open",
             );

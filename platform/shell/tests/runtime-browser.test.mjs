@@ -132,6 +132,15 @@ test('the panel link and the header link open the collapsed source block', {skip
   const page = await open(t);
   await page.goto(await serve(t));
   assert.equal(await page.evaluate(() => document.querySelector('.source-details').open), false);
+  // The header link wears the controls' icon and label and stays a plain link
+  // whose accessible name is its visible text.
+  assert.deepEqual(await page.evaluate(() => {
+    const link = document.querySelector('#header-source-link');
+    return [link.tagName, link.getAttribute('href'), link.getAttribute('aria-label'), link.textContent.trim(),
+      link.querySelector(':scope > .lab-header-visual svg')?.dataset.symbol,
+      link.querySelector(':scope > .lab-header-visual').getAttribute('aria-hidden'),
+      link.querySelector(':scope > [data-header-label]').textContent, link.dataset.headerAction];
+  }), ['A', '#source-and-licences', null, 'Source and licences', 'license', 'true', 'Source and licences', 'sources']);
   await page.click('#header-source-link');
   assert.equal(await page.evaluate(() => document.querySelector('.source-details').open), true);
   assert.equal(await page.evaluate(() => document.activeElement.id), 'source-and-licences');

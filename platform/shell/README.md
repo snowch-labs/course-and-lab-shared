@@ -243,6 +243,14 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
 
 Set `timeoutMs` on the runner: the default includes the start of Linux.
 
+The course keeps its header link to the block in its own HTML, as
+`<a href="#source-and-licences" data-source-link>Source and licences</a>`
+after Code runner. `mountHeaderControls` gives that link the controls' look:
+a 24 px `license` icon, the text as the label, the same height, padding,
+hover and focus outline. It stays a plain link, and its text stays its
+accessible name. Pass `sourcesSelector: null` to leave it undecorated. To
+take it out of the header, delete the link from the course's header.
+
 Deferred, waiting for runtime-linux v0.2.0-rc.2 or tracker #67:
 
 - Cancelling one build. The rc.1 frame has no cancel command, so leaving a

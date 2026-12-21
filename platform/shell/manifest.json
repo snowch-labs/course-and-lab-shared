@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "57543a0ae3a1514c1e16db74eaf21da62f53dfc42f34d79297a7ed036ea6abca",
+      "sha256": "1e74057f8c22d1051e0e2eaedc4765d2654d723ab8a12039a38e7406b1d64113",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -105,7 +105,7 @@
     "licenses/NOTICES.md": {
       "kind": "new",
       "source": null,
-      "sha256": "4c201515837dabb472652104c1f67ce5ff55632c77fa8df7ac4211638add2101",
+      "sha256": "137f1a6835a373c5b75768a930ffc77ce02a458838cd84ac13bd601afc55fa2c",
       "how": "Copyright and licence situation of the component and its icons."
     },
     "package.json": {
@@ -129,11 +129,11 @@
     "src/app-status.css": {
       "kind": "extracted",
       "source": "src/app-status.css",
-      "sha256": "62393e7887f565be776e40e64048e265f202121ee3c66b6c9ab815d2ac54f18c",
+      "sha256": "faa667a2913a97a6e3a714514532f584837de5913fce2711aed82a88c6792bec",
       "sourceSha256": "f7cb1f9dc5b33bda9f4cdb48464fb3d23921838cfe9a3f79a0f03b63d2925386",
       "identicalToSource": false,
       "identicalAtMainHead": true,
-      "how": "Removed the unused .restore-notice rule and two course-selector rules (.site-nav #code-runner-open, .site-nav #theme); a course keeps those in its own CSS."
+      "how": "Removed the unused .restore-notice rule and two course-selector rules (.site-nav #code-runner-open, .site-nav #theme); a course keeps those in its own CSS. The control rules also cover a header link with .lab-header-control, for a course's Source and licences link, which shows no underline."
     },
     "src/backends.mjs": {
       "kind": "new",
@@ -222,11 +222,11 @@
     "src/header-controls.mjs": {
       "kind": "extracted",
       "source": "src/header-controls.mjs",
-      "sha256": "73b11ca7d78657cb0e49da5ebcfb11124d37b6bcea2e64701e0947567e9f19d8",
+      "sha256": "1ddbcd00053597146dafb789a394607a02f9a6b86b9675db66f50d5ec55b9fe0",
       "sourceSha256": "dc5ee90140da14e6fed3b02ed92b9d8ad43fb808732339f4a2c8a6959a034ead",
       "identicalToSource": false,
       "identicalAtMainHead": true,
-      "how": "Wrapped as mountHeaderControls({statusOnly, baseMeta, runnerSelector, text}); visible text became configuration; the icon helper is exported; the menu_book symbol (official path from the course src/icons/material/menu_book.svg) was added for the Manuals control. The Offline control also shows a pinned runtime’s save (data-runtime-state) as busy and reads its status text."
+      "how": "Wrapped as mountHeaderControls({statusOnly, baseMeta, runnerSelector, text}); visible text became configuration; the icon helper is exported; the menu_book symbol (official path from the course src/icons/material/menu_book.svg) was added for the Manuals control. The Offline control also shows a pinned runtime’s save (data-runtime-state) as busy and reads its status text. The license symbol (official Material Symbols Rounded path, revision in NOTICES.md) decorates a course's header Source and licences link (sourcesSelector), which stays a link named by its text."
     },
     "src/manuals.css": {
       "kind": "new",
@@ -411,9 +411,9 @@
     "tests/header-controls.cjs": {
       "kind": "extracted",
       "source": "docs/testing/header-controls.cjs",
-      "sha256": "84ae063e9bd837a4b6dc788afabb46f1d91ce6f456106e3df2bf0842094821ee",
+      "sha256": "c68c13e26d1db657b4e4542acb3dafeceeaa40bd43caa004637f7d0373f70d6f",
       "sourceSha256": "84ae063e9bd837a4b6dc788afabb46f1d91ce6f456106e3df2bf0842094821ee",
-      "identicalToSource": true,
+      "identicalToSource": false,
       "identicalAtMainHead": true,
       "how": "Unchanged; run by hand against a served build."
     },
@@ -447,7 +447,7 @@
     "tests/runtime-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "a55665093c0109b9e02dc96901d560f6057ce37104f76b4c5ea5bd971701bd54",
+      "sha256": "0db6966abd65355be999cd5d0bbe7e5d424da9692d6f04613330b0d97003c001",
       "how": "NEW: browser journeys for a two-lesson course on a fake runtime frame."
     },
     "tests/runtime-frame.test.mjs": {
