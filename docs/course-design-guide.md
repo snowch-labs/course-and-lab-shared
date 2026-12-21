@@ -25,8 +25,10 @@ understanding the subject, not operating the application.
   challenge that requires untaught concepts. Keep the outline freely navigable
   for experienced learners and make relevant advanced investigations optional.
 - Progress from worked examples to guided experiments to independent tasks.
-  Ask learners to predict, act/run, observe and explain. Do not reveal an
-  experiment's answer before soliciting a meaningful prediction.
+  Ask learners to predict, act/run, observe and explain. Where a lesson
+  asks for a prediction, do not reveal its answer before the learner has
+  had the chance to choose
+  ([the lesson form](course-design-guide.md#the-lesson-form)).
 - Keep required explanations and actions visible. Reinforce the essential
   concept at the end; do not reteach it with duplicate prose or diagrams.
 
@@ -122,9 +124,11 @@ idea allows, so that the learner spends their effort on that one idea.
   element, and warps only when the learner compares groups of memory
   accesses.
 - **One core loop.** The required path should be one cycle of predict,
-  run, change and explain on one prepared example, usually with a
-  handful of short exercise steps. Make further cases, variations and
-  diagnostics optional, or move them to the lesson they serve.
+  run, explain and fix on one prepared example: at most one prediction,
+  which is optional, and one checked fix step
+  ([the lesson form](course-design-guide.md#the-lesson-form)).
+  Make further cases, variations and diagnostics optional, or move them
+  to the lesson they serve.
 - **Short reading before the first action.** Learners should reach the
   runnable example after a few short paragraphs. Explain each part of the
   code next to the part it describes. Do not front-load background the
@@ -636,6 +640,8 @@ alternatives and accessible ways to explore meaningful relationships.
   not match a starter reference. Do not infer correctness of execution
   merely from a matching value, nor represent previous output as current.
 - Preserve code, predictions, case and completion state through navigation.
+  Keep the last output too, but on a later visit show it only as the
+  [lesson form](course-design-guide.md#the-lesson-form) allows.
   Make deliberate preparation/replacement reversible, warn about affected
   work, and retain recovery/export when persistence fails or versions
   conflict. Consolidate duplicate recovery entry points without dropping
@@ -643,6 +649,55 @@ alternatives and accessible ways to explore meaningful relationships.
 - If optional native/external execution or advanced tools are offered, explain
   prerequisites, what is actually measured and what remains unverified.
   Do not make them required to complete an otherwise self-contained lesson.
+
+### The lesson form
+
+**Predict by choosing, then fix one fault.** The owner decided on
+2026-12-21 how a lesson that runs code asks its question and how it
+ends. Typed predictions were hard to use: a one-line box for a
+multi-part answer, and the answer already on screen from an earlier
+visit. A question that is too easy teaches the learner to skip.
+
+- **At most one prediction.** A lesson asks at most one prediction. Put
+  it where a beginner is likely to be wrong (see "Name the surprises a
+  lesson's own wording invites" above).
+- **Choose, do not type.** The learner answers by choosing one of two to
+  four choices. A choice that is output is shown as output, in a small
+  output block. Ask for a typed answer only when it is one word or one
+  number that the lesson checks.
+- **Every wrong choice is a real mistake.** Each wrong choice is a
+  mistake that real beginners make, and the author can name it. If there
+  is no such mistake, the lesson has no prediction.
+- **Ask only what is in doubt.** The question asks only the part in
+  doubt and names the line it is about.
+- **The prediction is optional.** It never blocks Build and run. Say so
+  beside the choices, for example "Not sure? Build and run anyway."
+- **Code before the question.** At every width the program comes before
+  the question about it. On wide screens the program stays in view
+  beside the question. The program for a prediction fits on one phone
+  screen.
+- **Mark the choice after the first run.** After the first run the
+  lesson marks the choice and gives one or two sentences of why. The
+  choices then hide. The learner may collapse the box and reopen it. It
+  closes to a short summary when the next step starts. It cannot be
+  collapsed before the first run.
+- **No earlier output before this visit's run.** Output from an earlier
+  visit stays hidden until the learner has run the program on this visit
+  or has answered the prediction. The lesson still keeps that output,
+  with the learner's code and choice.
+- **End with "Fix this code".** A lesson that runs code ends with a
+  checked fix step. A button loads a program with one fault into the
+  same editor, with a one-line statement of what it should do. The fault
+  tests this lesson's idea and uses nothing a later lesson teaches. The
+  lesson checks the result and says when it is fixed. A wrong attempt
+  gets a hint, not the answer.
+- **The fix step marks the lesson done.** Passing it marks the lesson
+  done (see "When a lesson is done" under
+  [the home page](course-design-guide.md#the-home-page)).
+  The learner can load the faulty program again at any time.
+- **Accessible by default.** The choices are a labelled radio group.
+  Feedback is announced once. The collapsed box is a native disclosure.
+  Every target is at least 44 px.
 
 ## Execution backend portability
 
@@ -838,8 +893,10 @@ starts or continues in one step.
   as one column on a phone and may use two columns on wider screens.
 
 **When a lesson is done.** A lesson is marked done when the learner
-passes its check. A lesson with no check is marked done when the
-learner opens the next lesson. A chapter task is done when the learner
+passes its "Fix this code" step
+([the lesson form](course-design-guide.md#the-lesson-form)).
+A lesson with no fix step is marked done when the learner opens the
+next lesson. A chapter task is done when the learner
 passes its check. The home page, the chapter page and the lesson's own
 place marker show the same marks. Keep them with the course's other
 learner state, under the course's own storage key, so two courses never

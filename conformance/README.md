@@ -113,6 +113,12 @@ guidance at the time. Changes from the audit:
   lesson is done. HC-1, HC-2, HC-13, HC-14 and HC-22 were reworded with
   it: the header is one row from 320 px, controls may show icons only
   below 900 px, and the Source and licences link keeps its text.
+- CDG-76 to CDG-86 record the owner's lesson form decision of
+  2026-12-21: at most one prediction, chosen not typed, with real
+  mistakes as wrong choices, optional, after the code, marked after the
+  first run and collapsible, no earlier output before this visit's run,
+  and a checked "Fix this code" step that marks the lesson done.
+  CDG-3, CDG-10, CDG-33 and CDG-75 were reworded with it.
 
 ## What the check does
 
