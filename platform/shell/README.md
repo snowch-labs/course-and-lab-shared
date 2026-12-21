@@ -124,7 +124,8 @@ the manager assigns. A dedicated Worker is a port.
 | `destroy()` | Yes | Release the machine; called at most once |
 | `memoryBytes()` | No | Current allocation in bytes, or null |
 
-The context holds an abort signal, a stage reporter and a crash reporter. The
+The context holds an abort signal, a stage reporter, a crash reporter and
+`telemetry()`, which reports a new `memoryBytes()` between replies. The
 machine starts on the first request; requests run one at a time. By default a prepare
 request only starts the machine. A rejected start is reported as a runtime
 load failure, so the course shows the recovery dialog. Nothing is posted after
@@ -195,6 +196,101 @@ and its queued Run are cancelled together. Wait for a new Run after retry.
 A second fingerprint check prevents reusing files when inputs change during
 verification. See the [private Fast session exercise](../experiments/emulator-lz4/fast/SESSIONS.md).
 
+## Runtime frame (new component)
+
+A course that pins a runtime release in `runtime.json` starts Linux through
+the runtime's own `frame.html`, not a copy of the machine. The frame lives in
+the runtime's folder on the same origin, so its files stay outside the
+course's service worker scope (RRC-3).
+
+```js
+import {machineBackend} from './code-runner.mjs';
+import {readRuntimePin, openRuntimeFrame, frameMachine} from './runtime-frame.mjs';
+import {mountRuntimeOffline} from './runtime-offline.mjs';
+
+const pinned = readRuntimePin(new URL('runtime.json', document.baseURI));
+const runtime = () => pinned.then(pin => openRuntimeFrame(pin.runtime_url));
+const createBackend = machineBackend(() => frameMachine(runtime, {
+  build: (guest, request) => guest.run(buildScript(request), request.input),
+}));
+// The course supplies the release's size, report address and offline archive
+mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
+```
+
+- `readRuntimePin` accepts one runtime with a release tag, an `https` (or
+  local test) address on the page's origin whose path ends in the tag's
+  version, such as `/v0.2.0-rc.1/`, with no query. It refuses anything else.
+- `openRuntimeFrame` adds one hidden frame per page, the first time a build
+  needs Linux, and keeps it across lesson changes. It checks the sender and
+  origin of every message. `call(cmd, args, onProgress)` rejects with a plain
+  sentence. The frame's own error code is in `error.detail.frameCode`.
+  `ready` fails if the frame's ready message names another version than the
+  pin. If the frame loads but never says ready, for example because
+  `frame.html` is missing, `ready` fails about 5 seconds later instead of
+  waiting the full minute. `onEvent(listener)` receives the frame's events,
+  which carry no `id`. `damaged` turns true when a reply reports the saved
+  copy as damaged, and turns false again once a save completes.
+- `frameMachine` turns the frame into a machine for `machineBackend`, so Stop,
+  Stop startup, Free memory and the idle release all stop Linux in the frame.
+  The next build starts it again in the same frame. `exec` runs
+  `tasks[request.task]` with a guest whose `run(script, input)` resolves with
+  status, output, errors and whether the time ran out. An unknown task is
+  refused. If the frame reports a `crash` event while Linux runs (rc.2 and
+  later), the runner hears about it in plain words.
+- `capabilities(hello)` works out what the frame offers from the fields its
+  `hello` returns. v0.2.0-rc.1 sends none of these. From rc.2 the fields are
+  `keep`, `sets`, `kept` and `tinycc`, and `status` adds
+  `memory: {guest, emulator}`. The runner's memory figure is
+  `memory.emulator`. The shell asks for it after each task and never holds
+  the result for the answer, because `status` can wait on the network.
+- `mountRuntimeOffline` adds a Linux section to App status: status and
+  warnings with a Report link, the size, Save for offline use with progress,
+  a Source and licences link beside the button (RRC-15), the source items and
+  offline archive (RRC-8), the clearing-site-data statement (OU-10), Verify,
+  and Remove with its warning that other courses will download Linux again.
+  While saving, the header's Offline control shows busy. The status line
+  speaks at the start, at each tenth of the files or every 5 seconds, and at
+  the end. The progress bar shows every file. If the site's status warns,
+  Save is turned off, because the frame refuses to save a version the site
+  no longer hosts. After a start reports the copy as damaged, the panel shows
+  it as incomplete, with "Save again to finish". The function throws if the
+  page has no `.runtime-sources` links, because the source items must sit
+  beside Save (RRC-8).
+- Failures read as plain sentences and never show a module address. A
+  withdrawn or damaged runtime does not open the runner's reload dialog,
+  because reloading cannot fix it.
+- Saving needs a click. The click reaches the same-origin frame as user
+  activation, so call `save` only from a click handler.
+
+Set `timeoutMs` on the runner: the default includes the start of Linux.
+
+The course keeps its header link to the block in its own HTML, as
+`<a href="#source-and-licences" data-source-link>Source and licences</a>`
+after Code runner. `mountHeaderControls` gives that link the controls' look:
+a 24 px `license` icon, the text as the label, the same height, padding,
+hover and focus outline. It stays a plain link, and its text stays its
+accessible name. Pass `sourcesSelector: null` to leave it undecorated. To
+take it out of the header, delete the link from the course's header.
+
+Trust and framing:
+
+- Same origin is the trust boundary. The runtime and every course on the
+  same Pages host can script each other, and a sandbox would not change that.
+  The frame keeps its own CSP. A course that sets its own CSP must allow
+  `frame-src 'self'`.
+- Pages cannot send `frame-ancestors`, so another site could frame a course
+  and trick a click on Save or Remove. Remove needs two clicks. This is not
+  yet handled; one option is to turn both off when the page is framed.
+
+Deferred, waiting for a later runtime-linux version or tracker #67:
+
+- Cancelling one build. No runtime version has a cancel command yet (rc.2
+  has none), so leaving a page or pressing Stop during a build stops Linux.
+  The shell does not depend on one; this is a runtime follow-up.
+- Keeping each fetched file as you go, add-on sets, and the offer after the
+  first successful build. `offerText` already words that offer.
+- Moving the router into shared and the machine adapter into runtime-linux.
+
 ## Manuals (new component)
 
 ```js
@@ -240,6 +336,25 @@ npm run test:unit              # unit tests only
 npm run test:browser           # browser tests on the demo
 npm run manifest:check         # manifest.json is current
 ```
+
+The browser tests for the runtime frame use a fake frame. To run the same
+hook against the real runtime-linux v0.2.0-rc.1 release, download its
+offline archive (1.1 GB) from the release page and check its SHA-256 there.
+Unpack its `SHA256SUMS` and version folder (303 MB), then name the unpacked
+top folder:
+
+```sh
+tar -xf runtime-linux-v0.2.0-rc.1-offline.tar runtime-linux-v0.2.0-rc.1/SHA256SUMS \
+  runtime-linux-v0.2.0-rc.1/runtime-linux
+RUNTIME_LINUX_ROOT=$PWD/runtime-linux-v0.2.0-rc.1 RUNTIME_REAL_REPORT=real.json npm run test:real
+```
+
+The test checks every file of the version folder against `SHA256SUMS`, and
+that file against the release's published digest. The browser's saved copy
+needs another 320 MB. The check takes about two minutes. It covers starting Linux, GCC and TinyCC builds, a lesson
+change, Stop, Stop startup, Free memory, saving for offline use, a start
+from the saved copy with the runtime host refused, a withdrawn version,
+Remove and a failed start. It records timings in the report file.
 
 Screenshots go to the directory named by the SHELL_EVIDENCE variable (default:
 a temporary directory). Keep them out of the repository.

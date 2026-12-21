@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Runtime frame test course</title>
+  <link rel="stylesheet" href="./code-runner.css">
+  <link rel="stylesheet" href="./runtime-recovery.css">
+  <script type="module" src="./page.mjs"></script>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="Course resources">
+      <a href="#source-and-licences" id="header-source-link" data-source-link>Source and licences</a>
+      <button type="button" id="app-status-open">App status <span id="app-status-summary">Online</span></button>
+    </nav>
+  </header>
+  <nav aria-label="Lessons"><a href="#one">Lesson one</a> · <a href="#two">Lesson two</a></nav>
+  <main id="main" tabindex="-1"><p role="status">Loading…</p></main>
+  <footer>
+    <section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+      <details class="source-details">
+        <summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+        <div class="runtime-sources" data-runtime="runtime-demo-v0.0.1">
+          <p>Linux runs in runtime-demo v0.0.1.</p>
+          <p class="source-links"><a href="./runtime-demo/v0.0.1/frame.html">Runtime notices, licences and build instructions</a></p>
+          <ul class="source-files"><li><a href="./source.tar.gz">source.tar.gz</a>, 12 bytes (0.0 KB). SHA-256 <code>4d48</code></li></ul>
+          <p class="source-links"><a href="./release">runtime-demo v0.0.1 release and offline archive</a> <a href="./report">Report missing source or a licence concern</a></p>
+        </div>
+      </details>
+    </section>
+  </footer>
+  <dialog id="app-status-dialog" aria-labelledby="app-status-title">
+    <h2 id="app-status-title">App status</h2><button type="button" id="app-status-close">Close</button>
+    <section id="course-status"><h3>Course status</h3><p id="offline-status">Online only.</p></section>
+  </dialog>
+</body>
+</html>

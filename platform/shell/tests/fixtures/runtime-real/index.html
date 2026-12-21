@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Real runtime test course</title>
+  <link rel="stylesheet" href="./code-runner.css">
+  <link rel="stylesheet" href="./runtime-recovery.css">
+  <script type="module" src="./page.mjs"></script>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="Course resources">
+      <a href="#source-and-licences" id="header-source-link" data-source-link>Source and licences</a>
+      <button type="button" id="app-status-open">App status <span id="app-status-summary">Online</span></button>
+    </nav>
+  </header>
+  <nav aria-label="Lessons"><a href="#one">Lesson one</a> · <a href="#two">Lesson two</a></nav>
+  <p><label><input type="checkbox" id="tinycc"> Build with TinyCC</label></p>
+  <main id="main" tabindex="-1"><p role="status">Loading…</p></main>
+  <footer>
+    <section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+      <details class="source-details">
+        <summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+        <div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.1">
+          <p>Linux runs in runtime-linux v0.2.0-rc.1.</p>
+          <p class="source-links"><a href="/runtime-linux/v0.2.0-rc.1/index.html">Runtime notices, licences and build instructions</a></p>
+          <ul class="source-files">
+            <li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes. SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+            <li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes. SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+            <li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/supplement-README.md">supplement-README.md</a>, 9,573 bytes. SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+            <li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 174,164 bytes. SHA-256 <code>3dc347f2c1ed4fa1a4ce416471b7f11b62eb3b149804bbffe06c76cf9914c85e</code></li>
+          </ul>
+          <p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.1">runtime-linux v0.2.0-rc.1 release and offline archive</a> <a href="./report">Report missing source or a licence concern</a></p>
+        </div>
+      </details>
+    </section>
+  </footer>
+  <dialog id="app-status-dialog" aria-labelledby="app-status-title">
+    <h2 id="app-status-title">App status</h2><button type="button" id="app-status-close">Close</button>
+    <section id="course-status"><h3>Course status</h3><p id="offline-status">Online only.</p></section>
+  </dialog>
+</body>
+</html>
