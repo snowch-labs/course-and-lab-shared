@@ -103,6 +103,9 @@ guidance at the time. Changes from the audit:
   browser does not, and that a block the header link does not open
   counts as a missing link. HC-36, RRC-12, RRC-16, RRC-17, RRC-18 and
   SD-4 were reworded with it.
+- RRC-4 now records the owner's decision of 2026-12-21 on the source
+  file check (contract decision 49): size on a pull request, full
+  download before every deploy and weekly.
 
 ## What the check does
 

@@ -2361,3 +2361,17 @@ course path and the row, and a person confirms the file is served as a
 licence text. The course release that collapses the block is approved
 only once its check refuses the warnings inside any `details` and a
 block inside another closed panel. The review is not a legal opinion.
+
+## 2026-12-21 · Owner decision on the course's source file check
+
+**Decision.** On a pull request, the course checks that each source
+file is reachable anonymously and has the listed size, from a HEAD
+request or a one-byte range request. Before every deploy and weekly it
+downloads each one in full with the listed bytes. This is contract
+decision 49, the owner's answer to migration question 4.
+
+**Licensing effect.** The accepted risk is that a source file with the
+right size but wrong bytes passes a pull request. It is caught before
+the next deploy or by the weekly run, so no deploy relies on a size
+check alone. This was added after the licensing recheck of decisions 47
+and 48, and is not yet reviewed.

@@ -52,7 +52,9 @@ page is one line, closed by default, that opens to the full links
 9, question 7). Until then the block stays open. A proposed exception
 lets a course ship a licence text with the same bytes as a runtime's
 `licence` row, such as its own MIT licence (decision 48). It waits for
-the owner and the same recheck (question 8).
+the owner and the same recheck (question 8). The owner also decided that
+a course's pull requests check each source file's size, with the full
+download before each deploy and weekly (decision 49).
 
 The owner decided on 2026-12-20 to use one repository per runtime.
 Courses become lessons only and pin a runtime version. This repository
@@ -1099,8 +1101,11 @@ On every pull request, before every deploy and weekly:
 
 4. Pages serves every Pages row of that version at `runtime_url`
    followed by the row's path, with status 200, no redirect and the
-   listed bytes. Every source file
-   downloads anonymously with the listed bytes.
+   listed bytes. Every source file is reachable anonymously. On a pull
+   request, its size equals the listed size, read from a HEAD request
+   or, where the release host refuses HEAD, a one-byte range request.
+   Before every deploy and weekly, it downloads in full with the listed
+   bytes (decision 49).
 5. The static HTML rules hold.
 6. The course's `site/` holds no forbidden file.
 
@@ -1762,6 +1767,17 @@ Later on 2026-12-21 the owner decided:
     - The questions for the recheck are question 8 below. The recheck
       of 2026-12-21 found it safe. It confirmed that C Foundry's
       `LICENSE.txt` has the same SHA-256 as the runtime's `LICENSE` row.
+49. A pull request checks each source file's size; the full download
+    runs before each deploy and weekly (section 5, "What the course
+    checks", item 4). The owner decided this on 2026-12-21, answering
+    migration question 4: "Pull requests check each source file exists
+    with the right size. Full download before each deploy and weekly."
+    - The accepted risk: a source file with the right size but wrong
+      bytes passes a pull request. It is caught before the next deploy,
+      which downloads it in full, or by the weekly run.
+    - Nothing is deployed on a size check alone, so no binary goes out
+      beside a source file that was not checked byte for byte.
+    - This was added after the licensing recheck of decisions 47 and 48.
 
 #### Open
 
