@@ -3,7 +3,8 @@
 An audit of C Foundry on 2026-12-20 checked every shared guidance
 document, not only the teaching rules. It found eight places where the
 documents disagree or assume something a course may not have. They are
-recorded here for the owner. Except where a note says so, nothing here
+recorded here for the owner. Questions 9 to 11 came later, from a
+licensing review. Except where a note says so, nothing here
 changes a rule. A migration can cite either side of an open question, so
 a review should name the question when it relies on one side.
 
@@ -20,9 +21,14 @@ says "Hash navigation reuses the same document". The
 lesson change", and Manuals follows the hash route. A course with one
 page per chapter gets none of this for free.
 
-Open question: must a course with more than one page use soft routing
-or fast restore, or is a cold start on each page acceptable? Rules
-CDG-37, SE-3, SE-8 and SE-28.
+Resolved on 2026-12-20. The owner decided that a Linux guest keeps
+running between pages, with one document and soft routing. A course with
+more than one page must have the environment ready within 3 seconds and
+the first build done within 5 seconds after a page change. Fast restore
+or a cold start counts only if it meets both. The owner may relax this
+later if TinyCC becomes the default. The
+[shared environment design](shared-environment-design.md#why-the-environment-survives-a-lesson-change)
+now says so (rules SE-8 and SE-29). CDG-37, SE-3 and SE-28 are unchanged.
 
 ## 2. Cold starts: share or accept
 
@@ -31,8 +37,9 @@ says "share it across lessons in the reading window". The shared
 environment design lists "Accept cold starts. Simple, and correct" as an
 option for a course with one page per lesson.
 
-Open question: is "accept cold starts" a permitted choice, or only a
-description of the cost? Rules CDG-37 and SE-8.
+Resolved on 2026-12-20 by the same decision. A cold start is allowed
+only if it meets the targets, so a Linux guest cannot use it. Rules
+SE-8 and SE-29.
 
 ## 3. Offline copy and the runtime release contract
 
@@ -55,20 +62,31 @@ C Foundry's deploy adds its own `release.json` that names the release
 tag. Rule 12 of the [release pipeline](../platform/release/README.md#contract-with-c-foundry)
 forbids a course row with that name.
 
-Open question: which file keeps the name, and what is the other one
-called? Rules OU-3 and REL-12.
+Resolved on 2026-12-20. The shell's file keeps `release.json`. C
+Foundry's deploy marker becomes `deployment.json` when it adopts the
+shell's offline build, and release rule 12 then forbids that name
+instead. The [release pipeline](../platform/release/README.md#contract-with-c-foundry)
+records this. Rules OU-3 and REL-12.
 
 ## 5. Where source links and warnings must appear
 
 Rule 5 of the release pipeline checks only `site/index.html`. The
 [source rules](licensing/source-distribution.md#downstream-rc4-source-access)
-and section 5 of the contract ask for them beside each launch control on
-every page that starts the runtime. Chapter pages pass today's check
-and would fail the contract's.
+and section 5 of the contract ask for them on every page that starts the
+runtime. Chapter pages pass today's check and would fail the contract's.
 
-Open question: should the pipeline's check cover every page with a
-launch control now, before the move to a pinned runtime? Rules SD-1,
-RRC-2 and REL-5.
+Where on the page: the owner decided on 2026-12-20 to put the full
+links once per page in a "Source and licences" block, with a link to it
+beside the control that starts the runtime, the same links in the
+first-start introduction, and one short link in a full-screen view that
+can start the runtime
+([decisions](licensing/decisions.md#source-link-placement)).
+
+Resolved on 2026-12-20. The pipeline's check will cover every page with
+a launch control, in a change made after the RC.10 release so that RC.10
+is not delayed. Until then rule 5 checks only `site/index.html`. Where
+the links sit on each page is the proposal above. Rules SD-1, RRC-2 and
+REL-5.
 
 ## 6. Run time limit
 
@@ -76,8 +94,12 @@ The shared environment design and the shell use 90 seconds including
 startup, taken from a worker course. A Linux guest that boots on the
 first Run needs longer. Nothing says how long.
 
-Open question: should the guidance set a limit, or a rule for choosing
-one, for a machine backend? Rules SE-16 and HC-24.
+Resolved on 2026-12-20. A machine backend has three limits: startup at
+least 2 minutes and at least ten times the slowest measured start to
+first build, a build 120 seconds, and a program run set per lesson, 30
+seconds by default. A worker keeps 90 seconds. The
+[shared environment design](shared-environment-design.md#stop-errors-and-timeouts)
+now says so (rule SE-30). Rules SE-16 and HC-24.
 
 ## 7. Offline is optional, but the platform aims for it
 
@@ -89,9 +111,12 @@ without failing any rule.
 Partly resolved. On 2026-12-20 the owner decided on #46 that a course
 must offer offline support, and that a lessons-only copy with honest
 text is only an interim state. The [offline design](offline-update-design.md)
-now says so (rule OU-8). Still open: whether the course design guide
-and the runtime profiles should say it too, and by when a course must
-offer a complete copy. Rules RP-5, OU-2 and OU-8.
+now says so (rule OU-8).
+
+Resolved on 2026-12-20. The course design guide and the runtime profiles
+now say it too. A complete copy is required from the course's first
+release that pins a runtime able to save itself. Rules CDG-61, RP-5,
+OU-2 and OU-8.
 
 ## 8. Manuals: optional or expected
 
@@ -99,5 +124,57 @@ The header design lists Manuals "when the course supplies tool
 references". The course design guide says "A course may add" it. A
 course that gives references in the lesson text can read it either way.
 
-Open question: does a course that names tool references in its text
-have to offer the Manuals control? Rules HC-4, HC-30 and CDG-43.
+Resolved on 2026-12-20. No. The Manuals control is optional. A lesson
+must still name its tool references in its text (CDG-43). HC-4 and HC-30
+apply only to a course that offers the control. Rules HC-4, HC-30 and
+CDG-43.
+
+## 9. A course page's source links and the runtime's binary
+
+Added on 2026-12-20 from the independent licensing review of the
+proposed [source link placement](licensing/decisions.md#source-link-placement).
+Under the runtime releases decision, the course-page source links are a
+condition, and if one stops holding the runtime's binary comes down. So
+one course's markup mistake obliges taking the runtime down for every
+course.
+
+Resolved on 2026-12-20. The owner decided as the review suggested. A
+course page that lacks its block or link is fixed, or its launch is
+turned off, for that course. The runtime's binary comes down only if its
+notices page or a source file fails. The
+[contract](design/runtime-release-contract.md#its-own-html) records it as
+decision 38 (rule RRC-12). Rules SD-1, RRC-2, RRC-10 and RRC-12.
+
+## 10. Source beside the capture artifact
+
+Added on 2026-12-20 from the same review. The snapshot capture is kept
+as a workflow artifact for 90 days, and any signed-in GitHub user can
+download it, weeks before the release. The supplement source file may
+not be public until the release, so a list of source files beside the
+artifact does not give access to it.
+
+Resolved on 2026-12-20. The owner decided as the review suggested. The
+capture run uploads the supplement source file as an artifact of the
+same run, with the same retention, and the capture artifact links it,
+the rc.4 base source asset and the repository archive at the capture
+commit. This concerns the runtime, not a course rule. The
+[contract](design/runtime-release-contract.md#snapshot) records it as
+decision 39.
+
+## 11. Fixing a course page that lacks its source links
+
+Added on 2026-12-20 from the licensing recheck of the source link
+placement. Under decision 38 of the
+[contract](design/runtime-release-contract.md#its-own-html), a course
+page that lacks its source block or link is fixed, or its launch is
+turned off, for that course. Nothing says how soon. The rc.4
+[source rules](licensing/source-distribution.md#downstream-rc4-source-access)
+still say to stop affected distribution immediately, and do not say
+whether that means only the course's launch.
+
+Resolved on 2026-12-20. The owner adopted both suggestions. A course
+page is fixed, or its launch turned off, within 24 hours of the gap
+being found. At 24 hours an unfixed page has its course's launch turned
+off until it is fixed. rc.4 course pages have the same per-course scope.
+The [contract](design/runtime-release-contract.md#its-own-html) records
+these as decisions 41 and 42 (rules RRC-12 and SD-4).

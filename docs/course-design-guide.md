@@ -746,8 +746,10 @@ task. Use accurate, discoverable action labels and sensible touch targets.
 
 Course-wide controls (Code runner, Manuals, Offline or App status, and Theme)
 belong in the header, following the
-[header and controls design](header-and-controls.md). A course that offers an
-offline copy follows the [offline and update design](offline-update-design.md).
+[header and controls design](header-and-controls.md). Every course offers
+offline support and follows the [offline and update design](offline-update-design.md).
+A lessons-only copy is allowed only until the course pins a runtime that can
+save itself.
 
 ### Reserve prime page space for learning
 

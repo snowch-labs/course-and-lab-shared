@@ -1751,3 +1751,190 @@ through `status.json`; and whether the project's page may refuse to
 start a saved copy withdrawn for a rights reason. Not tested: phones,
 Safari persistence across restarts, slow links and many learners saving
 at once from one network address.
+
+## 2026-12-20 · Proposed source link placement
+
+**Scope.** A proposed change to where a course page shows the runtime's
+source links, and the rc.4 links under the downstream source rules. No
+binary, source file, release, host or deployed page changed.
+
+**Proposal.** The full links once per page in a "Source and licences"
+block, a link to it beside the control that starts the runtime, and the
+same links in the first-start introduction. A lesson's Build and run
+needs no links. See [Source link placement](decisions.md#source-link-placement).
+
+**Checks.** Read GPLv2 section 3, GPLv3 section 6(d) and LGPL-2.1
+sections 4 and 6 from the Debian copies in `/usr/share/common-licenses`.
+The FSF FAQ was read later the same day, at about 23:11 UTC, from
+`www.gnu.org`: the GPLv2 FAQ and the current GPL FAQ, entries
+SourceAndBinaryOnDifferentSites, AnonFTPAndSendSources,
+DoesTheGPLAllowDownloadFee and HowCanIMakeSureEachDownloadGetsSource.
+The quotations in the decisions and the contract match word for word,
+except that each had dropped its final full stop. See
+[Source link placement](decisions.md#source-link-placement). Searched
+the guidance, rules, checks and templates for the earlier rule. No
+check in this repository tests placement beside each control. The
+release pipeline checks only the course home page.
+
+**Risks.** The earlier rule was a condition of the owner's decision on
+runtime releases. The automated review of the contract rated the
+release-only route as moderate risk on the literal "same place" wording
+for GPL-2.0-only and LGPL-2.1 components. Fewer links on the page do
+not change the place, but it is a weaker reading of "next to".
+
+**Pending.** The owner's approval and an independent licensing review.
+Until both are recorded, the earlier rule stands.
+
+## 2026-12-20 · Answers to the runtime contract's open points
+
+**Scope.** The owner approved answers to the open points of the runtime
+release contract (section 9, decisions 20 to 36) and to the open guidance
+questions. They are recorded in the contract, the
+[decisions](decisions.md#runtime-release-answers-of-2026-12-20) and the
+guidance. No binary, source file, release or deployed page changed.
+
+**Licensing effect.** Three source files per release, the snapshot's
+source rows, licence rows for TinyCC's headers and helper library, the
+RC.4 notices kept under a new path, hard links stored as copies, the
+directions comment in every entry module, redirect handling in the
+source checks, the 24-hour limit for a failing weekly check, no use of
+immutable releases, and a source list beside the capture artifact.
+
+**Pending.** The next independent licensing review of the runtime
+checks each of these against the built files. The choice between a warm
+and a normal capture is open. The host list for build tools does not yet
+name the Debian snapshot archive given as a fallback.
+
+## 2026-12-20 · Independent review of the proposed source link placement
+
+**Scope.** A fresh automated licensing review, with no part in drafting
+the change, checked pull request #51 at a535438. It read GPLv2 section
+3, GPLv3 section 6 and LGPL-2.1 sections 4 and 6 from the Debian copies
+in `/usr/share/common-licenses`, the contract's licence list and the
+obligation registers, and the shell's editor, terminal and runner code.
+It could not fetch the FSF FAQ, because the review environment could
+not reach `www.gnu.org`. It relied on the FAQ wording already quoted in
+the decisions and the contract, and could not check that wording against
+the site. The FAQ was read afterwards and the wording checked (see the
+next entry). It is not a legal opinion.
+
+**Verdict.** Fix first. The placement meets the licence texts: one block
+and one link per page, no link on each Build and run, and the
+first-start links once per browser. GPLv2 section 3 and LGPL-2.1
+sections 4 and 6 are the strictest terms that apply, and the same block
+meets the others.
+
+**Fixed in the same pull request, not yet rechecked.** The new rules
+HC-35 to HC-38, RRC-10 and RRC-11 now say they apply in addition to the
+earlier rule until approved (at 7a30d73; the interim wording was removed
+at ef8ea2d when the owner decided). Following the header link never changes the
+lesson or route, and the header design's verification and the planned
+browser checks test it. A full-screen view that can start the guest
+carries a short link (HC-38). The block sits outside anything a lesson
+change hides. The header design marks the header link and the
+first-start links as proposed. The decision 36 summary now says a
+definite failure suspends at once. Interim notes were added to the
+recorded condition, the save panel sentence and the contract's FAQ
+table. The other wording fixes were applied.
+
+**Waiting for the owner.** The placement itself. Whether to separate a
+course page's links from the runtime's binary when the recorded
+condition is reworded (contract section 9, open 3). Whether to upload
+the supplement source beside the capture artifact (open 4). The review
+also offered two optional margins, not adopted: a link in the lesson's
+status line while the runtime downloads, and showing the first-start
+links again when the pinned version changes.
+
+## 2026-12-20 · Owner decision on source link placement
+
+**Decision.** After the independent review above, with its fixes applied
+at 7a30d73, the owner approved the source link placement. Each course
+page carries the full links once, a link to them sits beside the
+control that starts the runtime, the first-start introduction carries
+them, and a full-screen view that can start the guest carries one short
+link. This replaces "beside each launch control", also in the condition
+of the runtime releases decision. The owner also decided that a course
+page lacking its links is fixed or turned off for that course, and the
+runtime's binary does not come down for every course. See
+[Source link placement](decisions.md#source-link-placement) and contract
+decisions 37 and 38.
+
+**Same day, for the runtime.** The capture run uploads the supplement
+source file as an artifact with the same retention, linked from the
+capture artifact with the base source and the repository archive
+(decision 39). The capture on `main` is warm while GCC is the default
+(decision 40).
+
+**FAQ read again.** At about 23:11 UTC the GPLv2 FAQ and the current GPL
+FAQ were fetched from `www.gnu.org`. The entries read were
+SourceAndBinaryOnDifferentSites, AnonFTPAndSendSources,
+DoesTheGPLAllowDownloadFee, DistributeWithSourceOnInternet,
+DistributingSourceIsInconvenient and
+HowCanIMakeSureEachDownloadGetsSource. The two quotations the owner
+relied on are exact. Each had dropped its final full stop, now restored
+in the decisions and the contract. AnonFTPAndSendSources adds an ease
+test: "equally easy to get to" (GPLv2 FAQ) and "just as easy to access as
+the object code" (current FAQ). The rule keeps the block one step away
+and never in a closed panel for that reason. No entry asks for a link
+at each control. The FAQ does not settle whether a header link meets
+"next to the binaries" for a control far down a long page. The review
+judged that the page is the place.
+
+**Pending.** The next independent licensing review of the runtime
+checks decisions 20 to 40. Still open:
+the Debian snapshot host for build-only tools (contract section 9).
+
+## 2026-12-20 · Recheck of the source link placement fixes
+
+**Scope.** The reviewer of the entry "Independent review of the proposed
+source link placement" rechecked pull request #51 at ef8ea2d. It read
+the FSF FAQ directly from `www.gnu.org` (the GPLv2 FAQ and the current
+FAQ, entries SourceAndBinaryOnDifferentSites, AnonFTPAndSendSources,
+HowCanIMakeSureEachDownloadGetsSource and DistributeWithSourceOnInternet)
+and ran the conformance check (204 rules match). It is not a legal
+opinion.
+
+**Result.** Nothing blocking. Each finding of the review was applied
+correctly. The FAQ quotations in the decisions and the contract are
+exact. The conclusion stands: no FAQ entry asks for a link at each
+control. The ease test ("equally easy to get to") compares how easy the
+servers are to reach, and an anonymous release download one step from
+the page meets it. A header that stays in view, or a link in the
+lesson's status line while the runtime downloads, is optional margin,
+not a requirement. The reworded condition matches the owner's decision,
+and decisions 37 to 40 agree across the contract, the decisions, this
+history and the rules. Wording fixes were applied: the contract's FAQ
+table names the full-screen link; the "recheck is to follow" notes
+were replaced.
+
+**Offered to the owner.** A time limit for fixing or turning off a
+course page that lacks its links; the same per-course scope for rc.4
+course pages; stating that the warm capture's throwaway build uses a
+runtime file, never a course file. The owner adopted all three the same
+day (next entry).
+
+**For the runtime.** The capture run should put its source list in the
+snapshot artifact, as decision 39 says, or the contract should name the
+run summary. It should upload the supplement source before the snapshot.
+Recorded as open 2 in the contract, section 9.
+
+## 2026-12-20 · Owner decision on the recheck's optional points
+
+**Decision.** The owner adopted the three optional points of the
+recheck above. A course page that lacks its source block or link is
+fixed, or its launch turned off, within 24 hours of the gap being found,
+the same limit as for a transient failure in decision 36. At 24 hours
+an unfixed page has its course's launch turned off until it is fixed
+(contract decision 41). rc.4 course pages have the same per-course scope
+as decision 38 (decision 42). The warm capture's throwaway build
+compiles a file from the runtime repository, never a course file
+(decision 43).
+
+**Licensing effect.** During the 24 hours a course page may lack its
+links while its course still starts the runtime. The runtime's notices
+page, its source files and the first-start links are not affected. The
+next independent licensing review of the runtime checks decision 43
+against the capture.
+
+**Still open.** The Debian snapshot host for build-only tools, and where
+the capture run puts its source list (contract section 9, open 1 and 2).
