@@ -26,7 +26,7 @@ export const failureText = {
   'not-hosted': 'This version of Linux is no longer offered for saving.',
   'needs-user-action': 'Saving needs a click: use Save for offline use in App status.',
   'not-started': 'Linux is not running. Start it again.',
-  quota: 'This device has no room for the saved copy. Free some space, then save again.',
+  quota: 'Offline download stopped: not enough storage on this device. Free some space, then save again.',
   unknown: 'Linux did not understand a request from this course. Reload the page to try again.',
   start: 'Linux could not start. Reload the page to try again.',
   failed: 'Linux stopped unexpectedly. Start it again; your code is kept.',
@@ -38,11 +38,23 @@ export const failureText = {
 // reload dialog for them (backends.mjs reads error.reload).
 const noReload = new Set(['withdrawn', 'damaged', 'offline-missing']);
 
+// A file of an add-on set that is not on this device, offline (save rule 12).
+// title: the set's title from the offline manifest, else its name.
+export const setMissingText = title => `Linux stopped: this needs the add-on "${title}", which is not saved on this ` +
+  'device, and the network could not be reached. Connect to the internet, then start Linux again; your code is kept. ' +
+  'Save the add-on in App status to use it offline.';
+const SET_NAME = /^[a-z][a-z0-9-]{0,31}$/;
+
 // An Error for the learner: plain text, with the frame's code and detail kept
-// for the course. Addresses and module names never reach the text.
-export function plainError(code, detail = null) {
+// for the course. Addresses and module names never reach the text. titles:
+// {set name: title}, so an offline-missing failure that names an add-on set
+// (detail.set, from v0.2.0-rc.2) says which one.
+export function plainError(code, detail = null, titles = null) {
   const known = Object.hasOwn(failureText, code) ? code : 'failed';
-  return Object.assign(new Error(failureText[known]), {code: known, detail, reload: !noReload.has(known)});
+  const set = known === 'offline-missing' && typeof detail?.set === 'string' && SET_NAME.test(detail.set) ? detail.set : null;
+  const title = set && titles && Object.hasOwn(titles, set) && typeof titles[set] === 'string' ? titles[set] : set;
+  const message = set ? setMissingText(title) : failureText[known];
+  return Object.assign(new Error(message), {code: known, detail, reload: !noReload.has(known)});
 }
 
 // The runtime pin, runtime.json, as the course's deploy copies it to the site
@@ -139,7 +151,7 @@ export function openRuntimeFrame(runtimeUrl, {document: doc = globalThis.documen
         if (data.progress) return void waiting.progress?.(...data.progress);
         replies.delete(data.id);
         if (data.ok) waiting.resolve(data.result);
-        else waiting.reject(plainError(data.code, {...(data.detail ?? {}), frameCode: data.code}));
+        else waiting.reject(plainError(data.code, {...(data.detail ?? {}), frameCode: data.code}, runtime.setTitles));
       };
       replies.set(0, {
         resolve: result => { clearTimeout(timer); resolve(result); },
@@ -156,6 +168,9 @@ export function openRuntimeFrame(runtimeUrl, {document: doc = globalThis.documen
     frame,
     ready,
     damaged: false,
+    // {set name: title}, filled in by runtime-offline.mjs from the frame's
+    // usage, so a failure can name the add-on it needs.
+    setTitles: null,
     async call(cmd, args = {}, progress) {
       await ready;
       const id = next++;
@@ -263,7 +278,7 @@ export function frameMachine(runtime, tasks, {onStart, startText = 'Starting Lin
           if (event?.event !== 'crash' || !running) return;
           running = false;
           unlisten?.();
-          context.crash(plainError(event.code, {...(event.detail ?? {}), frameCode: event.code}));
+          context.crash(plainError(event.code, {...(event.detail ?? {}), frameCode: event.code}, frame.setTitles));
         }) ?? null;
         if (stopped || context.signal.aborted) {
           await machine.destroy();
