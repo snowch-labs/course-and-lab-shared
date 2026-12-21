@@ -203,6 +203,11 @@ licensing:
   (decision 24). A definite failure of a source check suspends the
   binary at once. A failure that stays transient suspends it 24 hours
   after its issue opens (decision 36).
+- On 2026-12-21 the owner added the Debian snapshot archive,
+  `snapshot.debian.org`, to the build tools' host list, as a fallback
+  behind `deb.debian.org`. Every Debian input is still checked by its
+  pinned SHA-256 (decision 45). This changes only where a build may
+  fetch an input. What ships, and its source, do not change.
 - GitHub's immutable releases setting is not used, because it would
   block removals the project's rules require. Source retention rests on
   the never-delete rule and the weekly check (decision 33).

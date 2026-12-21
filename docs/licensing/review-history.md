@@ -2049,3 +2049,21 @@ as open 2.
 
 **Licensing effect.** None beyond the correction. A snapshot artifact
 is never downloadable without its source artifact.
+
+## 2026-12-21 · Owner decision on the Debian snapshot host
+
+**Decision.** Decision 26 of the contract named the Debian snapshot
+archive as the fallback address for build-only tools, but the host list
+in decision 24 did not include it. That was open 1 in section 9. On
+2026-12-21 the owner added `snapshot.debian.org` to the host list as a
+fallback behind `deb.debian.org` (decision 45). A build tries the
+normal mirror first. Every Debian input is still checked by its pinned
+SHA-256, whichever host served it. No point in section 9 now waits for
+the owner.
+
+**Licensing effect.** None found. The decision changes where a build
+may fetch an input, not what ships. An input whose code ships is still
+in a release source file (decision 26), and the pinned SHA-256 ties the
+bytes to the reviewed input. The shared release build in
+`platform/release/build.sh` still fetches from `deb.debian.org` only.
+No independent licensing review of this decision has happened yet.

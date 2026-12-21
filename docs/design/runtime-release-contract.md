@@ -35,9 +35,10 @@ set a 24-hour limit for fixing a course page that lacks its links, gave
 rc.4 course pages the same per-course scope, and fixed what the warm
 capture's throwaway build compiles (decisions 41 to 43). On 2026-12-21
 the owner decided to rely on the GCC Runtime Library Exception for
-GCC's start-up code in the supplement (decision 44). The capture run
-now puts its source list in `capture.json`. One point stays open: the
-Debian snapshot host (section 9).
+GCC's start-up code in the supplement (decision 44), and added the
+Debian snapshot archive to the build host list as a fallback (decision
+45). The capture run now puts its source list in `capture.json`. No
+point in section 9 waits for the owner.
 
 The owner decided on 2026-12-20 to use one repository per runtime.
 Courses become lessons only and pin a runtime version. This repository
@@ -766,8 +767,11 @@ Redirects (decision 24):
 
 - Build tools that fetch inputs accept only these hosts: `github.com`,
   `objects.githubusercontent.com`, `release-assets.githubusercontent.com`,
-  and `deb.debian.org` for Debian inputs. Adding a host is a reviewed
-  change.
+  and `deb.debian.org` for Debian inputs. `snapshot.debian.org`, the
+  Debian snapshot archive, is a fallback for a Debian input that is no
+  longer on `deb.debian.org`. Every Debian input is still checked by its
+  pinned SHA-256, from either host (decision 45). Adding a host is a
+  reviewed change.
 - The source checks follow any HTTPS redirect, as a learner's browser
   does, and pass when the size and SHA-256 match. A redirect to a host
   not on the list opens a warning issue. It is not a failure. A redirect
@@ -1443,7 +1447,8 @@ listed as open, and to three points from the runtime's release workflow:
     (section 2, "Inventory", rule 9).
 24. Build tools accept a fixed list of hosts. The source checks follow
     any HTTPS redirect and pass on matching bytes (section 4, "Going
-    live", and section 6).
+    live", and section 6). Decision 45 adds the Debian snapshot archive
+    as a fallback host.
 25. Each release carries three source files: base, supplement with no
     course file, and the runtime repository (section 2, "Files on the
     release").
@@ -1527,12 +1532,15 @@ On 2026-12-21 the owner decided:
     GCC version, quotes the exception and says where that GCC source is
     published. The supplement's build fails if any other GCC code is
     linked in (section 2, "Files on the release", and "Licence texts").
+45. The Debian snapshot archive, `snapshot.debian.org`, joins the build
+    host list in decision 24 as a fallback behind `deb.debian.org`. A
+    build tries the normal mirror first. Every Debian input is still
+    checked by its pinned SHA-256, whichever host served it (section 4,
+    "Going live"). This settles open 1.
 
 #### Open
 
-1. Decision 26 names the Debian snapshot archive as the fallback address
-   for build-only tools. The host list in decision 24 does not include
-   it. Adding it is a reviewed change.
+None. Open 1, the Debian snapshot host, was settled by decision 45.
 
 The licensing recheck of 2026-12-20 asked where the capture run puts
 its source list, and advised uploading the supplement source before the
