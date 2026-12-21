@@ -2302,7 +2302,8 @@ request.
 a course page becomes one line, closed by default, that opens to the
 full links without scripts. Its content stays complete and stays in the
 offline copy. The two warnings move out of the block, beside the
-lesson's Build and run. The `details` wraps the block from outside, so
+lesson's Build and run, in the course release that collapses the block.
+The `details` wraps the block from outside, so
 an element that a course build fills inside it does not change. See
 [collapsed source block](decisions.md#collapsed-source-block) and
 contract decision 47.

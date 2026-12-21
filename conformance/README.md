@@ -89,7 +89,8 @@ guidance at the time. Changes from the audit:
 - HC-39, RRC-16 and RRC-17 record the owner's decision of 2026-12-21 on
   a collapsed source block (contract decision 47): one line, closed by
   default, that opens without scripts, once its licensing recheck is
-  done, and the two warnings beside Build and run, outside the block.
+  done, and the two warnings beside Build and run, outside the block,
+  from the course release that collapses it.
   HC-36's quote moved to the new wording. HC-35, HC-38, RRC-2, RRC-10
   and SD-1 were reworded with them.
 - RRC-18 records the proposed licence text exception (contract decision

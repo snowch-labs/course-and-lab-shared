@@ -397,7 +397,9 @@ could be hidden without breaking the licences.
 - The content inside stays complete, in the page's static HTML, and
   stays in the offline copy.
 - "Use trusted code only" and "Keep secrets out of the guest" move out
-  of the block, beside the lesson's Build and run.
+  of the block, beside the lesson's Build and run, in the same course
+  release that collapses the block. A page whose block is still open
+  may keep them in it.
 - The header link, the first-start introduction, the full-screen views'
   short link and the save panel's full set do not change. Following
   the header link opens the block.

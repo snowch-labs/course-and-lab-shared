@@ -921,7 +921,9 @@ as described below. Links are plain `<a href>`, usable by keyboard
 before any boot and without signing in.
 
 - "Use trusted code only" and "Keep secrets out of the guest", each in
-  one run of text, outside the source block and any other disclosure,
+  one run of text. While a page's source block is open, they may sit in
+  it. From the course release that makes the block one line, closed by
+  default (below), they sit outside the block and any other disclosure,
   beside the lesson's first Build and run, or near the start of the
   main content on a page with no Build and run;
 - one source block, described below;
@@ -1700,7 +1702,9 @@ Later on 2026-12-21 the owner decided:
       leads into it, where practical.
     - Its content stays complete, and stays in the offline copy.
     - The warnings "Use trusted code only" and "Keep secrets out of the
-      guest" move out of the block, beside the lesson's Build and run.
+      guest" move out of the block, beside the lesson's Build and run,
+      in the same course release that collapses the block. A page whose
+      block is still open may keep them in it.
     - The `details` wraps the block from outside, so an element a course
       build fills inside it does not change.
     - Basis, a careful reading and not legal advice. GPLv3 section 6(d)

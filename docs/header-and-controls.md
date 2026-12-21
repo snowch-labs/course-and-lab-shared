@@ -216,10 +216,11 @@ say what the links are.
 - **First start.** The first-start introduction carries the same links
   (see above).
 - **Warnings.** "Use trusted code only" and "Keep secrets out of the
-  guest" appear once per page, in visible static HTML, beside the
-  lesson's first Build and run. A page with no Build and run shows them
-  near the start of its main content. They are never in the block or
-  any other disclosure.
+  guest" appear once per page, in visible static HTML. While the block
+  is open they may sit in it. From the course release that makes the
+  block one line, they sit beside the lesson's first Build and run, or
+  near the start of the main content on a page with no Build and run,
+  and never in the block or any other disclosure.
 - **Offline.** The App status panel keeps its own full set beside Save
   offline copy (below). An offline or archive copy of the course keeps
   its block on every page, as the online pages do, one line and closed
