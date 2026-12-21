@@ -540,6 +540,9 @@ export function mountRuntimeOffline({runtime, label, bytes = null, report, archi
   }
   async function setKeep(on) {
     state.busy = true;
+    // Show the learner's choice while the frame records it; a refusal reads
+    // the frame's setting back.
+    if (state.usage) state.usage.keep = on;
     render();
     let message;
     try {
@@ -548,6 +551,7 @@ export function mountRuntimeOffline({runtime, label, bytes = null, report, archi
       await loadUsage(opened);
     } catch (error) {
       message = error?.code ? error.message : plainError('failed').message;
+      await frame().then(loadUsage).catch(() => {});
     }
     state.busy = false;
     render(message);

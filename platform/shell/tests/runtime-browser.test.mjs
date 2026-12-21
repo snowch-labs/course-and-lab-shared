@@ -340,11 +340,14 @@ test('keep as you go in App status: the keep checkbox, what is kept, core first,
     ['Linux v0.0.0: 50 MB. Other courses on this site may use it. '], 'another runtime\'s cache is not listed');
 
   // Turning keeping off, from the click; what is kept stays.
+  const settled = () => page.waitForFunction(() => !document.querySelector('#runtime-keep').disabled);
   await page.click('#runtime-keep');
-  await page.waitForFunction(() => /Nothing more is kept/.test(document.querySelector('#runtime-kept').textContent));
+  await settled();
+  assert.match(await page.textContent('#runtime-kept'), /Nothing more is kept/);
   assert.equal(await page.isChecked('#runtime-keep'), false);
   await page.click('#runtime-keep');
-  await page.waitForFunction(() => !/Nothing more/.test(document.querySelector('#runtime-kept').textContent));
+  await settled();
+  assert.doesNotMatch(await page.textContent('#runtime-kept'), /Nothing more/);
   assert.deepEqual((await frameCalls(page)).filter(call => call.cmd === 'keep').map(call => call.args), [{on: false}, {on: true}]);
 
   // Save saves the core set first (save rule 10).
