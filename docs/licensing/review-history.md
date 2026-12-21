@@ -2150,3 +2150,61 @@ made here.
 
 **Licensing effect.** None. Nothing was published by the failed attempt,
 and the source stayed available throughout.
+
+## 2026-12-21 · Offline bundle pages in v0.1.0-rc.12
+
+**Status.** Accepted by the owner for RC.12 only, on 2026-12-21.
+
+**Finding.** v0.1.0-rc.12 pairs C Foundry `8adcfda`, which has one page
+per lesson: 16 pages in place of three. The shared build ships them
+unchanged, as it did for RC.11. A local browser check laid the pages of
+`8adcfda` over the published RC.9 offline bundle, without the
+deployment step. The release's three source links showed on the home
+lesson once its release check ran, and stayed shown on pages opened
+from it in the same window. A page loaded on its own, or reloaded,
+showed none. With scripts off, no page showed them. No page showed a
+size or SHA-256. The same check on `c1f8d4e` gave the same result. So
+RC.11's pages also showed the links on pages opened from the home
+lesson, which its record does not say. They showed on more pages than
+that record says, not fewer.
+
+**Decision.** The owner's acceptances covered RC.10 and RC.11 only. On
+2026-12-21 the owner accepted the gap for RC.12 only, with the behaviour
+above. The reason is the same as for RC.11. The bundle carries the
+complete paired source as `source.tar`, the same bytes as the
+standalone source file. The course's deployment checks that the two
+match, and `OFFLINE.md` tells the reader to extract it. The fix is the
+next piece of work after RC.12, before the course moves to a new
+runtime: offline pages that point at the bundle's own source files.
+
+**Licensing effect.** None found. As the RC.11 recheck read the same
+gap, it is short of the project's own placement rule, not a licence
+breach, because whoever has the bundle already has the source in the
+same archive. The placement rule does not change. An independent
+licensing recheck of RC.12 before its pull request repeated the browser
+check and found the behaviour above. It agreed that the gap is short of
+the placement rule, not a licence breach. This is a careful reading,
+not legal advice.
+
+## 2026-12-21 · v0.1.0-rc.12 release notes
+
+On 2026-12-21 an independent automated recheck read shared c97d740,
+paired with C Foundry 8adcfda, before the pull request. Its verdict was
+nothing blocking. It found the notes accurate, and the runtime
+unchanged since RC.11. On the course site, the deployment writes this
+release's three source links, with sizes and SHA-256 taken from checked
+values, into all 16 pages. The recheck kept the filled pages from a
+local run of the course's release-candidate test over the published
+RC.9 bundle. Each page has one visible static block, every relative
+link resolves, and the 16 footers match, so a page change keeps the
+block. At widths from 320 to 1280 pixels the block and every link and
+digest stayed visible. It repeated the browser check of the offline
+bundle's own pages and found the behaviour recorded above. It found
+nothing new that needs a notice: no new fonts, icons, images or
+third-party code, and the 13 new pages are in the source supplement. It
+made two optional wording points: cite this recheck in the entry above,
+and say where the supplement link resolves offline. Both were applied.
+It did not see this release's capture, source files or digests, a real
+phone or tablet, or another browser. The manifest pins no digests.
+Nothing is retired by this release. The review is automated and is not
+a legal opinion. Merging is the owner's decision to publish.
