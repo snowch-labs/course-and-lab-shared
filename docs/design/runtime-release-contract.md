@@ -1615,10 +1615,11 @@ Later on 2026-12-21 the owner decided:
       silent download;
     - a learner may turn keeping off, with a settings checkbox that is
       on by default;
-    - kept files carry their notices. The owner named the notices page,
-      the terms and the licence texts, as the one extra download keeping
-      makes. The licensing recheck recommended every notice and licence
-      file. Save rule 9 is drafted that way until the owner chooses;
+    - kept files carry every notice and licence file of the version,
+      with the offline manifest, kept first and checked. This is the one
+      extra download keeping makes (save rule 9). The owner first named
+      the notices page, the terms and the licence texts, then chose
+      every notice and licence file on the licensing recheck's advice;
     - the offline save is split into sets, core first, with add-on sets
       offered when a lesson first needs them, and a lesson does not
       offer an add-on's commands offline until its set is saved.

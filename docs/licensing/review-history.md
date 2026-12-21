@@ -2275,11 +2275,13 @@ for five fixes:
 - "Ready" reads more clearly as "Kept files alone never make a copy
   ready".
 
-All five were applied in the same pull request. Rule 9 is drafted with
-every notice and licence file, about 6.4 MB in 244 files for the current
-version before compression. Whether to widen the owner's earlier answer
-to that set is the owner's call. The recheck is a careful reading, not
-legal advice.
+All five were applied in the same pull request. The recheck is a
+careful reading, not legal advice.
 
-**Pending.** The owner's choice on rule 9's set, and approval of the
-final wording.
+**Owner decision on rule 9.** The owner chose every notice and licence
+file, the recheck's recommended set: about 6.4 MB in 244 files for the
+current version before compression. This replaces the earlier answer of
+the notices page, the terms and the licence texts.
+
+**Pending.** The owner's approval of the final wording in its pull
+request.
