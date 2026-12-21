@@ -7,34 +7,80 @@
 // damaged), rc2 (hello and status as runtime-linux main sends them),
 // crash-event (rc2, and a run stops Linux with an id-less crash event first),
 // crash-idle (rc2, and Linux stops by itself just after a build, with only
-// the event).
+// the event), keep (rc2 with keep as you go: usage, keep, sets and other
+// versions, kept in localStorage "fake-keep-state").
 const mode = localStorage.getItem('fake-runtime-mode') || '';
 const counts = globalThis.counts = {start: 0, stop: 0, run: 0, save: 0};
+// Commands in order, with their args, for the keep as you go tests.
 let running = false;
 const saved = () => localStorage.getItem('fake-runtime-saved') || 'none';
 const refused = (code, message) => Object.assign(new Error(message), {code});
 const ports = new Set();
-const rc2 = ['rc2', 'crash-event', 'crash-idle'].includes(mode);
+const rc2 = ['rc2', 'crash-event', 'crash-idle', 'keep'].includes(mode);
+const keeping = mode === 'keep';
+const base = new URL('./', location.href).href;
+// Keep as you go: core is 100 MB, 30 MB of it kept from visits; gdb is an
+// add-on of 40 MB; v0.0.0 is an earlier version's cache of 50 MB.
+const keepState = () => ({keep: true, kept: 30_000_000, chosen: null, others: true,
+  ...JSON.parse(localStorage.getItem('fake-keep-state') || '{}')});
+const setKeepState = patch => localStorage.setItem('fake-keep-state', JSON.stringify({...keepState(), ...patch}));
+const coreBytes = 100_000_000, gdbBytes = 40_000_000;
+function usage() {
+  const state = keepState();
+  const chosen = state.chosen;
+  const has = name => chosen === 'all' || Array.isArray(chosen) && (name === 'core' || chosen.includes(name));
+  const coreKept = has('core') && saved() === 'complete' ? coreBytes : Math.min(state.kept, coreBytes);
+  const gdbKept = has('gdb') && saved() === 'complete' ? gdbBytes : 0;
+  return {version: 'v0.0.1', saved: saved(), keep: state.keep, chosen,
+    kept: {files: coreKept + gdbKept ? 300 : 0, bytes: coreKept + gdbKept}, total: {files: 900, bytes: coreBytes + gdbBytes},
+    sets: {core: {title: 'Linux with GCC', files: 600, bytes: coreBytes, kept: {files: 1, bytes: coreKept}, saved: coreKept === coreBytes},
+      gdb: {title: 'GDB and Python 3.11', files: 300, bytes: gdbBytes, kept: {files: gdbKept ? 300 : 0, bytes: gdbKept},
+        saved: gdbKept === gdbBytes}},
+    others: state.others ? [{version: 'v0.0.0', base: new URL('../v0.0.0/', base).href, files: 500, bytes: 50_000_000},
+      {version: 'v1.0.0', base: new URL('../../runtime-other/v1.0.0/', base).href, files: 5, bytes: 5_000_000}] : []};
+}
+globalThis.calls = [];
 const activated = () => navigator.userActivation ? navigator.userActivation.isActive : false;
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 const handlers = {
   hello: async () => ({runtime: 'runtime-demo', version: 'v0.0.1', base: new URL('./', location.href).href, saved: saved(),
-    ...(rc2 ? {kept: {files: 3, bytes: 3000}, keep: true, tinycc: {command: 'tcc', libraries: ' -lc'}, sets: {core: true}} : {})}),
+    ...(rc2 ? {kept: {files: 3, bytes: 3000}, keep: true, tinycc: {command: 'tcc', libraries: ' -lc'}, sets: {core: true}} : {}),
+    ...(keeping ? {kept: usage().kept, keep: usage().keep, sets: Object.fromEntries(Object.entries(usage().sets)
+      .map(([name, set]) => [name, set.saved]))} : {})}),
+  ...(keeping ? {
+    usage: async () => usage(),
+    async keep({on}) {
+      if (!activated()) throw refused('needs-user-action', 'Changing the keep setting needs the learner to ask for it.');
+      setKeepState({keep: on});
+      return {keep: on};
+    },
+  } : {}),
   status: async () => ({reachable: true,
     entry: mode === 'suspended' ? {state: 'suspended', reason: 'a source file is missing'}
       : mode === 'withdrawn' ? {state: 'retired', withdrawn: true, notice: 'a rights claim'} : {state: 'hosted'},
     ...(rc2 ? {memory: running ? {guest: 268435456, emulator: 301989888} : null} : {})}),
   async save(args, progress) {
-    if (!activated()) throw refused('needs-user-action', 'Saving needs the learner to ask for it.');
+    const resumed = keeping && args.resume === true && saved() === 'partial';
+    if (!activated() && !resumed) throw refused('needs-user-action', 'Saving needs the learner to ask for it.');
     counts.save++;
+    if (keeping) {
+      const before = keepState().chosen;
+      const sets = resumed ? before : args.sets === undefined || before === 'all' ? 'all' : [...new Set([...(before ?? []), ...args.sets])];
+      setKeepState({chosen: sets});
+    }
     const total = 30;
     for (let done = 1; done <= total; done++) { await wait(40); progress(done, total); }
     localStorage.setItem('fake-runtime-saved', 'complete');
-    return {files: total, reused: 0, fetched: total, replaced: 0, complete: true, errors: [], errorCount: 0};
+    return {files: total, reused: 0, fetched: total, replaced: 0, complete: true, errors: [], errorCount: 0,
+      ...(keeping ? {persisted: false, resumed} : {})};
   },
   verify: async () => ({saved: saved(), files: 30, ok: 30, missing: [], damaged: [], complete: true}),
-  async remove() {
+  async remove({version} = {}) {
     if (!activated()) throw refused('needs-user-action', 'Removing the saved copy needs the learner to ask for it.');
+    if (version === 'v0.0.0') { setKeepState({others: false}); return {removed: true}; }
+    // A running Linux would keep what it reads next again (runtime-linux).
+    if (running) setKeepState({keptWhileRunning: true});
+    if (keeping) setKeepState({kept: 0, chosen: null});
     localStorage.removeItem('fake-runtime-saved');
     return {removed: true};
   },
@@ -65,7 +111,7 @@ const handlers = {
     return {status: 0, out: 'ran: ' + script + (input ? ' < ' + input.trim() : ''), err: '', expired: false};
   },
   async stop() { counts.stop++; const was = running; running = false; return {stopped: was}; },
-  estimate: async () => ({usage: 271_000_000, quota: 10_000_000_000, persisted: true}),
+  estimate: async () => ({usage: 271_000_000, quota: 10_000_000_000, persisted: !keeping}),
 };
 addEventListener('message', event => {
   if (event.origin !== location.origin || event.source !== parent || event.data?.type !== 'connect' || !event.ports[0]) return;
@@ -73,6 +119,7 @@ addEventListener('message', event => {
   ports.add(port);
   port.onmessage = async ({data: {id, cmd, args}}) => {
     if (!Object.hasOwn(handlers, cmd)) return port.postMessage({id, ok: false, code: 'unknown', error: 'Unknown command'});
+    calls.push({cmd, args: args ?? null, running});
     try {
       port.postMessage({id, ok: true, result: await handlers[cmd](args || {}, (done, total) => port.postMessage({id, progress: [done, total]}))});
     } catch (error) {

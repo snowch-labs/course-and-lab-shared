@@ -304,3 +304,190 @@ test('the runtime panel escapes its text, needs its source items, and shows what
     return [dialog.scrollWidth <= dialog.clientWidth, link.getBoundingClientRect().height >= 44];
   }), [true, true]);
 });
+
+// Keep as you go (runtime-linux v0.2.0-rc.2 and later): the fake frame's
+// "keep" mode answers usage, keep and sets, and has an earlier version's
+// cache. calls lists the commands it received, with whether Linux ran.
+async function keepPage(t, setup = {}) {
+  const page = await open(t);
+  const url = await serve(t);
+  await page.goto(url);
+  await page.evaluate(entries => {
+    localStorage.clear();
+    localStorage.setItem('fake-runtime-mode', 'keep');
+    for (const [name, value] of Object.entries(entries)) localStorage.setItem(name, value);
+  }, setup);
+  await page.goto(url + '?keep');
+  return page;
+}
+const frameCalls = page => page.frames().find(frame => frame.url().endsWith('/frame.html')).evaluate(() => calls);
+const offerText = page => page.textContent('.runtime-offer');
+
+test('keep as you go in App status: the keep checkbox, what is kept, core first, an add-on and other versions', {skip}, async t => {
+  const page = await keepPage(t);
+  assert.match(await build(page), /ran: \.\/program/);
+  await page.click('#app-status-open');
+  await page.waitForSelector('#runtime-keep-rows:not([hidden])');
+  assert.equal(await page.isChecked('#runtime-keep'), true, 'on by default');
+  assert.equal(await page.textContent('#runtime-keep-rows label'), '\nKeep runtime files from my visits');
+  assert.equal(await page.textContent('#runtime-kept'),
+    'Linux files kept from your visits: 30 MB. They let Linux start without downloading again.');
+  assert.equal(await page.textContent('#runtime-size'), 'About 70 MB more to save.');
+  assert.match(await page.textContent('#runtime-offline-status'), /not saved/, 'kept files are never called saved');
+  assert.deepEqual(await page.locator('#runtime-set-list li').allTextContents(),
+    ['GDB and Python 3.11: about 40 MB. Save GDB and Python 3.11']);
+  assert.deepEqual(await page.locator('#runtime-other-list > li > span').allTextContents(),
+    ['Linux v0.0.0: 50 MB. Other courses on this site may use it. '], 'another runtime\'s cache is not listed');
+
+  // Turning keeping off, from the click; what is kept stays.
+  await page.click('#runtime-keep');
+  await page.waitForFunction(() => /Nothing more is kept/.test(document.querySelector('#runtime-kept').textContent));
+  assert.equal(await page.isChecked('#runtime-keep'), false);
+  await page.click('#runtime-keep');
+  await page.waitForFunction(() => !/Nothing more/.test(document.querySelector('#runtime-kept').textContent));
+  assert.deepEqual((await frameCalls(page)).filter(call => call.cmd === 'keep').map(call => call.args), [{on: false}, {on: true}]);
+
+  // Save saves the core set first (save rule 10).
+  await page.click('#runtime-save');
+  await page.waitForFunction(() => /every file was checked/.test(document.querySelector('#runtime-offline-status').textContent));
+  assert.deepEqual((await frameCalls(page)).filter(call => call.cmd === 'save').map(call => call.args), [{sets: []}]);
+  assert.equal(await page.textContent('#runtime-size'), '');
+  assert.equal(await page.isDisabled('#runtime-save'), true, 'nothing left to save');
+  assert.equal(await page.isVisible('#runtime-persist'), true, 'persistent storage was refused');
+  assert.equal(await page.getAttribute('#app-status-open', 'data-runtime-state'), 'saved');
+
+  // An add-on, from its own button.
+  await page.click('#runtime-set-list button');
+  await page.waitForFunction(() => /Saved\./.test(document.querySelector('#runtime-set-list').textContent));
+  assert.deepEqual((await frameCalls(page)).filter(call => call.cmd === 'save').at(-1).args, {sets: ['gdb']});
+
+  // Another version's files, after a question.
+  await page.click('[data-other-remove="v0.0.0"]');
+  assert.match(await page.textContent('#runtime-other-list'), /Remove Linux v0\.0\.0 from this device\? Other courses/);
+  await page.click('#runtime-other-list [data-confirm]');
+  await page.waitForFunction(() => /v0\.0\.0 was removed/.test(document.querySelector('#runtime-offline-status').textContent));
+  assert.equal(await page.isHidden('#runtime-others'), true);
+  assert.deepEqual((await frameCalls(page)).filter(call => call.cmd === 'remove').map(call => call.args), [{version: 'v0.0.0'}]);
+});
+
+test('Remove stops a running Linux first, removes the course copy too, and the next build starts again', {skip}, async t => {
+  const page = await keepPage(t);
+  assert.match(await build(page), /ran: \.\/program/);
+  await page.click('#app-status-open');
+  await page.waitForSelector('#runtime-keep-rows:not([hidden])');
+  await page.click('#runtime-remove');
+  await page.click('#runtime-confirm-remove');
+  await page.waitForFunction(() => /was removed/.test(document.querySelector('#runtime-offline-status').textContent));
+  const calls = await frameCalls(page);
+  const remove = calls.findLastIndex(call => call.cmd === 'remove');
+  assert.equal(calls[remove].running, false, 'Linux had stopped when the files went');
+  assert.ok(calls.slice(0, remove).some(call => call.cmd === 'stop'));
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('fake-keep-state')).keptWhileRunning), undefined);
+  assert.equal(await page.evaluate(() => runtimeTest.courseRemoves), 1);
+  assert.equal(await page.textContent('#runtime-kept'), 'No Linux files are kept from your visits yet.');
+  await page.click('#app-status-close');
+  await page.click('#code-runner-open');
+  assert.match(await page.textContent('[data-runner-status]'), /stopped|released|not started/i);
+  await page.keyboard.press('Escape');
+  assert.match(await build(page), /ran: \.\/program/);
+  assert.equal((await frameCounts(page)).start, 2);
+});
+
+test('the offer after the first successful build: its size, Source and licences, no focus, Not now for good', {skip}, async t => {
+  const page = await keepPage(t);
+  assert.match(await build(page), /ran: \.\/program/);
+  await page.waitForSelector('#build-status + .runtime-offer');
+  // 70 MB of the core set and 5 MB of the course, to the nearest 10 MB.
+  assert.equal(await offerText(page), 'Save this course for offline use? About 80 MB more.' +
+    'Add-ons, such as GDB and Python 3.11, are offered when a lesson needs them.' +
+    'Save for offline useNot nowSource and licences');
+  assert.equal(await page.evaluate(() => Boolean(document.activeElement.closest('.runtime-offer'))), false, 'takes no focus');
+  // At 320 px the notice wraps inside the page, with 44 px targets.
+  await page.setViewportSize({width: 320, height: 700});
+  // (The fixture's own lesson is wider than 320 px; only the notice is checked.)
+  const layout = await page.evaluate(() => ({
+    right: Math.max(...[...document.querySelectorAll('.runtime-offer, .runtime-offer *')].map(n => n.getBoundingClientRect().right)),
+    targets: [...document.querySelectorAll('.runtime-offer button, .runtime-offer a')].map(n => n.getBoundingClientRect().height)}));
+  assert.ok(layout.right <= 320, JSON.stringify(layout));
+  assert.ok(layout.targets.every(height => height >= 44), JSON.stringify(layout.targets));
+  await page.setViewportSize({width: 1280, height: 800});
+  assert.deepEqual((await frameCalls(page)).filter(call => call.cmd === 'save'), [], 'nothing saved without a yes');
+
+  // Its Source and licences link opens the block and keeps the lesson.
+  await page.click('.runtime-offer a[data-source-link]');
+  assert.equal(await page.evaluate(() => document.querySelector('.source-details').open), true);
+  assert.equal(await page.textContent('h1'), 'Lesson one');
+
+  await page.click('.runtime-offer [data-offer-later]');
+  assert.equal(await offerText(page), 'You can still save it for offline use in App status.');
+  assert.equal(await page.evaluate(() => localStorage.getItem('runtime-test:runtime:offer')), '"declined"');
+  await page.click('a[href="#two"]');
+  await page.waitForSelector('h1:text("Lesson two")');
+  assert.match(await build(page), /two/);
+  await page.waitForFunction(() => runtimeTest.offers.length === 2);
+  assert.deepEqual(await page.evaluate(() => runtimeTest.offers), [true, false], 'not shown again');
+  assert.equal(await page.locator('.runtime-offer').count(), 0);
+  await page.click('#app-status-open');
+  await page.waitForSelector('#runtime-keep-rows:not([hidden])');
+  assert.equal(await page.isEnabled('#runtime-save'), true, 'the save button in settings stays');
+});
+
+test('saying yes to the offer saves the course and the core set in the background', {skip}, async t => {
+  const page = await keepPage(t);
+  assert.match(await build(page), /ran: \.\/program/);
+  await page.click('.runtime-offer [data-offer-save]');
+  await page.waitForFunction(() => document.querySelector('#app-status-open').dataset.runtimeState === 'busy');
+  assert.match(await offerText(page), /Offline in the header shows the progress/);
+  await page.waitForFunction(() => /every file was checked/.test(document.querySelector('.runtime-offer').textContent));
+  assert.equal(await page.evaluate(() => runtimeTest.courseSaves), 1);
+  assert.deepEqual((await frameCalls(page)).filter(call => call.cmd === 'save').map(call => call.args), [{sets: []}]);
+  assert.equal(await page.getAttribute('#app-status-open', 'data-runtime-state'), 'saved');
+  assert.equal(await page.evaluate(() => localStorage.getItem('runtime-test:runtime:saved')),
+    JSON.stringify({version: 'v0.0.1', label: 'runtime-demo v0.0.1'}));
+});
+
+test('a new pinned version: a learner who saved an earlier one is offered the update once', {skip}, async t => {
+  const page = await keepPage(t, {'runtime-test:runtime:saved': JSON.stringify({version: 'v0.0.0'})});
+  assert.match(await build(page), /ran: \.\/program/);
+  await page.waitForSelector('.runtime-offer');
+  assert.equal(await offerText(page), 'This course now uses runtime-demo v0.0.1. Update your offline copy? About 70 MB.' +
+    'Update offline copyNot nowSource and licences');
+  await page.click('.runtime-offer [data-offer-later]');
+  await page.click('a[href="#two"]');
+  await page.waitForSelector('h1:text("Lesson two")');
+  assert.match(await build(page), /two/);
+  await page.waitForFunction(() => runtimeTest.offers.length === 2);
+  assert.deepEqual(await page.evaluate(() => runtimeTest.offers), [true, false], 'once, and no second offer');
+  assert.deepEqual((await frameCalls(page)).filter(call => call.cmd === 'save'), []);
+});
+
+test('an add-on: offered once when a lesson needs it online; offline the lesson does not offer its command', {skip}, async t => {
+  const page = await keepPage(t);
+  await page.click('#debug');
+  await page.waitForSelector('#build-status + .runtime-offer');
+  assert.match(await offerText(page),
+    /^This lesson uses GDB and Python 3\.11\. Save it for offline use too\? About 40 MB more\.Save GDB and Python 3\.11Not nowSource and licences$/);
+  assert.equal(await page.evaluate(() => runtimeTest.debugReady), true);
+  await page.click('.runtime-offer [data-offer-later]');
+  assert.equal(await page.evaluate(() => localStorage.getItem('runtime-test:runtime:set-offered:gdb')), 'true');
+
+  await page.context().setOffline(true);
+  await page.click('a[href="#two"]');
+  await page.waitForSelector('h1:text("Lesson two")');
+  await page.click('#debug');
+  await page.waitForFunction(() => runtimeTest.debugReady === false);
+  assert.equal(await offerText(page),
+    'This needs GDB and Python 3.11, which is not saved on this device. Connect to the internet to save it for offline use.');
+  assert.equal(await page.isHidden('#debug'), true);
+  await page.context().setOffline(false);
+});
+
+test('a save the learner started carries on at the next visit without a click', {skip}, async t => {
+  const page = await keepPage(t, {'fake-runtime-saved': 'partial',
+    'runtime-test:runtime:saving': JSON.stringify({version: 'v0.0.1'})});
+  await page.waitForFunction(() => document.querySelector('iframe.lab-runtime-frame'));
+  await page.waitForFunction(() => localStorage.getItem('fake-runtime-saved') === 'complete', null, {timeout: 15000});
+  assert.deepEqual((await frameCalls(page)).filter(call => call.cmd === 'save').map(call => call.args), [{resume: true}]);
+  assert.equal(await page.evaluate(() => localStorage.getItem('runtime-test:runtime:saving')), null);
+  assert.equal(await page.evaluate(() => runtimeTest.offline.resumed), true);
+});

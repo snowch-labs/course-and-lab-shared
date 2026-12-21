@@ -601,8 +601,11 @@ export function mountRuntimeOffline({runtime, label, bytes = null, report, archi
     await own;
     return result?.complete ? text.savedAll : state.lastMessage ?? text.savedAll;
   }
+  // What is kept now: hello and status once, usage each time (it grows as
+  // Linux runs).
   async function current() {
-    if (!state.usage || !state.version) await refresh();
+    if (!state.version) await refresh();
+    else if (state.capabilities.keep) await loadUsage(await frame()).catch(() => {});
     return state.usage;
   }
   // After the learner's first successful build: offer the rest, once
@@ -617,9 +620,10 @@ export function mountRuntimeOffline({runtime, label, bytes = null, report, archi
     if (!planned) return false;
     const earlier = recall('saved');
     if (earlier && earlier.version !== state.version && state.saved === 'none' && !recall('update-offered:' + state.version)) {
+      // The update takes the place of the first offer: one answer for both.
+      const answer = value => { remember('update-offered:' + state.version, true); remember('offer', value); };
       return offerNotice(where, [text.updateOffer(label, planned.missing)], text.updateSave,
-        () => { remember('update-offered:' + state.version, true); return saveBoth(planned.args); },
-        () => remember('update-offered:' + state.version, true));
+        () => { answer('saved'); return saveBoth(planned.args); }, () => answer('declined'));
     }
     if (recall('offer') || state.saved === 'complete') return false;
     const own = Number(await Promise.resolve(course?.missingBytes?.()).catch(() => 0)) || 0;
