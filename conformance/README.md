@@ -81,6 +81,11 @@ guidance at the time. Changes from the audit:
   plain links, focus and announcement, and splitting chapter pages in a
   migration. SE-8's quote follows its reworded sentence, which now says
   a new HTML document for each lesson, not a page.
+- OU-15 to OU-19 and RRC-13 to RRC-15 record the owner's keep as you go
+  decision of 2026-12-21 (contract decision 46): the offer, Not now,
+  the settings rows, the add-on guard, a new runtime version, keeping
+  and its notices, and the source link beside the offer. OU-10 now
+  names kept files.
 
 ## What the check does
 

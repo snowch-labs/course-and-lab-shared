@@ -252,6 +252,12 @@ The Offline (or App status) control opens a native modal dialog.
 - Opening it does not download anything. Only an explicit action starts a
   save or update. The [offline and update design](offline-update-design.md)
   defines the states behind each message.
+- **Keep as you go.** For a course that pins a runtime, the panel also
+  holds the settings rows of
+  [keep as you go](offline-update-design.md#settings-rows): the keep
+  checkbox, what is kept and saved, add-on sets and files from earlier
+  runtime versions. While the course saves in the background, the
+  Offline control shows its progress.
 
 ## Manuals
 

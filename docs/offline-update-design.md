@@ -25,6 +25,13 @@ its move to `runtime-linux` v0.2.0-rc.1. For a course that pins a runtime, the
 says how the runtime saves itself. This document covers the course's
 side.
 
+On 2026-12-21 the owner decided "keep as you go" for a course that pins
+a runtime (contract decision 46). The course starts at once with no
+prompt. The runtime keeps each file a lesson fetches. After the first
+successful build the course offers to save the rest for offline use.
+See [Keep as you go](#keep-as-you-go). It applies from the first runtime
+version built for it.
+
 ## What the learner is promised
 
 - Online visits and reloads open the published course without a full
@@ -38,7 +45,8 @@ side.
 - **Downloaded and ready to use offline** appears only after every file of the
   saved release passes a byte-count and SHA-256 check. A transfer that reached
   100% is not enough. For a course that pins a runtime, the runtime's
-  saved copy must verify too.
+  saved copy must verify too. Files kept from visits are never called
+  ready, however many there are.
 - **Update offline copy** saves a replacement through the same verified
   transfer, then offers **Restart to update**. No second download or second
   offline opt-in is needed.
@@ -72,6 +80,9 @@ delete what another stored. The quotas measured on 2026-12-20 are in the
 about 1 GB in WebKit on Linux, and far more in Chrome, Firefox and
 Safari on a desktop. Phones were not tested.
 
+Keeping as you go does not change this. Kept runtime files are in the
+same storage, so clearing site data removes them too.
+
 On 2026-12-20 the owner decided that every offline option includes:
 
 - a request for persistent storage when the learner saves;
@@ -79,8 +90,110 @@ On 2026-12-20 the owner decided that every offline option includes:
   predictions, results and progress to a file and restore them from
   one, so the work does not live only in browser storage;
 - a plain statement in the offline panel of what clearing site data
-  removes: the offline copies of every course and of the runtime, and
-  saved work on this site that has not been exported.
+  removes: the offline copies of every course and of the runtime, the
+  runtime files kept from visits, and saved work on this site that has
+  not been exported, for every course on the site.
+
+## Keep as you go
+
+This applies to a course that pins a runtime, from the first runtime
+version built for it (contract decision 46).
+
+1. **Start at once.** No prompt and no download question.
+2. **Keep what the lesson fetches.** The runtime's worker keeps each
+   runtime file a start fetches, checked against its SHA-256, with the
+   runtime's notices page and licence texts. The course's own worker
+   keeps each course page the learner visits, checked against
+   `release.json`. Nothing extra is downloaded, so this needs no consent.
+   A repeat visit then fetches no runtime file and does not depend on
+   the browser's ordinary cache.
+3. **Offer the rest.** After the learner's first successful build, the
+   course offers the rest, once.
+4. **Remember the answer** in the course's settings, with what is saved
+   and a way to remove it.
+
+### The offer
+
+The offer is a notice under the lesson's status line. It takes no focus
+and does not block the page. It reads:
+
+> Save this course for offline use? About N MB more.
+>
+> [Save for offline use] [Not now]
+
+N is worked out on the page from what is still missing, rounded to the
+nearest 10 MB. Where the runtime's save is split into sets, the first
+offer covers the course and the runtime's core set. It adds one sentence
+naming what comes later, for example "Debugging tools are offered when a
+lesson needs them." The offer carries a "Source and licences" link to
+the page's source block
+([runtime release contract, section 5](design/runtime-release-contract.md#its-own-html)).
+
+- **Not now** hides the offer for good. The save button in settings
+  stays.
+- **Save for offline use** asks for persistent storage, then downloads
+  in the background while the learner keeps working. Progress shows in
+  the header's Offline control. A closed tab resumes on the next visit.
+- If the device runs out of storage, the save stops at once. The header
+  says "Offline download stopped: not enough storage on this device."
+
+### Add-on sets
+
+A runtime may split its save into a core set and add-on sets, such as
+a debugger or a second compiler. The course offers an add-on set when a
+lesson first needs it, with its size, in the same way as the first
+offer. Offline, a lesson does not offer a command whose files are in an
+add-on set that is not saved. Running it would stop the runtime, with no
+error inside it. The lesson says which set the command needs, and
+offers to save it when online.
+
+### Settings rows
+
+These go in App status, under Offline:
+
+- A checkbox, on by default: "Keep runtime files from my visits". Turned
+  off, nothing more is kept. What is kept stays until removed.
+- What is kept: "Linux files kept from your visits: 31 MB. They let
+  Linux start without downloading again." The save button follows, with
+  its size.
+- While saving: "Saving for offline use: 412 of 1,214 files (120 MB of
+  317 MB). You can keep working." [Pause]
+- When saved: "Saved for offline use: 317 MB, every file checked."
+  [Remove saved files]
+- Each add-on set: its name, size, and Save or Remove.
+- If persistent storage was refused: "This browser may remove saved
+  files when your device is short of space."
+- Always: "Saved files and your work are kept in this browser. Clearing
+  site data for snowch-labs.github.io removes both, for every course on
+  the site. Export your work to keep a copy." [Export work] [Import
+  work]
+- Remove asks first: "Remove saved files? Your code and progress are
+  kept. Other courses on this site that use the same runtime version
+  will download it again." It removes the course's caches and the
+  runtime version's kept and saved files. It never touches work.
+- Files left by an earlier runtime version: "Linux v0.2.0-rc.1, from an
+  earlier version of this course: 290 MB." [Remove]
+
+The figures above are examples. The page shows real ones.
+
+### A new runtime version
+
+When the course pins a new runtime version, keeping starts again in
+that version's cache. A learner who saved is offered the update once,
+with its size. Nothing downloads for the new version until they say
+yes. The earlier version's files stay until the learner removes them.
+
+### Not yet tested
+
+Keeping was tried only in a spike, in headless Chrome, on a local copy
+of a runtime release. These are not tested yet:
+
+- Firefox, Safari and other browsers;
+- phones and tablets;
+- storage limits while keeping, and eviction, including Safari's removal
+  of storage for a site not used for 7 days;
+- an add-on set downloaded over a real network, and real transfer sizes
+  from Pages.
 
 ## Four identities
 
@@ -228,6 +341,7 @@ One Course status section and one primary action at a time:
 | Situation | Status and primary action |
 | --- | --- |
 | Current online, no complete saved copy | "Up to date online. Not saved for offline use." Save offline copy |
+| Current online, runtime files kept from visits, not saved | "Up to date online. Files from your visits are kept. Not saved for offline use." Save for offline use |
 | Complete current copy | "Up to date. Downloaded and ready to use offline." No action |
 | Current online, saved copy is another version | "Up to date online. The offline copy is a different version." Update offline copy |
 | Newer version published | "Update available", plus any verified availability. Save or Update offline copy |
@@ -250,8 +364,11 @@ source block
 and the runtime's offline archive, as ordinary download links. A page
 cannot fetch release assets, so these are links, not part of the saved
 copy. A runtime update always moves to the version the course pins. Remove
-offline copy deletes the course's own caches. It does not delete the
-runtime's saved copy, which other courses on the origin may use.
+offline copy deletes the course's own caches. Under keep as you go,
+Remove saved files also removes the runtime version's kept and saved
+files, after saying that other courses on the origin may use them (see
+[Settings rows](#settings-rows)). Without keep as you go, Remove does not
+delete the runtime's saved copy.
 
 CUDA C++ Lab also offers **Restart to use saved update** as a secondary action
 when a different, explicitly saved replacement is verified **(C++ Lab)**. The
@@ -331,5 +448,13 @@ emulation can let a cold worker reach the server and pass falsely.
     runtime file.
 11. Export work, clear site data, import the file: drafts, predictions,
     results and progress return.
+12. For keep as you go: visit once, then refuse every runtime request
+    and reload. The runtime starts and builds from kept files. Every kept
+    file matches the manifest, and the notices page opens offline.
+13. The offer appears once, after the first successful build. Not now
+    hides it for good. Save shows progress in the header. Remove keeps
+    work.
+14. Offline, with an add-on set not saved, the lesson does not offer its
+    commands.
 
 Automated checks do not replace testing on a physical Android or iOS device.
