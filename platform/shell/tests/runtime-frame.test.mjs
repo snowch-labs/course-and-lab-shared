@@ -9,6 +9,7 @@ import {capabilities, checkPin, failureText, frameMachine, openRuntimeFrame, pla
 import {describeStatus, offerText, progressAnnouncer, roundMegabytes, saveSummary, defaultRuntimeText}
   from '../src/runtime-offline.mjs';
 import {machineBackend} from '../src/backends.mjs';
+import {CodeRunner} from '../src/code-runner.mjs';
 
 const ORIGIN = 'https://snowch-labs.github.io';
 const RUNTIME = ORIGIN + '/runtime-linux/v0.2.0-rc.1/';
@@ -206,7 +207,7 @@ function fakeRuntime({start = async () => ({restored: true, saved: 'none'}), hel
       calls.push(cmd);
       if (cmd === 'start') return start();
       if (cmd === 'hello') return hello;
-      if (cmd === 'status') return status;
+      if (cmd === 'status') return typeof status === 'function' ? status() : status;
       if (cmd === 'run') return {status: 0, out: 'ran ' + args.script, err: ''};
       if (cmd === 'stop') return {stopped: true};
       throw Object.assign(new Error('?'), {code: 'unknown'});
@@ -249,8 +250,62 @@ test('frameMachine on an rc.2 frame reads its capabilities and the emulator memo
   assert.deepEqual(machine.capabilities, {keep: true, sets: true, kept: {files: 40, bytes: 61_000_000},
     tinycc: RC2_HELLO.tinycc, memory: true});
   await machine.exec({task: 'echo', script: 'x'}, context());
+  await new Promise(resolve => setImmediate(resolve));
   assert.equal(machine.memoryBytes(), 301989888);
   assert.deepEqual(runtime.calls, ['start', 'hello', 'run', 'status']);
+});
+
+// CodeRunner on an rc.2-shaped frame whose status reply the test controls.
+// run() resolves with the final reply; a run that waits longer than 1 s fails
+// as the runner's own time limit.
+function runnerOn(status) {
+  const runtime = fakeRuntime({hello: RC2_HELLO, status});
+  const runner = new CodeRunner({createBackend: machineBackend(frameMachine(runtime, tasks)), timeoutMs: 1000});
+  const run = script => new Promise(resolve => runner.execute({}, '', {task: 'echo', script, runId: script},
+    reply => { if ('stdout' in reply || reply.error) resolve(reply); }));
+  return {runtime, runner, run};
+}
+
+test('a slow status does not hold a result; its memory reaches the runner later', async () => {
+  const answers = [];
+  const {runtime, runner, run} = runnerOn(() => new Promise(resolve => answers.push(resolve)));
+  assert.equal((await run('one')).stdout, 'ran one');
+  assert.equal(runner.state, 'ready');
+  assert.equal(runner.wasmBytes, null, 'unavailable until status answers');
+  let changes = 0;
+  runner.addEventListener('change', () => changes++);
+  answers[0]({reachable: true, entry: null, memory: {guest: 1, emulator: 301989888}});
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(runner.wasmBytes, 301989888);
+  assert.equal(changes, 1, 'the panel is told');
+  assert.equal(runner.state, 'ready');
+
+  // An answer that arrives after a stop changes nothing.
+  assert.equal((await run('two')).stdout, 'ran two');
+  runner.release('Stopped.');
+  answers[1]({memory: {guest: 1, emulator: 999}});
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(runner.state, 'stopped');
+  assert.equal(runner.wasmBytes, 0);
+  assert.equal(runtime.calls.filter(cmd => cmd === 'stop').length, 1);
+});
+
+test('a status that never answers holds no result, times nothing out and leaves Linux running', async () => {
+  const {runtime, runner, run} = runnerOn(() => new Promise(() => {}));
+  assert.equal((await run('one')).stdout, 'ran one');
+  assert.equal((await run('two')).stdout, 'ran two');
+  await new Promise(resolve => setTimeout(resolve, 1200));
+  assert.equal(runner.state, 'ready');
+  assert.deepEqual(runtime.calls, ['start', 'hello', 'run', 'status', 'run'], 'asked once, and never stopped');
+  runner.release('Done.');
+});
+
+test('a status that fails leaves the memory unavailable and the runner ready', async () => {
+  const {runner, run} = runnerOn(async () => { throw plainError('failed'); });
+  assert.equal((await run('one')).stdout, 'ran one');
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual([runner.state, runner.wasmBytes], ['ready', null]);
+  runner.release('Done.');
 });
 
 test('frameMachine on an rc.1 frame asks for no status after a run', async () => {

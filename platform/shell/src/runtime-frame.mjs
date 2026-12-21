@@ -226,7 +226,20 @@ export function statusMemory(status) {
 // runner through context.crash, in plain words.
 export function frameMachine(runtime, tasks, {onStart, startText = 'Starting Linux…'} = {}) {
   return function createMachine() {
-    let frame = null, stopped = false, running = false, memory = null, unlisten = null;
+    let frame = null, stopped = false, running = false, memory = null, unlisten = null, measuring = false;
+    // Ask for the emulator's memory without holding up a result: the frame's
+    // status can wait on the network (rc.2 fetches status.json first, with no
+    // time limit). One question at a time; a late answer updates the runner
+    // through context.telemetry, and one after a stop is dropped.
+    const measure = async context => {
+      if (measuring) return;
+      measuring = true;
+      const status = await frame.call('status').catch(() => null);
+      measuring = false;
+      if (!running) return;
+      memory = statusMemory(status);
+      context.telemetry?.();
+    };
     const machine = {
       restored: false,
       capabilities: capabilities(null),
@@ -275,9 +288,7 @@ export function frameMachine(runtime, tasks, {onStart, startText = 'Starting Lin
           },
         };
         const result = await task(guest, request, context, machine);
-        if (machine.capabilities.memory) {
-          memory = statusMemory(await frame.call('status').catch(() => null));
-        }
+        if (machine.capabilities.memory) measure(context);
         return result;
       },
       async destroy() {

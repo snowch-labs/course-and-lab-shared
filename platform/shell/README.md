@@ -124,7 +124,8 @@ the manager assigns. A dedicated Worker is a port.
 | `destroy()` | Yes | Release the machine; called at most once |
 | `memoryBytes()` | No | Current allocation in bytes, or null |
 
-The context holds an abort signal, a stage reporter and a crash reporter. The
+The context holds an abort signal, a stage reporter, a crash reporter and
+`telemetry()`, which reports a new `memoryBytes()` between replies. The
 machine starts on the first request; requests run one at a time. By default a prepare
 request only starts the machine. A rejected start is reported as a runtime
 load failure, so the course shows the recovery dialog. Nothing is posted after
@@ -240,7 +241,8 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   `hello` returns. v0.2.0-rc.1 sends none of these. From rc.2 the fields are
   `keep`, `sets`, `kept` and `tinycc`, and `status` adds
   `memory: {guest, emulator}`. The runner's memory figure is
-  `memory.emulator`.
+  `memory.emulator`. The shell asks for it after each task and never holds
+  the result for the answer, because `status` can wait on the network.
 - `mountRuntimeOffline` adds a Linux section to App status: status and
   warnings with a Report link, the size, Save for offline use with progress,
   a Source and licences link beside the button (RRC-15), the source items and
