@@ -1938,3 +1938,46 @@ against the capture.
 
 **Still open.** The Debian snapshot host for build-only tools, and where
 the capture run puts its source list (contract section 9, open 1 and 2).
+
+## 2026-12-21 · v0.1.0-rc.10 release notes
+
+On 2026-12-20 an independent automated review checked the notes and
+manifest for v0.1.0-rc.10 at shared 049fea8, against C Foundry c2a8e03.
+Its verdict was fix first. The release build would have failed. The home
+lesson's clean snapshot checkbox had moved into a closed "Compiler
+choice" section, and the course's `check.cjs` and its live
+`release-browser.cjs` ticked it without opening that section. The
+course's CI had only syntax-checked those scripts. The review also asked
+for wording fixes: what RC.9's preview opened, how a failed start shows
+on the home lesson, the Reset sentence, and where the source links sit.
+It read the links' place after each Output as a question of the
+project's own placement rule, not a licence breach. It found the licence
+files and third-party terms unchanged at c2a8e03, every path the notes
+cite present in the source supplement, and nothing retired by this
+release. It noted that `OFFLINE.md` named the MIT text at a path found
+only in the offline bundle.
+
+The release was then held for C Foundry #12, and #51 changed the
+placement rule. C Foundry #12 makes the course one document with the
+shared app header, keeps one Linux across pages, and puts one "Source
+and licences" block in each page's footer. It fixes both scripts and
+`OFFLINE.md`, and adds a CI job that runs both scripts with the course's
+pages laid over the published RC.9 offline bundle. It copies 13 shared
+shell files unchanged, under MIT. One of them embeds Material Symbols
+icons, © Google, under the Apache License 2.0, and the Apache text ships
+beside it. On 2026-12-21 the same reviewer rechecked shared a61e4e3,
+paired with C Foundry 32854cb. Both scripts passed on a local run over
+the RC.9 bundle, and every other step of the release build was traced
+against the new pages. The supplement carries the new site files, the
+Apache text and `shell.sha256`. The course meets the placement rule on
+`main`. This release's own source links appear only once the home lesson
+has loaded them, which is the only page that can start this release's
+guest. Those links show no size or SHA-256. The recheck read this as
+short of the project's own wording, not a licence breach, and left it to
+the owner. The recheck found nothing blocking. It asked for three
+wording fixes: drop the timings taken on one machine, note the missing
+digests, and say that the new course check used RC.9's runtime and
+source. The three wording fixes were applied before merge. The manifest
+pins no digests. Nothing is retired by this release. The reviews are
+automated and are not a legal opinion. Merging is the owner's decision
+to publish.
