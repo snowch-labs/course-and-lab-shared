@@ -14,6 +14,9 @@
 
 import {capabilities, plainError} from './runtime-frame.mjs';
 
+// A status note without its closing full stop, to sit inside a sentence.
+const sentence = note => String(note).trim().replace(/\.+$/, '');
+
 export const defaultRuntimeText = {
   title: 'Linux',
   saved: {
@@ -44,9 +47,9 @@ export const defaultRuntimeText = {
   sources: 'Source and licences',
   archive: 'Offline archive',
   status: {
-    withdrawn: notice => `This version of Linux was withdrawn${notice ? ': ' + notice : ''}. It will not start. ` +
+    withdrawn: notice => `This version of Linux was withdrawn${notice ? ': ' + sentence(notice) : ''}. It will not start. ` +
       'No update is available yet.',
-    warn: (state, notice) => `This version of Linux is ${state}${notice ? ': ' + notice : ''}. It still runs.`,
+    warn: (state, notice) => `This version of Linux is ${state}${notice ? ': ' + sentence(notice) : ''}. It still runs.`,
     report: 'Report a concern',
     update: 'A newer version of Linux is pinned by this course.',
   },
@@ -184,6 +187,10 @@ export function mountRuntimeOffline({runtime, label, bytes, report, archive = nu
     await opened.ready;
     return opened;
   }
+  async function storage(opened) {
+    const estimate = await opened.call('estimate').catch(() => null);
+    $('runtime-storage').textContent = estimate?.quota ? text.storage(estimate.usage ?? 0, estimate.quota) : '';
+  }
   async function refresh() {
     try {
       const opened = await frame();
@@ -192,8 +199,7 @@ export function mountRuntimeOffline({runtime, label, bytes, report, archive = nu
       state.capabilities = capabilities(hello);
       const site = await opened.call('status').catch(() => null);
       state.warning = describeStatus(site?.entry ?? null, text.status);
-      const estimate = await opened.call('estimate').catch(() => null);
-      $('runtime-storage').textContent = estimate?.quota ? text.storage(estimate.usage ?? 0, estimate.quota) : '';
+      await storage(opened);
       render();
     } catch (error) {
       render(error?.code ? error.message : plainError('frame-load').message);
@@ -218,6 +224,7 @@ export function mountRuntimeOffline({runtime, label, bytes, report, archive = nu
       });
       message = saveSummary(result, text);
       state.saved = result.complete ? 'complete' : 'partial';
+      await storage(opened);
     } catch (error) {
       message = error?.code ? error.message : plainError('failed').message;
     } finally {

@@ -81,6 +81,8 @@ test('lessons build through one frame that a lesson change keeps; Free memory st
   await page.click('#code-runner-open');
   await page.click('[data-runner-free]');
   await page.waitForFunction(() => /released/i.test(document.querySelector('[data-runner-status]').textContent));
+  // The panel shows "released" at once; the frame's stop follows over the port.
+  await page.frames().find(frame => frame.url().endsWith('/frame.html')).waitForFunction(() => counts.stop === 1);
   assert.equal((await frameCounts(page)).stop, 1, 'Free memory stops the runtime');
   await page.keyboard.press('Escape');
   await build(page);

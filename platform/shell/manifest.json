@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "6af91c9a524bf3f6da52d6a5be265fce0c30803a8eef6e6b0c50e88d96dabc0e",
+      "sha256": "57543a0ae3a1514c1e16db74eaf21da62f53dfc42f34d79297a7ed036ea6abca",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -111,7 +111,7 @@
     "package.json": {
       "kind": "new",
       "source": null,
-      "sha256": "be38cbcbb164869da4185037aabcf6c77c62d93c0d66df17bab678483392b3ed",
+      "sha256": "3758b7a89f5b9be57403350d524150a4b96a0511607812dcf6ee9c8ca33557a1",
       "how": "Package metadata for @lab-platform/shell 0.1.0; no dependencies."
     },
     "presets/cuda-python-lab.mjs": {
@@ -138,8 +138,8 @@
     "src/backends.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "ada2a35802cc25a3684c43280e273a79ed585efe1e0a25112521acfc94915350",
-      "how": "NEW: backend factories. workerBackend(url) wraps new Worker; machineBackend(createMachine) adapts boot/restore, exec and destroy to the worker message protocol. Verify an optional lesson installation per machine and rebuild stale dependencies. Separate recipe selection from submitted data and recheck inputs after verification."
+      "sha256": "b30cac0b83268d24a21d53b4eaa87576199647de51080bba84075745f6ad9c99",
+      "how": "NEW: backend factories. workerBackend(url) wraps new Worker; machineBackend(createMachine) adapts boot/restore, exec and destroy to the worker message protocol. Verify an optional lesson installation per machine and rebuild stale dependencies. Separate recipe selection from submitted data and recheck inputs after verification. A start error whose reload is false (a withdrawn or damaged runtime) does not offer the reload dialog."
     },
     "src/bash.mjs": {
       "kind": "new",
@@ -297,13 +297,13 @@
     "src/runtime-frame.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "2ff64fa3902c2909d88b40dfcc1e42c8151a0f9687a29066d70bd893d56b8e3e",
+      "sha256": "e9bbade04dc7343a5d689a1e4fe4269e1ac69cfcfea840f460fa1bd0bb08936d",
       "how": "NEW: reads the runtime pin, opens one runtime frame per document, sends frame commands, plain-word failures, and frameMachine for machineBackend."
     },
     "src/runtime-offline.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "ba3aaafa5df72d1dd7228761f32f980d773000d7ea2bedf91e7c18aab1aeffd3",
+      "sha256": "f904fde0bd26e98c94984fefe7ba07d280bff1a579239b8e6f8f07bb4f2c5b19",
       "how": "NEW: the pinned runtime’s section in App status: save through the frame with header progress, check, remove after a warning, source items beside Save, status warnings."
     },
     "src/runtime-recovery.css": {
@@ -365,6 +365,18 @@
       "source": null,
       "sha256": "d0b71fc5d3143192d5d5ed3508e3cc2ed4304893405336e7ebb0986777feebb2",
       "how": "NEW: configuration-isolation tests."
+    },
+    "tests/fixtures/runtime-real/index.html": {
+      "kind": "new",
+      "source": null,
+      "sha256": "356d20f2220b465968ac0e0826c04521ae160ba7421fbe6a9b0a539ef2a0e96c",
+      "how": "NEW: test course page for the real runtime-linux v0.2.0-rc.1 frame, with its source block."
+    },
+    "tests/fixtures/runtime-real/page.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "d40fac68d6e3bf7f4549c884d65e436123781479907dbeb0724c359ac2ea467b",
+      "how": "NEW: test course wiring for the real runtime frame: GCC and TinyCC builds, and counts of frame commands for timings."
     },
     "tests/fixtures/runtime/index.html": {
       "kind": "new",
@@ -435,14 +447,20 @@
     "tests/runtime-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "fb58c4b80fa7069b178186eb3f9405df332465a056c5c901add3b2ed68e93d8f",
+      "sha256": "a55665093c0109b9e02dc96901d560f6057ce37104f76b4c5ea5bd971701bd54",
       "how": "NEW: browser journeys for a two-lesson course on a fake runtime frame."
     },
     "tests/runtime-frame.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "103310d91084db05206666fa6aeae6afbcfa8fbad8f250486d2657b80fbce180",
+      "sha256": "e03bb5887805179757b8effb3d879321518f0ce0f9d0f358403f571c0285d8bc",
       "how": "NEW: runtime frame client, frameMachine and runtime panel text, with a fake frame over a MessageChannel."
+    },
+    "tests/runtime-real.test.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "c9bfcfb71a39a4a2bb17ff3fabb7f5e0a63b12845a7735139fd08ade8b86e72e",
+      "how": "NEW: the runtime hook against the real runtime-linux v0.2.0-rc.1 release, run locally when RUNTIME_LINUX_ROOT names its extracted offline archive."
     }
   }
 }

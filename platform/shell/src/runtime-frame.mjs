@@ -30,11 +30,15 @@ export const failureText = {
   failed: 'Linux stopped unexpectedly. Start it again; your code is kept.',
 };
 
+// Failures that reloading the page cannot fix. The runner does not offer its
+// reload dialog for them (backends.mjs reads error.reload).
+const noReload = new Set(['withdrawn', 'damaged']);
+
 // An Error for the learner: plain text, with the frame's code and detail kept
 // for the course. Addresses and module names never reach the text.
 export function plainError(code, detail = null) {
   const known = Object.hasOwn(failureText, code) ? code : 'failed';
-  return Object.assign(new Error(failureText[known]), {code: known, detail});
+  return Object.assign(new Error(failureText[known]), {code: known, detail, reload: !noReload.has(known)});
 }
 
 // The runtime pin, runtime.json, as the course's deploy copies it to the site

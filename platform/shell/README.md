@@ -235,7 +235,9 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   offline archive (RRC-8), the clearing-site-data statement (OU-10), Verify,
   and Remove with its warning that other courses will download Linux again.
   While saving, the header's Offline control shows busy.
-- Failures read as plain sentences and never show a module address.
+- Failures read as plain sentences and never show a module address. A
+  withdrawn or damaged runtime does not open the runner's reload dialog,
+  because reloading cannot fix it.
 - Saving needs a click. The click reaches the same-origin frame as user
   activation, so call `save` only from a click handler.
 
@@ -296,6 +298,25 @@ npm run test:unit              # unit tests only
 npm run test:browser           # browser tests on the demo
 npm run manifest:check         # manifest.json is current
 ```
+
+The browser tests for the runtime frame use a fake frame. To run the same
+hook against the real runtime-linux v0.2.0-rc.1 release, download its
+offline archive (1.1 GB) from the release page and check its SHA-256 there.
+Unpack its `SHA256SUMS` and version folder (303 MB), then name the unpacked
+top folder:
+
+```sh
+tar -xf runtime-linux-v0.2.0-rc.1-offline.tar runtime-linux-v0.2.0-rc.1/SHA256SUMS \
+  runtime-linux-v0.2.0-rc.1/runtime-linux
+RUNTIME_LINUX_ROOT=$PWD/runtime-linux-v0.2.0-rc.1 RUNTIME_REAL_REPORT=real.json npm run test:real
+```
+
+The test checks every file of the version folder against `SHA256SUMS`, and
+that file against the release's published digest. The browser's saved copy
+needs another 320 MB. The check takes about two minutes. It covers starting Linux, GCC and TinyCC builds, a lesson
+change, Stop, Stop startup, Free memory, saving for offline use, a start
+from the saved copy with the runtime host refused, a withdrawn version,
+Remove and a failed start. It records timings in the report file.
 
 Screenshots go to the directory named by the SHELL_EVIDENCE variable (default:
 a temporary directory). Keep them out of the repository.

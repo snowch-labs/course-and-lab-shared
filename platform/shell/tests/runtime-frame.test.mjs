@@ -215,15 +215,21 @@ test('machineBackend on a frame: prepare starts once, Free memory stops it, the 
   assert.deepEqual(runtime.calls, ['start', 'hello', 'run', 'stop', 'start', 'hello', 'run']);
 });
 
-test('a start failure reaches the runner as a runtime load failure in plain words', async () => {
-  const runtime = fakeRuntime({start: async () => { throw plainError('withdrawn'); }});
-  const port = machineBackend(frameMachine(runtime, tasks))();
-  const reply = await new Promise(resolve => {
-    port.onmessage = ({data}) => { if (data.error) resolve(data); };
-    port.postMessage({type: 'run', task: 'echo', script: 'x', runId: 'r'});
-  });
-  assert.equal(reply.runtimeLoad, true);
-  assert.equal(reply.error, failureText.withdrawn);
+test('a start failure reaches the runner in plain words; only one a reload can fix offers the reload', async () => {
+  const startFailure = async code => {
+    const runtime = fakeRuntime({start: async () => { throw plainError(code); }});
+    const port = machineBackend(frameMachine(runtime, tasks))();
+    return new Promise(resolve => {
+      port.onmessage = ({data}) => { if (data.error) resolve(data); };
+      port.postMessage({type: 'run', task: 'echo', script: 'x', runId: 'r'});
+    });
+  };
+  for (const [code, text, runtimeLoad] of [['failed', failureText.start, true], ['frame-load', failureText['frame-load'], true],
+    ['withdrawn', failureText.withdrawn, false], ['damaged', failureText.damaged, false]]) {
+    const reply = await startFailure(code);
+    assert.equal(reply.error, text, code);
+    assert.equal(reply.runtimeLoad, runtimeLoad, code);
+  }
 });
 
 test('capabilities are read from hello and default to none', () => {
