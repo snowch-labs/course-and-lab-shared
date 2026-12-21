@@ -71,6 +71,25 @@ SOURCES = {SUPPLEMENT: b'supplement', MIRROR: b'shared source'}
 CSS = sha(SHIPPED['course.css'])
 
 
+def offline_sources(supplement, tag, up=''):
+    """A release source element as C Foundry's build.cjs fills it."""
+    span = '<span class="release-label">RC.7</span>'
+    return ('<div id="release-sources">\n'
+            f'<p>The {span} guest adds a session helper and TinyCC to this guest. Complete corresponding source '
+            'for exactly this version, in this offline copy: the RC.4 base source above and this supplement.</p>\n'
+            '<ul class="source-files">\n'
+            f'<li><a href="{up}review/source-supplement.tar" download>{span} source supplement (tar)</a>, in this '
+            f'offline copy, 10 bytes (0.0 MB). SHA-256 <code>{supplement}</code></li>\n'
+            '</ul>\n'
+            '<p>Both files are also inside source.tar, beside the web folder of the offline copy. OFFLINE.md says '
+            'how to extract them. source.tar is the same file as c-foundry-source.tar on the RC.7 release. '
+            'The release page lists its SHA-256.</p>\n'
+            f'<p class="source-links"><a id="release-page" href="https://github.com/{p.REPO}/releases/tag/{tag}">'
+            f'{span} release and offline bundle</a> <a href="{up}review/index.html">Added licences and rebuild '
+            'instructions</a></p>\n'
+            '</div>')
+
+
 def rows(files):
     return ''.join(f'{sha(data)}  {name}\n' for name, data in sorted(files.items())).encode()
 
@@ -655,6 +674,147 @@ class Lessons(Case):
         marker = '8'*64 + '  release.json\n'
         with self.assertRaises(SystemExit):
             self.check(LISTING + marker.replace('  ', '  c-foundry/').encode(), REVIEWED + marker)
+
+    def test_a_lesson_page_may_differ_only_by_its_filled_release_source_element(self):
+        element = p.HIDDEN.encode() + b'<p><a>s</a></p></div>'
+        hidden = b'<main>x</main><footer><section>' + element + b'<p><a href="LICENSE.txt">MIT</a></p></section></footer>'
+        reviewed = f"{CSS}  course.css\n{sha(hidden)}  index.html\n"
+
+        def check(page, original=hidden):
+            files = SHIPPED | {'index.html': page}
+            listing = rows({'c-foundry/'+n: d for n, d in files.items()} | SOURCES)
+            with patch.object(p, 'blob', lambda m, path: {'site/index.html': original}[path]):
+                p.lessons(listing, MANIFEST, p.listing(reviewed), {'index.html': page}.get)
+
+        check(hidden)
+        check(hidden.replace(element, offline_sources(sha(SOURCES[SUPPLEMENT]), TAG).encode()))
+        for page in (hidden.replace(b'<main>x', b'<main>y'),
+                     hidden.replace(element, offline_sources('ab'*32, TAG).encode()),
+                     hidden.replace(element, b'<div id="release-sources"><div>x</div></div>'),
+                     b'\xff'):
+            with self.subTest(page=page), self.assertRaises(SystemExit):
+                check(page)
+        # The reviewed page read from the course must match its pin.
+        with self.assertRaises(SystemExit):
+            check(hidden.replace(element, offline_sources(sha(SOURCES[SUPPLEMENT]), TAG).encode()), hidden + b' ')
+        # Without the bundle's pages, any change is refused, as before.
+        with self.assertRaises(SystemExit):
+            files = SHIPPED | {'index.html': hidden.replace(element, offline_sources(sha(SOURCES[SUPPLEMENT]), TAG).encode())}
+            p.lessons(rows({'c-foundry/'+n: d for n, d in files.items()} | SOURCES), MANIFEST, p.listing(reviewed))
+
+    def test_a_filled_release_source_element_holds_only_the_course_links_and_markup(self):
+        name, digest = 'chapters/values/lesson-3/index.html', 'c'*64
+        element = p.HIDDEN.encode() + b'<p><a>s</a></p></div>'
+        reviewed = b'<main>x</main><footer><section>' + element + b'<p><a href="LICENSE.txt">MIT</a></p></section></footer>'
+        good = offline_sources(digest, TAG, '../../../')
+
+        def page(body):
+            return reviewed.replace(element, body.encode())
+
+        def filled(body, tag=TAG, supplement=digest, at=name):
+            return p.filled(page(body), reviewed, at, tag, supplement)
+
+        self.assertTrue(filled(good))
+        self.assertFalse(filled(good, supplement='d'*64))
+        self.assertFalse(filled(good, supplement=None))
+        self.assertFalse(filled(good, tag='v0.1.0-rc.8'))
+        self.assertFalse(filled(good, at='index.html'))
+        self.assertTrue(filled(offline_sources(digest, TAG), at='index.html'))
+        self.assertFalse(filled(offline_sources(digest, TAG), at=name))
+        inner = good[len(p.FILLED):-len('</div>')]
+        supplement = '../../../review/source-supplement.tar'
+        link = f'<a href="{supplement}" download>'
+        wrong = good.replace(digest, 'e'*64)
+        row = f'<li><a href="{supplement}" download>s</a>, SHA-256 <code>{digest}</code></li>'
+        crafted = {
+            'empty': p.FILLED + '</div>',
+            'same-origin module script': good.replace('</ul>', '</ul><script type="module" src="../../../review/x.mjs"></script>'),
+            'inline script': good.replace('</ul>', '</ul><script>alert(1)</script>'),
+            'meta refresh': good.replace('</ul>', '</ul><meta http-equiv="refresh" content="0;url=https://example.invalid/">'),
+            'another source link': good.replace(supplement, 'https://example.invalid/s.tar'),
+            'another release page': good.replace(f'tag/{TAG}', 'tag/v0.1.0-rc.4'),
+            'an extra link': good.replace('</ul>', '<li><a href="https://example.invalid/">x</a></li></ul>'),
+            'a link without href': good.replace('</ul>', '<li><a>x</a></li></ul>'),
+            'nested div in capitals': good.replace('</ul>', '</ul><DIV>x</DIV>'),
+            'closing div in capitals': good.replace('</ul>', '</ul></DIV><p>x</p>'),
+            'closed parents': good.replace('</ul>', '</ul></section></footer><main><h1>Injected</h1><p>x</p></main><footer><section>'),
+            'an open comment': good + '<!-- ',
+            'a comment': good.replace('</ul>', '</ul><!-- x -->'),
+            'a comment that hides the licences': p.FILLED + inner + '<!--</div>',
+            'iframe': good.replace('</ul>', '</ul><iframe src="https://example.invalid/"></iframe>'),
+            'template': good.replace('</ul>', '</ul><template><p>x</p></template>'),
+            'stylesheet': good.replace('</ul>', '</ul><link rel="stylesheet" href="https://example.invalid/x.css">'),
+            'style': good.replace('</ul>', '</ul><style>footer{display:none}</style>'),
+            'onclick': good.replace('<a href', '<a onclick="x()" href', 1),
+            'hidden': good.replace('<ul class="source-files">', '<ul class="source-files" hidden>'),
+            'style attribute': good.replace('<ul class="source-files">', '<ul class="source-files" style="display:none">'),
+            'a hiding class': good.replace('<ul class="source-files">', '<ul class="visually-hidden">'),
+            'an id of another element': good.replace('id="release-page"', 'id="source"'),
+            'download with a value': good.replace(' download>', ' download="x.tar">'),
+            'unclosed paragraph': good.replace('</p>', '', 1),
+            'unclosed tag at the end': p.FILLED + inner + '<a href="' + supplement + '"',
+            'a broken tag': good.replace('</ul>', '</ul><p <script>x</p>'),
+            'stray closing tag': good.replace('</ul>', '</ul></p>'),
+            'a list item outside a list': good.replace('</ul>', '</ul><li>x</li>'),
+            'a list inside a paragraph': good.replace('</ul>', '</ul><p><ul><li>x</li></ul></p>'),
+            'a self-closing tag': good.replace('</ul>', '</ul><br/>'),
+            'a line break': good.replace('</ul>', '</ul><br>'),
+            'duplicate href': good.replace(f'href="{supplement}"', f'href="{supplement}" href="https://example.invalid/"'),
+            'a declaration': good.replace('</ul>', '</ul><![CDATA[x]]>'),
+            'a processing instruction': good.replace('</ul>', '</ul><?x?>'),
+            'a bare angle bracket': good.replace('</ul>', '</ul><p>a < b</p>'),
+            'the digest outside code': good.replace(f'<code>{digest}</code>', digest),
+            'a hidden element': good.replace(p.FILLED, '<div id="release-sources" hidden>'),
+            'another element': good.replace(p.FILLED, '<div id="release-source">'),
+            # A tag unfinished at the end takes in the element's </div> and the footer in a browser.
+            'an unclosed single quote at the end': p.FILLED + inner + "<p class='source-links</div>",
+            'a tag without > at the end': p.FILLED + inner + '<p class="source-links"</div>',
+            'an unclosed double quote at the end': p.FILLED + inner + '<p class="source-links>x</p></div>',
+            'an unfinished paragraph at the end': p.FILLED + inner + '<p>x</p><p</div>',
+            'the digest beside another row': good.replace(f'SHA-256 <code>{digest}</code>', 'SHA-256 <code>' + 'e'*64 + '</code>')
+                .replace('</ul>', f'<li>SHA-256 <code>{digest}</code></li></ul>'),
+            'the digest in another paragraph': good.replace(f'SHA-256 <code>{digest}</code>', 'SHA-256 <code>' + 'e'*64 + '</code>')
+                .replace('</ul>', f'</ul><p>SHA-256 <code>{digest}</code></p>'),
+            'a supplement link outside its row': good.replace('</ul>', f'</ul><p><a href="{supplement}">s</a></p>'),
+            'a supplement row without the digest': good.replace('</ul>', f'<li><a href="{supplement}">s</a></li></ul>'),
+            # The supplement link written another way is still a link to the supplement.
+            'a wrong digest on a row with reordered link attributes, beside a good row':
+                wrong.replace(link, f'<a download href="{supplement}">').replace('</ul>', row + '</ul>'),
+            'a wrong digest on a row with a single-quoted href, beside a good row':
+                wrong.replace(link, f"<a href='{supplement}' download>").replace('</ul>', row + '</ul>'),
+            'a wrong digest on a row with A HREF, beside a good row':
+                wrong.replace(link, f'<A HREF="{supplement}" download>').replace('</ul>', row + '</ul>'),
+            'a wrong digest on a row with an entity in the href, beside a good row':
+                wrong.replace(link, f'<a href="{supplement[:-4]}&#46;tar" download>').replace('</ul>', row + '</ul>'),
+            'a wrong digest on a row with two spaces before href, beside a good row':
+                wrong.replace(link, f'<a  href="{supplement}" download>').replace('</ul>', row + '</ul>'),
+            'a wrong digest on a row written <li >, beside a good row':
+                wrong.replace('<li>', '<li >').replace('</ul>', row + '</ul>'),
+            'a supplement link with reordered attributes in a paragraph':
+                good.replace('</ul>', f'</ul><p><a download href="{supplement}">s</a></p>'),
+            'a supplement link with an unquoted href in a paragraph':
+                good.replace('</ul>', f'</ul><p><a href={supplement}>s</a></p>'),
+            'a wrong digest and the right one in one row':
+                good.replace(f'<code>{digest}</code>', f'<code>{"e"*64}</code> SHA-256 <code>{digest}</code>'),
+            'the digest split across two code elements':
+                good.replace(f'<code>{digest}</code>', f'<code>{digest[:32]}</code><code>{digest[32:]}</code>'),
+            'the digest in capitals': good.replace(digest, digest.upper()),
+            'the digest with an entity': good.replace(f'<code>{digest}', f'<code>&#99;{digest[1:]}'),
+        }
+        for case, body in {'rows written <li >': good.replace('<li>', '<li >'),
+                           'rows written <LI>': good.replace('<li>', '<LI>').replace('</li>', '</LI>'),
+                           'a row with two links to the supplement': good.replace(link, f'<a href="{supplement}">x</a> ' + link),
+                           'a second good row': good.replace('</ul>', row + '</ul>')}.items():
+            with self.subTest(case=case):
+                self.assertNotEqual(body, good)
+                self.assertTrue(filled(body))
+        for case, body in crafted.items():
+            with self.subTest(case=case):
+                self.assertNotEqual(body, good)
+                self.assertFalse(filled(body))
+        # A change outside the element is refused whatever the element holds.
+        self.assertFalse(p.filled(page(good).replace(b'MIT', b'X'), reviewed, name, TAG, digest))
+        self.assertFalse(p.filled(page(good) + b'<script></script>', reviewed, name, TAG, digest))
 
     def test_reads_course_sha256_as_base64(self):
         upstream = self.hub.upstream

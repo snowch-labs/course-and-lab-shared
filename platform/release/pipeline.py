@@ -57,6 +57,13 @@ NUMBER = '(?:0|[1-9][0-9]*)'
 TAG = re.compile(fr'v{NUMBER}\.{NUMBER}\.{NUMBER}-rc\.{NUMBER}')
 # As C Foundry's release.py: lesson files come from the course, the bundle adds only these.
 RUNTIME = ('linux/', 'review/')
+# C Foundry's lesson pages hold this element hidden. Its build fills it in the
+# offline bundle's pages with links to the source the bundle carries. That is
+# the only change a bundle may make to a lesson file, and filled() checks what
+# the element holds. C Foundry's release.py checks that nothing outside the
+# element differs and deploys the reviewed page.
+HIDDEN = '<div id="release-sources" data-release hidden>'
+FILLED = '<div id="release-sources">'
 MIRROR = 'course-and-lab-shared/'
 # C Foundry fetches the shared source row from shared Pages, at this address plus the row's path.
 PAGES = 'https://snowch-labs.github.io/'
@@ -312,14 +319,127 @@ def reviewed(m):
     return listing(blob(m, 'course.sha256').decode())
 
 
-def lessons(inventory, m, pins):
-    """Refuse a bundle the course would refuse: lessons as reviewed, extra files only under RUNTIME."""
+# Markup the course build may write inside a filled release source element: each
+# tag, the parents it may have (None is the element itself), and its attributes
+# with the values each may take (None: any value). A strict content model keeps
+# a browser's parse the same as this one, so nothing can close the element early.
+SOURCE_TAGS = {
+    'p': ({None}, {'class': {'source-links'}}),
+    'ul': ({None}, {'class': {'source-files'}}),
+    'li': ({'ul'}, {}),
+    'a': ({'p', 'li'}, {'href': None, 'id': {'release-page'}, 'download': {None, ''}}),
+    'span': ({'p', 'li', 'a'}, {'class': {'release-label'}}),
+    'code': ({'p', 'li'}, {}),
+}
+
+
+class Sources(html.parser.HTMLParser):
+    """Parse a filled element's content and note anything outside SOURCE_TAGS."""
+
+    def __init__(self, hrefs, supplement):
+        super().__init__(convert_charrefs=False)
+        self.hrefs, self.seen, self.open, self.bad = hrefs, set(), [], False
+        # Each list item: how many links to the supplement it holds, and the text of each code in it.
+        self.supplement, self.rows, self.loose = supplement, [], False
+
+    def handle_starttag(self, tag, attrs):
+        parents, allowed = SOURCE_TAGS.get(tag, (set(), {}))
+        self.bad |= (self.open[-1] if self.open else None) not in parents
+        self.bad |= len({name for name, _ in attrs}) != len(attrs)
+        for name, value in attrs:
+            self.bad |= name not in allowed or allowed[name] is not None and value not in allowed[name]
+        if tag == 'a':
+            href = dict(attrs).get('href')
+            self.bad |= href not in self.hrefs
+            self.seen.add(href)
+            if href == self.supplement:
+                if 'li' in self.open:
+                    self.rows[-1][0] += 1
+                else:
+                    self.loose = True
+        if tag == 'li':
+            self.rows.append([0, []])
+        if tag == 'code' and 'li' in self.open:
+            self.rows[-1][1].append('')
+        self.open.append(tag)
+
+    def handle_endtag(self, tag):
+        self.bad |= not self.open or self.open.pop() != tag
+
+    def handle_data(self, data):
+        self.bad |= '<' in data
+        if self.open[-1:] == ['code'] and 'li' in self.open:
+            self.rows[-1][1][-1] += data
+
+    def handle_startendtag(self, tag, attrs):
+        self.bad = True
+
+    def handle_comment(self, data):
+        self.bad = True
+
+    handle_decl = handle_pi = unknown_decl = handle_comment
+
+
+def filled(page, reviewed, name, tag, supplement):
+    """Whether page is the reviewed page with only its hidden release source element filled.
+
+    The element may hold only text and the markup in SOURCE_TAGS. Its links must be
+    the page's own supplement and added licences, and this release's page. Every link
+    to the supplement must be in a list item whose only code is the supplement's
+    SHA-256 from the bundle's inventory.
+    """
+    try:
+        page, reviewed = page.decode(), reviewed.decode()
+    except UnicodeDecodeError:
+        return False
+    start = reviewed.find(HIDDEN)
+    end = reviewed.find('</div>', start)
+    if start < 0 or end < 0 or reviewed.count(HIDDEN) != 1 or '<div' in reviewed[start+len(HIDDEN):end]:
+        return False
+    end += len('</div>')
+    if not supplement or len(page) < start + len(reviewed) - end:
+        return False
+    middle = page[start:len(page)-(len(reviewed)-end)]
+    if not (page[:start] == reviewed[:start] and page[start+len(middle):] == reviewed[end:]
+            and middle.startswith(FILLED) and middle.endswith('</div>')):
+        return False
+    body = middle[len(FILLED):-len('</div>')]
+    if '<!' in body or '<?' in body or re.search(r'</?div', body, re.I):
+        return False
+    up = '../' * name.count('/')
+    hrefs = {up+'review/source-supplement.tar', up+'review/index.html', f'https://github.com/{REPO}/releases/tag/{tag}'}
+    parser = Sources(hrefs, up+'review/source-supplement.tar')
+    parser.feed(body)
+    # A tag still unfinished at the end would take in what follows the element in a browser.
+    unfinished = parser.rawdata
+    parser.close()
+    if unfinished or parser.bad or parser.open or parser.rawdata or parser.seen != hrefs:
+        return False
+    # Every link to the supplement, however it is spelled, is in a list item whose
+    # only code is the supplement's SHA-256 from the inventory.
+    rows = [codes for links, codes in parser.rows if links]
+    return not parser.loose and bool(rows) and all(codes == [supplement] for codes in rows)
+
+
+def lessons(inventory, m, pins, page=None):
+    """Refuse a bundle the course would refuse: lessons as reviewed, extra files only under RUNTIME.
+
+    page(name) reads a lesson file from the bundle. A lesson page may differ from
+    its pin only by its filled release source element (filled()).
+    """
     prefix = m['course']['repository'].split('/')[1] + '/'
     rows = listing(inventory.decode())
     mirror = [name for name in rows if not name.startswith(prefix)]
     require(len(mirror) == 1 and mirror[0].startswith(MIRROR), 'Expected one shared source row')
     shipped = {name[len(prefix):]: pin for name, pin in rows.items() if name.startswith(prefix)}
     for name, pin in pins.items():
+        if page and name.endswith('.html') and shipped.get(name) not in (None, pin):
+            data, original = page(name), blob(m, 'site/'+name)
+            require(hashlib.sha256(original).hexdigest() == pin, 'Lesson differs from course.sha256: ' + name)
+            require(hashlib.sha256(data).hexdigest() == shipped[name]
+                    and filled(data, original, name, m['tag'], shipped.get('review/source-supplement.tar')),
+                    'Lesson differs from course.sha256: ' + name)
+            continue
         require(shipped.get(name) == pin, 'Lesson differs from course.sha256: ' + name)
     for name in shipped:
         require(name in pins or name.startswith(RUNTIME), 'Unreviewed course file ' + name)
@@ -843,7 +963,13 @@ def prepare(env, read, root, m):
     c = candidate(env.get('CANDIDATE'), m)
     found, shared = examine(root, m)
     require(found == c, 'The downloaded pair differs from what the build job produced')
-    lessons((root/'SHA256SUMS').read_bytes(), m, reviewed(m))
+    web = 'web/' + m['course']['repository'].split('/')[1] + '/'
+    with tar(root/'offline.tar') as bundle:
+        def page(name):
+            item = regular(bundle, web+name)
+            require(item, 'Missing course file '+name)
+            return bundle.extractfile(item).read()
+        lessons((root/'SHA256SUMS').read_bytes(), m, reviewed(m), page)
     mirrored(*shared)
     return sha, rows, c, render(m, c, sha)
 
