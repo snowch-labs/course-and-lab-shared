@@ -2153,7 +2153,7 @@ and the source stayed available throughout.
 
 ## 2026-12-21 · Offline bundle pages in v0.1.0-rc.12
 
-**Status.** Open. It needs the owner before RC.12 merges.
+**Status.** Accepted by the owner for RC.12 only, on 2026-12-21.
 
 **Finding.** v0.1.0-rc.12 pairs C Foundry `8adcfda`, which has one page
 per lesson: 16 pages in place of three. The shared build ships them
@@ -2168,13 +2168,18 @@ RC.11's pages also showed the links on pages opened from the home
 lesson, which its record does not say. They showed on more pages than
 that record says, not fewer.
 
-**What is needed.** The owner's acceptances covered RC.10 and RC.11
-only. RC.12 needs either the owner's acceptance for RC.12 or the
-tracked fix: offline pages that point at the bundle's own source files.
-No acceptance for RC.12 is recorded here.
+**Decision.** The owner's acceptances covered RC.10 and RC.11 only. On
+2026-12-21 the owner accepted the gap for RC.12 only, with the behaviour
+above. The reason is the same as for RC.11. The bundle carries the
+complete paired source as `source.tar`, the same bytes as the
+standalone source file. The course's deployment checks that the two
+match, and `OFFLINE.md` tells the reader to extract it. The fix is the
+next piece of work after RC.12, before the course moves to a new
+runtime: offline pages that point at the bundle's own source files.
 
-**Licensing effect.** Not yet reviewed for RC.12. The RC.11 recheck
-read the same gap as short of the project's own placement rule, not a
-licence breach, because the bundle carries the complete paired source
-as `source.tar`. No independent licensing review of RC.12 has happened
-yet.
+**Licensing effect.** None found. As the RC.11 recheck read the same
+gap, it is short of the project's own placement rule, not a licence
+breach, because whoever has the bundle already has the source in the
+same archive. The placement rule does not change. No independent
+licensing review of RC.12 has happened yet. This is a careful reading,
+not legal advice.
