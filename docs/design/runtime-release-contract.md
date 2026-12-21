@@ -1779,6 +1779,27 @@ Later on 2026-12-21 the owner decided:
       can start the runtime goes out unless every source file was
       downloaded in full with the listed bytes.
     - This was added after the licensing recheck of decisions 47 and 48.
+50. The runtime in this repository is frozen, and `runtime-linux` is
+    the runtime. This repository stays the platform: the shell, the
+    rules and the tools. The owner decided this on 2026-12-21.
+    - No more runtime releases (`v0.1.0-rc.N`) are made from this
+      repository once the first course has switched to `runtime-linux`.
+      Before the switch, one is made only to fix a fault in the live
+      release.
+    - The hosted copies of RC.12 and of RC.6 to RC.8 come down, binaries
+      and source together, as soon as the owner confirms that the
+      switched course works on a tablet and a phone. They are then
+      marked retired. There is no waiting period. The owner accepts the
+      risk that someone else is using a hosted copy.
+    - A licensing check and the list of what comes down are owed before
+      anything is taken down.
+    - The runtime build, capture and release code stays here until
+      `runtime-linux` no longer depends on this repository. Today it
+      downloads its base source from the RC.4 release here, and it
+      records one component from RC.7. So the RC.4 release stays until
+      `runtime-linux` builds its base disk from its own inputs.
+    - Still to decide: what this repository's Pages site serves after
+      the hosted copies come down.
 
 #### Open
 
