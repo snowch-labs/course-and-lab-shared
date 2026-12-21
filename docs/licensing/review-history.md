@@ -1981,3 +1981,71 @@ source. The three wording fixes were applied before merge. The manifest
 pins no digests. Nothing is retired by this release. The reviews are
 automated and are not a legal opinion. Merging is the owner's decision
 to publish.
+
+## 2026-12-21 · Owner decision on GCC start-up code in the supplement
+
+**Decision.** GCC 14 links the supplement's static TinyCC compiler and
+session helper with musl. Two of GCC's start-up objects, `crtbeginS.o`
+and `crtendS.o`, are linked into each. On 2026-12-21 the owner decided
+that for these two objects the project relies on the GCC Runtime
+Library Exception, version 3.1, and does not ship GCC's source. This is
+contract decision 44. It amends decision 26, which said every input
+whose code ends up in a shipped file is in a release source file.
+
+**What was built.** The runtime repository's supplement carries
+`GCC-RUNTIME-NOTICE.txt` and `GCC-exception-3.1.txt`, the exception's
+text from the GCC 14.2.0 source. The notice names the toolchain
+(gcc-14 and libgcc-14-dev 14.2.0-19, binutils 2.44-3, musl 1.2.3), the
+two objects with their SHA-256, and what they add: about 185 bytes of
+code and a few bytes of data. It quotes sections 0 and 1 of the
+exception and gives the Debian and GNU addresses of that GCC source.
+The build relinks both programs with a link map, checks the results are
+the shipped bytes, and runs `linkcheck.py` on the maps. It fails if any
+other GCC file, any member of a GCC archive or any other file under
+`/usr/` is linked in.
+
+**Licensing effect.** The contract's build inputs text and its licence
+table now name the exception. The base guest's GCC, binutils and GCC
+runtime code are unchanged: they are conveyed under ordinary GPLv3 with
+their source in the base source file. Whether the exception applies
+rests on eligibility: TinyCC, the session helper and musl were compiled
+by GCC alone. The next independent licensing review of the runtime
+checks the notice and the link check against the built programs. This
+is a careful reading, not legal advice.
+
+## 2026-12-21 · Owner decision on the RC.10 source links
+
+**Decision.** v0.1.0-rc.10 was published on 2026-12-21 at 05:45 UTC.
+Its own three source links, to the course source, the source supplement
+and the release page, show no size or SHA-256. A chapter page shows
+them only once the home lesson has loaded in the same window. The
+recheck of the release notes above left this to the owner. On
+2026-12-21 the owner accepted it for RC.10 only, because the release
+page lists both release files with their SHA-256. The fix is tracked
+for the next release: the three links visible on every page, with sizes
+and SHA-256.
+
+**Licensing effect.** None found. The recheck read the gap as short of
+the project's own placement rule, not a licence breach. The RC.4 source
+files keep their sizes and SHA-256 on every page. The home lesson, the
+only page that can start this release's guest, shows the three links.
+The placement rule does not change. The review was automated and is
+not a legal opinion.
+
+## 2026-12-21 · Capture artifact retention as built
+
+**Correction.** Decision 34 of the contract keeps the capture artifact
+for 90 days, and decision 39 gave the supplement source artifact the
+same retention. GitHub keeps an artifact for at most 90 days. As built,
+a capture run on `main` keeps the snapshot artifact 89 days and the
+supplement source artifact 90 days, so the source always outlives the
+snapshot. The run uploads the supplement source first, and the snapshot
+only if every later step passes. The source list is `digest.sources` in
+the capture report, `capture.json`, inside the snapshot artifact, and
+the run checks that each link answers. The contract, the decisions and
+open question 10 now say so. This settles the recheck's note on where
+the list sits and the order of uploads, which the contract had listed
+as open 2.
+
+**Licensing effect.** None beyond the correction. A snapshot artifact
+is never downloadable without its source artifact.

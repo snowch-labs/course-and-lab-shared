@@ -183,7 +183,14 @@ licensing:
   it (decisions 25 and 31).
 - Every input whose code ends up in a shipped file is in a release source
   file. The releases are the store if an input disappears upstream
-  (decision 26).
+  (decision 26). On 2026-12-21 the owner made one exception. GCC's two
+  start-up objects, `crtbeginS.o` and `crtendS.o`, are linked into the
+  supplement's static TinyCC and session helper. For them the project
+  relies on the GCC Runtime Library Exception, version 3.1, and does not
+  ship GCC's source. The supplement carries a notice that names the
+  exact GCC version, quotes the exception and says where that GCC source
+  is published, and the exception's full text. Its build fails if any
+  other GCC code is linked in (decision 44).
 - TinyCC ships with real headers and its helper library. New licence
   rows cover the headers, `libtcc1.c` with its runtime linking exception
   and the LGPL helper files (decision 21).
@@ -202,9 +209,11 @@ licensing:
 - The capture artifact is kept for 90 days with a list of the source
   files beside the snapshot (decision 34). Later on 2026-12-20 the owner
   decided that the same run uploads the supplement source file as an
-  artifact with the same retention, and that the list links it, the
-  rc.4 base source asset and the repository archive at the capture
-  commit (decision 39).
+  artifact, and that the list links it, the rc.4 base source asset and
+  the repository archive at the capture commit (decision 39). As built,
+  a run on `main` keeps the snapshot 89 days and the supplement source
+  90, GitHub's maximum, so the source outlives the snapshot. The list is
+  `digest.sources` in the capture report, `capture.json`.
 - The capture on `main` is warm while GCC is the default, taken after
   one throwaway GCC build. Its source rows are the same as a normal
   capture's (decision 40). The throwaway build compiles a file from the
@@ -327,6 +336,26 @@ nothing blocking. The review is not a legal opinion.
 It could not read the FAQ, which was unreachable from its environment.
 The FAQ was read afterwards, as above.
 
+## Source links in v0.1.0-rc.10
+
+v0.1.0-rc.10 was published on 2026-12-21. Each of its pages has a
+"Source and licences" section with the RC.4 source files, their sizes
+and SHA-256. It also links this release's course source, its source
+supplement and its release page. Those three links show no size or
+SHA-256. A chapter page shows them only once the home lesson has loaded
+in the same window. The home lesson is the only page that can start
+this release's guest. This falls short of the
+[placement rule](#source-link-placement), which asks for the links on
+every page, with sizes and SHA-256.
+
+On 2026-12-21 the owner accepted this for RC.10 only. The release page
+lists both release files with their SHA-256. The independent recheck
+read the gap as short of the project's own wording, not a licence
+breach. The fix is tracked for the next release: the three links
+visible on every page, with sizes and SHA-256. The rule itself does
+not change. See the
+[history](review-history.md#2026-12-21--owner-decision-on-the-rc10-source-links).
+
 ## Release source
 
 On 2026-12-20 the owner decided that never deleting source covers every
@@ -351,7 +380,8 @@ On 2026-12-19 the owner made the merge of a reviewed pull request to
 [release pipeline](../../platform/release/README.md). See the
 [history](review-history.md#2026-12-19--release-on-merge). The pipeline
 published v0.1.0-rc.7, v0.1.0-rc.8 and v0.1.0-rc.9 this way on
-2026-12-20. rc.9 was the latest on 2026-12-20.
+2026-12-20, and v0.1.0-rc.10 on 2026-12-21. rc.10 was the latest on
+2026-12-21.
 
 The [decisions table](#decisions-required-before-distribution) asks for
 a reviewed digest before distribution. For these releases nobody sees
@@ -365,7 +395,7 @@ and give the web inventory's digest, which is not attested separately.
 Release notes can be edited later, so the attestation is the record to
 rely on. It does not show that anyone reviewed those bytes, or that they
 are complete or meet the licences. A manifest may pin digests under
-`expect`. None of rc.7, rc.8 and rc.9 did.
+`expect`. None of rc.7 to rc.10 did.
 
 ## Retiring superseded versions
 
