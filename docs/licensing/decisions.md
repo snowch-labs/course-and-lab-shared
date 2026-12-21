@@ -183,7 +183,14 @@ licensing:
   it (decisions 25 and 31).
 - Every input whose code ends up in a shipped file is in a release source
   file. The releases are the store if an input disappears upstream
-  (decision 26).
+  (decision 26). On 2026-12-21 the owner made one exception. GCC's two
+  start-up objects, `crtbeginS.o` and `crtendS.o`, are linked into the
+  supplement's static TinyCC and session helper. For them the project
+  relies on the GCC Runtime Library Exception, version 3.1, and does not
+  ship GCC's source. The supplement carries a notice that names the
+  exact GCC version, quotes the exception and says where that GCC source
+  is published, and the exception's full text. Its build fails if any
+  other GCC code is linked in (decision 44).
 - TinyCC ships with real headers and its helper library. New licence
   rows cover the headers, `libtcc1.c` with its runtime linking exception
   and the LGPL helper files (decision 21).

@@ -1981,3 +1981,34 @@ source. The three wording fixes were applied before merge. The manifest
 pins no digests. Nothing is retired by this release. The reviews are
 automated and are not a legal opinion. Merging is the owner's decision
 to publish.
+
+## 2026-12-21 · Owner decision on GCC start-up code in the supplement
+
+**Decision.** GCC 14 links the supplement's static TinyCC compiler and
+session helper with musl. Two of GCC's start-up objects, `crtbeginS.o`
+and `crtendS.o`, are linked into each. On 2026-12-21 the owner decided
+that for these two objects the project relies on the GCC Runtime
+Library Exception, version 3.1, and does not ship GCC's source. This is
+contract decision 44. It amends decision 26, which said every input
+whose code ends up in a shipped file is in a release source file.
+
+**What was built.** The runtime repository's supplement carries
+`GCC-RUNTIME-NOTICE.txt` and `GCC-exception-3.1.txt`, the exception's
+text from the GCC 14.2.0 source. The notice names the toolchain
+(gcc-14 and libgcc-14-dev 14.2.0-19, binutils 2.44-3, musl 1.2.3), the
+two objects with their SHA-256, and what they add: about 185 bytes of
+code and a few bytes of data. It quotes sections 0 and 1 of the
+exception and gives the Debian and GNU addresses of that GCC source.
+The build relinks both programs with a link map, checks the results are
+the shipped bytes, and runs `linkcheck.py` on the maps. It fails if any
+other GCC file, any member of a GCC archive or any other file under
+`/usr/` is linked in.
+
+**Licensing effect.** The contract's build inputs text and its licence
+table now name the exception. The base guest's GCC, binutils and GCC
+runtime code are unchanged: they are conveyed under ordinary GPLv3 with
+their source in the base source file. Whether the exception applies
+rests on eligibility: TinyCC, the session helper and musl were compiled
+by GCC alone. The next independent licensing review of the runtime
+checks the notice and the link check against the built programs. This
+is a careful reading, not legal advice.
