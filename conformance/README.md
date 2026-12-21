@@ -101,8 +101,8 @@ guidance at the time. Changes from the audit:
 - The licensing recheck of decisions 47 and 48 asked that the header
   link and the full-screen link open the block, by script where the
   browser does not, and that a block the header link does not open
-  counts as a missing link. HC-36, RRC-12, RRC-16, RRC-17 and RRC-18
-  were reworded with it.
+  counts as a missing link. HC-36, RRC-12, RRC-16, RRC-17, RRC-18 and
+  SD-4 were reworded with it.
 
 ## What the check does
 

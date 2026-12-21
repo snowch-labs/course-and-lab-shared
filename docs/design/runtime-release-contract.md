@@ -1829,7 +1829,7 @@ supplement source first (section 2, "Snapshot").
      it is one step away, on the same page and never in a closed panel".
      The project's
      [source link placement](../licensing/decisions.md#source-link-placement)
-     kept that as margin.
+     named that as a condition of the ease test.
    - The recheck of 2026-12-21 answered: yes, if the header link opens
      the block whenever scripts run; the course's own notices may stay
      outside or move inside; and source link placement's basis needed
