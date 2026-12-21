@@ -79,6 +79,12 @@ out="$("$TOOL" apply $REPO --type sandbox --dry-run 2>&1)"; rc=$?
 [ $rc = 2 ] && grep -q 'looks like type' <<<"$out" && pass "apply: type mismatch refused" || { fail "apply: mismatch"; echo "$out"; }
 "$TOOL" apply $REPO --type sandbox --dry-run --force >/dev/null 2>&1 && pass "apply: --force overrides the refusal" || fail "apply: --force"
 
+# 8b. the shared type loads and uses its own tag rule
+out="$("$TOOL" apply $REPO --type shared --dry-run 2>&1)"; rc=$?
+[ $rc = 2 ] && grep -q "looks like type 'course', not 'shared'" <<<"$out" && pass "apply: shared type is refused on a course ruleset" || { fail "apply: shared mismatch"; echo "$out"; }
+out="$("$TOOL" apply $REPO --type shared --checks course --dry-run 2>&1)"; rc=$?
+[ $rc = 0 ] && grep -q 'refs/tags/v\*' <<<"$out" && pass "apply: shared type uses the v* tag rule" || { fail "apply: shared tag rule"; echo "$out"; }
+
 # 9. empty repository: no ruleset call, a manual step instead
 fx repos_o_new-course <<'J'
 {"private":false,"visibility":"public","size":0,"permissions":{"admin":true},"has_wiki":true}

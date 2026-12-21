@@ -5,8 +5,8 @@ runtime or sandbox repository in the organisation, so a new repository gets
 the same settings as the existing ones. It needs only `gh` and `jq`.
 
 ```sh
-repo-setup.sh check <owner/repo> --type course|runtime|sandbox
-repo-setup.sh apply <owner/repo> --type course|runtime|sandbox [--dry-run] [--yes] [--force] [--checks a,b]
+repo-setup.sh check <owner/repo> --type course|runtime|shared|sandbox
+repo-setup.sh apply <owner/repo> --type course|runtime|shared|sandbox [--dry-run] [--yes] [--force] [--checks a,b]
 ```
 
 ## Run it
@@ -37,7 +37,9 @@ type, unless you pass `--force`. It never changes visibility.
 
 ## What it sets, and why
 
-Each type has one file: `course.json`, `runtime.json`, `sandbox.json`. The
+Each type has one file: `course.json`, `runtime.json`, `shared.json`, `sandbox.json`.
+The `shared` type is for the shared platform repository. It has the runtime
+settings, and its tag rule covers `v*`. The
 ruleset bodies are in `rulesets/`. Read them to see what "standard" means.
 
 | Setting | Course and runtime | Sandbox | Why |
@@ -53,10 +55,10 @@ ruleset bodies are in `rulesets/`. Read them to see what "standard" means.
 | Pages source | GitHub Actions | not set | The Pages deploy job publishes it. |
 | `github-pages` environment | deploy from `main` only | not set | Merging to `main` is the approval to deploy. |
 | Ruleset "Protect main" | pull request, threads resolved, required checks on an up-to-date branch, linear history, no force push, no delete, no create, no bypass actors | no delete, no force push | The owner merges. Nobody, bots included, bypasses. |
-| Ruleset "Protect release tags" | runtime only: tags `<repo>-v*` cannot be moved or deleted | none | A release URL stays fixed. |
+| Ruleset "Protect release tags" | runtime: tags `<repo>-v*` cannot be moved or deleted; shared: tags `v*` | none | A release URL stays fixed. |
 
 Required checks come from `default_checks` in the type file: `course` for a
-course, `preflight` for a runtime, none for a sandbox. Replace them with
+course, `preflight` for a runtime or the shared repository, none for a sandbox. Replace them with
 `--checks course,runtime`. The check must be the name of a job in a workflow on
 `main`. A check that never runs blocks every merge. All checks come from GitHub
 Actions (app id 15368).

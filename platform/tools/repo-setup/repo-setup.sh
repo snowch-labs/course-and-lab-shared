@@ -8,7 +8,7 @@ GH_ACTIONS_APP_ID=15368   # integration id of GitHub Actions, as read from the l
 
 usage() {
   cat <<'EOF'
-Usage: repo-setup.sh check|apply <owner/repo> --type course|runtime|sandbox [options]
+Usage: repo-setup.sh check|apply <owner/repo> --type course|runtime|shared|sandbox [options]
   check              Read the settings and compare them. Changes nothing.
   apply              Set the settings, then run check.
 Options:
@@ -249,7 +249,7 @@ step() {  # step label manual_link_path manual_text method path [body]
   else echo "FAILED        $label: $LAST_ERR"; MANUAL+=("$text|$(link "$lp")"); fi
 }
 
-infer_type() {  # from the existing main ruleset: prints a type name or nothing
+infer_type() {  # from the existing main ruleset: prints each type name it could be, or nothing
   read_api "$BASE/rulesets"; [ "$RC" = 0 ] || return 0
   local id; id="$(jq -r '[.[] | select(.target=="branch")][0].id // empty' <<<"$OUT")"
   [ -n "$id" ] || return 0
@@ -258,15 +258,16 @@ infer_type() {  # from the existing main ruleset: prints a type name or nothing
   ctx="$(jq -c '[.rules[] | select(.type=="required_status_checks") | .parameters.required_status_checks[].context] | sort' <<<"$OUT")"
   if ! jq -e '.rules[] | select(.type=="pull_request")' <<<"$OUT" >/dev/null; then echo sandbox; return 0; fi
   for t in "$HERE"/*.json; do
-    [ "$(jq -c '.default_checks | sort' "$t")" = "$ctx" ] && { jq -r .type "$t"; return 0; }
+    [ "$(jq -c '.default_checks | sort' "$t")" = "$ctx" ] && jq -r .type "$t"
   done
+  return 0
 }
 
 do_apply() {
   if [ $IS_ADMIN != 1 ]; then echo "error: apply needs admin on $REPO." >&2; exit 2; fi
   local seen; seen="$(infer_type)"
-  if [ -n "$seen" ] && [ "$seen" != "$TYPE" ] && [ "$HAVE_CHECKS" = 0 ] && [ $FORCE = 0 ]; then
-    echo "error: the existing ruleset on $REPO looks like type '$seen', not '$TYPE'. Use --force to apply anyway." >&2; exit 2
+  if [ -n "$seen" ] && ! grep -qx "$TYPE" <<<"$seen" && [ "$HAVE_CHECKS" = 0 ] && [ $FORCE = 0 ]; then
+    echo "error: the existing ruleset on $REPO looks like type '$(paste -sd/ <<<"$seen")', not '$TYPE'. Use --force to apply anyway." >&2; exit 2
   fi
   if [ $DRY = 0 ] && [ $YES = 0 ]; then
     printf 'This changes settings on %s (type %s). Type the repository name (%s) to continue: ' "$REPO" "$TYPE" "$REPO"
