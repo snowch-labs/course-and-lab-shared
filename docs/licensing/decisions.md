@@ -368,6 +368,20 @@ home lesson, after its release check, and without sizes or SHA-256.
 Closing that gap needs a change to the shared release build. The RC.10
 acceptance does not cover it.
 
+## Offline bundle pages in v0.1.0-rc.11
+
+On v0.1.0-rc.11's offline bundle pages, the release's three source links
+show only on the home lesson, after its release check, and without sizes
+or SHA-256. On 2026-12-21 the owner accepted this for RC.11 only. The
+bundle carries the complete paired source as `source.tar`, the same
+bytes as the standalone source file. The course's deployment checks that
+the two match, and `OFFLINE.md` tells the reader to extract it. The
+independent recheck read the gap as short of the project's own wording,
+not a licence breach. The rule itself does not change. The fix is
+tracked: the offline pages will point at the bundle's own source files.
+See the
+[history](review-history.md#2026-12-21--owner-decision-on-the-rc11-offline-bundle-pages).
+
 ## Release source
 
 On 2026-12-20 the owner decided that never deleting source covers every
