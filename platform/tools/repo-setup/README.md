@@ -66,6 +66,17 @@ course, `preflight` for a runtime or the shared repository, none for a sandbox. 
 `main`. A check that never runs blocks every merge. All checks come from GitHub
 Actions (app id 15368).
 
+Some repositories require more than the default. Pass the full list each
+time, or `check` reports a difference:
+
+| Repository | Type | `--checks` |
+|---|---|---|
+| `c-foundry` | course | `course,runtime` |
+| `runtime-riscv` | runtime | `preflight,qemu` |
+
+`qemu` compares the RISC-V emulator with QEMU. The owner accepted
+maintaining that emulator on the condition that this check is required.
+
 ## What needs admin
 
 All of `apply`. `check` as a non-admin shows `CANNOT READ` for settings that
