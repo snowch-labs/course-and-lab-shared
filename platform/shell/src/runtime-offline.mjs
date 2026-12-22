@@ -851,6 +851,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     state.message = null;
     if (state.read === 'failed') state.read = 'reading';
     if (state.site !== 'ok') state.site = 'reading';
+    keepRoom(false);
     render();
     await readFiles();
     if (state.read !== 'ok') return;

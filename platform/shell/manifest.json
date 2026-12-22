@@ -303,7 +303,7 @@
     "src/runtime-offline.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "1348d42302cf08ffe91490faceb72852f48c5516f7de53823626abb30d032b6e",
+      "sha256": "5cec431e7694a9aca73eacaa34cb87c8790dff81c72381921e9803d9fba1dd8c",
       "how": "NEW: the pinned runtime’s section in App status: save through the frame with header progress, check, remove after a warning, source items beside Save, status warnings."
     },
     "src/runtime-recovery.css": {
@@ -477,7 +477,7 @@
     "tests/runtime-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "7be7638c58891d41714c503354ceb6dc2868a043706dbacbf51f7322993537ba",
+      "sha256": "b94c8ebbddde0ba64501ec1c5cc38ed041f6b67daf426e155bcecad8ed6a2918",
       "how": "NEW: browser journeys for a two-lesson course on a fake runtime frame."
     },
     "tests/runtime-frame.test.mjs": {
@@ -495,7 +495,7 @@
     "tests/settings.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "1fc0fc7af45708352948408511daaa3149f631ab78b458eeaf131e31ff83bd7d",
+      "sha256": "33ffab48e964599d97579097ed08af6d93bfc5ef3294c6394878fb3460a76523",
       "how": "NEW: the Settings control and its panel on the runtime fixture: theme choices and what they store, badge and name, a course row, unmigrated courses, widths, and the runner panel focus."
     }
   }

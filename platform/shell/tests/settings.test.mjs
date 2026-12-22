@@ -292,6 +292,7 @@ test('the panel shows one primary action when the course and Linux can both be s
   await show(page, await serve(t));
   const primary = () => page.evaluate(selector => [...document.querySelectorAll(selector + ' button')].filter(node => node.getClientRects().length &&
     getComputedStyle(node).backgroundColor === 'rgb(20, 102, 83)').map(node => node.id), panel);
+  await page.waitForSelector('#runtime-save', {state: 'visible'});
   assert.deepEqual(await primary(), ['runtime-save']);
   await page.evaluate(() => document.querySelector('#course-status').insertAdjacentHTML('beforeend', '<button id="download-update" class="primary" type="button">Save offline copy</button>'));
   assert.deepEqual(await primary(), ['download-update']);

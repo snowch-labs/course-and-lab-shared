@@ -386,6 +386,7 @@ for (const [width, height] of [[320, 740], [390, 740]]) for (const colorScheme o
     await page.goto(await serve(t));
     await page.click('#app-status-open');
     await page.waitForFunction(() => /not saved/.test(document.querySelector('#runtime-offline-status').textContent));
+    await page.waitForSelector('#app-status-dialog section:not([data-settling]) #runtime-sources-line');
     // In view with Save, right under it, in no other closed or hidden element.
     assert.deepEqual(await page.evaluate(() => {
       const dialog = document.querySelector('#app-status-dialog'), line = document.querySelector('#runtime-sources-line');
@@ -976,6 +977,9 @@ test('a status that never answers: what is here still shows, Save is off with a 
   await page.evaluate(() => localStorage.removeItem('fake-site'));
   await page.click('#runtime-retry');
   await page.waitForFunction(() => !document.querySelector('#runtime-save').disabled);
+  assert.equal(await page.textContent('#runtime-save-note'), '', 'only its room is left, so that nothing below moves');
+  await page.click('#app-status-close');
+  await page.click('#app-status-open');
   assert.equal(await page.isHidden('#runtime-save-note'), true);
 });
 
@@ -1250,7 +1254,7 @@ test('a click on Save while this tab looks for a save to carry on is not taken f
 test('an older version’s row links its own source and notices, and each add-on its button’s size', {skip}, async t => {
   const page = await keepPage(t);
   await page.click('#app-status-open');
-  await page.waitForSelector('#runtime-others:not([hidden])');
+  await page.waitForSelector('#app-status-dialog section:not([data-settling]) #runtime-sources-line');
   const links = () => page.locator('.runtime-other-links a').evaluateAll(nodes => nodes.filter(node => node.checkVisibility())
     .map(node => [node.textContent, node.href, node.getBoundingClientRect().height >= 44]));
   const release = ['Source files and release page for Linux v0.0.0', 'https://github.com/snowch-labs/runtime-demo/releases/tag/runtime-demo-v0.0.0', true];
@@ -1260,6 +1264,7 @@ test('an older version’s row links its own source and notices, and each add-on
   await page.reload();
   await page.click('#app-status-open');
   await page.waitForFunction(() => document.querySelectorAll('.runtime-other-links a').length === 2);
+  await page.waitForSelector('#app-status-dialog section:not([data-settling]) #runtime-sources-line');
   assert.deepEqual(await links(), [release, ['Notices and licences for Linux v0.0.0', old + 'index.html', true]]);
   assert.equal(await page.evaluate(() => document.querySelector('.runtime-other-links').closest('details')), null);
 });
