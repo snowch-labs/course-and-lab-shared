@@ -8,12 +8,17 @@
 // crash-event (rc2, and a run stops Linux with an id-less crash event first),
 // crash-idle (rc2, and Linux stops by itself just after a build, with only
 // the event), keep (rc2 with keep as you go: usage, keep, sets and other
-// versions, kept in localStorage "fake-keep-state").
+// versions, kept in localStorage "fake-keep-state"). Two more settings, read
+// at each command: "fake-hang" names commands, joined by commas, that never
+// answer; "fake-site" set to unreachable, unlisted or
+// suspended changes the status reply.
 const mode = localStorage.getItem('fake-runtime-mode') || '';
 const counts = globalThis.counts = {start: 0, stop: 0, run: 0, save: 0};
 // Commands in order, with their args, for the keep as you go tests.
 let running = false;
 const saved = () => localStorage.getItem('fake-runtime-saved') || 'none';
+const hangs = cmd => (localStorage.getItem('fake-hang') || '').split(',').includes(cmd);
+const site = () => localStorage.getItem('fake-site');
 const refused = (code, message) => Object.assign(new Error(message), {code});
 const ports = new Set();
 const rc2 = ['rc2', 'crash-event', 'crash-idle', 'keep'].includes(mode);
@@ -55,12 +60,14 @@ const handlers = {
       return {keep: on};
     },
   } : {}),
-  status: async () => ({reachable: true,
-    entry: mode === 'suspended' ? {state: 'suspended', reason: 'a source file is missing'}
+  status: async () => ({reachable: site() !== 'unreachable',
+    entry: ['unreachable', 'unlisted'].includes(site()) ? null : mode === 'suspended' || site() === 'suspended' ? {state: 'suspended', reason: 'a source file is missing'}
       : mode === 'withdrawn' ? {state: 'retired', withdrawn: true, notice: 'a rights claim'} : {state: 'hosted'},
     ...(rc2 ? {memory: running ? {guest: 268435456, emulator: 301989888} : null} : {})}),
   async save(args, progress) {
-    const resumed = keeping && args.resume === true && saved() === 'partial';
+    // As rc.2: a recent click makes any save a new request, and one that names
+    // no sets then asks for everything; only without a click does it resume.
+    const resumed = keeping && !activated() && args.resume === true && args.sets === undefined && saved() === 'partial';
     if (!activated() && !resumed) throw refused('needs-user-action', 'Saving needs the learner to ask for it.');
     counts.save++;
     if (keeping) {
@@ -70,6 +77,12 @@ const handlers = {
     }
     const total = 30;
     for (let done = 1; done <= total; done++) { await wait(40); progress(done, total); }
+    // Another tab removed the files while this save ran.
+    if (keepState().gone) {
+      setKeepState({kept: 0, chosen: null});
+      localStorage.removeItem('fake-runtime-saved');
+      return {files: total, complete: true, errors: [], errorCount: 0, persisted: false, resumed};
+    }
     localStorage.setItem('fake-runtime-saved', 'complete');
     return {files: total, reused: 0, fetched: total, replaced: 0, complete: true, errors: [], errorCount: 0,
       ...(keeping ? {persisted: false, resumed} : {})};
@@ -120,6 +133,7 @@ addEventListener('message', event => {
   port.onmessage = async ({data: {id, cmd, args}}) => {
     if (!Object.hasOwn(handlers, cmd)) return port.postMessage({id, ok: false, code: 'unknown', error: 'Unknown command'});
     calls.push({cmd, args: args ?? null, running});
+    if (hangs(cmd)) return;
     try {
       port.postMessage({id, ok: true, result: await handlers[cmd](args || {}, (done, total) => port.postMessage({id, progress: [done, total]}))});
     } catch (error) {

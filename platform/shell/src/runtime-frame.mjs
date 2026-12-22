@@ -22,11 +22,12 @@ export const failureText = {
   'frame-load': 'Linux could not be loaded. Check your connection, then reload the page to try again.',
   'frame-origin': 'Linux could not be loaded: this page and its runtime are on different sites.',
   withdrawn: 'This version of Linux was withdrawn, so it cannot start. See App status for why.',
-  damaged: 'The saved copy of Linux is damaged. Open App status and save it again to repair it.',
+  damaged: 'The Linux files on this device are damaged. Open App status and save Linux again to repair them.',
   'not-hosted': 'This version of Linux is no longer offered for saving.',
   'needs-user-action': 'Saving needs a click: use Save for offline use in App status.',
   'not-started': 'Linux is not running. Start it again.',
   quota: 'Offline download stopped: not enough storage on this device. Free some space, then save again.',
+  'no-answer': 'Linux did not answer in time. Try again.',
   unknown: 'Linux did not understand a request from this course. Reload the page to try again.',
   start: 'Linux could not start. Reload the page to try again.',
   failed: 'Linux stopped unexpectedly. Start it again; your code is kept.',
@@ -55,6 +56,15 @@ export function plainError(code, detail = null, titles = null) {
   const title = set && titles && Object.hasOwn(titles, set) && typeof titles[set] === 'string' ? titles[set] : set;
   const message = set ? setMissingText(title) : failureText[known];
   return Object.assign(new Error(message), {code: known, detail, reload: !noReload.has(known)});
+}
+
+// The promise's result, or a plain "did not answer" failure after ms. The
+// work behind the promise is not stopped: the frame has no command for that.
+export function within(promise, ms) {
+  let timer;
+  return Promise.race([promise, new Promise((resolve, reject) => {
+    timer = setTimeout(() => reject(plainError('no-answer')), ms);
+  })]).finally(() => clearTimeout(timer));
 }
 
 // The runtime pin, runtime.json, as the course's deploy copies it to the site

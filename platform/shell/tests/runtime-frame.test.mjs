@@ -5,9 +5,9 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {capabilities, checkPin, failureText, frameMachine, openRuntimeFrame, plainError, readRuntimePin, setMissingText,
-  statusMemory} from '../src/runtime-frame.mjs';
-import {describeStatus, megabytes, offerText, progressAnnouncer, readUsage, roundMegabytes, sameRuntime, savePlan,
-  saveSummary, defaultRuntimeText} from '../src/runtime-offline.mjs';
+  statusMemory, within} from '../src/runtime-frame.mjs';
+import {describeStatus, megabytes, offerText, progressAnnouncer, readUsage, resumeAllowed, roundMegabytes, sameRuntime,
+  savePlan, saveSummary, defaultRuntimeText} from '../src/runtime-offline.mjs';
 import {machineBackend} from '../src/backends.mjs';
 import {CodeRunner} from '../src/code-runner.mjs';
 
@@ -531,12 +531,54 @@ test('readUsage: core first, kept never counts as saved, other versions checked'
 });
 
 test('savePlan: core first when the version has add-ons, else every file', () => {
-  assert.deepEqual(savePlan(readUsage(USAGE)), {args: {sets: []}, bytes: 126_500_000, missing: 90_500_000});
+  assert.deepEqual(savePlan(readUsage(USAGE)),
+    {args: {sets: []}, sets: [], bytes: 126_500_000, missing: 90_500_000, withLinux: false, upTo: false});
   const whole = readUsage({...USAGE, sets: {}});
-  assert.deepEqual(savePlan(whole), {args: {}, bytes: 330_000_000, missing: 293_000_000});
+  assert.deepEqual(savePlan(whole),
+    {args: {}, sets: 'all', bytes: 330_000_000, missing: 293_000_000, withLinux: false, upTo: false});
   assert.deepEqual(savePlan(readUsage({...USAGE, sets: {core: USAGE.sets.core}})).args, {}, 'core alone is everything');
   assert.equal(savePlan(null), null);
   assert.equal(savePlan(readUsage({...USAGE, sets: {}, total: null})), null);
+});
+
+test('savePlan: an add-on brings the core files still missing and every add-on asked for before', () => {
+  const sizes = (usage, names) => {
+    const {sets, missing, withLinux, upTo} = savePlan(readUsage(usage), names);
+    return {sets, missing, withLinux, upTo};
+  };
+  assert.deepEqual(sizes(USAGE, ['gdb']), {sets: ['gdb'], missing: 130_500_000, withLinux: true, upTo: false});
+  assert.deepEqual(savePlan(readUsage(USAGE), ['gdb']).args, {sets: ['gdb']});
+  const {core, gdb} = USAGE.sets;
+  const have = {...USAGE, sets: {core: {...core, kept: {files: 600, bytes: core.bytes}, saved: true}, gdb,
+    clang: {title: 'Clang', files: 5, bytes: 60_000_000, kept: {files: 0, bytes: 0}, saved: false}}};
+  assert.deepEqual(sizes(have, ['gdb']), {sets: ['gdb'], missing: 40_000_000, withLinux: false, upTo: false});
+  assert.deepEqual(sizes({...have, chosen: ['clang']}, ['gdb']),
+    {sets: ['clang', 'gdb'], missing: 100_000_000, withLinux: false, upTo: true}, 'an earlier add-on comes too');
+  assert.deepEqual(sizes({...have, chosen: ['clang']}, []), {sets: ['clang'], missing: 60_000_000, withLinux: false, upTo: false});
+  assert.deepEqual(sizes({...have, chosen: 'all'}, ['gdb']),
+    {sets: 'all', missing: 293_000_000, withLinux: false, upTo: false}, 'everything was asked for before');
+  assert.equal(sizes({...have, chosen: ['clang'], total: {files: 1270, bytes: 100_000_000}}, ['gdb']).missing, 63_000_000,
+    'never more than the version lacks');
+  assert.equal(savePlan(readUsage(USAGE), ['nope']), null);
+});
+
+test('resumeAllowed: only the sets agreed to, for no more than the size agreed to', () => {
+  const plan = {sets: ['gdb'], missing: 90_000_000};
+  assert.equal(resumeAllowed({sets: ['gdb'], bytes: 170_000_000}, plan), true);
+  assert.equal(resumeAllowed({sets: 'all', bytes: 320_000_000}, plan), true);
+  assert.equal(resumeAllowed({sets: ['gdb'], bytes: 60_000_000}, plan), false, 'more than agreed');
+  assert.equal(resumeAllowed({sets: [], bytes: 170_000_000}, plan), false, 'another set');
+  assert.equal(resumeAllowed({sets: ['gdb'], bytes: 400_000_000}, {sets: 'all', missing: 1}), false);
+  for (const agreed of [null, {}, {version: 'v0.0.1'}, {sets: ['gdb']}, {bytes: 170_000_000}]) {
+    assert.equal(resumeAllowed(agreed, plan), false, JSON.stringify(agreed));
+  }
+  assert.equal(resumeAllowed({sets: 'all', bytes: 320_000_000}, null), false);
+});
+
+test('within: the result in time, else a plain failure', async () => {
+  assert.equal(await within(Promise.resolve(7), 50), 7);
+  await assert.rejects(within(new Promise(() => {}), 5), {code: 'no-answer', message: failureText['no-answer']});
+  await assert.rejects(within(Promise.reject(new Error('x')), 50), {message: 'x'});
 });
 
 test('sameRuntime: only sibling version folders of the same runtime', () => {

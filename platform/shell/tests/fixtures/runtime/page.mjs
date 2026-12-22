@@ -10,7 +10,9 @@ import {mountHeaderControls} from './header-controls.mjs';
 let opened = null;
 const pinned = readRuntimePin(new URL('runtime.json', import.meta.url).href);
 const runtime = () => opened ??= pinned.then(pin => openRuntimeFrame(pin.runtime_url));
-globalThis.runtimeTest = {starts: [], offers: [], courseSaves: 0, courseRemoves: 0};
+// courseMissing, courseSaveFails and courseRemoveFails change what the
+// course's own offline copy does.
+globalThis.runtimeTest = {starts: [], offers: [], courseSaves: 0, courseRemoves: 0, courseMissing: 5_000_000};
 let offline = null;
 
 const tasks = {
@@ -41,6 +43,7 @@ function show(page) {
   // A command whose files are in the gdb add-on: offline and not saved, the
   // lesson does not offer it (OU-18).
   main.querySelector('#debug').addEventListener('click', async () => {
+    runtimeTest.debugReady = null;
     const {ready} = await offline.needSet('gdb');
     main.querySelector('#debug').hidden = !ready;
     runtimeTest.debugReady = ready;
@@ -81,7 +84,19 @@ offline = runtimeTest.offline = mountRuntimeOffline({
   stop: () => runner.release(),
   offerAfter: '#build-status',
   // The course's own offline copy: 5 MB still missing.
-  course: {missingBytes: () => 5_000_000, save: () => { runtimeTest.courseSaves++; }, remove: () => { runtimeTest.courseRemoves++; }},
+  course: {
+    missingBytes: () => runtimeTest.courseMissing,
+    save: async () => {
+      runtimeTest.courseSaves++;
+      if (runtimeTest.courseSaveFails) throw new Error('No room');
+    },
+    remove: async () => {
+      runtimeTest.courseRemoves++;
+      if (runtimeTest.courseRemoveFails) throw new Error('Refused');
+    },
+  },
+  // Short waits, for the tests in which the frame never answers.
+  ...(localStorage.getItem('test-wait') ? {waitMs: 400, checkMs: 400, stallMs: 400} : {}),
   label: 'runtime-demo v0.0.1',
   bytes: 316_500_000,
   report: new URL('report', import.meta.url).href,
