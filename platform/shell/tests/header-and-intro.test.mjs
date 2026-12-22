@@ -220,7 +220,17 @@ test('a preparation shows as starting whatever stage it reports, and an end with
 });
 
 const intro = '#code-runner-intro-dialog';
-const frame = page => page.frames().find(item => item.url().endsWith('/frame.html'));
+// The runtime's frame, once its address has loaded and its script has run. The
+// iframe is in the page a little before either, which shows on a busy machine.
+async function runtimeFrame(page) {
+  for (const end = Date.now() + 30_000; Date.now() < end; await page.waitForTimeout(20)) {
+    const frame = page.frames().find(item => item.url().endsWith('/frame.html'));
+    if (!frame) continue;
+    await frame.waitForFunction(() => globalThis.holding);
+    return frame;
+  }
+  throw new Error('the runtime frame did not load');
+}
 const state = page => page.evaluate(selector => {
   const dialog = document.querySelector(selector), status = dialog.querySelector('[data-intro-status]');
   return {open: dialog.open, phase: dialog.querySelector('[data-intro-phase]').dataset.introPhase, text: status.textContent,
@@ -229,9 +239,9 @@ const state = page => page.evaluate(selector => {
 }, intro);
 // Lets the held frame command go, once the frame has it.
 async function letGo(page) {
-  await page.waitForFunction(() => document.querySelector('iframe'));
-  await frame(page).waitForFunction(() => holding() > 0);
-  await frame(page).evaluate(() => letGo());
+  const frame = await runtimeFrame(page);
+  await frame.waitForFunction(() => holding() > 0);
+  await frame.evaluate(() => letGo());
 }
 const phase = (page, name) => page.waitForFunction(value => document.querySelector('[data-intro-phase]').dataset.introPhase === value, name);
 async function shoot(page, name) {

@@ -119,9 +119,7 @@ function themeChoice({ control, themeKey, baseMeta }) {
       choices: ["light", "dark"],
       late: true,
       get: resolved,
-      set(choice) {
-        if (resolved() !== choice) control.click();
-      },
+      set: () => control.click(),
     };
   }
   const base = new URL(

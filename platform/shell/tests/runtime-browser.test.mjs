@@ -52,7 +52,18 @@ async function open(t) {
   t.after(() => assert.deepEqual(errors, [], 'no page errors'));
   return page;
 }
-const frameCounts = page => page.frames().find(frame => frame.url().endsWith('/frame.html')).evaluate(() => ({...counts}));
+// The runtime's frame, once its address has loaded and its script has run. The
+// iframe is in the page a little before either, which shows on a busy machine.
+async function runtimeFrame(page) {
+  for (const end = Date.now() + 30_000; Date.now() < end; await page.waitForTimeout(20)) {
+    const frame = page.frames().find(item => item.url().endsWith('/frame.html'));
+    if (!frame) continue;
+    await frame.waitForFunction(() => globalThis.holding);
+    return frame;
+  }
+  throw new Error('the runtime frame did not load');
+}
+const frameCounts = async page => (await runtimeFrame(page)).evaluate(() => ({...counts}));
 async function build(page) {
   await page.click('#build');
   await page.waitForFunction(() => /Finished|error/.test(document.querySelector('#build-status').textContent));
@@ -82,7 +93,7 @@ test('lessons build through one frame that a lesson change keeps; Free memory st
   await page.click('[data-runner-free]');
   await page.waitForFunction(() => /released/i.test(document.querySelector('[data-runner-status]').textContent));
   // The panel shows "released" at once; the frame's stop follows over the port.
-  await page.frames().find(frame => frame.url().endsWith('/frame.html')).waitForFunction(() => counts.stop === 1);
+  await (await runtimeFrame(page)).waitForFunction(() => counts.stop === 1);
   assert.equal((await frameCounts(page)).stop, 1, 'Free memory stops the runtime');
   await page.keyboard.press('Escape');
   await build(page);
@@ -370,7 +381,7 @@ async function keepPage(t, setup = {}) {
   await page.goto(url + '?keep');
   return page;
 }
-const frameCalls = page => page.frames().find(frame => frame.url().endsWith('/frame.html')).evaluate(() => calls);
+const frameCalls = async page => (await runtimeFrame(page)).evaluate(() => calls);
 const offerText = page => page.textContent('.runtime-offer');
 
 test('keep as you go in Settings: the keep checkbox, what is kept, core first, an add-on and other versions', {skip}, async t => {
@@ -910,8 +921,7 @@ test('a click on Save waits until the browser has really freed this tab’s lock
       localStorage.setItem(key, value);
   });
   await page.goto(url + '?keep');
-  await page.waitForFunction(() => document.querySelector('iframe'));
-  const frame = page.frames().find(item => item.url().endsWith('/frame.html'));
+  const frame = await runtimeFrame(page);
   await frame.waitForFunction(() => holding() === 1);
   await frame.evaluate(() => letGo());
   await frame.waitForFunction(() => calls.filter(call => call.cmd === 'usage').length === 2 && holding() === 1);
@@ -932,8 +942,7 @@ test('a click on Save waits until the browser has really freed this tab’s lock
 test('a click on Save while this tab looks for a save to carry on is not taken for another tab', {skip}, async t => {
   const page = await keepPage(t, {'fake-runtime-saved': 'partial', 'fake-hold': 'usage', 'fake-keep-state': JSON.stringify({chosen: []}),
     'runtime-test:runtime:saving': JSON.stringify({version: 'v0.0.1', sets: [], bytes: 140_000_000})});
-  await page.waitForFunction(() => document.querySelector('iframe'));
-  const frame = page.frames().find(item => item.url().endsWith('/frame.html'));
+  const frame = await runtimeFrame(page);
   // The first look is refresh(). Hold the second, when resume() has the lock.
   await frame.waitForFunction(() => holding() === 1);
   await frame.evaluate(() => letGo());

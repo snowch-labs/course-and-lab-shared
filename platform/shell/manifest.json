@@ -222,7 +222,7 @@
     "src/header-controls.mjs": {
       "kind": "extracted",
       "source": "src/header-controls.mjs",
-      "sha256": "32d18fb20bce96e3fe64ffb957a142ec8d09b93bf83e870b40671ffc0be22127",
+      "sha256": "e2c8f84cd977413493fdcd63b119afd1c48f7e9e259bed36fde9c4cd6f4fa60e",
       "sourceSha256": "dc5ee90140da14e6fed3b02ed92b9d8ad43fb808732339f4a2c8a6959a034ead",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -423,7 +423,7 @@
     "tests/header-and-intro.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "dc8d6e50bc5e6b1160b58b2b226d1d6f5058b4debb5e495129c762b761455ccb",
+      "sha256": "ccc0645de404904f355a55809136be2d3c4abadeb66f436515c90dfa600bfa3e",
       "how": "NEW: browser tests of the one-row header and the first-start introduction (phases, failure, source links) on the runtime fixture."
     },
     "tests/header-controls.cjs": {
@@ -465,7 +465,7 @@
     "tests/runtime-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "d4929b7ec794d4d2c2db5e98a818ede8e81b3ab42bb7ad2d3bc8c0b6aeca36c5",
+      "sha256": "708af1146a989589e828f24105f98a4ae44ea14546d85deb6174ee1f76affc08",
       "how": "NEW: browser journeys for a two-lesson course on a fake runtime frame."
     },
     "tests/runtime-frame.test.mjs": {
