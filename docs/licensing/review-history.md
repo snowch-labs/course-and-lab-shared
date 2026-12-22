@@ -2594,3 +2594,41 @@ reader, and a published course.
 **Pending.** A licensing review of this change is requested before the
 first course release that carries it. It has not been done. The question
 for it is in the contract, section 9, question 7.
+
+## 2026-12-22 · Shared shell: one Settings control in the header
+
+**What changed.** One Settings control with a gear icon replaces the Offline
+(or App status) and Theme controls in the shared header. The owner decided
+this on 2026-12-22. Its panel holds the theme choice and, unchanged, what App
+status held.
+
+**Source links.** The header's "Source and licences" link stays in the header
+with its visible text, at every width from 320 px. It is in no menu or panel.
+Two things around it change:
+
+- After the link come Manuals and Settings. Before, they were Manuals, Offline
+  and Theme. The link still follows Code runner.
+- Below 480 px its icon may hide, where that lets the course name show. Its
+  words never hide. Until now the icon could hide below 360 px only.
+
+The set of source items beside the save button stays in the same dialog, which
+is now titled Settings. The theme group is above it. The links, sizes, SHA-256
+values and addresses do not change. The page's source block and the line in the
+first-start introduction do not change either.
+
+**Icons.** The official Material Symbols Rounded `settings` icon is added, ©
+Google, Apache License 2.0, from the same revision as the others. Four icons
+that nothing uses any more are removed. The
+[notices](../../platform/shell/licenses/NOTICES.md) list what is left. The
+licence text does not change and still ships beside the file.
+
+**Checks.** Browser tests in Chromium check the link's text, size and place in
+the header at ten widths from 320 to 1280 px, and that Settings holds one
+native modal. The checks ran in both themes. This entry is not a legal opinion.
+
+**Not tested.** Firefox, Safari, a real phone or tablet, a real screen reader,
+and a published course.
+
+**Pending.** The licensing review requested in the entry before this one, for
+the first course release that carries this shell, should cover this change too.
+It has not been done.

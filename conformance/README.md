@@ -238,12 +238,12 @@ NODE_PATH=/tmp/pw/node_modules CHROMIUM=/usr/bin/google-chrome \
 ```
 
 It prints `PASS` and the address for each course that passes. This was
-run against the shell demo on 2026-12-20 and passed.
+run against the shell demo on 2026-12-22 and passed.
 
-It checks the Theme control, the Offline or App status control and, if
+It checks the Settings control with its theme choices and, if
 present, the Code runner control: names, labels, 48 px targets, both
 themes at 320, 390, 820 and 1440 px, no page overflow, keyboard use of
-the runner panel and App status dialog, and that the theme persists
+the runner panel and Settings dialog, and that the theme persists
 across a reload. Its result is evidence for HC-34 and part of HC-3,
 HC-5, HC-6, HC-12 to HC-15, HC-25, HC-33 and CDG-52. It does not prove
 that an offline copy is complete.

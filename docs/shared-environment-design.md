@@ -279,7 +279,7 @@ whether it came from the header or from Run.
 
 - The page is dimmed and inert behind it. Startup, and any requested run,
   continue behind the dialog. The introduction is not a second confirmation.
-- It closes only on Back to lesson, Runner settings or Escape. A backdrop
+- It closes only on Back to lesson, Code runner or Escape. A backdrop
   click does not close it, and it never expires.
 - Dismissal is stored in browser storage, so Start, then Ready, then Run does
   not show it again. A run queued during preparation does not show it again.

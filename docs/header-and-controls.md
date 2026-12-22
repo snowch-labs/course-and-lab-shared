@@ -1,10 +1,10 @@
 # Header and controls
 
 The header carries the controls that belong to the whole course rather than to
-one lesson: the code runner, the manuals, App status with offline access, and
-the theme. This document defines the header pattern, the icon and label
+one lesson: the code runner, the manuals, and Settings, which holds the theme
+and the offline copy. This document defines the header pattern, the icon and label
 contract, and the forms those controls open: the runner panel, the first-start
-introduction, the recovery dialog, the App status panel and the Manuals panel.
+introduction, the recovery dialog, the Settings panel and the Manuals panel.
 
 The source is the course design guide of CUDA Python Lab ("Header and course
 row" and "Header icons and labels") and its modules, at commit `3ced65a` in
@@ -17,32 +17,35 @@ is `@lab-platform/shell` in [platform/shell](../platform/shell/README.md).
 
 The header holds a home link with the course mark and name, a short subject
 subtitle, and the shared controls in this order. The subtitle hides below
-1120 CSS px. Below 480 CSS px the course name may hide too, leaving the
-mark as the home link, with the course name as its accessible name:
+1120 CSS px. Below 480 CSS px the course name shows where it fits. Where it
+does not, the mark stays as the home link, with the course name as its
+accessible name:
 
 1. **Code runner**, with a terminal icon, when the course has a managed
    execution environment.
 2. **Manuals**, with a book icon, if the course offers it. It is optional.
    A lesson still names its tool references in its text.
-3. **Offline**, with a cloud-download icon, when the course offers a complete
-   offline copy. It opens App status.
-4. **Theme**, with a sun or moon icon. Its action switches between light and
-   dark.
+3. **Settings**, with a gear icon. It opens one panel with the theme and the
+   offline copy. It carries the status badge of the offline copy.
+
+The owner decided on 2026-12-22 that Settings replaces the separate Offline
+(or App status) and Theme controls. That leaves room for the course name on
+most phones. "Settings" names this panel only.
 
 A course that runs a guest whose licences need source links also carries a
 **Source and licences** link right after Code runner (see
 [Source and licences](#source-and-licences)). It looks like the other
 controls: the Material Symbols `license` icon and a plain label, in the
-same row. It stays a link to the block, not a button. The owner decided
-this on 2026-12-21.
+same row. It stays a link to the block, not a button. It never moves into
+Settings or any other panel or menu. The owner decided this on 2026-12-21.
 
 For a course that pins a runtime, a complete offline copy is the
 course's own files and the runtime's saved copy, both verified (see the
 [offline and update design](offline-update-design.md)).
 
 Do not add a control for a capability the course does not provide. A course
-without a complete offline copy uses **App status** with an info icon instead
-of Offline; never show a control that implies an unavailable download. Keep
+without a complete offline copy says so in the Settings panel; never show a
+control that implies an unavailable download. Keep
 subject-specific links such as Calculator or Reference where a course has them.
 
 The course navigation (contents, progress and breadcrumbs) sits in its own row
@@ -52,38 +55,37 @@ editor, not in the header.
 ## Icons and labels
 
 - Use bundled official Material Symbols Rounded at 24 px, followed by a short
-  visible label with an 8 px gap. Labels are Code runner, Manuals, Offline,
-  App status and Theme.
+  visible label with an 8 px gap. Labels are Code runner, Manuals and
+  Settings.
 - At 900 CSS px and wider, keep every label visible, on one line. Below
-  900 px, Code runner, Manuals, Offline or App status, and Theme may show
-  their icons only. The label then stays as the control's accessible name
+  900 px, Code runner, Manuals and Settings may show their icons only. The label then stays as the control's accessible name
   and its tooltip. Do not shrink text or clip a label that is shown.
   From 900 to 1119 px the gaps are smaller, so that the labels and the
   course name fit.
 - The **Source and licences** link keeps its visible text at every width,
   because the runtime release contract asks for a link with that visible
   text. On a phone it may wrap onto two lines of at least 14 px text, with
-  a 4 px gap after its icon. Below 360 CSS px its icon may hide.
+  a 4 px gap after its icon. Below 360 CSS px its icon may hide, and below
+  480 px it may hide where that lets the course name show.
 - Each control is at least 48 px tall and grows to fit its icon and label.
   A control that shows its icon only is at least 44 px wide.
 - Controls have a quiet transparent surface, a visible keyboard focus outline,
   and matching alignment and spacing.
 - The accessible name and tooltip describe the action or the full status. The
-  theme control's name is "Switch to dark theme" or "Switch to light theme".
-  Offline's name is "App status and offline access", with the current status
-  in its description and tooltip.
+  name of Settings includes the status its badge shows, for example "Settings:
+  saving for offline use". The full status is in its tooltip.
 
 ### Status badge
 
-Code runner and Offline carry a status badge over their icon. Theme and
-Manuals carry none.
+Code runner and Settings carry a status badge over their icon. Manuals
+carries none. The badge on Settings is that of the offline copy.
 
 - A 15 × 15 px circle, 5 px beyond the right edge and 3 px below the 24 px
   icon, with a 2 px border in the page surface colour and an 11 px white
   glyph.
 - The glyph, not the colour alone, carries the state:
 
-| Badge | Glyph and colour | Code runner | Offline |
+| Badge | Glyph and colour | Code runner | Settings |
 | --- | --- | --- | --- |
 | Ready | Tick, green #176b5b | Environment resident | Not used |
 | Saved | Tick, green #176b5b | Not used | A complete saved copy passed verification |
@@ -96,8 +98,7 @@ Manuals carry none.
 - The busy glyph stays recognisable without motion; its animation stops under
   reduced motion. In forced-colours mode the badge uses system colours.
 - Do not add a second status line, a legend, a pill or a status column.
-- Drive the Offline badge from the same verified state as the App status
-  panel. Hide a stale ready badge during verification, transfer or removal.
+- Drive the Settings badge from the same verified state as the panel shows. Hide a stale ready badge during verification, transfer or removal.
   Never infer readiness from a version number or from some cached files.
 - Runner availability says nothing about physical hardware. A program error
   leaves the runner ready; a release or cancellation returns it to neutral,
@@ -125,22 +126,31 @@ row does not depend on the course's margins.
 The shell can hide the course name only if it can tell the mark from the
 name. The mark is an image, or an element with `aria-hidden="true"`,
 inside the home link. The name is the link's text. A home link without a
-mark keeps its name. The subtitle carries `data-subtitle`. At 320 CSS px
-with all five controls, about 49 px are left for the mark.
+mark keeps its name. The subtitle carries `data-subtitle`. Below 480 CSS px
+the shell measures the name. It shows on two lines at most, in whole words,
+or not at all. In C Foundry's type, "C Foundry" shows from about 344 px wide and "RISC-V Assembly
+Lab" from about 375 px. At 320 px with all four controls, about 93 px are
+left for the mark and the name.
 
 Panels anchored to a control stay inside the viewport and scroll on
 short screens.
 
 ### Theme
 
-The page owns the theme preference; the header code decorates the course's
-existing theme button and keeps its handler. If a course has no theme button
-but has App status, the shell creates one and stores the choice under a key
-derived from the app's base path. A theme select becomes a button plus a
-Theme settings disclosure inside App status, so a System choice is still
-available. A new theme must cover figures, feedback, inputs and dialogs as
-well as the page background. The theme button is disabled until the page has
-loaded.
+The theme is a labelled group of three choices in the Settings panel: Light,
+Dark and Same as device. A choice applies at once and is kept. Same as device
+is the first state, and choosing it forgets the kept choice.
+
+The shell keeps the choice under a key derived from the app's base path. A
+course that already stored `light` or `dark` under a key of its own names that
+key, so that nobody loses a choice. A new theme must cover figures, feedback,
+inputs and dialogs as well as the page background.
+
+A course may still have its own theme control in the header. The shell then
+takes it out of the header and works it from the panel, so the course's
+handler and storage stay in charge. A theme list keeps all of its choices. A
+button that switches between two themes offers Light and Dark only, and the
+browser console says how to move on.
 
 ## Runner panel
 
@@ -225,13 +235,13 @@ header or from Run.
     course's block or its options. The shell never makes one up, and never
     changes an address.
   - These links count in addition to the block.
-- Actions: **Back to lesson** and **Runner settings**. Both work in every
+- Actions: **Back to lesson** and **Code runner**. Both work in every
   phase, and the run goes on. Escape acknowledges and closes. A backdrop
   click does nothing. It never expires.
 - Focus starts on the heading so a short screen starts at the status. Tab
   and Shift+Tab cycle through the two actions, the Source and licences line
   and, when it is open, its links.
-- Back to lesson returns focus to the control that started it. Runner settings
+- Back to lesson returns focus to the control that started it. Code runner
   opens the runner panel from the header control.
 - Acknowledgement is stored only after an explicit choice. Before showing it
   in an already open tab, the shell rechecks storage for another tab's
@@ -304,7 +314,7 @@ say what the links are.
   block one line, they sit beside the lesson's first Build and run, or
   near the start of the main content on a page with no Build and run,
   and never in the block or any other disclosure.
-- **Offline.** The App status panel keeps its own full set beside Save
+- **Offline.** The Settings panel keeps its own full set beside Save
   offline copy (below). An offline or archive copy of the course keeps
   its block on every page, as the online pages do, one line and closed
   in the same way.
@@ -327,11 +337,22 @@ A persistent native alert dialog for runtime files that could not be loaded.
 - If another modal is open, the dialog waits for it to close rather than
   stacking on it.
 
-## App status panel
+## Settings panel
 
-The Offline (or App status) control opens a native modal dialog.
+The Settings control opens a native modal dialog titled Settings. It holds, in
+this order:
 
-- **Course status:** one status line combining online freshness and offline
+1. **Theme:** the group above.
+2. **A course's own settings,** if it has any, one row each. The shell leaves
+   the place empty and unseen until a course fills it.
+3. **Offline copy:** what App status held before.
+
+Nothing else moves in here. Code runner, Source and licences and Manuals stay
+in the header. The offer to save after a successful build stays in the lesson.
+
+The offline copy part:
+
+- **Status:** one status line combining online freshness and offline
   availability, for example "Up to date online. Not saved for offline use."
   or "Up to date. Downloaded and ready to use offline.", with a tick only for
   a verified complete copy.
@@ -359,7 +380,7 @@ The Offline (or App status) control opens a native modal dialog.
   [keep as you go](offline-update-design.md#settings-rows): the keep
   checkbox, what is kept and saved, add-on sets and files from earlier
   runtime versions. While the course saves in the background, the
-  Offline control shows its progress.
+  Settings control shows its progress.
 
 ## Manuals
 
@@ -372,7 +393,7 @@ has it. It supports the guide's rule to
   panel.
 - **Same contract as the other controls:** official Material Symbols Rounded
   book icon at 24 px, the visible label Manuals, 48 px target, accessible name
-  and tooltip "Manuals", placed after Code runner and before Offline. It has
+  and tooltip "Manuals", placed after Code runner and before Settings. It has
   no status badge.
 - **Nonmodal popover** with the runner panel's behaviour: focus moves to Close
   on opening; Close and Escape return focus to the Manuals control; a click
@@ -420,7 +441,7 @@ lspci --help
 | Manuals panel | Nonmodal popover | Close | Closes | The Manuals control |
 | First-start introduction | Native modal | Heading | Acknowledges and closes | The control that started the environment |
 | Recovery dialog | Native modal alert | Heading | Stays on the lesson | The control that started the run |
-| App status | Native modal | Close | Closes | The Offline control |
+| Settings | Native modal | Close | Closes | The Settings control |
 
 ### Known limitations
 
@@ -442,7 +463,10 @@ lspci --help
 - Keyboard: every control reachable in order; each form opens and closes as in
   the table above; focus returns as stated.
 - Opening and closing the runner panel does not change the runner state.
-- The header with the course's own name at 320 to 900 px, and at 105% text.
+- The header with the course's own name at 320 to 900 px, and at 105% text:
+  one row, and the name whole or not at all below 480 px.
+- Start code runner in the runner panel, by keyboard: the focus moves to the
+  next action, and Escape returns it to the Code runner control.
 - First-start introduction, on a slowed start: starting, building, running
   and done show in that order, each announced once, and match the lesson's
   own status. In the course itself, run a program that works, one that
@@ -454,8 +478,9 @@ lspci --help
   320 by 568 px, opens by keyboard, and holds every link of the block while
   it is closed.
 - Theme preference persists across reload and follows the device theme until
-  chosen.
-- Offline badge states match the App status panel for a verified save, an
+  chosen, and again after Same as device. A learner who chose a theme before
+  Settings still has it.
+- Settings badge states match the panel for a verified save, an
   interrupted download, a newer release, a restart and a removal.
 - Manuals: absent without references; content changes with the lesson; the
   terminal receives the exact command; copyable text without a terminal.

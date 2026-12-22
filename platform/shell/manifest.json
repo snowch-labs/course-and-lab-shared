@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "af6a8bd26579b0bf23d3bb9eba2117ed275049616d01b7d2184293d17420eecb",
+      "sha256": "37820357dbf9f897310b65417de937ad512e8e2698e6cbb6bfa78d68a1a05bf0",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -159,7 +159,7 @@
     "src/code-runner-host.mjs": {
       "kind": "extracted",
       "source": "src/code-runner-host.mjs",
-      "sha256": "fe47f80ac4516478eba678beecdb5b8e500e3d1cee8c159524e659791499b3d5",
+      "sha256": "7f5faf63f1a63ac1152457f6ad8ba07236a3d236bc637c96803aef70cfc0cc3c",
       "sourceSha256": "794f9cf8e7fd180f0212beabe254ce3d357e024b862ad2fbeee235882b5fda14",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -483,7 +483,7 @@
     "tests/settings.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "9e88dabd18aacb71cc160ec05266d962e845b998b416fb4a959e06efc1a61252",
+      "sha256": "34537947aad45e4879ed861b2aea6e5a7b8f62dcf0fa022b2f9fe163ebb0e62a",
       "how": "NEW: the Settings control and its panel on the runtime fixture: theme choices and what they store, badge and name, a course row, unmigrated courses, widths, and the runner panel focus."
     }
   }

@@ -836,8 +836,7 @@ and selected states; group related content instead of adding decorative
 cards or borders. Avoid persistent status and controls unrelated to the
 task. Use accurate, discoverable action labels and sensible touch targets.
 
-Course-wide controls (Code runner, Manuals, Offline or App status, and Theme)
-belong in the header, following the
+Course-wide controls (Code runner, Manuals and Settings) belong in the header, following the
 [header and controls design](header-and-controls.md). Every course offers
 offline support and follows the [offline and update design](offline-update-design.md).
 A lessons-only copy is allowed only until the course pins a runtime that can

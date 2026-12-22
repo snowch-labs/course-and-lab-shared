@@ -140,7 +140,7 @@ carries a "Source and licences" link to the page's source block
   stays.
 - **Save for offline use** asks for persistent storage, then downloads
   in the background while the learner keeps working. Progress shows in
-  the header's Offline control. A closed tab resumes on the next visit,
+  the badge of the header's Settings control. A closed tab resumes on the next visit,
   for the sets the learner agreed to and no more than that size.
 - **No answer**: the offer shows again after a later successful build.
 - The page says the course is saved only once both the course's pages
@@ -162,7 +162,7 @@ offers to save it when online.
 
 ### Settings rows
 
-These go in App status, under Offline:
+These go in the Settings panel, under Offline copy:
 
 - A checkbox, on by default: "Keep runtime files from my visits". Turned
   off, nothing more is kept. What is kept stays until removed.
@@ -245,8 +245,8 @@ immutable copy of every file under the release's own directory.
   (the worker, the manifest and the release directories), invalid hashes,
   inconsistent totals, a missing index.html and more than 10,000 files.
 - The build fills the release ID into each HTML page and adds two metadata
-  elements (the app base and the release ID), the App status entry module and
-  the App status markup. Then it hashes the final bytes.
+  elements (the app base and the release ID), the Settings entry module and
+  the Settings markup. Then it hashes the final bytes.
 - The manifest and the worker are not in their own file list.
 - Every runtime dependency is listed: lazy modules, workers, WebAssembly,
   fonts, captions, posters, downloads. A later button must not need an
@@ -374,7 +374,7 @@ In the last three rows a saved runtime version includes runtime files
 kept from visits (contract decision 46): a version withdrawn for a
 rights reason does not start from kept files either.
 
-The badge on the Offline control follows the same state; see the
+The badge on the Settings control follows the same state; see the
 [header and controls design](header-and-controls.md#status-badge). Remove
 offline copy becomes Clear saved files when the copy is partial.
 
@@ -399,7 +399,7 @@ CUDA Python Lab code has no such action.
 
 A restart is a guarded transaction, not a reload or a worker activation.
 
-1. App status sends a restart request; the worker verifies the pending release.
+1. The Settings panel sends a restart request; the worker verifies the pending release.
 2. The worker sends a prepare message with a token to every course window.
 3. Each window saves and locks, or refuses.
 4. If every window is ready and the set of windows has not changed, the worker
@@ -415,7 +415,7 @@ main content and navigation inert and release themselves after 12 seconds.
 
 The snapshot is stored in session storage under a key made of the app id, the
 page path and query, and a version suffix. The release-pin and status-opening
-query parameters are removed from the key, because the App status link removes
+query parameters are removed from the key, because the link that opens Settings removes
 them before reloading. The snapshot holds the hash route, scroll position,
 open sections and form values; a course can exclude controls it restores
 itself. Durable drafts stay in the course's own storage. Code is never rerun
@@ -440,9 +440,9 @@ to recreate output.
 | Base and release metadata names | Its existing names |
 | Release query parameter | Its existing pin parameter |
 | Download query parameter | Its existing parameter |
-| App status entry module and insertion point | Its existing module and its theme button |
+| Settings entry module and insertion point | Its existing module and the place of its theme button |
 | Recovery page language, theme key and subtitle | Its own |
-| Course-specific notes in App status details | What the download includes |
+| Course-specific notes in the download details | What the download includes |
 | Snapshot selectors and exclusions | Its lesson controls |
 
 Changing the app id changes every cache, storage and event name. Migrate an

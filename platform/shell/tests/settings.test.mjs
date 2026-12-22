@@ -306,14 +306,14 @@ test('starting from the runner panel keeps the focus in it, and Escape returns t
   await page.locator('#code-runner-open').focus(); await page.keyboard.press('Enter');
   await page.locator('[data-runner-start]').focus(); await page.keyboard.press('Enter');
   await page.waitForSelector('[data-runner-start]', {state: 'hidden'});
-  assert.equal(await focus(), 'runnerStatus');
+  assert.equal(await focus(), 'runnerStop');
   await page.keyboard.press('Escape');
   assert.equal(await focus(), 'code-runner-open');
   // Stop hides itself too.
   await page.keyboard.press('Enter');
   await page.locator('[data-runner-stop]').focus(); await page.keyboard.press('Enter');
   await page.waitForSelector('[data-runner-stop]', {state: 'hidden'});
-  assert.equal(await focus(), 'runnerStatus');
+  assert.equal(await focus(), 'runnerStart');
   // Focus that is nowhere still goes back.
   await page.evaluate(() => document.activeElement.blur());
   await page.keyboard.press('Escape');

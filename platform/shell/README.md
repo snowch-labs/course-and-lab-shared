@@ -1,7 +1,7 @@
 # @lab-platform/shell
 
 The app shell for browser course labs: the shared execution environment, the
-header controls and their forms, App status with the verified offline release
+header controls and their forms, Settings with the verified offline release
 and its service worker, and the optional Manuals control.
 
 Version 0.1.0. Extracted from CUDA Python Lab at `3ced65a` (identical at main,
@@ -24,11 +24,11 @@ Designs:
 | `src/code-runner-host.mjs` | Header control, runner panel, first-start introduction, recovery wiring |
 | `src/code-runner-settings.mjs` | Idle choices, preference keys, formatting |
 | `src/runtime-recovery.mjs` | The recovery dialog |
-| `src/header-controls.mjs` | Icons, labels and badges for header controls; theme button |
-| `src/offline.mjs` | App status panel and offline client |
+| `src/header-controls.mjs` | Icons, labels and badges for header controls; the Settings control, its panel and the theme choice |
+| `src/offline.mjs` | Offline copy part of the Settings panel, and the offline client |
 | `src/restart-participant.mjs` | The page side of the coordinated restart |
 | `src/service-worker.js` | Service worker source; the build prepends its configuration |
-| `src/build-offline.mjs` | Build step: release manifest, immutable copies, App status markup, `sw.js` |
+| `src/build-offline.mjs` | Build step: release manifest, immutable copies, Settings markup, `sw.js` |
 | `src/retain-releases.mjs` | Build step: keep prior releases on the host |
 | `src/release-contract.mjs`, `src/release-metadata.mjs`, `src/media-range.mjs` | Shared by page, worker and build |
 | `src/manuals.mjs`, `src/manuals.css` | **New.** The Manuals control |
@@ -90,7 +90,7 @@ const runner = mountCodeRunner({
 });
 ```
 
-The App status entry module calls `mountAppStatus(shell.appStatus)`. The build
+The Settings entry module calls `mountAppStatus(shell.appStatus)`. The build
 calls this after writing the course:
 
 ```js
@@ -195,10 +195,54 @@ mark (an image or an `aria-hidden="true"` element) and the name as text, and
 `data-subtitle` on the subtitle. The controls sit in one `nav` or
 `.header-actions` element. Pass `brandSelector` for another home link, or
 `null` to leave it alone. A long name takes two lines and is then cut short on
-screen; the whole name stays in the link for a screen reader. Below 640 px the
-shell gives the header 8 px side margins, whatever the course's are. At 320 px,
-five controls leave about 49 px for the mark. Check a course at 320 px with
+screen; the whole name stays in the link for a screen reader. Below 480 px the
+shell measures the name and shows it whole, on two lines at most, or not at
+all; the source link gives up its icon where that makes the difference. Below
+640 px the shell gives the header 8 px side margins, whatever the course's are.
+At 320 px, four controls leave about 93 px for the mark and the name. Check a course at 320 px with
 `tests/header-controls.cjs`.
+
+### The Settings control
+
+`mountHeaderControls` turns the course's `#app-status-open` button into one
+gear, and its dialog into the Settings panel. The ids keep their older names,
+so that courses and their tests go on working. The dialog is the one the button
+names in `aria-controls`, or `#app-status-dialog`. The shell sets its title and
+puts the theme group first. Everything else in the dialog stays as it was.
+
+```js
+mountHeaderControls({baseMeta: 'my-course-base', themeKey: 'my-course-theme'});
+```
+
+With `defineShell`, put `themeKey` in `header`. `mountAppStatus` passes it on,
+and the offline recovery page reads the same key.
+
+- **Theme.** Without `themeKey` the choice is stored under the app's base path
+  followed by `:header-theme`, as before. The values are `light` and `dark`. Same as device removes
+  the key. A script in the page's head that applies the stored theme early
+  needs no change.
+- **The offline copy.** Its status shows as the badge and in the control's name.
+  The words are in `text.states`.
+- **A row of the course's own.** Add it to `#settings-course-rows` after
+  mounting. The place is between the theme and the offline copy, and takes no
+  room while it is empty.
+- **Without App status.** A course that passes `themeKey`, or has a theme
+  control in its header, gets the gear and a panel that holds the theme.
+
+A course written for the separate Offline and Theme controls still works:
+
+| The course has | What happens | To move on |
+| --- | --- | --- |
+| No theme control, as C Foundry | Nothing to do. Stored choices are kept. | Nothing |
+| A theme button | It leaves the header and the panel presses it. Light and Dark only, with a console warning. | Delete the button and its handler, pass its storage key as `themeKey`, and set `insertBefore` for `buildOffline` |
+| A theme list (`select`) | It leaves the header and the panel sets it. All choices stay. | As above, if the values are `light` and `dark` |
+| A theme button and `themeKey` | `themeKey` is ignored, with a warning | Delete the button |
+| `text.offline`, `status`, `offlineLabel` or `switchTo` | Ignored, with a warning | Use `text.settings`, `text.themes` and `text.states` |
+| An App status button without a dialog the shell can find | The theme control stays in the header, with a warning | Name the dialog in `aria-controls` |
+
+`buildOffline` puts the button before `insertBefore`, which is still the old
+theme button by default. The demo uses a `<!-- settings -->` comment. The build
+warns if no page has the text.
 
 ## Backends
 
@@ -342,7 +386,7 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   `memory: {guest, emulator}`. The runner's memory figure is
   `memory.emulator`. The shell asks for it after each task and never holds
   the result for the answer, because `status` can wait on the network.
-- `mountRuntimeOffline` adds a Linux section to App status: status and
+- `mountRuntimeOffline` adds a Linux section to the Settings panel: status and
   warnings with a Report link, the size, Save for offline use with progress,
   which stays off until the size is known and the site says the version may
   be saved,
@@ -350,7 +394,7 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   offline archive (RRC-8), with the source files under "Complete corresponding
   source for exactly this version:" as the contract words it, the clearing-site-data statement (OU-10), Verify,
   and Remove with its warning that other courses will download Linux again.
-  While saving, the header's Offline control shows busy. The status line
+  While saving, the header's Settings control shows busy. The status line
   speaks at the start, at each tenth of the files or every 5 seconds, and at
   the end. The progress bar shows every file. If the site's status warns,
   Save is turned off, because the frame refuses to save a version the site

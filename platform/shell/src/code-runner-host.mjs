@@ -97,7 +97,7 @@ export function mountCodeRunner({appId,createBackend,save=async()=>{},embedded=(
     const panel=document.createElement('section');panel.id='code-runner-dialog';panel.className='code-runner-panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-labelledby','code-runner-title');panel.setAttribute('popover','auto');
     const native='showPopover' in panel;if(!native)panel.hidden=true;
     panel.innerHTML=`<div class="runner-heading"><h2 id="code-runner-title">${escape(text.label)}</h2><button type="button" data-runner-close>${escape(text.close)}</button></div>
-<p data-runner-status role="status" tabindex="-1"></p>
+<p data-runner-status role="status"></p>
 <dl class="runner-measures"><div><dt>${text.memoryLabel}</dt><dd data-runner-memory>0.0 MiB</dd></div><div><dt>${escape(text.timeLabel)}</dt><dd data-runner-time>No completed run</dd></div></dl>
 <p class="runner-measure-note">${escape(text.measureNote)}</p>
 <label class="runner-timeout" for="code-runner-timeout">${escape(text.keepReady)} <select id="code-runner-timeout" aria-describedby="runner-timeout-help">${idleChoices.map(value=>`<option value="${value}">${value} minutes</option>`).join('')}</select></label>
@@ -224,10 +224,10 @@ export function mountCodeRunner({appId,createBackend,save=async()=>{},embedded=(
       panel.querySelector('[data-runner-stop]').hidden=!runner.busy;
       panel.querySelector('[data-runner-stop]').textContent=runner.job?.preparing&&!runner.pending?text.stopStartup:text.stopRun;
       panel.querySelector('[data-runner-free]').hidden=runner.state!=='ready';
-      // An action that hides itself, such as Start code runner, leaves the focus
-      // on the status line and not on the page behind. The next action would be
-      // a risk there: a key still held down would press it.
-      if(opened()&&panel.contains(focused)&&focused.closest('[hidden]'))panel.querySelector('[data-runner-status]').focus({preventScroll:true});
+      // An action that hides itself, such as Start code runner, passes the focus
+      // to the next action or Close. It never falls to the page behind.
+      if(opened()&&panel.contains(focused)&&focused.closest('[hidden]'))
+        (panel.querySelector('.runner-actions button:not([hidden],:disabled)')??panel.querySelector('[data-runner-close]')).focus({preventScroll:true});
       put(intro.querySelector('[data-intro-minutes]'),String(runner.idleMs/60_000));
       const phase=introPhase(runner),phases=text.introStatus;
       // A header start has no lesson message to point to, so it gives the reason here.
