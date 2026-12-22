@@ -2853,3 +2853,48 @@ No binary, notice, licence text or source file changes.
 
 **Not tested.** Firefox, Safari, a real phone, a real screen reader, and a
 published course.
+
+## 2026-12-22 · Second emulator for the RISC-V course, prepared
+
+**Scope.** Text only. The v64 rule gains one exception, for a course that
+teaches a processor v64 cannot run. The runtime release contract gains
+decisions 51 to 54 and a licence table for `runtime-riscv`. No runtime file,
+source file or site changes with it.
+
+- GCC's and Emscripten's source is on each `runtime-riscv` release, with no
+  exception to the source rule. The project does rely on the GCC Runtime
+  Library Exception, version 3.1, and on the linking permission in the LGPL
+  files, to combine GCC's objects with the programs. BusyBox needs this,
+  because it is GPL version 2 only. Decision 44, which also leaves GCC's
+  source out, still covers `runtime-linux` only.
+- The owner accepted decisions 53 (each runtime keeps its own list of source
+  files and build hosts) and 54 (a saved machine that always comes out the
+  same is built again and compared at release) on 2026-12-22.
+
+**Checks.** The conformance check passes. The licence table was taken from
+`release/components.json` in `runtime-riscv` pull request 4.
+
+**Licensing review.** An independent automated licensing review of 2026-12-22
+read the first `runtime-riscv` release files and this text at `6be9693`
+([review](https://github.com/snowch-labs/runtime-riscv/pull/4#issuecomment-7964595932)).
+It is careful reading, not a legal opinion.
+
+- The release files are safe to release, and their list of components and
+  licences is right and complete.
+- This text said that `runtime-riscv` does not rely on the GCC Runtime Library
+  Exception. That was wrong. It is corrected above, in decision 51 and in
+  contract section 2.
+- The rules must allow the second emulator before the RISC-V course goes
+  public. The runtime release may come first.
+
+The same review then read this text at `4ece6a5` and found nothing to correct
+([recheck](https://github.com/snowch-labs/runtime-riscv/pull/4#issuecomment-7966114123)).
+Its wording on licences has not changed since.
+
+**Also on this branch, outside licensing.** The owner decided on 2026-12-22 that a
+course whose runtime starts fast on a phone may start a fresh machine on each
+lesson page (rule SE-31, with SE-8, SE-28, CDG-37 and CDG-66 reworded). The owner
+accepted its limits the same day: 2 seconds until ready and 3 seconds until the
+first result. `runtime-riscv` starts in 0.3 to 0.5 seconds on a build machine. No
+phone has been measured yet. This part changes no file, source or notice that is
+shipped, so it needs no licensing review.

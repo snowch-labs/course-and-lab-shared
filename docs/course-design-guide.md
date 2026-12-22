@@ -172,7 +172,10 @@ is a design rule about what is on screen, not a word or length limit.
   single build, two known limits remain: leaving a lesson while a build
   is running, or while a program is running, may stop the runtime. These
   are limits to remove, not permissions. Work and progress must still be
-  kept in both cases.
+  kept in both cases. One exception: a course whose runtime
+  [starts fast on a phone](shared-environment-design.md#exception-a-runtime-that-starts-fast-on-a-phone)
+  may start a fresh machine on each lesson page, within the limits given
+  there. It keeps work and progress all the same.
 - **Each lesson opens from a plain link.** A lesson's address is an
   ordinary link, so it opens in a new tab and from the saved offline
   copy, as well as by the course's own navigation.
@@ -719,7 +722,9 @@ Optional environment choices are justified only when comparing environments
 teaches the current concept; they must not replace the normal Run action.
 
 Start the execution environment on first use and share it across lessons in
-the reading window; the environment never owns saved work. The
+the reading window; the environment never owns saved work. A runtime that
+[starts fast on a phone](shared-environment-design.md#exception-a-runtime-that-starts-fast-on-a-phone)
+may instead start on each lesson page. The
 [shared environment design](shared-environment-design.md) gives the
 lifecycle, reuse, idle release and resource-reporting rules.
 
@@ -740,6 +745,34 @@ checks in the lab's audit evidence. Before committing, check the provenance,
 licences and copyright notices for every addition. Before distribution,
 provide required licence texts, notices and matching source access for the
 exact versions shipped.
+
+### Exception: a course that teaches another processor
+
+When a lesson teaches a processor that v64 cannot run, the course may use
+one other emulator for that processor. The exception covers that course
+only. All of these must hold:
+
+- **Source.** The emulator and the whole guest system are built from pinned
+  source. Their source and licences are published with each release.
+- **Release.** The emulator is released from its own runtime repository,
+  under the [runtime release contract](design/runtime-release-contract.md).
+- **Owner.** A named role or team fixes faults in it.
+- **Tests.** The runtime repository names the instruction groups that
+  lessons may use. Each named group is tested against a second emulator or
+  real hardware, in a check that must pass before a merge. The repository
+  also lists what is not tested.
+- **Scope.** Any part of the course that does not need that processor still
+  uses v64.
+
+In the audit evidence, the runtime's release and inventory hash take the
+place of the shared revision.
+
+The first use is TinyEMU, in `runtime-riscv`, for the RISC-V assembly
+course. The `snowch-labs` maintainers own its faults. Its required check
+compares it with QEMU. These groups must be tested: integer arithmetic and
+logic, loads and stores, branches and jumps, multiplication and division,
+atomics, single and double precision, conversions, 16-bit instructions, and
+loads and stores at misaligned addresses. Paging is not compared yet.
 
 ### Use real software for the concept being taught
 

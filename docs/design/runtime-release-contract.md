@@ -282,7 +282,8 @@ row the inventory lists, including files carried forward unchanged from
 an earlier version, and the relinking materials for statically linked
 LGPL code. The workflow attests every file before anything is public.
 
-**Source files.** Each release carries three source files (decision 25):
+**Source files.** Each `runtime-linux` release carries three source files
+(decision 25). Another runtime may have a different set (decision 53):
 
 1. The base source, `complete-corresponding-source.tar.gz`, with the
    RC.4 bytes (decision 11).
@@ -326,7 +327,16 @@ project. The supplement's build relinks both programs with a link map
 and checks that the results are the shipped bytes. Its `linkcheck.py`
 fails the build if any other GCC file, any member of a GCC archive, or
 any other file under `/usr/` is linked in, so the notice stays true.
-No other GCC code is linked into a shipped file.
+No other GCC code is linked into a shipped file of `runtime-linux`.
+
+`runtime-riscv` makes no exception to the source rule (decision 51). Its
+programs also contain helper routines from `libgcc`. Each release carries
+the source of GCC, with Ubuntu's changes, and `gcc-objects.txt`, which lists
+the GCC objects inside each program. It carries the source of Emscripten
+too, whose support code is in the emulator. The project does rely on the GCC
+Runtime Library Exception, version 3.1, and on the linking permission in the
+LGPL files, to combine GCC's objects with the programs. BusyBox needs this,
+because it is under the GPL, version 2 only.
 
 ### Inventory
 
@@ -414,8 +424,11 @@ files as well as inside packs. Both are runtime files and rows of the
 inventory. A snapshot is captured once: a workflow keeps the capture as
 an artifact, the licensing review checks those exact bytes, and the
 release workflow accepts only a snapshot with the reviewed SHA-256. Two
-captures never give the same bytes, so a new capture is a new snapshot
-that needs its own review. Copies of supplement files in the guest's
+captures of `runtime-linux` never give the same bytes, so a new capture is
+a new snapshot that needs its own review. A runtime whose snapshot comes
+out the same each time needs no kept artifact. Its release workflow makes
+the snapshot again and stops unless the SHA-256 is the reviewed one
+(decision 54). Copies of supplement files in the guest's
 host folder are removed before the state is saved.
 
 A capture run on `main` keeps the snapshot artifact for 89 days and
@@ -490,6 +503,17 @@ is the authoritative one.
 | MIT and component terms, with USC and Berkeley acknowledgements | Kerberos |
 | ISC, X11, BSD and GPL terms | pkgconf |
 | GFDL, Creative Commons and package grants | Manuals that ship |
+
+`runtime-riscv` has its own policy file. Its starting list:
+
+| Licence route | Components |
+| --- | --- |
+| MIT | TinyEMU, the project's patches, page code, boot loader and helper program; musl 1.2.4 |
+| MIT, NCSA, Apache-2.0 with LLVM exception, and public domain | Emscripten's support code in the emulator |
+| GPL-2.0-only, with the Linux syscall note | Linux kernel |
+| GPL-2.0-only, with BSD-3-Clause parts | BusyBox |
+| GPL-3.0-or-later, with LGPL-2.0-or-later, LGPL-2.1-or-later, BSD-3-Clause and Zlib parts | GNU binutils |
+| GPL-3.0-or-later with the GCC Runtime Library Exception 3.1; parts LGPL-2.1-or-later | GCC's start-up code and helper routines, with their source on the release. The exception is relied on to combine them with the programs (decision 51) |
 
 A Python runtime has its own policy file. This list does not apply to it.
 
@@ -837,7 +861,7 @@ Redirects (decision 24):
   Debian snapshot archive, is a fallback for a Debian input that is no
   longer on `deb.debian.org`. Every Debian input is still checked by its
   pinned SHA-256, from either host (decision 45). Adding a host is a
-  reviewed change.
+  reviewed change. `runtime-riscv` has its own list (decision 53).
 - The source checks follow any HTTPS redirect, as a learner's browser
   does, and pass when the size and SHA-256 match. A redirect to a host
   not on the list opens a warning issue. It is not a failure. A redirect
@@ -1968,6 +1992,38 @@ Later on 2026-12-21 the owner decided:
       [decisions](../licensing/decisions.md#retirement-of-rc6-to-rc12).
     - Still to decide: what this repository's Pages site serves now that
       the hosted copies are down. Today it serves RC.4.
+
+On 2026-12-22 the owner decided, for `runtime-riscv`:
+
+51. Each release carries the source of GCC and of Emscripten. No exception
+    is made to the source rule for them. The project does rely on the GCC
+    Runtime Library Exception, version 3.1, and on the linking permission in
+    the LGPL files, to combine GCC's objects with the programs. BusyBox
+    needs this, because it is GPL version 2 only. Decision 44, which also
+    leaves GCC's source out, stays for `runtime-linux` only (section 2,
+    "Files on the release", and "Licence texts").
+52. A course that teaches a processor v64 cannot run may use one other
+    emulator, under the conditions in the
+    [course design guide](../course-design-guide.md#exception-a-course-that-teaches-another-processor).
+    The first use is TinyEMU for the RISC-V assembly course. The project
+    owns the faults of its TinyEMU. A comparison with QEMU is a required
+    check in `runtime-riscv`. The owner accepted three changes to the first
+    wording: the source of the guest system is covered, not only the
+    emulator's; the owner of faults may be a role or team; and the groups of
+    instructions that must be tested are named.
+53. Each runtime has its own list of source files and its own list of build
+    hosts, both kept in its repository and reviewed. This widens decisions
+    24, 25 and 45. `runtime-riscv` carries each publisher's archive
+    unchanged, its own repository, `BUILD.md` and `gcc-objects.txt`. Its
+    hosts are `archive.ubuntu.com`, `launchpad.net` and
+    `launchpadlibrarian.net`, to which it sends downloads on, `ftp.gnu.org`,
+    `busybox.net`, `cdn.kernel.org`, `www.kernel.org`, `musl.libc.org` and
+    `bellard.org`. Every file is checked by its pinned SHA-256.
+54. A runtime whose snapshot comes out the same each time does not keep a
+    capture artifact. The licensing review checks the bytes with a stated
+    SHA-256. The release workflow makes them again from source, compares,
+    and stops before anything is attested or published if one differs.
+    Decisions 34, 35, 39 and 40 then have nothing to act on.
 
 #### Open
 

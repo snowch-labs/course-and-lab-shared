@@ -1,4 +1,4 @@
-0fe3ed4824fdd12bea50cadc3670a0e9f152ad8249a78a0b364114f3bbbd78ac  ./course-design-guide.html
+f06bfa28499623e2e6488a2e5812668f8aeecf5715408bcab1597ea5e26968ce  ./course-design-guide.html
 4b7e2b61de0a8e5beae8450f9c2a568f0fccbae56fc075924cfcaca0a66ce251  ./creating-a-lab.html
 60ee4aa58ddb76a4e93a51841e89c49b288d36f3edc6a471397a0850c9b1d3f6  ./index.html
 0cdd6bf0dfa7fb0a9805677aff1daf85a36b914d24cd5d84c8dc0b26cba024b5  ./lab-acceptance.html
@@ -32,8 +32,8 @@ cf6973d6af68a3415575bb6c8c6ec33a039184a902806f213850f2506933b3bf  ./linux/b898e4
 9aaa00c7138193b00bdbd96334eceab68760223ffa75201e5d59f53fb9d56077  ./linux/b898e4f867e9/status.mjs
 ccdfa0b47047a40f57574d4986782f5c8bb1ab574c3fdbc3c1d71daaffa80177  ./linux/b898e4f867e9/theme.js
 97a597057b7caf35901acfd5734dc56960ea630aa9a072e937b49976cbabe327  ./linux/index.html
-dd89aa64034df6618cedefc2d7cc465a08aa47a4df0e654ab458537b41084de8  ./migrating-a-lab.html
-c5900319f1f7b5366ba37b639de3c0392599bbae1999bc0b95199dc48a1024af  ./runtime-profiles.html
+31b015f4014ef6bdb554110ace7ff1a5a88da876b08060925c0cace67aa21812  ./migrating-a-lab.html
+94fd7b7fd149d94d9d54cf8b1cf43c69499fdf06afb9f898b1a061c213b68eb7  ./runtime-profiles.html
 d5a815d3232efc86c3df602eedd96a610e93041a3caa3bb426da11dcd5bcc15e  ./runtime.json
 053b4622a13ce1cb392bffa3f47d10f4937f1bee4ad4e103e9550317e264255c  ./site-licensing.html
 ae3f057b8849a67225dbfd55073fbc5c55a0cd2f2136a60837851af43a975dcf  ./style.css

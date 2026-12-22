@@ -5,7 +5,8 @@ For any review of a course or migration, follow the [conformance review brief](d
 When a change adds, rewords or removes guidance that a course must follow, update
 [conformance/rules.json](conformance/README.md) in the same change.
 Keep shared changes here. A migration needs its own scope and review in the consuming lab.
-Use [runtime profiles](docs/runtime-profiles.md). Every emulated browser guest requires v64.
+Use [runtime profiles](docs/runtime-profiles.md). Every emulated browser guest requires v64,
+except under the [exception for another processor](docs/course-design-guide.md#exception-a-course-that-teaches-another-processor).
 Keep the starter independent of parent paths and include its hidden workflow in exports.
 
 Before publishing AI-generated or substantially AI-rewritten prose, follow

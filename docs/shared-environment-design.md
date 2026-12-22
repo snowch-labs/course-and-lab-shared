@@ -17,7 +17,9 @@ CUDA C++ Lab document is marked **(C++ Lab)**. The reusable code is
 ## Browser guests
 
 Follow the [v64 requirement](course-design-guide.md#use-v64-for-browser-guests)
-for all emulated machines. Key snapshots by the pinned emulator build,
+for all emulated machines, except where its
+[exception for another processor](course-design-guide.md#exception-a-course-that-teaches-another-processor)
+applies. Key snapshots by the pinned emulator build,
 machine configuration and guest image hashes. If any of these change,
 discard the incompatible snapshot and start a fresh guest. Preserve the
 learner's saved work separately.
@@ -75,13 +77,42 @@ latency, on the project's CI runner. Record both times for each compiler
 the course offers. Fast restore or a cold start is allowed only if it
 meets both targets. With GCC as the default compiler, only keeping the
 environment running meets them today. The owner may relax the targets
-later if TinyCC becomes the default.
+later if TinyCC becomes the default. A runtime that starts fast on a phone
+has an [exception](#exception-a-runtime-that-starts-fast-on-a-phone).
 
 In this section a page means an HTML document. The course design guide's
 [one lesson per page](course-design-guide.md#keep-the-learner-tax-of-each-lesson-low) rule is
 about what is on screen: one lesson at a time, each at its own address.
 One document that swaps the lesson content meets both rules, and the
 environment keeps running across every lesson change.
+
+#### Exception: a runtime that starts fast on a phone
+
+On 2026-12-22 the owner decided that a course whose runtime starts fast on a
+phone may start a fresh machine on each lesson page, in place of keeping one
+running across lessons. Each lesson may then be an HTML document of its own.
+All of these must hold:
+
+- **Fast on a phone.** On a freshly opened lesson page, with the runtime's
+  files already downloaded, the runtime is ready within 2 seconds of the
+  start, and the first program's result appears within 3 seconds of selecting
+  Run. Both are the median of 5 page openings on a real phone that is three or
+  more years old. The two targets above hold as well. The owner
+  accepted these two limits on 2026-12-22.
+- **Measured and recorded.** The course records both times, the phone, the
+  browser and the runtime's version, and measures again when it takes another
+  runtime version. A time from a computer, or from a browser that imitates a
+  phone, does not count.
+- **Work is kept.** Code, results, answers and progress are saved before the
+  page closes, and are there when the learner returns. Leaving a page stops
+  its machine, also while it starts or runs a program, and loses none of them.
+- **Lessons stand alone.** No lesson needs a file or a setting that an earlier
+  lesson left in the machine. A lesson that needs one provides it.
+
+One page still owns one machine at a time, and every later run on that page
+reuses it. A course that has not measured its runtime, or misses a limit,
+keeps one document and one running environment. So does a course on a runtime
+that starts slowly, such as `runtime-linux`.
 
 A service worker is not a home for the environment: the browser may stop it at
 any time. A SharedWorker's lifetime and support are not reliable enough on
@@ -193,7 +224,9 @@ buttons outside the live text. Keep countdown ticks silent.
 ### Reuse across lessons
 
 After startup, every later run in the window reuses the environment,
-including runs from other lessons. The source course's browser test checks
+including runs from other lessons. With a
+[fresh machine on each lesson page](#exception-a-runtime-that-starts-fast-on-a-phone),
+every later run on that page reuses it. The source course's browser test checks
 one worker across two lessons; the shell demo checks the same across two hash
 routes.
 

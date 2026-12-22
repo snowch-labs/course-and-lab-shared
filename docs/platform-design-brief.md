@@ -1,7 +1,9 @@
 # Lab platform design brief
 
 The [v64 requirement](course-design-guide.md#use-v64-for-browser-guests)
-is decided. See the [platform](../platform/README.md) for implemented
+is decided, with one
+[exception for a course that teaches another processor](course-design-guide.md#exception-a-course-that-teaches-another-processor).
+See the [platform](../platform/README.md) for implemented
 components and experiments. The remaining roadmap is a proposal.
 Figures marked "target" are proposals to validate in the spikes.
 

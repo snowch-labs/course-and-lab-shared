@@ -3,7 +3,7 @@
 Use SHARED_REVISION from onboarding to locate the applicable
 [shared standards](https://github.com/snowch-labs/course-and-lab-shared/tree/main/docs).
 Read course-design-guide.md, learning-review.md, lab-acceptance.md and licensing-checklist.md.
-Teach one observable skill with real results. Use v64 for any emulated OS.
+Teach one observable skill with real results. Use v64 for any emulated OS, unless the course design guide's exception for another processor applies.
 Preserve edits and test keyboard access, stale feedback and recovery.
 
 Follow the shared guide’s humanisation review before publication. Run

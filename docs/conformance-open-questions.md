@@ -30,6 +30,11 @@ later if TinyCC becomes the default. The
 [shared environment design](shared-environment-design.md#why-the-environment-survives-a-lesson-change)
 now says so (rules SE-8 and SE-29). CDG-37, SE-3 and SE-28 are unchanged.
 
+Extended on 2026-12-22. The owner decided that a course whose runtime
+starts fast on a phone may start a fresh machine on each lesson page. The
+[exception](shared-environment-design.md#exception-a-runtime-that-starts-fast-on-a-phone)
+gives the limits (rule SE-31). Every other runtime keeps the rule above.
+
 ## 2. Cold starts: share or accept
 
 The [course design guide](course-design-guide.md#execution-backend-portability)
@@ -39,7 +44,8 @@ option for a course with one page per lesson.
 
 Resolved on 2026-12-20 by the same decision. A cold start is allowed
 only if it meets the targets, so a Linux guest cannot use it. Rules
-SE-8 and SE-29.
+SE-8 and SE-29. The exception of 2026-12-22 in question 1 covers a
+runtime that starts fast on a phone, not a Linux guest on v64.
 
 ## 3. Offline copy and the runtime release contract
 
