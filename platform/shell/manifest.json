@@ -411,7 +411,7 @@
     "tests/fixtures/runtime/page.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "92180e7636e6cd6097fe27222ee8c34b69f3d2b79dd096c89eec0cde39ca85f1",
+      "sha256": "1bdeab7a980f5511ea0992d6b521283dfd23d789dedeae93ea5f070c57d755d8",
       "how": "NEW: test course wiring for the runtime frame."
     },
     "tests/fixtures/runtime/runtime-demo/v0.0.1/frame.html": {
@@ -435,7 +435,7 @@
     "tests/header-and-intro.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "c2d1e8d3f3e423d0bd73051f46fc88e1ab611536a44d956270edc6642b79d88f",
+      "sha256": "4ee939ba6cebef13787172f993af4dc6fb318c94e46da76a068ec6c1c4bb9553",
       "how": "NEW: browser tests of the one-row header and the first-start introduction (phases, failure, source links) on the runtime fixture."
     },
     "tests/header-controls.cjs": {
