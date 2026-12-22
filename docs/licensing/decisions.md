@@ -382,6 +382,10 @@ is then met because the exact links are on the same page and one step
 from the control that starts the runtime, as before: the header link
 moves to the block and opens it. The rest of this decision stands.
 
+**Amended on 2026-12-22.** The first-start introduction carries the same
+links in one line, closed by default. See the amendment under
+[collapsed source block](#collapsed-source-block).
+
 ## Collapsed source block
 
 **Decided by the owner on 2026-12-21. Needs licensing recheck** before
@@ -472,6 +476,28 @@ amended above. The review asked for three wording fixes: this amendment
 and basis, one strength for opening the block everywhere, and decision
 38's scope. All three were applied in the same pull request. It found
 decision 48 safe. The review is not a legal opinion.
+
+**Amended on 2026-12-22.** The owner decided that the links in the
+first-start introduction become one line too, closed by default. That
+dialog says in three sentences that code runs on the learner's device. Its
+eleven source links took most of a tablet's screen.
+
+- The line is a `details` element whose `summary` reads "Source and
+  licences". The summary is always visible in the dialog and never inside
+  another closed panel. It opens without scripts, by keyboard and by screen
+  reader.
+- Every link of the page's block stays in the page while the line is
+  closed, with the same addresses. A link to a file reads as a plain label
+  with the file name after it.
+- This replaces "The first-start introduction still shows them in full at
+  the first download" in the basis above, and "The first-start introduction
+  shows them at the first download" under
+  [source link placement](#source-link-placement). At the first download
+  the dialog now names the source and is one step from the links. The
+  header link beside the control that starts the runtime, and the block on
+  the same page, do not change.
+- Not yet reviewed. A licensing review is requested before the first course
+  release that carries it.
 
 ## Source links in v0.1.0-rc.10
 

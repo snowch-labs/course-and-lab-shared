@@ -21,7 +21,9 @@ export const cudaPythonLab = defineShell({
     text: {
       measureNote: 'Memory is the last reported allocation, excluding other browser memory. Time is browser work on this computer’s CPU (startup, compilation and simulation), not GPU execution time.',
       introPurpose: 'The runner uses your device’s CPU and memory. CUDA experiments load the compiler and GPU simulator; CPU calculations load Python only. Keeping it ready avoids restarting between lessons.',
-      introPreparing: mode => mode === 'python' ? 'Preparing Python. This does not run your program.' : 'Preparing the compiler and GPU simulator. This does not run your program.',
+      introStatus: {
+        preparing: mode => mode === 'python' ? 'Preparing Python. This does not run your program.' : 'Preparing the compiler and GPU simulator. This does not run your program.',
+      },
     },
   },
   appStatus: {baseMeta: 'gpu-base', releaseMeta: 'gpu-release', downloadParam: 'download'},

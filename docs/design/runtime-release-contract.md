@@ -784,7 +784,7 @@ same question:
 
 | What the FAQ asks | How the contract meets it |
 | --- | --- |
-| A link or cross-reference next to the binaries | Exact release-asset links, with size and SHA-256, in the same row as each binary on the notices page (section 2). On every course page that can start the runtime, the same links once in the source block, one line that opens to them (decision 47), with a "Source and licences" link to it beside the control that starts the runtime, one short link in a full-screen view that can start it, and the links in the first-start introduction (section 5) |
+| A link or cross-reference next to the binaries | Exact release-asset links, with size and SHA-256, in the same row as each binary on the notices page (section 2). On every course page that can start the runtime, the same links once in the source block, one line that opens to them (decision 47), with a "Source and licences" link to it beside the control that starts the runtime, one short link in a full-screen view that can start it, and the same links in one line, closed by default, in the first-start introduction (section 5) |
 | A positive arrangement with the other site | The same owner controls the Pages site and the release. The tag ruleset blocks moving or deleting tags, and the project's rule is that no source file is ever deleted or replaced (section 1, and below). |
 | Source available for as long as the binaries are | Source is published and checked before any Pages deploy, checked weekly, and never deleted or replaced, except by the owner's recorded decision in an incident, with a corrected file beside it (section 2). A failed check suspends the binary. |
 | Clear instructions | The heading and labels on the notices page, the build and relinking instructions on the release, and the in-band directions (section 2) |
@@ -1007,8 +1007,20 @@ one short "Source and licences" link there. A modal or full-screen view
 that can start or use the runtime carries one short "Source and
 licences" link, because the header is inert behind it. The first-start
 introduction appears at the first start in a browser, from the header
-or from a lesson's run control. It carries the block's links too, so
-the links are on screen the first time a browser fetches the runtime.
+or from a lesson's run control. It carries the block's links too, in one
+line that opens to them, so the source is named on screen the first time a
+browser fetches the runtime. The owner decided on 2026-12-22 that this line
+is closed by default (decision 47, as amended).
+
+- The line is a `details` element. Its `summary` reads "Source and
+  licences" and is always visible in the dialog. It is never inside another
+  closed panel.
+- It opens without scripts, by keyboard and by screen reader.
+- Its content is complete and in the page while the line is closed: every
+  link of the page's block, with the same addresses. A link to a file reads
+  as a plain label with the file name after it.
+- These links are a copy. The block on the page stays the full set, with
+  the sizes and SHA-256 values.
 
 If a course page lacks its block or its link, that course is fixed or
 its launch is turned off. The runtime's binary stays up for every other
@@ -1752,6 +1764,22 @@ Later on 2026-12-21 the owner decided:
       of 2026-12-21 asked for three wording fixes, applied in the same
       pull request. It reaches learners with the next course release
       after the recheck.
+
+    Amended on 2026-12-22. The owner decided that the links in the
+    first-start introduction are one line too, closed by default, for the
+    same reason: eleven links pushed a message of three sentences off the
+    screen of a tablet.
+    - The line is a `details` element whose `summary` reads "Source and
+      licences". The summary is always visible in the dialog, opens without
+      scripts, by keyboard and by screen reader, and is never inside another
+      closed panel. The complete list stays in the page while it is closed.
+    - This replaces "The first-start introduction still shows them in full
+      at the first download" in the basis above. The summary names the
+      source on screen at that moment, and one step opens the links. The
+      header link and the block on the page do not change, and they are
+      what the basis rests on.
+    - A licensing review is requested before the first course release that
+      carries this. The question for it is in question 7 below.
 48. Licence texts may match a runtime inventory row (section 5, "What
     a course never ships"). Proposed on 2026-12-21. The licensing
     recheck of that day found it safe. The owner confirmed it on
@@ -1898,6 +1926,12 @@ supplement source first (section 2, "Snapshot").
      licences" and opens to the full links, "clear directions next to
      the object code" under GPLv3 section 6(d)? Is it still equivalent
      access from the same place under GPLv2 section 3 and LGPL-2.1?
+   - Added on 2026-12-22, not yet reviewed: in the first-start
+     introduction the links are now one closed line as well. Is a visible
+     line that reads "Source and licences" and opens to the links enough at
+     the first download, given the header link and the block on the page?
+     With large text on a phone, or on a low screen, that line starts below
+     the fold and the learner scrolls to it. Is that enough too?
    - Does it meet the notice duties for the course's own MIT and Apache
      notices, which today sit visibly after the block? The rule does not
      move them. May they move inside the block?

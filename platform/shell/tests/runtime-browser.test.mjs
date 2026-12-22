@@ -891,6 +891,70 @@ test('a second tab opened as a save begins does not forget the learner\'s yes', 
   assert.equal(await other.evaluate(() => localStorage.getItem('fake-runtime-saved')), 'complete');
 });
 
+test('a click on Save waits until the browser has really freed this tab’s lock', {skip}, async t => {
+  const page = await open(t), url = await serve(t);
+  // A browser that takes a while to free a lock its holder has let go.
+  await page.addInitScript(() => {
+    const request = navigator.locks.request.bind(navigator.locks);
+    navigator.locks.request = (name, options, use) => request(name, options, async held => {
+      const result = await use(held);
+      if (held) await new Promise(done => setTimeout(done, 400));
+      return result;
+    });
+  });
+  await page.goto(url);
+  await page.evaluate(() => {
+    localStorage.clear();
+    for (const [key, value] of Object.entries({'fake-runtime-mode': 'keep', 'fake-runtime-saved': 'partial', 'fake-hold': 'usage',
+      'fake-keep-state': JSON.stringify({chosen: []}), 'runtime-test:runtime:saving': JSON.stringify({version: 'v0.0.1', sets: [], bytes: 140_000_000})}))
+      localStorage.setItem(key, value);
+  });
+  await page.goto(url + '?keep');
+  await page.waitForFunction(() => document.querySelector('iframe'));
+  const frame = page.frames().find(item => item.url().endsWith('/frame.html'));
+  await frame.waitForFunction(() => holding() === 1);
+  await frame.evaluate(() => letGo());
+  await frame.waitForFunction(() => calls.filter(call => call.cmd === 'usage').length === 2 && holding() === 1);
+  await page.evaluate(() => {
+    globalThis.said = [];
+    const status = document.querySelector('#runtime-offline-status');
+    new MutationObserver(() => said.push(status.textContent)).observe(status, {childList: true, characterData: true, subtree: true});
+  });
+  await page.click('#app-status-open');
+  await page.click('#runtime-save');
+  await page.evaluate(() => localStorage.removeItem('fake-hold'));
+  await frame.evaluate(() => { while (holding()) letGo(); });
+  await page.waitForFunction(() => localStorage.getItem('fake-runtime-saved') === 'complete');
+  await panelStatus(page, /every file was checked/);
+  assert.doesNotMatch((await page.evaluate(() => said)).join(' '), /another tab/);
+});
+
+test('a click on Save while this tab looks for a save to carry on is not taken for another tab', {skip}, async t => {
+  const page = await keepPage(t, {'fake-runtime-saved': 'partial', 'fake-hold': 'usage', 'fake-keep-state': JSON.stringify({chosen: []}),
+    'runtime-test:runtime:saving': JSON.stringify({version: 'v0.0.1', sets: [], bytes: 140_000_000})});
+  await page.waitForFunction(() => document.querySelector('iframe'));
+  const frame = page.frames().find(item => item.url().endsWith('/frame.html'));
+  // The first look is refresh(). Hold the second, when resume() has the lock.
+  await frame.waitForFunction(() => holding() === 1);
+  await frame.evaluate(() => letGo());
+  await frame.waitForFunction(() => calls.filter(call => call.cmd === 'usage').length === 2 && holding() === 1);
+  assert.equal(await page.evaluate(async () => (await navigator.locks.query()).held.length), 1, 'resume() holds the lock');
+  await page.evaluate(() => {
+    globalThis.said = [];
+    new MutationObserver(() => said.push(document.querySelector('#runtime-offline-status').textContent))
+      .observe(document.querySelector('#runtime-offline-status'), {childList: true, characterData: true, subtree: true});
+  });
+  await page.click('#app-status-open');
+  await page.click('#runtime-save');
+  await page.evaluate(() => localStorage.removeItem('fake-hold'));
+  await page.waitForTimeout(200);
+  await frame.evaluate(() => { while (holding()) letGo(); });
+  await page.waitForFunction(() => localStorage.getItem('fake-runtime-saved') === 'complete');
+  await panelStatus(page, /every file was checked/);
+  assert.doesNotMatch((await page.evaluate(() => said)).join(' '), /another tab/);
+  assert.equal((await saves(page)).length, 1, 'one save, not two');
+});
+
 test('the focus stays in App status through every action, and the wording follows what is here', {skip}, async t => {
   const page = await keepPage(t);
   await page.click('#app-status-open');

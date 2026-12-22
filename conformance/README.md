@@ -120,6 +120,12 @@ guidance at the time. Changes from the audit:
   first run and collapsible, no earlier output before this visit's run,
   and a checked "Fix this code" step that marks the lesson done.
   CDG-3, CDG-10, CDG-33 and CDG-75 were reworded with it.
+- HC-40 and the reworded HC-27 record the owner's request of 2026-12-22
+  that the first-start introduction says, first and prominently, what the
+  runner is doing. HC-37, RRC-11, RRC-16 and SD-1 were reworded with the
+  owner's decision of the same day that the introduction's source links are
+  one line, closed by default (contract decision 47, as amended). HC-32 and
+  HC-35 follow the header's one row.
 
 ## What the check does
 
