@@ -111,7 +111,8 @@ version built for it (contract decision 46).
    A repeat visit then fetches no runtime file and does not depend on
    the browser's ordinary cache.
 3. **Offer the rest.** After the learner's first successful build, the
-   course offers the rest, once.
+   course offers the rest. An offer the learner does not answer shows
+   again after a later successful build.
 4. **Remember the answer** in the course's settings, with what is saved
    and a way to remove it.
 
@@ -125,7 +126,10 @@ and does not block the page. It reads:
 > [Save for offline use] [Not now]
 
 N is worked out on the page from what is still missing, rounded to the
-nearest 10 MB. Where the runtime's save is split into sets, the first
+nearest 10 MB. It is the whole of what the click downloads, and no
+click downloads more than the page showed. If the size cannot be read,
+the page says so and there is no offer or save until it can. Where the
+runtime's save is split into sets, the first
 offer covers the course and the runtime's core set. It adds one sentence
 naming what comes later, for example "Debugging tools are offered when a
 lesson needs them." Every offer, the first and each add-on set's,
@@ -136,7 +140,12 @@ carries a "Source and licences" link to the page's source block
   stays.
 - **Save for offline use** asks for persistent storage, then downloads
   in the background while the learner keeps working. Progress shows in
-  the header's Offline control. A closed tab resumes on the next visit.
+  the header's Offline control. A closed tab resumes on the next visit,
+  for the sets the learner agreed to and no more than that size.
+- **No answer**: the offer shows again after a later successful build.
+- The page says the course is saved only once both the course's pages
+  and the runtime are. If the course's own pages fail, it says so and
+  offers them again.
 - If the device runs out of storage, the save stops at once. The header
   says "Offline download stopped: not enough storage on this device."
 
@@ -144,8 +153,9 @@ carries a "Source and licences" link to the page's source block
 
 A runtime may split its save into a core set and add-on sets, such as
 a debugger or a second compiler. The course offers an add-on set when a
-lesson first needs it, with its size, in the same way as the first
-offer. Offline, a lesson does not offer a command whose files are in an
+lesson first needs it, in the same way as the first offer. The size
+includes any core files still missing, because an add-on set is saved
+with the core set. Offline, a lesson does not offer a command whose files are in an
 add-on set that is not saved. Running it would stop the runtime, with no
 error inside it. The lesson says which set the command needs, and
 offers to save it when online.
@@ -163,7 +173,8 @@ These go in App status, under Offline:
   317 MB). You can keep working." [Pause]
 - When saved: "Saved for offline use: 317 MB, every file checked."
   [Remove saved files]
-- Each add-on set: its name, size, and Save or Remove.
+- Each add-on set: its name, what saving it downloads, core files still
+  missing included, and Save or Remove.
 - If persistent storage was refused: "This browser may remove saved
   files when your device is short of space."
 - Always: "Saved files and your work are kept in this browser. Clearing
@@ -174,16 +185,19 @@ These go in App status, under Offline:
   kept. Other courses on this site that use the same runtime version
   will download it again." It removes the course's caches and the
   runtime version's kept and saved files. It never touches work.
-- Files left by an earlier runtime version: "Linux v0.2.0-rc.1, from an
-  earlier version of this course: 290 MB." [Remove]
+- Files of other versions of the runtime: "Linux v0.2.0-rc.1: 290 MB.
+  Other courses on this site may use it." [Remove] The page cannot tell
+  which course left them, so it does not say.
+- Files kept from visits are never called saved. With nothing saved, the
+  buttons and questions say "kept" instead.
 
 The figures above are examples. The page shows real ones.
 
 ### A new runtime version
 
 When the course pins a new runtime version, keeping starts again in
-that version's cache. A learner who saved is offered the update once,
-with its size. Nothing downloads for the new version until they say
+that version's cache. A learner who saved is offered the update, with
+its size, until they answer. Nothing downloads for the new version until they say
 yes. The earlier version's files stay until the learner removes them.
 
 ### Not yet tested
@@ -458,10 +472,13 @@ emulation can let a cold worker reach the server and pass falsely.
 12. For keep as you go: visit once, then refuse every runtime request
     and reload. The runtime starts and builds from kept files. Every kept
     file matches the manifest, and the notices page opens offline.
-13. The offer appears once, after the first successful build. Not now
-    hides it for good. Save shows progress in the header. Remove keeps
+13. The offer appears after the first successful build, and again after a
+    later one if it was not answered. Not now hides it for good. Save shows progress in the header. Remove keeps
     work.
 14. Offline, with an add-on set not saved, the lesson does not offer its
     commands.
+15. Compare what each save downloads with the size shown: the first
+    offer, an add-on with and without the core set, and a save resumed
+    after the tab closed.
 
 Automated checks do not replace testing on a physical Android or iOS device.

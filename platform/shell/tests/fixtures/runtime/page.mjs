@@ -10,7 +10,10 @@ import {mountHeaderControls} from './header-controls.mjs';
 let opened = null;
 const pinned = readRuntimePin(new URL('runtime.json', import.meta.url).href);
 const runtime = () => opened ??= pinned.then(pin => openRuntimeFrame(pin.runtime_url));
-globalThis.runtimeTest = {starts: []};
+// courseMissing, courseSaveFails and courseRemoveFails change what the
+// course's own offline copy does.
+globalThis.runtimeTest = {starts: [], offers: [], courseSaves: 0, courseRemoves: 0, courseMissing: 5_000_000};
+let offline = null;
 
 const tasks = {
   async build(guest, {source}, {stage}) {
@@ -35,8 +38,16 @@ function show(page) {
   const owner = client = {};
   main.innerHTML = `<h1 tabindex="-1">${lessons[page]}</h1>
 <textarea id="source">int main(void) { return 0; } /* ${page} */</textarea>
-<p><button type="button" id="build">Build and run</button></p>
+<p><button type="button" id="build">Build and run</button> <button type="button" id="debug">Debug</button></p>
 <p id="build-status" role="status"></p><pre id="build-output"></pre>`;
+  // A command whose files are in the gdb add-on: offline and not saved, the
+  // lesson does not offer it (OU-18).
+  main.querySelector('#debug').addEventListener('click', async () => {
+    runtimeTest.debugReady = null;
+    const {ready} = await offline.needSet('gdb');
+    main.querySelector('#debug').hidden = !ready;
+    runtimeTest.debugReady = ready;
+  });
   const status = main.querySelector('#build-status'), output = main.querySelector('#build-output');
   main.querySelector('#build').addEventListener('click', () => {
     output.textContent = '';
@@ -44,6 +55,8 @@ function show(page) {
       if (reply.stage && !reply.cancelled) { status.textContent = reply.stage; return; }
       status.textContent = reply.error ? 'Stopped with an error.' : 'Finished.';
       output.textContent = reply.error || reply.stdout || '';
+      // After a successful build, the offer for offline use (OU-15).
+      if (!reply.error) offline.built().then(shown => { runtimeTest.offers.push(shown); });
     });
   });
 }
@@ -65,8 +78,25 @@ document.addEventListener('click', event => {
 const dialog = document.getElementById('app-status-dialog');
 document.getElementById('app-status-open').addEventListener('click', () => dialog.showModal());
 document.getElementById('app-status-close').addEventListener('click', () => dialog.close());
-mountRuntimeOffline({
+offline = runtimeTest.offline = mountRuntimeOffline({
   runtime,
+  appId: 'runtime-test',
+  stop: () => runner.release(),
+  offerAfter: '#build-status',
+  // The course's own offline copy: 5 MB still missing.
+  course: {
+    missingBytes: () => runtimeTest.courseMissing,
+    save: async () => {
+      runtimeTest.courseSaves++;
+      if (runtimeTest.courseSaveFails) throw new Error('No room');
+    },
+    remove: async () => {
+      runtimeTest.courseRemoves++;
+      if (runtimeTest.courseRemoveFails) throw new Error('Refused');
+    },
+  },
+  // Short waits, for the tests in which the frame never answers.
+  ...(localStorage.getItem('test-wait') ? {waitMs: 400, checkMs: 400, stallMs: 400} : {}),
   label: 'runtime-demo v0.0.1',
   bytes: 316_500_000,
   report: new URL('report', import.meta.url).href,

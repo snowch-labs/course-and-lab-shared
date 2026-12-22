@@ -4,10 +4,10 @@
 // MessageChannel, as runtime-linux's offline/frame.mjs does.
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {capabilities, checkPin, failureText, frameMachine, openRuntimeFrame, plainError, readRuntimePin, statusMemory}
-  from '../src/runtime-frame.mjs';
-import {describeStatus, offerText, progressAnnouncer, roundMegabytes, saveSummary, defaultRuntimeText}
-  from '../src/runtime-offline.mjs';
+import {capabilities, checkPin, failureText, frameMachine, openRuntimeFrame, plainError, readRuntimePin, setMissingText,
+  statusMemory, within} from '../src/runtime-frame.mjs';
+import {describeStatus, megabytes, offerText, progressAnnouncer, readUsage, resumeAllowed, roundMegabytes, sameRuntime,
+  savePlan, saveSummary, defaultRuntimeText} from '../src/runtime-offline.mjs';
 import {machineBackend} from '../src/backends.mjs';
 import {CodeRunner} from '../src/code-runner.mjs';
 
@@ -338,6 +338,11 @@ test('a crash event while Linux runs reaches the runner in plain words; after a 
   await next.boot(context(new AbortController(), later));
   runtime.emit({event: 'crash', code: 'crash', error: 'x', detail: {cause: 'x'}});
   assert.equal(later[0].message, failureText.failed);
+  runtime.setTitles = {gdb: 'GDB and Python 3.11'};
+  const named = [];
+  await frameMachine(runtime, tasks)().boot(context(new AbortController(), named));
+  runtime.emit({event: 'crash', code: 'offline-missing', error: 'x', detail: {set: 'gdb'}});
+  assert.equal(named[0].message, setMissingText('GDB and Python 3.11'), 'the add-on by its title');
   const stopped = frameMachine(runtime, tasks)();
   const none = [];
   await stopped.boot(context(new AbortController(), none));
@@ -466,4 +471,134 @@ test('runtime panel text: sizes, the offer, status warnings and save results', (
   assert.equal(saveSummary({complete: true}), defaultRuntimeText.savedAll);
   assert.match(saveSummary({complete: false, errorCount: 3, errors: ['x 503']}), /3 files could not be saved/);
   assert.equal(saveSummary({complete: false, errorCount: 1, errors: ['QuotaExceededError']}), failureText.quota);
+});
+
+test('quota reads as the offline design words it', () => {
+  assert.match(failureText.quota, /^Offline download stopped: not enough storage on this device\./);
+  assert.equal(saveSummary({complete: false, code: 'quota', errorCount: 1, errors: ['x']}), failureText.quota);
+});
+
+test('an offline failure that names an add-on set says which one, in plain words', () => {
+  const titled = plainError('offline-missing', {set: 'gdb', missing: ['usr/bin/gdb']}, {gdb: 'GDB and Python 3.11'});
+  assert.equal(titled.message, setMissingText('GDB and Python 3.11'));
+  assert.equal(titled.reload, false);
+  assert.match(plainError('offline-missing', {set: 'gdb'}).message, /add-on "gdb"/, 'the name when no title is known');
+  for (const set of ['<b>', '../x', 'A', '', 7]) {
+    assert.equal(plainError('offline-missing', {set}).message, failureText['offline-missing'], String(set));
+  }
+  assert.equal(plainError('offline-missing', {set: 'gdb'}, {toString: 'x'}).message, setMissingText('gdb'));
+  assert.equal(plainError('crash', {set: 'gdb'}, {gdb: 'GDB'}).message, failureText.failed, 'only offline-missing');
+});
+
+test('a run refused offline for a set reaches the course with the set title the panel read', async () => {
+  const page = fakePage({
+    run: async () => { throw Object.assign(new Error('Linux stopped at ' + RUNTIME), {code: 'offline-missing',
+      detail: {set: 'gdb', missing: ['usr/bin/gdb']}}); },
+  });
+  const runtime = openRuntimeFrame(RUNTIME, {document: page.doc, window: page.win, timeoutMs: 2000});
+  await runtime.ready;
+  await assert.rejects(runtime.call('run', {script: 'gdb'}), {message: setMissingText('gdb'), code: 'offline-missing'});
+  runtime.setTitles = {gdb: 'GDB and Python 3.11'};
+  await assert.rejects(runtime.call('run', {script: 'gdb'}), {message: setMissingText('GDB and Python 3.11')});
+  page.close();
+});
+
+const USAGE = {version: 'v0.2.0-rc.2', saved: 'none', kept: {files: 300, bytes: 37_000_000},
+  total: {files: 1270, bytes: 330_000_000}, keep: true, chosen: null,
+  sets: {
+    core: {title: 'Linux with GCC', files: 600, bytes: 126_500_000, kept: {files: 290, bytes: 36_000_000}, saved: false},
+    gdb: {title: 'GDB and Python 3.11', files: 156, bytes: 40_000_000, kept: {files: 0, bytes: 0}, saved: false},
+    other: {title: 'Everything else', files: 10, bytes: 9_000_000, kept: {files: 10, bytes: 9_000_000}, saved: true},
+  },
+  others: [
+    {version: 'v0.2.0-rc.1', base: ORIGIN + '/runtime-linux/v0.2.0-rc.1/', files: 1215, bytes: 316_000_000},
+    {version: 'v0.1.0', base: ORIGIN + '/runtime-other/v0.1.0/', files: 3, bytes: null},
+    {version: '../x', base: ORIGIN + '/x/', files: 1, bytes: 1},
+  ]};
+
+test('readUsage: core first, kept never counts as saved, other versions checked', () => {
+  const usage = readUsage(USAGE);
+  assert.deepEqual(usage.sets.map(set => set.name), ['core', 'gdb', 'other']);
+  assert.deepEqual(usage.sets[0], {name: 'core', title: 'Linux with GCC', bytes: 126_500_000, missing: 90_500_000,
+    present: false, saved: false});
+  const {core, gdb} = USAGE.sets;
+  assert.deepEqual(readUsage({...USAGE, sets: {gdb, core}}).sets.map(set => set.name), ['core', 'gdb'], 'whatever their order');
+  const other = usage.sets.find(set => set.name === 'other');
+  assert.equal(other.present, true, 'every file kept: its commands work offline');
+  assert.equal(other.saved, false, 'kept files alone are never saved (save rule 11)');
+  assert.deepEqual(usage.others.map(o => o.version), ['v0.2.0-rc.1', 'v0.1.0']);
+  assert.equal(usage.others[1].bytes, null);
+  assert.equal(readUsage({...USAGE, chosen: ['other']}).sets.find(set => set.name === 'other').saved, true);
+  assert.equal(readUsage({...USAGE, chosen: 'all'}).sets.find(set => set.name === 'other').saved, true);
+  assert.equal(readUsage({...USAGE, chosen: []}).sets.find(set => set.name === 'other').saved, false);
+  assert.equal(readUsage({...USAGE, keep: false}).keep, false);
+  for (const bad of [null, 'x', {}, {saved: 'yes'}]) assert.equal(readUsage(bad), null);
+  const odd = readUsage({...USAGE, sets: {core: USAGE.sets.core, 'Bad Name': USAGE.sets.gdb, gdb: {title: 1, bytes: -1}}});
+  assert.deepEqual(odd.sets.map(set => set.name), ['core']);
+});
+
+test('savePlan: core first when the version has add-ons, else every file', () => {
+  assert.deepEqual(savePlan(readUsage(USAGE)),
+    {args: {sets: []}, sets: [], bytes: 126_500_000, missing: 90_500_000, withLinux: false, upTo: false});
+  const whole = readUsage({...USAGE, sets: {}});
+  assert.deepEqual(savePlan(whole),
+    {args: {}, sets: 'all', bytes: 330_000_000, missing: 293_000_000, withLinux: false, upTo: false});
+  assert.deepEqual(savePlan(readUsage({...USAGE, sets: {core: USAGE.sets.core}})).args, {}, 'core alone is everything');
+  assert.equal(savePlan(null), null);
+  assert.equal(savePlan(readUsage({...USAGE, sets: {}, total: null})), null);
+});
+
+test('savePlan: an add-on brings the core files still missing and every add-on asked for before', () => {
+  const sizes = (usage, names) => {
+    const {sets, missing, withLinux, upTo} = savePlan(readUsage(usage), names);
+    return {sets, missing, withLinux, upTo};
+  };
+  assert.deepEqual(sizes(USAGE, ['gdb']), {sets: ['gdb'], missing: 130_500_000, withLinux: true, upTo: false});
+  assert.deepEqual(savePlan(readUsage(USAGE), ['gdb']).args, {sets: ['gdb']});
+  const {core, gdb} = USAGE.sets;
+  const have = {...USAGE, sets: {core: {...core, kept: {files: 600, bytes: core.bytes}, saved: true}, gdb,
+    clang: {title: 'Clang', files: 5, bytes: 60_000_000, kept: {files: 0, bytes: 0}, saved: false}}};
+  assert.deepEqual(sizes(have, ['gdb']), {sets: ['gdb'], missing: 40_000_000, withLinux: false, upTo: false});
+  assert.deepEqual(sizes({...have, chosen: ['clang']}, ['gdb']),
+    {sets: ['clang', 'gdb'], missing: 100_000_000, withLinux: false, upTo: true}, 'an earlier add-on comes too');
+  assert.deepEqual(sizes({...have, chosen: ['clang']}, []), {sets: ['clang'], missing: 60_000_000, withLinux: false, upTo: false});
+  assert.deepEqual(sizes({...have, chosen: 'all'}, ['gdb']),
+    {sets: 'all', missing: 293_000_000, withLinux: false, upTo: false}, 'everything was asked for before');
+  assert.equal(sizes({...have, chosen: ['clang'], total: {files: 1270, bytes: 100_000_000}}, ['gdb']).missing, 63_000_000,
+    'never more than the version lacks');
+  assert.equal(savePlan(readUsage(USAGE), ['nope']), null);
+});
+
+test('resumeAllowed: only the sets agreed to, for no more than the size agreed to', () => {
+  const plan = {sets: ['gdb'], missing: 90_000_000};
+  assert.equal(resumeAllowed({sets: ['gdb'], bytes: 170_000_000}, plan), true);
+  assert.equal(resumeAllowed({sets: 'all', bytes: 320_000_000}, plan), true);
+  assert.equal(resumeAllowed({sets: ['gdb'], bytes: 60_000_000}, plan), false, 'more than agreed');
+  assert.equal(resumeAllowed({sets: [], bytes: 170_000_000}, plan), false, 'another set');
+  assert.equal(resumeAllowed({sets: ['gdb'], bytes: 400_000_000}, {sets: 'all', missing: 1}), false);
+  for (const agreed of [null, {}, {version: 'v0.0.1'}, {sets: ['gdb']}, {bytes: 170_000_000}]) {
+    assert.equal(resumeAllowed(agreed, plan), false, JSON.stringify(agreed));
+  }
+  assert.equal(resumeAllowed({sets: 'all', bytes: 320_000_000}, null), false);
+});
+
+test('within: the result in time, else a plain failure', async () => {
+  assert.equal(await within(Promise.resolve(7), 50), 7);
+  await assert.rejects(within(new Promise(() => {}), 5), {code: 'no-answer', message: failureText['no-answer']});
+  await assert.rejects(within(Promise.reject(new Error('x')), 50), {message: 'x'});
+});
+
+test('sameRuntime: only sibling version folders of the same runtime', () => {
+  const base = ORIGIN + '/runtime-linux/v0.2.0-rc.2/';
+  assert.equal(sameRuntime(base, ORIGIN + '/runtime-linux/v0.2.0-rc.1/'), true);
+  assert.equal(sameRuntime(base, base), false);
+  assert.equal(sameRuntime(base, ORIGIN + '/runtime-other/v0.1.0/'), false);
+  assert.equal(sameRuntime(base, 'https://example.org/runtime-linux/v0.2.0-rc.1/'), false);
+  assert.equal(sameRuntime(base, 'not a url'), false);
+});
+
+test('megabytes: whole megabytes for what is kept', () => {
+  assert.equal(megabytes(31_400_000), '31 MB');
+  assert.equal(megabytes(3000), 'less than 1 MB');
+  assert.equal(megabytes(1_214_000_000), '1,214 MB');
 });

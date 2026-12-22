@@ -8,6 +8,16 @@
 #app-status-dialog p { font-size:14px; overflow-wrap:anywhere; }
 #runtime-sources li,#runtime-sources code { overflow-wrap:anywhere; }
 #runtime-sources-link { display:inline-flex; align-items:center; min-height:44px; padding:0 4px; }
+.runtime-keep { display:inline-flex; align-items:center; gap:8px; min-height:44px; }
+#runtime-source-files { padding-left:20px; }
+#runtime-set-list li,#runtime-other-list li { overflow-wrap:anywhere; margin-bottom:8px; }
+/* The offer after the first build: a notice in the lesson, never a dialog. */
+.runtime-offer { border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:6px; padding:12px 16px; margin:12px 0; }
+.runtime-offer p { margin:0 0 8px; overflow-wrap:anywhere; }
+.runtime-offer p:empty { margin:0; }
+.runtime-offer-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.runtime-offer-actions button { min-height:44px; }
+.runtime-offer-actions a { display:inline-flex; align-items:center; min-height:44px; padding:0 4px; }
 #app-status-dialog .build-info { display:inline; }
 .status-heading,.status-actions { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
 .status-heading h2 { margin:0; }
@@ -28,7 +38,7 @@
 #app-status-open { border:0; background:transparent; color:var(--ink); font:inherit; font-size:.875rem; min-height:44px; padding:8px 10px; }
 #app-status-dialog button { min-height:44px; font:inherit; padding:8px 14px; border:1px solid var(--line); border-radius:6px; background:var(--paper); color:var(--ink); cursor:pointer; }
 #app-status-dialog button.primary { background:var(--accent); color:var(--on-accent); font-weight:650; }
-#app-status-dialog button:disabled { opacity:.6; cursor:default; }
+#app-status-dialog :is(button:disabled,[aria-disabled="true"]) { opacity:.6; cursor:default; }
 
 /* Copyright © 2026 Christopher Snow. Shared course header icon controls. */
 header :is(button, a):is(.lab-header-control, .lab-header-runner) {

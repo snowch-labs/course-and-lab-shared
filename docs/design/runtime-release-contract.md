@@ -699,9 +699,11 @@ The save follows these rules:
     its files is saved (section 5).
 13. When a course pins a new version, keeping starts again in that
     version's cache. Nothing is downloaded for the new version until the
-    learner says yes to the update, which the course offers once. The
-    old version's files stay until the learner removes them, because
-    other courses may use them.
+    learner says yes to the update. The course offers the update after a
+    successful build, until the learner answers. "Not now" ends the
+    offer for that version. If a yes could not be carried out, the
+    course may offer again. The old version's files stay until the
+    learner removes them, because other courses may use them.
 
 A course starts the runtime through the frame. Only a start in the frame
 reaches the runtime's worker: a page that imports the runtime directly
@@ -1705,6 +1707,10 @@ Later on 2026-12-21 the owner decided:
     access to the source. Its wording fixes are applied. The next
     independent licensing review of the runtime checks the version that
     implements it before that version is released (question 6 below).
+
+    Note, 2026-12-22: the owner accepted a change to "once" above. The
+    course offers the update after a successful build until the learner
+    answers. Save rule 13 has the current wording.
 
 47. The source block is one line, closed by default (section 5, "Its
     own HTML"). Decided by the owner on 2026-12-21. It passed its

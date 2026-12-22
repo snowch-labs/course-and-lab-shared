@@ -245,8 +245,11 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   the result for the answer, because `status` can wait on the network.
 - `mountRuntimeOffline` adds a Linux section to App status: status and
   warnings with a Report link, the size, Save for offline use with progress,
+  which stays off until the size is known and the site says the version may
+  be saved,
   a Source and licences link beside the button (RRC-15), the source items and
-  offline archive (RRC-8), the clearing-site-data statement (OU-10), Verify,
+  offline archive (RRC-8), with the source files under "Complete corresponding
+  source for exactly this version:" as the contract words it, the clearing-site-data statement (OU-10), Verify,
   and Remove with its warning that other courses will download Linux again.
   While saving, the header's Offline control shows busy. The status line
   speaks at the start, at each tenth of the files or every 5 seconds, and at
@@ -256,6 +259,83 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   it as incomplete, with "Save again to finish". The function throws if the
   page has no `.runtime-sources` links, because the source items must sit
   beside Save (RRC-8).
+- With a frame that keeps as you go (runtime-linux v0.2.0-rc.2 and later,
+  contract decision 46), the same section also shows the settings rows of the
+  [offline design](../../docs/offline-update-design.md#settings-rows):
+  - the "Keep runtime files from my visits" checkbox, on by default, which
+    sends the frame's `keep` from the click;
+  - what is kept, in whole megabytes. Kept files are never called saved: with
+    nothing saved, the check, Remove and its question say "kept";
+  - Save with the size still missing. When the version has add-on sets, Save
+    saves the core set first (`save({sets: []})`);
+  - each add-on set with its title, its own Save button and what that button
+    downloads: the set, the core files still missing, and any add-on asked
+    for before that is not complete, because the frame saves all of these;
+  - "This browser may remove saved files…" when persistent storage was
+    refused;
+  - other versions of the same runtime on the site, each with Remove after a
+    question.
+
+  Remove stops Linux first: it calls the course's `stop`, then the frame's
+  `stop`, then `remove`, then the course's `course.remove()`. A running Linux
+  would otherwise keep the files it reads next again.
+- A save downloads only what the learner saw and agreed to. A frame that
+  reports no sizes (rc.1) needs `bytes`. Without it Save stays off, and a console warning tells the
+  course's author. The click reads
+  the size again and sends nothing if it has grown. An interrupted save
+  resumes at the next visit for the sets and size remembered in localStorage
+  under `<appId>:runtime:saving`, and not at all without them. An offer whose
+  save cannot resume may show again; Not now still hides one for good. It names the
+  sets first, because the frame takes any recent click for a new request to
+  save everything. Where the browser has locks, two tabs do not save the
+  same version at once, and a tab never forgets a yes while another tab's save
+  runs.
+- Every wait has a limit: `waitMs` (10 s) for an answer, `frameMs` (65 s) for
+  the frame to load, `slowMs` (5 minutes) for a check or a removal. What is
+  on the device is read before the site's status. What cannot be read is
+  said, with Try again, and Save stays off. A save has no limit, but says so
+  when no file finishes for `stallMs` (30 s).
+- The mount returns two calls for the lesson:
+  - `built()`, after a successful build. It puts the offer
+    "Save this course for offline use? About N MB more." after the lesson's
+    status line (`offerAfter`), with Save for offline use, Not now and a
+    Source and licences link, and one sentence naming an add-on. N is the core
+    set still missing plus `course.missingBytes()`, to the nearest 10 MB. If
+    `missingBytes()` fails or gives no number, there is no offer. The
+    notice takes no focus, and a status line announces it. Save runs `course.save()` and the core save from
+    the click, with progress in the header. Not now hides it for good, and an
+    offer left unanswered shows again after a later build. If `course.save()`
+    rejects or gives `false`, the notice says so and the course is offered
+    again. The
+    answer is kept in localStorage under `<appId>:runtime:offer`. If the
+    learner saved an earlier runtime version and the course now pins
+    another, the update is offered instead, until they answer. Nothing downloads before a
+    yes.
+  - `needSet(name)`, before a lesson offers a command whose files are in an
+    add-on set. Online, and the set not on this device, it offers the set
+    until the learner answers. Offline, it puts "This needs …, which is not saved on this
+    device…" after the status line and returns `{ready: false}`, so the
+    lesson does not offer the command (save rule 12). That line shows beside
+    any offer still on the page. It always resolves. If the device could not
+    be read, the add-on is ready online and not ready offline.
+
+  ```js
+  const offline = mountRuntimeOffline({runtime, label, report, archive, appId: 'c-foundry',
+    stop: () => runner.release(), offerAfter: () => document.querySelector('main [role="status"]'),
+    course: {missingBytes, save: saveCourse, remove: removeCourse}});
+  // after a build whose program ran:
+  offline.built();
+  // before offering a debugger command:
+  if (!(await offline.needSet('gdb')).ready) hideDebugCommand();
+  ```
+
+  When a run fails offline because a file of an add-on set is missing, the
+  message names the set by its title.
+- A course that added the "Complete corresponding source…" line itself can
+  delete that code once it pins this shell. The panel now has the line
+  (`#runtime-source-files-title`) and the list (`#runtime-source-files`).
+  C Foundry's `nameSourceFiles()` finds no source rows left to move and does
+  nothing, so both can stand until it is deleted.
 - Failures read as plain sentences and never show a module address. A
   withdrawn or damaged runtime does not open the runner's reload dialog,
   because reloading cannot fix it.
@@ -282,13 +362,16 @@ Trust and framing:
   and trick a click on Save or Remove. Remove needs two clicks. This is not
   yet handled; one option is to turn both off when the page is framed.
 
-Deferred, waiting for a later runtime-linux version or tracker #67:
+Deferred, waiting for a later runtime-linux version, the course or tracker #67:
 
 - Cancelling one build. No runtime version has a cancel command yet (rc.2
   has none), so leaving a page or pressing Stop during a build stops Linux.
   The shell does not depend on one; this is a runtime follow-up.
-- Keeping each fetched file as you go, add-on sets, and the offer after the
-  first successful build. `offerText` already words that offer.
+- Pausing or cancelling a running save, and removing one add-on set: rc.2's
+  frame has no command for either. Remove removes the whole version.
+- The course's own offline copy: its worker keeping the pages a learner
+  visits and saving the rest. The course gives `course.missingBytes()`,
+  `course.save()` and `course.remove()` to the offer and to Remove.
 - Moving the router into shared and the machine adapter into runtime-linux.
 
 ## Manuals (new component)
@@ -338,8 +421,9 @@ npm run manifest:check         # manifest.json is current
 ```
 
 The browser tests for the runtime frame use a fake frame. To run the same
-hook against the real runtime-linux v0.2.0-rc.1 release, download its
-offline archive (1.1 GB) from the release page and check its SHA-256 there.
+hook against a real runtime-linux release, v0.2.0-rc.1 or v0.2.0-rc.2,
+download its offline archive (1.1 GB) from the release page and check its
+SHA-256 there. The test tells the version from the `SHA256SUMS` file.
 Unpack its `SHA256SUMS` and version folder (303 MB), then name the unpacked
 top folder:
 
@@ -354,7 +438,9 @@ that file against the release's published digest. The browser's saved copy
 needs another 320 MB. The check takes about two minutes. It covers starting Linux, GCC and TinyCC builds, a lesson
 change, Stop, Stop startup, Free memory, saving for offline use, a start
 from the saved copy with the runtime host refused, a withdrawn version,
-Remove and a failed start. It records timings in the report file.
+Remove and a failed start. On rc.2 it also saves an add-on from nothing,
+closes the tab part way, and compares what was sent with the size on the
+button. It records timings in the report file.
 
 Screenshots go to the directory named by the SHELL_EVIDENCE variable (default:
 a temporary directory). Keep them out of the repository.

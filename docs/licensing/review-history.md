@@ -2477,3 +2477,43 @@ attestation signatures or use outside the project. It is not a legal
 opinion.
 
 **Pending.** The owner removes the files by hand after the merge.
+
+## 2026-12-22 · Shared shell: keeping and saving runtime files on the learner's device
+
+**What changed.** The shared shell's App status section and lesson
+offers now work with a runtime that keeps files as the learner goes
+(contract decision 46). This changes how runtime files are kept on a
+learner's device, and the consent wording that decision 46 relied on:
+
+- Each offer, row and button states what the click downloads, core
+  files still missing included. A click that would download more than
+  the page showed sends nothing.
+- An interrupted save resumes only for the sets, and no more than the
+  size, the learner agreed to.
+- Sizes are shown, and compared before a save, to the nearest 10 MB. A
+  growth too small to change the rounded figure does not stop the save.
+- An offer the learner does not answer shows again after a later
+  successful build. Not now hides it for good.
+- The offer to update to a new runtime version also repeats until the
+  learner answers. This changes decision 46, which said "once". The
+  owner accepted the change on 2026-12-22 (contract save rule 13).
+- Files kept from visits are called kept, never saved. Other versions'
+  files are listed as files other courses on this site may use.
+- The save panel puts the source files under "Complete corresponding
+  source for exactly this version", as the contract's section 5 words
+  it. Every offer keeps its "Source and licences" link.
+
+**Licensing effect.** Not yet reviewed. No runtime version, source link
+or licence text changes. An independent licensing review of this version
+is required before the first release that carries it. The checks below
+were not licensing reviews. This entry is not a legal opinion.
+
+**Checks.** Unit and browser tests cover the sizes, the resume, the
+wording and the source files in the panel. The same code ran against
+the published files of runtime-linux v0.2.0-rc.1 and v0.2.0-rc.2 on a
+local server. An independent review of the first version found the size,
+resume and wording faults that this version fixes. An independent
+recheck on 2026-12-22 found no fault left that had to be fixed.
+
+**Not tested.** Firefox, Safari, a real phone, a screen reader, the live
+Pages site, and a real course using the new offers.
