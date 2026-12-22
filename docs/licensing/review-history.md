@@ -2400,3 +2400,80 @@ list of what comes down are owed before any hosted copy is removed.
 
 **Checks.** Conformance tests and the source check pass. No licensing
 review was run for this entry. It is not a legal opinion.
+
+## 2026-12-22 · Retirement of shared rc.6 to rc.12 prepared
+
+**What changed.** Records only. No file has been removed. The [decisions](decisions.md#retirement-of-rc6-to-rc12)
+first listed four files that come down: the `c-foundry-offline.tar` files on
+shared `v0.1.0-rc.6`, `v0.1.0-rc.7`, `v0.1.0-rc.8` and `v0.1.0-rc.12`,
+4,387,921,920 bytes in all. Three more were added the same day (below).
+The release source files, everything of rc.4, and the rc.1 and rc.2 corrections stay.
+
+**Why now.** The C Foundry course went live on `runtime-linux-v0.2.0-rc.1`
+on 2026-12-22, and the owner confirmed it on a tablet and a phone. The
+owner accepted that this ends the way back to the old site.
+
+**Findings.**
+
+- The plan of 2026-12-21 took source down with the binaries. That
+  conflicts with the retirement policy, contract section 4 and
+  `AGENTS.md`. Decision 50 now says that the bundles come down and the
+  release source stays. The owner confirmed this on 2026-12-22.
+- The published notes of rc.6 and rc.7 invite people to "request source",
+  with no time limit. While the source files stay public, the project
+  can meet such a request.
+- `runtime-linux` downloads `c-foundry-source.tar` from rc.7 when it
+  builds its base. Removing that file would stop its builds.
+- rc.9, rc.10 and rc.11 are superseded but were not named in decision 50.
+  See "Added the same day" below.
+- No workflow here runs the weekly check of the served rc.4 source that
+  the delivery policy asks for. C Foundry's scheduled release check
+  covered that source only while a shared release was live there.
+
+**Checks.** Release files, sizes and digests were read from the release
+API on 2026-12-22. The four source files were downloaded in full without
+signing in, and each matched its size and SHA-256. References to these
+releases were searched on the main branches of the project's runtime,
+course and sandbox repositories. The public Pages sites could not be
+opened from the working session.
+
+**Licensing review.** An independent automated review read this change at
+abde4e0 on 2026-12-22. Its result: safe to proceed after four text fixes,
+and nothing in the takedown itself calls for a hold. It downloaded the
+source files and the bundles of rc.6 to rc.12. Each matched its published
+digest, and the source inside each bundle was byte-identical to the
+separate file. It could not open the live Pages sites and did not check
+attestation signatures. The four fixes were applied in the same pull
+request: correct decision 50 on source, make the retired line on each
+release a required step, check the source files just before the removal,
+and record the review here. The recheck below read the fixed text. The
+review is not a legal opinion.
+
+**Added the same day.** The owner decided that the offline bundles of
+`v0.1.0-rc.9`, `v0.1.0-rc.10` and `v0.1.0-rc.11` come down in the same
+step, 3,291,688,960 bytes, with their source kept. That makes seven
+bundles, 7,679,610,880 bytes. The licensing review had recommended this
+and had checked those files. The recheck below read the added text.
+
+- All seven source files were downloaded in full without signing in on
+  2026-12-22. Each matched its size and SHA-256.
+- The main branches of the project's shared, runtime, course and sandbox
+  repositories were searched again. No workflow there downloads the
+  three added bundles.
+- The design spike C Foundry #17, closed without merging on 2026-12-22,
+  also downloaded the rc.9 bundle. Its checks would fail if someone ran
+  them again.
+
+**Licensing recheck.** An automated recheck read this change at 05cf807
+on 2026-12-22. Its result: safe to proceed, with three text corrections.
+They are a link split by a line break, C Foundry #17 still described as
+open, and text that said the reviewer had not read the fixes. All three
+were made in the same pull request. The recheck asked for no further
+licensing review if nothing else changes. It confirmed the four earlier
+fixes, all seven bundle sizes and digests, and the owner's steps. It
+downloaded all seven source files without signing in. Each matched, and
+each holds `OFFLINE.md`. It did not check the live Pages sites,
+attestation signatures or use outside the project. It is not a legal
+opinion.
+
+**Pending.** The owner removes the files by hand after the merge.

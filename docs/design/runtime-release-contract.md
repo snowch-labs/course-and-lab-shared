@@ -1788,11 +1788,23 @@ Later on 2026-12-21 the owner decided:
       repository once the first course has switched to `runtime-linux`.
       Before the switch, one is made only to fix a fault in the live
       release.
-    - The hosted copies of RC.12 and of RC.6 to RC.8 come down, binaries
-      and source together, as soon as the owner confirms that the
-      switched course works on a tablet and a phone. They are then
-      marked retired. There is no waiting period. The owner accepts the
-      risk that someone else is using a hosted copy.
+    - The offline bundles of RC.12 and of RC.6 to RC.8 come down as soon
+      as the owner confirms that the switched course works on a tablet
+      and a phone. Each bundle holds the binaries and a copy of their
+      source, so both leave with it. The separate `c-foundry-source.tar`
+      stays on each release, under the
+      [decision of 2026-12-20](../licensing/decisions.md#retiring-superseded-versions)
+      and the
+      [delivery policy](../licence-compliance-and-remediation.md#source-and-binary-delivery).
+      The releases are then marked retired. There is no waiting period.
+      The owner accepts the risk that someone else is using a hosted
+      copy.
+    - Correction of 2026-12-22: this said "binaries and source together".
+      The rule that release source stays has not changed. The owner
+      confirmed on 2026-12-22 that the source files stay.
+    - Added on 2026-12-22: the owner decided that the offline bundles of
+      RC.9, RC.10 and RC.11 come down in the same step. Their
+      `c-foundry-source.tar` files stay.
     - The switched course went live on 2026-12-22 on
       `runtime-linux-v0.2.0-rc.1`. The owner confirmed the same day that
       it works on a tablet and a phone, so the condition above is met.
@@ -1804,12 +1816,25 @@ Later on 2026-12-21 the owner decided:
       downloads its base source from the RC.4 release here, and it
       records one component from RC.7. So the RC.4 release stays until
       `runtime-linux` builds its base disk from its own inputs.
+      Correction of 2026-12-22: it also downloads the RC.7 release's
+      `c-foundry-source.tar` each time it builds its base, so that file
+      stays for the same time at least.
+    - The list of what comes down, and what stays, is in the
+      [decisions](../licensing/decisions.md#retirement-of-rc6-to-rc12).
     - Still to decide: what this repository's Pages site serves after
       the hosted copies come down.
 
 #### Open
 
-Nothing is open. Decision 47 passed its licensing recheck on
+Nothing is open. Two points about decision 50 were closed by the owner on
+2026-12-22:
+
+1. The release source stays, as section 4 ("Coming down") and the
+   [retirement policy](../licensing/decisions.md#retiring-superseded-versions)
+   say.
+2. RC.9, RC.10 and RC.11 are retired in the same step as the others.
+
+Decision 47 passed its licensing recheck on
 2026-12-21 (question 7 below). Decision 48, the licence text exception,
 passed the same recheck and the owner confirmed it on 2026-12-22
 (question 8 below). The Debian snapshot host was settled by decision 45.
