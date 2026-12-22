@@ -111,7 +111,7 @@ offline = runtimeTest.offline = mountRuntimeOffline({
     },
   },
   // Short waits, for the tests in which the frame never answers.
-  ...(kept('test-wait') ? {waitMs: 400, checkMs: 400, stallMs: 400, recountMs: 100} : {}),
+  ...(kept('test-wait') ? {waitMs: 400, checkMs: 400, stallMs: 400, askMs: 200, recountMs: 100} : {}),
   label: 'runtime-demo v0.0.1',
   bytes: 316_500_000,
   report: new URL('report', import.meta.url).href,

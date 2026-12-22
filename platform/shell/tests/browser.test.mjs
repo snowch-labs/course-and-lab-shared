@@ -168,7 +168,7 @@ test('keyboard: introduction focus cycle and return, panel Escape, recovery dial
   await page.waitForFunction(() => document.querySelector('#runtime-recovery-dialog').open);
   assert.equal(await recovery.getAttribute('role'), 'alertdialog');
   assert.ok(await recovery.evaluate(node => node.matches(':modal')));
-  assert.match(await recovery.locator('#runtime-recovery-description').textContent(), /Then choose Run\.$/);
+  assert.match(await recovery.locator('#runtime-recovery-description').textContent(), /^If the connection was lost, choose “Stay on page”, then Run to try again\./);
   assert.equal(await badge(page), 'unavailable');
   await page.keyboard.press('Escape');
   assert.equal(await recovery.evaluate(node => node.open), false, 'Escape stays on the lesson');

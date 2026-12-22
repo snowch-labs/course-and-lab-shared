@@ -47,6 +47,10 @@ export const defaultRuntimeText = {
   saveStarting: 'Saving Linux…',
   saveStalled: 'No file has finished for a while. The save carries on when the network answers. ' +
     'You can keep working, or reload the page to try again.',
+  // Firefox asks whether the site may keep data, and the save waits for the
+  // answer. No page can see that question, so this line says "may".
+  saveAsking: 'No file has arrived yet. Your browser may be asking whether this site can keep data. Look for the question ' +
+    'near the address bar and answer it. Saving starts after either answer. If there is no question, the connection may be slow.',
   // Without a connection no file can finish, whatever the frame reports.
   savingOffline: (done, total, bytes = null) => savingCount(done, total, bytes) + ' There is no connection, so nothing more ' +
     'arrives. The files already here stay. If saving stops, save again when you are connected.',
@@ -61,6 +65,7 @@ export const defaultRuntimeText = {
   saving: (done, total, bytes = null) => savingCount(done, total, bytes) + ' You can close this and keep working.',
   // total is 0 while no file has been reported yet.
   savingStalled: (done, total, bytes = null) => savingCount(done, total, bytes) + ' ' + defaultRuntimeText.saveStalled,
+  savingAsking: (bytes = null) => savingCount(0, 0, bytes) + ' ' + defaultRuntimeText.saveAsking,
   paused: (done, total) => `Saving is paused${total ? ` at ${done.toLocaleString('en')} of ${total.toLocaleString('en')} files` : ''}. ` +
     'The files already here stay.',
   savedAll: 'Linux is saved on this device, and every file was checked.',
@@ -380,12 +385,13 @@ function browserStorage() {
 // frameMs: how long to wait for the frame to load; waitMs: how long to wait for each answer from the frame or the course;
 //   slowMs: for a check or a removal of all files;
 //   checkMs: for the last look at the size after a click; stallMs: how long a
-//   save may finish no file before the panel says so.
+//   save may finish no file before the panel says so; askMs: the same before
+//   the first file, when the browser may be asking about keeping data.
 export function mountRuntimeOffline({runtime, label, bytes = null, report, archive = null, sources = '.runtime-sources', labels = {},
   dialog = '#app-status-dialog', after = '#course-status', control = '#app-status-open', text: custom = {},
   appId = 'course', stop = null, course = null, offerAfter = '[data-offline-offer-after]',
   storage = browserStorage(), online = () => globalThis.navigator?.onLine !== false,
-  frameMs = 65_000, waitMs = 10_000, slowMs = 300_000, checkMs = 3000, stallMs = 30_000, recountMs = 10_000, document: doc = globalThis.document} = {}) {
+  frameMs = 65_000, waitMs = 10_000, slowMs = 300_000, checkMs = 3000, stallMs = 30_000, askMs = 5000, recountMs = 10_000, document: doc = globalThis.document} = {}) {
   const text = {...defaultRuntimeText, ...custom, saved: {...defaultRuntimeText.saved, ...custom.saved},
     status: {...defaultRuntimeText.status, ...custom.status}};
   const panel = doc.querySelector(dialog);
@@ -910,13 +916,16 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     const watch = () => {
       clearTimeout(stall);
       if (!online()) return;
+      // Before the first file the browser may be waiting for the learner, unless
+      // it has already agreed to keep this site's data.
+      const asking = !saving.total && state.persisted !== true;
       stall = setTimeout(() => {
         saving.stalled = true;
-        state.message = text.savingStalled(saving.done, saving.total, saving.bytes);
+        state.message = asking ? text.savingAsking(saving.bytes) : text.savingStalled(saving.done, saving.total, saving.bytes);
         render();
         tell(state.message);
-        onStall?.(text.saveStalled);
-      }, stallMs);
+        onStall?.(asking ? text.saveAsking : text.saveStalled);
+      }, asking ? askMs : stallMs);
     };
     // The browser says when the connection goes and comes back.
     const view = doc.defaultView;

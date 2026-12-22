@@ -420,7 +420,7 @@ test(`an add-on of ${VERSION} downloads what its button says, also when the tab 
   report.addon = {row, beforeClose: part, total: state.runtimeBytes - bytesBefore,
     held: await again.evaluate(async () => (await navigator.storage.estimate()).usage)};
   await again.click('#app-status-open');
-  await waitFor(again, () => /Saved\./.test(document.querySelector('[data-set=gdb]')?.textContent), null);
+  await waitFor(again, () => /: saved\./.test(document.querySelector('[data-set=gdb]')?.textContent), null);
   // A file under way when the tab closed is fetched again, so allow for it.
   assert.ok(report.addon.total / 1e6 <= shown(row) + 30, JSON.stringify(report.addon));
   report.addonLine = await again.textContent('#runtime-sets summary');
@@ -504,7 +504,7 @@ test(`a learner who saved ${OLD} moves to ${VERSION}`,
   await page.click('#runtime-remove');
   await page.click('#runtime-confirm-remove');
   await waitFor(page, () => !document.querySelector('#runtime-others').checkVisibility() &&
-    /No Linux files are kept/.test(document.querySelector('#runtime-kept').textContent), null);
+    document.querySelector('#runtime-kept').hidden, null);
   assert.deepEqual(await caches_(), []);
   assert.deepEqual(errors, [], 'no page errors');
 });

@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "4cb10ce47b30fc7275c8e1f92972fd71af2b28ee1d7a4c9dbabca91946a75728",
+      "sha256": "e26eb2dc3c7974bee6cd5ba5dc48cfe01e28167cf7327b4b004ce5765e638715",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -303,7 +303,7 @@
     "src/runtime-offline.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "b2c016305b2a0eab51fe2bfad295f1c4029bbcd1a5fa384984765430029a693e",
+      "sha256": "c0fd6c45946634fb5c22d2aee7446b11602418a0f200651ce665a6b01ef17a82",
       "how": "NEW: the pinned runtime’s section in App status: save through the frame with header progress, check, remove after a warning, source items beside Save, status warnings."
     },
     "src/runtime-recovery.css": {
@@ -360,7 +360,7 @@
     "tests/browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "360ed111ee95b88726a229d3f165add2afde8b796992aa15d781e01894fabe35",
+      "sha256": "273060c2eaec5e7d514399d4c16d8b5d39c7b4483cb78a1ce1e21d935ed55737",
       "how": "NEW: browser journeys on the demo with the preinstalled Playwright. Exercise preparation progress and an edited submission during installation."
     },
     "tests/code-runner.test.mjs": {
@@ -411,7 +411,7 @@
     "tests/fixtures/runtime/page.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "4f57a04a3324202919d4be0c5c64fb5c5de2cfc80f61a72ab153069119c3eedf",
+      "sha256": "b3abdbf5d5497eac13ba30bc7c5576a30e5ae3121de20f47e1edd37d8652a8d3",
       "how": "NEW: test course wiring for the runtime frame."
     },
     "tests/fixtures/runtime/runtime-demo/v0.0.1/frame.html": {
@@ -423,7 +423,7 @@
     "tests/fixtures/runtime/runtime-demo/v0.0.1/frame.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "ad9ba597d4b0a28f9a8bd235c5596887a24f9d590c55e232fc28746a3612abe1",
+      "sha256": "6ca1e1768ecf88671900135381cabd492e74d7b02380450a32bba9db9847bb82",
       "how": "NEW: fake runtime frame that speaks the frame protocol without a guest."
     },
     "tests/fixtures/runtime/runtime.json": {
@@ -477,7 +477,7 @@
     "tests/runtime-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "b1a17d5ccc0753460f906c98bef8b06cfecc4d565f4cd77fe851ae1fd5fc8108",
+      "sha256": "6886125a7c1a8c3fc89707e4ec4054dac0a73cd5ad1f63f8a402e17875315270",
       "how": "NEW: browser journeys for a two-lesson course on a fake runtime frame."
     },
     "tests/runtime-frame.test.mjs": {
@@ -489,7 +489,7 @@
     "tests/runtime-real.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "2aa5f4c3964668a12035a9170a720fff4c5caa5cd47eeb388e0c7ef3fecd1896",
+      "sha256": "a77741091cdce444674be5f1f66b8318aa7220821110142dba51014bcbbf7378",
       "how": "NEW: the runtime hook against the real runtime-linux v0.2.0-rc.1 release, run locally when RUNTIME_LINUX_ROOT names its extracted offline archive."
     },
     "tests/settings.test.mjs": {

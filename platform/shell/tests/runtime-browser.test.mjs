@@ -1482,3 +1482,24 @@ test('files that could not be fetched do not count as saved', {skip}, async t =>
   assert.ok(most >= 10 && most < 27, String(most));
   assert.match(await page.textContent('#runtime-offline-status'), /^Saving stopped: 20 files could not be saved\./);
 });
+
+test('before the first file the panel says that the browser may be asking, and never blames the network alone', {skip}, async t => {
+  const page = await keepPage(t, {'fake-save': 'ask', 'test-wait': '1'});
+  await page.click('#app-status-open');
+  await canSave(page);
+  await page.click('#runtime-save');
+  await panelStatus(page, /No file has arrived yet\. Your browser may be asking .* near the address bar and answer it\. Saving starts after either answer\./);
+  assert.doesNotMatch(await page.textContent('#runtime-offline-status'), /network answers/);
+  assert.equal(await page.isVisible('#runtime-pause'), true);
+  // Answered: the count takes its place.
+  await panelStatus(page, /^Saving Linux: \d+ of 30 files, .* You can close this and keep working\.$/);
+  await panelStatus(page, /every file was checked/);
+  // A browser that has agreed before asks nothing, so the line is the usual one.
+  await page.evaluate(() => { localStorage.setItem('fake-persisted', '1'); localStorage.setItem('fake-save', 'stall');
+    localStorage.setItem('fake-runtime-saved', 'none'); localStorage.setItem('fake-files', '0'); localStorage.removeItem('fake-keep-state'); });
+  await page.reload();
+  await page.click('#app-status-open');
+  await canSave(page);
+  await page.click('#runtime-save');
+  await panelStatus(page, /No file has finished for a while\. The save carries on when the network answers\./);
+});

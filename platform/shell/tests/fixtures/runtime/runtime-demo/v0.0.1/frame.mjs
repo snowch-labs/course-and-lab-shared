@@ -95,10 +95,12 @@ const handlers = {
     }
     // Files are stored one at a time, so a save cut off leaves a partial copy,
     // and the next one reuses it. fake-save: quota (the device is full after 10
-    // files), failed (2 files could not be fetched), lost (only 10 arrive, and all are counted), stall (none ends) or
+    // files), failed (2 files could not be fetched), lost (only 10 arrive, and all are counted), stall (none ends),
+    // ask (nothing starts for 1.2 seconds, as while Firefox asks) or
     // stall-later (a pause of 1.5 seconds after 12 files).
     const total = 30, fault = localStorage.getItem('fake-save'), before = Number(localStorage.getItem('fake-files') || 0);
     if (!lateChoice || saved() !== 'complete') localStorage.setItem('fake-runtime-saved', 'partial');
+    if (fault === 'ask') await wait(1200);
     if (fault === 'stall') await new Promise(() => {});
     for (let done = 1; done <= total; done++) {
       if (fault === 'quota' && done > 10) return {files: total, complete: false, errors: ['QuotaExceededError'], errorCount: 1};
@@ -160,7 +162,7 @@ const handlers = {
     return {status: 0, out: 'ran: ' + script + (input ? ' < ' + input.trim() : ''), err: '', expired: false};
   },
   async stop() { counts.stop++; const was = running; running = false; return {stopped: was}; },
-  estimate: async () => ({usage: 271_000_000, quota: Number(localStorage.getItem('fake-quota')) || 10_000_000_000, persisted: !keeping}),
+  estimate: async () => ({usage: 271_000_000, quota: Number(localStorage.getItem('fake-quota')) || 10_000_000_000, persisted: Boolean(localStorage.getItem('fake-persisted')) || !keeping}),
 };
 addEventListener('message', event => {
   if (event.origin !== location.origin || event.source !== parent || event.data?.type !== 'connect' || !event.ports[0]) return;

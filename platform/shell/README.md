@@ -562,7 +562,9 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   the frame to load, `slowMs` (5 minutes) for a check or a removal. What is
   on the device is read before the site's status. What cannot be read is
   said, with Try again, and Save stays off. A save has no limit, but says so
-  when no file finishes for `stallMs` (30 s). The count and the size stay
+  when no file finishes for `stallMs` (30 s). Before the first file it says after
+  `askMs` (5 s) that the browser may be asking whether the site can keep data, as
+  Firefox does, unless the browser has already agreed. The count and the size stay
   beside that message. The frame also counts files that it could not fetch. The
   shell leaves out those counted without a connection, and every `recountMs`
   (10 s) compares the count with the files on the device.

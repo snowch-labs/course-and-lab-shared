@@ -176,7 +176,9 @@ These go in the Settings panel, under Offline copy:
   on screen. The runtime reports files only, so no figure for the bytes done
   is shown. If no file finishes for a while, the panel says so and keeps the
   count and the size. Without a connection the count stands still and the
-  panel says why. The count is of files that are here and checked, so files
+  panel says why. Before the first file, when nothing arrives for 5 seconds,
+  the panel says that the browser may be asking to keep data and where to
+  answer: Firefox asks, and the save waits. The count is of files that are here and checked, so files
   that could not be fetched are left out.
 - When paused: "Saving is paused at 412 of 1,214 files. The files already
   here stay." [Resume saving] A pause also ends the learner's yes, so no
