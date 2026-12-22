@@ -9,9 +9,17 @@ import tempfile
 import threading
 
 import rc4
+import runtime_pin
 
 sys.path.insert(0, str(Path("platform/distribution").resolve()))
 from source_check import screen
+
+
+# The shared shell files the demo loads, copied unchanged from platform/shell/src.
+SHELL = ("app-status.css", "backends.mjs", "code-runner-host.mjs", "code-runner-settings.mjs",
+         "code-runner.css", "code-runner.mjs", "editor.css", "editor.mjs", "header-controls.LICENSE.txt",
+         "header-controls.mjs", "runtime-frame.mjs", "runtime-offline.mjs", "runtime-recovery.css",
+         "runtime-recovery.mjs", "terminal.css", "terminal.mjs")
 
 
 def verify(site, installed=False):
@@ -20,11 +28,9 @@ def verify(site, installed=False):
     if installed:
         files = [name for name in files if not name.startswith("linux/site/")
                  and name != "linux/"+rc4.SOURCE+".gz"]
-    allowed = {"linux/index.html", "linux/linux.css", "linux/guest.mjs",
-               "linux/editor.mjs", "linux/editor.css",
-               "linux/terminal.mjs", "linux/terminal.css", "linux/bash.mjs", "linux/linux.mjs",
-               "style.css", "licence.txt", "lab/LICENSE", "lab/app.mjs",
-               "lab/index.html", "lab/style.css"}
+    allowed = {"linux/index.html", "linux/linux.css", "linux/linux.mjs", "linux/status.mjs",
+               "linux/theme.js", "runtime.json", "style.css", "licence.txt", "lab/LICENSE", "lab/app.mjs",
+               "lab/index.html", "lab/style.css"} | {"linux/shell/" + name for name in SHELL}
     for name in files:
         if name not in allowed and not ("/" not in name and name.endswith(".html")):
             raise ValueError("Unexpected Pages asset " + name)
@@ -39,6 +45,11 @@ def verify(site, installed=False):
     for name in ("licence.txt", "lab/LICENSE"):
         if (site / name).read_bytes() != Path("LICENSE").read_bytes():
             raise ValueError("Incorrect MIT notice")
+    for name in SHELL:
+        if (site / "linux/shell" / name).read_bytes() != (Path("platform/shell/src") / name).read_bytes():
+            raise ValueError("Shell file changed " + name)
+    if (site / "runtime.json").read_bytes() != Path("runtime.json").read_bytes():
+        raise ValueError("The served pin is not runtime.json")
     for line in Path("templates/minimal-lab/SITE.sha256").read_text().splitlines():
         digest, name = line.split("  site/")
         if sha256((site / "lab" / name).read_bytes()).hexdigest() != digest:
@@ -51,14 +62,23 @@ if __name__ == "__main__":
     site = root / "course-and-lab-shared"
     subprocess.run(["node", "pages/build.mjs", site], check=True)
     verify(site)
+    # The demo's runtime comes from its published release, for the browser test
+    # only. It goes beside the site folder, never into it.
+    runtime = root / "runtime"
+    pin = runtime_pin.load_pin()
+    if len(sys.argv) > 3:
+        runtime.symlink_to(Path(sys.argv[3]).resolve())
+    rows = runtime_pin.fetch_runtime(pin, runtime)
+    runtime_pin.check_html(pin, rows, [site / "linux/index.html"])
+    runtime_pin.check_site(rows, site)
     with tempfile.TemporaryDirectory() as tmp:
         rc4.install(site, Path(sys.argv[2] if len(sys.argv) > 2 else tmp))
+    subprocess.run(["node", "pages/linux-test.cjs", site, runtime], check=True, timeout=480)
     handler = partial(SimpleHTTPRequestHandler, directory=str(root))
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         url = f"http://127.0.0.1:{server.server_port}/{site.name}/"
         try:
-            subprocess.run(["node", "pages/linux-test.cjs", url], check=True, timeout=360)
             subprocess.run(["node", "pages/test.cjs", url], check=True, timeout=90)
             subprocess.run(["node", "templates/minimal-lab/tests/browser.cjs", url + "lab/"],
                            check=True, timeout=60)

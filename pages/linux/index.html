@@ -2,32 +2,35 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval'; connect-src 'self'; worker-src blob:; base-uri 'none'; form-action 'none'">
-<title>Try Browser Linux rc.4 · Snowch Labs</title>
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Try Linux in your browser · Snowch Labs</title>
+<meta name="linux-demo-base" content="./">
 <link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="./shell/code-runner.css">
+<link rel="stylesheet" href="./shell/runtime-recovery.css">
+<link rel="stylesheet" href="./shell/app-status.css">
+<link rel="stylesheet" href="./shell/terminal.css">
+<link rel="stylesheet" href="./shell/editor.css">
 <link rel="stylesheet" href="./linux.css">
-<link rel="stylesheet" href="./terminal.css">
-<link rel="stylesheet" href="./editor.css">
+<script src="./theme.js"></script>
 <a class="skip" href="#main">Skip to Linux</a>
-<header><a class="brand" href="../">Snowch Labs</a>
-<nav aria-label="Main"><a href="../#guides">Guides</a><a href="../lab/">UTF-8 lab</a><a href="https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4">Release notes</a></nav></header>
+<header class="site-header"><a class="brand" href="../">Snowch Labs</a>
+<nav aria-label="Main"><a href="../#guides">Guides</a><a href="../lab/">UTF-8 lab</a></nav>
+<div class="header-actions"><a href="#source-and-licences" data-source-link>Source and licences</a></div></header>
 <main id="main">
-<small>v64 / WebAssembly / rc.4</small>
-<h1>Try Browser Linux</h1>
-<p>Start Linux, change the greeting and run your C program. Starting downloads about 40 MiB. Reset clears guest files.</p>
-<div class="launch"><button id="start">Start Linux</button><button id="stop" disabled>Stop and reset</button></div>
+<h1>Try Linux in your browser</h1>
+<p>Change the greeting, then compile and run your C program with GCC. Linux runs on your device, in this tab.</p>
+<p class="safety-note"><strong>Use trusted code only.</strong> <strong>Keep secrets out of the guest.</strong></p>
+<div class="launch"><button id="start" disabled>Start Linux</button><button id="stop" disabled>Stop and reset</button></div>
 <div id="feedback">
   <div role="status" aria-atomic="true"><strong id="status">Ready to start</strong><span id="reason"></span></div>
   <div id="elapsed"></div>
   <details id="diagnostics" hidden><summary>Technical details</summary><code id="detail"></code></details>
 </div>
 <p id="versions" hidden></p>
-<div class="resources">
-<a href="site/index.html">Licences, build instructions and corresponding source</a>
-<a download href="complete-corresponding-source.tar.gz">Download complete source (.tar.gz, about 754 MiB)</a>
-</div>
-<p class="note">Linux runs locally with 256 MiB of guest memory. Use only trusted code. The guest runs as root with networking off. Closing or resetting clears guest files.</p>
-<noscript>Enable JavaScript to run Linux. Downloads and licences work without it.</noscript>
+<p class="note">The first start downloads about 40 MB, or about 60 MB if the fast start does not work on your device. Your browser keeps those files for next time. App status shows them and can remove them. Linux has 256 MiB of memory and no network, and you are root in it. Stopping Linux or closing this page clears its files.</p>
+<noscript>Enable JavaScript to run Linux. The source files and licences below work without it.</noscript>
 <div class="workspace">
 <section>
 <h2><label for="code">hello.c</label><button id="restore">Restore example</button><button id="undo" hidden>Undo restore</button></h2>
@@ -49,13 +52,14 @@ int main(void) {
 <form><span aria-hidden="true">$</span><input id="command" maxlength="2048" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="uname -a" disabled><button id="send" disabled>Run</button></form>
 </section>
 </div>
-<p>Each command starts a fresh Bash process in <code>/tmp/lab</code>. Files stay between commands. Try <code>ls -l</code> or <code>cat hello.c</code> after compiling. Tap ↑ or ↓ to recall commands. Tap Tab after a simple command or filename prefix, such as <code>cat hel</code> after compiling. Tap a match if several appear. On a keyboard use Alt+/ for completion and Tab to move focus. Ctrl+C asks the running program to stop. On short screens, More shows shell symbols and Clear. Back restores history and Tab. Expand fills the screen with Bash.</p>
+<p>Each command starts a fresh Bash process in <code>/tmp/lab</code>. Files stay between commands. Try <code>ls -l</code> or <code>cat hello.c</code> after compiling. Tap ↑ or ↓ to recall commands. Tap Tab after a simple command or filename prefix, such as <code>cat hel</code> after compiling. Tap a match if several appear. On a keyboard use Alt+/ for completion and Tab to move focus. On short screens, More shows shell symbols and Clear. Back restores history and Tab. Expand fills the screen with Bash.</p>
+<p>A command or program stops after 60 seconds. This runtime cannot interrupt one sooner with Ctrl+C. <strong>Stop and reset</strong> ends it at once, but it also stops Linux and clears its files.</p>
 <p><strong>Try a prediction.</strong> After a successful build, edit the greeting without compiling again. What will <code>./hello</code> print? Check it in Bash, then compile again.</p>
 <details class="architecture">
 <summary>How Linux runs in this tab</summary>
 <figure>
 <figcaption>Each box runs inside the one around it.</figcaption>
-<div><b>Browser tab</b> JavaScript verifies the files from GitHub Pages and handles the editor and terminal.
+<div><b>Browser tab</b> JavaScript handles the editor and terminal. A hidden frame loads the runtime from its own folder and checks its files.
   <div><b>v64 · WebAssembly</b> The emulator core provides a virtual x86-64 computer.
     <div><b>Linux · x86-64</b> The guest kernel manages files and memory.
       <div><b>Bash, GCC and your program</b> Bash runs commands. GCC turns C into x86-64 machine code.</div>
@@ -64,13 +68,23 @@ int main(void) {
 </div>
 </figure>
   <p>When you choose <strong>Compile and run</strong>, JavaScript sends your text over a virtual serial port. A helper inside Linux writes <code>hello.c</code>. Bash runs GCC and then <code>./hello</code> if compilation succeeds. The helper sends output and errors back to the page.</p>
-  <p>To see this yourself, open your browser’s Network panel before starting and look for <code>v86.wasm</code>, the core used by v64. In Bash, try <code>uname -m</code> and <code>gcc -dumpmachine</code> to compare the guest architecture with the compiler target.</p>
+  <p>To see this yourself, open your browser’s Network panel before the first start and look for <code>v86.wasm</code>, the core used by v64. In Bash, try <code>uname -m</code> and <code>gcc -dumpmachine</code> to compare the guest architecture with the compiler target.</p>
 </details>
-<details><summary>Source, checksums and acknowledgements</summary>
-<p>The Pages download above expands to the complete rc.4 source tar. Run <code>gzip -dk complete-corresponding-source.tar.gz</code> and check the resulting tar using <code>sha256sum</code>.</p>
-<p>SHA-256 <code>9979ae93bf509671d94be769a554af8a1d70cc9c28f0adfc15f3e3780a6a7e08</code></p>
-<p><a href="https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-corresponding-source.tar">Uncompressed source (779 MiB)</a> · <a href="https://github.com/snowch-labs/course-and-lab-shared/releases/download/v0.1.0-rc.4/complete-offline-release.tar">Offline bundle with source (1.03 GiB)</a> · <a href="site/terms.html">Licence texts</a> · <a href="site/NOTICE.txt">Notices</a> · <a href="site/SHA256SUMS">Runtime hashes</a></p>
-<p>For the full offline layout use the bundle. This demo uses its C development profile and serves packed disk blocks once. <a href="../licence-compliance-and-remediation.html#report-a-concern">Report a problem or missing source</a>.</p>
+<details class="source-details">
+<summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
+<section id="source-and-licences" tabindex="-1" aria-labelledby="source-and-licences-title">
+<div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.2">
+<p>Linux and its compilers run in runtime-linux v0.2.0-rc.2.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.2/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.2/complete-corresponding-source.tar.gz">complete-corresponding-source.tar.gz</a>, 790,303,732 bytes (790 MB). SHA-256 <code>ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.2/supplement-source.tar">supplement-source.tar</a>, 1,925,120 bytes (1.9 MB). SHA-256 <code>4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.2/supplement-README.md">supplement-README.md</a>, 9,573 bytes (9.6 KB). SHA-256 <code>411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.2/runtime-linux-source.tar.gz">runtime-linux-source.tar.gz</a>, 206,856 bytes (207 KB). SHA-256 <code>5c2c5a593969e88b32012160fe25d11448e57be7e1f43607b6b4fece44aa6dbd</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.2">runtime-linux v0.2.0-rc.2 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
 <p>The supplied Kerberos ksu sources include software developed by the University of Southern California.
 This product includes software developed by the University of California, Berkeley and its contributors.
 This product includes software developed by the NetBSD Foundation, Inc. and its contributors.
@@ -78,6 +92,18 @@ This product includes software developed by Bill Paul.
 This product includes software developed by Computing Services at Carnegie Mellon University (http://www.cmu.edu/computing/).
 The library contains software derived from the RSA Data Security, Inc. MD5 Message-Digest Algorithm.
 This product includes software developed by Kungliga Tekniska Högskolan and its contributors.</p>
+<p class="source-links"><span>This page:</span> <a href="../licence.txt">MIT licence</a> <a href="./shell/header-controls.LICENSE.txt">Material Symbols licence (Apache-2.0)</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/tree/main/pages">Page source</a></p>
+</section>
+</details>
+<details class="earlier-runtime">
+<summary>Earlier runtime: shared v0.1.0-rc.4</summary>
+<p>This page used shared v0.1.0-rc.4 before. It no longer loads that runtime, but this site still serves its files, with their notices and complete source.</p>
+<ul>
+<li><a href="site/index.html">Notices, licences and build instructions for rc.4</a></li>
+<li><a download href="complete-corresponding-source.tar.gz">Complete rc.4 source (.tar.gz, about 754 MiB)</a>. It expands to a tar with SHA-256 <code>9979ae93bf509671d94be769a554af8a1d70cc9c28f0adfc15f3e3780a6a7e08</code></li>
+<li><a href="https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4">shared v0.1.0-rc.4 release, with its source and offline bundle</a></li>
+<li><a href="../licence-compliance-and-remediation.html#report-a-concern">Report a problem or missing source</a></li>
+</ul>
 </details>
 </main>
 <footer><a href="../">Snowch Labs</a><a href="../licence.txt">Interface licence</a><a href="https://github.com/snowch-labs/course-and-lab-shared/tree/main/pages">Site source</a></footer>

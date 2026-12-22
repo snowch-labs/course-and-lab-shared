@@ -44,7 +44,7 @@ def present_notices(runtime):
     # Only the Pages index and navigation change. Keep every terms.sha256 input intact.
     head = ('<meta name="viewport" content="width=device-width, initial-scale=1">'
             '<link rel="stylesheet" href="../../style.css">')
-    nav = '<body class="notices"><p><a href="../">← Browser Linux rc.4</a></p>'
+    nav = '<body class="notices"><p><a href="../">← Linux demo</a></p>'
     index = runtime/'index.html'
     html = index.read_text().replace('<title>', head+'<title>', 1)
     index.write_text(html.replace('<h1>', nav+'<h1>', 1).replace(
