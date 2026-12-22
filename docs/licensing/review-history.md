@@ -2404,10 +2404,10 @@ review was run for this entry. It is not a legal opinion.
 ## 2026-12-22 · Retirement of shared rc.6 to rc.12 prepared
 
 **What changed.** Records only. No file has been removed. The [decisions](decisions.md#retirement-of-rc6-to-rc12)
-now list what comes down: the four `c-foundry-offline.tar` files on
+first listed four files that come down: the `c-foundry-offline.tar` files on
 shared `v0.1.0-rc.6`, `v0.1.0-rc.7`, `v0.1.0-rc.8` and `v0.1.0-rc.12`,
-4,387,921,920 bytes in all. The release source files, everything of
-rc.4, and the rc.1 and rc.2 corrections stay.
+4,387,921,920 bytes in all. Three more were added the same day (below).
+The release source files, everything of rc.4, and the rc.1 and rc.2 corrections stay.
 
 **Why now.** The C Foundry course went live on `runtime-linux-v0.2.0-rc.1`
 on 2026-12-22, and the owner confirmed it on a tablet and a phone. The
@@ -2446,21 +2446,34 @@ separate file. It could not open the live Pages sites and did not check
 attestation signatures. The four fixes were applied in the same pull
 request: correct decision 50 on source, make the retired line on each
 release a required step, check the source files just before the removal,
-and record the review here. The reviewer has not read the fixed text.
-The review is not a legal opinion.
+and record the review here. The recheck below read the fixed text. The
+review is not a legal opinion.
 
 **Added the same day.** The owner decided that the offline bundles of
 `v0.1.0-rc.9`, `v0.1.0-rc.10` and `v0.1.0-rc.11` come down in the same
 step, 3,291,688,960 bytes, with their source kept. That makes seven
 bundles, 7,679,610,880 bytes. The licensing review had recommended this
-and had checked those files, but it has not read the added text.
+and had checked those files. The recheck below read the added text.
 
 - All seven source files were downloaded in full without signing in on
   2026-12-22. Each matched its size and SHA-256.
 - The main branches of the project's shared, runtime, course and sandbox
   repositories were searched again. No workflow there downloads the
   three added bundles.
-- The checks of the open draft C Foundry #17, a design spike, download
-  the rc.9 bundle. That job fails once the bundle is gone.
+- The design spike C Foundry #17, closed without merging on 2026-12-22,
+  also downloaded the rc.9 bundle. Its checks would fail if someone ran
+  them again.
+
+**Licensing recheck.** An automated recheck read this change at 05cf807
+on 2026-12-22. Its result: safe to proceed, with three text corrections.
+They are a link split by a line break, C Foundry #17 still described as
+open, and text that said the reviewer had not read the fixes. All three
+were made in the same pull request. The recheck asked for no further
+licensing review if nothing else changes. It confirmed the four earlier
+fixes, all seven bundle sizes and digests, and the owner's steps. It
+downloaded all seven source files without signing in. Each matched, and
+each holds `OFFLINE.md`. It did not check the live Pages sites,
+attestation signatures or use outside the project. It is not a legal
+opinion.
 
 **Pending.** The owner removes the files by hand after the merge.

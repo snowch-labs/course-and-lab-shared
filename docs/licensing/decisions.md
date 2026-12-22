@@ -674,18 +674,18 @@ The owner decided two points on 2026-12-22:
   They are superseded too, so their bundles come down in the same step
   and their source stays.
 
-One open draft still downloads a bundle on the list. The checks of
-[C Foundry #17](https://github.com/snowch-labs/c-foundry/pull/17), a
-design spike, fetch the rc.9 bundle. That job fails once the bundle is
-gone. No workflow on a main branch downloads rc.9, rc.10 or rc.11.
+The design spike
+[C Foundry #17](https://github.com/snowch-labs/c-foundry/pull/17), closed
+without merging on 2026-12-22, also downloaded the rc.9 bundle. Its
+checks would fail if someone ran them again. No workflow on a main branch downloads rc.9, rc.10 or rc.11.
 
 **What remains owed after the bundles come down.** The project makes no
 written offer ([above](#runtime-releases)). Its own records leave three
 duties: keep the release source, which is a practice and adds no promise
 beyond the licences; keep the rc.1 and rc.2 corrections; and keep the
-rc.4 operator commitment in [source-distribution.md](source-distribution
-.md#operator-commitment-and-evidence). The rc.4 source also answers for
-binaries still served. The reporting route stays open to earlier
+rc.4 operator commitment in
+[source-distribution.md](source-distribution.md#operator-commitment-and-evidence).
+The rc.4 source also answers for binaries still served. The reporting route stays open to earlier
 recipients. The published notes of rc.6 and rc.7 invite people to
 "request source", with no time limit. While the source files stay
 public, the project can meet such a request. Whether such an invitation
@@ -697,8 +697,9 @@ Before the owner removes a file:
 - C Foundry's `main` can no longer deploy a shared release.
 - An independent licensing review has checked this retirement. One did on
   2026-12-22 ([review history](review-history.md)). It recommended
-  adding rc.9, rc.10 and rc.11 and checked their files. It has not read
-  the text that adds them.
+  adding rc.9, rc.10 and rc.11. A recheck the same day read the text that
+  adds them and found it safe to proceed. Both were automated and are not
+  a legal opinion.
 - Just before the removal, each release's `c-foundry-source.tar` still
   downloads anonymously with the right size, and with the SHA-256 in its
   release notes.
