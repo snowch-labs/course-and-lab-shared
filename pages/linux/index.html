@@ -24,7 +24,7 @@
 <p class="safety-note"><strong>Use trusted code only.</strong> <strong>Keep secrets out of the guest.</strong></p>
 <div class="launch"><button id="start" disabled>Start Linux</button><button id="stop" disabled>Stop and reset</button></div>
 <div id="feedback">
-  <div role="status" aria-atomic="true"><strong id="status">Ready to start</strong><span id="reason"></span></div>
+  <div role="status" aria-atomic="true"><strong id="status">Loading the page…</strong><span id="reason">If this does not change, reload the page.</span></div>
   <div id="elapsed"></div>
   <details id="diagnostics" hidden><summary>Technical details</summary><code id="detail"></code></details>
 </div>
@@ -49,11 +49,11 @@ int main(void) {
 <h2><label for="command">Bash</label></h2>
 <div id="past" hidden>Previous output · editor changed</div>
 <pre id="log" role="log" aria-label="Terminal output" tabindex="0">Start Linux to open a session.</pre>
-<form><span aria-hidden="true">$</span><input id="command" maxlength="2048" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="uname -a" disabled><button id="send" disabled>Run</button></form>
+<p id="limits">A command or program stops after 60 seconds, and GCC after 120. Ctrl+C does not work here. <strong>Stop and reset</strong> ends it at once, but clears the files in Linux.</p>
+<form><span aria-hidden="true">$</span><input id="command" aria-describedby="limits" maxlength="2048" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="uname -a" disabled><button id="send" disabled>Run</button></form>
 </section>
 </div>
 <p>Each command starts a fresh Bash process in <code>/tmp/lab</code>. Files stay between commands. Try <code>ls -l</code> or <code>cat hello.c</code> after compiling. Tap ↑ or ↓ to recall commands. Tap Tab after a simple command or filename prefix, such as <code>cat hel</code> after compiling. Tap a match if several appear. On a keyboard use Alt+/ for completion and Tab to move focus. On short screens, More shows shell symbols and Clear. Back restores history and Tab. Expand fills the screen with Bash.</p>
-<p>A command or program stops after 60 seconds. This runtime cannot interrupt one sooner with Ctrl+C. <strong>Stop and reset</strong> ends it at once, but it also stops Linux and clears its files.</p>
 <p><strong>Try a prediction.</strong> After a successful build, edit the greeting without compiling again. What will <code>./hello</code> print? Check it in Bash, then compile again.</p>
 <details class="architecture">
 <summary>How Linux runs in this tab</summary>

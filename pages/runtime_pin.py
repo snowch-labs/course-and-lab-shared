@@ -39,6 +39,7 @@ from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 import html
 import html.parser
+import http.client
 import json
 import os
 from pathlib import Path
@@ -196,11 +197,67 @@ def request(url, *, method='GET', headers=None, follow=True, token=None):
             if error.code not in (429, 500, 502, 503, 504) or attempt == TRIES:
                 raise
             wait = retry_wait(error, attempt)
-        except (urllib.error.URLError, TimeoutError):
+        except (OSError, http.client.HTTPException):
             if attempt == TRIES:
                 raise
             wait = 5 * attempt
         time.sleep(wait)
+
+
+class CutShort(OSError):
+    """A download ended before the server's stated length, or the connection
+    broke during it. This says nothing about the file."""
+
+
+def pieces(response):
+    """The body in pieces. Raises CutShort when it does not arrive whole."""
+    length, count = response.headers.get('Content-Length'), 0
+    try:
+        while chunk := response.read(1 << 20):
+            count += len(chunk)
+            yield chunk
+    except (http.client.HTTPException, OSError) as error:
+        raise CutShort(f'the connection broke after {count} bytes') from error
+    if length and length.isdigit() and count < int(length):
+        raise CutShort(f'the connection ended after {count} of {length} bytes')
+
+
+def whole(url, read, **options):
+    """read(response) for url, asked again from the start when the download is
+    cut short. A complete file with other bytes is never asked for again."""
+    for attempt in range(1, TRIES + 1):
+        response = request(url, **options)
+        try:
+            return read(response)
+        except CutShort as error:
+            if attempt == TRIES:
+                raise CutShort(f'the download of {url} was cut short {TRIES} times ({error})') from error
+        finally:
+            response.close()
+        time.sleep(5 * attempt)
+
+
+def measure(url, size, out=None):
+    """(bytes, SHA-256) of a large file, written to out if given. It stops
+    reading once the file is larger than size."""
+    def read(response):
+        hasher, count = sha256(), 0
+        if out:
+            out.seek(0)
+            out.truncate()
+        for chunk in pieces(response):
+            hasher.update(chunk)
+            count += len(chunk)
+            if out:
+                out.write(chunk)
+            if count > size:
+                break
+        return count, hasher.hexdigest()
+    return whole(url, read)
+
+
+def small(url, **options):
+    return whole(url, read_limited, **options)
 
 
 def read_limited(response, limit=None):
@@ -208,8 +265,10 @@ def read_limited(response, limit=None):
     limit = MAX_LIST if limit is None else limit
     length = response.headers.get('Content-Length')
     require(not (length and length.isdigit() and int(length) > limit), response.geturl() + ' is too large')
-    data = response.read(limit + 1)
-    require(len(data) <= limit, response.geturl() + ' is too large')
+    data = b''
+    for chunk in pieces(response):
+        data += chunk
+        require(len(data) <= limit, response.geturl() + ' is too large')
     return data
 
 
@@ -221,7 +280,7 @@ def fetch_lists(pin, directory):
     directory.mkdir(parents=True, exist_ok=True)
     for name in ('inventory.json', 'SHA256SUMS'):
         if not (directory / name).exists():
-            (directory / name).write_bytes(read_limited(request(download + name)))
+            (directory / name).write_bytes(small(download + name))
     return rows_from(pin, directory)
 
 
@@ -232,7 +291,7 @@ def fetch_release(pin, directory):
     api_headers = {'Accept': 'application/vnd.github+json'}
 
     def api_json(url):
-        return json.loads(read_limited(request(url, headers=api_headers, token=token)))
+        return json.loads(small(url, headers=api_headers, token=token))
 
     release = api_json(api + '/releases/tags/' + urllib.parse.quote(pin['tag']))
     require(release.get('prerelease') is True and release.get('draft') is False,
@@ -244,8 +303,8 @@ def fetch_release(pin, directory):
         target = api_json(target['url'])['object']
     require(target['type'] == 'commit' and target['sha'] == pin['commit'], 'The tag does not point at the pinned commit')
     # The reporting route on the page must be the runtime's own.
-    site = json.loads(read_limited(request('https://raw.githubusercontent.com/' + pin['repository'] + '/' +
-                                           pin['commit'] + '/release/site.json')))
+    site = json.loads(small('https://raw.githubusercontent.com/' + pin['repository'] + '/' +
+                            pin['commit'] + '/release/site.json'))
     require(site.get('report') == RUNTIMES[pin['repository']]['report'], 'The reporting route differs from the runtime\'s')
     rows = fetch_lists(pin, directory)
     print(f"Release {pin['tag']} at {pin['commit']}: prerelease, inventory SHA-256 {pin['inventory_sha256']},",
@@ -267,9 +326,11 @@ def check_pages(pin, rows, workers=8):
         url = pin['runtime_url'] + path
         try:
             # No Accept-Encoding: the server sends the stored bytes.
-            body = request(url, follow=False).read()
+            body = whole(url, lambda response: b''.join(pieces(response)), follow=False)
         except urllib.error.HTTPError as error:
             return f'{path}: HTTP {error.code} {error.reason}'
+        except CutShort as error:
+            return f'{path}: {error}. The file was not compared.'
         if len(body) != size or sha256(body).hexdigest() != digest:
             return f'{path}: {len(body)} bytes, not the listed bytes'
         return None
@@ -283,12 +344,7 @@ def check_sources(rows, full=False):
     """Check 4, sources, anonymously. By size, or the whole file by SHA-256."""
     for url, name, size, digest in rows['sources']:
         if full:
-            hasher, count = sha256(), 0
-            with request(url) as response:
-                while chunk := response.read(1 << 20):
-                    hasher.update(chunk)
-                    count += len(chunk)
-            require(count == size and hasher.hexdigest() == digest, f'{name}: not the listed bytes')
+            require(measure(url, size) == (size, digest), f'{name}: not the listed bytes')
             print(f'{name}: {size} bytes, SHA-256 {digest}, downloaded in full')
             continue
         total = None
@@ -390,9 +446,9 @@ def load_archive(pin, script=SCRIPT):
 def check_archive(pin, script=SCRIPT):
     """The archive's size and digest are those GitHub lists for the file."""
     url, size, digest = load_archive(pin, script)
-    release = json.loads(read_limited(request('https://' + API_HOST + '/repos/' + pin['repository'] + '/releases/tags/' +
-                                              urllib.parse.quote(pin['tag']), headers={'Accept': 'application/vnd.github+json'},
-                                              token=os.environ.get('GH_TOKEN') or os.environ.get('GITHUB_TOKEN'))))
+    release = json.loads(small('https://' + API_HOST + '/repos/' + pin['repository'] + '/releases/tags/' +
+                               urllib.parse.quote(pin['tag']), headers={'Accept': 'application/vnd.github+json'},
+                               token=os.environ.get('GH_TOKEN') or os.environ.get('GITHUB_TOKEN')))
     asset = next((row for row in release['assets'] if row['browser_download_url'] == url), None)
     require(asset and asset['size'] == size and asset.get('digest') == 'sha256:' + digest,
             f'{script}: ARCHIVE has another size or SHA-256 than the published file')
@@ -436,13 +492,9 @@ def fetch_runtime(pin, directory, script=SCRIPT):
         url, size, digest = load_archive(pin, script)
         archive = directory / 'offline.tar.part'
         try:
-            hasher, count = sha256(), 0
-            with request(url) as response, archive.open('wb') as out:
-                while (chunk := response.read(1 << 20)) and count <= size:
-                    hasher.update(chunk)
-                    count += len(chunk)
-                    out.write(chunk)
-            require(count == size and hasher.hexdigest() == digest, 'The offline archive is not the published file')
+            with archive.open('wb') as out:
+                got = measure(url, size, out)
+            require(got == (size, digest), 'The offline archive is not the published file')
             unpack(archive, pin['tag'] + '/', folder + '/', directory)
         finally:
             archive.unlink(missing_ok=True)
@@ -651,7 +703,9 @@ def cli(argv):
         main(argv)
     except urllib.error.HTTPError as error:
         raise SystemExit(f'Check failed: HTTP {error.code} {error.reason} from {error.url}')
-    except (urllib.error.URLError, TimeoutError, OSError) as error:
+    except CutShort as error:
+        raise SystemExit(f'Check not finished: {error}. The file was not compared, so this is no sign of a changed file. Run the check again.')
+    except (OSError, http.client.HTTPException) as error:
         raise SystemExit(f'Check failed: no answer ({getattr(error, "reason", error)}). This is transient; try again later.')
     except (ValueError, KeyError, TypeError) as error:
         raise SystemExit('Check failed: ' + str(error))

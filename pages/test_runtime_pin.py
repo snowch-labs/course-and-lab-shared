@@ -140,11 +140,55 @@ class Archive(unittest.TestCase):
         good = {folder + name: data for name, data in FILES.items()}
         self.unpack({**good, TAG + '/sources/source.tar.gz': SOURCE})
         name = folder + 'frame.html'
-        for change in ({name: b'changed'}, {folder + 'extra': b'x'}, {name: None}, {folder + '../../../up': b'x'}):
+        same_length = b'X' + FILES['frame.html'][1:]
+        for change in ({name: b'changed'}, {name: same_length}, {folder + 'extra': b'x'}, {name: None}, {folder + '../../../up': b'x'}):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 self.unpack({**good, **change})
         with self.assertRaises(ValueError):
             self.unpack({k: v for k, v in good.items() if k != name})
+
+    def published(self, temp):
+        """An offline archive, and a script that names it."""
+        path, folder = Path(temp) / 'offline.tar', TAG + '/runtime-linux/v0.2.0-rc.1/'
+        with tarfile.open(path, 'w') as tar:
+            for name, data in FILES.items():
+                item = tarfile.TarInfo(folder + name)
+                item.size = len(data)
+                tar.addfile(item, io.BytesIO(data))
+        data, script = path.read_bytes(), Path(temp) / 'linux.mjs'
+        url = DOWNLOAD + TAG + '-offline.tar'
+        script.write_text(f"const ARCHIVE = {{\n  url: '{url}',\n  size: {len(data)},\n  sha256: '{sha(data)}',\n}};")
+        return url, data, script
+
+    def test_the_test_runtime_comes_from_the_named_archive(self):
+        with tempfile.TemporaryDirectory() as temp:
+            url, data, script = self.published(temp)
+            # Another build of the same files: same size and members, other bytes.
+            other = data[:-1] + b'x'
+            for body, message in ((data, None), (other, 'not the published file'), (data + b'x', 'not the published file')):
+                routes = {url: body, DOWNLOAD + 'inventory.json': inventory(), DOWNLOAD + 'SHA256SUMS': sums().encode()}
+                with self.subTest(message=message), tempfile.TemporaryDirectory() as out, \
+                        mock.patch.object(runtime_pin, 'request', side_effect=lambda url, **_: Response(url, routes[url])):
+                    if message:
+                        with self.assertRaisesRegex(ValueError, message):
+                            runtime_pin.fetch_runtime(pin(), out, script)
+                    else:
+                        runtime_pin.fetch_runtime(pin(), out, script)
+                    self.assertFalse((Path(out) / 'offline.tar.part').exists())
+
+    def test_app_status_names_the_published_bytes(self):
+        with tempfile.TemporaryDirectory() as temp:
+            url, data, script = self.published(temp)
+            good = {'browser_download_url': url, 'size': len(data), 'digest': 'sha256:' + sha(data)}
+            for change in ({}, {'digest': 'sha256:' + '0' * 64}, {'digest': None}, {'size': 1}):
+                body = json.dumps({'assets': [{**good, **change}]}).encode()
+                with self.subTest(change=change), \
+                        mock.patch.object(runtime_pin, 'request', side_effect=lambda url, **_: Response(url, body)):
+                    if change:
+                        with self.assertRaisesRegex(ValueError, 'another size or SHA-256'):
+                            runtime_pin.check_archive(pin(), script)
+                    else:
+                        runtime_pin.check_archive(pin(), script)
 
 
 class Inventory(unittest.TestCase):
@@ -199,7 +243,9 @@ class Server:
     """Serves FILES under /runtime-linux/v0.2.0-rc.1/ and SOURCE at /source.tar.gz.
 
     overrides[path] may be other bytes, ('redirect', location) or
-    ('fail', times, status, retry_after): fail that many times, then serve."""
+    ('fail', times, status, retry_after): fail that many times, then serve.
+    ('cut', times) sends half the bytes and ('drop', times) sends no answer
+    that many times, then serves."""
     def __init__(self, refuse_head=False):
         files = {'/runtime-linux/v0.2.0-rc.1/' + k: v for k, v in FILES.items()}
         files['/source.tar.gz'] = SOURCE
@@ -238,6 +284,13 @@ class Server:
                     self.send_header('Content-Length', '0')
                     self.end_headers()
                     return
+                cut = False
+                if isinstance(override, tuple) and override[0] in ('cut', 'drop') and override[1] > 0:
+                    outer.overrides[self.path] = (override[0], override[1] - 1)
+                    self.close_connection = True
+                    if override[0] == 'drop':
+                        return
+                    cut = True
                 data = override if isinstance(override, bytes) else outer.files.get(self.path)
                 if data is None:
                     self.send_response(404)
@@ -253,7 +306,7 @@ class Server:
                 self.send_header('Content-Length', str(len(data)))
                 self.end_headers()
                 if body:
-                    self.wfile.write(data)
+                    self.wfile.write(data[:len(data) // 2] if cut else data)
 
         self.server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
         self.base = f'http://127.0.0.1:{self.server.server_address[1]}'
@@ -318,6 +371,49 @@ class Network(unittest.TestCase):
         self.assertEqual([c.args[0] for c in self.sleep.call_args_list], [3, 3])
         server.overrides['/source.tar.gz'] = ('fail', 1, 429, None)
         runtime_pin.check_sources(rows)
+
+    def test_a_network_error_is_tried_again(self):
+        runtime_pin.TRIES = self.default_tries
+        server, _, _ = self.serve()
+        server.overrides[FRAME] = ('drop', 2)
+        self.assertEqual(runtime_pin.request(server.base + FRAME).read(), FILES['frame.html'])
+        self.assertEqual([c.args[0] for c in self.sleep.call_args_list], [5, 10])
+        for error in (urllib.error.URLError('no route'), TimeoutError()):
+            opener = mock.Mock(**{'open.side_effect': error})
+            with self.subTest(error=error), mock.patch.object(runtime_pin, 'opener', return_value=opener), \
+                    self.assertRaises(type(error)):
+                runtime_pin.request('https://x/y')
+            self.assertEqual(opener.open.call_count, runtime_pin.TRIES)
+
+    def test_a_download_cut_short_is_tried_again(self):
+        runtime_pin.TRIES = self.default_tries
+        server, entry, rows = self.serve()
+        server.overrides[FRAME] = ('cut', 2)
+        runtime_pin.check_pages(entry, rows, workers=2)
+        self.assertEqual(len([s for s in server.seen if s[0] == FRAME]), 3)
+        server.overrides['/source.tar.gz'] = ('cut', 2)
+        runtime_pin.check_sources(rows, full=True)
+        server.overrides[FRAME] = ('cut', 1)
+        self.assertEqual(runtime_pin.small(server.base + FRAME), FILES['frame.html'])
+
+    def test_a_download_that_stays_short_does_not_read_as_a_changed_file(self):
+        runtime_pin.TRIES = 2
+        server, entry, rows = self.serve()
+        server.overrides[FRAME] = server.overrides['/source.tar.gz'] = ('cut', 100)
+        with self.assertRaisesRegex(ValueError, 'cut short 2 times.*was not compared') as raised:
+            runtime_pin.check_pages(entry, rows, workers=2)
+        self.assertNotIn('not the listed bytes', str(raised.exception))
+        for call in (lambda: runtime_pin.check_sources(rows, full=True), lambda: runtime_pin.small(server.base + FRAME)):
+            with self.assertRaisesRegex(runtime_pin.CutShort, 'cut short 2 times'):
+                call()
+
+    def test_a_whole_file_with_other_bytes_is_not_asked_for_again(self):
+        runtime_pin.TRIES = self.default_tries
+        server, _, rows = self.serve()
+        server.overrides['/source.tar.gz'] = b'x' * len(SOURCE)
+        with self.assertRaisesRegex(ValueError, 'not the listed bytes'):
+            runtime_pin.check_sources(rows, full=True)
+        self.assertEqual(len(server.seen), 1)
 
     def test_gives_up_and_does_not_retry_a_definite_answer(self):
         runtime_pin.TRIES = self.default_tries
@@ -501,6 +597,7 @@ class Cli(unittest.TestCase):
     def test_plain_messages(self):
         cases = {
             urllib.error.URLError('connection refused'): 'no answer',
+            runtime_pin.CutShort('the download was cut short'): 'no sign of a changed file',
             urllib.error.HTTPError('https://x/y', 404, 'Not Found', {}, None): 'HTTP 404',
             ValueError('The tag is not a published prerelease'): 'Check failed: The tag',
         }

@@ -36,12 +36,18 @@ Both the site and the lab include that notice. No fonts, analytics, test depende
 The demo at `linux/` is a consumer under the [runtime release contract](../docs/design/runtime-release-contract.md).
 [runtime.json](../runtime.json) pins one runtime-linux release by tag, commit and inventory SHA-256.
 The build copies it to the site root. The page opens that release's own frame, on runtime-linux's
-Pages site, through the [shared shell](../platform/shell/README.md). This site holds no file of the pinned runtime.
-The shell files it uses are copied unchanged to `linux/shell/`.
+Pages site, through the [shared shell](../platform/shell/README.md). The demo loads it from there,
+not from this site. The older runtime below shares most of its files.
+
+The demo's scripts and styles, with unchanged copies of the shell files it uses, go into one folder,
+`linux/<version>/`. The build names it after their content. Browsers keep these files for 10 minutes, so
+with fixed addresses a reload after a deploy could run the new page with the old script.
 
 [runtime_pin.py](runtime_pin.py) runs the contract's course checks. The
 [demo runtime workflow](../.github/workflows/demo-runtime.yml) runs them on each pull request, weekly, and
-before each deploy. Weekly and before a deploy it downloads every source file in full.
+before each deploy. Weekly and before a deploy it downloads every source file in full. A download that is
+cut short is tried again, five times in all. "Cut short" in its message means the file was not compared.
+"Not the listed bytes" means a complete file differs.
 
 check.py downloads the pinned release's offline archive (1.1 GB), checks it and unpacks the version
 folder beside the site for the browser test. [serve.cjs](serve.cjs) serves both on one local HTTPS

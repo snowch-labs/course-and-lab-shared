@@ -3,6 +3,7 @@
 //   node pages/linux-test.cjs --live                 the deployed site
 // RUNTIME_DIR holds runtime-linux/<version>/, as runtime_pin.py runtime writes it.
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
 const {SITE, serve, launch} = require('./serve.cjs');
 
@@ -46,6 +47,11 @@ const demo = SITE + 'linux/';
     await page.locator('.linux-link').click();
     assert.equal(page.url(), demo);
     await page.locator('#app-status-open:enabled').waitFor();
+    // Every script and style has an address that changes with its content.
+    const files = await page.evaluate(() => performance.getEntriesByType('resource').map(entry => entry.name));
+    const addressed = files.filter(url => /\.(css|m?js)(\?|$)/.test(url));
+    assert(addressed.length > 15, 'Scripts and styles are listed');
+    assert.deepEqual(addressed.filter(url => !/\/linux\/[0-9a-f]{12}\/|\/style\.css\?v=[0-9a-f]{12}$/.test(url)), []);
     await page.locator('#runtime-status').waitFor({state: 'attached'});
     assert(!requests.some(url => url.includes(RUNTIME)), 'The page loads no runtime file before it is asked to');
     assert(!requests.some(url => url.includes('/linux/site/') || url.endsWith('.tar.gz')), 'The page loads nothing of rc.4');
@@ -245,8 +251,24 @@ const demo = SITE + 'linux/';
 
     // A program that never ends stops at the limit, and Linux keeps its files.
     await page.fill('#code', 'int main(void) { for (;;) {} }');
+    const stopHint = 'Ctrl+C cannot stop this. Wait for the time limit, or use Stop and reset.';
+    const message = page.locator('.terminal-message');
+    assert.match(await page.innerText('.shell #limits'), /Ctrl\+C does not work here/);
+    await page.keyboard.press('Control+c');
+    assert.notEqual(await message.textContent(), stopHint, 'No hint while nothing runs');
     await page.click('#compile');
-    assert.match(await settled(), /Stopped: the time limit is 60 seconds/);
+    await page.waitForFunction(() => document.querySelector('#status').textContent === 'Compiling and running…');
+    await page.keyboard.press('Control+c');
+    assert.equal(await message.textContent(), stopHint);
+    assert(await message.isVisible());
+    assert.match(await settled(), /Stopped: the time limit is 60 seconds\.\s*$/);
+    assert.equal(await message.textContent(), '');
+    // Other endings say what they mean. A quick exit 124 is not the time limit.
+    assert.match(await command('exit 124'), /Exit status 124\s*$/);
+    await page.fill('#code', 'int main(void) { *(volatile int *)0 = 1; }');
+    await page.click('#compile');
+    assert.match(await settled(), /Exit status 139\. This usually means the program crashed/);
+    assert.match(await command('yes | head -c 200000'), /Exit status 153\. This usually means the program was stopped because it wrote more than 48 KB\.\s*$/);
     assert.match(await command('ls hello.c'), /ls hello\.c\nhello\.c/);
 
     // The runner panel and App status carry the block's link, and App status its files.
@@ -325,6 +347,58 @@ const demo = SITE + 'linux/';
       assert(await page.isVisible('#diagnostics'));
       assert.equal(await page.innerText('#start'), 'Try again');
     });
+    // With short limits: GCC's own limit has its own words, and so does a program that ignores the signal.
+    const script = `/course-and-lab-shared/linux/${fs.readdirSync(path.join(process.argv[2], 'linux')).find(name => /^[0-9a-f]{12}$/.test(name))}/linux.mjs`;
+    const short = fs.readFileSync(path.join(process.argv[2], script.replace('/course-and-lab-shared/', '')), 'utf8')
+      .replace('LIMIT = 60, GCC_LIMIT = 120', 'LIMIT = 3, GCC_LIMIT = 5');
+    assert(short.includes('GCC_LIMIT = 5'));
+    await failing('time limits', [[script, (request, response) => {
+      response.writeHead(200, {'content-type': 'text/javascript'}); response.end(short); }]], async page => {
+      await page.waitForFunction(() => document.querySelector('#status').dataset.state === 'ready', null, {timeout: 200000});
+      await page.locator('[data-intro-back]').click();
+      const result = async () => {
+        await page.waitForFunction(() => document.querySelector('#status').dataset.state === 'ready', null, {timeout: 100000});
+        return page.innerText('#log');
+      };
+      await page.fill('#command', `trap '' TERM; while :; do :; done`);
+      await page.press('#command', 'Enter');
+      assert.match(await result(), /Stopped: the time limit is 3 seconds\. It ignored the first signal to stop, so Linux ended it\.\s*$/);
+      const slow = Array.from({length: 21}, (_, i) => `#define X${i + 1} X${i} X${i}`).join('\n');
+      await page.fill('#code', `#define X0 ;\n${slow}\nint main(void) { X21 }`);
+      await page.click('#compile');
+      assert.match(await result(), /Stopped: the time limit for GCC is 5 seconds\.\s*$/);
+    });
+    // A visitor who has the previous deploy's page and script cached reloads after a deploy.
+    {
+      const context = await browser.newContext(), page = await context.newPage();
+      const old = '/course-and-lab-shared/linux/linux.mjs', cached = {'cache-control': 'max-age=600'};
+      server.faults.set('/course-and-lab-shared/linux/', (request, response) => {
+        response.writeHead(200, {'content-type': 'text/html', ...cached});
+        response.end('<!doctype html><script type="module" src="./linux.mjs"></script>');
+      });
+      server.faults.set(old, (request, response) => {
+        response.writeHead(200, {'content-type': 'text/javascript', ...cached});
+        response.end('document.documentElement.dataset.old = "yes";');
+      });
+      await page.goto(demo);
+      await page.waitForFunction(() => document.documentElement.dataset.old);
+      server.faults.delete('/course-and-lab-shared/linux/');
+      await page.reload();
+      await page.locator('#start:enabled').waitFor({timeout: 10000});
+      assert.equal(await page.innerText('#status'), 'Ready to start');
+      server.faults.delete(old);
+      await context.close();
+      console.log('A reload after a deploy starts with the new files');
+    }
+    // Scripts that do not arrive: the page says what to do.
+    {
+      const context = await browser.newContext(), page = await context.newPage();
+      server.faults.set(script, answer(404));
+      await page.goto(demo);
+      assert.match(await page.innerText('#feedback'), /If this does not change, reload the page/);
+      server.faults.delete(script);
+      await context.close();
+    }
     let sent = 0;
     await failing('no fast start: Linux boots the long way', [[RUNTIME + 'prepared.gz', answer(404)]], async page => {
       page.context().on('requestfinished', async r => { sent += (await r.sizes().catch(() => null))?.responseBodySize ?? 0; });

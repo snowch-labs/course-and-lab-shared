@@ -210,9 +210,17 @@ deploy are not approved by a merge alone:
 Shared's demo page is a consumer from the merge that adds its
 `runtime.json` (section 8, step 6). From then on, merging to `main` also
 approves the deploy of shared's own Pages site, with the same two
-exceptions. Shared's legacy workflows keep the separate owner approval. Until
-the amendments in section 8 merge, every Pages deploy job waits on an
-owner approval in the `github-pages` environment.
+exceptions. That merge is itself the first such deploy, so the
+owner's yes to it covers the deploy too. Shared's legacy workflows keep
+the separate owner approval. Until 2026-12-22 this section also said that
+every Pages deploy waits for an owner approval until the amendments in
+section 8 merge. They have merged, so that no longer applies.
+
+Every deploy of a consumer waits for the check of its pinned runtime. If
+the runtime's source or site is down, that check fails, and it also
+blocks an urgent deploy, such as one that turns the runtime off. The owner
+then unpublishes the site instead
+([incident procedure](../licence-compliance-and-remediation.md#respond-to-a-report-or-failed-check)).
 
 ### Permissions
 
@@ -1010,13 +1018,14 @@ that can start or use the runtime carries one short "Source and
 licences" link, because the header is inert behind it. The first-start
 introduction appears at the first start in a browser, from the header
 or from a lesson's run control. It carries the block's links too, in one
-line that opens to them, so the source is named on screen the first time a
+line that opens to them, so the dialog names the source the first time a
 browser fetches the runtime. The owner decided on 2026-12-22 that this line
 is closed by default (decision 47, as amended).
 
 - The line is a `details` element. Its `summary` reads "Source and
-  licences" and is always visible in the dialog. It is never inside another
-  closed panel.
+  licences". The summary is in the dialog without opening anything. With
+  large text the reader may need to scroll to it. It is never hidden and
+  never inside another closed panel.
 - It opens without scripts, by keyboard and by screen reader.
 - Its content is complete and in the page while the line is closed: every
   link of the page's block, with the same addresses. A link to a file reads
@@ -1773,16 +1782,20 @@ Later on 2026-12-21 the owner decided:
     same reason: eleven links pushed a message of three sentences off the
     screen of a tablet.
     - The line is a `details` element whose `summary` reads "Source and
-      licences". The summary is always visible in the dialog, opens without
-      scripts, by keyboard and by screen reader, and is never inside another
-      closed panel. The complete list stays in the page while it is closed.
+      licences". The summary is in the dialog without opening anything. With
+      large text the reader may need to scroll to it. It opens without
+      scripts, by keyboard and by screen reader, and is never hidden and
+      never inside another closed panel. The complete list stays in the page
+      while it is closed. The owner agreed to this wording on 2026-12-22. It
+      replaces "always visible in the dialog", which was not true at 200%
+      text on a phone.
     - This replaces "The first-start introduction still shows them in full
       at the first download" in the basis above. The summary names the
-      source on screen at that moment, and one step opens the links. The
+      source in the dialog at that moment, and one step opens the links. The
       header link and the block on the page do not change, and they are
       what the basis rests on.
-    - A licensing review is requested before the first course release that
-      carries this. The question for it is in question 7 below.
+    - The licensing review of 2026-12-22 found the closed line enough for
+      the licences and asked for the wording above (question 7 below).
 48. Licence texts may match a runtime inventory row (section 5, "What
     a course never ships"). Proposed on 2026-12-21. The licensing
     recheck of that day found it safe. The owner confirmed it on
@@ -1929,7 +1942,7 @@ supplement source first (section 2, "Snapshot").
      licences" and opens to the full links, "clear directions next to
      the object code" under GPLv3 section 6(d)? Is it still equivalent
      access from the same place under GPLv2 section 3 and LGPL-2.1?
-   - Added on 2026-12-22, not yet reviewed: in the first-start
+   - Added on 2026-12-22: in the first-start
      introduction the links are now one closed line as well. Is a visible
      line that reads "Source and licences" and opens to the links enough at
      the first download, given the header link and the block on the page?
@@ -1949,6 +1962,15 @@ supplement source first (section 2, "Snapshot").
      outside or move inside; and source link placement's basis needed
      amending, which is done
      ([decisions](../licensing/decisions.md#collapsed-source-block)).
+   - The licensing review of 2026-12-22, made for shared's demo page, answered
+     the added question: yes. No licence text it found asks for an open
+     list. The support comes from the notices page beside the runtime
+     files, the header link and the block on the page. The line in the
+     dialog is extra. At 100% text the line was on screen when the dialog
+     opened. At 200% on a phone it was two to four screens further down,
+     so "always visible" was too strong. The owner chose to change the
+     words, not to move the line (decision 47, as amended). The review is
+     automated careful reading, not a legal opinion.
 8. The licence text exception (decision 48). Needs licensing recheck.
    - May a course ship a licence text with the same bytes as a
      runtime's `licence` row, as its own licence text or for

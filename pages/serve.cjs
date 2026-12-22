@@ -36,7 +36,7 @@ async function serve(folders) {
     let file = root && path.join(root, ...rest);
     if (file && pathname.endsWith('/')) file = path.join(file, 'index.html');
     const stat = file && (file + path.sep).startsWith(root + path.sep) && fs.statSync(file, {throwIfNoEntry: false});
-    if (!stat?.isFile()) { response.writeHead(404, {'content-type': 'text/html'}); return response.end('Not found'); }
+    if (!stat || !stat.isFile()) { response.writeHead(404, {'content-type': 'text/html'}); return response.end('Not found'); }
     response.writeHead(200, {'content-type': types[path.extname(file)] || 'application/octet-stream',
       'content-length': stat.size, 'cache-control': 'max-age=600'});
     if (request.method === 'HEAD') return response.end();

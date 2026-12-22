@@ -125,7 +125,8 @@ becomes a consumer under the contract.
 
 Note added on 2026-12-22. The [demo's move](#linux-demo-on-a-pinned-runtime)
 makes it a consumer, so from that merge this rule covers this
-repository's own Pages site. Its legacy workflows keep the separate
+repository's own Pages site. That merge also deploys, so the owner's yes to
+it covers this first deploy too. The site's legacy workflows keep the separate
 approval.
 
 **Offline copies.** On 2026-12-20 the owner decided how a learner saves
@@ -489,9 +490,13 @@ dialog says in three sentences that code runs on the learner's device. Its
 eleven source links took most of a tablet's screen.
 
 - The line is a `details` element whose `summary` reads "Source and
-  licences". The summary is always visible in the dialog and never inside
-  another closed panel. It opens without scripts, by keyboard and by screen
-  reader.
+  licences". The summary is in the dialog without opening anything. With
+  large text the reader may need to scroll to it. It is never hidden and
+  never inside another closed panel. It opens without scripts, by keyboard
+  and by screen reader. The owner agreed to this wording on 2026-12-22, on
+  the licensing reviewer's advice. It replaces "always visible in the
+  dialog". Someone who uses large text needs the runner's status first,
+  and the header link does not change.
 - Every link of the page's block stays in the page while the line is
   closed, with the same addresses. A link to a file reads as a plain label
   with the file name after it.
@@ -502,8 +507,8 @@ eleven source links took most of a tablet's screen.
   the dialog now names the source and is one step from the links. The
   header link beside the control that starts the runtime, and the block on
   the same page, do not change.
-- Not yet reviewed. A licensing review is requested before the first course
-  release that carries it.
+- The licensing review of 2026-12-22 found it enough for the licences
+  ([record](review-history.md)). It is not a legal opinion.
 
 ## Source links in v0.1.0-rc.10
 
@@ -677,6 +682,11 @@ on for as long as data arrives. rc.2 also keeps its files on the device,
 which the shared shell shows and can remove. The demo is a low-risk first
 place to use rc.2. The cost: runtime-linux hosts two versions at most, so
 while the demo and the course pin different ones, a third cannot be hosted.
+
+**If a deploy is urgent.** Each deploy waits for the check of the pinned
+runtime. If the runtime's source or site is down, that check also blocks a
+deploy that turns the demo off. The owner then unpublishes the site, as in
+the [incident procedure](../licence-compliance-and-remediation.md#respond-to-a-report-or-failed-check).
 
 **Before step 2.** rc.4 is not retired, and its conditions are those in
 [Retiring superseded versions](#retiring-superseded-versions) and in the

@@ -2611,7 +2611,7 @@ runtime. This site gains no runtime file. See the
   under Apache-2.0, with their licence file.
 - The introduction shows those links in one closed line, as the shared
   shell now builds it (entry above). This page would be the first public
-  one to carry that shell, so the review that entry asks for comes first.
+  one to carry that shell. The review below covers it.
 - The acknowledgements the page carried for rc.4 stay. The rc.2 notices
   hold the same ones.
 - A new workflow runs the contract's course checks on pull requests,
@@ -2632,8 +2632,29 @@ attestation is checked by the workflow, not in the working session.
 session. Firefox, Safari, a real phone and a screen reader were not
 tried. runtime-linux v0.2.0-rc.2 has not been confirmed on the owner's devices.
 
-**Licensing effect.** Not yet reviewed. An independent licensing review of
-this change is needed before the merge, and another before rc.4 leaves
-this site. This entry is not a legal opinion.
+**Licensing review.** An independent automated licensing review of
+2026-12-22 read this change at commit `3849026`
+([review](https://github.com/snowch-labs/course-and-lab-shared/pull/67#issuecomment-7955100423)).
+It found it safe to merge, with nothing to fix first. It is careful
+reading, not a legal opinion.
 
-**Pending.** The review, the owner's merge, which also deploys, and a check of the live demo.
+- The demo page's source block, links and warnings are correct and
+  complete for runtime-linux v0.2.0-rc.2. What the page says about shared
+  v0.1.0-rc.4 is enough while that is still served.
+- The closed "Source and licences" line in the first-start dialog is
+  enough for the licences. Its rule said "always visible", which was not
+  true at 200% text on a phone. The owner agreed on 2026-12-22 to change the
+  words ([collapsed source block](decisions.md#collapsed-source-block)).
+- Merge as approval is consistent with the owner's record. It asked to
+  record that the owner's yes covers this first deploy, what to do when an
+  urgent deploy is blocked, and to correct an old sentence in contract
+  section 1. All three are done in the same pull request.
+- "This site holds none of its files" was wrong: rc.4 shares most of its
+  files with runtime-linux v0.2.0-rc.2. The wording is corrected.
+- Still open: the weekly check of the served rc.4 source, the list of
+  consumers in runtime-linux, and a check that stops a removal of rc.4
+  without a recorded decision. rc.4's removal needs its own review.
+
+The changes made after `3849026` have not been reviewed yet.
+
+**Pending.** A short recheck of those changes, the owner's merge, which also deploys, and a check of the live demo.
