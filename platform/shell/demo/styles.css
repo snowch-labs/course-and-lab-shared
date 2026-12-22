@@ -4,9 +4,10 @@
 * { box-sizing: border-box; }
 body { margin:0; background:var(--page); color:var(--ink); font:16px/1.6 system-ui, sans-serif; }
 .site-header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 16px; border-bottom:1px solid var(--line); background:var(--paper); }
-.brand { color:var(--ink); font-weight:700; text-decoration:none; }
-.brand span { display:block; font-weight:400; font-size:.8rem; color:var(--muted); }
-.site-nav { display:flex; align-items:center; gap:4px; }
+.brand { display:inline-flex; align-items:center; gap:10px; min-height:48px; color:var(--ink); font-weight:700; text-decoration:none; }
+.brand > span { padding:2px 8px; border-radius:6px; background:var(--accent); color:var(--on-accent); font-family:ui-monospace, monospace; }
+.site-header small { color:var(--muted); }
+.site-nav { display:flex; align-items:center; gap:4px; margin-left:auto; }
 .course-navigation { padding:8px 16px; border-bottom:1px solid var(--line); }
 a { color:var(--accent); }
 main { max-width:760px; margin:auto; padding:16px; }

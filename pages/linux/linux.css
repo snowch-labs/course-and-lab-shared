@@ -85,10 +85,8 @@ main > details > summary { min-height:44px; display:list-item; padding:.6rem 0; 
 #source-and-licences { scroll-margin-top:1rem }
 #source-and-licences:focus { outline:3px solid var(--accent); outline-offset:4px }
 .source-links { display:flex; flex-wrap:wrap; align-items:center; gap:0 1rem }
-:is(.source-links,.source-files,.earlier-runtime li,.runner-sources,.runner-sources-link) a { display:inline-flex; align-items:center; min-height:44px }
+:is(.source-links,.source-files,.earlier-runtime li,.runner-sources-link) a { display:inline-flex; align-items:center; min-height:44px }
 .source-files code, .earlier-runtime code { overflow-wrap:anywhere }
-.runner-sources h3 { font-size:1rem; margin:16px 0 4px }
-.runner-sources ul { margin:0; padding-left:1.2rem }
 .runner-sources-link { border-top:1px solid var(--line); padding-top:6px }
 /* The expanded editor and terminal cover the page, so each carries the link to the source block. */
 .view-sources { display:none }

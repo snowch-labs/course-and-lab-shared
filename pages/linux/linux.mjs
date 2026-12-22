@@ -102,7 +102,7 @@ const runner = mountCodeRunner({
   editorSelector: '#code',
   runLabel: 'Compile and run',
   timeoutMs: START_LIMIT,
-  // A shell that builds the introduction's source links itself takes this option.
+  // The introduction carries the links of the Source and licences block.
   sources: true,
   // The recovery dialog calls this before it reloads the page.
   save: async () => sessionStorage.setItem(DRAFT, code.value),
@@ -352,35 +352,6 @@ const note = document.createElement('p');
 note.className = 'runner-setting-note runner-sources-link';
 note.append('Linux and GCC: ', sourceLink(''));
 el('code-runner-dialog').append(note);
-
-// The first-start introduction shows the source links while Linux downloads.
-// Newer shells build this list themselves (sources: true above).
-const intro = el('code-runner-intro-dialog');
-if (!intro.querySelector('[data-intro-sources]')) {
-  const sources = document.createElement('section');
-  sources.className = 'runner-sources';
-  sources.setAttribute('aria-labelledby', 'runner-intro-sources');
-  sources.innerHTML = '<h3 id="runner-intro-sources">Source and licences</h3><ul></ul>';
-  const links = [...block.querySelectorAll('.runtime-sources a[href]')].map(link => {
-    const copy = document.createElement('a');
-    copy.href = link.href;
-    copy.textContent = link.textContent;
-    const item = document.createElement('li');
-    item.append(copy);
-    sources.querySelector('ul').append(item);
-    return copy;
-  });
-  intro.append(sources);
-  // The shell moves Tab between its two buttons only. Take the links in too.
-  intro.addEventListener('keydown', event => {
-    if (event.key !== 'Tab') return;
-    const stops = [intro.querySelector('[data-intro-back]'), intro.querySelector('[data-intro-settings]'), ...links];
-    const at = stops.indexOf(document.activeElement);
-    event.preventDefault();
-    event.stopPropagation();
-    stops.at(event.shiftKey ? (at < 0 ? -1 : at - 1) : (at + 1) % stops.length).focus();
-  }, true);
-}
 
 // App status, with the runtime's own section: what this device keeps, saving,
 // removing, and the same source links.

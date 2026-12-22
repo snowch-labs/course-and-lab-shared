@@ -677,15 +677,19 @@ aria-describedby="runtime-size runtime-save-note">${escape(text.save)}</button>
 
   // One save of a version at a time across this site's tabs, where the
   // browser has locks, so two tabs never download the same files twice.
-  // Gives a function that lets go, or null when another tab holds it.
+  // Gives a function that lets go, or null when another tab holds it. What
+  // that function returns settles once the lock is really free.
   function claimSave() {
     const locks = globalThis.navigator?.locks;
     if (!locks || !state.base) return Promise.resolve(() => {});
     return new Promise(resolve => {
-      locks.request('lab-runtime-save ' + state.base, {ifAvailable: true}, held =>
-        held ? new Promise(release => resolve(release)) : resolve(null)).catch(() => resolve(() => {}));
+      const freed = locks.request('lab-runtime-save ' + state.base, {ifAvailable: true}, held =>
+        held ? new Promise(release => resolve(() => { release(); return freed; })) : resolve(null)).catch(() => resolve(() => {}));
     });
   }
+  // Settles once this tab's own resume() has let go of that lock, so a click on
+  // Save meanwhile waits for it and does not take it for another tab's save.
+  let looked = Promise.resolve();
   // Save the core set and the add-ons named, for a figure the learner saw.
   // agreed: price() as it was shown. resume: the save is one the learner
   // started earlier and no click is needed. onStart: called once the save is
@@ -715,6 +719,7 @@ aria-describedby="runtime-size runtime-save-note">${escape(text.save)}</button>
     };
     try {
       const opened = await frame();
+      await looked;
       release = await claimSave();
       if (!release) {
         outcome.message = text.saveElsewhere;
@@ -1058,21 +1063,23 @@ aria-describedby="runtime-size runtime-save-note">${escape(text.save)}</button>
     if (!state.capabilities.keep || !savable() || !state.usage) return false;
     // Another tab may be running that very save, with little here yet. Its
     // yes is not this tab's to forget, so look again once no tab saves.
-    const release = await claimSave();
-    if (!release) {
-      state.message = text.saveElsewhere;
-      render();
-      return false;
-    }
-    let agreed, plan;
+    let done, release, agreed, plan;
+    looked = new Promise(resolve => { done = resolve; });
     try {
+      release = await claimSave();
+      if (!release) {
+        state.message = text.saveElsewhere;
+        render();
+        return false;
+      }
       await frame().then(reread);
       renderUsage();
       agreed = recall('saving');
       if (!agreed || !state.usage) return false;
       plan = agreedPlan(agreed);
     } finally {
-      release();
+      await release?.();
+      done();
     }
     return plan ? (await runSave(Array.isArray(agreed.sets) ? agreed.sets : [], {agreed: plan, resume: true})).started : false;
   }

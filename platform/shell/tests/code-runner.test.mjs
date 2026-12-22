@@ -1,7 +1,7 @@
 // Copyright © 2026 Christopher Snow.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {CodeRunner} from '../src/code-runner.mjs';
+import {CodeRunner,replyOutcome,replyOutcomes} from '../src/code-runner.mjs';
 function fixture(options={}){
  let now=0,id=0;const jobs=new Map(),workers=[];
  const runner=new CodeRunner({makeWorker:()=>{const worker={sent:[],postMessage(data){this.sent.push(data);},terminate(){this.dead=true;},reply(data){this.onmessage({data});}};workers.push(worker);return worker;},idleMs:300_000,...options,now:()=>now,later:(fn,ms)=>{jobs.set(++id,{fn,at:now+ms});return id;},cancel:id=>jobs.delete(id)});
@@ -130,4 +130,50 @@ test('late timeout and synchronous shutdown errors cannot stop a replacement por
  assert.equal(r.worker,ports[1]);assert.deepEqual(next,[]);
  ports[1].onmessage({data:{stdout:'fresh'}});
  assert.equal(next.at(-1).stdout,'fresh');r.release();
+});
+
+test('the outcome of a start or run follows the reply the lesson gets',()=>{
+ const run=(reply,options)=>{const f=fixture(options);f.runner.execute({},'worker',{},()=>{});assert.equal(f.runner.outcome,null,'nothing has ended yet');reply(f);return f;};
+ assert.equal(run(({workers:w})=>w[0].reply({stdout:'1'})).runner.outcome,'finished','a reply that says nothing about the end is no success');
+ assert.equal(run(({workers:w})=>w[0].reply({stdout:'1',outcome:'done'})).runner.outcome,'done');
+ assert.equal(run(({workers:w})=>w[0].reply({compileError:true})).runner.outcome,'build-failed');
+ assert.equal(run(({workers:w})=>w[0].reply({error:'x',programError:true})).runner.outcome,'run-failed');
+ const running=w=>w[0].reply({stage:'Running',phase:'running'});
+ assert.equal(run(({workers:w})=>w[0].reply({error:'x'})).runner.outcome,'start-failed');
+ assert.equal(run(({workers:w})=>{running(w);w[0].reply({error:'x'});}).runner.outcome,'failed');
+ assert.equal(run(({workers:w})=>w[0].onerror({message:'x'})).runner.outcome,'start-failed');
+ assert.equal(run(({workers:w})=>{running(w);w[0].onerror({message:'x'});}).runner.outcome,'failed');
+ assert.equal(run(({advance})=>advance(90_000)).runner.outcome,'start-failed');
+ assert.equal(run(({workers:w,advance})=>{running(w);advance(90_000);}).runner.outcome,'failed');
+ assert.equal(run(({runner:r})=>r.release()).runner.outcome,'stopped');
+ const thrown=new CodeRunner({makeWorker(){throw new Error('no');}});thrown.execute({},'worker',{},()=>{});assert.equal(thrown.outcome,'start-failed');
+});
+test('an idle release keeps the outcome of a run, but a prepared environment is no longer ready',()=>{
+ let {runner:r,workers:w}=fixture();r.execute({},'worker',{},()=>{});w[0].reply({stdout:'1',outcome:'done'});r.release();assert.equal(r.outcome,'done');
+ ({runner:r,workers:w}=fixture());r.configure('worker',{});r.start();w[0].reply({prepared:true});assert.equal(r.outcome,'prepared');r.release();assert.equal(r.outcome,'stopped');
+ ({runner:r,workers:w}=fixture());r.configure('worker',{});r.start();w[0].reply({prepared:true});w[0].onerror({message:'x'});assert.equal(r.outcome,'failed');
+});
+test('the outcome is set before anyone is told that the run ended',()=>{
+ const {runner:r,workers:w}=fixture(),seen=[];r.addEventListener('change',()=>{if(!r.busy)seen.push(r.outcome);});
+ r.execute({},'worker',{},()=>seen.push(r.outcome));w[0].reply({stdout:'1',outcome:'done'});assert.deepEqual(seen,['done','done']);
+});
+test('the course says how a run ended, and success is never taken from anything else',t=>{
+ const warned=[];t.mock.method(console,'warn',message=>warned.push(message));
+ for(const outcome of replyOutcomes)assert.equal(replyOutcome({outcome}),outcome);
+ assert.deepEqual(replyOutcomes,['done','program-failed','timed-out','build-failed','no-compiler','stopped']);
+ // An error flag beats a claim of success, and a plainer failure beats the flag.
+ assert.equal(replyOutcome({outcome:'done',compileError:true}),'build-failed');
+ assert.equal(replyOutcome({outcome:'done',error:'x',programError:true}),'run-failed');
+ assert.equal(replyOutcome({outcome:'stopped',error:'x',programError:true}),'stopped');
+ assert.deepEqual(warned,[]);
+ for(const outcome of ['ok','prepared','failed',0,null])assert.equal(replyOutcome({outcome}),'finished',String(outcome));
+ assert.equal(warned.length,5);assert.match(warned[0],/unknown reply outcome: ok\. Use one of done, program-failed/);
+ // The shell reads no output and no exit status: it does not know the course's fields.
+ assert.equal(replyOutcome({run:{status:139},stdout:'crash'}),'finished');
+});
+test('an outcome is cleared when the next run begins, and a run that never ran has no time',()=>{
+ const {runner:r,workers:w,advance}=fixture();
+ for(const outcome of ['no-compiler','build-failed','stopped']){r.execute({},'worker',{},()=>{});assert.equal(r.outcome,null,'before '+outcome);advance(10);w[0].reply({outcome});assert.equal(r.outcome,outcome);assert.equal(r.completedRuns,0);assert.equal(r.lastRunMs,null);}
+ for(const outcome of ['done','program-failed','timed-out']){r.execute({},'worker',{},()=>{});assert.equal(r.outcome,null,'before '+outcome);advance(10);w[0].reply({outcome});assert.equal(r.lastRunMs,10);}
+ assert.equal(r.completedRuns,3);
 });
