@@ -35,6 +35,10 @@ const tasks = {
     return {stdout: compile.out + '\n' + run.out};
   },
 };
+// ?header-link: the older place of the link, until every course has moved it.
+if (location.search.includes('header-link')) document.querySelector('.site-nav').insertAdjacentHTML('afterbegin',
+  '<a href="#source-and-licences" id="header-source-link" data-source-link>Source and licences</a>');
+
 const runner = mountCodeRunner({
   appId: 'runtime-test',
   createBackend: machineBackend(frameMachine(runtime, tasks, {onStart: started => runtimeTest.starts.push(started),
@@ -46,10 +50,6 @@ const runner = mountCodeRunner({
   // ?labels: the course names a file itself; ?plain: no source links in the introduction.
   sources: location.search.includes('plain') ? undefined : {labels: location.search.includes('labels') ? {'frame.html': 'Notices for the demo system'} : {}},
 });
-
-// ?header-link: the older place of the link, until every course has moved it.
-if (location.search.includes('header-link')) document.querySelector('.site-nav').insertAdjacentHTML('afterbegin',
-  '<a href="#source-and-licences" id="header-source-link" data-source-link>Source and licences</a>');
 
 const lessons = {one: 'Lesson one', two: 'Lesson two'};
 const main = document.querySelector('main');
