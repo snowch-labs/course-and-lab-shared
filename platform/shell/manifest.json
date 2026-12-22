@@ -267,7 +267,7 @@
     "src/program-input.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "d637fbb4541574a039b381df9eb8d60fa7879ac954f7ab5a235be24fcc59bd52",
+      "sha256": "c9d17ce96d7722edaed5e72891bad70a109ec88a4e64fef52591e5388790b0ec",
       "how": "NEW: type into a running program: transcript, field, Enter and Stop."
     },
     "src/release-contract.mjs": {
