@@ -16,20 +16,30 @@ export function questionIn(text) {
   return text.replace(/\n$/, '').split('\n').at(-1).trim();
 }
 
-// What the status line says when the program waits. text: what it has printed
-// since the last line was typed. typed: whether a line was typed before.
+// What the status line says when the program waits, {words, question}. The
+// question is already on screen, above the field, so the status line gives it
+// to a screen reader only. text: what the program has printed since the last
+// line was typed. typed: whether a line was typed before.
 export function waitingMessage(text, typed) {
   const question = questionIn(text);
-  if (question) return 'The program is waiting for you. It says: ' + question;
-  return typed ? 'The program read that line, and is still waiting for input.' :
-    'The program is waiting for input. It has not said what it wants.';
+  if (question) return {words: 'The program is waiting for you.', question};
+  return {words: typed ? 'The program read that line, and is still waiting for input.' :
+    'The program is waiting for input. It has not said what it wants.', question};
+}
+
+// A program stuck in a loop can print thousands of lines. Show the start and
+// the end of such a part, and say how much is left out.
+export function clip(text, most = 4000) {
+  if (text.length <= most) return text;
+  const end = Math.min(200, Math.floor(most / 4)), start = most - end;
+  return text.slice(0, start) + '\n… ' + (text.length - most).toLocaleString('en') + ' more characters …\n' + text.slice(-end);
 }
 
 // One transcript part, {kind: 'out' or 'in', text}, as DOM. A typed line looks
 // different from the output, and not by colour alone.
 export function transcript(parts, doc = document) {
   return parts.filter(part => part.text).map(part => {
-    if (part.kind !== 'in') return doc.createTextNode(part.text);
+    if (part.kind !== 'in') return doc.createTextNode(clip(part.text));
     const typed = doc.createElement('span');
     typed.className = 'program-typed';
     typed.textContent = part.text;
@@ -60,7 +70,7 @@ export function mountProgramInput(output, {name = '', keyboard = 'text', end = f
   const keys = form.querySelector('[data-keys]'), endButton = form.querySelector('[data-end]');
   if (name) form.querySelector('label span').textContent = ' for ' + name;
   endButton.hidden = !end;
-  let parts = [], waiting = false, since = '', typed = false, queued = [];
+  let parts = [], waiting = false, asked = false, since = '', typed = false, queued = [];
 
   function draw() {
     output.replaceChildren(...transcript(parts, doc));
@@ -136,11 +146,11 @@ export function mountProgramInput(output, {name = '', keyboard = 'text', end = f
   return {
     form, field, reveal,
     get parts() { return parts; },
-    get text() { return parts.map(part => part.text).join(''); },
+    get text() { return parts.map(part => clip(part.text)).join(''); },
     // A new program. from: the control that started it, which gives its focus
     // to the field. Focus anywhere else stays there.
     begin(from) {
-      [parts, waiting, since, typed, queued] = [[], false, '', false, []];
+      [parts, waiting, asked, since, typed, queued] = [[], false, false, '', false, []];
       field.value = '';
       this.from = from;
       draw();
@@ -150,10 +160,20 @@ export function mountProgramInput(output, {name = '', keyboard = 'text', end = f
       since += text;
       draw();
     },
-    // The program waits. Returns the words for the status line, or '' when a
-    // line entered early goes to it at once.
+    // The page's own words in the transcript, such as compiler warnings.
+    note(text) {
+      add('out', text);
+      draw();
+    },
+    // The program runs on without waiting: show the row, for Stop.
+    running() {
+      form.hidden = false;
+    },
+    // The program waits. Returns waitingMessage()'s words for the status line,
+    // or null when a line entered early goes to it at once.
     ask() {
-      const first = form.hidden;
+      const first = !asked;
+      asked = true;
       form.hidden = false;
       waiting = true;
       form.classList.add('is-waiting');
@@ -162,11 +182,11 @@ export function mountProgramInput(output, {name = '', keyboard = 'text', end = f
       if (first) {
         const active = doc.activeElement;
         if (!active || active === doc.body || active === this.from) field.focus({preventScroll: true});
-        reveal();
       }
+      if (first || doc.activeElement === field) reveal();
       if (!queued.length) return message;
       send(queued.shift());
-      return '';
+      return null;
     },
     // The program ended or was stopped. next: the control to focus if the
     // learner was in the field.

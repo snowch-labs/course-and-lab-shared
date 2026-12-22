@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 /* The field under a program's output while the program runs. It joins the
    output block, so the program's question sits directly above it. */
-.program-input { display:grid; gap:.45rem; margin:-.6rem 0 .8rem; padding:.6rem .65rem; border:1px solid var(--line);
+.program-input { display:grid; grid-template-columns:minmax(0,1fr); gap:.45rem; margin:-.6rem 0 .8rem; padding:.6rem .65rem; border:1px solid var(--line);
   border-top:0; border-radius:0 0 .55rem .55rem; background:var(--card) }
 .program-input[hidden] { display:none }
 pre:has(+ .program-input:not([hidden])) { border-bottom-left-radius:0; border-bottom-right-radius:0 }
