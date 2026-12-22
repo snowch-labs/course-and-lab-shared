@@ -12,6 +12,8 @@
   color:var(--ink); background:var(--page); color-scheme:dark } }
 /* The mark is an element here, so the shared header can keep it when a phone has no room for the name. */
 .brand::before { content:none }
+.brand { display:inline-flex; align-items:center }
+.button { color:var(--on-accent) }
 .brand .mark { display:inline-block; width:.42em; height:.9em; margin:0 .7em 0 .1em; background:var(--sea); box-shadow:.5em 0 #e67439; transform:skew(-14deg) }
 .site-links { justify-content:flex-start; gap:0 1.25rem }
 .site-links a { display:inline-flex; align-items:center; min-height:44px }

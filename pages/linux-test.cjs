@@ -167,6 +167,12 @@ const demo = SITE + 'linux/';
     await intro.waitFor();
     assert.match(await page.innerText('#status'), /Loading Linux|Checking Bash/);
     assert.match(await intro.locator('[data-intro-status]').textContent(), /^Linux is starting\. This does not run your program\.$/);
+    const theme = await page.evaluate(() => document.documentElement.dataset.theme);
+    for (const shown of ['light', 'dark', theme]) {
+      await page.evaluate(value => { document.documentElement.dataset.theme = value; }, shown);
+      await page.waitForTimeout(400);
+      assert.deepEqual(await contrast(), [], 'introduction, ' + shown);
+    }
     const introLinks = await intro.locator('a').evaluateAll(links => links.map(a => a.href));
     for (const href of await page.locator('.runtime-sources a').evaluateAll(links => links.map(a => a.href)))
       assert.equal(introLinks.filter(link => link === href).length, 1, 'introduction link ' + href);
