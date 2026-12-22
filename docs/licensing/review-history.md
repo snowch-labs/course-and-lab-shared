@@ -2400,3 +2400,41 @@ list of what comes down are owed before any hosted copy is removed.
 
 **Checks.** Conformance tests and the source check pass. No licensing
 review was run for this entry. It is not a legal opinion.
+
+## 2026-12-22 · Retirement of shared rc.6, rc.7, rc.8 and rc.12 prepared
+
+**What changed.** Records only. No file has been removed and no licensing
+review has been run. The [decisions](decisions.md#retirement-of-rc6-rc7-rc8-and-rc12)
+now list what comes down: the four `c-foundry-offline.tar` files on
+shared `v0.1.0-rc.6`, `v0.1.0-rc.7`, `v0.1.0-rc.8` and `v0.1.0-rc.12`,
+4,387,921,920 bytes in all. The release source files, everything of
+rc.4, and the rc.1 and rc.2 corrections stay.
+
+**Why now.** The C Foundry course went live on `runtime-linux-v0.2.0-rc.1`
+on 2026-12-22, and the owner confirmed it on a tablet and a phone. The
+owner accepted that this ends the way back to the old site.
+
+**Findings.**
+
+- The plan of 2026-12-21 takes source down with the binaries. That
+  conflicts with the retirement policy, contract section 4 and
+  `AGENTS.md`, and with the hold on PR #36. The stricter rule applies
+  until the owner decides.
+- `runtime-linux` downloads `c-foundry-source.tar` from rc.7 when it
+  builds its base. Removing that file would stop its builds.
+- rc.9, rc.10 and rc.11 are superseded but not named in decision 50.
+- No workflow here runs the weekly check of the served rc.4 source that
+  the delivery policy asks for. C Foundry's scheduled release check
+  covered that source only while a shared release was live there.
+
+**Checks.** Release files, sizes and digests were read from the release
+API on 2026-12-22. The four source files were downloaded in full without
+signing in, and each matched its size and SHA-256. References to these
+releases were searched on the main branches of the project's runtime,
+course and sandbox repositories. The public Pages sites could not be
+opened from the working session.
+
+**Requested.** An independent licensing review of this change before it
+merges, and the owner's answers on the source files and on rc.9 to
+rc.11. The owner removes the files by hand after the merge. This entry is
+not a legal opinion.

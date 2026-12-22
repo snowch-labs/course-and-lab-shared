@@ -597,16 +597,16 @@ never deleted or replaced. Two kinds of other source also stay:
 
 - Source that a served binary depends on. The rc.4 base source on shared
   Pages stays while any served runtime depends on it. The rc.6, rc.7 and
-  rc.8 guests are built on it, and the C Foundry site links to it as the
-  base source. On 2026-12-20 the owner decided that this copy may come
+  rc.8 guests are built on it, and until 2026-12-22 the C Foundry site
+  linked to it as the base source. On 2026-12-20 the owner decided that this copy may come
   down later, only by the owner's recorded retirement decision, after no
   served binary depends on it. The source file on the rc.4 release then
   stays as the source for earlier recipients. It is never deleted.
 - The rc.1 and rc.2 source-only corrections. They answer for binaries
   that were withdrawn without their source.
 
-rc.8 supersedes rc.4, rc.6 and rc.7. There is no rc.5 release. Nothing
-has been retired. On retirement the offline bundle comes down with any
+rc.8 supersedes rc.4, rc.6 and rc.7. There is no rc.5 release. The first
+retirements are [below](#retirement-of-rc6-rc7-rc8-and-rc12). On retirement the offline bundle comes down with any
 hosted copy, as the owner confirmed on 2026-12-20. The source stays.
 Before rc.4 is retired:
 
@@ -617,6 +617,72 @@ Before rc.4 is retired:
 
 Record each retirement here with the tag, the date and what was checked
 first.
+
+### Retirement of rc.6, rc.7, rc.8 and rc.12
+
+**Status on 2026-12-22: approved to prepare. No file has been removed.**
+These are shared releases, `v0.1.0-rc.N`. The owner decided on
+2026-12-21 that they come down once the C Foundry course works on
+`runtime-linux`, with no waiting period
+([contract decision 50](../design/runtime-release-contract.md#decided)).
+The course went live on `runtime-linux-v0.2.0-rc.1` on 2026-12-22. The
+owner confirmed it on a tablet and a phone that day, knowing that the
+retirement removes the way back to the old site.
+
+The hosted copies are files on GitHub releases. This repository's Pages
+site serves only the rc.4 runtime. The C Foundry site stopped serving
+rc.12 when the switched course replaced it.
+
+These four offline bundles come down:
+
+| Release | File | Bytes | Removed on |
+| --- | --- | --- | --- |
+| `v0.1.0-rc.6` | `c-foundry-offline.tar` | 1,096,796,160 | waiting for the owner |
+| `v0.1.0-rc.7` | `c-foundry-offline.tar` | 1,096,826,880 | waiting for the owner |
+| `v0.1.0-rc.8` | `c-foundry-offline.tar` | 1,096,826,880 | waiting for the owner |
+| `v0.1.0-rc.12` | `c-foundry-offline.tar` | 1,097,472,000 | waiting for the owner |
+
+These stay:
+
+- `c-foundry-source.tar` on each of the four releases, under the rule
+  above. `runtime-linux` also downloads the rc.7 one, by size and
+  SHA-256, whenever it builds its base.
+- Everything on `v0.1.0-rc.4`, and the rc.4 runtime and base source on
+  shared Pages. `runtime-linux` builds from the release files, and the
+  demo on shared Pages runs that runtime.
+- The rc.1 and rc.2 source-only corrections.
+- The tags, release pages, notes, digests and attestations.
+
+Two points wait for the owner:
+
+- **Source.** The plan of 2026-12-21 says "binaries and source
+  together". The rule above says source is never deleted, and `AGENTS.md`
+  allows one exception, an incident. The licensing review of PR #36, which
+  would have removed both together, returned a hold. This retirement
+  follows the stricter rule until the owner decides otherwise. The rc.7
+  source stays in either case.
+- **rc.9, rc.10 and rc.11.** Decision 50 does not name them. They are
+  superseded too, and their bundles stay up until the owner decides.
+
+**What remains owed after the bundles come down.** The project makes no
+written offer ([above](#runtime-releases)). Its own records leave three
+duties: keep the release source, which is a practice and adds no promise
+beyond the licences; keep the rc.1 and rc.2 corrections; and keep the
+rc.4 operator commitment in
+[source-distribution.md](source-distribution.md#operator-commitment-and-evidence).
+The rc.4 source also answers for binaries still served. The reporting
+route stays open to earlier recipients. This restates the project's
+records. It is not a legal opinion.
+
+Before the owner removes a file:
+
+- C Foundry's `main` can no longer deploy a shared release.
+- An independent licensing review has checked this retirement.
+- Each release's `c-foundry-source.tar` still downloads anonymously with
+  the size and SHA-256 in its release notes.
+
+After it, record the dates in the table and check that each bundle link
+answers 404 and each source link still works.
 
 ## Downstream delivery of unchanged rc.4
 

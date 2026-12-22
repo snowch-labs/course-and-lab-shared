@@ -1804,12 +1804,29 @@ Later on 2026-12-21 the owner decided:
       downloads its base source from the RC.4 release here, and it
       records one component from RC.7. So the RC.4 release stays until
       `runtime-linux` builds its base disk from its own inputs.
+      Correction of 2026-12-22: it also downloads the RC.7 release's
+      `c-foundry-source.tar` each time it builds its base, so that file
+      stays for the same time at least.
+    - The list of what comes down, and what stays, is in the
+      [decisions](../licensing/decisions.md#retirement-of-rc6-rc7-rc8-and-rc12).
+      It keeps the source files while the first open point below waits
+      for the owner.
     - Still to decide: what this repository's Pages site serves after
       the hosted copies come down.
 
 #### Open
 
-Nothing is open. Decision 47 passed its licensing recheck on
+Two points about decision 50 wait for the owner:
+
+1. Whether source comes down with the binaries. Decision 50 says so.
+   Section 4 ("Coming down") and the
+   [retirement policy](../licensing/decisions.md#retiring-superseded-versions)
+   say a retired version's source stays. Until the owner decides, the
+   source stays.
+2. Whether RC.9, RC.10 and RC.11 are retired too. Decision 50 does not
+   name them.
+
+Decision 47 passed its licensing recheck on
 2026-12-21 (question 7 below). Decision 48, the licence text exception,
 passed the same recheck and the owner confirmed it on 2026-12-22
 (question 8 below). The Debian snapshot host was settled by decision 45.
