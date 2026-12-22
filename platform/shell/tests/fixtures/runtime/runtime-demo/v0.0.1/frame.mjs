@@ -90,7 +90,7 @@ const handlers = {
       const before = keepState().chosen;
       const sets = resumed ? before : args.sets === undefined || before === 'all' ? 'all' : [...new Set([...(before ?? []), ...args.sets])];
       // As rc.2, which notes them only once its notices are here: with
-      // fake-late-choice, after 5 files.
+      // fake-late-choice, after 15 files. A complete core set is complete until then.
       if (localStorage.getItem('fake-late-choice')) lateChoice = sets; else setKeepState({chosen: sets});
     }
     // Files are stored one at a time, so a save cut off leaves a partial copy,
@@ -98,12 +98,15 @@ const handlers = {
     // files), failed (2 files could not be fetched), lost (only 10 arrive, and all are counted), stall (none ends) or
     // stall-later (a pause of 1.5 seconds after 12 files).
     const total = 30, fault = localStorage.getItem('fake-save'), before = Number(localStorage.getItem('fake-files') || 0);
-    localStorage.setItem('fake-runtime-saved', 'partial');
+    if (!lateChoice || saved() !== 'complete') localStorage.setItem('fake-runtime-saved', 'partial');
     if (fault === 'stall') await new Promise(() => {});
     for (let done = 1; done <= total; done++) {
       if (fault === 'quota' && done > 10) return {files: total, complete: false, errors: ['QuotaExceededError'], errorCount: 1};
       if (fault === 'stall-later' && done === 13) await wait(1500);
-      if (done === 6 && lateChoice) setKeepState({chosen: lateChoice});
+      if (done === 16 && lateChoice) {
+        setKeepState({chosen: lateChoice});
+        localStorage.setItem('fake-runtime-saved', 'partial');
+      }
       if (done > before) { await wait(40); localStorage.setItem('fake-files', done); }
       progress(done, total);
     }

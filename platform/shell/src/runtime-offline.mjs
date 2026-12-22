@@ -604,7 +604,9 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     if (keeping) {
       $('runtime-keep').checked = state.usage.keep;
       setOff($('runtime-keep'), state.busy);
-      write($('runtime-kept'), [kept ? (keptOnly ? text.kept : text.onDevice)(state.usage.kept.bytes) : '',
+      // A complete copy already states this size, in the line above.
+      const same = done && megabytes(state.usage.kept.bytes) === megabytes(planned.bytes);
+      write($('runtime-kept'), [kept && !same ? (keptOnly ? text.kept : text.onDevice)(state.usage.kept.bytes) : '',
         state.usage.keep ? '' : text.keepOff].filter(Boolean).join(' '));
       $('runtime-kept').hidden = !$('runtime-kept').textContent;
     }

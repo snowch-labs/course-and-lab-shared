@@ -168,7 +168,8 @@ These go in the Settings panel, under Offline copy:
   off, nothing more is kept. What is kept stays until removed.
 - What is kept: "Linux files kept from your visits: 31 MB. They let
   Linux start without downloading again." The save button follows, with
-  its size. With nothing kept there is no line.
+  its size. With nothing kept, or only a saved copy of the same size, there
+  is no line.
 - While saving: "Saving Linux: 412 of 1,214 files, about 320 MB in all. You
   can close this and keep working." [Pause saving] One line gives the count.
   The progress bar under it has a name for screen readers and no second label

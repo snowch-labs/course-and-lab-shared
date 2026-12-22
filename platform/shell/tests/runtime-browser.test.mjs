@@ -691,7 +691,7 @@ test('keep as you go in Settings: the keep checkbox, what is kept, core first, a
   assert.equal(await page.isVisible('#runtime-persist'), true, 'persistent storage was refused');
   assert.equal(await page.getAttribute('#app-status-open', 'data-runtime-state'), 'saved');
 
-  assert.equal(await page.textContent('#runtime-kept'), 'Linux files on this device, saved and kept: 100 MB.');
+  assert.equal(await page.isHidden('#runtime-kept'), true, 'the saved size is stated once');
 
   // An add-on, from its own button, which now brings only its own files.
   assert.match(await page.textContent('#runtime-set-list'), /GDB and Python 3\.11: downloads about 40 MB\. Save/);
