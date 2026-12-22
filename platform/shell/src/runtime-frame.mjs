@@ -23,6 +23,9 @@ export const failureText = {
   // The course pins a version that this shell refuses: only the course can fix it.
   outdated: 'Linux cannot start here, because this course needs an update. Trying again now will not help. ' +
     'Your code is kept. Please tell the people who run the course.',
+  // A lesson with typed input on a runtime that has no commands for it.
+  'no-typing': 'This program asks you to type, and this course uses a version of Linux that cannot do that. ' +
+    'Trying again will not help. Your code is kept. Please tell the people who run the course.',
   'frame-origin': 'Linux could not be loaded: this page and its runtime are on different sites.',
   withdrawn: 'This version of Linux was withdrawn, so it cannot start. See Settings for why.',
   damaged: 'The Linux files on this device are damaged. Open Settings and save Linux again to repair them.',
@@ -327,6 +330,9 @@ export function capabilities(hello) {
     tinycc,
     // The versions that report keep also report memory in status.
     memory: keep,
+    // Typing into a running program: open, type, more, end, close and check.
+    // runtime-linux has it from v0.2.0-rc.3.
+    console: Array.isArray(hello?.features) && hello.features.includes('console'),
   };
 }
 
@@ -362,7 +368,11 @@ export async function blockedError(error, frame = null) {
 //   the frame only when the learner first builds).
 // tasks: {name: async (guest, request, context, machine) => reply fields}.
 //   A request names its task with request.task. guest.run(script, input)
-//   resolves with {status, out, err, expired}.
+//   resolves with {status, out, err, expired}. guest.console has the frame's
+//   commands for a program that asks for input: open, type, more, end, close
+//   and check (program-input.mjs shows the field). On a runtime without them,
+//   each one ends the task with failureText['no-typing'], and Linux keeps
+//   running. To say so before a build, read machine.capabilities.console.
 // onStart(result, machine): optional; sees what start returned (restored,
 //   saved, status), for example to show a status warning.
 // Stop run, Stop startup, Free memory and the idle limit all terminate the
@@ -456,16 +466,33 @@ export function frameMachine(runtime, tasks, {onStart, startText = 'Starting Lin
       async exec(request, context) {
         const task = Object.hasOwn(tasks, request?.task) ? tasks[request.task] : null;
         if (!task) throw new Error('Unknown course task.');
-        const guest = {
-          run: async (script, input = '') => {
-            try {
-              return await frame.call('run', {script: String(script), input: String(input)});
-            } catch (error) {
-              throw error?.code ? error : plainError('failed');
-            }
-          },
+        const send = async (cmd, args) => {
+          try {
+            return await frame.call(cmd, args);
+          } catch (error) {
+            throw error?.code ? error : plainError('failed');
+          }
         };
-        const result = await task(guest, request, context, machine);
+        const typing = cmd => async (args = {}) => {
+          try {
+            return await send(cmd, args);
+          } catch (error) {
+            // An older frame does not know the command.
+            throw error.code === 'unknown' ? plainError('no-typing') : error;
+          }
+        };
+        const guest = {
+          run: (script, input = '') => send('run', {script: String(script), input: String(input)}),
+          console: Object.fromEntries(['open', 'type', 'more', 'end', 'close', 'check'].map(cmd => [cmd, typing(cmd)])),
+        };
+        let result;
+        try {
+          result = await task(guest, request, context, machine);
+        } catch (error) {
+          // The course's fault, not Linux's: Linux stays for the other lessons.
+          if (error?.code !== 'no-typing') throw error;
+          return {error: error.message, programError: true};
+        }
         if (machine.capabilities.memory) measure(context);
         return result;
       },

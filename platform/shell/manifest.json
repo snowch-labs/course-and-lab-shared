@@ -111,7 +111,7 @@
     "package.json": {
       "kind": "new",
       "source": null,
-      "sha256": "c717a46341c9cd955f3025137a133a865a81a8102406c43fc05e1caa6d39383b",
+      "sha256": "57788fe985ab1c118a899b23ff01bc6fefbaab5e81e94fa72ee346837bceacf1",
       "how": "Package metadata for @lab-platform/shell 0.1.0; no dependencies."
     },
     "presets/cuda-python-lab.mjs": {
@@ -258,6 +258,18 @@
       "identicalAtMainHead": true,
       "how": "Wrapped as mountAppStatus({appId, appName, baseMeta, releaseMeta, downloadParam, header, text}); cache names and download IDs derive from appId; the side-effect import of experiment-state.mjs was removed (a course imports its participant itself)."
     },
+    "src/program-input.css": {
+      "kind": "new",
+      "source": null,
+      "sha256": "5568c56862ca7b0ba5f29d56290709abd67a967d3475c5ceb65c29e20a3a2435",
+      "how": "NEW: the field under a running program's output."
+    },
+    "src/program-input.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "255e80769eddecd650ee5b0a977051c70c4082511e7a6b8044124520c468d38b",
+      "how": "NEW: type into a running program: transcript, field, Enter, and following the program to its next question."
+    },
     "src/release-contract.mjs": {
       "kind": "extracted",
       "source": "src/release-contract.mjs",
@@ -297,7 +309,7 @@
     "src/runtime-frame.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "07bb935a7a8d2f10c157f5c118bdbfe23fa13756640788be78f7b6d9256170ef",
+      "sha256": "833244fc32a14959f323cca346120d2779c30b7bb50721771e599eaee5d8d0bf",
       "how": "NEW: reads the runtime pin, opens one runtime frame per document, sends frame commands, plain-word failures, and frameMachine for machineBackend."
     },
     "src/runtime-offline.mjs": {
@@ -465,6 +477,12 @@
       "sha256": "7412fd0fdf14d5cd4e2c14601133bfbc91240e172eef97f64921b53e3c5e98a3",
       "how": "NEW: Manuals reference model and validation."
     },
+    "tests/program-input.test.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "e2dbf1ccc94ca0c2fbcdcec74d66b7479d5570b91be2304149b15f50a8ade36e",
+      "how": "NEW: unit tests for the words, the transcript and the turns of program-input.mjs."
+    },
     "tests/release-contract.test.mjs": {
       "kind": "extracted",
       "source": "tests/offline.test.mjs",
@@ -483,7 +501,7 @@
     "tests/runtime-frame.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "f2cb842b827950ce79b1cbe543bd424670abc4c8156ed0b1a7c5ccab7504a6e9",
+      "sha256": "66c9dc3910563573a989c79202bceddd0e2e8c5dfbda1e7b6d0dffc9ef867aeb",
       "how": "NEW: runtime frame client, frameMachine and runtime panel text, with a fake frame over a MessageChannel."
     },
     "tests/runtime-real.test.mjs": {

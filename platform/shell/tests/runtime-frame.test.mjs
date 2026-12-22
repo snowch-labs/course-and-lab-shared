@@ -222,6 +222,7 @@ function fakeRuntime({start = async () => ({restored: true, saved: 'none'}), hel
       if (cmd === 'status') return typeof status === 'function' ? status() : status;
       if (cmd === 'run') return {status: 0, out: 'ran ' + args.script, err: ''};
       // As rc.1 and rc.2: nothing to stop while it starts.
+      if (cmd === 'type' && hello?.features) return {state: 'wait', out: 'typed ' + args.line};
       if (cmd === 'stop') { const stopped = running; running = false; return {stopped}; }
       throw Object.assign(new Error('?'), {code: 'unknown'});
     },
@@ -234,7 +235,7 @@ const RC1_HELLO = {runtime: 'runtime-linux', version: 'v0.2.0-rc.1', base: RUNTI
 const RC2_HELLO = {runtime: 'runtime-linux', version: 'v0.2.0-rc.2', base: RUNTIME, saved: 'partial',
   kept: {files: 40, bytes: 61_000_000}, keep: true, tinycc: {command: '/tmp/tiny/tcc -B/tmp/tiny', libraries: ' -lc'},
   sets: {core: true, clang: false}};
-const NONE = {keep: false, sets: false, kept: null, tinycc: null, memory: false};
+const NONE = {keep: false, sets: false, kept: null, tinycc: null, memory: false, console: false};
 const tasks = {echo: async (guest, request) => ({stdout: (await guest.run(request.script)).out})};
 
 test('frameMachine starts, runs course tasks and stops through the frame', async () => {
@@ -261,11 +262,27 @@ test('frameMachine on an rc.2 frame reads its capabilities and the emulator memo
   const machine = frameMachine(runtime, tasks)();
   await machine.boot(context());
   assert.deepEqual(machine.capabilities, {keep: true, sets: true, kept: {files: 40, bytes: 61_000_000},
-    tinycc: RC2_HELLO.tinycc, memory: true});
+    tinycc: RC2_HELLO.tinycc, memory: true, console: false});
   await machine.exec({task: 'echo', script: 'x'}, context());
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(machine.memoryBytes(), 301989888);
   assert.deepEqual(runtime.calls, ['start', 'hello', 'run', 'status']);
+});
+
+test('a course task types into a program, and an older runtime says plainly that it cannot', async () => {
+  const typing = {answer: async (guest, request) => ({turn: await guest.console.type({line: request.line})})};
+  for (const [features, expected] of [
+    [['console', 'interrupt', 'network'], {turn: {state: 'wait', out: 'typed 5'}}],
+    [undefined, {error: failureText['no-typing'], programError: true}]]) {
+    const runtime = fakeRuntime({hello: {...RC2_HELLO, features}});
+    const machine = frameMachine(runtime, typing)();
+    await machine.boot(context());
+    assert.equal(machine.capabilities.console, Boolean(features), 'a page can know before it builds');
+    // programError: Linux stays, for the lessons that need no typing.
+    assert.deepEqual(await machine.exec({task: 'answer', line: '5'}, context()), expected);
+    assert.equal(runtime.calls.includes('stop'), false);
+  }
+  assert.doesNotMatch(failureText['no-typing'], /reload/i);
 });
 
 // CodeRunner on an rc.2-shaped frame whose status reply the test controls.
@@ -464,7 +481,7 @@ test('capabilities are read from the shape of hello and default to none', () => 
   assert.deepEqual(capabilities(RC1_HELLO), NONE);
   assert.deepEqual(capabilities({capabilities: ['keep', 'sets', 'memory', 'cancel']}), NONE, 'no capabilities list');
   assert.deepEqual(capabilities(RC2_HELLO), {keep: true, sets: true, kept: {files: 40, bytes: 61_000_000},
-    tinycc: {command: '/tmp/tiny/tcc -B/tmp/tiny', libraries: ' -lc'}, memory: true});
+    tinycc: {command: '/tmp/tiny/tcc -B/tmp/tiny', libraries: ' -lc'}, memory: true, console: false});
   assert.equal(capabilities({...RC2_HELLO, keep: false}).keep, true, 'keep reports the setting; the capability is there');
   assert.deepEqual(capabilities({keep: 'yes', sets: ['core'], kept: {files: 1.5, bytes: 0}, tinycc: {command: 1}}), NONE);
   assert.equal(statusMemory({memory: {guest: 1, emulator: 2}}), 2);
