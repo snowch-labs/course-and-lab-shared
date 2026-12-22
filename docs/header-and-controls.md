@@ -116,8 +116,8 @@ The keyboard order stays the same, and nothing hides the focused element.
 If a learner's own text size is too large for one row, the controls move
 to a second row. They never leave the page or cover each other.
 
-The course name gives way, not the row. A long name takes two lines below
-1120 px. If that is not enough it is cut short on screen, and the whole
+The course name gives way, not the row. A long name takes two lines at
+every width. If that is not enough it is cut short on screen, and the whole
 name stays in the page for a screen reader. Below 640 px the shell sets
 the header's side margins itself, 8 px on each side of the screen, so the
 row does not depend on the course's margins.

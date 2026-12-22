@@ -117,6 +117,33 @@ test('text at twice the size moves the header down a row, never off the page', {
   assert.ok(found.at(-1).top > found[1].top + 40, 'the controls really are on two rows: ' + JSON.stringify(found));
 });
 
+test('a much longer course name takes two lines at most, and never a second row', {skip}, async t => {
+  const page = await open(t, {viewport: {width: 480, height: 900}}), name = 'Introduction to Systems Programming in C';
+  await page.route('**/course/', async route => {
+    const response = await route.fetch();
+    await route.fulfill({response, body: (await response.text()).replace('</span> Runtime course', '</span> ' + name).replace(':root {', ':root { font-size:106%;')
+      .replace('font:16px/1.6', 'font:1rem/1.6').replace('color:inherit; font-weight:700;', 'color:inherit; font-size:1.18rem; letter-spacing:-.04em; font-weight:700;')});
+  });
+  await page.goto(await serve(t));
+  await page.waitForSelector('#header-theme-toggle:not(:disabled)');
+  for (const width of [480, 640, 820, 900, 1119, 1120, 1280, 1440]) {
+    await page.setViewportSize({width, height: 900});
+    const found = await items(page), detail = width + ' px: ' + JSON.stringify(found);
+    for (const item of found) assert.ok(Math.abs(item.top + item.bottom - found[0].top - found[0].bottom) <= 8, detail);
+    for (const [index, item] of found.entries()) if (index) assert.ok(item.left >= found[index - 1].right - 1, detail);
+    assert.ok(found.at(-1).right <= width && found[0].lines <= 2, detail);
+    assert.equal(await page.locator('header').getByRole('link', {name, exact: true}).count(), 1);
+  }
+});
+
+test('large text wraps controls that a course puts straight into the header', {skip}, async t => {
+  const page = await open(t, {viewport: {width: 320, height: 900}});
+  await page.goto(await serve(t));
+  await page.waitForSelector('#header-theme-toggle:not(:disabled)');
+  await page.addStyleTag({content: ':root { font-size: 200%; } .site-nav { display: contents; }'});
+  for (const item of await items(page)) assert.ok(item.left >= 0 && item.right <= 320, JSON.stringify(item));
+});
+
 test('large text moves the controls down before it squeezes the course name away', {skip}, async t => {
   const page = await open(t, {viewport: {width: 900, height: 900}});
   await page.route('**/course/', async route => {
@@ -271,6 +298,67 @@ test('Back to lesson works in every phase and leaves the build running', {skip},
     await page.waitForFunction(() => document.querySelector('#build-status').textContent === 'Finished.');
   }
 });
+
+// The runner panel on a page scrolled away from its header, as a learner who
+// scrolled to Run has it. The panel must be on the screen, not only open, and
+// Stop run must take a real press at the place where it shows.
+async function longPage(t, viewport, storage) {
+  const page = await open(t, {viewport}, storage);
+  await page.goto(await serve(t));
+  await page.waitForSelector('#header-theme-toggle:not(:disabled)');
+  await page.addStyleTag({content: 'main { padding-block: 1800px; }'});
+  return page;
+}
+const inView = (page, detail) => page.evaluate(() => {
+  const box = document.querySelector('#code-runner-dialog').getBoundingClientRect();
+  return {open: document.querySelector('#code-runner-dialog').matches(':popover-open'), scrolled: scrollY,
+    inside: box.height > 100 && box.top >= 0 && box.left >= 0 && box.bottom <= innerHeight && box.right <= innerWidth, top: box.top, bottom: box.bottom};
+}).then(seen => assert.ok(seen.open && seen.inside && seen.scrolled > 500, detail + ': ' + JSON.stringify(seen)));
+async function pressStop(page, detail) {
+  const spot = await page.evaluate(() => {
+    const stop = document.querySelector('[data-runner-stop]');
+    // On a low screen the panel scrolls inside itself.
+    stop.scrollIntoView({block: 'nearest'});
+    const box = stop.getBoundingClientRect(), x = box.left + box.width / 2, y = box.top + box.height / 2;
+    return {x, y, hit: stop.contains(document.elementFromPoint(x, y)), inside: box.top >= 0 && box.bottom <= innerHeight};
+  });
+  assert.ok(spot.hit && spot.inside, detail + ': Stop run is on the screen: ' + JSON.stringify(spot));
+  await page.mouse.click(spot.x, spot.y);
+  await page.waitForFunction(() => runtimeTestCodeRunner.state === 'stopped');
+}
+for (const [width, height] of [[320, 800], [390, 844], [820, 1180], [320, 420], [390, 420], [820, 360]]) {
+  const size = `${width} by ${height} px`;
+  test(`Runner settings in the introduction opens the panel on the screen, on a scrolled page at ${size}`, {skip}, async t => {
+    const page = await longPage(t, {width, height}, {'fake-hold': 'start,run'});
+    await page.click('#build');
+    await page.locator(intro).getByRole('button', {name: 'Runner settings'}).click();
+    await inView(page, 'while starting');
+    assert.equal(await page.evaluate(() => document.activeElement.matches('[data-runner-close]')), true);
+    await letGo(page);
+    await phase(page, 'building');
+    await inView(page, 'while building');
+    await pressStop(page, 'while building');
+    await inView(page, 'after Stop run');
+  });
+  test(`the panel opened from the header stays on the screen, on a scrolled page at ${size}`, {skip}, async t => {
+    const page = await longPage(t, {width, height}, {'fake-hold': 'start,run', 'runtime-test:code-runner-intro:1': '1'});
+    // Opened at the top of the page, and then the learner scrolls.
+    await page.click('#code-runner-open');
+    await page.click('[data-runner-start]');
+    await page.evaluate(() => scrollTo(0, 1500));
+    await page.waitForFunction(() => scrollY > 500);
+    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+    await inView(page, 'after scrolling');
+    // Close leaves the focus on the header's control, which is off the screen.
+    // Enter opens the panel again.
+    await page.locator('[data-runner-close]').click();
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'code-runner-open');
+    await page.evaluate(() => scrollTo(0, 1500));
+    await page.keyboard.press('Enter');
+    await inView(page, 'opened by keyboard');
+    await pressStop(page, 'opened by keyboard');
+  });
+}
 
 for (const [name, source, expected, text, mark] of [
   ['a run whose end the course does not give', 'int main;', 'finished', 'Finished. Go back to the lesson to see the result.', 'neutral'],

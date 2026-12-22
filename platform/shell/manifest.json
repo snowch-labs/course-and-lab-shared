@@ -129,7 +129,7 @@
     "src/app-status.css": {
       "kind": "extracted",
       "source": "src/app-status.css",
-      "sha256": "d4b6fdd1b47455ed1792eff5bfaf10af054e8754389887b2081e754c748aeec1",
+      "sha256": "c0a471430684289e3ce6c79759686f05b97f21196f4106b16531ac612974d65b",
       "sourceSha256": "f7cb1f9dc5b33bda9f4cdb48464fb3d23921838cfe9a3f79a0f03b63d2925386",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -159,7 +159,7 @@
     "src/code-runner-host.mjs": {
       "kind": "extracted",
       "source": "src/code-runner-host.mjs",
-      "sha256": "38070e3bf6b6cb759af8d7348f18e89993723e8da1c83aabebebd47ddecc0c64",
+      "sha256": "d116ed88d47b1a42d3671176d660f9be5a88d0c7b66ef1602e6cd524904cdd8b",
       "sourceSha256": "794f9cf8e7fd180f0212beabe254ce3d357e024b862ad2fbeee235882b5fda14",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -177,7 +177,7 @@
     "src/code-runner.css": {
       "kind": "extracted",
       "source": "src/code-runner.css",
-      "sha256": "ac1f07e5b8e6bdc50886bc35b286704733d5e50b0834e73e89f3c28c595c6808",
+      "sha256": "864671730b40c4ac094c5936162dd00456a710b655972b716afa985326d2f9d2",
       "sourceSha256": "0ede553128771602a3d00de37cd5588073ba5cde5fab33163a226e3c382e8ef0",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -423,7 +423,7 @@
     "tests/header-and-intro.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "69d22384366b8e9a13bef37f02f4b4d2e57f60cc84d94e51d6506f3c18418fa6",
+      "sha256": "2a314e1129ddbeee9bdb27e3cf8a732eff59e38f590e613592de1f3f58349f33",
       "how": "NEW: browser tests of the one-row header and the first-start introduction (phases, failure, source links) on the runtime fixture."
     },
     "tests/header-controls.cjs": {
@@ -465,7 +465,7 @@
     "tests/runtime-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "86d063fdd950cca4730be48148f73779ae7a9a1cbbb666b72a575926f3331e77",
+      "sha256": "55d79d95ffdcd166f24c6bfbb8286f0cb19cd291e34bd3605cc1631ef5a23bbe",
       "how": "NEW: browser journeys for a two-lesson course on a fake runtime frame."
     },
     "tests/runtime-frame.test.mjs": {

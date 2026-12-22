@@ -107,6 +107,19 @@ header:has(.lab-header-control) :is(nav, .top-actions, .global-nav, .header-acti
   max-width: 100%;
   row-gap: 4px;
 }
+header [data-header-brand] > :not(.lab-header-name) { flex: none; }
+header [data-header-brand] > .lab-header-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 1120px) {
+  /* Beside the subtitle the name has a limit, and a long one takes two lines. */
+  header:has(.lab-header-control) > [data-header-brand] { max-width: 14em; line-height: 1.2; }
+}
 /* The subtitle gives way before anything else does. */
 header:has(.lab-header-control) > [data-subtitle] {
   flex: 1 1 0;
@@ -125,15 +138,6 @@ header:has(.lab-header-control) > [data-subtitle] {
     min-width: 5em;
     min-height: 48px;
     line-height: 1.2;
-  }
-  header [data-header-brand] > :not(.lab-header-name) { flex: none; }
-  header [data-header-brand] > .lab-header-name {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    min-width: 0;
-    overflow: hidden;
-    overflow-wrap: anywhere;
   }
 }
 @media (max-width: 1279.98px) {

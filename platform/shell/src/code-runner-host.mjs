@@ -109,7 +109,9 @@ export function mountCodeRunner({appId,createBackend,save=async()=>{},embedded=(
     const fit=()=>{
       if(!opened())return;
       const anchor=button.getBoundingClientRect(),height=window.visualViewport?.height??innerHeight;
-      panel.style.top=Math.min(anchor.bottom+8,Math.max(8,height-panel.offsetHeight-8))+'px';
+      // Under the control, but never off the screen: on a scrolled page the
+      // control is above the top of the screen and the panel stays at the top.
+      panel.style.top=Math.max(8,Math.min(anchor.bottom+8,height-panel.offsetHeight-8))+'px';
       panel.style.left=Math.max(8,Math.min(anchor.right-panel.offsetWidth,innerWidth-panel.offsetWidth-8))+'px';
     };
     const close=(restore=false)=>{
