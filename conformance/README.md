@@ -93,10 +93,11 @@ guidance at the time. Changes from the audit:
   from the course release that collapses it.
   HC-36's quote moved to the new wording. HC-35, HC-38, RRC-2, RRC-10
   and SD-1 were reworded with them.
-- RRC-18 records the proposed licence text exception (contract decision
+- RRC-18 records the licence text exception (contract decision
   48): a course file may match a runtime inventory row only if the row
   is a `licence` row and the course ships the file as a licence text.
-  It waits for the owner and the licensing recheck. RRC-5 was reworded
+  The licensing recheck found it safe and the owner confirmed it on
+  2026-12-22. RRC-5 was reworded
   with it.
 - The licensing recheck of decisions 47 and 48 asked that the header
   link and the full-screen link open the block, by script where the
@@ -106,6 +107,19 @@ guidance at the time. Changes from the audit:
 - RRC-4 now records the owner's decision of 2026-12-21 on the source
   file check (contract decision 49): size on a pull request, full
   download before every deploy and weekly.
+- CDG-68 to CDG-75 record the owner's home page decision of 2026-12-21:
+  orientation first, one Start or Continue link, the contents with done
+  marks, where progress is kept, what a home page without a try-it
+  exercise still carries, no decorative images, phone first, and when a
+  lesson is done. HC-1, HC-2, HC-13, HC-14 and HC-22 were reworded with
+  it: the header is one row from 320 px, controls may show icons only
+  below 900 px, and the Source and licences link keeps its text.
+- CDG-76 to CDG-86 record the owner's lesson form decision of
+  2026-12-21: at most one prediction, chosen not typed, with real
+  mistakes as wrong choices, optional, after the code, marked after the
+  first run and collapsible, no earlier output before this visit's run,
+  and a checked "Fix this code" step that marks the lesson done.
+  CDG-3, CDG-10, CDG-33 and CDG-75 were reworded with it.
 
 ## What the check does
 

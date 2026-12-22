@@ -597,17 +597,19 @@ never deleted or replaced. Two kinds of other source also stay:
 
 - Source that a served binary depends on. The rc.4 base source on shared
   Pages stays while any served runtime depends on it. The rc.6, rc.7 and
-  rc.8 guests are built on it, and the C Foundry site links to it as the
-  base source. On 2026-12-20 the owner decided that this copy may come
-  down later, only by the owner's recorded retirement decision, after no
-  served binary depends on it. The source file on the rc.4 release then
-  stays as the source for earlier recipients. It is never deleted.
+  rc.8 guests are built on it, and until 2026-12-22 the C Foundry site
+  linked to it as the base source. On 2026-12-20 the owner decided that
+  this copy may come down later, only by the owner's recorded retirement
+  decision, after no served binary depends on it. The source file on the
+  rc.4 release then stays as the source for earlier recipients. It is
+  never deleted.
 - The rc.1 and rc.2 source-only corrections. They answer for binaries
   that were withdrawn without their source.
 
-rc.8 supersedes rc.4, rc.6 and rc.7. There is no rc.5 release. Nothing
-has been retired. On retirement the offline bundle comes down with any
-hosted copy, as the owner confirmed on 2026-12-20. The source stays.
+rc.8 supersedes rc.4, rc.6 and rc.7. There is no rc.5 release. The first
+retirements are [below](#retirement-of-rc6-to-rc12). On
+retirement the offline bundle comes down with any hosted copy, as the
+owner confirmed on 2026-12-20. The source stays.
 Before rc.4 is retired:
 
 - rc.8 or a later release must be live on the C Foundry site and pass
@@ -617,6 +619,97 @@ Before rc.4 is retired:
 
 Record each retirement here with the tag, the date and what was checked
 first.
+
+### Retirement of rc.6 to rc.12
+
+**Status on 2026-12-22: approved to prepare. No file has been removed.**
+These are shared releases, `v0.1.0-rc.N`. The owner decided on
+2026-12-21 that rc.6, rc.7, rc.8 and rc.12 come down once the C Foundry
+course works on `runtime-linux`, with no waiting period
+([contract decision 50](../design/runtime-release-contract.md#decided)).
+The course went live on `runtime-linux-v0.2.0-rc.1` on 2026-12-22. The
+owner confirmed it on a tablet and a phone that day, knowing that the
+retirement removes the way back to the old site.
+
+The hosted copies are files on GitHub releases. This repository's Pages
+site serves only the rc.4 runtime. The C Foundry site stopped serving
+rc.12 when the switched course replaced it.
+
+These seven offline bundles come down, 7,679,610,880 bytes in all. The
+owner added rc.9, rc.10 and rc.11 on 2026-12-22. The file is
+`c-foundry-offline.tar` on each release:
+
+| Release | Bytes | SHA-256 | Removed on |
+| --- | --- | --- | --- |
+| `v0.1.0-rc.6` | 1,096,796,160 | `8f81afd21f98acd9362fb1757c295f6ba5ca00f5aa047a59e8f8d2976f559eb6` | waiting for the owner |
+| `v0.1.0-rc.7` | 1,096,826,880 | `608aed428bdddeb25cdb97ae2c9f0d492e3241b5e034033a4d6e5e0775609a1d` | waiting for the owner |
+| `v0.1.0-rc.8` | 1,096,826,880 | `494e935b50befd4eac43e4a1a8cb1e68c80d863b8e1f2cfd90626d41b9212cd0` | waiting for the owner |
+| `v0.1.0-rc.9` | 1,097,041,920 | `31ca086be74a3c8440e5481bc712f21777e3638f28602939b269d4d070e7718c` | waiting for the owner |
+| `v0.1.0-rc.10` | 1,097,328,640 | `3d25993b07856f1f9917b4ed84e36ec27c66af64e081a7748c3683f553424935` | waiting for the owner |
+| `v0.1.0-rc.11` | 1,097,318,400 | `230919ec26482a9ad74a997a33d763ab230556267002a70cb6baf3bb604e8904` | waiting for the owner |
+| `v0.1.0-rc.12` | 1,097,472,000 | `5c55a0d9f9f564dd61da48c1850ed4d89bf35285d9349b9e639520c3e83e1553` | waiting for the owner |
+
+These stay:
+
+- `c-foundry-source.tar` on each of the seven releases, under the rule
+  above. `runtime-linux` also downloads the rc.7 one, by size and
+  SHA-256, whenever it builds its base.
+- Everything on `v0.1.0-rc.4`, and the rc.4 runtime and base source on
+  shared Pages. `runtime-linux` builds from the release files, and the
+  demo on shared Pages runs that runtime.
+- The rc.1 and rc.2 source-only corrections.
+- The tags, release pages, notes, digests and attestations.
+
+The owner decided two points on 2026-12-22:
+
+- **Source.** The bundles come down and the release source stays. The
+  plan of 2026-12-21 said "binaries and source together", and contract
+  decision 50 has been corrected. The rule above says source is never
+  deleted, and `AGENTS.md` allows one exception, an incident. The review
+  of PR #36, which would have removed both together, returned a hold for
+  several reasons. It found that the licence texts themselves do not
+  require keeping a version once its binaries are withdrawn everywhere.
+  It also found that a later request for source could then not be met.
+- **rc.9, rc.10 and rc.11.** The plan of 2026-12-21 did not name them.
+  They are superseded too, so their bundles come down in the same step
+  and their source stays.
+
+The design spike
+[C Foundry #17](https://github.com/snowch-labs/c-foundry/pull/17), closed
+without merging on 2026-12-22, also downloaded the rc.9 bundle. Its
+checks would fail if someone ran them again. No workflow on a main branch downloads rc.9, rc.10 or rc.11.
+
+**What remains owed after the bundles come down.** The project makes no
+written offer ([above](#runtime-releases)). Its own records leave three
+duties: keep the release source, which is a practice and adds no promise
+beyond the licences; keep the rc.1 and rc.2 corrections; and keep the
+rc.4 operator commitment in
+[source-distribution.md](source-distribution.md#operator-commitment-and-evidence).
+The rc.4 source also answers for binaries still served. The reporting route stays open to earlier
+recipients. The published notes of rc.6 and rc.7 invite people to
+"request source", with no time limit. While the source files stay
+public, the project can meet such a request. Whether such an invitation
+binds the project is a question the review of PR #36 left for qualified
+advice. This restates the project's records. It is not a legal opinion.
+
+Before the owner removes a file:
+
+- C Foundry's `main` can no longer deploy a shared release.
+- An independent licensing review has checked this retirement. One did on
+  2026-12-22 ([review history](review-history.md)). It recommended
+  adding rc.9, rc.10 and rc.11. A recheck the same day read the text that
+  adds them and found it safe to proceed. Both were automated and are not
+  a legal opinion.
+- Just before the removal, each release's `c-foundry-source.tar` still
+  downloads anonymously with the right size, and with the SHA-256 in its
+  release notes.
+
+In the same edit that removes a bundle, the owner adds a line at the top
+of that release's notes: it is retired, the bundle link no longer works
+and the source stays. This is how a release is marked retired.
+
+After it, record the dates in the table and check that each bundle link
+answers 404 and each source link still works.
 
 ## Downstream delivery of unchanged rc.4
 

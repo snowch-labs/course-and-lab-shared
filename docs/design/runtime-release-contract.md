@@ -48,11 +48,12 @@ before that version is released.
 
 Later on 2026-12-21 the owner decided that the source block on a course
 page is one line, closed by default, that opens to the full links
-(decision 47). It needs a licensing recheck before it applies (section
-9, question 7). Until then the block stays open. A proposed exception
+(decision 47). The licensing recheck of 2026-12-21 passed it (section
+9, question 7). An exception
 lets a course ship a licence text with the same bytes as a runtime's
-`licence` row, such as its own MIT licence (decision 48). It waits for
-the owner and the same recheck (question 8). The owner also decided that
+`licence` row, such as its own MIT licence (decision 48). The same
+recheck found it safe, and the owner confirmed it on 2026-12-22
+(question 8). The owner also decided that
 a course's pull requests check each source file's size, with the full
 download before each deploy and weekly (decision 49).
 
@@ -783,7 +784,7 @@ same question:
 
 | What the FAQ asks | How the contract meets it |
 | --- | --- |
-| A link or cross-reference next to the binaries | Exact release-asset links, with size and SHA-256, in the same row as each binary on the notices page (section 2). On every course page that can start the runtime, the same links once in the source block, one line that opens to them (decision 47, pending its recheck), with a "Source and licences" link to it beside the control that starts the runtime, one short link in a full-screen view that can start it, and the links in the first-start introduction (section 5) |
+| A link or cross-reference next to the binaries | Exact release-asset links, with size and SHA-256, in the same row as each binary on the notices page (section 2). On every course page that can start the runtime, the same links once in the source block, one line that opens to them (decision 47), with a "Source and licences" link to it beside the control that starts the runtime, one short link in a full-screen view that can start it, and the links in the first-start introduction (section 5) |
 | A positive arrangement with the other site | The same owner controls the Pages site and the release. The tag ruleset blocks moving or deleting tags, and the project's rule is that no source file is ever deleted or replaced (section 1, and below). |
 | Source available for as long as the binaries are | Source is published and checked before any Pages deploy, checked weekly, and never deleted or replaced, except by the owner's recorded decision in an incident, with a corrected file beside it (section 2). A failed check suspends the binary. |
 | Clear instructions | The heading and labels on the notices page, the build and relinking instructions on the release, and the in-band directions (section 2) |
@@ -1125,8 +1126,8 @@ On every pull request, before every deploy and weekly:
   check allows the match only on a `licence` row, and prints the course
   path and the row. A person confirms that the course serves the file
   as a licence text. A match on any other row fails,
-  `notice` rows included. This exception is proposed and waits for the
-  owner and the licensing recheck (decision 48).
+  `notice` rows included. The licensing recheck of 2026-12-21 found this
+  exception safe, and the owner confirmed it on 2026-12-22 (decision 48).
 
 These rules also cover the course's Cache Storage and every file its
 build or retention step places on the course site, including retained
@@ -1712,8 +1713,8 @@ Later on 2026-12-21 the owner decided:
     answers. Save rule 13 has the current wording.
 
 47. The source block is one line, closed by default (section 5, "Its
-    own HTML"). Decided by the owner on 2026-12-21. Needs licensing
-    recheck before it applies; until then the block stays open.
+    own HTML"). Decided by the owner on 2026-12-21. It passed its
+    licensing recheck the same day.
     - The block becomes a `details` element whose `summary` reads
       "Source and licences". The summary line stays visible on every
       page that can start or save the runtime. It opens without
@@ -1752,8 +1753,9 @@ Later on 2026-12-21 the owner decided:
       pull request. It reaches learners with the next course release
       after the recheck.
 48. Licence texts may match a runtime inventory row (section 5, "What
-    a course never ships"). Proposed on 2026-12-21; waits for the
-    owner's approval. Needs licensing recheck.
+    a course never ships"). Proposed on 2026-12-21. The licensing
+    recheck of that day found it safe. The owner confirmed it on
+    2026-12-22.
     - The course check refuses any course file whose SHA-256 matches a
       row of a runtime inventory. A course's own MIT `LICENSE.txt` has
       the same bytes as the runtime's `LICENSE` row, kind `licence`, so
@@ -1785,14 +1787,63 @@ Later on 2026-12-21 the owner decided:
       can start the runtime goes out unless every source file was
       downloaded in full with the listed bytes.
     - This was added after the licensing recheck of decisions 47 and 48.
+50. The runtime in this repository is frozen, and `runtime-linux` is
+    the runtime. This repository stays the platform: the shell, the
+    rules and the tools. The owner decided this on 2026-12-21.
+    - No more runtime releases (`v0.1.0-rc.N`) are made from this
+      repository once the first course has switched to `runtime-linux`.
+      Before the switch, one is made only to fix a fault in the live
+      release.
+    - The offline bundles of RC.12 and of RC.6 to RC.8 come down as soon
+      as the owner confirms that the switched course works on a tablet
+      and a phone. Each bundle holds the binaries and a copy of their
+      source, so both leave with it. The separate `c-foundry-source.tar`
+      stays on each release, under the
+      [decision of 2026-12-20](../licensing/decisions.md#retiring-superseded-versions)
+      and the
+      [delivery policy](../licence-compliance-and-remediation.md#source-and-binary-delivery).
+      The releases are then marked retired. There is no waiting period.
+      The owner accepts the risk that someone else is using a hosted
+      copy.
+    - Correction of 2026-12-22: this said "binaries and source together".
+      The rule that release source stays has not changed. The owner
+      confirmed on 2026-12-22 that the source files stay.
+    - Added on 2026-12-22: the owner decided that the offline bundles of
+      RC.9, RC.10 and RC.11 come down in the same step. Their
+      `c-foundry-source.tar` files stay.
+    - The switched course went live on 2026-12-22 on
+      `runtime-linux-v0.2.0-rc.1`. The owner confirmed the same day that
+      it works on a tablet and a phone, so the condition above is met.
+      This takes nothing down by itself.
+    - A licensing check and the list of what comes down are owed before
+      anything is taken down.
+    - The runtime build, capture and release code stays here until
+      `runtime-linux` no longer depends on this repository. Today it
+      downloads its base source from the RC.4 release here, and it
+      records one component from RC.7. So the RC.4 release stays until
+      `runtime-linux` builds its base disk from its own inputs.
+      Correction of 2026-12-22: it also downloads the RC.7 release's
+      `c-foundry-source.tar` each time it builds its base, so that file
+      stays for the same time at least.
+    - The list of what comes down, and what stays, is in the
+      [decisions](../licensing/decisions.md#retirement-of-rc6-to-rc12).
+    - Still to decide: what this repository's Pages site serves after
+      the hosted copies come down.
 
 #### Open
 
-1. Decision 47 waits for its licensing recheck (question 7 below).
-   Open 1 of the earlier list, the Debian snapshot host, was settled by
-   decision 45.
-2. Decision 48, the licence text exception, waits for the owner's
-   approval and its licensing recheck (question 8 below).
+Nothing is open. Two points about decision 50 were closed by the owner on
+2026-12-22:
+
+1. The release source stays, as section 4 ("Coming down") and the
+   [retirement policy](../licensing/decisions.md#retiring-superseded-versions)
+   say.
+2. RC.9, RC.10 and RC.11 are retired in the same step as the others.
+
+Decision 47 passed its licensing recheck on
+2026-12-21 (question 7 below). Decision 48, the licence text exception,
+passed the same recheck and the owner confirmed it on 2026-12-22
+(question 8 below). The Debian snapshot host was settled by decision 45.
 
 The licensing recheck of 2026-12-20 asked where the capture run puts
 its source list, and advised uploading the supplement source before the
