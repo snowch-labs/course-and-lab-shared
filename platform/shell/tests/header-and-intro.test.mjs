@@ -107,12 +107,13 @@ for (const width of [320, 360, 390, 430, 480, 640, 820, 900, 1120, 1280])
   });
 
 test('text at twice the size moves the header down a row, never off the page', {skip}, async t => {
-  const page = await open(t, {viewport: {width: 390, height: 900}});
+  const page = await open(t, {viewport: {width: 320, height: 900}});
   await page.goto(await serve(t));
   await page.waitForSelector('#header-theme-toggle:not(:disabled)');
   await page.addStyleTag({content: ':root { font-size: 200%; }'});
   const found = await items(page);
-  for (const item of found) assert.ok(item.left >= 0 && item.right <= 390, JSON.stringify(item));
+  for (const item of found) assert.ok(item.left >= 0 && item.right <= 320, JSON.stringify(item));
+  assert.ok(found.at(-1).top > found[1].top + 40, 'the controls really are on two rows: ' + JSON.stringify(found));
 });
 
 test('a home link without a mark keeps its name on a phone', {skip}, async t => {
@@ -249,7 +250,9 @@ test('Start in the header: the introduction prepares, then is ready, and gives t
   await failed.goto(url);
   await start(failed);
   await phase(failed, 'start-failed');
-  assert.match((await state(failed)).text, /^The code runner could not start\. .{10,}/, 'no lesson holds the reason, so the dialog does');
+  const {text} = await state(failed);
+  assert.match(text, /^The code runner could not start\. .*withdrawn/, 'no lesson holds the reason, so the dialog does');
+  assert.doesNotMatch(text, /Go back to the lesson/);
 });
 
 test('the source links are one closed line in the introduction, complete in the page, and open by keyboard', {skip}, async t => {
