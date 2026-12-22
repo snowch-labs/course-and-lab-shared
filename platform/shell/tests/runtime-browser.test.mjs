@@ -991,9 +991,9 @@ test('a save that stops arriving says so instead of looking busy for ever', {ski
   const page = await keepPage(t, {'test-wait': '1', 'fake-hang': 'save'});
   await page.click('#debug');
   await page.click('.runtime-offer [data-offer-save]');
-  await page.waitForFunction(() => /No file has finished for a while/.test(document.querySelector('.runtime-offer').textContent));
+  await page.waitForFunction(() => /Your browser may be asking/.test(document.querySelector('.runtime-offer').textContent));
   await page.click('#app-status-open');
-  await panelStatus(page, /No file has finished for a while/);
+  await panelStatus(page, /Your browser may be asking/);
 });
 
 test('a click saves only what was shown: more to download stops it, and the offer shows the new size', {skip}, async t => {
