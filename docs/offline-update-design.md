@@ -169,10 +169,22 @@ These go in the Settings panel, under Offline copy:
 - What is kept: "Linux files kept from your visits: 31 MB. They let
   Linux start without downloading again." The save button follows, with
   its size.
-- While saving: "Saving for offline use: 412 of 1,214 files (120 MB of
-  317 MB). You can keep working." [Pause]
-- When saved: "Saved for offline use: 317 MB, every file checked."
-  [Remove saved files]
+- While saving: "Saving Linux: 412 of 1,214 files, about 320 MB in all. You
+  can close this and keep working." [Pause saving] One line gives the count.
+  The progress bar under it has a name for screen readers and no second label
+  on screen. The runtime reports files only, so no figure for the bytes done
+  is shown.
+- When paused: "Saving is paused at 412 of 1,214 files. The files already
+  here stay." [Resume saving] A pause also ends the learner's yes, so no
+  later visit carries on by itself. Linux itself goes on.
+- When saved: a tick and "Linux is saved on this device. 317 MB." There is
+  no save button while a complete copy is here. [Check saved files]
+  [Remove saved Linux files]
+- One main button at a time: save, pause, resume or try again. The panel
+  never shows a greyed save button beside another one. Closing the panel does
+  not stop a save.
+- A screen reader hears the start, each tenth of the files or a line every 20
+  seconds, and the result. It does not hear every file.
 - Each add-on set: its name, what saving it downloads, core files still
   missing included, and Save or Remove.
 - If persistent storage was refused: "This browser may remove saved

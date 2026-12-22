@@ -22,6 +22,13 @@
 .source-line li { margin:0 0 6px; }
 .source-line a { display:inline-flex; align-items:center; min-height:44px; color:inherit; overflow-wrap:anywhere; }
 #runtime-sources li,#runtime-sources code { overflow-wrap:anywhere; }
+.runtime-state { display:flex; align-items:flex-start; gap:8px; }
+.runtime-state>p { flex:1 1 0; min-width:0; }
+#runtime-saved-icon { flex:none; width:20px; height:20px; fill:none; stroke:var(--accent); stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+#runtime-saved-icon[hidden] { display:none; }
+#app-status-dialog .runtime-announcement { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+#runtime-progress-bar { width:100%; margin:0 0 10px; accent-color:var(--accent); }
+#runtime-progress-bar:not([hidden]) { display:block; }
 .runtime-keep { display:inline-flex; align-items:center; gap:8px; min-height:44px; }
 #app-status-dialog h4 { font-size:16px; line-height:1.3; margin:8px 0 4px; }
 #runtime-set-list,#runtime-other-list { margin:0; padding-left:1.2rem; font-size:14px; line-height:1.4; }
@@ -48,7 +55,7 @@
 /* A verified complete course has a quiet visual confirmation beside its text. */
 .course-state { display:flex; align-items:flex-start; gap:10px; }
 #course-ready-icon { width:20px; height:20px; margin-top:2px; flex:none; fill:none; stroke:var(--accent); stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
-@media (forced-colors:active) { #course-ready-icon { stroke:CanvasText; } }
+@media (forced-colors:active) { #course-ready-icon,#runtime-saved-icon { stroke:CanvasText; } }
 
 #app-status-open { border:0; background:transparent; color:var(--ink); font:inherit; font-size:.875rem; min-height:44px; padding:8px 10px; }
 #app-status-dialog button { min-height:44px; font:inherit; padding:8px 14px; border:1px solid var(--line); border-radius:6px; background:var(--paper); color:var(--ink); cursor:pointer; }

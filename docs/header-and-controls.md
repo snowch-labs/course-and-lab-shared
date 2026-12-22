@@ -93,7 +93,7 @@ carries none. The badge on Settings is that of the offline copy.
 | Update | Upward arrow, blue #175cd3 | Not used | A newer version is offered, or a verified update waits for restart |
 | Neutral | Dot, grey #52616b | Not started, or released | Not saved |
 | Unavailable | Exclamation, red #b42318 | Genuine failure to start | Genuine failure |
-| Paused | Pause, amber #925500 | Not used | A paused transfer |
+| Paused | Pause, amber #925500 | Not used | A paused transfer, also of the runtime alone |
 
 - The busy glyph stays recognisable without motion; its animation stops under
   reduced motion. In forced-colours mode the badge uses system colours.
@@ -388,8 +388,13 @@ The offline copy part:
   Repair offline copy, Resume download in this tab, Restart to update, or
   Retry after a failed check. Later dismisses a prepared update without
   clearing it.
-- **Progress:** a labelled progress bar with verified file counts and Cancel
-  download.
+- **Progress:** one status line with the verified file count, a progress bar
+  that is named for screen readers and has no second label on screen, and one
+  button to pause or cancel. A pause keeps the files already here. The button
+  stands in the place of the save button.
+- **Finished means finished:** with a complete copy the panel shows a tick,
+  the size and a quiet Remove, which asks first. It offers no save button, not
+  even a greyed one.
 - **Details:** a Version and download details disclosure with the running
   version, release detail, Check for updates, course-specific notes, and
   Remove offline copy (or Clear saved files for a partial copy) with an

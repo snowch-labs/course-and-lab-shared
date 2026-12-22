@@ -297,7 +297,12 @@ export function mountHeaderControls({
     settings.dataset.headerAction = "settings";
     // A runtime save (runtime-offline.mjs) shows as busy too.
     const { runtimeState, offlineState = "none" } = settings.dataset;
-    const state = runtimeState === "busy" ? "busy" : offlineState;
+    const state =
+      runtimeState === "busy"
+        ? "busy"
+        : runtimeState === "paused" && offlineState === "none"
+          ? "paused"
+          : offlineState;
     let visual = settings.querySelector(":scope > .lab-header-visual");
     if (!visual || visual.dataset.key !== state) {
       visual?.remove();

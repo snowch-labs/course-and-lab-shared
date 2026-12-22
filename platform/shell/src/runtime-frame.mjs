@@ -26,6 +26,7 @@ export const failureText = {
   'not-hosted': 'This version of Linux is no longer offered for saving.',
   'needs-user-action': 'Saving needs a click: use Save for offline use in Settings.',
   'not-started': 'Linux is not running. Start it again.',
+  stopped: 'That was stopped.',
   quota: 'Offline download stopped: not enough storage on this device. Free some space, then save again.',
   'no-answer': 'Linux did not answer in time. Try again.',
   unknown: 'Linux did not understand a request from this course. Reload the page to try again.',
@@ -109,20 +110,32 @@ const opened = new WeakMap();
 // shell's own {event: 'damaged'} when a reply says the saved copy is
 // damaged; it returns a function that stops listening. damaged stays true
 // from such a reply until a save completes.
-export function openRuntimeFrame(runtimeUrl, {document: doc = globalThis.document, window: win = globalThis.window,
-  timeoutMs = 60000, loadGraceMs = 5000, title = 'Linux runtime'} = {}) {
+export function openRuntimeFrame(runtimeUrl, options = {}) {
+  const doc = options.document ?? globalThis.document;
   const existing = opened.get(doc);
   if (existing) {
     if (existing.url !== runtimeUrl) throw new Error('A page runs one runtime version.');
     return existing;
   }
+  const runtime = makeFrame(runtimeUrl, options);
+  opened.set(doc, runtime);
+  return runtime;
+}
+
+// another() opens the same runtime in a second hidden frame, only for a save,
+// and close() ends it. The frame has no command that stops a save (rc.1 and
+// rc.2), and Linux may be running in the first frame. Closing the second
+// stops the save alone: each file was stored whole, so the next save reuses it.
+function makeFrame(runtimeUrl, options) {
+  const {document: doc = globalThis.document, window: win = globalThis.window,
+    timeoutMs = 60000, loadGraceMs = 5000, title = 'Linux runtime', className = 'lab-runtime-frame'} = options;
   const origin = win.location.origin;
   const url = new URL(runtimeUrl, win.location.href);
   if (url.origin !== origin) throw plainError('frame-origin');
   const folder = url.pathname.split('/').at(-2);
   const expected = /^v\d+\.\d+\.\d+(?:-rc\.\d+)?$/.test(folder) ? folder : null;
   const frame = doc.createElement('iframe');
-  frame.className = 'lab-runtime-frame';
+  frame.className = className;
   frame.title = title;
   frame.tabIndex = -1;
   frame.setAttribute('aria-hidden', 'true');
@@ -132,7 +145,7 @@ export function openRuntimeFrame(runtimeUrl, {document: doc = globalThis.documen
   Object.assign(frame.style, {position: 'fixed', width: '1px', height: '1px', border: '0', left: '0', bottom: '0',
     opacity: '0', pointerEvents: 'none'});
   const replies = new Map(), listeners = new Set();
-  let next = 1, port = null, grace = null;
+  let next = 1, port = null, grace = null, closed = false, giveUp = null;
   const emit = event => { for (const listener of [...listeners]) try { listener(event); } catch { /* A listener's own fault. */ } };
   const ready = new Promise((resolve, reject) => {
     const fail = reason => {
@@ -142,6 +155,7 @@ export function openRuntimeFrame(runtimeUrl, {document: doc = globalThis.documen
       reject(plainError('frame-load', {reason}));
     };
     const timer = setTimeout(() => fail('timeout'), timeoutMs);
+    giveUp = () => fail('closed');
     // A frame that has loaded has run its module; if it said nothing, its
     // frame.html is missing or broken.
     frame.addEventListener?.('load', () => {
@@ -164,7 +178,7 @@ export function openRuntimeFrame(runtimeUrl, {document: doc = globalThis.documen
         else waiting.reject(plainError(data.code, {...(data.detail ?? {}), frameCode: data.code}, runtime.setTitles));
       };
       replies.set(0, {
-        resolve: result => { clearTimeout(timer); resolve(result); },
+        resolve: result => { clearTimeout(timer); runtime.isReady = true; resolve(result); },
         reject: error => { clearTimeout(timer); reject(error); },
       });
       frame.contentWindow.postMessage({type: 'connect'}, origin, [channel.port2]);
@@ -178,11 +192,13 @@ export function openRuntimeFrame(runtimeUrl, {document: doc = globalThis.documen
     frame,
     ready,
     damaged: false,
+    isReady: false,
     // {set name: title}, filled in by runtime-offline.mjs from the frame's
     // usage, so a failure can name the add-on it needs.
     setTitles: null,
     async call(cmd, args = {}, progress) {
       await ready;
+      if (closed) throw plainError('stopped');
       const id = next++;
       try {
         const result = await new Promise((resolve, reject) => {
@@ -203,8 +219,23 @@ export function openRuntimeFrame(runtimeUrl, {document: doc = globalThis.documen
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
+    another() {
+      const second = makeFrame(runtimeUrl, {...options, title: title + ' (saving)', className: 'lab-runtime-save-frame'});
+      second.ready.catch(() => {});
+      return second;
+    },
+    close() {
+      if (closed) return;
+      closed = true;
+      runtime.isReady = false;
+      giveUp();
+      port?.close();
+      frame.remove();
+      const waiting = [...replies.values()];
+      replies.clear();
+      for (const {reject} of waiting) reject(plainError('stopped'));
+    },
   };
-  opened.set(doc, runtime);
   return runtime;
 }
 

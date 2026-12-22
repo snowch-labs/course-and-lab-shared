@@ -278,7 +278,24 @@ test(`the shell runs real runtime-linux ${VERSION} through its frame`, {skip, ti
   await page.click('#runtime-save');
   await page.waitForSelector('#app-status-open .lab-header-badge[data-badge="busy"]', {state: 'attached'});
   await waitFor(page, files => new RegExp(`Saving Linux: \\d[\\d,]* of ${files} files`).test(
-    document.querySelector('#runtime-progress-text').textContent), RELEASE.saveFiles);
+    document.querySelector('#runtime-offline-status').textContent), RELEASE.saveFiles);
+  // Pause ends the save and keeps its files; Resume uses them.
+  await page.click('#runtime-pause');
+  await waitFor(page, () => /^Saving is paused at/.test(document.querySelector('#runtime-offline-status').textContent) &&
+    !document.querySelector('#runtime-save').disabled, null);
+  const stored = () => page.evaluate(async () => {
+    const name = (await caches.keys()).find(key => key.startsWith('runtime http'));
+    return (await (await caches.open(name)).keys()).length;
+  });
+  const atPause = await stored(), sent = state.runtimeBytes;
+  await page.waitForTimeout(3000);
+  assert.equal(await stored(), atPause, 'nothing more is stored');
+  assert.ok(atPause < Number(RELEASE.saveFiles.replace(',', '')), 'and the save was not over');
+  // The worker's own update check may still ask for its small script.
+  assert.ok(state.runtimeBytes - sent < 100_000, `${state.runtimeBytes - sent} bytes after the pause`);
+  report.paused = await page.textContent('#runtime-offline-status');
+  assert.equal((await calls(page)).stop, freed.stop, 'Linux was not stopped');
+  await page.click('#runtime-save');
   await waitFor(page, () => /every file was checked|could not be saved|no room/.test(
     document.querySelector('#runtime-offline-status').textContent), null, 1_800_000);
   report.save = {ms: Date.now() - started, bytes: state.runtimeBytes - bytesBeforeSave,

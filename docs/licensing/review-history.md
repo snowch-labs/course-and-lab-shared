@@ -2695,6 +2695,9 @@ On a phone the open list, with its sizes and SHA-256 values, filled the panel.
 - It opens in place, by keyboard. The whole set is in the page while closed: the
   notices, each source file with its size and SHA-256 value, the release page,
   the reporting route and the offline archive. No address changes.
+- While a save runs or is paused, the pause or resume button stands in the save
+  button's place. With a complete copy no save button is shown. The line stays
+  where it is in each case.
 - The file links use the same labels as the first-start introduction.
 - The separate link from the panel to the page's block is gone, because the line
   takes its place. The offers in a lesson keep their link to the block.

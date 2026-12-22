@@ -1083,7 +1083,9 @@ in the panel that is closed by default, as in the first-start introduction:
 - The line is a `details` element directly under the save button. Its
   `summary` reads "Source and licences". When the save button is in view, no
   other content stands between it and the line. The line is never inside
-  another closed element.
+  another closed element. While a save runs or is paused, the pause or resume
+  button stands in the save button's place. With a complete copy there is no
+  button there, and the line stays where it is.
 - It opens in place, by keyboard and by screen reader.
 - All the items are in the page while the line is closed, with sizes and
   SHA-256 values. The file links use the same labels as the introduction.

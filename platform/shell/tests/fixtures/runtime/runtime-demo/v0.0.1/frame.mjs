@@ -14,13 +14,16 @@
 // answer; "fake-site" set to unreachable, unlisted or
 // suspended changes the status reply.
 const mode = localStorage.getItem('fake-runtime-mode') || '';
-const counts = globalThis.counts = {start: 0, stop: 0, run: 0, save: 0};
+// A page may hold two of these frames: Linux in one, a save in the other. They
+// share what they were asked, so a test looks in either.
+const shared = parent.fakeRuntime ??= {counts: {start: 0, stop: 0, run: 0, save: 0}, calls: [], held: []};
+const counts = globalThis.counts = shared.counts;
 // Commands in order, with their args, for the keep as you go tests.
 let running = false;
 const saved = () => localStorage.getItem('fake-runtime-saved') || 'none';
 const hangs = cmd => (localStorage.getItem('fake-hang') || '').split(',').includes(cmd);
 const holds = cmd => (localStorage.getItem('fake-hold') || '').split(',').includes(cmd);
-const held = [];
+const held = shared.held;
 globalThis.letGo = () => held.shift()();
 globalThis.holding = () => held.length;
 const site = () => localStorage.getItem('fake-site');
@@ -50,7 +53,7 @@ function usage() {
     others: state.others ? [{version: 'v0.0.0', base: new URL('../v0.0.0/', base).href, files: 500, bytes: 50_000_000},
       {version: 'v1.0.0', base: new URL('../../runtime-other/v1.0.0/', base).href, files: 5, bytes: 5_000_000}] : []};
 }
-globalThis.calls = [];
+globalThis.calls = shared.calls;
 const activated = () => navigator.userActivation ? navigator.userActivation.isActive : false;
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 const handlers = {
@@ -81,8 +84,18 @@ const handlers = {
       const sets = resumed ? before : args.sets === undefined || before === 'all' ? 'all' : [...new Set([...(before ?? []), ...args.sets])];
       setKeepState({chosen: sets});
     }
-    const total = 30;
-    for (let done = 1; done <= total; done++) { await wait(40); progress(done, total); }
+    // Files are stored one at a time, so a save cut off leaves a partial copy,
+    // and the next one reuses it. fake-save: quota (the device is full after 10
+    // files), failed (2 files could not be fetched) or stall (none ends).
+    const total = 30, fault = localStorage.getItem('fake-save'), before = Number(localStorage.getItem('fake-files') || 0);
+    localStorage.setItem('fake-runtime-saved', 'partial');
+    if (fault === 'stall') await new Promise(() => {});
+    for (let done = 1; done <= total; done++) {
+      if (fault === 'quota' && done > 10) return {files: total, complete: false, errors: ['QuotaExceededError'], errorCount: 1};
+      if (done > before) { await wait(40); localStorage.setItem('fake-files', done); }
+      progress(done, total);
+    }
+    if (fault === 'failed') return {files: total, complete: false, errors: ['a 503', 'b 503'], errorCount: 2};
     // Another tab removed the files while this save ran.
     if (keepState().gone) {
       setKeepState({kept: 0, chosen: null});
@@ -101,6 +114,7 @@ const handlers = {
     if (running) setKeepState({keptWhileRunning: true});
     if (keeping) setKeepState({kept: 0, chosen: null});
     localStorage.removeItem('fake-runtime-saved');
+    localStorage.removeItem('fake-files');
     return {removed: true};
   },
   async start() {

@@ -439,7 +439,7 @@ test('capabilities are read from the shape of hello and default to none', () => 
   }
 });
 
-test('save progress is announced at the start, each tenth, every 5 s and the end', () => {
+test('save progress is announced at the start, each tenth, every 20 s and the end', () => {
   let time = 0;
   const announce = progressAnnouncer({now: () => time});
   const said = [];
@@ -449,8 +449,8 @@ test('save progress is announced at the start, each tenth, every 5 s and the end
   assert.ok(said.length >= 11 && said.length <= 13, String(said));
   const slow = progressAnnouncer({now: () => time});
   const slowSaid = [];
-  for (let done = 1; done <= 20; done++) { time += 3000; if (slow(done, 1000)) slowSaid.push(done); }
-  assert.deepEqual(slowSaid, [1, 3, 5, 7, 9, 11, 13, 15, 17, 19], 'about every 5 s when a tenth takes longer');
+  for (let done = 1; done <= 20; done++) { time += 12000; if (slow(done, 1000)) slowSaid.push(done); }
+  assert.deepEqual(slowSaid, [1, 3, 5, 7, 9, 11, 13, 15, 17, 19], 'about every 20 s when a tenth takes longer');
 });
 
 test('runtime panel text: sizes, the offer, status warnings and save results', () => {
