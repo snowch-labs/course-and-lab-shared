@@ -42,6 +42,13 @@ not from this site. The older runtime below shares most of its files.
 The demo's scripts and styles, with unchanged copies of the shell files it uses, go into one folder,
 `linux/<version>/`. The build names it after their content. Browsers keep these files for 10 minutes, so
 with fixed addresses a reload after a deploy could run the new page with the old script.
+check.py follows every file the built page names, and what those files name in turn. It fails when
+one is missing, or when a copied file is never used.
+
+The warnings "Use trusted code only" and "Keep secrets out of the guest" are at the start of the
+page's source block, which is one closed line. The introduction shows them in plain sight at the
+first start. Raise `introVersion` in [linux.mjs](linux/linux.mjs) when its text changes, so that a
+returning reader sees it once more.
 
 [runtime_pin.py](runtime_pin.py) runs the contract's course checks. The
 [demo runtime workflow](../.github/workflows/demo-runtime.yml) runs them on each pull request, weekly, and

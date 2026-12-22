@@ -23,7 +23,9 @@ function registerReadingState(value) { hook=value; }
 function legacyReadingWork() {
   try { return JSON.parse(sessionStorage.getItem(legacyKey))?.work; } catch { return null; }
 }
-function clearLegacyReadingWork() { sessionStorage.removeItem(legacyKey); }
+// Browser storage may be blocked. Reading sessionStorage itself then throws.
+function forget(name) { try { sessionStorage.removeItem(name); } catch { /* Nothing was kept there. */ } }
+function clearLegacyReadingWork() { forget(legacyKey); }
 function readPosition() {
   try { const value=JSON.parse(sessionStorage.getItem(key) ?? sessionStorage.getItem(legacyKey));return value?.schema===1&&value.hash===location.hash?value:null; } catch {return null;}
 }
@@ -54,7 +56,7 @@ navigator.serviceWorker?.addEventListener('message',async ({data,ports})=>{
       ports[0].postMessage({ready:true});
     }catch(error){if(lock===data.token)unlock();ports[0].postMessage({ready:false,error:error.message});}
   }
-  if(data?.type==='ABORT_RESTART'&&data.token===lock){unlock();sessionStorage.removeItem(key);}
+  if(data?.type==='ABORT_RESTART'&&data.token===lock){unlock();forget(key);}
   if(data?.type==='COMMIT_RESTART'&&data.token===lock)location.reload();
 });
 function restoreReadingState() {
@@ -63,7 +65,7 @@ function restoreReadingState() {
   for(const [id,saved] of value.controls){if(select.restoreSkip.includes(id))continue;const el=document.getElementById(id);if(el&&el.value!==saved){el.value=saved;el.dispatchEvent(new Event('input'));}}
   requestAnimationFrame(()=>scrollTo(...value.scroll));
   position = null;
-  try { sessionStorage.removeItem(key); } catch { /* Reading the saved position already succeeded. */ }
+  forget(key);
 }
 
 addEventListener('pagehide',event=>{if(!lock&&!event.persisted)try{snapshot();}catch{/* Durable drafts remain when a per-tab reading snapshot is unavailable. */}});

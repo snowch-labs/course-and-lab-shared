@@ -10,7 +10,7 @@ const [out, flag, variant = 'A'] = process.argv.slice(2);
 if (!out || (flag && flag !== '--variant')) { console.error('usage: node demo/build.mjs OUT [--variant NAME]'); process.exit(2); }
 const demo = new URL('./', import.meta.url), src = new URL('../src/', import.meta.url);
 const browserModules = ['backends.mjs', 'code-runner.mjs', 'code-runner-host.mjs', 'code-runner-settings.mjs', 'code-runner.css',
-  'runtime-recovery.mjs', 'runtime-recovery.css', 'header-controls.mjs', 'header-controls.LICENSE.txt', 'offline.mjs', 'app-status.css',
+  'runtime-recovery.mjs', 'runtime-recovery.css', 'header-controls.mjs', 'settings-choice.mjs', 'header-controls.LICENSE.txt', 'offline.mjs', 'app-status.css',
   'release-contract.mjs', 'release-metadata.mjs', 'restart-participant.mjs', 'config.mjs', 'manuals.mjs', 'manuals.css'];
 const demoFiles = ['index.html', 'styles.css', 'app.mjs', 'state.mjs', 'status.mjs', 'shell.config.mjs', 'demo-worker.mjs', 'demo-runtime.json'];
 await rm(out, {recursive: true, force: true});

@@ -629,8 +629,8 @@ class Block(unittest.TestCase):
             '<section id="source-and-licences" class="source-block">')
 
     def page(self, inside, header=None, warnings=None, extra=''):
-        return ((self.HEADER if header is None else header) + '<main>' + (self.WARN if warnings is None else warnings) +
-                extra + '</main><footer>' + self.OPEN + inside + '</section></details></footer>')
+        return ((self.HEADER if header is None else header) + '<main>' + extra + '</main><footer>' + self.OPEN +
+                (self.WARN if warnings is None else warnings) + inside + '</section></details></footer>')
 
     def check(self, text):
         with tempfile.TemporaryDirectory() as temp:
@@ -709,14 +709,21 @@ class Block(unittest.TestCase):
         for hidden in ('hidden', 'hidden="until-found"'):
             self.refused(page.replace('<details class', f'<details {hidden} class'), 'one runtime block|hidden or outside')
 
-    def test_the_warnings_are_outside_every_disclosure(self):
-        for before, after in (('<details>', '</details>'), ('<details open><summary>Safety</summary>', '</details>'),
-                              ('<details><summary>', '</summary></details>'), ('<dialog>', '</dialog>'),
+    def test_the_section_starts_with_the_warnings(self):
+        start = 'must start with the two warnings'
+        # After the block, beside the start control instead, in another order,
+        # after other text, or in a further disclosure or panel.
+        self.refused(self.page(self.block + self.WARN, warnings=''), start)
+        self.refused(self.page(self.block, warnings='', extra=self.WARN), start)
+        self.refused(self.page(self.block, warnings='<p>Keep secrets out of the guest. Use trusted code only.</p>'), start)
+        self.refused(self.page(self.block, warnings='<p>Read this first.</p>' + self.WARN), start)
+        self.refused(self.page(self.block, warnings='<p>Use trusted code only.</p><p>And also:</p><p>Keep secrets out of the guest.</p>'), start)
+        for before, after in (('<details>', '</details>'), ('<details open>', '</details>'), ('<dialog>', '</dialog>'),
                               ('<menu>', '</menu>'), ('<div popover="manual">', '</div>')):
-            self.refused(self.page(self.block, warnings=before + self.WARN + after), 'must not be inside')
-        self.refused(self.page(self.WARN + self.block, warnings=''), 'must not be inside')
-        # Text after a closed disclosure is outside it.
-        self.check(self.page(self.block, warnings='<details><summary>Walkthrough</summary><p>x</p></details>' + self.WARN))
+            self.refused(self.page(self.block, warnings=before + self.WARN + after), start)
+        # Not a second time on the page, such as beside the start control.
+        self.refused(self.page(self.block, extra=self.WARN), 'must appear once')
+        self.check(self.page(self.block, warnings='<p>Use trusted code only.</p>\n<p>Keep secrets out of the guest.</p>'))
 
     def test_fill_replaces_only_the_block(self):
         with tempfile.TemporaryDirectory() as temp:

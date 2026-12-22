@@ -69,7 +69,7 @@ for (const width of [320, 360, 390, 430, 480, 640, 820, 900, 1120, 1280])
   test(`the header is one row at ${width} px, with full targets, names and focus`, {skip}, async t => {
     const page = await open(t, {viewport: {width, height: 900}});
     await page.goto(await serve(t));
-    await page.waitForSelector('#header-theme-toggle:not(:disabled)');
+    await page.waitForSelector('#app-status-open.lab-header-control:not(:disabled)');
     const found = await items(page), byId = Object.fromEntries(found.map(item => [item.id, item]));
     const detail = JSON.stringify(found);
     // One row: every item shares a line, and none sits on or past another.
@@ -78,10 +78,10 @@ for (const width of [320, 360, 390, 430, 480, 640, 820, 900, 1120, 1280])
     for (const [index, item] of found.entries()) if (index) assert.ok(item.left >= found[index - 1].right - 1, `${item.id} overlaps: ${detail}`);
     assert.ok(found.at(-1).right <= width && found[0].left >= 0, 'nothing leaves the page: ' + detail);
     assert.equal(await page.evaluate(() => document.querySelector('header').scrollWidth <= document.querySelector('header').clientWidth), true);
-    assert.deepEqual(found.map(item => item.id).filter(id => id !== 'subtitle'), ['brand', 'runner', 'sources', 'manuals', 'offline', 'theme']);
+    assert.deepEqual(found.map(item => item.id).filter(id => id !== 'subtitle'), ['brand', 'runner', 'sources', 'manuals', 'settings']);
     assert.equal(Boolean(byId.subtitle), width >= 1120, 'the subtitle shows from 1120 px');
     // Size: 48 px tall, 44 px wide. Labels: all from 900 px, the source link always.
-    for (const id of ['runner', 'sources', 'manuals', 'offline', 'theme']) {
+    for (const id of ['runner', 'sources', 'manuals', 'settings']) {
       const item = byId[id];
       assert.ok(item.height >= 48 && item.width >= 44, `${id} is a full target: ${detail}`);
       assert.equal(item.labelled, id === 'sources' || width >= 900, `${id} label at ${width} px`);
@@ -89,14 +89,14 @@ for (const width of [320, 360, 390, 430, 480, 640, 820, 900, 1120, 1280])
       if (id !== 'sources') assert.ok(item.title, `${id} has a tooltip`);
     }
     assert.ok(byId.sources.lines <= (width < 640 ? 2 : 1), `the source link takes ${byId.sources.lines} lines`);
-    assert.equal(byId.brand.labelled, width >= 480, 'the course name');
+    assert.equal(byId.brand.labelled, width >= 360, 'the course name');
     // Names for a screen reader do not depend on the width.
     for (const [role, name] of [['link', 'Runtime course'], ['button', /^Code runner: not initialised$/], ['link', 'Source and licences'],
-      ['button', 'Manuals'], ['button', 'App status and offline access'], ['button', /^Switch to (dark|light) theme$/]])
+      ['button', 'Manuals'], ['button', 'Settings']])
       assert.equal(await page.locator('header').getByRole(role, {name, exact: true}).count(), 1, String(name));
     // Focus reaches each control in order and shows inside the page.
     await page.locator('header .brand').focus();
-    for (const id of ['runner', 'sources', 'manuals', 'offline', 'theme']) {
+    for (const id of ['runner', 'sources', 'manuals', 'settings']) {
       await page.keyboard.press('Tab');
       const focus = await page.evaluate(() => {
         const node = document.activeElement, style = getComputedStyle(node);
@@ -110,11 +110,11 @@ for (const width of [320, 360, 390, 430, 480, 640, 820, 900, 1120, 1280])
 test('text at twice the size moves the header down a row, never off the page', {skip}, async t => {
   const page = await open(t, {viewport: {width: 320, height: 900}});
   await page.goto(await serve(t));
-  await page.waitForSelector('#header-theme-toggle:not(:disabled)');
+  await page.waitForSelector('#app-status-open.lab-header-control:not(:disabled)');
   await page.addStyleTag({content: ':root { font-size: 200%; }'});
   const found = await items(page);
   for (const item of found) assert.ok(item.left >= 0 && item.right <= 320, JSON.stringify(item));
-  assert.ok(found.at(-1).top > found[1].top + 40, 'the controls really are on two rows: ' + JSON.stringify(found));
+  assert.ok(found.at(-1).top > found[0].top + 40, 'the controls really are on two rows: ' + JSON.stringify(found));
 });
 
 test('a much longer course name takes two lines at most, and never a second row', {skip}, async t => {
@@ -125,7 +125,7 @@ test('a much longer course name takes two lines at most, and never a second row'
       .replace('font:16px/1.6', 'font:1rem/1.6').replace('color:inherit; font-weight:700;', 'color:inherit; font-size:1.18rem; letter-spacing:-.04em; font-weight:700;')});
   });
   await page.goto(await serve(t));
-  await page.waitForSelector('#header-theme-toggle:not(:disabled)');
+  await page.waitForSelector('#app-status-open.lab-header-control:not(:disabled)');
   for (const width of [480, 640, 820, 900, 1119, 1120, 1280, 1440]) {
     await page.setViewportSize({width, height: 900});
     const found = await items(page), detail = width + ' px: ' + JSON.stringify(found);
@@ -139,7 +139,7 @@ test('a much longer course name takes two lines at most, and never a second row'
 test('large text wraps controls that a course puts straight into the header', {skip}, async t => {
   const page = await open(t, {viewport: {width: 320, height: 900}});
   await page.goto(await serve(t));
-  await page.waitForSelector('#header-theme-toggle:not(:disabled)');
+  await page.waitForSelector('#app-status-open.lab-header-control:not(:disabled)');
   await page.addStyleTag({content: ':root { font-size: 200%; } .site-nav { display: contents; }'});
   for (const item of await items(page)) assert.ok(item.left >= 0 && item.right <= 320, JSON.stringify(item));
 });
@@ -152,7 +152,7 @@ test('large text moves the controls down before it squeezes the course name away
       .replace('font:16px/1.6', 'font:1rem/1.6')});
   });
   await page.goto(await serve(t));
-  await page.waitForSelector('#header-theme-toggle:not(:disabled)');
+  await page.waitForSelector('#app-status-open.lab-header-control:not(:disabled)');
   for (let scale = 100; scale <= 200; scale += 5) {
     await page.evaluate(size => { document.documentElement.style.fontSize = size + '%'; }, scale);
     const width = await page.evaluate(() => document.querySelector('header .brand').getBoundingClientRect().width / parseFloat(getComputedStyle(document.querySelector('header .brand')).fontSize));
@@ -185,7 +185,7 @@ for (const [name, margin, scale] of [['RISC-V Assembly Lab', 16, 100], ['RISC-V 
         .replace('color:inherit; font-weight:700;', 'color:inherit; font-size:1.18rem; letter-spacing:-.04em; font-weight:700;').replace('font:16px/1.6', 'font:1rem/1.6')});
     });
     await page.goto(await serve(t));
-    await page.waitForSelector('#header-theme-toggle:not(:disabled)');
+    await page.waitForSelector('#app-status-open.lab-header-control:not(:disabled)');
     for (const width of [320, 360, 390, 430, 479, 480, 560, 639, 640, 820, 899, 900]) {
       await page.setViewportSize({width, height: 900});
       const found = await items(page), detail = width + ' px: ' + JSON.stringify(found);
@@ -220,7 +220,17 @@ test('a preparation shows as starting whatever stage it reports, and an end with
 });
 
 const intro = '#code-runner-intro-dialog';
-const frame = page => page.frames().find(item => item.url().endsWith('/frame.html'));
+// The runtime's frame, once its address has loaded and its script has run. The
+// iframe is in the page a little before either, which shows on a busy machine.
+async function runtimeFrame(page) {
+  for (const end = Date.now() + 30_000; Date.now() < end; await page.waitForTimeout(20)) {
+    const frame = page.frames().find(item => item.url().endsWith('/frame.html'));
+    if (!frame) continue;
+    await frame.waitForFunction(() => globalThis.holding);
+    return frame;
+  }
+  throw new Error('the runtime frame did not load');
+}
 const state = page => page.evaluate(selector => {
   const dialog = document.querySelector(selector), status = dialog.querySelector('[data-intro-status]');
   return {open: dialog.open, phase: dialog.querySelector('[data-intro-phase]').dataset.introPhase, text: status.textContent,
@@ -229,9 +239,9 @@ const state = page => page.evaluate(selector => {
 }, intro);
 // Lets the held frame command go, once the frame has it.
 async function letGo(page) {
-  await page.waitForFunction(() => document.querySelector('iframe'));
-  await frame(page).waitForFunction(() => holding() > 0);
-  await frame(page).evaluate(() => letGo());
+  const frame = await runtimeFrame(page);
+  await frame.waitForFunction(() => holding() > 0);
+  await frame.evaluate(() => letGo());
 }
 const phase = (page, name) => page.waitForFunction(value => document.querySelector('[data-intro-phase]').dataset.introPhase === value, name);
 async function shoot(page, name) {
@@ -285,6 +295,22 @@ test('the status is the first thing under the title, and part of the description
   assert.ok(size[0] > size[1], 'larger than the text under it');
 });
 
+for (const [width, height] of [[320, 568], [390, 844], [820, 1180]])
+  test(`the two safety warnings are in plain sight before the first program runs, ${width} by ${height} px`, {skip}, async t => {
+    const page = await open(t, {viewport: {width, height}}, {'fake-hold': 'start,run'});
+    await page.goto(await serve(t));
+    await page.click('#build');
+    await runtimeFrame(page).then(frame => frame.waitForFunction(() => holding() > 0));
+    assert.equal((await state(page)).phase, 'starting', 'nothing has run yet');
+    const seen = await page.evaluate(selector => {
+      const dialog = document.querySelector(selector), node = dialog.querySelector('#runner-intro-warnings'), box = node.getBoundingClientRect();
+      const at = document.elementFromPoint(box.left + box.width / 2, box.bottom - 4);
+      return {text: node.textContent, shown: box.top >= 0 && box.bottom <= innerHeight && node.contains(at), scrolled: dialog.scrollTop,
+        closed: Boolean(node.closest('details,[hidden]')), described: dialog.getAttribute('aria-describedby').split(' ').includes(node.id)};
+    }, intro);
+    assert.deepEqual(seen, {text: 'Use trusted code only. Keep secrets out of the guest.', shown: true, scrolled: 0, closed: false, described: true});
+  });
+
 test('Back to lesson works in every phase and leaves the build running', {skip}, async t => {
   for (const steps of [0, 1, 2]) {
     const page = await open(t, {}, {'fake-hold': 'start,run'});
@@ -305,7 +331,7 @@ test('Back to lesson works in every phase and leaves the build running', {skip},
 async function longPage(t, viewport, storage) {
   const page = await open(t, {viewport}, storage);
   await page.goto(await serve(t));
-  await page.waitForSelector('#header-theme-toggle:not(:disabled)');
+  await page.waitForSelector('#app-status-open.lab-header-control:not(:disabled)');
   await page.addStyleTag({content: 'main { padding-block: 1800px; }'});
   return page;
 }
@@ -328,10 +354,10 @@ async function pressStop(page, detail) {
 }
 for (const [width, height] of [[320, 800], [390, 844], [820, 1180], [320, 420], [390, 420], [820, 360]]) {
   const size = `${width} by ${height} px`;
-  test(`Runner settings in the introduction opens the panel on the screen, on a scrolled page at ${size}`, {skip}, async t => {
+  test(`Code runner in the introduction opens the panel on the screen, on a scrolled page at ${size}`, {skip}, async t => {
     const page = await longPage(t, {width, height}, {'fake-hold': 'start,run'});
     await page.click('#build');
-    await page.locator(intro).getByRole('button', {name: 'Runner settings'}).click();
+    await page.locator(intro).getByRole('button', {name: 'Code runner'}).click();
     await inView(page, 'while starting');
     assert.equal(await page.evaluate(() => document.activeElement.matches('[data-runner-close]')), true);
     await letGo(page);
@@ -349,9 +375,9 @@ for (const [width, height] of [[320, 800], [390, 844], [820, 1180], [320, 420], 
     await page.waitForFunction(() => scrollY > 500);
     await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
     await inView(page, 'after scrolling');
-    // Close leaves the focus on the header's control, which is off the screen.
+    // Escape puts the focus on the header's control, which is off the screen.
     // Enter opens the panel again.
-    await page.locator('[data-runner-close]').click();
+    await page.keyboard.press('Escape');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'code-runner-open');
     await page.evaluate(() => scrollTo(0, 1500));
     await page.keyboard.press('Enter');
@@ -393,6 +419,63 @@ for (const [mode, expected, text] of [
   await shoot(page, 'intro-' + expected);
 });
 
+// Each way a start can fail and put the recovery dialog in place of the
+// introduction. The learner has not dismissed it, so it is not yet seen.
+const stay = '#runtime-recovery-dialog[open] [data-runtime-stay]';
+const seenBefore = page => page.evaluate(() => Object.entries(localStorage).filter(([key]) => /intro/.test(key)));
+for (const [name, start, breakIt, mend] of [
+  ['the runtime’s page does not load', 'run', page => page.route('**/frame.html', route => route.abort()), page => page.unroute('**/frame.html')],
+  ['the runtime’s page does not load, from Start in the header', 'header', page => page.route('**/frame.html', route => route.abort()), page => page.unroute('**/frame.html')],
+  ['the worker stops while it starts', 'worker', async () => {}, async () => {}],
+  ['the course opens the recovery dialog itself', 'course', async () => {}, async () => {}],
+]) test(`the introduction shows again after a failed start: ${name}`, {skip}, async t => {
+  const page = await open(t, {viewport: {width: 390, height: 844}}, ['worker', 'course'].includes(start) ? {'fake-hold': 'start'} : {});
+  await page.goto(await serve(t));
+  await page.fill('#source', 'int main(void) { return 7; }');
+  await breakIt(page);
+  if (start === 'header') { await page.click('#code-runner-open'); await page.click('[data-runner-start]'); } else await page.click('#build');
+  if (start === 'worker') await page.evaluate(() => runtimeTestCodeRunner.worker.onerror({message: 'gone'}));
+  if (start === 'course') await page.evaluate(() => runtimeTestCodeRunner.showRuntimeRecovery());
+  await page.waitForSelector(stay);
+  assert.doesNotMatch(await page.textContent('#runtime-recovery-dialog'), /lesson/i, 'the course has not said that this is a lesson');
+  assert.equal(await page.textContent(stay), 'Stay on page');
+  // A job that still goes on does not bring it back over that dialog.
+  await page.evaluate(() => runtimeTestCodeRunner.dispatchEvent(new Event('change')));
+  assert.equal((await state(page)).open, false, 'the recovery dialog has taken its place');
+  assert.deepEqual(await seenBefore(page), [], 'that is not the learner’s dismissal');
+  await page.click(stay);
+  if (start === 'course') await page.evaluate(() => runtimeTestCodeRunner.release());
+  await mend(page);
+  await page.evaluate(() => localStorage.removeItem('fake-hold'));
+  await page.click('#build');
+  await page.waitForSelector(intro + '[open]');
+  assert.equal(await page.locator('#runner-intro-warnings').isVisible(), true, 'with the two warnings');
+  await page.click('[data-intro-back]');
+  assert.equal((await seenBefore(page)).length, 1);
+  // The next try really tries again, without a reload, and the code is kept.
+  await page.waitForFunction(() => document.querySelector('#build-status').textContent === 'Finished.');
+  assert.match(await page.textContent('#build-output'), /ran: \.\/program/);
+  assert.equal(await page.inputValue('#source'), 'int main(void) { return 7; }');
+  assert.equal(await page.locator('iframe.lab-runtime-frame').count(), 1, 'one runtime frame');
+  await page.click('#build');
+  await page.waitForTimeout(100);
+  assert.equal((await state(page)).open, false, 'and never again once dismissed');
+});
+
+for (const mode of ['withdrawn', 'damaged'])
+test(`a failure that keeps the introduction open (${mode}) does not count as seen, also after a reload`, {skip}, async t => {
+  const page = await open(t, {}, {'fake-runtime-mode': mode});
+  await page.goto(await serve(t));
+  await page.click('#build');
+  await phase(page, 'start-failed');
+  assert.deepEqual([(await state(page)).open, await seenBefore(page)], [true, []]);
+  assert.equal(await page.locator('#runtime-recovery-dialog[open]').count(), 0);
+  await page.evaluate(() => localStorage.removeItem('fake-runtime-mode'));
+  await page.reload();
+  await page.click('#build');
+  await page.waitForSelector(intro + '[open]');
+});
+
 test('Start in the header: the introduction prepares, then is ready, and gives the reason when it cannot start', {skip}, async t => {
   const start = async page => { await page.click('#code-runner-open'); await page.click('[data-runner-start]'); };
   const page = await open(t, {}, {'fake-hold': 'start'}), url = await serve(t);
@@ -410,6 +493,22 @@ test('Start in the header: the introduction prepares, then is ready, and gives t
   const {text} = await state(failed);
   assert.match(text, /^The code runner could not start\. .*withdrawn/, 'no lesson holds the reason, so the dialog does');
   assert.doesNotMatch(text, /Go back to the lesson/);
+});
+
+test('the recovery dialog uses the course’s word for its page', {skip}, async t => {
+  const page = await open(t);
+  await page.goto(await serve(t));
+  const words = await page.evaluate(async () => {
+    const {mountRuntimeRecovery} = await import('./runtime-recovery.mjs');
+    document.querySelector('#runtime-recovery-dialog').remove();
+    const recovery = mountRuntimeRecovery({place: 'lesson', save: async () => { throw new Error('No room.'); }});
+    recovery.open();
+    await recovery.reload();
+    const dialog = document.querySelector('#runtime-recovery-dialog');
+    return [...dialog.querySelectorAll('button, #runtime-recovery-description, [role=alert]')].map(node => node.textContent);
+  });
+  assert.deepEqual(words, ['If the connection was lost, choose “Stay on lesson”, then Run to try again. If that does not help, reload the lesson while online. Your work is saved before reloading.',
+    'Reload cancelled: No room. Keep this lesson open until your work can be saved or exported.', 'Reload lesson', 'Stay on lesson']);
 });
 
 test('the course’s own words show, and an old option name is reported', {skip}, async t => {
@@ -479,6 +578,8 @@ test('nothing covers the status, at any text size, at the top or scrolled', {ski
         dialog.scrollTop = 0;
         const top = share();
         dialog.scrollTop = dialog.scrollHeight;
+        // With large text the buttons are not last: they scroll clear of it.
+        if (dialog.hasAttribute('data-intro-text-last')) dialog.querySelector('.runner-intro-foot').scrollIntoView();
         const foot = dialog.querySelector('.runner-intro-foot').getBoundingClientRect(), box = status.getBoundingClientRect();
         return {top, end: share(), fixed: dialog.hasAttribute('data-intro-status-fixed'), apart: foot.top >= box.bottom - 1 || !dialog.hasAttribute('data-intro-status-fixed')};
       }, intro);
@@ -493,6 +594,90 @@ test('nothing covers the status, at any text size, at the top or scrolled', {ski
     }
 });
 
+// Every text at this size, also where the page sets one in pixels.
+const enlarge = (page, scale) => page.evaluate(size => {
+  document.documentElement.style.fontSize = document.body.style.fontSize = 16 * size / 100 + 'px';
+}, scale);
+
+test('the warnings are in view when the introduction opens, at any text size, and nothing covers them later', {skip}, async t => {
+  const page = await open(t, {}, {'fake-hold': 'start'});
+  await page.goto(await serve(t));
+  const settled = () => page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+  const read = () => page.evaluate(selector => {
+    const dialog = document.querySelector(selector), box = name => dialog.querySelector(name).getBoundingClientRect();
+    const warnings = dialog.querySelector('#runner-intro-warnings');
+    // Every line of the text itself, seen at both ends.
+    const range = document.createRange();
+    range.selectNodeContents(warnings);
+    const lines = [...range.getClientRects()], hit = (x, y) => warnings.contains(document.elementFromPoint(x, y));
+    return {seen: lines.filter(line => hit(line.left + 2, line.top + 2) && hit(line.right - 2, line.bottom - 2)).length, lines: lines.length,
+      order: ['compact', 'warnings-first', 'text-last'].filter(name => dialog.hasAttribute('data-intro-' + name)).join(), scroll: dialog.scrollTop,
+      wide: dialog.scrollWidth - dialog.clientWidth,
+      size: getComputedStyle(warnings).fontSize, status: Math.round((innerHeight - box('.runner-intro-status').top) / box('.runner-intro-status').height * 100)};
+  }, intro);
+  for (const [width, height] of [[390, 844], [390, 740], [360, 640], [320, 568], [820, 1180]]) for (const scale of [100, 150, 175, 200]) {
+    await page.setViewportSize({width, height});
+    await page.reload();
+    await enlarge(page, scale);
+    await page.click('#build');
+    await page.waitForSelector(intro + '[open]');
+    await settled();
+    const opened = await read(), detail = `${width}x${height} at ${scale}%: ${JSON.stringify(opened)}`;
+    if (process.env.SHELL_EVIDENCE) console.log('# ' + detail);
+    assert.equal(opened.scroll, 0, detail);
+    assert.ok(opened.lines > 0 && opened.seen === opened.lines, detail);
+    assert.equal(opened.wide, 0, detail);
+    if (scale === 100) assert.doesNotMatch(opened.order, /compact|first/, detail);
+    // The status comes first wherever both fit once the space has given way.
+    if (width >= 390) assert.doesNotMatch(opened.order, /first/, detail);
+    assert.equal(parseFloat(opened.size), 16 * scale / 100, detail);
+    // A shorter or longer status neither covers them nor changes the order.
+    for (const words of ['Done.', 'Linux is starting. ' + 'It is still loading its files. '.repeat(3), 'Building your program…']) {
+      await page.evaluate(([selector, value]) => { document.querySelector(selector + ' [data-intro-status]').textContent = value; }, [intro, words]);
+      await settled();
+      const now = await read();
+      assert.equal(now.order, opened.order, detail + words);
+      const covered = await page.evaluate(selector => {
+        const dialog = document.querySelector(selector), foot = dialog.querySelector('.runner-intro-foot').getBoundingClientRect();
+        const box = dialog.querySelector('#runner-intro-warnings').getBoundingClientRect();
+        return dialog.hasAttribute('data-intro-foot-fixed') && foot.top < box.bottom;
+      }, intro);
+      assert.equal(covered, false, detail + words);
+    }
+  }
+});
+
+test('large text brings the source line up, under the status and the warnings', {skip}, async t => {
+  const page = await open(t, {}, {'fake-hold': 'start'});
+  await page.goto(await serve(t));
+  await page.click('#build');
+  for (const [width, height] of [[390, 740], [360, 640], [320, 568]]) for (const scale of [100, 200]) {
+    await page.setViewportSize({width, height});
+    await page.evaluate(size => { document.documentElement.style.fontSize = size + '%'; }, scale);
+    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+    const read = () => page.evaluate(selector => {
+      const dialog = document.querySelector(selector);
+      dialog.scrollTop = 0;
+      const top = name => dialog.querySelector(name).getBoundingClientRect().top;
+      return {order: ['.runner-intro-status', '#runner-intro-warnings', '#runner-intro-purpose', '#runner-intro-policy', 'summary'].sort((a, b) => top(a) - top(b)),
+        line: Math.round((top('summary') + dialog.scrollTop) / innerHeight * 10) / 10, wide: dialog.scrollWidth - dialog.clientWidth};
+    }, intro);
+    const seen = await read(), detail = `${width}x${height} at ${scale}%: ${JSON.stringify(seen)}`;
+    if (process.env.SHELL_EVIDENCE) console.log('# ' + detail);
+    // Where both do not fit on the first screen, the warnings come before the status.
+    assert.deepEqual(seen.order.slice(0, 2).sort(), ['#runner-intro-warnings', '.runner-intro-status'], detail);
+    if (scale === 100) assert.equal(seen.order[0], '.runner-intro-status', detail);
+    assert.equal(seen.order.indexOf('summary'), scale === 200 ? 2 : 4, detail);
+    assert.equal(seen.wide, 0, detail);
+    // Opening the list moves nothing above it.
+    await page.click(intro + ' summary');
+    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+    assert.deepEqual((await read()).order, seen.order, detail);
+    await page.click(intro + ' summary');
+    await page.evaluate(selector => { document.querySelector(selector).scrollTop = 0; }, intro);
+  }
+});
+
 test('the list leaves out hidden links, keeps downloads, and is read again when the dialog opens', {skip}, async t => {
   const page = await open(t, {}, {'fake-hold': 'start'});
   await page.route('**/course/', async route => {
@@ -505,9 +690,9 @@ test('the list leaves out hidden links, keeps downloads, and is read again when 
   const listed = () => page.evaluate(selector => [...document.querySelectorAll(selector + ' [data-intro-sources] a')]
     .map(link => [link.getAttribute('href'), link.hasAttribute('download')]), intro);
   const before = await listed();
-  assert.deepEqual(before.map(([href]) => href), ['./runtime-demo/v0.0.1/frame.html', './notes.txt', './source.tar.gz', './release', './report']);
+  assert.deepEqual(before.map(([href]) => href), ['./runtime-demo/v0.0.1/frame.html', './notes.txt', './source.tar.gz', 'https://github.com/snowch-labs/runtime-demo/releases/tag/runtime-demo-v0.0.1', './report']);
   assert.deepEqual(before.filter(([, download]) => download).map(([href]) => href), ['./notes.txt']);
-  await page.evaluate(() => { document.querySelector('#source-and-licences a[href="./release"]').setAttribute('href', './newer'); });
+  await page.evaluate(() => { document.querySelector('#source-and-licences a[href*="/releases/tag/"]').setAttribute('href', './newer'); });
   await page.click('#build');
   assert.ok((await listed()).some(([href]) => href === './newer'), 'the block changed after the page loaded');
 });
@@ -536,10 +721,10 @@ test('the source links are one closed line in the introduction, complete in the 
   assert.deepEqual(links.intro, links.block);
   assert.equal(await box.locator('a').first().isVisible(), false);
   await shoot(page, 'intro-sources-closed');
-  // Keyboard: title, Back to lesson, Runner settings, the line, then back round.
+  // Keyboard: title, Back to lesson, Code runner, the line, then back round.
   const focused = () => page.evaluate(() => document.activeElement.textContent.trim());
   const press = async (key, expected) => { await page.keyboard.press(key); assert.equal(await focused(), expected); };
-  await press('Tab', 'Back to lesson'); await press('Tab', 'Runner settings'); await press('Tab', 'Source and licences');
+  await press('Tab', 'Back to lesson'); await press('Tab', 'Code runner'); await press('Tab', 'Source and licences');
   await press('Tab', 'Back to lesson'); await press('Shift+Tab', 'Source and licences');
   await page.keyboard.press('Enter');
   assert.equal(await box.evaluate(node => node.open), true, 'opens by keyboard');
@@ -577,6 +762,7 @@ test('a course can name a file in its options; without the option there is no li
   await page.goto(url + '?labels');
   assert.equal(await page.locator(intro + ' [data-intro-sources] a').first().textContent(), 'Notices for the demo system (frame.html)');
   await page.goto(url + '?plain');
+  assert.equal(await page.locator('#runner-intro-warnings').count(), 0, 'a course without a guest has no guest warnings');
   await page.waitForSelector('#code-runner-open');
   assert.equal(await page.locator(intro + ' details').count(), 0);
   const thrown = await page.evaluate(async () => {
@@ -586,4 +772,11 @@ test('a course can name a file in its options; without the option there is no li
     catch (error) { return [error.message, 'otherCodeRunner' in window]; }
   });
   assert.deepEqual(thrown, ['mountCodeRunner found no links in the page’s source block.', false]);
+  // No place for the control means no introduction, so nothing may start.
+  await page.goto(url);
+  assert.deepEqual(await page.evaluate(async () => {
+    const {mountCodeRunner} = await import('./code-runner-host.mjs');
+    try { mountCodeRunner({appId: 'other', createBackend: () => {}, headerTargets: ['.nowhere'], sources: true}); return null; }
+    catch (error) { return [/found no header/.test(error.message), 'otherCodeRunner' in window]; }
+  }), [true, false]);
 });

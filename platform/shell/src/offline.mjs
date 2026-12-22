@@ -71,7 +71,7 @@ function render() {
     else if(version==='Up to date')status='Up to date online. Not saved for offline use.';
   }
   // Keep the existing update/offline status slots for older pinned clients,
-  // but expose one message under Course status in the current interface.
+  // but expose one message under Offline copy in the current interface.
   $("app-status-open").dataset.offlineState = unavailable ? "unavailable" : requested&&!active ? "paused" : transferring ? "busy" : (available || relevantPending || ready) ? "update" : downloaded && !(typeof checkingCopy !== "undefined" && checkingCopy) ? "saved" : "neutral";
   $('version-status').textContent=status;
   $('course-ready-icon').toggleAttribute('hidden',transferring||Boolean(ready)||Boolean(available)||!downloaded||version!=='Up to date');
@@ -109,7 +109,7 @@ function render() {
   $('cancel-remove').textContent=completeOfflineCopy?'Keep offline copy':'Keep saved files';
   $('remove-offline').disabled=locked;
   const cacheNote=cacheLifetime?` The host may take up to ${Math.ceil(cacheLifetime/60)} minutes to show a new deployment.`:'';
-  $('version-detail').textContent=transferring||ready?'':!supported?text.unsupported:unavailable?'Offline downloads are unavailable. Reopen App status to retry.':incomplete?`Completed files are kept. Click ${offlineAction} to finish the download.`:available?`Reload this page to read the latest published course online. ${hasOfflineCopy?'The saved offline copy changes only when you update it.':'The complete course is not saved for offline use.'} ${offlineAction} saves the complete course for offline use (${progressSize(latest.bytes)}). Your saved work is kept.`:version==='Cannot check for updates'?'Connect to check for updates.':version==='Couldn’t check for updates'?'Couldn’t check for updates. Connect to the internet and retry.':'';
+  $('version-detail').textContent=transferring||ready?'':!supported?text.unsupported:unavailable?'Offline downloads are unavailable. Reopen Settings to retry.':incomplete?`Completed files are kept. Click ${offlineAction} to finish the download.`:available?`Reload this page to read the latest published course online. ${hasOfflineCopy?'The saved offline copy changes only when you update it.':'The complete course is not saved for offline use.'} ${offlineAction} saves the complete course for offline use (${progressSize(latest.bytes)}). Your saved work is kept.`:version==='Cannot check for updates'?'Connect to check for updates.':version==='Couldn’t check for updates'?'Couldn’t check for updates. Connect to the internet and retry.':'';
   $('release-detail').textContent=latest?`Published commit ${latest.commit?.slice(0,7)||latest.id.slice(0,7)}${latest.date?' · '+latest.date:''}. Offline copy size: ${progressSize(latest.bytes)}.${cacheNote}`:'';
   // State changes hide the previous action. Keep keyboard users at the next
   // useful control rather than dropping focus behind the modal.
@@ -120,10 +120,10 @@ function render() {
 }
 function rpc(type, data = {}, progress) {
   return new Promise((resolve, reject) => {
-    if (!worker) { reject(new Error('Offline access unavailable. Reopen App status to retry.')); return; }
+    if (!worker) { reject(new Error('Offline access unavailable. Reopen Settings to retry.')); return; }
     const channel = new MessageChannel();
     let timer;
-    const reset = () => { clearTimeout(timer); timer = setTimeout(() => { channel.port1.close(); reject(new Error('The operation did not respond. Reopen App status and retry.')); }, ['PREPARE','DOWNLOAD_PLAN'].includes(type) ? 30000 : 15000); };
+    const reset = () => { clearTimeout(timer); timer = setTimeout(() => { channel.port1.close(); reject(new Error('The operation did not respond. Reopen Settings and retry.')); }, ['PREPARE','DOWNLOAD_PLAN'].includes(type) ? 30000 : 15000); };
     reset();
     channel.port1.onmessage = ({ data }) => {
       if (data.progress) { reset(); progress?.(data.progress); return; }
@@ -222,7 +222,7 @@ function connect() {
   try {
     registration = await navigator.serviceWorker.register(new URL('sw.js', base), { scope: base.href, updateViaCache: 'none' });
     // Never activate a waiting worker over an unprepared legacy tab.
-    if (registration.active && !registration.active.scriptURL.endsWith('/sw.js')) throw new Error('A previous installation must be closed before App status can connect.');
+    if (registration.active && !registration.active.scriptURL.endsWith('/sw.js')) throw new Error('A previous installation must be closed before the offline copy can connect.');
     worker = registration.active;
     if (!worker) {
       await Promise.race([navigator.serviceWorker.ready, new Promise((_, reject) => setTimeout(() => reject(new Error('Offline access unavailable. Retry when browser storage is enabled.')), 8000))]);

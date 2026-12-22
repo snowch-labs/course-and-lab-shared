@@ -140,7 +140,7 @@ carries a "Source and licences" link to the page's source block
   stays.
 - **Save for offline use** asks for persistent storage, then downloads
   in the background while the learner keeps working. Progress shows in
-  the header's Offline control. A closed tab resumes on the next visit,
+  the badge of the header's Settings control. A closed tab resumes on the next visit,
   for the sets the learner agreed to and no more than that size.
 - **No answer**: the offer shows again after a later successful build.
 - The page says the course is saved only once both the course's pages
@@ -162,32 +162,61 @@ offers to save it when online.
 
 ### Settings rows
 
-These go in App status, under Offline:
+These go in the Settings panel, under Offline copy:
 
-- A checkbox, on by default: "Keep runtime files from my visits". Turned
+- A checkbox, on by default: "Keep Linux files from my visits". Turned
   off, nothing more is kept. What is kept stays until removed.
 - What is kept: "Linux files kept from your visits: 31 MB. They let
   Linux start without downloading again." The save button follows, with
-  its size.
-- While saving: "Saving for offline use: 412 of 1,214 files (120 MB of
-  317 MB). You can keep working." [Pause]
-- When saved: "Saved for offline use: 317 MB, every file checked."
-  [Remove saved files]
-- Each add-on set: its name, what saving it downloads, core files still
-  missing included, and Save or Remove.
+  its size. With nothing kept, or only a saved copy of the same size, there
+  is no line.
+- While saving: "Saving Linux: 412 of 1,214 files, about 320 MB in all. You
+  can close this and keep working." [Pause saving] One line gives the count.
+  The progress bar under it has a name for screen readers and no second label
+  on screen. The runtime reports files only, so no figure for the bytes done
+  is shown. If no file finishes for a while, the panel says so and keeps the
+  count and the size. Without a connection the count stands still and the
+  panel says why. Before the first file, when nothing arrives for 5 seconds,
+  the panel says that the browser may be asking to keep data and where to
+  answer: Firefox asks, and the save waits. The count is of files that are here and checked, so files
+  that could not be fetched are left out.
+- When paused: "Saving is paused at 412 of 1,214 files. The files already
+  here stay." [Resume saving] A pause also ends the learner's yes, so no
+  later visit carries on by itself. Linux itself goes on. Resume finishes the
+  same save, its add-on included, and shows the size of all of it.
+- When saved: a tick and "Linux is saved on this device. 317 MB." There is
+  no save button while a complete copy is here. [Remove saved Linux files]
+- [Check saved files] shows only when something may be wrong: a start or a
+  check found damaged files, or the copy is not complete.
+- How much space is left shows only when it is short, or when what is still to
+  save will not fit.
+- One main button at a time: save, pause, resume or try again. The panel
+  never shows a greyed save button beside another one. Closing the panel does
+  not stop a save.
+- A screen reader hears the start, each tenth of the files or a line every 20
+  seconds, and the result. It does not hear every file.
+- The add-on sets, behind one closed line: "Add-on tools: GDB and Python
+  3.11", then "Saving: …" or "Saved: …" when there is something to say. Inside,
+  each add-on set: its short name, what saving it downloads beside its button,
+  core files still missing included, Save, and a "Source and licences" link. The
+  button says "Save", and its full name to a screen reader. A line
+  outside says that the main save does not include them. The progress, pause
+  and failures of an add-on's save show outside as well.
 - If persistent storage was refused: "This browser may remove saved
   files when your device is short of space."
 - Always: "Saved files and your work are kept in this browser. Clearing
   site data for snowch-labs.github.io removes both, for every course on
   the site. Export your work to keep a copy." [Export work] [Import
-  work]
+  work] It stands above Remove, in no closed element.
 - Remove asks first: "Remove saved files? Your code and progress are
   kept. Other courses on this site that use the same runtime version
   will download it again." It removes the course's caches and the
   runtime version's kept and saved files. It never touches work.
 - Files of other versions of the runtime: "Linux v0.2.0-rc.1: 290 MB.
-  Other courses on this site may use it." [Remove] The page cannot tell
-  which course left them, so it does not say.
+  This course does not use it. Other courses on this site may." [Remove] The
+  page cannot tell which course left them, so it does not say. Each row links
+  that version's release page, which has its source files, and its notices page
+  where the copy has one.
 - Files kept from visits are never called saved. With nothing saved, the
   buttons and questions say "kept" instead.
 
@@ -245,8 +274,8 @@ immutable copy of every file under the release's own directory.
   (the worker, the manifest and the release directories), invalid hashes,
   inconsistent totals, a missing index.html and more than 10,000 files.
 - The build fills the release ID into each HTML page and adds two metadata
-  elements (the app base and the release ID), the App status entry module and
-  the App status markup. Then it hashes the final bytes.
+  elements (the app base and the release ID), the Settings entry module and
+  the Settings markup. Then it hashes the final bytes.
 - The manifest and the worker are not in their own file list.
 - Every runtime dependency is listed: lazy modules, workers, WebAssembly,
   fonts, captions, posters, downloads. A later button must not need an
@@ -374,7 +403,7 @@ In the last three rows a saved runtime version includes runtime files
 kept from visits (contract decision 46): a version withdrawn for a
 rights reason does not start from kept files either.
 
-The badge on the Offline control follows the same state; see the
+The badge on the Settings control follows the same state; see the
 [header and controls design](header-and-controls.md#status-badge). Remove
 offline copy becomes Clear saved files when the copy is partial.
 
@@ -399,7 +428,7 @@ CUDA Python Lab code has no such action.
 
 A restart is a guarded transaction, not a reload or a worker activation.
 
-1. App status sends a restart request; the worker verifies the pending release.
+1. The Settings panel sends a restart request; the worker verifies the pending release.
 2. The worker sends a prepare message with a token to every course window.
 3. Each window saves and locks, or refuses.
 4. If every window is ready and the set of windows has not changed, the worker
@@ -415,7 +444,7 @@ main content and navigation inert and release themselves after 12 seconds.
 
 The snapshot is stored in session storage under a key made of the app id, the
 page path and query, and a version suffix. The release-pin and status-opening
-query parameters are removed from the key, because the App status link removes
+query parameters are removed from the key, because the link that opens Settings removes
 them before reloading. The snapshot holds the hash route, scroll position,
 open sections and form values; a course can exclude controls it restores
 itself. Durable drafts stay in the course's own storage. Code is never rerun
@@ -440,9 +469,9 @@ to recreate output.
 | Base and release metadata names | Its existing names |
 | Release query parameter | Its existing pin parameter |
 | Download query parameter | Its existing parameter |
-| App status entry module and insertion point | Its existing module and its theme button |
+| Settings entry module and insertion point | Its existing module and the place of its theme button |
 | Recovery page language, theme key and subtitle | Its own |
-| Course-specific notes in App status details | What the download includes |
+| Course-specific notes in the download details | What the download includes |
 | Snapshot selectors and exclusions | Its lesson controls |
 
 Changing the app id changes every cache, storage and event name. Migrate an

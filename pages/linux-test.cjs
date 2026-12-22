@@ -66,8 +66,17 @@ const demo = SITE + 'linux/';
         const [a, b] = [lum(getComputedStyle(el).color), lum(back(el))].sort((x, y) => y - x);
         if ((a + .05) / (b + .05) < 4.5) low.push(el.tagName + '#' + el.id + '.' + el.className + ' ' + el.textContent.trim().slice(0, 40));
       } return low; })()`);
+    // The theme is a choice in Settings. The gear is the one control for both.
+    const settings = page.locator('#app-status-dialog'), gear = page.locator('#app-status-open');
+    assert.equal(await page.locator('header').getByText('Theme').count(), 0);
+    const pickTheme = async name => {
+      await gear.click();
+      assert.equal(await page.innerText('#app-status-title'), 'Settings');
+      await settings.getByRole('radio', {name, exact: true}).check();
+      await settings.getByRole('button', {name: 'Close', exact: true}).click();
+    };
     for (const theme of ['light', 'dark']) {
-      if (await page.evaluate(() => document.documentElement.dataset.theme) !== theme) await page.locator('#header-theme-toggle').click();
+      await pickTheme(theme === 'light' ? 'Light' : 'Dark');
       assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), theme);
       for (const width of [320, 390, 820, 1280]) {
         await page.setViewportSize({width, height: 850});
@@ -77,7 +86,7 @@ const demo = SITE + 'linux/';
         assert(await page.locator('header').evaluate(header => {
           const boxes = [...header.querySelectorAll('a, button')].filter(el => el.checkVisibility()).map(el => el.getBoundingClientRect());
           const middles = boxes.map(box => box.top + box.height / 2);
-          return boxes.length >= 5 && Math.max(...middles) - Math.min(...middles) < 12;
+          return boxes.length === 4 && Math.max(...middles) - Math.min(...middles) < 12;
         }), 'The header is one row');
         const small = await page.locator('header :is(a,button), main button, .source-links a, .source-files a').evaluateAll(nodes =>
           nodes.filter(n => n.checkVisibility() && n.getBoundingClientRect().height < 43.5).map(n => n.textContent));
@@ -87,7 +96,8 @@ const demo = SITE + 'linux/';
     }
     await page.reload();
     assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark', 'The theme is remembered');
-    await page.locator('#header-theme-toggle:enabled').click();
+    await pickTheme('Same as device');
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'light', 'It follows the device again');
 
     // The source block: closed, named by the header link, opened by keyboard, hash and print.
     const box = page.locator('.source-details'), block = page.locator('#source-and-licences');
@@ -96,6 +106,10 @@ const demo = SITE + 'linux/';
     await page.locator('header a[data-source-link]').focus();
     await page.keyboard.press('Enter');
     assert(await block.isVisible() && await focused());
+    // The two warnings start the block and are nowhere else on the page before the first start.
+    const WARNINGS = 'Use trusted code only. Keep secrets out of the guest.';
+    assert((await block.innerText()).startsWith(WARNINGS));
+    assert.equal((await page.innerText('main')).split('Use trusted code only').length, 2);
     assert.match(await block.innerText(), /Complete corresponding source for exactly this version:/);
     assert.equal(await block.locator('.source-files a').count(), 4);
     await page.goto(demo + '#source-and-licences');
@@ -173,6 +187,20 @@ const demo = SITE + 'linux/';
     await intro.waitFor();
     assert.match(await page.innerText('#status'), /Loading Linux|Checking Bash/);
     assert.match(await intro.locator('[data-intro-status]').textContent(), /^Linux is starting\. This does not run your program\.$/);
+    // It opens with both warnings in view, before any program runs, also on a small phone and with doubled text.
+    const warnings = intro.locator('#runner-intro-warnings');
+    assert.equal(await warnings.textContent(), WARNINGS);
+    for (const [width, height, size] of [[1280, 850, 16], [390, 740, 16], [320, 568, 16], [390, 740, 32], [360, 640, 32], [320, 568, 32]]) {
+      await page.setViewportSize({width, height});
+      await page.evaluate(value => { document.documentElement.style.fontSize = document.body.style.fontSize = value; }, size === 16 ? '' : size + 'px');
+      await intro.evaluate(el => { el.scrollTop = 0; });
+      await page.waitForTimeout(200);
+      assert(await warnings.evaluate(el => { const range = document.createRange(); range.selectNodeContents(el);
+        return [...range.getClientRects()].every(line => el.contains(document.elementFromPoint(line.left + 2, line.top + 2)) &&
+          el.contains(document.elementFromPoint(line.right - 2, line.bottom - 2))); }), `warnings in view at ${width} by ${height}, ${size} px`);
+    }
+    await page.setViewportSize({width: 1280, height: 850});
+    await page.evaluate(() => { document.documentElement.style.fontSize = document.body.style.fontSize = ''; });
     const theme = await page.evaluate(() => document.documentElement.dataset.theme);
     for (const shown of ['light', 'dark', theme]) {
       await page.evaluate(value => { document.documentElement.dataset.theme = value; }, shown);
@@ -271,12 +299,17 @@ const demo = SITE + 'linux/';
     assert.match(await command('yes | head -c 200000'), /Exit status 153\. This usually means the program was stopped because it wrote more than 48 KB\.\s*$/);
     assert.match(await command('ls hello.c'), /ls hello\.c\nhello\.c/);
 
-    // The runner panel and App status carry the block's link, and App status its files.
+    // The runner panel carries the block's link. Settings carries the block's items in one closed line by Save.
     await page.locator('#code-runner-open').click();
     await page.locator('#code-runner-dialog a[data-source-link]').click();
     assert(await page.locator('#code-runner-dialog').isHidden() && await focused());
     await page.locator('#app-status-open').click();
     await page.waitForFunction(() => /kept from your visits: \d+ MB/.test(document.querySelector('#runtime-kept').textContent), null, {timeout: 30000});
+    const line = page.locator('#runtime-sources-line');
+    assert.equal(await line.evaluate(el => el.open), false);
+    assert.match(await page.innerText('#runtime-name'), new RegExp('^runtime-linux ' + version.replaceAll('.', '\\.') + '$'));
+    assert.match(await page.innerText('#app-status-dialog'), /MB more to save\. Add-on tools are not included\./);
+    await line.locator('summary').click();
     const panel = await page.innerText('#app-status-dialog');
     assert.match(panel, /Complete corresponding source for exactly this version:/);
     assert.match(panel, /907988ee22e72b85f597dde73ba39aed1ca4e84a6a8f08c24bb2718ba8dda84d/);
@@ -285,8 +318,28 @@ const demo = SITE + 'linux/';
       await page.setViewportSize({width, height: 740});
       assert(await page.locator('#app-status-dialog').evaluate(el => el.scrollWidth <= el.clientWidth));
     }
-    await page.locator('#runtime-sources-link').click();
-    assert(await page.locator('#app-status-dialog').isHidden() && await focused());
+    // The add-ons are behind one more closed line, each with its size and its link.
+    const addons = page.locator('#runtime-sets');
+    assert.equal(await addons.evaluate(el => el.open), false);
+    assert.match(await addons.locator('summary').innerText(), /^Add-on tools: .*GDB and Python 3\.11/);
+    await addons.locator('summary').click();
+    const rows = addons.locator('li');
+    assert(await rows.count() > 1);
+    for (const row of await rows.all()) {
+      assert.match(await row.innerText(), /: downloads about \d+ MB/);
+      assert.equal(await row.getByRole('button').count(), 1);
+      assert.equal(await row.getByRole('link', {name: 'Source and licences', exact: true}).count(), 1);
+    }
+    for (const theme of ['Dark', 'Light']) {
+      await settings.getByRole('radio', {name: theme, exact: true}).check();
+      assert.deepEqual(await contrast(), [], 'Settings, ' + theme);
+    }
+    const small = await settings.locator('a, button, summary').evaluateAll(nodes =>
+      nodes.filter(n => n.checkVisibility() && n.getBoundingClientRect().height < 43.5).map(n => n.textContent));
+    assert.deepEqual(small, [], 'small targets in Settings');
+    await settings.getByRole('radio', {name: 'Same as device', exact: true}).check();
+    await page.keyboard.press('Escape');
+    assert(await settings.isHidden());
 
     // Stop clears Linux, keeps the code, and a second start works. Compile starts it by itself.
     await page.click('#stop');

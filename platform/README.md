@@ -42,7 +42,7 @@ restore its recipes or CUDA interface files from older branches.
 | `guest/` | Machine (4.1), software catalogue (4.3) | Reproducible build of the Linux guest image and its tests |
 | [`distribution/`](distribution/README.md) | Machine (4.1) | Reviewed v64 and guest build inputs, package notices and private verification |
 | `scenario/` | Topology (4.2) | Scenario format, validator and compiler to guest setup scripts |
-| `shell/` | Course app shell | Shared execution environment manager (worker or machine backend), header controls, runner panel, App status, offline release and service worker, and the Manuals control; see its [README](shell/README.md) |
+| `shell/` | Course app shell | Shared execution environment manager (worker or machine backend), header controls, runner panel, Settings panel, offline release and service worker, and the Manuals control; see its [README](shell/README.md) |
 | `docs/` | | Spike reports with measurements, and decisions |
 | [`tools/repo-setup/`](tools/repo-setup/README.md) | | Script that checks or sets the standard GitHub settings of a course, runtime or sandbox repository |
 

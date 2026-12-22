@@ -14,24 +14,6 @@ const lessons = {
 };
 const draftKey = page => `${appId}:draft:${page}`;
 
-// Theme: the page owns the preference; header-controls only decorates the button.
-const theme = document.querySelector('#theme');
-const prefersDark = matchMedia('(prefers-color-scheme: dark)');
-let choice = null;
-try { choice = localStorage.getItem(`${appId}-theme`); } catch { /* This visit only. */ }
-function applyTheme() {
-  document.documentElement.dataset.theme = choice ?? (prefersDark.matches ? 'dark' : 'light');
-  theme.textContent = document.documentElement.dataset.theme === 'dark' ? 'Light theme' : 'Dark theme';
-}
-if (choice !== 'light' && choice !== 'dark') choice = null;
-applyTheme();
-prefersDark.addEventListener('change', applyTheme);
-theme.addEventListener('click', () => {
-  choice = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  applyTheme();
-  try { localStorage.setItem(`${appId}-theme`, choice); } catch { /* This visit only. */ }
-});
-
 const runner = mountCodeRunner({
   ...shell.runner,
   createBackend: workerBackend(new URL('./demo-worker.mjs', import.meta.url)),

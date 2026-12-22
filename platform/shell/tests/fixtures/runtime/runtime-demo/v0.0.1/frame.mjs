@@ -14,13 +14,16 @@
 // answer; "fake-site" set to unreachable, unlisted or
 // suspended changes the status reply.
 const mode = localStorage.getItem('fake-runtime-mode') || '';
-const counts = globalThis.counts = {start: 0, stop: 0, run: 0, save: 0};
+// A page may hold two of these frames: Linux in one, a save in the other. They
+// share what they were asked, so a test looks in either.
+const shared = parent.fakeRuntime ??= {counts: {start: 0, stop: 0, run: 0, save: 0}, calls: [], held: []};
+const counts = globalThis.counts = shared.counts;
 // Commands in order, with their args, for the keep as you go tests.
 let running = false;
 const saved = () => localStorage.getItem('fake-runtime-saved') || 'none';
 const hangs = cmd => (localStorage.getItem('fake-hang') || '').split(',').includes(cmd);
 const holds = cmd => (localStorage.getItem('fake-hold') || '').split(',').includes(cmd);
-const held = [];
+const held = shared.held;
 globalThis.letGo = () => held.shift()();
 globalThis.holding = () => held.length;
 const site = () => localStorage.getItem('fake-site');
@@ -44,13 +47,13 @@ function usage() {
   const gdbKept = has('gdb') && saved() === 'complete' || state.gdbKept ? gdbBytes : 0;
   return {version: 'v0.0.1', saved: saved(), keep: state.keep, chosen,
     kept: {files: coreKept + gdbKept ? 300 : 0, bytes: coreKept + gdbKept}, total: {files: 900, bytes: coreBytes + gdbBytes},
-    sets: {core: {title: 'Linux with GCC', files: 600, bytes: coreBytes, kept: {files: 1, bytes: coreKept}, saved: coreKept === coreBytes},
+    sets: {core: {title: 'Linux with GCC', files: 600, bytes: coreBytes, kept: {files: coreKept === coreBytes ? 600 : localStorage.getItem('fake-save') === 'lost' ? 10 : 300, bytes: coreKept}, saved: coreKept === coreBytes},
       gdb: {title: 'GDB and Python 3.11', files: 300, bytes: gdbBytes, kept: {files: gdbKept ? 300 : 0, bytes: gdbKept},
         saved: gdbKept === gdbBytes}},
-    others: state.others ? [{version: 'v0.0.0', base: new URL('../v0.0.0/', base).href, files: 500, bytes: 50_000_000},
+    others: state.others ? [{version: 'v0.0.0', base: new URL('../v0.0.0/', base).href, files: 500, bytes: state.others === 'unsized' ? null : 50_000_000},
       {version: 'v1.0.0', base: new URL('../../runtime-other/v1.0.0/', base).href, files: 5, bytes: 5_000_000}] : []};
 }
-globalThis.calls = [];
+globalThis.calls = shared.calls;
 const activated = () => navigator.userActivation ? navigator.userActivation.isActive : false;
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 const handlers = {
@@ -59,7 +62,13 @@ const handlers = {
     ...(keeping ? {kept: usage().kept, keep: usage().keep, sets: Object.fromEntries(Object.entries(usage().sets)
       .map(([name, set]) => [name, set.saved]))} : {})}),
   ...(keeping ? {
-    usage: async () => usage(),
+    // fake-misread: this many answers fail, or say that nothing is here.
+    async usage() {
+      const left = Number(localStorage.getItem('fake-misread') || 0);
+      if (!left) return usage();
+      localStorage.setItem('fake-misread', left - 1);
+      return {...usage(), saved: 'none', chosen: null};
+    },
     async keep({on}) {
       if (!activated()) throw refused('needs-user-action', 'Changing the keep setting needs the learner to ask for it.');
       setKeepState({keep: on});
@@ -76,13 +85,35 @@ const handlers = {
     const resumed = keeping && !activated() && args.resume === true && args.sets === undefined && saved() === 'partial';
     if (!activated() && !resumed) throw refused('needs-user-action', 'Saving needs the learner to ask for it.');
     counts.save++;
+    let lateChoice = null;
     if (keeping) {
       const before = keepState().chosen;
       const sets = resumed ? before : args.sets === undefined || before === 'all' ? 'all' : [...new Set([...(before ?? []), ...args.sets])];
-      setKeepState({chosen: sets});
+      // As rc.2, which notes them only once its notices are here: with
+      // fake-late-choice, after 15 files. A complete core set is complete until then.
+      if (localStorage.getItem('fake-late-choice')) lateChoice = sets; else setKeepState({chosen: sets});
     }
-    const total = 30;
-    for (let done = 1; done <= total; done++) { await wait(40); progress(done, total); }
+    // Files are stored one at a time, so a save cut off leaves a partial copy,
+    // and the next one reuses it. fake-save: quota (the device is full after 10
+    // files), failed (2 files could not be fetched), lost (only 10 arrive, and all are counted), stall (none ends),
+    // ask (nothing starts for 1.2 seconds, as while Firefox asks) or
+    // stall-later (a pause of 1.5 seconds after 12 files).
+    const total = 30, fault = localStorage.getItem('fake-save'), before = Number(localStorage.getItem('fake-files') || 0);
+    if (!lateChoice || saved() !== 'complete') localStorage.setItem('fake-runtime-saved', 'partial');
+    if (fault === 'ask') await wait(1200);
+    if (fault === 'stall') await new Promise(() => {});
+    for (let done = 1; done <= total; done++) {
+      if (fault === 'quota' && done > 10) return {files: total, complete: false, errors: ['QuotaExceededError'], errorCount: 1};
+      if (fault === 'stall-later' && done === 13) await wait(1500);
+      if (done === 16 && lateChoice) {
+        setKeepState({chosen: lateChoice});
+        localStorage.setItem('fake-runtime-saved', 'partial');
+      }
+      if (done > before) { await wait(40); localStorage.setItem('fake-files', done); }
+      progress(done, total);
+    }
+    if (fault === 'lost') return {files: total, complete: false, errors: ['a network'], errorCount: 20};
+    if (fault === 'failed') return {files: total, complete: false, errors: ['a 503', 'b 503'], errorCount: 2};
     // Another tab removed the files while this save ran.
     if (keepState().gone) {
       setKeepState({kept: 0, chosen: null});
@@ -101,6 +132,7 @@ const handlers = {
     if (running) setKeepState({keptWhileRunning: true});
     if (keeping) setKeepState({kept: 0, chosen: null});
     localStorage.removeItem('fake-runtime-saved');
+    localStorage.removeItem('fake-files');
     return {removed: true};
   },
   async start() {
@@ -130,7 +162,7 @@ const handlers = {
     return {status: 0, out: 'ran: ' + script + (input ? ' < ' + input.trim() : ''), err: '', expired: false};
   },
   async stop() { counts.stop++; const was = running; running = false; return {stopped: was}; },
-  estimate: async () => ({usage: 271_000_000, quota: 10_000_000_000, persisted: !keeping}),
+  estimate: async () => ({usage: 271_000_000, quota: Number(localStorage.getItem('fake-quota')) || 10_000_000_000, persisted: Boolean(localStorage.getItem('fake-persisted')) || !keeping}),
 };
 addEventListener('message', event => {
   if (event.origin !== location.origin || event.source !== parent || event.data?.type !== 'connect' || !event.ports[0]) return;

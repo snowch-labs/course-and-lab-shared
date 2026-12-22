@@ -11,6 +11,9 @@
 //
 //   RUNTIME_LINUX_ROOT=/path/runtime-linux-v0.2.0-rc.1 npm run test:real
 //
+// With rc.2, RUNTIME_LINUX_OLD_ROOT names rc.1's archive too, for the move of
+// a learner who saved rc.1.
+//
 // Set RUNTIME_REAL_REPORT to a file name to keep the timings as JSON.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -24,7 +27,7 @@ import {fileURLToPath} from 'node:url';
 const require = createRequire(import.meta.url);
 let chromium;
 try { ({chromium} = require('playwright')); } catch { /* Reported by the skip below. */ }
-const root = process.env.RUNTIME_LINUX_ROOT;
+const root = process.env.RUNTIME_LINUX_ROOT, oldRoot = process.env.RUNTIME_LINUX_OLD_ROOT;
 const skip = !root ? 'RUNTIME_LINUX_ROOT is not set' : !chromium ? 'the playwright package is not installed' : false;
 
 // By the SHA-256 of each release's SHA256SUMS asset, which the offline archive
@@ -48,7 +51,7 @@ const RELEASES = {
 };
 const sumsDigest = skip ? null : createHash('sha256').update(await readFile(join(root, 'SHA256SUMS'))).digest('hex');
 const RELEASE = RELEASES[sumsDigest] ?? {version: 'unknown'};
-const VERSION = RELEASE.version, TAG = 'runtime-linux-' + VERSION;
+const VERSION = RELEASE.version, OLD = 'v0.2.0-rc.1';
 const shell = fileURLToPath(new URL('..', import.meta.url));
 const fixture = join(shell, 'tests/fixtures/runtime-real');
 const types = {html: 'text/html; charset=utf-8', mjs: 'text/javascript', js: 'text/javascript', css: 'text/css',
@@ -66,7 +69,8 @@ async function checkRelease() {
 }
 
 // The fixture page's source rows and settings for the release under test.
-function fillPage(html) {
+function fillPage(html, RELEASE, VERSION) {
+  const TAG = 'runtime-linux-' + VERSION;
   const asset = 'https://github.com/snowch-labs/runtime-linux/releases/download/' + TAG + '/';
   const rows = RELEASE.sources.map(([name, size, digest]) =>
     `<li><a href="${asset}${name}">${name}</a>, ${size.toLocaleString('en')} bytes. SHA-256 <code>${digest}</code></li>`);
@@ -80,10 +84,11 @@ function fillPage(html) {
 // /runtime-linux/ serves the release's version folder and a status.json.
 // state.runtimeOnline false refuses every runtime request, as an unreachable
 // host; state.missing answers 404 for the paths it holds.
+// state.pin is the version the course uses; the site serves both.
 async function serve(t) {
-  const versionRoot = join(root, 'runtime-linux', VERSION);
+  const roots = {[VERSION]: join(root, 'runtime-linux', VERSION), ...(oldRoot ? {[OLD]: join(oldRoot, 'runtime-linux', OLD)} : {})};
   const state = {runtimeOnline: true, missing: new Set(), status: {state: 'hosted'}, refused: 0, runtimeBytes: 0,
-    runtimeRequests: 0};
+    runtimeRequests: 0, pin: VERSION};
   const server = createServer(async (request, response) => {
     const path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
     const send = (body, file, cache = 'no-cache') => response.writeHead(200, {
@@ -95,10 +100,11 @@ async function serve(t) {
         if (!state.runtimeOnline) { state.refused++; return request.socket.destroy(); }
         if (state.missing.has(path)) return response.writeHead(404).end();
         if (path === '/runtime-linux/status.json') {
-          return send(JSON.stringify({runtime: 'runtime-linux', versions: {[VERSION]: state.status}}), path, 'no-store');
+          return send(JSON.stringify({runtime: 'runtime-linux', versions: {[OLD]: {state: 'hosted'}, [VERSION]: state.status}}), path, 'no-store');
         }
-        const name = path.slice(`/runtime-linux/${VERSION}/`.length);
-        if (!path.startsWith(`/runtime-linux/${VERSION}/`)) throw Error();
+        const version = path.split('/')[2], versionRoot = roots[version];
+        if (!versionRoot) throw Error();
+        const name = path.slice(`/runtime-linux/${version}/`.length);
         const file = normalize(join(versionRoot, name || 'index.html'));
         if (!file.startsWith(versionRoot + sep) || !(await stat(file)).isFile()) throw Error();
         const body = await readFile(file);
@@ -110,10 +116,11 @@ async function serve(t) {
       const name = path.slice('/course/'.length) || 'index.html';
       if (name === 'runtime.json') {
         const origin = `http://127.0.0.1:${server.address().port}`;
-        return send(JSON.stringify({runtimes: [{repository: 'snowch-labs/runtime-linux', tag: TAG,
-          runtime_url: `${origin}/runtime-linux/${VERSION}/`}]}), name);
+        return send(JSON.stringify({runtimes: [{repository: 'snowch-labs/runtime-linux', tag: 'runtime-linux-' + state.pin,
+          runtime_url: `${origin}/runtime-linux/${state.pin}/`}]}), name);
       }
-      if (name === 'index.html') return send(Buffer.from(fillPage(await readFile(join(fixture, name), 'utf8'))), name);
+      if (name === 'index.html') return send(Buffer.from(fillPage(await readFile(join(fixture, name), 'utf8'),
+        Object.values(RELEASES).find(release => release.version === state.pin), state.pin)), name);
       try { return send(await readFile(join(fixture, name)), name); }
       catch { return send(await readFile(join(shell, 'src', name)), name); }
     } catch { if (!response.headersSent) response.writeHead(404).end(); }
@@ -167,7 +174,7 @@ async function waitFor(page, predicate, arg, timeout = 120_000) {
 }
 
 test(`the shell runs real runtime-linux ${VERSION} through its frame`, {skip, timeout: 3_600_000}, async t => {
-  const report = {release: TAG, checkedFiles: await checkRelease()};
+  const report = {release: 'runtime-linux-' + VERSION, checkedFiles: await checkRelease()};
   t.after(async () => {
     t.diagnostic(JSON.stringify(report));
     if (process.env.RUNTIME_REAL_REPORT) await writeFile(process.env.RUNTIME_REAL_REPORT, JSON.stringify(report, null, 2) + '\n');
@@ -258,7 +265,7 @@ test(`the shell runs real runtime-linux ${VERSION} through its frame`, {skip, ti
   report.restartAfterFree = {ms: result.ms, stopsBeforeRestart: freed.stop, starts: (await calls(page)).start};
   assert.equal(await frames(page), 1, 'still one frame');
 
-  // Save for offline use from App status, with progress in the header.
+  // Save for offline use from Settings, with progress in the header.
   await page.click('#app-status-open');
   await waitFor(page, () => /not saved/.test(document.querySelector('#runtime-offline-status').textContent) &&
     !document.querySelector('#runtime-save').disabled, null);
@@ -278,19 +285,36 @@ test(`the shell runs real runtime-linux ${VERSION} through its frame`, {skip, ti
   await page.click('#runtime-save');
   await page.waitForSelector('#app-status-open .lab-header-badge[data-badge="busy"]', {state: 'attached'});
   await waitFor(page, files => new RegExp(`Saving Linux: \\d[\\d,]* of ${files} files`).test(
-    document.querySelector('#runtime-progress-text').textContent), RELEASE.saveFiles);
+    document.querySelector('#runtime-offline-status').textContent), RELEASE.saveFiles);
+  // Pause ends the save and keeps its files; Resume uses them.
+  await page.click('#runtime-pause');
+  await waitFor(page, () => /^Saving is paused at/.test(document.querySelector('#runtime-offline-status').textContent) &&
+    !document.querySelector('#runtime-save').disabled, null);
+  const stored = () => page.evaluate(async () => {
+    const name = (await caches.keys()).find(key => key.startsWith('runtime http'));
+    return (await (await caches.open(name)).keys()).length;
+  });
+  const atPause = await stored(), sent = state.runtimeBytes;
+  await page.waitForTimeout(3000);
+  assert.equal(await stored(), atPause, 'nothing more is stored');
+  assert.ok(atPause < Number(RELEASE.saveFiles.replace(',', '')), 'and the save was not over');
+  // The worker's own update check may still ask for its small script.
+  assert.ok(state.runtimeBytes - sent < 100_000, `${state.runtimeBytes - sent} bytes after the pause`);
+  report.paused = await page.textContent('#runtime-offline-status');
+  assert.equal((await calls(page)).stop, freed.stop, 'Linux was not stopped');
+  await page.click('#runtime-save');
   await waitFor(page, () => /every file was checked|could not be saved|no room/.test(
     document.querySelector('#runtime-offline-status').textContent), null, 1_800_000);
   report.save = {ms: Date.now() - started, bytes: state.runtimeBytes - bytesBeforeSave,
-    status: await page.textContent('#runtime-offline-status'), storage: await page.textContent('#runtime-storage')};
+    status: await page.textContent('#runtime-offline-status')};
   assert.match(report.save.status, /every file was checked/);
   // What was sent is what was shown, which is rounded to 10 MB.
   const near = (bytes, text) => assert.ok(Math.abs(bytes / 1e6 - shown(text)) <= 6, `${bytes} bytes for "${text}"`);
   near(report.save.bytes, report.sizeShown);
-  assert.match(report.save.storage, RELEASE.keeps ? /This site uses \d{3} MB of/ : /This site uses [3-9]\d\d MB of/,
-    'the storage line counts the saved copy');
   assert.equal(await page.getAttribute('#app-status-open', 'data-runtime-state'), 'saved');
-  await page.click('#runtime-verify');
+  // Nothing is wrong, so the panel offers no check. A course can still ask.
+  assert.equal(await page.isHidden('#runtime-verify'), true);
+  await page.evaluate(() => { void realTest.offline.verify(); });
   await waitFor(page, () => /checked and is complete|missing or damaged/.test(
     document.querySelector('#runtime-offline-status').textContent), null, 600_000);
   assert.match(await page.textContent('#runtime-offline-status'), /checked and is complete/);
@@ -348,14 +372,20 @@ test(`the shell runs real runtime-linux ${VERSION} through its frame`, {skip, ti
   await fresh.page.goto(url);
   result = await build(fresh.page);
   report.failedStart = {ms: result.ms, output: result.output};
-  assert.match(result.output, /Linux could not start\. Reload the page to try again\./);
+  assert.match(result.output, /Linux could not start\. Try again, or reload the page\./);
   assert.doesNotMatch(result.output, /https?:|\.mjs|\.wasm/);
   // The runner offers its reload dialog, in plain words.
   const recovery = fresh.page.locator('#runtime-recovery-dialog[open]');
   await recovery.waitFor();
   report.failedStart.dialog = (await recovery.textContent()).replace(/\s+/g, ' ').trim();
   assert.doesNotMatch(report.failedStart.dialog, /https?:|\.mjs|\.wasm/);
+  // With the file back, the next run starts Linux without a reload.
   state.missing.clear();
+  await fresh.page.click('#runtime-recovery-dialog [data-runtime-stay]');
+  result = await build(fresh.page);
+  assert.doesNotMatch(result.output, /could not/);
+  assert.ok(result.output.trim().length > 0);
+  report.retry = {ms: result.ms, output: result.output};
   report.freshPageErrors = [...fresh.errors];
 
   assert.deepEqual(errors, [], 'no page errors');
@@ -378,6 +408,7 @@ test(`an add-on of ${VERSION} downloads what its button says, also when the tab 
   const row = await device.page.textContent('[data-set=gdb]');
   assert.match(row, /with the Linux files it needs\./);
   const bytesBefore = state.runtimeBytes;
+  await device.page.click('#runtime-sets summary');
   await button.click();
   while (state.runtimeBytes - bytesBefore < 40e6) await new Promise(resolve => setTimeout(resolve, 20));
   await device.page.close();
@@ -389,8 +420,91 @@ test(`an add-on of ${VERSION} downloads what its button says, also when the tab 
   report.addon = {row, beforeClose: part, total: state.runtimeBytes - bytesBefore,
     held: await again.evaluate(async () => (await navigator.storage.estimate()).usage)};
   await again.click('#app-status-open');
-  await waitFor(again, () => /Saved\./.test(document.querySelector('[data-set=gdb]')?.textContent), null);
+  await waitFor(again, () => /: saved\./.test(document.querySelector('[data-set=gdb]')?.textContent), null);
   // A file under way when the tab closed is fetched again, so allow for it.
   assert.ok(report.addon.total / 1e6 <= shown(row) + 30, JSON.stringify(report.addon));
+  report.addonLine = await again.textContent('#runtime-sets summary');
+  assert.match(report.addonLine, /^Add-on tools: Clang and LLVM 14, GCC extras, GDB and Python 3\.11, and 1 more\s+Saved: GDB and Python 3\.11\.$/);
   assert.equal(await again.locator('[data-set-save]').count() > 0, true, 'the other add-ons were not saved');
+});
+
+// The course moves from rc.1 to this version, in a browser where rc.1 was
+// saved. The learner sees both, and can remove either alone.
+test(`a learner who saved ${OLD} moves to ${VERSION}`,
+  {skip: skip || (!RELEASE.keeps || !oldRoot ? 'needs rc.2 and RUNTIME_LINUX_OLD_ROOT' : false), timeout: 900_000}, async t => {
+  const report = {};
+  t.after(() => t.diagnostic(JSON.stringify(report)));
+  const {url, state} = await serve(t);
+  const browser = await launch(t);
+  const {page, errors} = await newPage(browser);
+  await page.setViewportSize({width: 390, height: 740});
+  const status = () => page.textContent('#runtime-offline-status');
+  const caches_ = () => page.evaluate(async () => (await caches.keys()).filter(name => name.startsWith('runtime http')).map(name => name.split('/').at(-2)).sort());
+  const canSave = () => waitFor(page, () => { const node = document.querySelector('#runtime-save'); return !node.hidden && !node.disabled; }, null);
+  // Every line of text in the open panel, once.
+  const twice = () => page.evaluate(() => {
+    const lines = document.querySelector('#app-status-dialog').innerText.split('\n').map(line => line.trim()).filter(line => line.length > 12);
+    return lines.filter((line, index) => lines.indexOf(line) !== index);
+  });
+  state.pin = OLD;
+  await page.goto(url);
+  await page.click('#app-status-open');
+  await canSave();
+  await page.click('#runtime-save');
+  await waitFor(page, () => /every file was checked/.test(document.querySelector('#runtime-offline-status').textContent), null, 600_000);
+  assert.deepEqual(await caches_(), [OLD]);
+
+  state.pin = VERSION;
+  await page.reload();
+  const built = await build(page);
+  assert.equal(built.output.trim(), 'Hello, C!');
+  await page.click('#app-status-open');
+  await page.waitForSelector('#runtime-others:not([hidden])');
+  await canSave();
+  await page.evaluate(() => { document.querySelector('#runtime-sources-line').open = true; });
+  report.panel = {status: await status(), kept: await page.textContent('#runtime-kept'), size: await page.textContent('#runtime-size'),
+    other: await page.locator('#runtime-other-list > li > span').allTextContents()};
+  assert.deepEqual(await twice(), [], 'no line twice');
+  assert.match(report.panel.status, /not saved/);
+  assert.match(report.panel.kept, /^Linux files kept from your visits: \d+ MB\./);
+  assert.equal(await page.isChecked('#runtime-keep'), true);
+  assert.equal(report.panel.other.length, 1);
+  assert.match(report.panel.other[0], /^Linux v0\.2\.0-rc\.1: 31\d MB\. This course does not use it\. Other courses on this site may\. $/);
+  assert.equal(await page.textContent('#runtime-remove'), 'Remove kept Linux files');
+  if (process.env.SHELL_EVIDENCE) {
+    await page.evaluate(() => { document.querySelector('#runtime-sources-line').open = false; });
+    for (const scheme of ['light', 'dark']) {
+      await page.emulateMedia({colorScheme: scheme});
+      for (const part of ['closed', 'add-ons']) {
+        await page.evaluate(open => {
+          const sets = document.querySelector('#runtime-sets');
+          sets.open = open;
+          if (open) sets.scrollIntoView({block: 'start'}); else document.querySelector('#app-status-dialog').scrollTop = 0;
+        }, part === 'add-ons');
+        await page.screenshot({path: join(process.env.SHELL_EVIDENCE, `rc1-saved-rc2-panel-${part}-390x740-${scheme}.png`)});
+      }
+    }
+    await page.evaluate(() => { document.querySelector('#runtime-sets').open = false; });
+    report.box = await page.evaluate(() => { const dialog = document.querySelector('#app-status-dialog');
+      return {scroll: dialog.scrollHeight, client: dialog.clientHeight, ...Object.fromEntries(['save', 'sources-line', 'others', 'sets', 'remove']
+        .map(id => [id, Math.round(document.querySelector('#runtime-' + id).getBoundingClientRect().bottom)]))}; });
+  }
+
+  // Only the old version goes; the kept files and a running Linux stay.
+  const stops = (await calls(page)).stop ?? 0;
+  await page.click('[data-other-remove]');
+  await page.click('#runtime-other-list [data-confirm]');
+  await waitFor(page, () => /v0\.2\.0-rc\.1 was removed/.test(document.querySelector('#runtime-offline-status').textContent), null);
+  assert.deepEqual(await caches_(), [VERSION]);
+  assert.equal(await page.isHidden('#runtime-others'), true);
+  assert.equal((await calls(page)).stop ?? 0, stops, 'Linux goes on');
+  assert.match(await page.textContent('#runtime-kept'), /kept from your visits: \d+ MB/);
+
+  // Then the kept files alone.
+  await page.click('#runtime-remove');
+  await page.click('#runtime-confirm-remove');
+  await waitFor(page, () => !document.querySelector('#runtime-others').checkVisibility() &&
+    document.querySelector('#runtime-kept').hidden, null);
+  assert.deepEqual(await caches_(), []);
+  assert.deepEqual(errors, [], 'no page errors');
 });

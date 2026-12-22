@@ -1369,6 +1369,9 @@ class Home(Case):
                   '<p><a class="x" href="linux/site/index.html">Guest</a></p><div hidden><p>x</p></div></main>')
         self.page('<p hidden>x</p><p>Use trusted code only</p><p>Keep secrets out of the guest</p>'
                   '<img src="a.png"><a href="linux/site/index.html">Guest</a>')
+        # The closed "Source and licences" block starts with both warnings.
+        self.page('<a href="linux/site/index.html">Guest</a><details><summary>Source and licences</summary>'
+                  '<p>Use trusted code only. Keep secrets out of the guest.</p></details>')
 
     def test_refuses_what_c_foundry_refuses(self):
         good = ('<p>Use trusted code only.</p>', '<p>Keep secrets out of the guest.</p>',

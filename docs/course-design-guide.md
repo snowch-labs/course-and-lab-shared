@@ -836,8 +836,7 @@ and selected states; group related content instead of adding decorative
 cards or borders. Avoid persistent status and controls unrelated to the
 task. Use accurate, discoverable action labels and sensible touch targets.
 
-Course-wide controls (Code runner, Manuals, Offline or App status, and Theme)
-belong in the header, following the
+Course-wide controls (Code runner, Manuals and Settings) belong in the header, following the
 [header and controls design](header-and-controls.md). Every course offers
 offline support and follows the [offline and update design](offline-update-design.md).
 A lessons-only copy is allowed only until the course pins a runtime that can
@@ -878,9 +877,10 @@ starts or continues in one step.
   asks of it, with or without an exercise. The contract names the home
   page, and the header's Code runner can start the runtime there. So it
   keeps both warnings, "Use trusted code only" and "Keep secrets out of
-  the guest", in visible static HTML. Once its source block is one line,
-  they sit near the start of the main content, outside any disclosure,
-  as the contract places them on a page with no Build and run. It keeps
+  the guest", as static text at the start of its source block's content,
+  as every page that can start the runtime does. They no longer sit near
+  the start of the page: the owner changed this on 2026-12-22, because
+  repeated text is not read. It keeps
   the "Source and licences" block and the header link to it. It keeps the link that the release
   pipeline's home page check needs
   ([release rule 5](../platform/release/README.md#contract-with-c-foundry)).

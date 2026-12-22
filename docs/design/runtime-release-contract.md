@@ -936,11 +936,9 @@ as described below. Links are plain `<a href>`, usable by keyboard
 before any boot and without signing in.
 
 - "Use trusted code only" and "Keep secrets out of the guest", each in
-  one run of text. While a page's source block is open, they may sit in
-  it. From the course release that makes the block one line, closed by
-  default (below), they sit outside the block and any other disclosure,
-  beside the lesson's first Build and run, or near the start of the
-  main content on a page with no Build and run;
+  one run of text, once, at the start of the source block's content. The
+  first-start introduction shows both too, in plain sight ("The two safety
+  warnings" below);
 - one source block, described below;
 - a "Source and licences" link to that block beside the control that
   starts the runtime, described below.
@@ -993,8 +991,41 @@ that the learner must open.
 - An offline or archive copy of a page carries the block in the same
   way.
 - The course release that collapses the block is approved only once
-  the course's check refuses the warnings inside any `details`, and
-  refuses a block inside another closed panel.
+  the course's check refuses a block inside another closed panel, and
+  refuses a page whose block does not start with the two warnings.
+
+**The two safety warnings.** "Use trusted code only" and "Keep secrets
+out of the guest" are safety notes for the learner. They are not licence
+terms. They appear in three places:
+
+- In the first-start introduction, outside every closed panel and in view
+  when the dialog opens. With very large text on a small phone they come
+  before the status line, so that they are still in view. The introduction opens at the first start in a browser, while
+  Linux is still starting and before the learner's first program runs. It
+  counts as seen only when the learner closes it. If a failed start replaces
+  it with another dialog, it opens again at the next start.
+- As static text at the start of the "Source and licences" block's content,
+  on every page that can start the runtime. No script puts them there.
+- On the runtime's own notices page (section 2, "Notices page").
+
+A page that can start the runtime and never opens that introduction, for
+example because it does not use the shared Code runner control, shows both
+warnings in plain sight beside the control that starts it.
+
+On other pages they no longer sit beside Build and run, and a page does not
+repeat them elsewhere. Note, 2026-12-22: the owner changed this. Text that repeats on
+every page is not read, so one clear showing is worth more. The automated
+licensing review of 2026-12-22 found this enough, on four conditions
+(question 9 below):
+
+- The course raises its introduction version in the release that moves the
+  warnings, so that a learner who closed the old introduction sees them once.
+- The course passes its source links to the introduction (`sources` in the
+  shared shell). Without them the shell leaves the warnings out.
+- Every page that can start the runtime has them as static text at the start
+  of the block, and the course's check refuses a page without them.
+- A page that can start the runtime without the introduction shows both beside
+  its start control.
 
 In a course that is one document, the block sits outside any element
 that a lesson change hides or replaces, for example in the footer. Text
@@ -1047,8 +1078,8 @@ serves, such as a service worker shim, has its notices on the course
 site. CI parses the static HTML as pipeline.py's `Visible` class does and
 checks that every runtime link matches `runtime.json`. `Visible` counts
 text inside a closed `details`, so it finds the block's links. It does
-not check that the warnings sit outside the block: the course's own
-check does. People still review what CSS can hide.
+not check where in the page the warnings sit: the course's own check
+does. People still review what CSS can hide.
 
 A course service worker passes runtime and source requests through to
 the network unchanged and never stores them in Cache Storage.
@@ -1073,6 +1104,38 @@ reporting route. It also links the runtime's offline archive. They are
 plain `<a href>` links. A page cannot fetch release assets, so these are
 links, not saves. The panel's text counts as static HTML for this rule
 when the panel is open. The source block on the same page still applies.
+
+Since 2026-12-22, by the owner's decision, these items sit behind one line
+in the panel that is closed by default, as in the first-start introduction:
+
+- The line is a `details` element directly under the save button. Its
+  `summary` reads "Source and licences". When the save button is in view, no
+  other content stands between it and the line. The line is never inside
+  another closed element. While a save runs or is paused, the pause or resume
+  button stands in the save button's place. With a complete copy there is no
+  button there, and the line stays where it is.
+- It opens in place, by keyboard and by screen reader.
+- All the items are in the page while the line is closed, with sizes and
+  SHA-256 values. The file links use the same labels as the introduction.
+- These stay in plain sight, outside every closed element: the runtime's name
+  and exact version, what saving it downloads, and, wherever Remove is
+  offered, that it affects other courses on the same site. While a save runs
+  or stalls, its size and its file count stay too. Where the runtime has
+  add-ons, the panel says that the main save does not include them.
+- The line stands above any add-on's own save button, so that it covers those
+  too.
+- The add-ons sit behind one more closed line, below this one. It is one
+  `details` with a clear `summary`, in no other closed element, and it holds no
+  second one. It opens by keyboard. The line says which add-ons there are, and
+  which are saved or being saved. What an add-on's save downloads, missing core
+  files included, stands beside its button, inside the add-ons line, with a
+  "Source and licences" link. So no save button ever shows without them.
+- What a running add-on save shows stays outside the add-ons line: pause,
+  resume, progress, size and failures. So do Remove, its effect on other
+  courses, and older versions.
+- An older saved version of the runtime links its own release page, which has
+  that version's source files. Where the saved copy has a notices page, the
+  row links that too. The source line covers only the version the course pins.
 
 Each offer to save for offline use, the first and each add-on set's, is
 also a control that saves the runtime (decision 46). Each is a short
@@ -1574,9 +1637,14 @@ listed as open, and to three points from the runtime's release workflow:
 21. The TinyCC header, from `runtime-linux` pull request #3. The runtime
     ships TinyCC with real headers: the guest's C library headers,
     TinyCC's own headers and its helper library `libtcc1`. GCC stays the
-    default. TinyCC is an opt-in fast build on every lesson that allows
-    it, and the output names the compiler. A course marks the lessons
-    that need GCC, and its tests build with both. The pinned TinyCC
+    default. TinyCC is an opt-in fast build. A course marks the lessons
+    that need GCC, and its tests build with both. Changed by the owner on
+    2026-12-22: the choice is one setting in the header's Settings panel,
+    and no longer a checkbox on every lesson. A lesson that needs GCC
+    builds with GCC whatever the setting says. The output names the
+    compiler when it is TinyCC. After three slow builds in a row the
+    course may offer the switch once
+    ([header and controls](../header-and-controls.md#settings-panel)). The pinned TinyCC
     version stays for the first release. The default may switch later
     if GCC proves too slow in use. A feasibility test built all 29
     runnable C Foundry lesson programs with TinyCC, with output identical
@@ -1796,6 +1864,30 @@ Later on 2026-12-21 the owner decided:
       what the basis rests on.
     - The licensing review of 2026-12-22 found the closed line enough for
       the licences and asked for the wording above (question 7 below).
+    - The owner chose to change the words, not to move the line. The shared
+      shell now also moves it: with large text it comes right after the
+      status, the warnings and the two buttons. The wording above stands,
+      because the reader may still need to scroll to it.
+
+    Amended again on 2026-12-22. The owner decided that the warnings "Use
+    trusted code only" and "Keep secrets out of the guest" no longer sit
+    beside Build and run on every lesson. The reason: text that repeats on
+    every page is not read. They are safety notes and not licence terms.
+    - They show in the first-start introduction, in plain sight, before the
+      learner's first program runs. They are also static text at the start
+      of the block's content on every page that can start the runtime. The
+      runtime's notices page keeps them.
+    - This replaces the point above that moved them out of the block, and
+      the check that refused them inside any `details`. The course's check
+      now refuses a page whose block does not start with them.
+    - A page of an earlier course release may keep the old place until the
+      course takes this change.
+    - The automated licensing review of 2026-12-22 found this enough, with
+      conditions: question 9 below.
+
+    On the same day the owner decided that the panel that saves the runtime
+    keeps its full set behind one closed line under the save button
+    (section 5). Question 10 below records the review's answer.
 48. Licence texts may match a runtime inventory row (section 5, "What
     a course never ships"). Proposed on 2026-12-21. The licensing
     recheck of that day found it safe. The owner confirmed it on
@@ -1957,6 +2049,12 @@ supplement source first (section 2, "Snapshot").
      The project's
      [source link placement](../licensing/decisions.md#source-link-placement)
      named that as a condition of the ease test.
+   - The automated review of 2026-12-22 (a comment on pull request 67)
+     answered the point on the first-start introduction: no licence text it
+     found asks for an open list, so the closed line is enough for the
+     licences. The words "always visible in the dialog" in section 5 are the
+     project's own rule and are not met to the letter at 200% text. The
+     owner changed those words the same day.
    - The recheck of 2026-12-21 answered: yes, if the header link opens
      the block whenever scripts run; the course's own notices may stay
      outside or move inside; and source link placement's basis needed
@@ -1970,7 +2068,9 @@ supplement source first (section 2, "Snapshot").
      opened. At 200% on a phone it was two to four screens further down,
      so "always visible" was too strong. The owner chose to change the
      words, not to move the line (decision 47, as amended). The review is
-     automated careful reading, not a legal opinion.
+     automated careful reading, not a legal opinion. The shell has since moved
+     the line up at large text as well. It can still start below the first
+     screen.
 8. The licence text exception (decision 48). Needs licensing recheck.
    - May a course ship a licence text with the same bytes as a
      runtime's `licence` row, as its own licence text or for
@@ -1980,3 +2080,61 @@ supplement source first (section 2, "Snapshot").
      proposal says no.
    - The recheck of 2026-12-21 found the exception safe and narrow
      enough, and agreed that `notice` rows stay refused.
+9. The place of the two safety warnings (decision 47, amended again on
+   2026-12-22). Answered on 2026-12-22 by the automated review of pull
+   request 68, which is careful reading and not a legal opinion.
+   - Is a closed block that starts with the warnings, plus the first-start
+     introduction, enough?
+   - Is it enough for a learner who does not see the introduction again? It
+     shows once in each browser, until the learner closes it. Someone else
+     who uses the same browser later does not see it. A learner who closed
+     it before this change saw it without the warnings, unless the course
+     raises its introduction version.
+   - Is it enough without scripts? The introduction needs scripts, and so
+     does the runtime. Without them the warnings are one step away, in the
+     block, which opens without scripts.
+   - Do any terms of the runtime's components ask for a notice of this kind
+     beside the control that starts it? The project's position is that none
+     do and that these are safety notes.
+   - The answer: enough for the licences. The review found no term in the
+     runtime's licences that asks for a notice of this kind on any page. The
+     warnings are not copyright notices, warranty disclaimers or directions to
+     the source. For the project's own rules it is enough on the four
+     conditions in section 5, "The two safety warnings".
+   - What this gives up: after the first visit nothing in plain sight repeats
+     the warnings, and a second person who uses the same browser does not see
+     them. The introduction opens before the first program runs, but it does
+     not hold the program back. The review found that acceptable for a guest
+     that runs the learner's own code.
+10. The source items in the panel that saves the runtime (section 5, changed
+    by the owner on 2026-12-22). Answered on 2026-12-22 by the automated
+    review on pull request 67, and again by the review of pull request 68,
+    which looked at the panel itself. Both are careful reading and not a legal
+    opinion. Saving is a download point, like the first start. The items were open under the save button. Now one
+    closed line, "Source and licences", stands there and opens to all of
+    them. Is that line "clear directions next to the object code" under GPLv3
+    section 6(d), and equivalent access under GPLv2 section 3 and LGPL-2.1,
+    at this point too? On a small screen or with large text, the learner may
+    scroll a little from the button to the line. Is that enough?
+    - The answer: the licences do not require the list to be open. The save
+      fetches the same files from the same place as the first start, so the
+      same reasoning applies.
+    - The second review drove the panel through its states, on three phone
+      sizes and with doubled text, and found the conditions met. The size went
+      missing while a save stalled. That is fixed.
+    - Later the same day the owner put the add-ons behind a closed line of
+      their own. The second review found this acceptable before it was built:
+      an add-on is part of the same version, covered by the same source files,
+      and its button and its source link open together. Its conditions are in
+      section 5. It has not looked at the result.
+    - An older saved version keeps its own notices, and its release keeps its
+      source. The review thought that no licence requires a link to them,
+      because the course no longer offers that version. It asked for one all
+      the same, and the panel has it.
+    - The conditions it set are in section 5, "Its own HTML": the name and
+      exact version, the size of each save and the effect of Remove on other
+      courses stay in plain sight; the line is by the save button, above any
+      add-on's button and in no other closed element; the list is complete
+      and works by keyboard; each short offer keeps its own link; and the
+      saved copy keeps its notices and licence texts. Only the line's place
+      and the list are licence matters. The rest are the project's rules.

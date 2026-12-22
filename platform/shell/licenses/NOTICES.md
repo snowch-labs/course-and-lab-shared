@@ -33,17 +33,19 @@ tests carry none. The repository's MIT licence covers these additions.
 ## Material Symbols
 
 `src/header-controls.mjs` embeds the path data of official Material Symbols
-Rounded icons (`terminal`, `light_mode`, `dark_mode`, `cloud_download`,
-`check`, `info`, for the Manuals control `menu_book` and, for a course's
-Source and licences link, `license`). The icons are
+Rounded icons (`terminal`, `check`, for the Manuals control `menu_book`, for a
+course's Source and licences link `license` and, for the Settings control,
+`settings`). The icons are
 © Google, Apache License 2.0. The licence text is `src/header-controls.LICENSE.txt`,
 copied unchanged from cuda-python-lab, where it is byte-identical to
 `src/icons/material/LICENSE.txt`. That directory's README records the origin:
 "Material Symbols Rounded, outlined, weight 400, grade 0. Google
 material-design-icons revision 10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7."
 The `menu_book` path matches the course's `src/icons/material/menu_book.svg`.
-The `license` path is `symbols/web/license/materialsymbolsrounded/license_24px.svg`
-at the same material-design-icons revision.
+The `license` and `settings` paths are
+`symbols/web/license/materialsymbolsrounded/license_24px.svg` and
+`symbols/web/settings/materialsymbolsrounded/settings_24px.svg` at the same
+material-design-icons revision.
 
 A course that serves `header-controls.mjs` must serve
 `header-controls.LICENSE.txt` beside it; `demo/build.mjs` does, and the demo

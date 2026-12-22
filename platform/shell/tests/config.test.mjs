@@ -51,3 +51,10 @@ test('the restart participant stores snapshots under its own app key',async()=>{
   assert.deepEqual([...session.keys()].sort(),['cuda-python-lab:restart:/labs/:reading-v2','network-lab:restart:/labs/:reading-v2']);
  }finally{for(const key of ['location','addEventListener','dispatchEvent','sessionStorage','document','scrollX','scrollY','CustomEvent'])if(key in saved)globalThis[key]=saved[key];else delete globalThis[key];}
 });
+
+test('the recovery page reads the theme under the key Settings uses, unless the course names another',()=>{
+  const course=extra=>defineShell({appId:'network-lab',appName:'Network Lab',...extra}).offline.recoveryPage;
+  assert.equal(course({}),undefined);
+  assert.deepEqual(course({header:{themeKey:'kept'},offline:{recoveryPage:{lang:'en-GB'}}}),{themeKey:'kept',lang:'en-GB'});
+  assert.equal(course({header:{themeKey:'kept'},offline:{recoveryPage:{themeKey:'other'}}}).themeKey,'other');
+});
