@@ -98,7 +98,8 @@ test('readRuntimePin reports failures in plain words', async () => {
   console.error = message => said.push(message);
   try {
     await assert.rejects(readRuntimePin('/runtime.json', pinned('v0.2.0-rc.1')),
-      failure => failure.message === failureText['frame-load'] && failure.detail.reason === 'pin-refused');
+      failure => failure.message === failureText.outdated && !/connection/.test(failure.message) &&
+        failure.reload === false && failure.detail.reason === 'pin-refused');
   } finally { console.error = error; }
   assert.match(said[0], /does not run runtime-linux-v0\.2\.0-rc\.1: its paused save keeps runtime files without their notices/);
   const ok = await readRuntimePin('/runtime.json', {...pinned('v0.2.0-rc.1'), allowRefused: true});
@@ -655,9 +656,16 @@ test('megabytes: whole megabytes for what is kept', () => {
 test('an older version’s release page comes from the page’s own release link', () => {
   const release = 'https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.2';
   const page = ['https://example.org/index.html', release.replace('/tag/', '/download/') + '/a.tar', release];
-  assert.equal(otherRelease(page, 'v0.2.0-rc.2', 'v0.2.0-rc.1'), release.replace('rc.2', 'rc.1'));
-  assert.equal(otherRelease(page, 'v0.2.0-rc.3', 'v0.2.0-rc.1'), null, 'a link to another release is not used');
-  assert.equal(otherRelease([], 'v0.2.0-rc.2', 'v0.2.0-rc.1'), null);
+  const base = 'https://example.org/runtime-linux/v0.2.0-rc.2/';
+  assert.equal(otherRelease(page, base, 'v0.2.0-rc.1'), release.replace('rc.2', 'rc.1'));
+  assert.equal(otherRelease(page, base.replace('rc.2', 'rc.3'), 'v0.2.0-rc.1'), null, 'a link to another release is not used');
+  // Two runtimes on one page may share a version number, and one name may end in the other.
+  for (const name of ['runtime-riscv', 'my-runtime-linux']) {
+    const both = [release.replaceAll('runtime-linux', name), ...page];
+    assert.equal(otherRelease(both, base, 'v0.2.0-rc.1'), release.replace('rc.2', 'rc.1'), name);
+    assert.equal(otherRelease(both.slice(0, 1), base, 'v0.2.0-rc.1'), null, 'another runtime’s release is never linked');
+  }
+  assert.equal(otherRelease([], base, 'v0.2.0-rc.1'), null);
   assert.equal(otherRelease(page, null, 'v0.2.0-rc.1'), null);
 });
 

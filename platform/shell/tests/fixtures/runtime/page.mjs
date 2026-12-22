@@ -14,6 +14,7 @@ import {mountManuals} from './manuals.mjs';
 const kept = name => { try { return localStorage.getItem(name); } catch { return null; } };
 let opened = null;
 const pinned = readRuntimePin(new URL('runtime.json', import.meta.url).href);
+pinned.catch(() => {}); // The run and Settings each report it.
 const runtime = () => opened ??= pinned.then(pin => openRuntimeFrame(pin.runtime_url));
 // courseMissing, courseSaveFails and courseRemoveFails change what the
 // course's own offline copy does.

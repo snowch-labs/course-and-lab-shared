@@ -451,7 +451,9 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
 - `readRuntimePin` accepts one runtime with a release tag, an `https` (or
   local test) address on the page's origin whose path ends in the tag's
   version, such as `/v0.2.0-rc.2/`, with no query. It refuses anything else.
-  It also refuses `runtime-linux-v0.2.0-rc.1`, and says so in the console.
+  It also refuses `runtime-linux-v0.2.0-rc.1`, and says so in the console. The
+  learner reads that the course needs an update, with no Try again and no reload
+  dialog, because neither can help.
   That version saves its files in name order, so a paused save holds runtime
   files with few of their notices. **Do not release this shell on a course that
   pins v0.2.0-rc.1:** Linux would not start there. Move the pin to v0.2.0-rc.2
@@ -533,7 +535,9 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
     version alone, and a running Linux goes on. The row links that version's
     release page, which has its source files, and its notices page where the
     copy has one. The address comes from the release link in the page's own
-    source block, so that link must end in `/releases/tag/<tag>`. v0.2.0-rc.2 cannot size a copy
+    source block, so that link must end in
+    `/releases/tag/<runtime>-<version>`, with the names of the runtime's folders on the
+    site. Another runtime's link is never used. v0.2.0-rc.2 cannot size a copy
     of v0.2.0-rc.1, so the shell adds up that copy's own manifest. If the copy
     is not whole, it shows the number of files instead.
 
@@ -552,9 +556,10 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   the size again and sends nothing if it has grown. An interrupted save
   resumes at the next visit for the sets and size remembered in localStorage
   under `<appId>:runtime:saving`, and not at all without them. An offer whose
-  save cannot resume may show again; Not now still hides one for good. It names the
-  sets first, because the frame takes any recent click for a new request to
-  save everything. Where the browser has locks, two tabs do not save the
+  save cannot resume may show again; Not now still hides one for good. It runs in
+  the hidden frame for saves, where clicks do not count while it lasts: rc.2 would
+  take a click at the wrong moment for a request to save everything. If that frame
+  does not load, the save waits for the next visit. Where the browser has locks, two tabs do not save the
   same version at once, and a tab never forgets a yes while another tab's save
   runs. It is forgotten only after two readings of the device agree that it no
   longer fits.

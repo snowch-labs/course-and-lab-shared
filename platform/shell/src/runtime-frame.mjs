@@ -20,6 +20,9 @@ const TAG = /^[a-z0-9]+(?:-[a-z0-9]+)*-v\d+\.\d+\.\d+(?:-rc\.\d+)?$/;
 // module address or a stack: the learner sees one of these sentences.
 export const failureText = {
   'frame-load': 'Linux could not be loaded. Check your connection, then try again.',
+  // The course pins a version that this shell refuses: only the course can fix it.
+  outdated: 'Linux cannot start here, because this course needs an update. Trying again now will not help. ' +
+    'Your code is kept. Please tell the people who run the course.',
   'frame-origin': 'Linux could not be loaded: this page and its runtime are on different sites.',
   withdrawn: 'This version of Linux was withdrawn, so it cannot start. See Settings for why.',
   damaged: 'The Linux files on this device are damaged. Open Settings and save Linux again to repair them.',
@@ -39,7 +42,7 @@ export const failureText = {
 
 // Failures that reloading the page cannot fix. The runner does not offer its
 // reload dialog for them (backends.mjs reads error.reload).
-const noReload = new Set(['withdrawn', 'damaged', 'offline-missing']);
+const noReload = new Set(['outdated', 'withdrawn', 'damaged', 'offline-missing']);
 
 // A file of an add-on set that is not on this device, offline (save rule 12).
 // title: the set's title from the offline manifest, else its name.
@@ -92,7 +95,7 @@ export async function readRuntimePin(url, {fetcher = fetch, origin = globalThis.
   if (!pin) throw plainError('frame-load', {reason: 'pin'});
   if (refusedPins.has(pin.tag) && !allowRefused) {
     console.error(`readRuntimePin: this shell does not run ${pin.tag}: ${refusedPins.get(pin.tag)}.`);
-    throw plainError('frame-load', {reason: 'pin-refused'});
+    throw plainError('outdated', {reason: 'pin-refused'});
   }
   return pin;
 }
@@ -255,6 +258,18 @@ function makeFrame(runtimeUrl, options) {
     onEvent(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);
+    },
+    // While on, no click on the page counts as a request in this frame. It
+    // can only refuse more, never allow more. Gives whether that is certain.
+    ignoreClicks(on) {
+      try {
+        const view = frame.contentWindow.navigator;
+        if (!on) return delete view.userActivation;
+        Object.defineProperty(view, 'userActivation', {configurable: true, value: {isActive: false, hasBeenActive: false}});
+        return view.userActivation.isActive === false;
+      } catch {
+        return false;
+      }
     },
     another() {
       const second = makeFrame(runtimeUrl, {...options, title: title + ' (saving)', className: 'lab-runtime-save-frame'});

@@ -2182,14 +2182,16 @@ supplement source first (section 2, "Snapshot").
       their own. The second review found this acceptable before it was built:
       an add-on is part of the same version, covered by the same source files,
       and its button and its source link open together. Its conditions are in
-      section 5. It has not looked at the result.
+      section 5. Its recheck of the same day drove the built line through 17
+      states and found every condition met.
     - An older saved version keeps its own notices, and its release keeps its
       source. The review thought that no licence requires a link to them,
       because the course no longer offers that version. It asked for one all
       the same, and the panel has it.
     - The conditions it set are in section 5, "Its own HTML": the name and
-      exact version, the size of each save and the effect of Remove on other
-      courses stay in plain sight; the line is by the save button, above any
+      exact version, the size of the main save and the effect of Remove on other
+      courses stay in plain sight, and an add-on's size is beside its button,
+      inside the add-ons line; the line is by the save button, above any
       add-on's button and in no other closed element; the list is complete
       and works by keyboard; each short offer keeps its own link; and the
       saved copy keeps its notices and licence texts. Only the line's place
