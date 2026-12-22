@@ -37,7 +37,8 @@ const tasks = {
 };
 const runner = mountCodeRunner({
   appId: 'runtime-test',
-  createBackend: machineBackend(frameMachine(runtime, tasks, {onStart: started => runtimeTest.starts.push(started)})),
+  createBackend: machineBackend(frameMachine(runtime, tasks, {onStart: started => runtimeTest.starts.push(started),
+    ...(kept('test-wait') ? {stopWaitMs: 400} : {})})),
   headerTargets: ['.site-nav'],
   ...(location.search.includes('course-text') ? {text: {introRunning: 'Old words', introStatus: {
     starting: 'Linux is starting.', done: 'All done.'}}} : {}),

@@ -209,6 +209,7 @@ test('an rc.2 frame: events without an id reach listeners, and a damaged reply i
 // A fake runtime object, recording the commands it receives.
 function fakeRuntime({start = async () => ({restored: true, saved: 'none'}), hello = RC1_HELLO, status = null} = {}) {
   const calls = [], listeners = new Set();
+  let running = false;
   return {
     calls,
     emit: event => listeners.forEach(listener => listener(event)),
@@ -216,11 +217,12 @@ function fakeRuntime({start = async () => ({restored: true, saved: 'none'}), hel
     ready: Promise.resolve(),
     async call(cmd, args) {
       calls.push(cmd);
-      if (cmd === 'start') return start();
+      if (cmd === 'start') { const started = await start(); running = true; return started; }
       if (cmd === 'hello') return hello;
       if (cmd === 'status') return typeof status === 'function' ? status() : status;
       if (cmd === 'run') return {status: 0, out: 'ran ' + args.script, err: ''};
-      if (cmd === 'stop') return {stopped: true};
+      // As rc.1 and rc.2: nothing to stop while it starts.
+      if (cmd === 'stop') { const stopped = running; running = false; return {stopped}; }
       throw Object.assign(new Error('?'), {code: 'unknown'});
     },
   };

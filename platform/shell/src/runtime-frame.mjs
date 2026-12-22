@@ -231,8 +231,15 @@ function makeFrame(runtimeUrl, options) {
     setTitles: null,
     // ready, after a new try if the last one failed. Call it when the learner
     // tries again. A frame that works, or still has work to answer, is kept.
-    retry() {
-      if (!closed && (lost || stale && !replies.size)) { runtime.isReady = false; connect(); }
+    // force: also in place of one whose work never ends; that work is refused.
+    retry({force = false} = {}) {
+      if (!closed && (force || lost || stale && !replies.size)) {
+        const waiting = force ? [...replies.values()] : [];
+        if (force) replies.clear();
+        for (const {reject} of waiting) reject(plainError('stopped'));
+        runtime.isReady = false;
+        connect();
+      }
       return ready;
     },
     async call(cmd, args = {}, progress) {
@@ -341,9 +348,10 @@ const endings = new WeakMap();
 // and rc.2 ignore a stop during a start, so its late stop would end the Linux
 // of the new run. So stop is sent at once, for a runtime that can end a start,
 // and again when that start has ended; the next start waits for both, and
-// shows stoppingText meanwhile.
+// shows stoppingText meanwhile. A start that has not ended after stopWaitMs may
+// never end, so a new frame takes its place.
 export function frameMachine(runtime, tasks, {onStart, startText = 'Starting Linux…',
-  stoppingText = 'Stopping the earlier start of Linux. Then it starts again for this run…'} = {}) {
+  stoppingText = 'Stopping the earlier start of Linux. Then it starts again for this run…', stopWaitMs = 60_000} = {}) {
   return function createMachine() {
     let starting = null, frame = null, stopped = false, running = false, memory = null, unlisten = null, measuring = false;
     // Ask for the emulator's memory without holding up a result: the frame's
@@ -376,7 +384,15 @@ export function frameMachine(runtime, tasks, {onStart, startText = 'Starting Lin
         await load();
         if (endings.has(frame)) {
           context.stage(stoppingText, 'starting', {waiting: true});
-          while (endings.has(frame)) await endings.get(frame);
+          while (endings.has(frame)) {
+            try {
+              await within(endings.get(frame), stopWaitMs);
+            } catch {
+              context.signal.throwIfAborted();
+              endings.delete(frame);
+              frame.retry?.({force: true});
+            }
+          }
           context.signal.throwIfAborted();
           context.stage(startText, 'starting');
           await load();
@@ -433,8 +449,13 @@ export function frameMachine(runtime, tasks, {onStart, startText = 'Starting Lin
         if (starting) {
           const mine = frame, start = starting;
           const ending = (async () => {
-            mine.call('stop').catch(() => {});
-            if (await start.then(() => true, () => false)) await within(mine.call('stop'), 10_000).catch(() => {});
+            // A frame that can end a start answers stopped. An older one does
+            // not, and gets a second stop once its start is over. No new start
+            // is sent before that, so no stop can reach the wrong one.
+            const told = within(mine.call('stop'), 10_000).catch(() => null);
+            if (await start.then(() => true, () => false) && (await told)?.stopped !== true) {
+              await within(mine.call('stop'), 10_000).catch(() => {});
+            }
             if (endings.get(mine) === ending) endings.delete(mine);
           })();
           endings.set(mine, ending);

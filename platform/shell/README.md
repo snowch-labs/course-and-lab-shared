@@ -475,7 +475,8 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
 - A learner may stop while Linux starts and run again at once. v0.2.0-rc.1 and
   rc.2 cannot end a start, so the new run waits until the old one is over and
   stopped. The lesson and the panel say so (`stoppingText`), and the run's time
-  limit begins after the wait. A runtime that can end a start gets `stop` at once.
+  limit begins after the wait. If the old one has not ended after `stopWaitMs`
+  (60 s), a new frame takes its place. A runtime that can end a start gets `stop` at once.
 - `frameMachine` turns the frame into a machine for `machineBackend`, so Stop,
   Stop startup, Free memory and the idle release all stop Linux in the frame.
   The next build starts it again in the same frame. `exec` runs

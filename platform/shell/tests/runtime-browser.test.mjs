@@ -1593,3 +1593,53 @@ test('Stop while Linux starts, then Build and run at once: the new run waits, sa
   await page.waitForFunction(() => /ran: \.\/program/.test(document.querySelector('#build-output').textContent));
   assert.deepEqual(await sent(), ['start', 'stop', 'stop', 'start', 'run', 'run']);
 });
+
+test('a start that never ends does not hold up the next run for ever', {skip}, async t => {
+  const page = await keepPage(t, {'fake-hold': 'start', 'test-wait': '1'});
+  await page.click('#build');
+  await page.locator('#code-runner-intro-dialog[open]').getByRole('button', {name: 'Back to lesson'}).click();
+  await page.waitForFunction(() => fakeRuntime.held.length === 1);
+  await page.evaluate(() => { localStorage.removeItem('fake-hold'); document.querySelector('[data-runner-stop]').click(); });
+  await page.click('#build');
+  await page.waitForFunction(() => /ran: \.\/program/.test(document.querySelector('#build-output').textContent));
+  assert.equal(await page.locator('iframe.lab-runtime-frame').count(), 1);
+});
+
+test('nothing in Settings moves once it can be tapped, on a phone, a tablet and a large screen', {skip}, async t => {
+  for (const [width, height, slow] of [[390, 740, 100], [820, 1180, 100], [1280, 800, 100], [1920, 1080, 100], [390, 740, 2600], [1280, 800, 2600]]) {
+    const page = await keepPage(t, {'fake-hold': 'usage,status'});
+    await page.setViewportSize({width, height});
+    // Each control's place, from the first moment it can be used.
+    await page.evaluate(() => {
+      const dialog = document.querySelector('#app-status-dialog'), first = new Map();
+      window.moved = [];
+      window.seen = first;
+      const look = () => {
+        if (dialog.open) for (const node of dialog.querySelectorAll('button, input, summary')) {
+          if (node.disabled || !node.checkVisibility()) { first.delete(node); continue; }
+          const {x, y} = node.getBoundingClientRect(), was = first.get(node);
+          if (!was) first.set(node, {x, y});
+          else if (Math.abs(was.x - x) > 1 || Math.abs(was.y - y) > 1) moved.push([node.id || node.value || node.textContent, Math.round(x - was.x), Math.round(y - was.y)]);
+        }
+        requestAnimationFrame(look);
+      };
+      look();
+    });
+    await page.click('#app-status-open');
+    await page.waitForTimeout(150);
+    const before = await page.evaluate(() => document.querySelector('#app-status-dialog').offsetHeight);
+    // The device's files are read, and only later the site's status: soon, or
+    // so slowly that the choices show before it.
+    for (const wait of [100, slow]) {
+      await page.waitForFunction(() => fakeRuntime.held.length === 1);
+      await page.waitForTimeout(wait);
+      await page.evaluate(() => fakeRuntime.held.shift()());
+    }
+    await canSave(page);
+    await page.waitForTimeout(200);
+    const after = await page.evaluate(() => [document.querySelector('#app-status-dialog').offsetHeight, moved, seen.size]);
+    assert.ok(after[0] > before + 60, `${width}: the panel did grow, from ${before} to ${after[0]}`);
+    assert.ok(after[2] >= 4, String(after[2]));
+    assert.deepEqual(after[1].slice(0, 4), [], `${width} by ${height}, ${slow} ms`);
+  }
+});

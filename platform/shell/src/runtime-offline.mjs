@@ -546,6 +546,20 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     event.target.disabled = true;
   });
   const write = (node, value) => { if (node.textContent !== value) node.textContent = value; };
+  // The choices show once it is known which of them there are, so that none
+  // moves under a finger. A slow site holds them up for two seconds at most.
+  let settled = false;
+  section.dataset.settling = '';
+  const keepRoom = on => {
+    const line = $('runtime-save-note');
+    line.style.minHeight = on ? line.offsetHeight + 'px' : '';
+    line.style.marginBottom = on ? getComputedStyle(line).marginBottom : '';
+  };
+  const settle = () => {
+    if (settled) return;
+    settled = true;
+    delete section.dataset.settling;
+  };
   // What a screen reader hears. The line on screen may change with every file,
   // so it is not a live region itself. This one is emptied after a while, so
   // that nobody reads the same words twice.
@@ -565,6 +579,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
   function render() {
     const active = section.contains(doc.activeElement) ? doc.activeElement : null;
     const ready = state.read === 'ok';
+    if (state.busy || state.read === 'failed') settle();
     const saving = state.saving !== null, complete = ready && state.saved === 'complete' && !saving &&
       // An add-on paused beside a saved core set still has its Resume.
       !(state.paused && unfinished().length);
@@ -587,7 +602,11 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     const siteNote = {reading: text.siteReading, unreachable: text.siteUnreachable}[state.site] ?? text.siteUnread;
     const note = !ready || state.warning || complete || saving ? '' : !planned ? sizeNote() : state.site === 'ok' ? '' : siteNote;
     write($('runtime-save-note'), note);
-    $('runtime-save-note').hidden = !note;
+    // Its room stays when "Checking…" goes, for the same reason.
+    const noteLine = $('runtime-save-note');
+    if (state.site === 'reading' && note) keepRoom(settled && panel.open);
+    else if (note || state.site !== 'ok' || !panel.open || saving) keepRoom(false);
+    noteLine.hidden = !note && !noteLine.style.minHeight;
     // Every failed reading can be tried again, and its words say so, except
     // where only an update of the course can help.
     $('runtime-retry').hidden = state.busy || state.outdated || !(state.read === 'failed' || Boolean(note) && !unsized() && state.site !== 'reading');
@@ -837,7 +856,10 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     if (state.read !== 'ok') return;
     await storageLine(await frame());
     render();
+    const slow = setTimeout(() => { settle(); render(); }, 2000);
     await readSite();
+    clearTimeout(slow);
+    settle();
   }
   // One action at a time: work(opened) gives the message to show.
   async function act(work) {
