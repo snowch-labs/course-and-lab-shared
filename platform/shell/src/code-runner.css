@@ -18,3 +18,29 @@
 #code-runner-intro-dialog::backdrop { background:#0009; }
 #code-runner-intro-dialog h2 { margin:0 0 16px; font-size:1.3rem; line-height:1.3; }
 #code-runner-intro-dialog p { margin:0 0 16px; line-height:1.5; }
+/* What the runner is doing now: first in the introduction, and larger than its text. */
+.runner-intro-status { display:flex; align-items:center; gap:12px; margin:0 0 16px; padding:12px 14px; border:1px solid var(--line); border-left:4px solid #175cd3; border-radius:8px; background:var(--page); }
+#code-runner-intro-dialog .runner-intro-status p { margin:0; font-weight:650; font-size:1.05rem; line-height:1.4; }
+.runner-intro-mark { flex:none; display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:#175cd3; color:#fff; }
+.runner-intro-mark svg { display:block; width:20px; height:20px; fill:currentColor; }
+.runner-intro-mark[data-badge="ready"] { background:#176b5b; }
+.runner-intro-mark[data-badge="neutral"] { background:#52616b; }
+.runner-intro-mark[data-badge="unavailable"] { background:#b42318; }
+.runner-intro-status:is([data-intro-phase="done"],[data-intro-phase="prepared"]) { border-left-color:#176b5b; }
+.runner-intro-status[data-intro-phase="stopped"] { border-left-color:#52616b; }
+.runner-intro-status[data-intro-phase$="failed"] { border-left-color:#b42318; }
+@media (prefers-reduced-motion:no-preference) {
+  .runner-intro-mark[data-badge="busy"] svg { animation:runner-intro-activity 1s linear infinite; }
+  @keyframes runner-intro-activity { to { transform:rotate(1turn); } }
+}
+@media (forced-colors:active) { .runner-intro-mark { background:Canvas; color:CanvasText; } }
+/* The source links: one line until the learner opens it. */
+.runner-intro-sources { margin-top:14px; border-top:1px solid var(--line); padding-top:4px; font-size:.9rem; }
+.runner-intro-sources>summary { display:list-item; min-height:44px; padding:11px 4px; box-sizing:border-box; cursor:pointer; font-weight:600; }
+.runner-intro-sources ul { margin:0; padding-left:1.2rem; }
+.runner-intro-sources a { display:inline-flex; align-items:center; min-height:44px; color:inherit; overflow-wrap:anywhere; }
+/* On a short screen the text scrolls and the buttons and the source line stay in
+   view. Once the learner opens the line, everything scrolls together. */
+@media (min-height:480px) {
+  .runner-intro-foot:not(:has(details[open])) { position:sticky; bottom:-24px; margin:0 -24px -24px; padding:8px 24px 12px; background:var(--paper); }
+}

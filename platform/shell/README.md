@@ -35,7 +35,7 @@ Designs:
 | `src/*.css` | Styles for the above; a course supplies the colour tokens |
 | `presets/cuda-python-lab.mjs` | The configuration that reproduces CUDA Python Lab |
 | `demo/` | A three-lesson hash-routed demo course used by the browser tests |
-| `tests/` | Unit and browser tests; `header-controls.cjs` is the source course's served-site check |
+| `tests/` | Unit and browser tests; `header-and-intro.test.mjs` covers the one-row header and the first-start introduction; `header-controls.cjs` is the source course's served-site check |
 | `scripts/manifest.mjs` | Checks `manifest.json` and audits it against clones |
 | `licenses/NOTICES.md` | Copyright and licences |
 
@@ -69,7 +69,7 @@ is in the preset.
 
 | Section | Used by | Main options |
 | --- | --- | --- |
-| `runner` | `mountCodeRunner` | `createBackend` (required), `save`, `embedded`, `globalName`, `headerTargets`, `editorSelector`, `runLabel`, `introVersion`, `keys`, `stripParams`, `timeoutMs`, `messages`, `text` |
+| `runner` | `mountCodeRunner` | `createBackend` (required), `save`, `embedded`, `globalName`, `headerTargets`, `editorSelector`, `runLabel`, `introVersion`, `keys`, `sources`, `stripParams`, `timeoutMs`, `messages`, `text` |
 | `appStatus` | `mountAppStatus` | `baseMeta`, `releaseMeta`, `downloadParam`, `header`, `text` |
 | `restart` | `createRestartParticipant` | `stripParams`, `snapshot` (`lock`, `details`, `controls`, `restoreSkip`), `text` |
 | `offline` | `buildOffline` | `entryModule`, `insertBefore`, `baseMeta`, `releaseMeta`, `releaseParam`, `downloadParam`, `recoveryPage` (`lang`, `themeKey`, `subtitle`), `text` |
@@ -100,6 +100,67 @@ await buildOffline(outputDirectory, {commit, date}, shell.offline);
 The router dispatches the lesson-change event (`appId` followed by
 `:lesson-changed`) on every route change. A lesson attaches to the runner with
 `configure`, `execute` and `detach`, as `demo/app.mjs` shows.
+
+### The first-start introduction
+
+The dialog's first line says what the runner is doing. The shell works the
+phase out from the runner's state and from the reply the lesson gets. A course
+supplies nothing for that except its own words, in `text.introStatus`:
+
+| Key | Shown when | Source of the phase |
+| --- | --- | --- |
+| `starting` | A run is waiting for the environment to start | `runner.state` is `starting` |
+| `preparing(mode)` | The learner pressed Start in the header | The job is a preparation |
+| `building` | The program is being built | A stage with phase `compiling` |
+| `running` | The program is running | A stage with phase `running` |
+| `done` | The run ended | The final reply has no error |
+| `build-failed` | The program did not build | The final reply has `compileError` |
+| `program-failed` | The program ended with an error | The final reply has `programError` |
+| `start-failed` | The environment could not start | A failure before the program could run |
+| `failed` | The environment stopped during the run | Any later failure or time limit |
+| `stopped` | The run was cancelled | The runner was released |
+| `prepared` | Ready after Start in the header | The preparation ended |
+
+The default words are in `defaultText.introStatus` in
+`src/code-runner-host.mjs`. The dialog passes on the backend's phases, so a
+backend must name them: `stage('Compiling…', 'compiling')`. `runner.outcome`
+holds how the last start or run ended. A lesson preparation's own stage text
+is shown as it is.
+
+`introStatus` replaces the earlier `introPreparing`, `introRunning`,
+`introReady` and `introAfterRun`. The shell ignores those now, so a course
+moves its words over when it updates.
+
+**Source and licences.** Pass `sources: true` to show the links of the page's
+`#source-and-licences` block in the dialog, in one line that is closed by
+default. `sources: {block, labels}` names another block, or gives labels by
+file name:
+
+```js
+sources: {labels: {'complete-corresponding-source.tar.gz': 'Complete source for the Linux system'}},
+```
+
+- A label comes from `labels`, else from `data-label` on the block's own
+  link. The file name follows it in brackets. With neither, the link keeps the
+  block's own text, so a block that already reads "Complete source for the
+  Linux system (complete-corresponding-source.tar.gz)" needs no option. The
+  shell never makes up a label.
+- Addresses are copied unchanged. Links inside a `hidden` element are left out.
+- The shell handles Tab for the actions, the line and its open links. A course
+  that built this list itself deletes that code, or the links show twice.
+- If the page has no such links, `mountCodeRunner` throws and no runner is
+  mounted.
+
+### The header's one row
+
+`mountHeaderControls` and `app-status.css` keep the header on one row from
+320 px. A course's header needs a home link (`.brand` or `data-home`) with a
+mark (an image or an `aria-hidden="true"` element) and the name as text, and
+`data-subtitle` on the subtitle. The controls sit in one `nav` or
+`.header-actions` element. Pass `brandSelector` for another home link, or
+`null` to leave it alone. At 320 px, five controls leave about 65 px for the
+mark and the page's side margins. Check a course at 320 px with
+`tests/header-controls.cjs`.
 
 ## Backends
 

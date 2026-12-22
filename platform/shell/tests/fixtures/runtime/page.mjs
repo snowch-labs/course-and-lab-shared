@@ -6,6 +6,7 @@ import {machineBackend} from './backends.mjs';
 import {frameMachine, openRuntimeFrame, readRuntimePin} from './runtime-frame.mjs';
 import {mountRuntimeOffline, openSourceBlock} from './runtime-offline.mjs';
 import {mountHeaderControls} from './header-controls.mjs';
+import {mountManuals} from './manuals.mjs';
 
 let opened = null;
 const pinned = readRuntimePin(new URL('runtime.json', import.meta.url).href);
@@ -19,8 +20,10 @@ const tasks = {
   async build(guest, {source}, {stage}) {
     stage('Compiling…', 'compiling');
     const compile = await guest.run('cc main.c', source);
+    if (/not C/.test(source)) return {compileError: true, stdout: 'main.c:1: error'};
     stage('Running…', 'running');
     const run = await guest.run('./program');
+    if (/abort/.test(source)) return {error: 'The program stopped itself.', programError: true};
     return {stdout: compile.out + '\n' + run.out};
   },
 };
@@ -28,6 +31,8 @@ const runner = mountCodeRunner({
   appId: 'runtime-test',
   createBackend: machineBackend(frameMachine(runtime, tasks, {onStart: started => runtimeTest.starts.push(started)})),
   headerTargets: ['.site-nav'],
+  // ?labels: the course names a file itself; ?plain: no source links in the introduction.
+  sources: location.search.includes('plain') ? undefined : {labels: location.search.includes('labels') ? {'frame.html': 'Notices for the demo system'} : {}},
 });
 
 const lessons = {one: 'Lesson one', two: 'Lesson two'};
@@ -102,4 +107,6 @@ offline = runtimeTest.offline = mountRuntimeOffline({
   report: new URL('report', import.meta.url).href,
   archive: {url: new URL('archive.tar', import.meta.url).href, size: 1_110_272_000, sha256: '3b02'.padEnd(64, '0')},
 });
+mountManuals({appId: 'runtime-test', headerTargets: ['.site-nav'],
+  references: {one: [{tool: 'cc', docs: 'https://gcc.gnu.org/onlinedocs/', version: 'demo'}]}});
 mountHeaderControls({});

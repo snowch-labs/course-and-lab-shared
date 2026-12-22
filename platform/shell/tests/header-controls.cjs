@@ -26,8 +26,27 @@ const assert = require("node:assert/strict");
         const status = page.locator("#app-status-open,#status-open");
         await expect(theme).toHaveCount(1, { timeout: 45000 });
         await expect(status).toHaveCount(1);
-        for (const width of [320, 390, 820, 1440]) {
+        for (const width of [320, 360, 390, 820, 1440]) {
           await page.setViewportSize({ width, height: 900 });
+          // Below 900 px a control shows its icon only; its label stays in the page.
+          const labels = width >= 900,
+            least = labels ? 48 : 44;
+          const shown = async (label) => (await label.boundingBox()).width > 1;
+          // One row: every item of the header sits on the home link's line.
+          const middles = await page.evaluate(() =>
+            [
+              ...document.querySelectorAll(
+                "header .brand,header button,header a[data-source-link]",
+              ),
+            ]
+              .map((node) => node.getBoundingClientRect())
+              .filter((box) => box.width && box.height)
+              .map((box) => (box.top + box.bottom) / 2),
+          );
+          assert(
+            Math.max(...middles) - Math.min(...middles) <= 8,
+            `the header is one row at ${width} px`,
+          );
           for (const target of ["dark", "light"]) {
             if (
               (await theme.getAttribute("aria-label")) ===
@@ -40,37 +59,43 @@ const assert = require("node:assert/strict");
             await expect(theme.locator("[data-header-label]")).toHaveText(
               "Theme",
             );
-            await expect(theme.locator("[data-header-label]")).toBeVisible();
+            assert.equal(
+              await shown(theme.locator("[data-header-label]")),
+              labels,
+              "theme label",
+            );
             const statusLabel = status.locator("[data-header-label]");
             await expect(statusLabel).toHaveText(/^(Offline|App status)$/);
-            await expect(statusLabel).toBeVisible();
+            assert.equal(await shown(statusLabel), labels, "status label");
             for (const control of [theme, status]) {
               const box = await control.boundingBox();
               assert(
-                box && box.width >= 48 && box.height >= 48,
-                "48px touch target",
+                box && box.width >= least && box.height >= 48,
+                "full touch target",
               );
-              const caption = control.locator("[data-header-label]");
-              const captionBox = await caption.boundingBox();
-              const iconBox = await control
-                .locator(".lab-header-visual,.header-control-icon")
-                .boundingBox();
-              assert(
-                captionBox &&
-                  iconBox &&
-                  captionBox.x >= iconBox.x + iconBox.width + 7.5,
-                "icon precedes its label with an 8px gap after state changes",
-              );
-              assert(
-                captionBox.x + captionBox.width <= box.x + box.width + 0.5,
-                "label fits inside its control",
-              );
-              assert(
-                await caption.evaluate(
-                  (node) => parseFloat(getComputedStyle(node).fontSize) >= 14,
-                ),
-                "readable label font",
-              );
+              if (labels) {
+                const caption = control.locator("[data-header-label]");
+                const captionBox = await caption.boundingBox();
+                const iconBox = await control
+                  .locator(".lab-header-visual,.header-control-icon")
+                  .boundingBox();
+                assert(
+                  captionBox &&
+                    iconBox &&
+                    captionBox.x >= iconBox.x + iconBox.width + 7.5,
+                  "icon precedes its label with an 8px gap after state changes",
+                );
+                assert(
+                  captionBox.x + captionBox.width <= box.x + box.width + 0.5,
+                  "label fits inside its control",
+                );
+                assert(
+                  await caption.evaluate(
+                    (node) => parseFloat(getComputedStyle(node).fontSize) >= 14,
+                  ),
+                  "readable label font",
+                );
+              }
               await control.focus();
               await page.keyboard.press("Tab");
               await page.keyboard.press("Shift+Tab");
@@ -102,8 +127,15 @@ const assert = require("node:assert/strict");
               const cb = await caption.boundingBox();
               const ib = await sources.locator(".lab-header-visual").boundingBox();
               assert(box.width >= 48 && box.height >= 48, "link touch target");
-              assert(ib.width === 24 && ib.height === 24, "24px link icon");
-              assert(cb.x >= ib.x + ib.width + 7.5, "link icon and label gap");
+              // Below 360 px the icon may hide. On a phone the text may take two lines.
+              if (width >= 360) {
+                assert(ib.width === 24 && ib.height === 24, "24px link icon");
+                assert(
+                  cb.x >= ib.x + ib.width + (width < 640 ? 3.5 : 7.5),
+                  "link icon and label gap",
+                );
+              }
+              assert(cb.width > 40, "the link keeps its visible text");
               assert(
                 cb.x + cb.width <= box.x + box.width + 0.5,
                 "link label fits inside the link",
@@ -125,7 +157,7 @@ const assert = require("node:assert/strict");
               const label = runner.locator(".lab-runner-label");
               const state = runner.locator(".lab-header-badge");
               await expect(label).toHaveText("Code runner");
-              await expect(label).toBeVisible();
+              assert.equal(await shown(label), labels, "runner label");
               await expect(state).toBeVisible();
               await expect(
                 runner.locator('[data-symbol="terminal"]'),
@@ -135,12 +167,12 @@ const assert = require("node:assert/strict");
                 sb = await state.boundingBox();
               const ib = await runner.locator(".lab-runner-icon").boundingBox();
               assert(
-                box.width >= 48 && box.height >= 48,
+                box.width >= least && box.height >= 48,
                 "runner touch target",
               );
               assert(ib.width === 24 && ib.height === 24, "24px terminal icon");
               assert(
-                lb.x >= ib.x + ib.width + 7.5,
+                !labels || lb.x >= ib.x + ib.width + 7.5,
                 "runner icon and label gap",
               );
               assert(
@@ -150,7 +182,8 @@ const assert = require("node:assert/strict");
                 "status badge overlays icon's lower right",
               );
               assert(
-                lb.x + lb.width <= box.x + box.width + 0.5 &&
+                !labels ||
+                  lb.x + lb.width <= box.x + box.width + 0.5 &&
                   Math.abs(lb.y + lb.height / 2 - ib.y - ib.height / 2) < 1,
                 "single-line runner label fits and aligns",
               );
@@ -200,7 +233,7 @@ const assert = require("node:assert/strict");
         console.log(
           "PASS",
           url,
-          "header icons, 48px targets, both themes, widths, keyboard/modal and persistence",
+          "one-row header, icons, targets, both themes, widths, keyboard/modal and persistence",
         );
       } finally {
         await context.close();

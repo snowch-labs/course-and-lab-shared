@@ -28,13 +28,20 @@ export class CodeRunner extends EventTarget {
     try { return new Worker(url); } finally { URL.revokeObjectURL(url); }
   }), idleMs = defaultIdleMinutes*60_000, timeoutMs = 90_000, now = Date.now, later = (fn,ms) => setTimeout(fn,ms), cancel = timer => clearTimeout(timer), messages = {}} = {}) {
     super(); Object.assign(this,{makeWorker,idleMs,timeoutMs,now,later,cancel,messages:{...defaultMessages,...messages}});
-    this.state='stopped'; this.failed=false; this.reason=this.messages.idle; this.boots=0;this.wasmBytes=0;this.lastRunMs=null;this.completedRuns=0;
+    this.state='stopped'; this.failed=false; this.reason=this.messages.idle; this.boots=0;this.wasmBytes=0;this.lastRunMs=null;this.completedRuns=0;this.outcome=null;
   }
   get busy() { return ['starting','compiling','running'].includes(this.state); }
   // Availability is separate from execution detail. A released worker has to
   // initialise again; only an actual infrastructure failure is unavailable.
   get availability() {
     return this.busy?'busy':this.state==='ready'?'ready':this.failed?'unavailable':'neutral';
+  }
+  // How the last start or run ended, null while one is in progress:
+  // 'prepared' (a start without a run), 'done', 'build-failed', 'program-failed',
+  // 'start-failed' (before the program could run), 'failed' or 'stopped'.
+  // It is set from the reply the lesson gets, so the two cannot disagree.
+  #settle(reply,job) {
+    this.outcome=job.preparing?'prepared':reply.compileError?'build-failed':reply.error?'program-failed':'done';
   }
   configure(text,data) { this.config={text,data}; this.notify(); }
   notify() { this.dispatchEvent(new Event('change')); }
@@ -65,6 +72,9 @@ export class CodeRunner extends EventTarget {
   release(reason=this.messages.released, {failed=false}={}) {
     this.cancel(this.runTimer); this.cancel(this.idleTimer);this.followUp=false;
     const job=this.job,pending=this.pending,worker=this.worker;
+    // Releasing an idle runner keeps the outcome of the last run. A start
+    // without a run is different: the environment is no longer ready.
+    if(job||pending||this.outcome==='prepared')this.outcome=failed?this.#failure(job):'stopped';
     this.job=null;this.pending=null;this.worker=null;
     this.deadline=0;this.idleSince=null;this.wasmBytes=0;
     // Detach identity before terminate, which can synchronously report errors.
@@ -99,6 +109,7 @@ export class CodeRunner extends EventTarget {
     if(!this.busy)this.checkIdle();
     this.#submit(client,text,data,emit,requestedAt,this.lesson,false);
   }
+  #failure(job) { return this.state==='starting'||job?.preparing?'start-failed':'failed'; }
   #submit(client,text,data,emit,requestedAt,lesson,background) {
     if(this.job?.preparing&&!this.pending&&data.type!=='prepare') {
       this.pending={client,text,data,emit,requestedAt,lesson};this.followUp=false;emit({stage:this.messages.waiting,phase:'starting'});this.notify();return;
@@ -128,10 +139,12 @@ export class CodeRunner extends EventTarget {
           }
           const job=this.job,pending=this.pending;this.job=null;this.pending=null;this.cancel(this.runTimer);
           if(reply.error&&!reply.programError) {
+            this.outcome=this.#failure(job);
             this.release(this.messages.failed,{failed:true});
             job.emit(reply);pending?.emit(reply);
             if(reply.runtimeLoad)this.dispatchEvent(new CustomEvent('runtime-load-error',{detail:reply}));return;
           }
+          this.#settle(reply,job);
           if(!job.preparing&&!reply.compileError&&!reply.error){this.lastRunMs=Math.max(0,this.now()-job.requestedAt);this.completedRuns++;}
           // A queued Run owns the next turn. A Ready notification here could
           // start competing navigation work before that Run claims the VM.
@@ -156,23 +169,23 @@ export class CodeRunner extends EventTarget {
         worker.onerror=event=>{
           if(this.worker!==worker)return;
           const runtimeLoad=this.state==='starting'||this.job?.preparing===true;
-          const job=this.job,pending=this.pending;this.job=null;this.pending=null;this.release(this.messages.crashed,{failed:true});
+          const job=this.job,pending=this.pending;if(job)this.outcome=this.#failure(job);this.job=null;this.pending=null;this.release(this.messages.crashed,{failed:true});
           const failure={error:event.message||this.messages.crashError,runtimeLoad};
           job?.emit(failure);pending?.emit(failure);
           if(runtimeLoad)this.dispatchEvent(new CustomEvent('runtime-load-error',{detail:failure}));
         };
       }
-      this.failed=false;this.set(this.state==='stopped'?'starting':'compiling');
+      this.failed=false;this.outcome=null;this.set(this.state==='stopped'?'starting':'compiling');
       if(this.job!==current)return;
       this.runTimer=this.later(()=>{
         if(this.job!==current)return;
-        const job=this.job,pending=this.pending;const failed=this.state==='starting'||job?.preparing===true;this.job=null;this.pending=null;this.release(this.messages.timeLimit,{failed});
+        const job=this.job,pending=this.pending;const failed=this.state==='starting'||job?.preparing===true;this.outcome=this.#failure(job);this.job=null;this.pending=null;this.release(this.messages.timeLimit,{failed});
         job?.emit({error:this.messages.timedOut(this.timeoutMs/1000)});pending?.emit({error:this.messages.startTimedOut(this.timeoutMs/1000)});
       },this.timeoutMs);
       if(lesson)this.worker.postLesson(data,lesson);
       else this.worker.postMessage(data);
     } catch(error) {
-      const job=this.job;this.job=null;this.release(this.messages.cannotStart,{failed:true});
+      const job=this.job;this.outcome='start-failed';this.job=null;this.release(this.messages.cannotStart,{failed:true});
       job?.emit({error:String(error.message??error)});
     }
   }

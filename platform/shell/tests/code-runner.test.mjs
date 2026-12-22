@@ -131,3 +131,28 @@ test('late timeout and synchronous shutdown errors cannot stop a replacement por
  ports[1].onmessage({data:{stdout:'fresh'}});
  assert.equal(next.at(-1).stdout,'fresh');r.release();
 });
+
+test('the outcome of a start or run follows the reply the lesson gets',()=>{
+ const run=(reply,options)=>{const f=fixture(options);f.runner.execute({},'worker',{},()=>{});assert.equal(f.runner.outcome,null,'nothing has ended yet');reply(f);return f;};
+ assert.equal(run(({workers:w})=>w[0].reply({stdout:'1'})).runner.outcome,'done');
+ assert.equal(run(({workers:w})=>w[0].reply({compileError:true})).runner.outcome,'build-failed');
+ assert.equal(run(({workers:w})=>w[0].reply({error:'x',programError:true})).runner.outcome,'program-failed');
+ const running=w=>w[0].reply({stage:'Running',phase:'running'});
+ assert.equal(run(({workers:w})=>w[0].reply({error:'x'})).runner.outcome,'start-failed');
+ assert.equal(run(({workers:w})=>{running(w);w[0].reply({error:'x'});}).runner.outcome,'failed');
+ assert.equal(run(({workers:w})=>w[0].onerror({message:'x'})).runner.outcome,'start-failed');
+ assert.equal(run(({workers:w})=>{running(w);w[0].onerror({message:'x'});}).runner.outcome,'failed');
+ assert.equal(run(({advance})=>advance(90_000)).runner.outcome,'start-failed');
+ assert.equal(run(({workers:w,advance})=>{running(w);advance(90_000);}).runner.outcome,'failed');
+ assert.equal(run(({runner:r})=>r.release()).runner.outcome,'stopped');
+ const thrown=new CodeRunner({makeWorker(){throw new Error('no');}});thrown.execute({},'worker',{},()=>{});assert.equal(thrown.outcome,'start-failed');
+});
+test('an idle release keeps the outcome of a run, but a prepared environment is no longer ready',()=>{
+ let {runner:r,workers:w}=fixture();r.execute({},'worker',{},()=>{});w[0].reply({stdout:'1'});r.release();assert.equal(r.outcome,'done');
+ ({runner:r,workers:w}=fixture());r.configure('worker',{});r.start();w[0].reply({prepared:true});assert.equal(r.outcome,'prepared');r.release();assert.equal(r.outcome,'stopped');
+ ({runner:r,workers:w}=fixture());r.configure('worker',{});r.start();w[0].reply({prepared:true});w[0].onerror({message:'x'});assert.equal(r.outcome,'failed');
+});
+test('the outcome is set before anyone is told that the run ended',()=>{
+ const {runner:r,workers:w}=fixture(),seen=[];r.addEventListener('change',()=>{if(!r.busy)seen.push(r.outcome);});
+ r.execute({},'worker',{},()=>seen.push(r.outcome));w[0].reply({stdout:'1'});assert.deepEqual(seen,['done','done']);
+});
