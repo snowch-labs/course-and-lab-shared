@@ -552,11 +552,14 @@ test('nothing resumes without the remembered sets, for other sets, for more than
     ['more to download than agreed', {version: 'v0.0.1', sets: [], bytes: 20_000_000}, {chosen: []}],
     ['another version', {version: 'v0.0.0', sets: [], bytes: 200_000_000}, {chosen: []}],
   ]) {
-    const page = await keepPage(t, {'fake-runtime-saved': 'partial', 'fake-keep-state': JSON.stringify(state),
+    const page = await keepPage(t, {'runtime-test:runtime:offer': '"saved"', 'runtime-test:runtime:set-offered:gdb': 'true','fake-runtime-saved': 'partial', 'fake-keep-state': JSON.stringify(state),
       'runtime-test:runtime:saving': JSON.stringify(agreed)});
     assert.equal(await page.evaluate(() => runtimeTest.offline.resumed), false, name);
     assert.deepEqual(await saves(page), [], name);
     assert.equal(await page.evaluate(() => localStorage.getItem('runtime-test:runtime:saving')), null, name);
+    // The yes came to nothing, so that offer may show again; Not now stands.
+    assert.deepEqual(await page.evaluate(() => ['offer', 'set-offered:gdb'].map(key =>
+      localStorage.getItem('runtime-test:runtime:' + key))), [null, 'true'], name);
   }
 });
 

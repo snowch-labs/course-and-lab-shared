@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: MIT
-// The shell's runtime hook against the real runtime-linux v0.2.0-rc.1 frame,
-// worker and machine, in headless Chrome. Too large for CI (the version
-// folder is 303 MB), so it runs only when RUNTIME_LINUX_ROOT names the
-// release's extracted offline archive: the folder that holds SHA256SUMS and
-// runtime-linux/v0.2.0-rc.1/. The test checks every file of the version
+// The shell's runtime hook against the real frame, worker and machine of a
+// published runtime-linux release, in headless Chrome: v0.2.0-rc.1, or
+// v0.2.0-rc.2, which keeps files as the learner goes. Too large for CI (a
+// version folder is about 300 MB), so it runs only when RUNTIME_LINUX_ROOT
+// names the release's extracted offline archive: the folder that holds
+// SHA256SUMS and runtime-linux/<version>/. The version is the one whose
+// SHA256SUMS digest is in RELEASES. The test checks every file of the version
 // folder against that SHA256SUMS, and SHA256SUMS against the release's
 // published digest, before it starts.
 //
@@ -25,11 +27,28 @@ try { ({chromium} = require('playwright')); } catch { /* Reported by the skip be
 const root = process.env.RUNTIME_LINUX_ROOT;
 const skip = !root ? 'RUNTIME_LINUX_ROOT is not set' : !chromium ? 'the playwright package is not installed' : false;
 
-const TAG = 'runtime-linux-v0.2.0-rc.1';
-const VERSION = 'v0.2.0-rc.1';
-// The SHA256SUMS asset of the runtime-linux-v0.2.0-rc.1 release. The offline
-// archive carries the same file at its top.
-const SUMS_SHA256 = '12873290dd0247b23503826975e2b0ff72e34b5f19874ea53a013d7d9fcd3f60';
+// By the SHA-256 of each release's SHA256SUMS asset, which the offline archive
+// carries at its top. bytes: the whole version, from offline-manifest.json.
+// keeps: the frame keeps files as the learner goes, and has add-on sets.
+const sources = supplement => [
+  ['complete-corresponding-source.tar.gz', 790_303_732, 'ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613'],
+  ['supplement-source.tar', 1_925_120, '4809c7701eeba802940b56fb32c64a71f289663b6cef13c675ecfa973dafd2d3'],
+  ['supplement-README.md', 9_573, '411b5ee02668bf4ede6304f2f4a1269cd382caf7fc2a4c287a307b209b5525ec'],
+  ['runtime-linux-source.tar.gz', ...supplement],
+];
+const RELEASES = {
+  '12873290dd0247b23503826975e2b0ff72e34b5f19874ea53a013d7d9fcd3f60': {version: 'v0.2.0-rc.1', keeps: false,
+    bytes: 316_485_922, saveFiles: '1,214',
+    archive: [1_110_272_000, '3b02911da7f8a287733f2f6c4b8c77929fb674fe59f5724ca135772c91d39e3d'],
+    sources: sources([174_164, '3dc347f2c1ed4fa1a4ce416471b7f11b62eb3b149804bbffe06c76cf9914c85e'])},
+  'a5094a956354e3b22fe6dc8ca1e9379020094350e1eafb61735e5a4edaf4141f': {version: 'v0.2.0-rc.2', keeps: true,
+    bytes: null, saveFiles: '599',
+    archive: [1_110_814_720, '907988ee22e72b85f597dde73ba39aed1ca4e84a6a8f08c24bb2718ba8dda84d'],
+    sources: sources([206_856, '5c2c5a593969e88b32012160fe25d11448e57be7e1f43607b6b4fece44aa6dbd'])},
+};
+const sumsDigest = skip ? null : createHash('sha256').update(await readFile(join(root, 'SHA256SUMS'))).digest('hex');
+const RELEASE = RELEASES[sumsDigest] ?? {version: 'unknown'};
+const VERSION = RELEASE.version, TAG = 'runtime-linux-' + VERSION;
 const shell = fileURLToPath(new URL('..', import.meta.url));
 const fixture = join(shell, 'tests/fixtures/runtime-real');
 const types = {html: 'text/html; charset=utf-8', mjs: 'text/javascript', js: 'text/javascript', css: 'text/css',
@@ -37,13 +56,24 @@ const types = {html: 'text/html; charset=utf-8', mjs: 'text/javascript', js: 'te
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 
 async function checkRelease() {
+  assert.ok(Object.hasOwn(RELEASES, sumsDigest), 'SHA256SUMS is the asset of a release this test knows');
   const sums = await readFile(join(root, 'SHA256SUMS'));
-  assert.equal(sha256(sums), SUMS_SHA256, 'SHA256SUMS is the release asset');
   const rows = sums.toString().trim().split('\n').map(line => line.split(/\s+/))
     .filter(([, name]) => name.startsWith(`runtime-linux/${VERSION}/`));
   assert.ok(rows.length > 1000);
   for (const [digest, name] of rows) assert.equal(sha256(await readFile(join(root, name))), digest, name);
   return rows.length;
+}
+
+// The fixture page's source rows and settings for the release under test.
+function fillPage(html) {
+  const asset = 'https://github.com/snowch-labs/runtime-linux/releases/download/' + TAG + '/';
+  const rows = RELEASE.sources.map(([name, size, digest]) =>
+    `<li><a href="${asset}${name}">${name}</a>, ${size.toLocaleString('en')} bytes. SHA-256 <code>${digest}</code></li>`);
+  const settings = {label: 'runtime-linux ' + VERSION, bytes: RELEASE.bytes,
+    archive: {url: `${asset}${TAG}-offline.tar`, size: RELEASE.archive[0], sha256: RELEASE.archive[1]}};
+  return html.replaceAll('__VERSION__', VERSION).replace('__SOURCE_ROWS__', rows.join('\n'))
+    .replace('__SETTINGS__', JSON.stringify(settings));
 }
 
 // /course/ serves the fixture page with the shell's modules beside it.
@@ -83,6 +113,7 @@ async function serve(t) {
         return send(JSON.stringify({runtimes: [{repository: 'snowch-labs/runtime-linux', tag: TAG,
           runtime_url: `${origin}/runtime-linux/${VERSION}/`}]}), name);
       }
+      if (name === 'index.html') return send(Buffer.from(fillPage(await readFile(join(fixture, name), 'utf8'))), name);
       try { return send(await readFile(join(fixture, name)), name); }
       catch { return send(await readFile(join(shell, 'src', name)), name); }
     } catch { if (!response.headersSent) response.writeHead(404).end(); }
@@ -122,6 +153,8 @@ async function build(page, {timeout = 300_000} = {}) {
   await closeIntro(page);
   return {ms, output: await page.textContent('#build-output'), status: await page.textContent('#build-status')};
 }
+// The megabytes a text of the panel states.
+const shown = text => Number(/(\d+) MB/.exec(text)[1]);
 async function setCompiler(page, compiler) {
   await page.locator('#tinycc').setChecked(compiler === 'tinycc');
 }
@@ -133,7 +166,7 @@ async function waitFor(page, predicate, arg, timeout = 120_000) {
   await page.waitForFunction(predicate, arg, {timeout});
 }
 
-test('the shell runs real runtime-linux v0.2.0-rc.1 through its frame', {skip, timeout: 3_600_000}, async t => {
+test(`the shell runs real runtime-linux ${VERSION} through its frame`, {skip, timeout: 3_600_000}, async t => {
   const report = {release: TAG, checkedFiles: await checkRelease()};
   t.after(async () => {
     t.diagnostic(JSON.stringify(report));
@@ -227,21 +260,35 @@ test('the shell runs real runtime-linux v0.2.0-rc.1 through its frame', {skip, t
 
   // Save for offline use from App status, with progress in the header.
   await page.click('#app-status-open');
-  await waitFor(page, () => /not saved/.test(document.querySelector('#runtime-offline-status').textContent), null);
-  assert.equal(await page.textContent('#runtime-size'), 'About 320 MB.');
-  assert.match((await page.locator('#runtime-sources li').allTextContents()).at(-1),
-    /Offline archive, 1,110,272,000 bytes\. SHA-256 3b02911d/);
+  await waitFor(page, () => /not saved/.test(document.querySelector('#runtime-offline-status').textContent) &&
+    !document.querySelector('#runtime-save').disabled, null);
+  report.sizeShown = await page.textContent('#runtime-size');
+  assert.match(report.sizeShown, RELEASE.keeps ? /^About \d+ MB(?: more to save)?\.$/ : /^About 320 MB\.$/);
+  assert.equal((await page.locator('#runtime-sources li').allTextContents()).at(-1),
+    `Offline archive, ${RELEASE.archive[0].toLocaleString('en')} bytes. SHA-256 ${RELEASE.archive[1]}`);
+  assert.equal(await page.textContent('#runtime-source-files-title'), 'Complete corresponding source for exactly this version:');
+  assert.equal(await page.locator('#runtime-source-files > li').count(), 4);
+  if (RELEASE.keeps) {
+    report.kept = await page.textContent('#runtime-kept');
+    report.addons = await page.locator('#runtime-set-list li').allTextContents();
+    assert.match(await page.textContent('#runtime-remove'), /kept/);
+  }
   const bytesBeforeSave = state.runtimeBytes;
   started = Date.now();
   await page.click('#runtime-save');
   await page.waitForSelector('#app-status-open .lab-header-badge[data-badge="busy"]', {state: 'attached'});
-  await waitFor(page, () => /Saving Linux: \d[\d,]* of 1,214 files/.test(document.querySelector('#runtime-progress-text').textContent), null);
+  await waitFor(page, files => new RegExp(`Saving Linux: \\d[\\d,]* of ${files} files`).test(
+    document.querySelector('#runtime-progress-text').textContent), RELEASE.saveFiles);
   await waitFor(page, () => /every file was checked|could not be saved|no room/.test(
     document.querySelector('#runtime-offline-status').textContent), null, 1_800_000);
   report.save = {ms: Date.now() - started, bytes: state.runtimeBytes - bytesBeforeSave,
     status: await page.textContent('#runtime-offline-status'), storage: await page.textContent('#runtime-storage')};
   assert.match(report.save.status, /every file was checked/);
-  assert.match(report.save.storage, /This site uses [3-9]\d\d MB of/, 'the storage line counts the saved copy');
+  // What was sent is what was shown, which is rounded to 10 MB.
+  const near = (bytes, text) => assert.ok(Math.abs(bytes / 1e6 - shown(text)) <= 6, `${bytes} bytes for "${text}"`);
+  near(report.save.bytes, report.sizeShown);
+  assert.match(report.save.storage, RELEASE.keeps ? /This site uses \d{3} MB of/ : /This site uses [3-9]\d\d MB of/,
+    'the storage line counts the saved copy');
   assert.equal(await page.getAttribute('#app-status-open', 'data-runtime-state'), 'saved');
   await page.click('#runtime-verify');
   await waitFor(page, () => /checked and is complete|missing or damaged/.test(
@@ -287,7 +334,7 @@ test('the shell runs real runtime-linux v0.2.0-rc.1 through its frame', {skip, t
   // Remove, after the warning.
   await page.click('#runtime-remove');
   assert.match(await page.textContent('#runtime-remove-confirmation'),
-    /Other courses on this site that use runtime-linux v0\.2\.0-rc\.1 will download it again\./);
+    new RegExp(`Other courses on this site that use runtime-linux ${VERSION.replaceAll('.', '\\.')} will download it again\\.`));
   await page.click('#runtime-confirm-remove');
   await waitFor(page, () => /was removed/.test(document.querySelector('#runtime-offline-status').textContent), null);
   assert.equal(await page.evaluate(async () => (await caches.keys()).some(name => name.startsWith('runtime '))), false);
@@ -312,4 +359,38 @@ test('the shell runs real runtime-linux v0.2.0-rc.1 through its frame', {skip, t
   report.freshPageErrors = [...fresh.errors];
 
   assert.deepEqual(errors, [], 'no page errors');
+});
+
+// An add-on from nothing: its button states the core files too, and that is
+// what it downloads. The tab closes part way; the next visit carries on with
+// the same sets, not with the whole version.
+test(`an add-on of ${VERSION} downloads what its button says, also when the tab closes part way`,
+  {skip: skip || (RELEASE.keeps ? false : 'this version has no add-ons'), timeout: 600_000}, async t => {
+  const report = {};
+  t.after(() => t.diagnostic(JSON.stringify(report)));
+  const {url, state} = await serve(t);
+  const browser = await launch(t);
+  const device = await newPage(browser);
+  await device.page.goto(url);
+  await device.page.click('#app-status-open');
+  const button = device.page.locator('[data-set-save=gdb]');
+  await waitFor(device.page, () => document.querySelector('[data-set-save=gdb]')?.disabled === false, null);
+  const row = await device.page.textContent('[data-set=gdb]');
+  assert.match(row, /with the Linux files it needs\./);
+  const bytesBefore = state.runtimeBytes;
+  await button.click();
+  while (state.runtimeBytes - bytesBefore < 40e6) await new Promise(resolve => setTimeout(resolve, 20));
+  await device.page.close();
+  await new Promise(resolve => setTimeout(resolve, 3000));
+  const part = state.runtimeBytes - bytesBefore;
+  const again = await device.context.newPage();
+  await again.goto(url);
+  await waitFor(again, () => /"v0/.test(localStorage.getItem('runtime-real-test:runtime:saved')), null, 1_800_000);
+  report.addon = {row, beforeClose: part, total: state.runtimeBytes - bytesBefore,
+    held: await again.evaluate(async () => (await navigator.storage.estimate()).usage)};
+  await again.click('#app-status-open');
+  await waitFor(again, () => /Saved\./.test(document.querySelector('[data-set=gdb]')?.textContent), null);
+  // A file under way when the tab closed is fetched again, so allow for it.
+  assert.ok(report.addon.total / 1e6 <= shown(row) + 30, JSON.stringify(report.addon));
+  assert.equal(await again.locator('[data-set-save]').count() > 0, true, 'the other add-ons were not saved');
 });

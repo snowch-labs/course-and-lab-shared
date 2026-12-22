@@ -1019,8 +1019,7 @@ aria-describedby="runtime-size runtime-save-note">${escape(text.save)}</button>
     if (!online()) return lacking(text.setMissing(set.title), set.title);
     const offered = 'set-offered:' + name;
     if (!recall(offered) && !offering() && !state.busy && await hosted()) {
-      const answer = () => remember(offered, true);
-      offerNotice(where, {names: [name], accept: answer, decline: answer, quote: () => {
+      offerNotice(where, {names: [name], accept: () => remember(offered, 'saved'), decline: () => remember(offered, true), quote: () => {
         const plan = price([name]);
         return plan && {plan, label: text.setSave(set.title), lines: [text.setOffer(set.title, plan.missing, plan)]};
       }});
@@ -1030,7 +1029,8 @@ aria-describedby="runtime-size runtime-save-note">${escape(text.save)}</button>
   // A save the learner started, cut off when the tab closed, carries on at
   // the next visit (offline design, "The offer"), for the sets and no more
   // than the size they agreed to. What was agreed to is forgotten when it no
-  // longer fits; without it nothing resumes.
+  // longer fits; without it nothing resumes. (rc.2's frame cannot carry on a
+  // save cut off before its notices were all here: it then says none.)
   async function resume() {
     if (!online()) return false;
     await refresh();
@@ -1038,7 +1038,17 @@ aria-describedby="runtime-size runtime-save-note">${escape(text.save)}</button>
     const agreed = recall('saving');
     const plan = agreed?.version === state.version && state.saved === 'partial'
       ? price(Array.isArray(agreed.sets) ? agreed.sets : []) : null;
-    if (!resumeAllowed(agreed, plan)) { remember('saving', null); return false; }
+    if (!resumeAllowed(agreed, plan)) {
+      remember('saving', null);
+      if (state.saved !== 'complete') {
+        // The yes came to nothing, so the offers it answered may show again.
+        // Not now still hides an offer for good.
+        for (const name of ['offer', ...state.usage.sets.map(set => 'set-offered:' + set.name)]) {
+          if (recall(name) === 'saved') remember(name, null);
+        }
+      }
+      return false;
+    }
     return (await runSave(Array.isArray(agreed.sets) ? agreed.sets : [], {agreed: plan, resume: true})).started;
   }
 

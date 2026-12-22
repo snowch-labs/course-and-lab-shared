@@ -245,8 +245,11 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   the result for the answer, because `status` can wait on the network.
 - `mountRuntimeOffline` adds a Linux section to App status: status and
   warnings with a Report link, the size, Save for offline use with progress,
+  which stays off until the size is known and the site says the version may
+  be saved,
   a Source and licences link beside the button (RRC-15), the source items and
-  offline archive (RRC-8), the clearing-site-data statement (OU-10), Verify,
+  offline archive (RRC-8), with the source files under "Complete corresponding
+  source for exactly this version:" as the contract words it, the clearing-site-data statement (OU-10), Verify,
   and Remove with its warning that other courses will download Linux again.
   While saving, the header's Offline control shows busy. The status line
   speaks at the start, at each tenth of the files or every 5 seconds, and at
@@ -261,10 +264,13 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   [offline design](../../docs/offline-update-design.md#settings-rows):
   - the "Keep runtime files from my visits" checkbox, on by default, which
     sends the frame's `keep` from the click;
-  - what is kept, in whole megabytes. Kept files are never called saved;
+  - what is kept, in whole megabytes. Kept files are never called saved: with
+    nothing saved, the check, Remove and its question say "kept";
   - Save with the size still missing. When the version has add-on sets, Save
     saves the core set first (`save({sets: []})`);
-  - each add-on set with its title, size and its own Save button;
+  - each add-on set with its title, its own Save button and what that button
+    downloads: the set, the core files still missing, and any add-on asked
+    for before that is not complete, because the frame saves all of these;
   - "This browser may remove saved files…" when persistent storage was
     refused;
   - other versions of the same runtime on the site, each with Remove after a
@@ -272,26 +278,43 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
 
   Remove stops Linux first: it calls the course's `stop`, then the frame's
   `stop`, then `remove`, then the course's `course.remove()`. A running Linux
-  would otherwise keep the files it reads next again. A save the learner
-  started resumes at the next visit with `save({resume: true})`, which the
-  frame accepts without a click only for a save the learner asked for.
+  would otherwise keep the files it reads next again.
+- A save downloads only what the learner saw and agreed to. The click reads
+  the size again and sends nothing if it has grown. An interrupted save
+  resumes at the next visit for the sets and size remembered in localStorage
+  under `<appId>:runtime:saving`, and not at all without them. An offer whose
+  save cannot resume may show again; Not now still hides one for good. It names the
+  sets first, because the frame takes any recent click for a new request to
+  save everything. Where the browser has locks, two tabs do not save the
+  same version at once.
+- Every wait has a limit: `waitMs` (10 s) for an answer, `frameMs` (65 s) for
+  the frame to load, `slowMs` (5 minutes) for a check or a removal. What is
+  on the device is read before the site's status. What cannot be read is
+  said, with Try again, and Save stays off. A save has no limit, but says so
+  when no file finishes for `stallMs` (30 s).
 - The mount returns two calls for the lesson:
-  - `built()`, after a successful build. The first time, it puts the offer
+  - `built()`, after a successful build. It puts the offer
     "Save this course for offline use? About N MB more." after the lesson's
     status line (`offerAfter`), with Save for offline use, Not now and a
     Source and licences link, and one sentence naming an add-on. N is the core
-    set still missing plus `course.missingBytes()`, to the nearest 10 MB. The
-    notice takes no focus. Save runs `course.save()` and the core save from
-    the click, with progress in the header. Not now hides it for good. The
+    set still missing plus `course.missingBytes()`, to the nearest 10 MB. If
+    `missingBytes()` fails or gives no number, there is no offer. The
+    notice takes no focus, and a status line announces it. Save runs `course.save()` and the core save from
+    the click, with progress in the header. Not now hides it for good, and an
+    offer left unanswered shows again after a later build. If `course.save()`
+    rejects or gives `false`, the notice says so and the course is offered
+    again. The
     answer is kept in localStorage under `<appId>:runtime:offer`. If the
     learner saved an earlier runtime version and the course now pins
-    another, the update is offered instead, once. Nothing downloads before a
+    another, the update is offered instead, until they answer. Nothing downloads before a
     yes.
   - `needSet(name)`, before a lesson offers a command whose files are in an
     add-on set. Online, and the set not on this device, it offers the set
-    once. Offline, it puts "This needs …, which is not saved on this
+    until the learner answers. Offline, it puts "This needs …, which is not saved on this
     device…" after the status line and returns `{ready: false}`, so the
-    lesson does not offer the command (save rule 12).
+    lesson does not offer the command (save rule 12). That line shows beside
+    any offer still on the page. It always resolves. If the device could not
+    be read, the add-on is ready online and not ready offline.
 
   ```js
   const offline = mountRuntimeOffline({runtime, label, report, archive, appId: 'c-foundry',
@@ -305,6 +328,11 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
 
   When a run fails offline because a file of an add-on set is missing, the
   message names the set by its title.
+- A course that added the "Complete corresponding source…" line itself can
+  delete that code once it pins this shell. The panel now has the line
+  (`#runtime-source-files-title`) and the list (`#runtime-source-files`).
+  C Foundry's `nameSourceFiles()` finds no source rows left to move and does
+  nothing, so both can stand until it is deleted.
 - Failures read as plain sentences and never show a module address. A
   withdrawn or damaged runtime does not open the runner's reload dialog,
   because reloading cannot fix it.

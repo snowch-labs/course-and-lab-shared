@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "47ca9e2b43db6a763f7a8f5ec53031e05342e55b5d0568045d50e7072bc7f187",
+      "sha256": "042558a3455cb370edaad4a73bc6f6982c5e6c265bbf06470696d661ab24471b",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -303,7 +303,7 @@
     "src/runtime-offline.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "6f04fe675316b06a0238a2c5f4b4760edfd3bf562e464393c9ee8bf0e74b717f",
+      "sha256": "1ca63cd4d6681513faa40f3ba80a38943d5d748a4df9b4be079d2de9bbf15ceb",
       "how": "NEW: the pinned runtime’s section in App status: save through the frame with header progress, check, remove after a warning, source items beside Save, status warnings."
     },
     "src/runtime-recovery.css": {
@@ -369,13 +369,13 @@
     "tests/fixtures/runtime-real/index.html": {
       "kind": "new",
       "source": null,
-      "sha256": "356d20f2220b465968ac0e0826c04521ae160ba7421fbe6a9b0a539ef2a0e96c",
+      "sha256": "4d0c05db8c7ee88b90407279296e4b09bdb9c367875cfa00eefadac009083fbf",
       "how": "NEW: test course page for the real runtime-linux v0.2.0-rc.1 frame, with its source block."
     },
     "tests/fixtures/runtime-real/page.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "d40fac68d6e3bf7f4549c884d65e436123781479907dbeb0724c359ac2ea467b",
+      "sha256": "06f87a881742e50d7644e1dc93aee1e43a9df06315d704506011ca9d300570b2",
       "how": "NEW: test course wiring for the real runtime frame: GCC and TinyCC builds, and counts of frame commands for timings."
     },
     "tests/fixtures/runtime/harness.html": {
@@ -459,7 +459,7 @@
     "tests/runtime-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "4aea87d764ac500002e25b4a6a8021df9c422267c408579a34156326108e18cd",
+      "sha256": "c9e16e95cca7d1b32ad259dffe91ead2900e677dfa443727b59a8757d888badc",
       "how": "NEW: browser journeys for a two-lesson course on a fake runtime frame."
     },
     "tests/runtime-frame.test.mjs": {
@@ -471,7 +471,7 @@
     "tests/runtime-real.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "c9bfcfb71a39a4a2bb17ff3fabb7f5e0a63b12845a7735139fd08ade8b86e72e",
+      "sha256": "71459da35bc05ffab7447f9567dc9f3a54f9107a3e1e39a591e5d4d6fdad2178",
       "how": "NEW: the runtime hook against the real runtime-linux v0.2.0-rc.1 release, run locally when RUNTIME_LINUX_ROOT names its extracted offline archive."
     }
   }

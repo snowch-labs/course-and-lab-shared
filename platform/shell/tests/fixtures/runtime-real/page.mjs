@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
-// A two-lesson course on the real runtime-linux v0.2.0-rc.1 frame, for
+// A two-lesson course on the real runtime-linux frame of the version that
+// index.html names, for
 // tests/runtime-real.test.mjs. Lessons build C with GCC, or with TinyCC when
 // the box is ticked. globalThis.realTest counts the frame commands the shell
 // sends and records each start and build, for the test's timings.
@@ -22,7 +23,8 @@ const runtime = () => opened ??= pinned.then(pin => {
   return frame;
 });
 
-// The TinyCC call from the `tinycc` export of runtime.mjs at rc.1. A course
+// The TinyCC call from the `tinycc` export of runtime.mjs, the same at rc.1
+// and rc.2. A course
 // carries this string; it never imports runtime.mjs into its page.
 const LIB = '/usr/lib/x86_64-linux-gnu';
 const TINYCC = '/tmp/tiny/tcc -B/tmp/tiny -Wall -nostdlib -nostdinc -I/tmp/tiny/include ' +
@@ -103,14 +105,9 @@ document.getElementById('app-status-open').addEventListener('click', () => dialo
 document.getElementById('app-status-close').addEventListener('click', () => dialog.close());
 mountRuntimeOffline({
   runtime,
-  label: 'runtime-linux v0.2.0-rc.1',
-  // The sum of the sizes in the version's offline-manifest.json.
-  bytes: 316_485_922,
+  appId: 'runtime-real-test',
+  // label, bytes (null when the frame reports its own sizes) and archive.
+  ...JSON.parse(document.getElementById('runtime-settings').textContent),
   report: new URL('report', import.meta.url).href,
-  archive: {
-    url: 'https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/runtime-linux-v0.2.0-rc.1-offline.tar',
-    size: 1_110_272_000,
-    sha256: '3b02911da7f8a287733f2f6c4b8c77929fb674fe59f5724ca135772c91d39e3d',
-  },
 });
 mountHeaderControls({});
