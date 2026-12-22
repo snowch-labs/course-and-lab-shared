@@ -7,7 +7,7 @@ import {test} from 'node:test';
 import {capabilities, checkPin, failureText, frameMachine, openRuntimeFrame, plainError, readRuntimePin, setMissingText,
   statusMemory, within} from '../src/runtime-frame.mjs';
 import {describeStatus, megabytes, offerText, progressAnnouncer, readUsage, resumeAllowed, roundMegabytes, sameRuntime,
-  savePlan, saveSummary, shortTitle, defaultRuntimeText} from '../src/runtime-offline.mjs';
+  savePlan, saveSummary, shortTitle, otherRelease, defaultRuntimeText} from '../src/runtime-offline.mjs';
 import {machineBackend} from '../src/backends.mjs';
 import {CodeRunner} from '../src/code-runner.mjs';
 
@@ -91,7 +91,17 @@ test('checkPin accepts the pinned runtime and refuses anything else', () => {
 });
 
 test('readRuntimePin reports failures in plain words', async () => {
-  const ok = await readRuntimePin('/runtime.json', {origin: ORIGIN, fetcher: async () => ({ok: true, json: async () => PIN})});
+  const pinned = version => ({origin: ORIGIN, fetcher: async () => ({ok: true, json: async () => JSON.parse(JSON.stringify(PIN).replaceAll('v0.2.0-rc.1', version))})});
+  assert.equal((await readRuntimePin('/runtime.json', pinned('v0.2.0-rc.2'))).version, 'v0.2.0-rc.2');
+  // Not with this shell: a paused save of rc.1 would hold few notices.
+  const error = console.error, said = [];
+  console.error = message => said.push(message);
+  try {
+    await assert.rejects(readRuntimePin('/runtime.json', pinned('v0.2.0-rc.1')),
+      failure => failure.message === failureText['frame-load'] && failure.detail.reason === 'pin-refused');
+  } finally { console.error = error; }
+  assert.match(said[0], /does not run runtime-linux-v0\.2\.0-rc\.1: its paused save keeps runtime files without their notices/);
+  const ok = await readRuntimePin('/runtime.json', {...pinned('v0.2.0-rc.1'), allowRefused: true});
   assert.equal(ok.runtime_url, RUNTIME);
   for (const fetcher of [
     async () => { throw new TypeError('Failed to fetch https://snowch-labs.github.io/c-foundry/runtime.json'); },
@@ -640,6 +650,15 @@ test('megabytes: whole megabytes for what is kept', () => {
   assert.equal(megabytes(31_400_000), '31 MB');
   assert.equal(megabytes(3000), 'less than 1 MB');
   assert.equal(megabytes(1_214_000_000), '1,214 MB');
+});
+
+test('an older version’s release page comes from the page’s own release link', () => {
+  const release = 'https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.2';
+  const page = ['https://example.org/index.html', release.replace('/tag/', '/download/') + '/a.tar', release];
+  assert.equal(otherRelease(page, 'v0.2.0-rc.2', 'v0.2.0-rc.1'), release.replace('rc.2', 'rc.1'));
+  assert.equal(otherRelease(page, 'v0.2.0-rc.3', 'v0.2.0-rc.1'), null, 'a link to another release is not used');
+  assert.equal(otherRelease([], 'v0.2.0-rc.2', 'v0.2.0-rc.1'), null);
+  assert.equal(otherRelease(page, null, 'v0.2.0-rc.1'), null);
 });
 
 test('the add-ons’ closed line uses short names, and says what is saved or being saved', () => {

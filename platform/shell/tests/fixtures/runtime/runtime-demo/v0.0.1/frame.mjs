@@ -86,12 +86,14 @@ const handlers = {
     }
     // Files are stored one at a time, so a save cut off leaves a partial copy,
     // and the next one reuses it. fake-save: quota (the device is full after 10
-    // files), failed (2 files could not be fetched) or stall (none ends).
+    // files), failed (2 files could not be fetched) stall (none ends) or
+    // stall-later (a pause of 1.5 seconds after 12 files).
     const total = 30, fault = localStorage.getItem('fake-save'), before = Number(localStorage.getItem('fake-files') || 0);
     localStorage.setItem('fake-runtime-saved', 'partial');
     if (fault === 'stall') await new Promise(() => {});
     for (let done = 1; done <= total; done++) {
       if (fault === 'quota' && done > 10) return {files: total, complete: false, errors: ['QuotaExceededError'], errorCount: 1};
+      if (fault === 'stall-later' && done === 13) await wait(1500);
       if (done > before) { await wait(40); localStorage.setItem('fake-files', done); }
       progress(done, total);
     }

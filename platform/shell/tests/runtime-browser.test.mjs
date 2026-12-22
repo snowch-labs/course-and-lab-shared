@@ -320,7 +320,25 @@ test('a save that fails, fills the device, stalls or has no connection says so o
   await panelStatus(page, /^Offline download stopped: not enough storage on this device\. Free some space, then save again\.$/);
   seen = await panel(page);
   assert.deepEqual([seen.main, seen.bars, seen.tick], [['Save again to finish'], 0, false]);
-  // Nothing arrives: the learner can still pause.
+  // Nothing arrives: the size stays beside the reason, and the learner can still pause.
+  await page.evaluate(() => { localStorage.setItem('fake-save', 'stall'); localStorage.setItem('test-wait', '1'); });
+  await page.reload();
+  await page.click('#app-status-open');
+  await canSave(page);
+  await page.click('#runtime-save');
+  await panelStatus(page, /^Saving Linux, about 320 MB in all\. No file has finished for a while\./);
+  await page.click('#runtime-pause');
+  await panelStatus(page, /^Saving is paused\./);
+  // Part way: the count stays too, and goes on when a file arrives.
+  await page.evaluate(() => { localStorage.setItem('fake-save', 'stall-later'); localStorage.setItem('fake-files', '0'); });
+  await page.click('#runtime-save');
+  await panelStatus(page, /^Saving Linux: 12 of 30 files, about 320 MB in all\. No file has finished for a while\./);
+  assert.deepEqual((await panel(page)).main, ['Pause saving']);
+  await panelStatus(page, /^Saving Linux: 1[3-9] of 30 files, about 320 MB in all\. You can close this and keep working\.$/);
+  await panelStatus(page, /every file was checked/);
+  await page.evaluate(() => { localStorage.removeItem('test-wait'); localStorage.setItem('fake-runtime-saved', 'partial'); });
+  await page.reload();
+  await page.click('#app-status-open');
   await press('stall');
   await page.waitForSelector('#runtime-pause:not([hidden])');
   assert.deepEqual([(await panel(page)).main, (await panel(page)).status], [['Pause saving'], 'Saving Linux…']);
@@ -616,6 +634,15 @@ test('keep as you go in Settings: the keep checkbox, what is kept, core first, a
     return at('runtime-save') < at('runtime-sources-line') && at('runtime-sources-line') < at('runtime-sets'); }), true);
   assert.equal(await page.isVisible('#runtime-name'), true);
   assert.match(await page.textContent('#runtime-name'), /v0\.0\.1/);
+  assert.equal(await page.textContent('#runtime-sets-left'), 'Add-on tools are not included.');
+  // The fold holds the add-ons and no more: what a save does, Remove and older
+  // versions stay outside every closed line, and the source line is above it.
+  assert.deepEqual(await page.evaluate(() => {
+    const fold = document.querySelector('#runtime-sets'), after = id => Boolean(document.getElementById(id).compareDocumentPosition(fold) & Node.DOCUMENT_POSITION_FOLLOWING);
+    return {inside: ['runtime-name', 'runtime-offline-status', 'runtime-size', 'runtime-progress-bar', 'runtime-save', 'runtime-pause', 'runtime-sources-line',
+      'runtime-others', 'runtime-remove', 'runtime-remove-shared', 'runtime-kept'].filter(id => document.getElementById(id).parentElement.closest('details')),
+      folds: [fold.querySelectorAll('details').length, Boolean(fold.parentElement.closest('details'))], above: after('runtime-sources-line')};
+  }), {inside: [], folds: [0, false], above: true});
   // The add-ons are behind one closed line, which says what is there.
   const addons = () => page.evaluate(() => { const seen = node => node.checkVisibility();
     const box = document.querySelector('#runtime-sets');
@@ -669,6 +696,7 @@ test('keep as you go in Settings: the keep checkbox, what is kept, core first, a
   await page.click('#runtime-set-list button');
   await page.waitForFunction(() => document.querySelector('#runtime-sets-state').textContent === 'Saving: GDB and Python 3.11.');
   await page.waitForFunction(() => /Saved\./.test(document.querySelector('#runtime-set-list').textContent));
+  assert.equal(await page.textContent('#runtime-sets-left'), '');
   await page.click('#runtime-sets summary');
   assert.deepEqual(await addons(), [false, false, 'Add-on tools: GDB and Python 3.11', 'Saved: GDB and Python 3.11.'],
     'the closed line still says so');
@@ -1207,6 +1235,23 @@ test('a click on Save while this tab looks for a save to carry on is not taken f
   await panelStatus(page, /every file was checked/);
   assert.doesNotMatch((await page.evaluate(() => said)).join(' '), /another tab/);
   assert.equal((await saves(page)).length, 1, 'one save, not two');
+});
+
+test('an older version’s row links its own source and notices, and each add-on its button’s size', {skip}, async t => {
+  const page = await keepPage(t);
+  await page.click('#app-status-open');
+  await page.waitForSelector('#runtime-others:not([hidden])');
+  const links = () => page.locator('.runtime-other-links a').evaluateAll(nodes => nodes.filter(node => node.checkVisibility())
+    .map(node => [node.textContent, node.href, node.getBoundingClientRect().height >= 44]));
+  const release = ['Source files and release page for Linux v0.0.0', 'https://github.com/snowch-labs/runtime-demo/releases/tag/runtime-demo-v0.0.0', true];
+  assert.deepEqual(await links(), [release], 'a copy without a notices page links the release alone');
+  const old = new URL('../v0.0.0/', (await runtimeFrame(page)).url()).href;
+  await page.evaluate(async base => (await caches.open('runtime ' + base)).put(base + 'index.html', new Response('notices')), old);
+  await page.reload();
+  await page.click('#app-status-open');
+  await page.waitForFunction(() => document.querySelectorAll('.runtime-other-links a').length === 2);
+  assert.deepEqual(await links(), [release, ['Notices and licences for Linux v0.0.0', old + 'index.html', true]]);
+  assert.equal(await page.evaluate(() => document.querySelector('.runtime-other-links').closest('details')), null);
 });
 
 test('an older copy that the runtime cannot size shows its size from its own manifest, and never a guess', {skip}, async t => {

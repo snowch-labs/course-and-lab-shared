@@ -594,6 +594,57 @@ test('nothing covers the status, at any text size, at the top or scrolled', {ski
     }
 });
 
+// Every text at this size, also where the page sets one in pixels.
+const enlarge = (page, scale) => page.evaluate(size => {
+  document.documentElement.style.fontSize = document.body.style.fontSize = 16 * size / 100 + 'px';
+}, scale);
+
+test('the warnings are in view when the introduction opens, at any text size, and nothing covers them later', {skip}, async t => {
+  const page = await open(t, {}, {'fake-hold': 'start'});
+  await page.goto(await serve(t));
+  const settled = () => page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+  const read = () => page.evaluate(selector => {
+    const dialog = document.querySelector(selector), box = name => dialog.querySelector(name).getBoundingClientRect();
+    const warnings = dialog.querySelector('#runner-intro-warnings');
+    // Every line of the text itself, seen at both ends.
+    const range = document.createRange();
+    range.selectNodeContents(warnings);
+    const lines = [...range.getClientRects()], hit = (x, y) => warnings.contains(document.elementFromPoint(x, y));
+    return {seen: lines.filter(line => hit(line.left + 2, line.top + 2) && hit(line.right - 2, line.bottom - 2)).length, lines: lines.length,
+      order: ['compact', 'warnings-first', 'text-last'].filter(name => dialog.hasAttribute('data-intro-' + name)).join(), scroll: dialog.scrollTop,
+      wide: dialog.scrollWidth - dialog.clientWidth,
+      size: getComputedStyle(warnings).fontSize, status: Math.round((innerHeight - box('.runner-intro-status').top) / box('.runner-intro-status').height * 100)};
+  }, intro);
+  for (const [width, height] of [[390, 844], [390, 740], [360, 640], [320, 568], [820, 1180]]) for (const scale of [100, 150, 175, 200]) {
+    await page.setViewportSize({width, height});
+    await page.reload();
+    await enlarge(page, scale);
+    await page.click('#build');
+    await page.waitForSelector(intro + '[open]');
+    await settled();
+    const opened = await read(), detail = `${width}x${height} at ${scale}%: ${JSON.stringify(opened)}`;
+    if (process.env.SHELL_EVIDENCE) console.log('# ' + detail);
+    assert.equal(opened.scroll, 0, detail);
+    assert.ok(opened.lines > 0 && opened.seen === opened.lines, detail);
+    assert.equal(opened.wide, 0, detail);
+    if (scale === 100) assert.doesNotMatch(opened.order, /compact|first/, detail);
+    assert.equal(parseFloat(opened.size), 16 * scale / 100, detail);
+    // A shorter or longer status neither covers them nor changes the order.
+    for (const words of ['Done.', 'Linux is starting. ' + 'It is still loading its files. '.repeat(3), 'Building your program…']) {
+      await page.evaluate(([selector, value]) => { document.querySelector(selector + ' [data-intro-status]').textContent = value; }, [intro, words]);
+      await settled();
+      const now = await read();
+      assert.equal(now.order, opened.order, detail + words);
+      const covered = await page.evaluate(selector => {
+        const dialog = document.querySelector(selector), foot = dialog.querySelector('.runner-intro-foot').getBoundingClientRect();
+        const box = dialog.querySelector('#runner-intro-warnings').getBoundingClientRect();
+        return dialog.hasAttribute('data-intro-foot-fixed') && foot.top < box.bottom;
+      }, intro);
+      assert.equal(covered, false, detail + words);
+    }
+  }
+});
+
 test('large text brings the source line up, under the status and the warnings', {skip}, async t => {
   const page = await open(t, {}, {'fake-hold': 'start'});
   await page.goto(await serve(t));
@@ -611,7 +662,9 @@ test('large text brings the source line up, under the status and the warnings', 
     }, intro);
     const seen = await read(), detail = `${width}x${height} at ${scale}%: ${JSON.stringify(seen)}`;
     if (process.env.SHELL_EVIDENCE) console.log('# ' + detail);
-    assert.deepEqual(seen.order.slice(0, 2), ['.runner-intro-status', '#runner-intro-warnings'], detail);
+    // Where both do not fit on the first screen, the warnings come before the status.
+    assert.deepEqual(seen.order.slice(0, 2).sort(), ['#runner-intro-warnings', '.runner-intro-status'], detail);
+    if (scale === 100) assert.equal(seen.order[0], '.runner-intro-status', detail);
     assert.equal(seen.order.indexOf('summary'), scale === 200 ? 2 : 4, detail);
     assert.equal(seen.wide, 0, detail);
     // Opening the list moves nothing above it.
@@ -635,7 +688,7 @@ test('the list leaves out hidden links, keeps downloads, and is read again when 
   const listed = () => page.evaluate(selector => [...document.querySelectorAll(selector + ' [data-intro-sources] a')]
     .map(link => [link.getAttribute('href'), link.hasAttribute('download')]), intro);
   const before = await listed();
-  assert.deepEqual(before.map(([href]) => href), ['./runtime-demo/v0.0.1/frame.html', './notes.txt', './source.tar.gz', './release', './report']);
+  assert.deepEqual(before.map(([href]) => href), ['./runtime-demo/v0.0.1/frame.html', './notes.txt', './source.tar.gz', 'https://github.com/snowch-labs/runtime-demo/releases/tag/runtime-demo-v0.0.1', './report']);
   assert.deepEqual(before.filter(([, download]) => download).map(([href]) => href), ['./notes.txt']);
   await page.evaluate(() => { document.querySelector('#source-and-licences a[href="./release"]').setAttribute('href', './newer'); });
   await page.click('#build');

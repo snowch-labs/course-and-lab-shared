@@ -12,7 +12,8 @@ import {mountHeaderControls} from './header-controls.mjs';
 
 const test = globalThis.realTest = {calls: {}, starts: [], builds: [], done: 0, last: null};
 let opened = null;
-const pinned = readRuntimePin(new URL('runtime.json', import.meta.url).href);
+// The test also runs v0.2.0-rc.1, which the shell refuses in a course.
+const pinned = readRuntimePin(new URL('runtime.json', import.meta.url).href, {allowRefused: true});
 const runtime = () => opened ??= pinned.then(pin => {
   const frame = openRuntimeFrame(pin.runtime_url, {timeoutMs: 120_000});
   const call = frame.call.bind(frame);
