@@ -1802,6 +1802,9 @@ Later on 2026-12-21 the owner decided:
     - Correction of 2026-12-22: this said "binaries and source together".
       The rule that release source stays has not changed. The owner
       confirmed on 2026-12-22 that the source files stay.
+    - Added on 2026-12-22: the owner decided that the offline bundles of
+      RC.9, RC.10 and RC.11 come down in the same step. Their
+      `c-foundry-source.tar` files stay.
     - The switched course went live on 2026-12-22 on
       `runtime-linux-v0.2.0-rc.1`. The owner confirmed the same day that
       it works on a tablet and a phone, so the condition above is met.
@@ -1817,20 +1820,19 @@ Later on 2026-12-21 the owner decided:
       `c-foundry-source.tar` each time it builds its base, so that file
       stays for the same time at least.
     - The list of what comes down, and what stays, is in the
-      [decisions](../licensing/decisions.md#retirement-of-rc6-rc7-rc8-and-rc12).
+      [decisions](../licensing/decisions.md#retirement-of-rc6-to-rc12).
     - Still to decide: what this repository's Pages site serves after
       the hosted copies come down.
 
 #### Open
 
-One point about decision 50 waits for the owner: whether RC.9, RC.10 and
-RC.11 are retired too. Decision 50 does not name them.
+Nothing is open. Two points about decision 50 were closed by the owner on
+2026-12-22:
 
-The other point about decision 50, whether the release source stays, was
-closed on 2026-12-22. The owner confirmed that it does, as section 4
-("Coming down") and the
-[retirement policy](../licensing/decisions.md#retiring-superseded-versions)
-say.
+1. The release source stays, as section 4 ("Coming down") and the
+   [retirement policy](../licensing/decisions.md#retiring-superseded-versions)
+   say.
+2. RC.9, RC.10 and RC.11 are retired in the same step as the others.
 
 Decision 47 passed its licensing recheck on
 2026-12-21 (question 7 below). Decision 48, the licence text exception,

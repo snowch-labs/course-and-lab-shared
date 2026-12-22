@@ -2401,9 +2401,9 @@ list of what comes down are owed before any hosted copy is removed.
 **Checks.** Conformance tests and the source check pass. No licensing
 review was run for this entry. It is not a legal opinion.
 
-## 2026-12-22 · Retirement of shared rc.6, rc.7, rc.8 and rc.12 prepared
+## 2026-12-22 · Retirement of shared rc.6 to rc.12 prepared
 
-**What changed.** Records only. No file has been removed. The [decisions](decisions.md#retirement-of-rc6-rc7-rc8-and-rc12)
+**What changed.** Records only. No file has been removed. The [decisions](decisions.md#retirement-of-rc6-to-rc12)
 now list what comes down: the four `c-foundry-offline.tar` files on
 shared `v0.1.0-rc.6`, `v0.1.0-rc.7`, `v0.1.0-rc.8` and `v0.1.0-rc.12`,
 4,387,921,920 bytes in all. The release source files, everything of
@@ -2424,7 +2424,8 @@ owner accepted that this ends the way back to the old site.
   can meet such a request.
 - `runtime-linux` downloads `c-foundry-source.tar` from rc.7 when it
   builds its base. Removing that file would stop its builds.
-- rc.9, rc.10 and rc.11 are superseded but not named in decision 50.
+- rc.9, rc.10 and rc.11 are superseded but were not named in decision 50.
+  See "Added the same day" below.
 - No workflow here runs the weekly check of the served rc.4 source that
   the delivery policy asks for. C Foundry's scheduled release check
   covered that source only while a shared release was live there.
@@ -2448,5 +2449,18 @@ release a required step, check the source files just before the removal,
 and record the review here. The reviewer has not read the fixed text.
 The review is not a legal opinion.
 
-**Pending.** The owner's answer on rc.9 to rc.11. The owner removes the
-files by hand after the merge.
+**Added the same day.** The owner decided that the offline bundles of
+`v0.1.0-rc.9`, `v0.1.0-rc.10` and `v0.1.0-rc.11` come down in the same
+step, 3,291,688,960 bytes, with their source kept. That makes seven
+bundles, 7,679,610,880 bytes. The licensing review had recommended this
+and had checked those files, but it has not read the added text.
+
+- All seven source files were downloaded in full without signing in on
+  2026-12-22. Each matched its size and SHA-256.
+- The main branches of the project's shared, runtime, course and sandbox
+  repositories were searched again. No workflow there downloads the
+  three added bundles.
+- The checks of the open draft C Foundry #17, a design spike, download
+  the rc.9 bundle. That job fails once the bundle is gone.
+
+**Pending.** The owner removes the files by hand after the merge.
