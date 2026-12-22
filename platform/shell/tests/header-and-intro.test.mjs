@@ -692,7 +692,7 @@ test('the list leaves out hidden links, keeps downloads, and is read again when 
   const before = await listed();
   assert.deepEqual(before.map(([href]) => href), ['./runtime-demo/v0.0.1/frame.html', './notes.txt', './source.tar.gz', 'https://github.com/snowch-labs/runtime-demo/releases/tag/runtime-demo-v0.0.1', './report']);
   assert.deepEqual(before.filter(([, download]) => download).map(([href]) => href), ['./notes.txt']);
-  await page.evaluate(() => { document.querySelector('#source-and-licences a[href="./release"]').setAttribute('href', './newer'); });
+  await page.evaluate(() => { document.querySelector('#source-and-licences a[href*="/releases/tag/"]').setAttribute('href', './newer'); });
   await page.click('#build');
   assert.ok((await listed()).some(([href]) => href === './newer'), 'the block changed after the page loaded');
 });
