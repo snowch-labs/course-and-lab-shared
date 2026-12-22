@@ -473,3 +473,20 @@ test('a lesson reports preparation in the header and queues the edited source on
   await page.waitForFunction(() => document.querySelector('#run-output').textContent === 'edited');
   assert.deepEqual(await page.evaluate(() => window.calls), ['boot', 'sample', 'edited']);
 });
+
+test('with browser storage blocked the demo still starts, runs and opens Settings', {skip, timeout: 60000}, async t => {
+  const {directory} = await demo(t), host = await serve(t);
+  host.use(join(directory, 'a'));
+  const browser = await launch(t), page = await browser.newPage(), errors = [];
+  page.on('pageerror', error => errors.push(String(error)));
+  await page.addInitScript(() => { for (const name of ['localStorage', 'sessionStorage', 'indexedDB', 'caches'])
+    Object.defineProperty(window, name, {configurable: true, get() { throw new DOMException('The operation is insecure.', 'SecurityError'); }}); });
+  await page.goto(host.url);
+  await page.locator('#run:not([disabled])').click();
+  await page.locator('[data-intro-back]').click();
+  await page.waitForFunction(() => document.querySelector('#run-output').textContent.trim());
+  await page.click('#app-status-open');
+  await page.locator('#settings-theme').getByRole('radio', {name: 'Dark', exact: true}).check();
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
+  assert.deepEqual(errors, []);
+});

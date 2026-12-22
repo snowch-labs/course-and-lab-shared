@@ -434,3 +434,41 @@ test('starting from the runner panel keeps the focus in it, and Escape returns t
   await page.keyboard.press('Escape');
   assert.equal(await focus(), 'code-runner-open');
 });
+
+// As a browser that blocks storage: naming it throws, before any call on it.
+const blockStorage = page => page.addInitScript(() => {
+  // The runtime's own frame is not under test: it keeps its storage.
+  if (window !== top) return localStorage.setItem('fake-runtime-mode', 'keep');
+  for (const name of ['localStorage', 'sessionStorage', 'indexedDB', 'caches'])
+    Object.defineProperty(window, name, {configurable: true, get() { throw new DOMException('The operation is insecure.', 'SecurityError'); }});
+});
+
+test('with browser storage blocked every part mounts and works for the visit', {skip}, async t => {
+  const page = await open(t, {colorScheme: 'light', viewport: {width: 390, height: 740}});
+  const errors = [];
+  page.on('pageerror', error => errors.push(String(error)));
+  await blockStorage(page);
+  await page.goto(await serve(t) + '?compiler');
+  assert.equal(await page.evaluate(() => { try { return localStorage && 'open'; } catch (error) { return error.name; } }), 'SecurityError');
+  // The runner, its introduction and a build.
+  await page.click('#build');
+  await page.waitForSelector('#code-runner-intro-dialog[open]');
+  assert.equal(await page.isVisible('#runner-intro-warnings'), true);
+  await page.click('[data-intro-back]');
+  await page.waitForFunction(() => /ran:/.test(document.querySelector('#build-output').textContent));
+  // The header: runner, sources, manuals and the gear.
+  for (const selector of ['#code-runner-open', '#header-source-link', '#app-status-open', '#manuals-open'])
+    assert.equal(await page.locator(selector).first().isVisible(), true, selector);
+  // The offer in the lesson can be answered.
+  await page.click('.runtime-offer [data-offer-later]');
+  // Settings: the theme, the course's choice, and the Linux part with its save.
+  await page.click('#app-status-open');
+  await page.locator('#settings-theme').getByRole('radio', {name: 'Dark', exact: true}).check();
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
+  await page.locator('#settings-compiler').getByRole('radio', {name: 'TinyCC'}).click();
+  assert.match(await page.textContent('#settings-compiler'), /did not keep this choice/);
+  await page.waitForFunction(() => { const save = document.querySelector('#runtime-save'); return save && !save.hidden && !save.disabled; });
+  await page.click('#runtime-save');
+  await page.waitForFunction(() => /every file was checked/.test(document.querySelector('#runtime-offline-status').textContent));
+  assert.deepEqual(errors, []);
+});

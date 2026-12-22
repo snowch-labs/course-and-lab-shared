@@ -344,6 +344,12 @@ export function sameRuntime(base, other) {
   }
 }
 
+// The browser's storage, or null. Where the learner blocks storage, even
+// reading globalThis.localStorage throws.
+function browserStorage() {
+  try { return globalThis.localStorage ?? null; } catch { return null; }
+}
+
 // Mount the runtime section in App status.
 // runtime: a function that returns openRuntimeFrame's object (or a promise
 //   of it). It is called only when the panel opens, the learner saves, a
@@ -373,7 +379,7 @@ export function sameRuntime(base, other) {
 export function mountRuntimeOffline({runtime, label, bytes = null, report, archive = null, sources = '.runtime-sources', labels = {},
   dialog = '#app-status-dialog', after = '#course-status', control = '#app-status-open', text: custom = {},
   appId = 'course', stop = null, course = null, offerAfter = '[data-offline-offer-after]',
-  storage = globalThis.localStorage ?? null, online = () => globalThis.navigator?.onLine !== false,
+  storage = browserStorage(), online = () => globalThis.navigator?.onLine !== false,
   frameMs = 65_000, waitMs = 10_000, slowMs = 300_000, checkMs = 3000, stallMs = 30_000, document: doc = globalThis.document} = {}) {
   const text = {...defaultRuntimeText, ...custom, saved: {...defaultRuntimeText.saved, ...custom.saved},
     status: {...defaultRuntimeText.status, ...custom.status}};

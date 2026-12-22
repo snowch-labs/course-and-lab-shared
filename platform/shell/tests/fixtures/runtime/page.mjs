@@ -10,6 +10,8 @@ import {mountSettingsChoice} from './settings-choice.mjs';
 import {mountSlowBuildOffer} from './slow-build-offer.mjs';
 import {mountManuals} from './manuals.mjs';
 
+// Browser storage may be blocked, and then even naming it throws.
+const kept = name => { try { return localStorage.getItem(name); } catch { return null; } };
 let opened = null;
 const pinned = readRuntimePin(new URL('runtime.json', import.meta.url).href);
 const runtime = () => opened ??= pinned.then(pin => openRuntimeFrame(pin.runtime_url));
@@ -109,7 +111,7 @@ offline = runtimeTest.offline = mountRuntimeOffline({
     },
   },
   // Short waits, for the tests in which the frame never answers.
-  ...(localStorage.getItem('test-wait') ? {waitMs: 400, checkMs: 400, stallMs: 400} : {}),
+  ...(kept('test-wait') ? {waitMs: 400, checkMs: 400, stallMs: 400} : {}),
   label: 'runtime-demo v0.0.1',
   bytes: 316_500_000,
   report: new URL('report', import.meta.url).href,
@@ -128,10 +130,10 @@ mountHeaderControls({
 // offer to switch after slow builds. The tests report the times of builds.
 if (location.search.includes('compiler')) {
   const KEY = 'runtime-test:compiler';
-  const chosen = () => localStorage.getItem(KEY) === 'tinycc' ? 'tinycc' : 'gcc';
+  const chosen = () => kept(KEY) === 'tinycc' ? 'tinycc' : 'gcc';
   const choose = value => {
     if (runtimeTest.refuse) return false;
-    if (value === 'tinycc') localStorage.setItem(KEY, value); else localStorage.removeItem(KEY);
+    try { if (value === 'tinycc') localStorage.setItem(KEY, value); else localStorage.removeItem(KEY); } catch { return false; }
   };
   runtimeTest.compiler = mountSettingsChoice({id: 'compiler', label: 'Compiler', value: chosen(), onChange: choose,
     options: [
