@@ -699,6 +699,48 @@ visit. A question that is too easy teaches the learner to skip.
   Feedback is announced once. The collapsed box is a native disclosure.
   Every target is at least 44 px.
 
+### Programs that ask for input
+
+**Proposed.** The owner has not decided these rules yet. They apply to a
+lesson whose program reads what the learner types.
+
+- **Type while it runs.** The learner types when the program asks, as in
+  a terminal. A box of input filled in before the run is not a
+  substitute: it hides the question and the waiting.
+- **One field, under the question.** The field sits directly under the
+  output and has a visible label. What the learner types appears in the
+  output, on the line of the question, marked by more than colour. The
+  field stays in place and keeps the focus from one question to the
+  next, so a phone's keyboard stays open.
+- **Say that it is waiting.** When the program waits, the status says so
+  and a screen reader also hears the question. A question without a
+  newline appears before the program waits, and the code needs no
+  `fflush` for that.
+- **Waiting is not running.** The time limit counts only the time the
+  program runs. Stop ends the program and leaves Linux and the last
+  build ready to run again.
+- **Letters can always be typed.** A lesson that asks for a number may
+  open the number keyboard, with a button beside it for letters. A
+  learner must be able to type a wrong answer.
+- **Values stay in the code unless typing is the point.** A prediction
+  has one answer. The value is in the program, or the question says what
+  is typed.
+- **The page types the inputs of a fix step.** What the learner typed
+  never decides the result. The check runs the program with several sets
+  of input: an ordinary value, each limit, and the first value outside
+  each limit that the goal mentions. It types a wrong word only if the
+  lesson has taught what to do with one. Each set has one right answer
+  that the goal states, and ends the program without running out of
+  input, unless the lesson teaches the end of input.
+- **Compare each answer where it is due.** The check types a line only
+  when the program waits, and compares what the program shows before and
+  after each line. One set that differs fails the check. The result
+  shows what was typed, what the program showed and what it should show,
+  so the learner can type the same.
+- **Prove the check.** Test each fix step with at least three correct
+  fixes written in different ways, and with wrong ones that pass some of
+  the sets.
+
 ## Execution backend portability
 
 Changing the execution backend should not require changing the learner’s
