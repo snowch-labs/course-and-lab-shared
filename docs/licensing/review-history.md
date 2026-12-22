@@ -2418,7 +2418,7 @@ owner accepted that this ends the way back to the old site.
 - The plan of 2026-12-21 took source down with the binaries. That
   conflicts with the retirement policy, contract section 4 and
   `AGENTS.md`. Decision 50 now says that the bundles come down and the
-  release source stays. The owner's confirmation is awaited.
+  release source stays. The owner confirmed this on 2026-12-22.
 - The published notes of rc.6 and rc.7 invite people to "request source",
   with no time limit. While the source files stay public, the project
   can meet such a request.
@@ -2448,6 +2448,5 @@ release a required step, check the source files just before the removal,
 and record the review here. The reviewer has not read the fixed text.
 The review is not a legal opinion.
 
-**Pending.** The owner's confirmation that the source files stay, and the
-owner's answer on rc.9 to rc.11. The owner removes the files by hand
-after the merge.
+**Pending.** The owner's answer on rc.9 to rc.11. The owner removes the
+files by hand after the merge.

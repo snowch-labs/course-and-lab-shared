@@ -655,18 +655,18 @@ These stay:
 - The rc.1 and rc.2 source-only corrections.
 - The tags, release pages, notes, digests and attestations.
 
-Two points wait for the owner:
+One point is decided and one waits for the owner:
 
-- **Source.** The bundles come down and the release source stays. The
-  plan of 2026-12-21 said "binaries and source together", and contract
-  decision 50 has been corrected. The owner's confirmation of the
-  corrected wording is awaited. The rule above says source is never
+- **Source: decided.** The bundles come down and the release source
+  stays. The owner confirmed this on 2026-12-22. The plan of 2026-12-21
+  said "binaries and source together", and contract decision 50 has been
+  corrected. The rule above says source is never
   deleted, and `AGENTS.md` allows one exception, an incident. The review
   of PR #36, which would have removed both together, returned a hold for
   several reasons. It found that the licence texts themselves do not
   require keeping a version once its binaries are withdrawn everywhere.
   It also found that a later request for source could then not be met.
-- **rc.9, rc.10 and rc.11.** Decision 50 does not name them. They are
+- **rc.9, rc.10 and rc.11: open.** Decision 50 does not name them. They are
   superseded too, and their bundles stay up until the owner decides.
 
 **What remains owed after the bundles come down.** The project makes no

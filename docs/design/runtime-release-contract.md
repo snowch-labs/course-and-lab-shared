@@ -1800,8 +1800,8 @@ Later on 2026-12-21 the owner decided:
       The owner accepts the risk that someone else is using a hosted
       copy.
     - Correction of 2026-12-22: this said "binaries and source together".
-      The rule that release source stays has not changed. The owner's
-      confirmation of this wording is awaited (first open point below).
+      The rule that release source stays has not changed. The owner
+      confirmed on 2026-12-22 that the source files stay.
     - The switched course went live on 2026-12-22 on
       `runtime-linux-v0.2.0-rc.1`. The owner confirmed the same day that
       it works on a tablet and a phone, so the condition above is met.
@@ -1823,16 +1823,14 @@ Later on 2026-12-21 the owner decided:
 
 #### Open
 
-Two points about decision 50 wait for the owner:
+One point about decision 50 waits for the owner: whether RC.9, RC.10 and
+RC.11 are retired too. Decision 50 does not name them.
 
-1. The wording of decision 50 on source. It now says that the bundles
-   come down and the release source stays, as section 4 ("Coming down")
-   and the
-   [retirement policy](../licensing/decisions.md#retiring-superseded-versions)
-   say. This awaits the owner's confirmation. Until then the source
-   stays.
-2. Whether RC.9, RC.10 and RC.11 are retired too. Decision 50 does not
-   name them.
+The other point about decision 50, whether the release source stays, was
+closed on 2026-12-22. The owner confirmed that it does, as section 4
+("Coming down") and the
+[retirement policy](../licensing/decisions.md#retiring-superseded-versions)
+say.
 
 Decision 47 passed its licensing recheck on
 2026-12-21 (question 7 below). Decision 48, the licence text exception,
