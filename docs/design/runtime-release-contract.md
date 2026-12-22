@@ -1919,9 +1919,6 @@ On 2026-12-22 the owner decided, for `runtime-riscv`:
     wording: the source of the guest system is covered, not only the
     emulator's; the owner of faults may be a role or team; and the groups of
     instructions that must be tested are named.
-
-These two are proposed. They need the owner's yes before this text merges:
-
 53. Each runtime has its own list of source files and its own list of build
     hosts, both kept in its repository and reviewed. This widens decisions
     24, 25 and 45. `runtime-riscv` carries each publisher's archive
@@ -1932,7 +1929,8 @@ These two are proposed. They need the owner's yes before this text merges:
     `bellard.org`. Every file is checked by its pinned SHA-256.
 54. A runtime whose snapshot comes out the same each time does not keep a
     capture artifact. The licensing review checks the bytes with a stated
-    SHA-256, and the release workflow makes them again and compares.
+    SHA-256. The release workflow makes them again from source, compares,
+    and stops before anything is attested or published if one differs.
     Decisions 34, 35, 39 and 40 then have nothing to act on.
 
 #### Open

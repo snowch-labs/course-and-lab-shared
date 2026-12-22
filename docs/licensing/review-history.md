@@ -2672,7 +2672,9 @@ source file or site changes with it.
   files, to combine GCC's objects with the programs. BusyBox needs this,
   because it is GPL version 2 only. Decision 44, which also leaves GCC's
   source out, still covers `runtime-linux` only.
-- Decisions 53 and 54 are proposals. The owner has not decided them.
+- The owner accepted decisions 53 (each runtime keeps its own list of source
+  files and build hosts) and 54 (a saved machine that always comes out the
+  same is built again and compared at release) on 2026-12-22.
 
 **Checks.** The conformance check passes. The licence table was taken from
 `release/components.json` in `runtime-riscv` pull request 4, which is not
@@ -2691,5 +2693,4 @@ It is careful reading, not a legal opinion.
 - The rules must allow the second emulator before the RISC-V course goes
   public. The runtime release may come first.
 
-**Pending.** The owner's answer on decisions 53 and 54, and a licensing check
-of the wording changed after `6be9693`.
+**Pending.** A licensing check of the wording changed after `6be9693`.
