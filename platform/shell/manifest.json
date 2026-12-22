@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "0a1b61ae47bd2cbaeb1a1b7e14ac80e651b7d49711c1b71c40453a1ae17f2a46",
+      "sha256": "af6a8bd26579b0bf23d3bb9eba2117ed275049616d01b7d2184293d17420eecb",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -69,7 +69,7 @@
     "demo/demo-worker.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "464eb1db6403c4a317e5ffcd01dc9a3a6e82b32e346cca48d0c5f49cbaea05a1",
+      "sha256": "0c3d7662b687156c7929717a0c27424500a98c1bfc15dbf3c88bd0bcad397386",
       "how": "NEW: protocol-compatible demo worker (print, sleep, fail, crash, missing-runtime)."
     },
     "demo/index.html": {
@@ -159,7 +159,7 @@
     "src/code-runner-host.mjs": {
       "kind": "extracted",
       "source": "src/code-runner-host.mjs",
-      "sha256": "78310b3be836adc7d03290136fb5955b516b944dde71d0f80f2ce0b90944209f",
+      "sha256": "38070e3bf6b6cb759af8d7348f18e89993723e8da1c83aabebebd47ddecc0c64",
       "sourceSha256": "794f9cf8e7fd180f0212beabe254ce3d357e024b862ad2fbeee235882b5fda14",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -423,7 +423,7 @@
     "tests/header-and-intro.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "b9076a697c11376915a8ac81d36d5763e3c3f2e702d08529986f041d777eaae9",
+      "sha256": "69d22384366b8e9a13bef37f02f4b4d2e57f60cc84d94e51d6506f3c18418fa6",
       "how": "NEW: browser tests of the one-row header and the first-start introduction (phases, failure, source links) on the runtime fixture."
     },
     "tests/header-controls.cjs": {
@@ -465,7 +465,7 @@
     "tests/runtime-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "db7d3696cc060590e8cd8d9e8483d4843f1c31d83c9081c0f8781bbda0a82395",
+      "sha256": "86d063fdd950cca4730be48148f73779ae7a9a1cbbb666b72a575926f3331e77",
       "how": "NEW: browser journeys for a two-lesson course on a fake runtime frame."
     },
     "tests/runtime-frame.test.mjs": {

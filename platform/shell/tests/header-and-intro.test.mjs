@@ -11,6 +11,7 @@ import {createServer} from 'node:http';
 import {mkdir, readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {introPhase} from '../src/code-runner-host.mjs';
 
 const require = createRequire(import.meta.url);
 let chromium;
@@ -116,6 +117,22 @@ test('text at twice the size moves the header down a row, never off the page', {
   assert.ok(found.at(-1).top > found[1].top + 40, 'the controls really are on two rows: ' + JSON.stringify(found));
 });
 
+test('large text moves the controls down before it squeezes the course name away', {skip}, async t => {
+  const page = await open(t, {viewport: {width: 900, height: 900}});
+  await page.route('**/course/', async route => {
+    const response = await route.fetch();
+    await route.fulfill({response, body: (await response.text()).replace('</span> Runtime course', '</span> A B C D E F G H I J K L M N O P')
+      .replace('font:16px/1.6', 'font:1rem/1.6')});
+  });
+  await page.goto(await serve(t));
+  await page.waitForSelector('#header-theme-toggle:not(:disabled)');
+  for (let scale = 100; scale <= 200; scale += 5) {
+    await page.evaluate(size => { document.documentElement.style.fontSize = size + '%'; }, scale);
+    const width = await page.evaluate(() => document.querySelector('header .brand').getBoundingClientRect().width / parseFloat(getComputedStyle(document.querySelector('header .brand')).fontSize));
+    assert.ok(width >= 4.99, `${scale}%: ${width} em`);
+  }
+});
+
 test('a home link without a mark keeps its name on a phone', {skip}, async t => {
   const page = await open(t, {viewport: {width: 390, height: 900}});
   await page.route('**/course/', async route => {
@@ -128,7 +145,8 @@ test('a home link without a mark keeps its name on a phone', {skip}, async t => 
 });
 
 // The shell keeps one row by itself: a longer name, a course with wide side
-// margins or none, and text a little larger than usual.
+// margins or none, and text a little larger than usual. The text sizes are
+// those of a published course, whose name is set larger than its text.
 for (const [name, margin, scale] of [['RISC-V Assembly Lab', 16, 100], ['RISC-V Assembly Lab', 24, 100], ['RISC-V Assembly Lab', 0, 100],
   ['RISC-V Assembly Lab', 16, 105], ['Embedded Linux Foundry', 16, 100]])
   test(`"${name}" keeps the header on one row from 320 to 900 px (margin ${margin} px, text ${scale}%)`, {skip}, async t => {
@@ -136,7 +154,8 @@ for (const [name, margin, scale] of [['RISC-V Assembly Lab', 16, 100], ['RISC-V 
     await page.route('**/course/', async route => {
       const response = await route.fetch();
       await route.fulfill({response, body: (await response.text()).replace('</span> Runtime course', '</span> ' + name)
-        .replace('padding:0 16px; color', `padding:0 ${margin}px; color`).replace(':root {', `:root { font-size:${scale}%;`)});
+        .replace('padding:0 16px; color', `padding:0 ${margin}px; color`).replace(':root {', `:root { font-size:${scale * 1.06}%;`)
+        .replace('color:inherit; font-weight:700;', 'color:inherit; font-size:1.18rem; letter-spacing:-.04em; font-weight:700;').replace('font:16px/1.6', 'font:1rem/1.6')});
     });
     await page.goto(await serve(t));
     await page.waitForSelector('#header-theme-toggle:not(:disabled)');
@@ -152,11 +171,26 @@ for (const [name, margin, scale] of [['RISC-V Assembly Lab', 16, 100], ['RISC-V 
       const [link, text] = await page.evaluate(() => ['.brand', '.lab-header-name'].map(part => document.querySelector('header ' + part).getBoundingClientRect().right));
       assert.ok(text <= link + 1, detail);
       if (width >= 480) assert.ok(found[0].labelled, detail);
+      // The labels leave this much for the name where they first appear.
+      if (width === 900) assert.ok(found[0].width >= 200, detail);
+      // At the usual text size nothing of these names is cut off.
+      if (width >= 480 && scale === 100) assert.equal(await page.evaluate(() => {
+        const node = document.querySelector('.lab-header-name');
+        return node.scrollHeight <= node.clientHeight + 1;
+      }), true, detail);
       assert.equal(await page.locator('header').getByRole('link', {name, exact: true}).count(), 1);
     }
   });
 
 // ---- The first-start introduction ----
+
+test('a preparation shows as starting whatever stage it reports, and an end without an outcome claims nothing', () => {
+  for (const state of ['starting', 'compiling', 'running']) {
+    assert.equal(introPhase({busy: true, state, job: {preparing: true}}), 'starting');
+    assert.equal(introPhase({busy: true, state, job: {preparing: false}}), {starting: 'starting', compiling: 'building', running: 'running'}[state]);
+  }
+  assert.equal(introPhase({busy: false, state: 'ready', job: null, outcome: 'finished'}), 'finished');
+});
 
 const intro = '#code-runner-intro-dialog';
 const frame = page => page.frames().find(item => item.url().endsWith('/frame.html'));
@@ -245,7 +279,7 @@ for (const [name, source, expected, text, mark] of [
   ['a run stopped at the time limit', 'outcome: timed-out', 'timed-out', 'Your program ran out of time and was stopped. Go back to the lesson to see why.', 'unavailable'],
   ['a compiler that is not available', 'outcome: no-compiler', 'no-compiler', 'Your program was not built. The compiler is not available. Go back to the lesson to see why.', 'unavailable'],
   ['a run the learner stopped', 'outcome: stopped', 'stopped', 'Stopped. Your code is kept. Go back to the lesson to run it again.', 'neutral'],
-  ['a program that does not build', 'not C', 'build-failed', 'Your program did not build. Go back to the lesson to read the compiler’s messages.', 'unavailable'],
+  ['a program that does not build', 'not C', 'build-failed', 'Your program did not build. Go back to the lesson to see why.', 'unavailable'],
   ['a program that stops with an error', 'abort', 'run-failed', 'The run ended with an error. Go back to the lesson to read it.', 'unavailable'],
 ]) test(`the introduction says so after ${name}`, {skip}, async t => {
   const page = await open(t);

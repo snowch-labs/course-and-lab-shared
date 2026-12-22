@@ -901,14 +901,14 @@ test('a click on Save while this tab looks for a save to carry on is not taken f
   await frame.evaluate(() => letGo());
   await frame.waitForFunction(() => calls.filter(call => call.cmd === 'usage').length === 2 && holding() === 1);
   assert.equal(await page.evaluate(async () => (await navigator.locks.query()).held.length), 1, 'resume() holds the lock');
-  await page.click('#app-status-open');
-  await page.click('#runtime-save');
   await page.evaluate(() => {
     globalThis.said = [];
     new MutationObserver(() => said.push(document.querySelector('#runtime-offline-status').textContent))
       .observe(document.querySelector('#runtime-offline-status'), {childList: true, characterData: true, subtree: true});
-    localStorage.removeItem('fake-hold');
   });
+  await page.click('#app-status-open');
+  await page.click('#runtime-save');
+  await page.evaluate(() => localStorage.removeItem('fake-hold'));
   await page.waitForTimeout(200);
   await frame.evaluate(() => { while (holding()) letGo(); });
   await page.waitForFunction(() => localStorage.getItem('fake-runtime-saved') === 'complete');

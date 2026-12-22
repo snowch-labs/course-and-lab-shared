@@ -27,7 +27,7 @@ export const defaultText={
     building:'Building your program…',
     running:'Running your program…',
     done:'Done. Go back to the lesson to see the output.',
-    'build-failed':'Your program did not build. Go back to the lesson to read the compiler’s messages.',
+    'build-failed':'Your program did not build. Go back to the lesson to see why.',
     'program-failed':'Your program ran and ended with an error. Go back to the lesson to see it.',
     'timed-out':'Your program ran out of time and was stopped. Go back to the lesson to see why.',
     'no-compiler':'Your program was not built. The compiler is not available. Go back to the lesson to see why.',
