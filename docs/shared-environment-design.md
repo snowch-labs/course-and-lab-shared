@@ -283,8 +283,12 @@ whether it came from the header or from Run.
   click does not close it, and it never expires.
 - Dismissal is stored in browser storage, so Start, then Ready, then Run does
   not show it again. A run queued during preparation does not show it again.
-- Its text explains preparation while preparing, the next step when ready
-  after a header start, and points to the result after a run.
+- Its first line says what the runner is doing now, from the runner's own
+  state: starting, building or running. How a run ended comes from the
+  course's reply. Without that it says only "Finished". After a header
+  start it gives the next step. After a run it points to the lesson. The
+  [header and controls design](header-and-controls.md#first-start-introduction)
+  lists the phases.
 - Keyboard focus returns to the control that started it. See the known
   limitation in the [header and controls design](header-and-controls.md#known-limitations).
 

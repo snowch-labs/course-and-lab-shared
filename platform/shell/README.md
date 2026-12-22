@@ -35,7 +35,7 @@ Designs:
 | `src/*.css` | Styles for the above; a course supplies the colour tokens |
 | `presets/cuda-python-lab.mjs` | The configuration that reproduces CUDA Python Lab |
 | `demo/` | A three-lesson hash-routed demo course used by the browser tests |
-| `tests/` | Unit and browser tests; `header-controls.cjs` is the source course's served-site check |
+| `tests/` | Unit and browser tests; `header-and-intro.test.mjs` covers the one-row header and the first-start introduction; `header-controls.cjs` is the source course's served-site check |
 | `scripts/manifest.mjs` | Checks `manifest.json` and audits it against clones |
 | `licenses/NOTICES.md` | Copyright and licences |
 
@@ -69,7 +69,7 @@ is in the preset.
 
 | Section | Used by | Main options |
 | --- | --- | --- |
-| `runner` | `mountCodeRunner` | `createBackend` (required), `save`, `embedded`, `globalName`, `headerTargets`, `editorSelector`, `runLabel`, `introVersion`, `keys`, `stripParams`, `timeoutMs`, `messages`, `text` |
+| `runner` | `mountCodeRunner` | `createBackend` (required), `save`, `embedded`, `globalName`, `headerTargets`, `editorSelector`, `runLabel`, `introVersion`, `keys`, `sources`, `stripParams`, `timeoutMs`, `messages`, `text` |
 | `appStatus` | `mountAppStatus` | `baseMeta`, `releaseMeta`, `downloadParam`, `header`, `text` |
 | `restart` | `createRestartParticipant` | `stripParams`, `snapshot` (`lock`, `details`, `controls`, `restoreSkip`), `text` |
 | `offline` | `buildOffline` | `entryModule`, `insertBefore`, `baseMeta`, `releaseMeta`, `releaseParam`, `downloadParam`, `recoveryPage` (`lang`, `themeKey`, `subtitle`), `text` |
@@ -101,6 +101,105 @@ The router dispatches the lesson-change event (`appId` followed by
 `:lesson-changed`) on every route change. A lesson attaches to the runner with
 `configure`, `execute` and `detach`, as `demo/app.mjs` shows.
 
+### The first-start introduction
+
+The dialog's first line says what the runner is doing. The shell works the
+phase out from the runner's state, and the end of a run from what the course's
+reply says ([How a run ended](#how-a-run-ended)). A course's own words go in
+`text.introStatus`:
+
+| Key | Shown when | Source of the phase |
+| --- | --- | --- |
+| `starting` | A run is waiting for the environment to start | `runner.state` is `starting` |
+| `preparing(mode)` | The learner pressed Start in the header | The job is a preparation |
+| `building` | The program is being built | A stage with phase `compiling` |
+| `running` | The program is running | A stage with phase `running` |
+| `done` | The run was a success | The reply's `outcome` |
+| `program-failed` | The program ended with an error or a signal | The reply's `outcome` |
+| `timed-out` | The program was stopped at the course's time limit | The reply's `outcome` |
+| `no-compiler` | Nothing was built, because there is no compiler | The reply's `outcome` |
+| `build-failed` | The program did not build | The reply's `outcome`, or `compileError` |
+| `finished` | The run ended and the reply does not say how | A reply without an `outcome` or an error |
+| `run-failed` | The run ended with an error and the reply does not say which | `programError` without an `outcome` |
+| `start-failed` | The environment could not start | A failure before the program could run |
+| `failed` | The environment stopped during the run | Any later failure or time limit |
+| `stopped` | The run was cancelled | The runner was released, or the reply's `outcome` |
+| `prepared` | Ready after Start in the header | The preparation ended |
+
+The default words are in `defaultText.introStatus` in
+`src/code-runner-host.mjs`. The dialog passes on the backend's phases, so a
+backend must name them: `stage('Compiling…', 'compiling')`. `runner.outcome`
+holds how the last start or run ended. A lesson preparation's own stage text
+is shown as it is.
+
+`introStatus` replaces the earlier `introPreparing`, `introRunning`,
+`introReady` and `introAfterRun`. The shell ignores those now and names them in
+a console warning, so a course moves its words over when it updates.
+
+The status stays in view while the text scrolls. The buttons and the source
+line do too where they fit under it, which the shell measures.
+
+#### How a run ended
+
+The shell cannot tell a crash from a success: the exit status and the time
+limit belong to the course. So the final reply of a run says it, in `outcome`:
+
+| `outcome` | Send it when |
+| --- | --- |
+| `done` | The program was built, ran and ended with status 0 |
+| `program-failed` | It ran and ended with another status or a signal |
+| `timed-out` | It ran and the course stopped it at its time limit |
+| `build-failed` | The compiler refused it, or did not finish |
+| `no-compiler` | Nothing was built, because the compiler is not available |
+| `stopped` | The learner cancelled the build or the run |
+
+```js
+return {...result, outcome: result.expired ? 'timed-out' : result.status ? 'program-failed' : 'done'};
+```
+
+- Without `outcome` the dialog says "Finished. Go back to the lesson to see
+  the result." with a neutral mark. It never claims a success that the course
+  did not claim. An unknown value counts as missing and gives a console
+  warning.
+- `done` does not count in a reply that also has `compileError` or `error`.
+- The field changes the dialog, `runner.outcome` and one more thing: a reply
+  with `build-failed`, `no-compiler` or `stopped` is not counted as a run, so
+  the panel shows no run time for it. The lesson still gets the whole reply.
+- `replyOutcomes` in `src/code-runner.mjs` lists the values.
+
+**Source and licences.** Pass `sources: true` to show the links of the page's
+`#source-and-licences` block in the dialog, in one line that is closed by
+default. `sources: {block, labels}` names another block, or gives labels by
+file name:
+
+```js
+sources: {labels: {'complete-corresponding-source.tar.gz': 'Complete source for the Linux system'}},
+```
+
+- A label comes from `labels`, else from `data-label` on the block's own
+  link. The file name follows it in brackets. With neither, the link keeps the
+  block's own text, so a block that already reads "Complete source for the
+  Linux system (complete-corresponding-source.tar.gz)" needs no option. The
+  shell never makes up a label.
+- Addresses are copied unchanged. Links inside a `hidden` element are left out.
+- The shell handles Tab for the actions, the line and its open links. A course
+  that built this list itself deletes that code, or the links show twice.
+- If the page has no such links, `mountCodeRunner` throws and no runner is
+  mounted.
+
+### The header's one row
+
+`mountHeaderControls` and `app-status.css` keep the header on one row from
+320 px. A course's header needs a home link (`.brand` or `data-home`) with a
+mark (an image or an `aria-hidden="true"` element) and the name as text, and
+`data-subtitle` on the subtitle. The controls sit in one `nav` or
+`.header-actions` element. Pass `brandSelector` for another home link, or
+`null` to leave it alone. A long name takes two lines and is then cut short on
+screen; the whole name stays in the link for a screen reader. Below 640 px the
+shell gives the header 8 px side margins, whatever the course's are. At 320 px,
+five controls leave about 49 px for the mark. Check a course at 320 px with
+`tests/header-controls.cjs`.
+
 ## Backends
 
 `createBackend` is a factory that returns a port: an object with
@@ -120,7 +219,7 @@ the manager assigns. A dedicated Worker is a port.
 | --- | --- | --- |
 | `restore(context)` | One of the two | Start from a snapshot; used when present |
 | `boot(context)` | One of the two | Cold start |
-| `exec(request, context)` | Yes | Resolve with the final reply fields; reject only for an infrastructure failure |
+| `exec(request, context)` | Yes | Resolve with the final reply fields, `outcome` included ([How a run ended](#how-a-run-ended)); reject only for an infrastructure failure |
 | `destroy()` | Yes | Release the machine; called at most once |
 | `memoryBytes()` | No | Current allocation in bytes, or null |
 

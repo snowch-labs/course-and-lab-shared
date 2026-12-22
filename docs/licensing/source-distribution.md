@@ -20,7 +20,8 @@ without booting or signing in. Place them as the
 [runtime release contract](../design/runtime-release-contract.md#its-own-html)
 places a runtime's links: once per page in a source block headed
 "Source and licences", with a link to that block beside the control
-that starts Linux, and in the first-start introduction. A lesson's
+that starts Linux, and in one line, closed by default, in the
+first-start introduction (decision 47, as amended). A lesson's
 Build and run needs no block or link of its own. Once its licensing
 recheck is done, the block is one line, closed by default, as the
 contract describes (decision 47).

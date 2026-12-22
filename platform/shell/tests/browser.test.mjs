@@ -98,7 +98,7 @@ test('header Start prepares without running; the introduction appears once; Run 
   const intro = page.locator('#code-runner-intro-dialog');
   await page.waitForFunction(() => document.querySelector('#code-runner-intro-dialog').open);
   assert.ok(await intro.evaluate(node => node.matches(':modal')), 'native modal introduction');
-  assert.match(await intro.locator('[data-intro-status]').textContent(), /Preparing the tools|ready/);
+  assert.match(await intro.locator('[data-intro-status]').textContent(), /^The code runner is starting\. This does not run your program\.$|ready/);
   await page.waitForFunction(() => window.shellDemoCodeRunner.state === 'ready');
   assert.equal(await intro.locator('[data-intro-status]').textContent(), 'The runner is ready. Choose Back to lesson, then Run in an editor.');
   let state = await runner(page);
@@ -275,7 +275,7 @@ test(`save offline copy, reload with the host refused, staged update and two-tab
   await context.close();
 });
 
-test('header at 360 px and desktop, light and dark: labels, 48 px targets, no overflow; screenshots', {skip, timeout: 120000}, async t => {
+test('header at 360 px and desktop, light and dark: labels, full targets, no overflow; screenshots', {skip, timeout: 120000}, async t => {
   const {directory} = await demo(t), server = await serve(t);server.use(join(directory, 'a'));
   await mkdir(evidence, {recursive: true});
   const browser = await launch(t);
@@ -288,9 +288,11 @@ test('header at 360 px and desktop, light and dark: labels, 48 px targets, no ov
     assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), theme);
     for (const [selector, label] of [['#code-runner-open', 'Code runner'], ['#manuals-open', 'Manuals'], ['#app-status-open', 'Offline'], ['#theme', 'Theme']]) {
       const control = page.locator(selector), box = await control.boundingBox();
-      assert.ok(box.width >= 48 && box.height >= 48, `${selector} is at least 48 px`);
+      assert.ok(box.width >= (width < 900 ? 44 : 48) && box.height >= 48, `${selector} is a full target`);
       assert.equal((await control.locator('.lab-header-label,.lab-runner-label').textContent()).trim(), label);
-      assert.ok(await control.locator('.lab-header-label,.lab-runner-label').isVisible());
+      const text = await control.locator('.lab-header-label,.lab-runner-label').boundingBox();
+      assert.equal(text.width > 1, width >= 900, 'labels show from 900 px; below that the name and tooltip carry them');
+      assert.match(await control.getAttribute('title'), label === 'Theme' ? /theme$/ : RegExp(label === 'Offline' ? 'offline' : label));
     }
     assert.equal(await page.locator('#theme').getAttribute('aria-label'), `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no horizontal page scrolling');
@@ -393,7 +395,7 @@ test('Manuals: absent without references; follows the hash route; keyboard open 
   assert.deepEqual(errors, []);
 });
 
-test('Manuals at 360 px and desktop, light and dark: panel fits, controls wrap; screenshots', {skip, timeout: 120000}, async t => {
+test('Manuals at 360 px and desktop, light and dark: panel fits; screenshots', {skip, timeout: 120000}, async t => {
   const {directory} = await demo(t), server = await serve(t);server.use(join(directory, 'a'));
   await mkdir(evidence, {recursive: true});
   const browser = await launch(t);

@@ -9,7 +9,8 @@
 // crash-idle (rc2, and Linux stops by itself just after a build, with only
 // the event), keep (rc2 with keep as you go: usage, keep, sets and other
 // versions, kept in localStorage "fake-keep-state"). Two more settings, read
-// at each command: "fake-hang" names commands, joined by commas, that never
+// at each command: "fake-hold" names commands that wait until the test calls
+// letGo() in this frame, once for each; "fake-hang" names commands, joined by commas, that never
 // answer; "fake-site" set to unreachable, unlisted or
 // suspended changes the status reply.
 const mode = localStorage.getItem('fake-runtime-mode') || '';
@@ -18,6 +19,10 @@ const counts = globalThis.counts = {start: 0, stop: 0, run: 0, save: 0};
 let running = false;
 const saved = () => localStorage.getItem('fake-runtime-saved') || 'none';
 const hangs = cmd => (localStorage.getItem('fake-hang') || '').split(',').includes(cmd);
+const holds = cmd => (localStorage.getItem('fake-hold') || '').split(',').includes(cmd);
+const held = [];
+globalThis.letGo = () => held.shift()();
+globalThis.holding = () => held.length;
 const site = () => localStorage.getItem('fake-site');
 const refused = (code, message) => Object.assign(new Error(message), {code});
 const ports = new Set();
@@ -135,6 +140,7 @@ addEventListener('message', event => {
     if (!Object.hasOwn(handlers, cmd)) return port.postMessage({id, ok: false, code: 'unknown', error: 'Unknown command'});
     calls.push({cmd, args: args ?? null, running});
     if (hangs(cmd)) return;
+    if (holds(cmd)) await new Promise(resolve => { held.push(resolve); });
     try {
       port.postMessage({id, ok: true, result: await handlers[cmd](args || {}, (done, total) => port.postMessage({id, progress: [done, total]}))});
     } catch (error) {

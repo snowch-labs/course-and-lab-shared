@@ -43,7 +43,7 @@ export const icon = (name) =>
   `<svg data-symbol="${name}" width="24" height="24" viewBox="${symbols[name].viewBox}" aria-hidden="true" focusable="false">${symbols[name].body}</svg>`;
 // Shared status overlay: Pico's 15px bottom-right badge. Glyph, not colour
 // alone, communicates the state. Update remains distinct from offline readiness.
-const badgeGlyph = {
+export const badgeGlyph = {
   saved: icon("check"),
   ready: icon("check"),
   busy: '<svg viewBox="0 0 12 12"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10.5 6A4.5 4.5 0 1 1 6 1.5"/></svg>',
@@ -69,12 +69,17 @@ const defaultText = {
 /** The course's own header link to its Source and licences block. It stays a
  *  plain link with its own text; this adds the icon and the control styling. */
 const SOURCES = "header a[data-source-link]";
+/** The home link: a mark (an element with aria-hidden="true", or an image) and
+ *  the course name as text. On a phone the name may leave the screen and stay
+ *  as the link's accessible name. Without a mark the name always shows. */
+const BRAND = "header .brand, header [data-home]";
 /** Decorate existing controls; their handlers, storage and verified state stay native. */
 export function mountHeaderControls({
   statusOnly = false,
   baseMeta = "gpu-base",
   runnerSelector = "#code-runner-open,#runner-open",
   sourcesSelector = SOURCES,
+  brandSelector = BRAND,
   text: custom = {},
 } = {}) {
   const text = { ...defaultText, ...custom };
@@ -263,7 +268,23 @@ export function mountHeaderControls({
     link.classList.add("lab-header-control", "lab-header-link");
     link.dataset.headerAction = "sources";
   }
+  function decorateBrand() {
+    const brand = brandSelector && header?.querySelector(brandSelector);
+    if (!brand || brand.dataset.headerBrand !== undefined) return;
+    const mark = brand.querySelector(':scope > :is([aria-hidden="true"], svg, img)');
+    const names = [...brand.childNodes].filter(
+      (node) => node !== mark && node.textContent.trim(),
+    );
+    brand.dataset.headerBrand = mark && names.length ? "mark" : "name";
+    if (!names.length) return;
+    // Not a span: a course may style its mark as ".brand > span".
+    const name = document.createElement("bdi");
+    name.className = "lab-header-name";
+    names[0].before(name);
+    for (const node of names) name.append(node);
+  }
   function render() {
+    decorateBrand();
     decorateRunner();
     decorateSources();
     decorate(

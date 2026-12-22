@@ -4,13 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Runtime frame test course</title>
+  <style>
+    /* The page tokens and header layout a course brings. */
+    :root { --page:#f7faf9; --paper:#fff; --ink:#193237; --muted:#536e71; --line:#d5e2e1; --accent:#146653; --on-accent:#fff; }
+    body { margin:0; padding:0 16px; color:var(--ink); background:var(--page); font:16px/1.6 system-ui, sans-serif; }
+    .site-header { display:flex; align-items:center; gap:4px 8px; padding:8px 0; border-bottom:1px solid var(--line); }
+    .brand { display:inline-flex; align-items:center; gap:10px; min-height:48px; color:inherit; font-weight:700; text-decoration:none; }
+    .brand > span { padding:2px 8px; border-radius:6px; background:var(--accent); color:var(--on-accent); font-family:monospace; }
+    .site-nav { display:flex; align-items:center; margin-left:auto; }
+  </style>
   <link rel="stylesheet" href="./code-runner.css">
   <link rel="stylesheet" href="./runtime-recovery.css">
   <link rel="stylesheet" href="./app-status.css">
+  <link rel="stylesheet" href="./manuals.css">
   <script type="module" src="./page.mjs"></script>
 </head>
 <body>
   <header class="site-header">
+    <a class="brand" href="#one"><span aria-hidden="true">R</span> Runtime course</a>
+    <small data-subtitle>A course on a runtime frame</small>
     <nav class="site-nav" aria-label="Course resources">
       <a href="#source-and-licences" id="header-source-link" data-source-link>Source and licences</a>
       <button type="button" id="app-status-open">App status <span id="app-status-summary">Online</span></button>
@@ -25,7 +37,7 @@
         <div class="runtime-sources" data-runtime="runtime-demo-v0.0.1">
           <p>Linux runs in runtime-demo v0.0.1.</p>
           <p class="source-links"><a href="./runtime-demo/v0.0.1/frame.html">Runtime notices, licences and build instructions</a></p>
-          <ul class="source-files"><li><a href="./source.tar.gz">source.tar.gz</a>, 12 bytes (0.0 KB). SHA-256 <code>4d48</code></li></ul>
+          <ul class="source-files"><li><a href="./source.tar.gz" data-label="Complete source for the demo system">source.tar.gz</a>, 12 bytes (0.0 KB). SHA-256 <code>4d48</code></li></ul>
           <p class="source-links"><a href="./release">runtime-demo v0.0.1 release and offline archive</a> <a href="./report">Report missing source or a licence concern</a></p>
         </div>
       </details>

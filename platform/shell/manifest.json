@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "8947948dcd0fc6447fc4cf605876b16497112d68eab83336c5718afe4a8d960e",
+      "sha256": "af6a8bd26579b0bf23d3bb9eba2117ed275049616d01b7d2184293d17420eecb",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -69,13 +69,13 @@
     "demo/demo-worker.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "464eb1db6403c4a317e5ffcd01dc9a3a6e82b32e346cca48d0c5f49cbaea05a1",
+      "sha256": "0c3d7662b687156c7929717a0c27424500a98c1bfc15dbf3c88bd0bcad397386",
       "how": "NEW: protocol-compatible demo worker (print, sleep, fail, crash, missing-runtime)."
     },
     "demo/index.html": {
       "kind": "new",
       "source": null,
-      "sha256": "812f6b4f3ea8cd2cb3b78d11d2b99cca745b65ac4df6d176c833e959afb73e06",
+      "sha256": "bf759be430479e30e17ffbf6a18f3bd55c1dc349810772dcce601ae214bfd7fc",
       "how": "NEW: demo page."
     },
     "demo/shell.config.mjs": {
@@ -99,7 +99,7 @@
     "demo/styles.css": {
       "kind": "new",
       "source": null,
-      "sha256": "2b5402a2ae7e525943922d96b0681bd8d752f2e401ccfb2bb184c838fee5675d",
+      "sha256": "f5f937b8b169c46911ae171bcc4ba7d738d2103483298fb38dded64d911e3180",
       "how": "NEW: demo page styles and tokens."
     },
     "licenses/NOTICES.md": {
@@ -111,13 +111,13 @@
     "package.json": {
       "kind": "new",
       "source": null,
-      "sha256": "3758b7a89f5b9be57403350d524150a4b96a0511607812dcf6ee9c8ca33557a1",
+      "sha256": "9b4f70699bc4133d8a6a9cb0649a2bc6180c069975e81cceb216d7313068ff87",
       "how": "Package metadata for @lab-platform/shell 0.1.0; no dependencies."
     },
     "presets/cuda-python-lab.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "db82986b7126bc222e958e95c9f0230ce9530a04699323830f68921cefd4c46a",
+      "sha256": "70269d18404518b6f012258cd8729461f1983d67c63a8ec508da609894e4c64a",
       "how": "NEW: the configuration that reproduces cuda-python-lab: its names, keys, global, introduction version, embedded test, CUDA text and snapshot exclusions."
     },
     "scripts/manifest.mjs": {
@@ -129,11 +129,11 @@
     "src/app-status.css": {
       "kind": "extracted",
       "source": "src/app-status.css",
-      "sha256": "6c1a3e979e9728d50095880d29579db38dc77fd3c5ce51a38ba75efe080b9e55",
+      "sha256": "c0a471430684289e3ce6c79759686f05b97f21196f4106b16531ac612974d65b",
       "sourceSha256": "f7cb1f9dc5b33bda9f4cdb48464fb3d23921838cfe9a3f79a0f03b63d2925386",
       "identicalToSource": false,
       "identicalAtMainHead": true,
-      "how": "Removed the unused .restore-notice rule and two course-selector rules (.site-nav #code-runner-open, .site-nav #theme); a course keeps those in its own CSS. The control rules also cover a header link with .lab-header-control, for a course's Source and licences link, which shows no underline."
+      "how": "Removed the unused .restore-notice rule and two course-selector rules (.site-nav #code-runner-open, .site-nav #theme); a course keeps those in its own CSS. The control rules also cover a header link with .lab-header-control, for a course's Source and licences link, which shows no underline. Added since: the header is one row from 320 px."
     },
     "src/backends.mjs": {
       "kind": "new",
@@ -159,11 +159,11 @@
     "src/code-runner-host.mjs": {
       "kind": "extracted",
       "source": "src/code-runner-host.mjs",
-      "sha256": "6a1ca2502587e8260e188d817deffde6db4ff012e7929b955db4101f28d0ecd7",
+      "sha256": "d116ed88d47b1a42d3671176d660f9be5a88d0c7b66ef1602e6cd524904cdd8b",
       "sourceSha256": "794f9cf8e7fd180f0212beabe254ce3d357e024b862ad2fbeee235882b5fda14",
       "identicalToSource": false,
       "identicalAtMainHead": true,
-      "how": "Wrapped as mountCodeRunner({...}); app id, backend factory, save hook, embedded test, global name, header targets, editor selector, Run label, introduction version, storage keys, URL parameters, timeout, messages and all panel and introduction text become configuration. Defaults are course-neutral; the course strings are in presets/cuda-python-lab.mjs. Local helper text() renamed put(). Show machine preparation progress in the introduction and status announcement."
+      "how": "Wrapped as mountCodeRunner({...}); app id, backend factory, save hook, embedded test, global name, header targets, editor selector, Run label, introduction version, storage keys, URL parameters, timeout, messages and all panel and introduction text become configuration. Defaults are course-neutral; the course strings are in presets/cuda-python-lab.mjs. Local helper text() renamed put(). Show machine preparation progress in the introduction and status announcement. Added since: the introduction's status line by phase, and the closed source links (sources option)."
     },
     "src/code-runner-settings.mjs": {
       "kind": "extracted",
@@ -177,7 +177,7 @@
     "src/code-runner.css": {
       "kind": "extracted",
       "source": "src/code-runner.css",
-      "sha256": "93d0f3d6fcef13fadd3e37ea4ce375d93d2ab8ecbfdd36776d35760b86769caf",
+      "sha256": "864671730b40c4ac094c5936162dd00456a710b655972b716afa985326d2f9d2",
       "sourceSha256": "0ede553128771602a3d00de37cd5588073ba5cde5fab33163a226e3c382e8ef0",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -186,11 +186,11 @@
     "src/code-runner.mjs": {
       "kind": "extracted",
       "source": "src/code-runner.mjs",
-      "sha256": "7af6a4f6cec75dcb64630d96901d40129642523eacde87bbe5e5a13fbbee8103",
+      "sha256": "7b7815fd8e93da9ea747f4ea1861139c2fce9f5249c59cfa67e1a91b0d3c5db6",
       "sourceSha256": "7ac9f26b366a057fba43e7cfbd67c730263b494b809fc0345c027077bb556b84",
       "identicalToSource": false,
       "identicalAtMainHead": true,
-      "how": "Added the createBackend option (makeWorker still accepted) and a messages table; the time-limit text is derived from timeoutMs. The Python-specific prepared message moved to the preset. Select a recipe without booting and prioritise a queued Run over background preparation. Guard against stale callbacks, expired machines and shutdown races."
+      "how": "Added the createBackend option (makeWorker still accepted) and a messages table; the time-limit text is derived from timeoutMs. The Python-specific prepared message moved to the preset. Select a recipe without booting and prioritise a queued Run over background preparation. Guard against stale callbacks, expired machines and shutdown races. Added since: outcome, how the last start or run ended."
     },
     "src/config.mjs": {
       "kind": "new",
@@ -222,11 +222,11 @@
     "src/header-controls.mjs": {
       "kind": "extracted",
       "source": "src/header-controls.mjs",
-      "sha256": "1ddbcd00053597146dafb789a394607a02f9a6b86b9675db66f50d5ec55b9fe0",
+      "sha256": "73f115952cc648205577db240785f240cb7df558da2a872c20c9bf8465a4718f",
       "sourceSha256": "dc5ee90140da14e6fed3b02ed92b9d8ad43fb808732339f4a2c8a6959a034ead",
       "identicalToSource": false,
       "identicalAtMainHead": true,
-      "how": "Wrapped as mountHeaderControls({statusOnly, baseMeta, runnerSelector, text}); visible text became configuration; the icon helper is exported; the menu_book symbol (official path from the course src/icons/material/menu_book.svg) was added for the Manuals control. The Offline control also shows a pinned runtime’s save (data-runtime-state) as busy and reads its status text. The license symbol (official Material Symbols Rounded path, revision in NOTICES.md) decorates a course's header Source and licences link (sourcesSelector), which stays a link named by its text."
+      "how": "Wrapped as mountHeaderControls({statusOnly, baseMeta, runnerSelector, text}); visible text became configuration; the icon helper is exported; the menu_book symbol (official path from the course src/icons/material/menu_book.svg) was added for the Manuals control. The Offline control also shows a pinned runtime’s save (data-runtime-state) as busy and reads its status text. The license symbol (official Material Symbols Rounded path, revision in NOTICES.md) decorates a course's header Source and licences link (sourcesSelector), which stays a link named by its text. Added since: the home link's mark and name (brandSelector)."
     },
     "src/manuals.css": {
       "kind": "new",
@@ -303,7 +303,7 @@
     "src/runtime-offline.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "c6acb4e7d6bae5d9e2df81a2e35d2b90b83e1137906eb4e796ca3e6d6fd3ac3f",
+      "sha256": "8d2e30a78e1f18d0f9f322354131def91abf265cfb1e954b0387a610b1930fdd",
       "how": "NEW: the pinned runtime’s section in App status: save through the frame with header progress, check, remove after a warning, source items beside Save, status warnings."
     },
     "src/runtime-recovery.css": {
@@ -348,13 +348,13 @@
     "tests/browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "14a61379b8e8843babdc2f76234774f5bbf5b5705d0ff3890b8166075f69ccf7",
+      "sha256": "91361ccc5984a5c42a096357d22eae6a8de4654e3b72e986b69c7589317ea678",
       "how": "NEW: browser journeys on the demo with the preinstalled Playwright. Exercise preparation progress and an edited submission during installation."
     },
     "tests/code-runner.test.mjs": {
       "kind": "extracted",
       "source": "tests/code-runner.test.mjs",
-      "sha256": "e32bf1d2fc2e9ff0f7bf2e9284a806dcc97d85b646265d7153814a739d81e02a",
+      "sha256": "bf6fdcd3e3a50f63b4b319377c694dca615f0cd5c3c898721df9f911b23e312b",
       "sourceSha256": "b1f921f314006d49f7394231bcc87f15ee665a735af2bd4e8123a357a9e11850",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -393,13 +393,13 @@
     "tests/fixtures/runtime/index.html": {
       "kind": "new",
       "source": null,
-      "sha256": "6437534d19174427eb145b3c5c1b64db5c7f89a131105dfcf37395912e12c128",
+      "sha256": "7b73b12045eedcf90c9567c674bb945c4bc42c810138664ed325fa844c12b832",
       "how": "NEW: test course page on a runtime frame."
     },
     "tests/fixtures/runtime/page.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "3501ed29536f46f7e6fe522a8e9e44b96d932ab697d20ba685839bb58d73e2c7",
+      "sha256": "747943abdfc7eb451cd6552ad7c6187d831744bac88a5d95670e5340fe4f735a",
       "how": "NEW: test course wiring for the runtime frame."
     },
     "tests/fixtures/runtime/runtime-demo/v0.0.1/frame.html": {
@@ -411,7 +411,7 @@
     "tests/fixtures/runtime/runtime-demo/v0.0.1/frame.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "9769bd36b349a0361fb17aa075c6fb52b6a0516387526b18747d862730cd02dc",
+      "sha256": "04d59cbeec401eeff5520ea2a2093d0a99a1520a1cb26a472457ad795b8e1996",
       "how": "NEW: fake runtime frame that speaks the frame protocol without a guest."
     },
     "tests/fixtures/runtime/runtime.json": {
@@ -420,14 +420,20 @@
       "sha256": "43adab44cec92d3a5539f9f145ac7d835773e52e0c033c14921b75d9db0ec8df",
       "how": "NEW: test runtime pin; the test server fills in its own address."
     },
+    "tests/header-and-intro.test.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "2a314e1129ddbeee9bdb27e3cf8a732eff59e38f590e613592de1f3f58349f33",
+      "how": "NEW: browser tests of the one-row header and the first-start introduction (phases, failure, source links) on the runtime fixture."
+    },
     "tests/header-controls.cjs": {
       "kind": "extracted",
       "source": "docs/testing/header-controls.cjs",
-      "sha256": "c68c13e26d1db657b4e4542acb3dafeceeaa40bd43caa004637f7d0373f70d6f",
+      "sha256": "a2dcd32986be94e5ada55410f53c4454f349aac3ff2ca0247768f970e1102bf7",
       "sourceSha256": "84ae063e9bd837a4b6dc788afabb46f1d91ce6f456106e3df2bf0842094821ee",
       "identicalToSource": false,
       "identicalAtMainHead": true,
-      "how": "Unchanged; run by hand against a served build."
+      "how": "Added since extraction: the source link checks and the one-row header, with icon-only controls below 900 px. Run by hand against a served build."
     },
     "tests/machine-backend.test.mjs": {
       "kind": "new",
@@ -459,7 +465,7 @@
     "tests/runtime-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "7cc830efe3abaeaf79b201b2b957196b61015313006677fc6d596b33caab3117",
+      "sha256": "55d79d95ffdcd166f24c6bfbb8286f0cb19cd291e34bd3605cc1631ef5a23bbe",
       "how": "NEW: browser journeys for a two-lesson course on a fake runtime frame."
     },
     "tests/runtime-frame.test.mjs": {
