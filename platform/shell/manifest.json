@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "5e944da06d10ec6c41130e0481a0a9ebef8e1f5f9bb55e4780924a47d3d8ea32",
+      "sha256": "279ba30436824cef4a91d5bb1d4c166355b236fc4ee1e3ae4cba917c5d67aff3",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -495,7 +495,7 @@
     "tests/settings.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "e7406740191a6034bfed3cf6cc71a03fbb026ca2499b3ca6d42654fdf26f01ee",
+      "sha256": "6375f7e2244faf0f5a2442d93e358c7feab1ac68c0eb031d910d2a4b41005a2b",
       "how": "NEW: the Settings control and its panel on the runtime fixture: theme choices and what they store, badge and name, a course row, unmigrated courses, widths, and the runner panel focus."
     }
   }

@@ -437,8 +437,8 @@ introduction, in plain sight, and as static text at the start of the
 block's content on every page that can start the runtime. They no longer
 sit beside Build and run. The course's check requires them there instead
 of refusing them inside a `details`. The runtime's notices page keeps
-them. The licensing review before the first course release that carries
-this has to say whether it is enough (contract, question 9).
+them. The automated licensing review of 2026-12-22 found it enough, on four
+conditions (contract, question 9).
 
 **Note, 2026-12-22: the save panel.** The owner decided that the panel that
 saves the runtime keeps its full set behind one closed line, "Source and
@@ -446,7 +446,9 @@ licences", directly under the save button. Before, the set was open there.
 All of it stays in the page while the line is closed. This changes "the save
 panel's full set" above only in how it is shown. The automated review
 of the same day found that no licence requires the list to be open, and named
-what must stay in plain sight (contract, question 10).
+what must stay in plain sight (contract, question 10). Later that day the
+owner put the add-ons behind a closed line of their own, below it. An add-on's
+size and source link stand beside its button, inside that line.
 
 The [contract, section 5](../design/runtime-release-contract.md#its-own-html)
 (decision 47), the [header design](../header-and-controls.md#source-and-licences)

@@ -181,6 +181,10 @@ without `mountCodeRunner`, gets no warnings from the shell and must show both
 beside its own start control. The page keeps the two
 warnings as static text at the start of its source block's content
 ([contract](../../docs/design/runtime-release-contract.md#its-own-html)).
+Both warnings are in view when the dialog opens, from 320 by 568 px and up to
+200% text. With very large text on a small phone the shell puts them before the
+status line. It settles the order when the dialog opens and again only when the
+screen or the text size changes.
 
 **The recovery dialog.** Its buttons read "Reload page" and "Stay on page". A
 course whose pages are lessons passes `text: {recoveryPlace: 'lesson'}`.
@@ -442,7 +446,14 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
 
 - `readRuntimePin` accepts one runtime with a release tag, an `https` (or
   local test) address on the page's origin whose path ends in the tag's
-  version, such as `/v0.2.0-rc.1/`, with no query. It refuses anything else.
+  version, such as `/v0.2.0-rc.2/`, with no query. It refuses anything else.
+  It also refuses `runtime-linux-v0.2.0-rc.1`, and says so in the console.
+  That version saves its files in name order, so a paused save holds runtime
+  files with few of their notices. **Do not release this shell on a course that
+  pins v0.2.0-rc.1:** Linux would not start there. Move the pin to v0.2.0-rc.2
+  or later in the same course release. `readRuntimePin(url, {allowRefused:
+  true})` is for tests only. A copy of v0.2.0-rc.1 that a learner saved before
+  still shows in Settings, with its size, links and Remove.
 - `openRuntimeFrame` adds one hidden frame per page, the first time a build
   needs Linux, and keeps it across lesson changes. If the frame does not load,
   or Linux fails to start in it, the next run gets a new frame (`retry()`), so
@@ -504,6 +515,7 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
     nothing saved, the check, Remove and its question say "kept";
   - Save with the size still missing. When the version has add-on sets, Save
     saves the core set first (`save({sets: []})`);
+  - a line saying that the main save leaves out the add-ons;
   - the add-on sets behind one closed line, which names them and says which
     are saved or being saved. Inside, each has its title, a link that opens the
     panel's source line, its own Save button and what that button downloads:
@@ -513,7 +525,10 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
     refused;
   - other versions of the same runtime on the site, directly under the source
     line, each with its size and Remove after a question. It removes that
-    version alone, and a running Linux goes on. v0.2.0-rc.2 cannot size a copy
+    version alone, and a running Linux goes on. The row links that version's
+    release page, which has its source files, and its notices page where the
+    copy has one. The address comes from the release link in the page's own
+    source block, so that link must end in `/releases/tag/<tag>`. v0.2.0-rc.2 cannot size a copy
     of v0.2.0-rc.1, so the shell adds up that copy's own manifest. If the copy
     is not whole, it shows the number of files instead.
 
@@ -535,7 +550,11 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   the frame to load, `slowMs` (5 minutes) for a check or a removal. What is
   on the device is read before the site's status. What cannot be read is
   said, with Try again, and Save stays off. A save has no limit, but says so
-  when no file finishes for `stallMs` (30 s).
+  when no file finishes for `stallMs` (30 s). The count and the size stay
+  beside that message.
+- Where the browser blocks storage, naming `localStorage` already throws. The
+  shell guards each read. Every part still mounts, and what it would remember
+  lasts for the visit.
 - The mount returns two calls for the lesson:
   - `built()`, after a successful build. It puts the offer
     "Save this course for offline use? About N MB more." after the lesson's

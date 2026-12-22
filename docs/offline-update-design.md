@@ -173,7 +173,8 @@ These go in the Settings panel, under Offline copy:
   can close this and keep working." [Pause saving] One line gives the count.
   The progress bar under it has a name for screen readers and no second label
   on screen. The runtime reports files only, so no figure for the bytes done
-  is shown.
+  is shown. If no file finishes for a while, the panel says so and keeps the
+  count and the size.
 - When paused: "Saving is paused at 412 of 1,214 files. The files already
   here stay." [Resume saving] A pause also ends the learner's yes, so no
   later visit carries on by itself. Linux itself goes on.
@@ -187,8 +188,10 @@ These go in the Settings panel, under Offline copy:
   seconds, and the result. It does not hear every file.
 - The add-on sets, behind one closed line: "Add-on tools: GDB and Python
   3.11", then "Saving: …" or "Saved: …" when there is something to say. Inside,
-  each add-on set: its name, what saving it downloads, core files still
-  missing included, Save, and a "Source and licences" link.
+  each add-on set: its name, what saving it downloads beside its button, core
+  files still missing included, Save, and a "Source and licences" link. A line
+  outside says that the main save does not include them. The progress, pause
+  and failures of an add-on's save show outside as well.
 - If persistent storage was refused: "This browser may remove saved
   files when your device is short of space."
 - Always: "Saved files and your work are kept in this browser. Clearing
@@ -200,8 +203,10 @@ These go in the Settings panel, under Offline copy:
   will download it again." It removes the course's caches and the
   runtime version's kept and saved files. It never touches work.
 - Files of other versions of the runtime: "Linux v0.2.0-rc.1: 290 MB.
-  This course does not use it. Other courses on this site may." [Remove] The page cannot tell
-  which course left them, so it does not say.
+  This course does not use it. Other courses on this site may." [Remove] The
+  page cannot tell which course left them, so it does not say. Each row links
+  that version's release page, which has its source files, and its notices page
+  where the copy has one.
 - Files kept from visits are never called saved. With nothing saved, the
   buttons and questions say "kept" instead.
 

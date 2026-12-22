@@ -2695,7 +2695,8 @@ and a published course.
 
 **Pending.** The licensing review requested in the entry before this one, for
 the first course release that carries this shell, should cover this change too.
-It has not been done.
+It did, on the same day: see "Licensing review of the Settings panel and the
+warnings" below.
 
 ## 2026-12-22 · The place of the two safety warnings
 
@@ -2734,8 +2735,8 @@ closed block plus the first-start introduction enough?
 - Without scripts there is no introduction. The runtime does not start then
   either, and the warnings are inside the block, which opens without scripts.
 
-The contract, section 9, question 9 asks this. The review has not been done.
-This entry is not a legal opinion.
+The contract, section 9, question 9 asks this and records the answer. The review
+is the last entry below. This entry is not a legal opinion.
 
 **Also in this change.** The choice of compiler moves from a checkbox on every
 lesson to Settings (decision 21). Output still names the compiler when it is
@@ -2786,13 +2787,13 @@ for these, which this change carries:
 put the add-ons in the panel behind one closed line, to bring Remove nearer on a
 phone. The runtime's own size stays in plain sight. An add-on's size now shows
 with its save button and its own "Source and licences" link, once the line is
-open. The panel's source line stays above it, in no closed element. No review has
-read this change yet.
+open. The panel's source line stays above it, in no closed element.
 
 At 200% text the line in the first-start introduction started two to four screens
 down. It now comes right after the status, the warnings and the two buttons, which
-is one to one and a half screens down on the phones tested. The contract's words
-on that line are with the owner.
+is one to one and a half screens down on the phones tested. The owner had chosen to
+change the contract's words and not to move the line. This change moves it as well,
+and the words stay as the owner agreed them.
 
 **The introduction after a failed start.** The two safety warnings live in the
 introduction. A failed start could replace it with the reload dialog, and it did
@@ -2806,3 +2807,42 @@ that the line is closed, in view with the button and directly under it, that it
 is in no other closed or hidden element, that every link of the page's block is
 there in the introduction's words, and that it opens by keyboard. Firefox, Safari,
 a real device, a real screen reader and a published course are not tested.
+
+## 2026-12-22 · Licensing review of the Settings panel and the warnings
+
+An independent automated licensing review read pull request 68 at `139d9ea` and
+drove its pages in Chrome. It is careful reading, not a legal opinion. It found no
+licence reason against the design and asked for changes first.
+
+**Its answers.**
+
+- The place of the two warnings is enough for the licences: it found no term that
+  asks for them. For the project's own rules it is enough on four conditions, which
+  the contract now lists (section 5).
+- The panel met the conditions for the closed source line in each state it tried,
+  except that the size went missing while a save stalled.
+- The add-ons may sit behind one closed line, on conditions. It said this before
+  that line was built and has not looked at the result.
+- runtime-linux v0.2.0-rc.2 keeps all its notices in every paused state it tried
+  that held a runtime file. v0.2.0-rc.1 saves in name order: paused at about 300
+  files it had 6 of its 256 notices. This shell must not go live on a course that
+  pins v0.2.0-rc.1.
+
+**What changed after it.**
+
+- The demo takes this shell. It copies every shell file the page loads, and a check
+  now follows each file the built page names. Its two warnings moved from beside
+  Start to the start of its source block. The first-start introduction shows them
+  too, with a raised version. The build check asks for them in that place.
+- Rule CDG-72 and rule HC-39 say the same as the contract.
+- With large text the introduction keeps both warnings in view, and its buttons
+  never cover them.
+- An older saved version links its own release page, with its source files, and its
+  notices page where the copy has one.
+- The size and the count stay while a save stalls.
+- The shell refuses a pin of runtime-linux v0.2.0-rc.1.
+
+No binary, notice, licence text or source file changes.
+
+**Not tested.** Firefox, Safari, a real phone, a real screen reader, and a
+published course.

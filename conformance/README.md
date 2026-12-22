@@ -91,8 +91,8 @@ guidance at the time. Changes from the audit:
   default, that opens without scripts, once its licensing recheck is
   done. The two warnings first sat beside Build and run, outside the
   block. The owner changed that on 2026-12-22: they are in the first-start
-  introduction and at the start of the block's content, so HC-39, RRC-2 and
-  RRC-17 were reworded.
+  introduction and at the start of the block's content, so HC-39, RRC-2,
+  RRC-17 and CDG-72 were reworded.
   HC-36's quote moved to the new wording. HC-35, HC-38, RRC-2, RRC-10
   and SD-1 were reworded with them.
 - RRC-18 records the licence text exception (contract decision
@@ -131,7 +131,9 @@ guidance at the time. Changes from the audit:
 - HC-41 records the owner's decision of 2026-12-22 that the choice of compiler
   is one setting in Settings, with one offer after slow builds. RRC-8 was
   reworded the same day: the source items in the save panel are behind one
-  closed line.
+  closed line. RRC-8 and OU-17 then followed the owner's decision to put the
+  add-ons behind a second closed line, and the licensing review's request that
+  an older saved version links its own source.
 
 ## What the check does
 

@@ -999,7 +999,8 @@ out of the guest" are safety notes for the learner. They are not licence
 terms. They appear in three places:
 
 - In the first-start introduction, outside every closed panel and in view
-  when the dialog opens. It opens at the first start in a browser, while
+  when the dialog opens. With very large text on a small phone they come
+  before the status line, so that they are still in view. The introduction opens at the first start in a browser, while
   Linux is still starting and before the learner's first program runs. It
   counts as seen only when the learner closes it. If a failed start replaces
   it with another dialog, it opens again at the next start.
@@ -1013,8 +1014,18 @@ warnings in plain sight beside the control that starts it.
 
 On other pages they no longer sit beside Build and run, and a page does not
 repeat them elsewhere. Note, 2026-12-22: the owner changed this. Text that repeats on
-every page is not read, so one clear showing is worth more. Whether this
-is enough is open for the licensing review (question 9 below).
+every page is not read, so one clear showing is worth more. The automated
+licensing review of 2026-12-22 found this enough, on four conditions
+(question 9 below):
+
+- The course raises its introduction version in the release that moves the
+  warnings, so that a learner who closed the old introduction sees them once.
+- The course passes its source links to the introduction (`sources` in the
+  shared shell). Without them the shell leaves the warnings out.
+- Every page that can start the runtime has them as static text at the start
+  of the block, and the course's check refuses a page without them.
+- A page that can start the runtime without the introduction shows both beside
+  its start control.
 
 In a course that is one document, the block sits outside any element
 that a lesson change hides or replaces, for example in the footer. Text
@@ -1108,13 +1119,23 @@ in the panel that is closed by default, as in the first-start introduction:
   SHA-256 values. The file links use the same labels as the introduction.
 - These stay in plain sight, outside every closed element: the runtime's name
   and exact version, what saving it downloads, and, wherever Remove is
-  offered, that it affects other courses on the same site.
+  offered, that it affects other courses on the same site. While a save runs
+  or stalls, its size and its file count stay too. Where the runtime has
+  add-ons, the panel says that the main save does not include them.
 - The line stands above any add-on's own save button, so that it covers those
   too.
-- The add-ons sit behind one more closed line, below this one. That line says
-  which add-ons there are, and which are saved or being saved. Inside, each
-  add-on has its size, what saving it downloads and a "Source and licences"
-  link beside its save button. So no save button ever shows without them.
+- The add-ons sit behind one more closed line, below this one. It is one
+  `details` with a clear `summary`, in no other closed element, and it holds no
+  second one. It opens by keyboard. The line says which add-ons there are, and
+  which are saved or being saved. What an add-on's save downloads, missing core
+  files included, stands beside its button, inside the add-ons line, with a
+  "Source and licences" link. So no save button ever shows without them.
+- What a running add-on save shows stays outside the add-ons line: pause,
+  resume, progress, size and failures. So do Remove, its effect on other
+  courses, and older versions.
+- An older saved version of the runtime links its own release page, which has
+  that version's source files. Where the saved copy has a notices page, the
+  row links that too. The source line covers only the version the course pins.
 
 Each offer to save for offline use, the first and each add-on set's, is
 also a control that saves the runtime (decision 46). Each is a short
@@ -1843,9 +1864,10 @@ Later on 2026-12-21 the owner decided:
       what the basis rests on.
     - The licensing review of 2026-12-22 found the closed line enough for
       the licences and asked for the wording above (question 7 below).
-    - Later that day the shell also moved the line up for large text. The
-      owner had chosen to change the words and not to move the line. The
-      wording above stands: with large text the reader may still scroll.
+    - The owner chose to change the words, not to move the line. The shared
+      shell now also moves it: with large text it comes right after the
+      status, the warnings and the two buttons. The wording above stands,
+      because the reader may still need to scroll to it.
 
     Amended again on 2026-12-22. The owner decided that the warnings "Use
     trusted code only" and "Keep secrets out of the guest" no longer sit
@@ -2032,9 +2054,7 @@ supplement source first (section 2, "Snapshot").
      found asks for an open list, so the closed line is enough for the
      licences. The words "always visible in the dialog" in section 5 are the
      project's own rule and are not met to the letter at 200% text. The
-     shell now moves the line up there, under the status and the warnings,
-     but it can still start below the first screen. Whether to change those
-     words is the owner's decision.
+     owner changed those words the same day.
    - The recheck of 2026-12-21 answered: yes, if the header link opens
      the block whenever scripts run; the course's own notices may stay
      outside or move inside; and source link placement's basis needed
@@ -2048,7 +2068,9 @@ supplement source first (section 2, "Snapshot").
      opened. At 200% on a phone it was two to four screens further down,
      so "always visible" was too strong. The owner chose to change the
      words, not to move the line (decision 47, as amended). The review is
-     automated careful reading, not a legal opinion.
+     automated careful reading, not a legal opinion. The shell has since moved
+     the line up at large text as well. It can still start below the first
+     screen.
 8. The licence text exception (decision 48). Needs licensing recheck.
    - May a course ship a licence text with the same bytes as a
      runtime's `licence` row, as its own licence text or for
@@ -2059,8 +2081,8 @@ supplement source first (section 2, "Snapshot").
    - The recheck of 2026-12-21 found the exception safe and narrow
      enough, and agreed that `notice` rows stay refused.
 9. The place of the two safety warnings (decision 47, amended again on
-   2026-12-22). Not yet reviewed. Needed before the first course release
-   that carries the change.
+   2026-12-22). Answered on 2026-12-22 by the automated review of pull
+   request 68, which is careful reading and not a legal opinion.
    - Is a closed block that starts with the warnings, plus the first-start
      introduction, enough?
    - Is it enough for a learner who does not see the introduction again? It
@@ -2074,9 +2096,20 @@ supplement source first (section 2, "Snapshot").
    - Do any terms of the runtime's components ask for a notice of this kind
      beside the control that starts it? The project's position is that none
      do and that these are safety notes.
+   - The answer: enough for the licences. The review found no term in the
+     runtime's licences that asks for a notice of this kind on any page. The
+     warnings are not copyright notices, warranty disclaimers or directions to
+     the source. For the project's own rules it is enough on the four
+     conditions in section 5, "The two safety warnings".
+   - What this gives up: after the first visit nothing in plain sight repeats
+     the warnings, and a second person who uses the same browser does not see
+     them. The introduction opens before the first program runs, but it does
+     not hold the program back. The review found that acceptable for a guest
+     that runs the learner's own code.
 10. The source items in the panel that saves the runtime (section 5, changed
     by the owner on 2026-12-22). Answered on 2026-12-22 by the automated
-    review on pull request 67, which is careful reading and not a legal
+    review on pull request 67, and again by the review of pull request 68,
+    which looked at the panel itself. Both are careful reading and not a legal
     opinion. Saving is a download point, like the first start. The items were open under the save button. Now one
     closed line, "Source and licences", stands there and opens to all of
     them. Is that line "clear directions next to the object code" under GPLv3
@@ -2086,9 +2119,18 @@ supplement source first (section 2, "Snapshot").
     - The answer: the licences do not require the list to be open. The save
       fetches the same files from the same place as the first start, so the
       same reasoning applies.
+    - The second review drove the panel through its states, on three phone
+      sizes and with doubled text, and found the conditions met. The size went
+      missing while a save stalled. That is fixed.
     - Later the same day the owner put the add-ons behind a closed line of
-      their own. The size of an add-on's save now shows with its button, once
-      that line is open. The answer was given before this change.
+      their own. The second review found this acceptable before it was built:
+      an add-on is part of the same version, covered by the same source files,
+      and its button and its source link open together. Its conditions are in
+      section 5. It has not looked at the result.
+    - An older saved version keeps its own notices, and its release keeps its
+      source. The review thought that no licence requires a link to them,
+      because the course no longer offers that version. It asked for one all
+      the same, and the panel has it.
     - The conditions it set are in section 5, "Its own HTML": the name and
       exact version, the size of each save and the effect of Remove on other
       courses stay in plain sight; the line is by the save button, above any

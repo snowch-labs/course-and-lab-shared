@@ -218,12 +218,17 @@ next start.
     under it. With large text on a phone they come after the text instead.
     If the title and the status alone are taller than the screen, as with
     doubled text at 320 by 568 px, the status scrolls as well.
+  - With large text the dialog first gives up space. Only if the two safety
+    warnings would still start out of view do they come before the status.
+    The order is settled when the dialog opens, and changes only with the
+    screen or the text size, never under the reader's eyes.
   - A course names its own runtime in these sentences, and says how long a
     first start takes only if that is true on a slow connection.
 - **The two safety warnings.** For a course that runs a guest: "Use trusted
   code only. Keep secrets out of the guest." It stands right under the status
-  line, in view when the dialog opens from 320 by 568 px, and never in a
-  closed panel. The dialog opens before the learner's first program runs.
+  line, or right above it with very large text on a small phone. It is in view
+  when the dialog opens, from 320 by 568 px and up to 200% text. The buttons
+  never cover it, and it is never in a closed panel. The dialog opens before the learner's first program runs.
   The shell adds it for every course that shows its source links here.
 - **Source and licences.** For a course that runs a guest whose licences
   need source links, the same links as the page's source block, as plain
@@ -321,8 +326,9 @@ say what the links are.
   page. The first-start introduction shows them in plain sight. They no
   longer sit beside Build and run. The owner changed this on 2026-12-22,
   because text that repeats on every page is not read. They are safety
-  notes, not licence terms. The licensing review still has to confirm the
-  place ([contract](design/runtime-release-contract.md#for-the-licensing-review-and-a-qualified-opinion),
+  notes, not licence terms. A page that can start the guest without the
+  introduction shows both beside its start control. The automated licensing
+  review of 2026-12-22 found this enough, on conditions ([contract](design/runtime-release-contract.md#for-the-licensing-review-and-a-qualified-opinion),
   question 9).
 - **Offline.** The Settings panel keeps its own full set behind one closed
   line, "Source and licences", directly under the save button (below). The
@@ -408,8 +414,9 @@ The offline copy part:
   page's source block (runtime release contract, section 5), and the
   runtime's offline archive, as ordinary download links. They are behind one
   closed line under the save button, with the introduction's words and labels.
-  The runtime's version, the size of each save, and the effect of Remove on
-  other courses stay in plain sight.
+  The runtime's version, the size of the main save, and the effect of Remove
+  on other courses stay in plain sight. What an add-on's save downloads stands
+  beside its button, inside the add-ons line.
 - **One screen on a phone.** The theme, a course's choice and the offline part
   fit 390 by 740 px without scrolling, while nothing is saved or kept and the
   runtime has no add-ons. The panel has no box inside its box. The runtime's
@@ -420,9 +427,10 @@ The offline copy part:
 - **Keep as you go.** For a course that pins a runtime, the panel also
   holds the settings rows of
   [keep as you go](offline-update-design.md#settings-rows): the keep
-  checkbox, what is kept and saved, files from earlier runtime versions, and
-  the add-on sets behind one closed line that says which are saved or saving. While the course saves in the background, the
-  Settings control shows its progress.
+  checkbox, what is kept and saved, files from earlier runtime versions with
+  links to their own source, and the add-on sets behind one closed line that
+  says which are saved or saving. While the course saves in the background,
+  the Settings control shows its progress.
 
 ## Manuals
 

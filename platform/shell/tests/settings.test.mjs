@@ -470,5 +470,10 @@ test('with browser storage blocked every part mounts and works for the visit', {
   await page.waitForFunction(() => { const save = document.querySelector('#runtime-save'); return save && !save.hidden && !save.disabled; });
   await page.click('#runtime-save');
   await page.waitForFunction(() => /every file was checked/.test(document.querySelector('#runtime-offline-status').textContent));
+  // The restart protocol's clean-up says nothing either.
+  await page.evaluate(async src => {
+    const {createRestartParticipant} = await import(src);
+    createRestartParticipant({appId: 'blocked'}).clearLegacyReadingWork();
+  }, await page.evaluate(() => performance.getEntriesByType('resource').map(entry => entry.name).find(name => name.endsWith('/header-controls.mjs')).replace('header-controls', 'restart-participant')));
   assert.deepEqual(errors, []);
 });
