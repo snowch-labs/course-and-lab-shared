@@ -287,7 +287,8 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   save cannot resume may show again; Not now still hides one for good. It names the
   sets first, because the frame takes any recent click for a new request to
   save everything. Where the browser has locks, two tabs do not save the
-  same version at once.
+  same version at once, and a tab never forgets a yes while another tab's save
+  runs.
 - Every wait has a limit: `waitMs` (10 s) for an answer, `frameMs` (65 s) for
   the frame to load, `slowMs` (5 minutes) for a check or a removal. What is
   on the device is read before the site's status. What cannot be read is

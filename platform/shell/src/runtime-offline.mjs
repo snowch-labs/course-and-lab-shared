@@ -1045,21 +1045,41 @@ aria-describedby="runtime-size runtime-save-note">${escape(text.save)}</button>
     if (!online()) return false;
     await refresh();
     if (!state.capabilities.keep || !savable() || !state.usage) return false;
-    const agreed = recall('saving');
-    const plan = agreed?.version === state.version && state.saved === 'partial'
-      ? price(Array.isArray(agreed.sets) ? agreed.sets : []) : null;
-    if (!resumeAllowed(agreed, plan)) {
-      remember('saving', null);
-      if (state.saved !== 'complete') {
-        // The yes came to nothing, so the offers it answered may show again.
-        // Not now still hides an offer for good.
-        for (const name of ['offer', ...state.usage.sets.map(set => 'set-offered:' + set.name)]) {
-          if (recall(name) === 'saved') remember(name, null);
-        }
-      }
+    // Another tab may be running that very save, with little here yet. Its
+    // yes is not this tab's to forget, so look again once no tab saves.
+    const release = await claimSave();
+    if (!release) {
+      state.message = text.saveElsewhere;
+      render();
       return false;
     }
-    return (await runSave(Array.isArray(agreed.sets) ? agreed.sets : [], {agreed: plan, resume: true})).started;
+    let agreed, plan;
+    try {
+      await frame().then(reread);
+      renderUsage();
+      agreed = recall('saving');
+      if (!agreed || !state.usage) return false;
+      plan = agreedPlan(agreed);
+    } finally {
+      release();
+    }
+    return plan ? (await runSave(Array.isArray(agreed.sets) ? agreed.sets : [], {agreed: plan, resume: true})).started : false;
+  }
+  // What the remembered save downloads now, or null, and forgotten, when it
+  // no longer fits what was agreed to.
+  function agreedPlan(agreed) {
+    const plan = agreed.version === state.version && state.saved === 'partial'
+      ? price(Array.isArray(agreed.sets) ? agreed.sets : []) : null;
+    if (resumeAllowed(agreed, plan)) return plan;
+    remember('saving', null);
+    if (state.saved !== 'complete') {
+      // The yes came to nothing, so the offers it answered may show again.
+      // Not now still hides an offer for good.
+      for (const name of ['offer', ...state.usage.sets.map(set => 'set-offered:' + set.name)]) {
+        if (recall(name) === 'saved') remember(name, null);
+      }
+    }
+    return null;
   }
 
   $('runtime-save').addEventListener('click', () => runSave());

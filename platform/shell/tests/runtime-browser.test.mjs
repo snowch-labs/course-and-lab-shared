@@ -843,6 +843,32 @@ test('two tabs do not save the same version at once', {skip}, async t => {
   assert.deepEqual(await saves(other), []);
 });
 
+test('a second tab opened as a save begins does not forget the learner\'s yes', {skip}, async t => {
+  const page = await keepPage(t, {'fake-hang': 'save'});
+  await build(page);
+  await page.click('.runtime-offer [data-offer-save]');
+  await page.waitForFunction(() => localStorage.getItem('runtime-test:runtime:saving'));
+  const remembered = tab => tab.evaluate(() => ['saving', 'offer'].map(key => localStorage.getItem('runtime-test:runtime:' + key)));
+  const before = await remembered(page);
+  assert.equal(before[1], '"saved"');
+  // Nothing is saved yet, so the second tab finds no save to carry on.
+  const other = await page.context().newPage();
+  await other.goto(page.url());
+  assert.equal(await other.evaluate(() => runtimeTest.offline.resumed), false);
+  assert.deepEqual(await remembered(other), before);
+  assert.deepEqual(await saves(other), []);
+  // The first tab closes part way. The next visit carries on.
+  await other.evaluate(() => {
+    localStorage.removeItem('fake-hang');
+    localStorage.setItem('fake-runtime-saved', 'partial');
+    localStorage.setItem('fake-keep-state', JSON.stringify({chosen: []}));
+  });
+  await page.close();
+  await other.reload();
+  assert.equal(await other.evaluate(() => runtimeTest.offline.resumed), true);
+  assert.equal(await other.evaluate(() => localStorage.getItem('fake-runtime-saved')), 'complete');
+});
+
 test('the focus stays in App status through every action, and the wording follows what is here', {skip}, async t => {
   const page = await keepPage(t);
   await page.click('#app-status-open');

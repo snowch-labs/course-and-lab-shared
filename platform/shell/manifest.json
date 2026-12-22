@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "5104e60a13e42c0d81be6d0bdc73f24a7ba840f6b04c80d46f6fec577c3dafd6",
+      "sha256": "4cf1c81207415fb1458bbd79653741eb2ed7f2cd4be872059ec8b476f146cb15",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -303,7 +303,7 @@
     "src/runtime-offline.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "91e35c51ac3366b0e8c64d6c4e5954ad0ab1d46626df9fa9e73a771832fa4cfa",
+      "sha256": "43cfbc52261f05e628a03634ed8763eea939bf143acd5ed3b14bcbecb73138de",
       "how": "NEW: the pinned runtime’s section in App status: save through the frame with header progress, check, remove after a warning, source items beside Save, status warnings."
     },
     "src/runtime-recovery.css": {
@@ -459,7 +459,7 @@
     "tests/runtime-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "963d221dab587c5e57ac2ae7feb732e0a9bee989bf868a84ec8fd4584b1f0755",
+      "sha256": "681fb1b5eaa279642b1698b7a8b89cd75a5865578c078c4b026bae526bdb2c40",
       "how": "NEW: browser journeys for a two-lesson course on a fake runtime frame."
     },
     "tests/runtime-frame.test.mjs": {
