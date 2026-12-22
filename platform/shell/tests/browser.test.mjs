@@ -286,15 +286,14 @@ test('header at 360 px and desktop, light and dark: labels, full targets, no ove
     await page.goto(server.url + '#one');
     await page.waitForFunction(() => !document.querySelector('#app-status-open').disabled);
     assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), theme);
-    for (const [selector, label] of [['#code-runner-open', 'Code runner'], ['#manuals-open', 'Manuals'], ['#app-status-open', 'Offline'], ['#theme', 'Theme']]) {
+    for (const [selector, label] of [['#code-runner-open', 'Code runner'], ['#manuals-open', 'Manuals'], ['#app-status-open', 'Settings']]) {
       const control = page.locator(selector), box = await control.boundingBox();
       assert.ok(box.width >= (width < 900 ? 44 : 48) && box.height >= 48, `${selector} is a full target`);
       assert.equal((await control.locator('.lab-header-label,.lab-runner-label').textContent()).trim(), label);
       const text = await control.locator('.lab-header-label,.lab-runner-label').boundingBox();
       assert.equal(text.width > 1, width >= 900, 'labels show from 900 px; below that the name and tooltip carry them');
-      assert.match(await control.getAttribute('title'), label === 'Theme' ? /theme$/ : RegExp(label === 'Offline' ? 'offline' : label));
+      assert.match(await control.getAttribute('title'), RegExp(label));
     }
-    assert.equal(await page.locator('#theme').getAttribute('aria-label'), `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no horizontal page scrolling');
     await run(page, 'print screenshot');
     await page.screenshot({path: join(evidence, `page-${width}-${theme}.png`)});
@@ -312,6 +311,16 @@ test('header at 360 px and desktop, light and dark: labels, full targets, no ove
 });
 
 // Manuals: a NEW component (not extracted), mounted by the demo from its configuration.
+test('the demo keeps a theme that its own button stored before Settings', {skip, timeout: 60000}, async t => {
+  const {directory} = await demo(t), server = await serve(t);server.use(join(directory, 'a'));
+  const browser = await launch(t), context = await browser.newContext({colorScheme: 'light'}), page = await context.newPage();
+  await context.addInitScript(() => localStorage.setItem('shell-demo-theme', 'dark'));
+  await page.goto(server.url + '#one');
+  await page.waitForFunction(() => document.querySelector('#settings-theme'));
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
+  assert.equal(await page.locator('#settings-theme :checked').getAttribute('value'), 'dark');
+  await context.close();
+});
 const manualsTools = page => page.locator('#manuals-dialog .manuals-list > li h3').allTextContents();
 test('Manuals: absent without references; follows the hash route; keyboard open and dismissal; runInTerminal gets the exact command', {skip, timeout: 120000}, async t => {
   const {directory} = await demo(t), server = await serve(t);server.use(join(directory, 'a'));
@@ -327,7 +336,7 @@ test('Manuals: absent without references; follows the hash route; keyboard open 
   await page.waitForFunction(() => !document.querySelector('#app-status-open').disabled);
   const open = page.locator('#manuals-open'), panel = page.locator('#manuals-dialog');
   assert.deepEqual(await page.locator('.site-nav > button').evaluateAll(nodes => nodes.map(node => node.id)),
-    ['code-runner-open', 'manuals-open', 'app-status-open', 'theme'], 'order: Code runner, Manuals, Offline, Theme');
+    ['code-runner-open', 'manuals-open', 'app-status-open'], 'order: Code runner, Manuals, Settings');
   assert.equal(await open.getAttribute('aria-label'), 'Manuals');
   assert.equal(await open.getAttribute('aria-expanded'), 'false');
   assert.equal(await open.locator('svg').getAttribute('data-symbol'), 'menu_book');

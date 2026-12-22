@@ -114,7 +114,7 @@ test('Linux that stops by itself while idle: the runner says so, and the next bu
   assert.equal((await frameCounts(page)).start, 2);
 });
 
-test('App status saves the runtime on a click, with progress in the header, and removes it after a warning', {skip}, async t => {
+test('Settings saves the runtime on a click, with progress in the header, and removes it after a warning', {skip}, async t => {
   const page = await open(t);
   await page.goto(await serve(t));
   await page.evaluate(() => localStorage.clear());
@@ -344,7 +344,7 @@ test('the runtime panel escapes its text, needs its source items, and shows what
   assert.ok(announced.texts.length >= 10 && announced.texts.length <= 16, String(announced.texts.length));
   assert.equal(announced.texts.at(-1), 'Linux is saved for offline use, and every file was checked.');
 
-  // On a 320 px phone the source list wraps inside App status and the
+  // On a 320 px phone the source list wraps inside Settings and the
   // panel's Source and licences link is a full-size target.
   await page.setViewportSize({width: 320, height: 640});
   assert.deepEqual(await page.evaluate(() => {
@@ -373,7 +373,7 @@ async function keepPage(t, setup = {}) {
 const frameCalls = page => page.frames().find(frame => frame.url().endsWith('/frame.html')).evaluate(() => calls);
 const offerText = page => page.textContent('.runtime-offer');
 
-test('keep as you go in App status: the keep checkbox, what is kept, core first, an add-on and other versions', {skip}, async t => {
+test('keep as you go in Settings: the keep checkbox, what is kept, core first, an add-on and other versions', {skip}, async t => {
   const page = await keepPage(t);
   assert.match(await build(page), /ran: \.\/program/);
   await page.click('#app-status-open');
@@ -485,7 +485,7 @@ test('the offer after the first successful build: its size, Source and licences,
   assert.equal(await page.textContent('h1'), 'Lesson one');
 
   await page.click('.runtime-offer [data-offer-later]');
-  assert.equal(await offerText(page), 'You can still save it for offline use in App status.');
+  assert.equal(await offerText(page), 'You can still save it for offline use in Settings.');
   assert.equal(await page.evaluate(() => localStorage.getItem('runtime-test:runtime:offer')), '"declined"');
   await page.click('a[href="#two"]');
   await page.waitForSelector('h1:text("Lesson two")');
@@ -503,7 +503,7 @@ test('saying yes to the offer saves the course and the core set in the backgroun
   assert.match(await build(page), /ran: \.\/program/);
   await page.click('.runtime-offer [data-offer-save]');
   await page.waitForFunction(() => document.querySelector('#app-status-open').dataset.runtimeState === 'busy');
-  assert.match(await offerText(page), /Offline in the header shows the progress/);
+  assert.match(await offerText(page), /Settings in the header shows the progress/);
   await page.waitForFunction(() => /are saved/.test(document.querySelector('.runtime-offer').textContent));
   assert.equal(await offerText(page), 'This course and Linux are saved for offline use, and every Linux file was checked.');
   assert.equal(await page.evaluate(() => localStorage.getItem('runtime-test:runtime:offer')), '"saved"');
@@ -955,7 +955,7 @@ test('a click on Save while this tab looks for a save to carry on is not taken f
   assert.equal((await saves(page)).length, 1, 'one save, not two');
 });
 
-test('the focus stays in App status through every action, and the wording follows what is here', {skip}, async t => {
+test('the focus stays in Settings through every action, and the wording follows what is here', {skip}, async t => {
   const page = await keepPage(t);
   await page.click('#app-status-open');
   await page.waitForFunction(() => !document.querySelector('#runtime-save').disabled);

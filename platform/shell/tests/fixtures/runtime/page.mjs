@@ -115,4 +115,9 @@ offline = runtimeTest.offline = mountRuntimeOffline({
 });
 mountManuals({appId: 'runtime-test', headerTargets: ['.site-nav'],
   references: {one: [{tool: 'cc', docs: 'https://gcc.gnu.org/onlinedocs/', version: 'demo'}]}});
-mountHeaderControls({});
+// ?theme-key: the course names its own storage key. ?old-text: an option from
+// before Settings.
+mountHeaderControls({
+  ...(location.search.includes('theme-key') ? {themeKey: 'runtime-test-theme'} : {}),
+  ...(location.search.includes('old-text') ? {text: {offline: 'Old words'}} : {}),
+});

@@ -16,9 +16,9 @@ async function filesUnder(directory, prefix = '') {
 const escape = value => String(value).replace(/[&<>"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[char]));
 const markup = `<button id="app-status-open" disabled type="button" aria-haspopup="dialog">App status <span id="app-status-summary">Check version</span></button>`;
 const panelMarkup = (text) => `<dialog id="app-status-dialog" aria-labelledby="app-status-title">
-<div class="status-heading"><h2 id="app-status-title">App status</h2><button id="app-status-close" type="button" autofocus>Close</button></div>
+<div class="status-heading"><h2 id="app-status-title">Settings</h2><button id="app-status-close" type="button" autofocus>Close</button></div>
 <div id="app-status-feedback"><p id="app-status-error" role="status"></p></div>
-<section id="course-status" aria-labelledby="version-title" tabindex="-1"><h3 id="version-title">Course status</h3>
+<section id="course-status" aria-labelledby="version-title" tabindex="-1"><h3 id="version-title">Offline copy</h3>
 <div id="update-section" class="course-state"><svg id="course-ready-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden><path d="m5 12 4 4 10-10"/></svg><p id="version-status" role="status">Checking for updates</p></div>
 <div id="offline-section"><p id="offline-status" role="status"></p></div>
 <p id="version-detail"></p>
@@ -55,10 +55,13 @@ export async function buildOffline(directory, identity = { commit: null, date: n
   const config = offlineConfig(options);
   const panel = panelMarkup(config.text);
   const files = (await filesUnder(directory)).filter(path => path !== 'sw.js' && path !== 'release.json' && !path.startsWith('releases/'));
+  let placed = false;
   for (const path of files.filter(path => path.endsWith('.html'))) {
     const base = '../'.repeat(path.split('/').length - 1) || './';
-    // As in the source course, a page without the anchor gets no App status button.
-    let html = (await readFile(`${directory}/${path}`, 'utf8'))
+    // As in the source course, a page without the anchor gets no Settings button.
+    const source = await readFile(`${directory}/${path}`, 'utf8');
+    placed ||= source.includes(config.insertBefore);
+    let html = source
       .replace(config.insertBefore, `${markup}${config.insertBefore}`)
       .replace('</body>', `${panel}</body>`)
       .replace('</head>', `<meta name="${config.baseMeta}" content="${base}"><meta name="${config.releaseMeta}" content="__BUILD_ID__"><script type="module" src="${base}${config.entryModule}"></script></head>`);
@@ -66,6 +69,7 @@ export async function buildOffline(directory, identity = { commit: null, date: n
     html = html.replace(/((?:src|href)=")\.\/([^"/]+\.(?:mjs|js|css))/g, `$1./releases/__BUILD_ID__/$2`);
     await writeFile(`${directory}/${path}`, html);
   }
+  if (!placed) console.warn(`buildOffline: no page contains insertBefore (${config.insertBefore}), so no page has a Settings button.`);
   const worker = await readFile(new URL('./service-worker.js', import.meta.url), 'utf8');
   const contract = (await readFile(new URL('./release-contract.mjs', import.meta.url), 'utf8')).replace(/export /g, '');
   const ranges=(await readFile(new URL('./media-range.mjs',import.meta.url),'utf8')).replace(/export /g,'');

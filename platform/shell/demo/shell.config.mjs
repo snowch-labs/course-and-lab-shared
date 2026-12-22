@@ -3,6 +3,8 @@ import {defineShell} from './config.mjs';
 export const shell = defineShell({
   appId: 'shell-demo',
   appName: 'Shell demo',
+  // The Settings control owns the theme and keeps it under this key.
+  header: {themeKey: 'shell-demo-theme'},
   runner: {
     runLabel: 'Run',
     text: {
@@ -26,6 +28,7 @@ export const shell = defineShell({
   restart: {snapshot: {lock: ['main', '.site-header', '.course-navigation']}},
   offline: {
     entryModule: 'status.mjs',
+    insertBefore: '<!-- settings -->',
     recoveryPage: {subtitle: 'App shell component'},
     text: {details: ['Downloads include both demo lessons, the demo runtime and its worker. External links need internet access.']},
   },

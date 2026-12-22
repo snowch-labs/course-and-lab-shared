@@ -51,7 +51,7 @@
     "demo/app.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "99f43dbd33ac58bf26518960859137bb4f24b71cf74b08bf8a8c0c3a36c1c605",
+      "sha256": "c164562b66ebcf03869e077fd98a9052822101a954b2397de1a569066368cfdb",
       "how": "NEW: demo course: three hash-routed lessons sharing one environment, and the Manuals control."
     },
     "demo/build.mjs": {
@@ -75,13 +75,13 @@
     "demo/index.html": {
       "kind": "new",
       "source": null,
-      "sha256": "bf759be430479e30e17ffbf6a18f3bd55c1dc349810772dcce601ae214bfd7fc",
+      "sha256": "56636195e96b3bc84257276c424d6d7a903069281b71e4aae9f1c9f22fa5c896",
       "how": "NEW: demo page."
     },
     "demo/shell.config.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "251f2ec76a322ecc0c15ac62e36ad773e91b9251653188e9ea458d81e9445bf3",
+      "sha256": "c6c7af58e0ef82287c55c73ddf70b5b7cee054734fc64f2a62417841999e242d",
       "how": "NEW: demo configuration, including Manuals references."
     },
     "demo/state.mjs": {
@@ -105,13 +105,13 @@
     "licenses/NOTICES.md": {
       "kind": "new",
       "source": null,
-      "sha256": "137f1a6835a373c5b75768a930ffc77ce02a458838cd84ac13bd601afc55fa2c",
+      "sha256": "b9def533e23caa2b5ba5e86a386269c8a9fd39c74298499afc2aea9fda04a14f",
       "how": "Copyright and licence situation of the component and its icons."
     },
     "package.json": {
       "kind": "new",
       "source": null,
-      "sha256": "9b4f70699bc4133d8a6a9cb0649a2bc6180c069975e81cceb216d7313068ff87",
+      "sha256": "d580360e43eb781c40f40395f9117d5b7d69dd93edfb5672a3210ffecf12a8d7",
       "how": "Package metadata for @lab-platform/shell 0.1.0; no dependencies."
     },
     "presets/cuda-python-lab.mjs": {
@@ -129,7 +129,7 @@
     "src/app-status.css": {
       "kind": "extracted",
       "source": "src/app-status.css",
-      "sha256": "c0a471430684289e3ce6c79759686f05b97f21196f4106b16531ac612974d65b",
+      "sha256": "1348b566f648d0d9e57ea890523abd42c5dff9cca9466d45775fc43475fbe3f8",
       "sourceSha256": "f7cb1f9dc5b33bda9f4cdb48464fb3d23921838cfe9a3f79a0f03b63d2925386",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -150,7 +150,7 @@
     "src/build-offline.mjs": {
       "kind": "extracted",
       "source": "scripts/offline.mjs",
-      "sha256": "c106d9e62bbd58b2a13c74549ccb256ff159ad9b779a5729a2e9133eb7651c41",
+      "sha256": "5462fe3cde48e6b508bf122d11f291a3d6b29c101391aca2dec88b848083678d",
       "sourceSha256": "898257038179d1b28fa3a40ae60bd370b07bb34af4c84345850e1f724b8eb929",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -159,7 +159,7 @@
     "src/code-runner-host.mjs": {
       "kind": "extracted",
       "source": "src/code-runner-host.mjs",
-      "sha256": "d116ed88d47b1a42d3671176d660f9be5a88d0c7b66ef1602e6cd524904cdd8b",
+      "sha256": "fe47f80ac4516478eba678beecdb5b8e500e3d1cee8c159524e659791499b3d5",
       "sourceSha256": "794f9cf8e7fd180f0212beabe254ce3d357e024b862ad2fbeee235882b5fda14",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -195,7 +195,7 @@
     "src/config.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "1ae872ff543b95c67c6fcfe552ade8f489354239e408779c4a0ef41a63f7ef21",
+      "sha256": "4027a5598aed84980fa7fa47263224014c3e076ee19aa047f3e6ff636ce68f11",
       "how": "NEW: defineShell() builds the per-section configuration from appId and appName; storageNames() lists every storage, cache, event and global name a configuration uses."
     },
     "src/editor.css": {
@@ -222,11 +222,11 @@
     "src/header-controls.mjs": {
       "kind": "extracted",
       "source": "src/header-controls.mjs",
-      "sha256": "73f115952cc648205577db240785f240cb7df558da2a872c20c9bf8465a4718f",
+      "sha256": "32d18fb20bce96e3fe64ffb957a142ec8d09b93bf83e870b40671ffc0be22127",
       "sourceSha256": "dc5ee90140da14e6fed3b02ed92b9d8ad43fb808732339f4a2c8a6959a034ead",
       "identicalToSource": false,
       "identicalAtMainHead": true,
-      "how": "Wrapped as mountHeaderControls({statusOnly, baseMeta, runnerSelector, text}); visible text became configuration; the icon helper is exported; the menu_book symbol (official path from the course src/icons/material/menu_book.svg) was added for the Manuals control. The Offline control also shows a pinned runtime’s save (data-runtime-state) as busy and reads its status text. The license symbol (official Material Symbols Rounded path, revision in NOTICES.md) decorates a course's header Source and licences link (sourcesSelector), which stays a link named by its text. Added since: the home link's mark and name (brandSelector)."
+      "how": "Wrapped as mountHeaderControls({statusOnly, baseMeta, runnerSelector, text}); visible text became configuration; the icon helper is exported; the menu_book symbol (official path from the course src/icons/material/menu_book.svg) was added for the Manuals control. The Offline control also shows a pinned runtime’s save (data-runtime-state) as busy and reads its status text. The license symbol (official Material Symbols Rounded path, revision in NOTICES.md) decorates a course's header Source and licences link (sourcesSelector), which stays a link named by its text. Added since: the home link's mark and name (brandSelector). Settings (the official settings path at the same revision) replaces the Offline and Theme controls: one gear with the badge, the panel's theme group (themeKey), a place for a course's rows, and a course's own theme control driven from the panel. The light_mode, dark_mode, cloud_download and info symbols are gone."
     },
     "src/manuals.css": {
       "kind": "new",
@@ -237,7 +237,7 @@
     "src/manuals.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "90a3d54a01f74630b57e90b21931f96b624567e01fb140540ef11908f715e3dd",
+      "sha256": "475c2bb2958bc497361049f9751c6748b3a45139bdc337e14aea02163fba4a88",
       "how": "NEW COMPONENT (not an extraction): the optional Manuals header control and nonmodal panel with the reference-entry model and validation."
     },
     "src/media-range.mjs": {
@@ -252,7 +252,7 @@
     "src/offline.mjs": {
       "kind": "extracted",
       "source": "src/offline.mjs",
-      "sha256": "11e6556f2dbd25dde6bbfb0b5fdf9ec3d733c83cf9e872215a2b73b2471aa081",
+      "sha256": "86fe9aa80d2e4b75c8efeb9a826ba2127c1e7893ac75f3a27a2ae343ef6403d6",
       "sourceSha256": "106f0567a35b3a3ed51fdb172f0eb64fa7e49b0fc64e8a8b3e6fe65669e4b61b",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -297,13 +297,13 @@
     "src/runtime-frame.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "de04ad813aac21d4c1248c48a8ad806bb9180e2bd7828d1cb1bc8602b59f7ad5",
+      "sha256": "05a4f1d405aa410066698f34fedba52403bca5c9ba88e7ca4770c4aa9856d870",
       "how": "NEW: reads the runtime pin, opens one runtime frame per document, sends frame commands, plain-word failures, and frameMachine for machineBackend."
     },
     "src/runtime-offline.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "8d2e30a78e1f18d0f9f322354131def91abf265cfb1e954b0387a610b1930fdd",
+      "sha256": "af4eb1fe5941bb4886e2bb3e771a51f062de21198142bf8fa92cf2551b7fa906",
       "how": "NEW: the pinned runtime’s section in App status: save through the frame with header progress, check, remove after a warning, source items beside Save, status warnings."
     },
     "src/runtime-recovery.css": {
@@ -327,7 +327,7 @@
     "src/service-worker.js": {
       "kind": "extracted",
       "source": "scripts/service-worker.js",
-      "sha256": "09dfcbad6af93e83e1ef7d565c77c399889dea54d8de96168c47a4c2099cd8dd",
+      "sha256": "b67a9903fa214e7715b870eb5845184341a2ed88b2c7c2077c41fee76552cb1b",
       "sourceSha256": "6a2df0848e5d84bbfed2bdb94b154200e868f286d8d62b6df5d366fce9cd2564",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -348,7 +348,7 @@
     "tests/browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "91361ccc5984a5c42a096357d22eae6a8de4654e3b72e986b69c7589317ea678",
+      "sha256": "e74efbaa5d1d0cd3000c2f995c8252db514239fc640b287cd8545ffdb95d9cb9",
       "how": "NEW: browser journeys on the demo with the preinstalled Playwright. Exercise preparation progress and an edited submission during installation."
     },
     "tests/code-runner.test.mjs": {
@@ -363,13 +363,13 @@
     "tests/config.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "d0b71fc5d3143192d5d5ed3508e3cc2ed4304893405336e7ebb0986777feebb2",
+      "sha256": "e4e0efcefeb6b821252e16afe6d2fcfa2cb7ba9ad706966780884267ad40e91a",
       "how": "NEW: configuration-isolation tests."
     },
     "tests/fixtures/runtime-real/index.html": {
       "kind": "new",
       "source": null,
-      "sha256": "4d0c05db8c7ee88b90407279296e4b09bdb9c367875cfa00eefadac009083fbf",
+      "sha256": "fbcb4ddd2726fe801b0652c245cff3b0d49b19f52a44ce4440a09357a2d8163f",
       "how": "NEW: test course page for the real runtime-linux v0.2.0-rc.1 frame, with its source block."
     },
     "tests/fixtures/runtime-real/page.mjs": {
@@ -387,19 +387,19 @@
     "tests/fixtures/runtime/harness.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "a2858682b1a82be5cb4e45dae58c526f22972213724c739cad21efc6c811dada",
+      "sha256": "dc3694f8e430ee66277caecbb8ed634fc6dc40b2d82f5fa55fa496616ea8fd4f",
       "how": "NEW: test wiring for the runtime section of App status on a fake runtime."
     },
     "tests/fixtures/runtime/index.html": {
       "kind": "new",
       "source": null,
-      "sha256": "7b73b12045eedcf90c9567c674bb945c4bc42c810138664ed325fa844c12b832",
+      "sha256": "b03073b666dfafa34ea72d1702441b2892d8562ecdfbc7f47ab3f64cfbd06d64",
       "how": "NEW: test course page on a runtime frame."
     },
     "tests/fixtures/runtime/page.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "747943abdfc7eb451cd6552ad7c6187d831744bac88a5d95670e5340fe4f735a",
+      "sha256": "a4433f1f13c4807e208560f485af86b125bd7082e924f0941f4016d828f626fa",
       "how": "NEW: test course wiring for the runtime frame."
     },
     "tests/fixtures/runtime/runtime-demo/v0.0.1/frame.html": {
@@ -423,13 +423,13 @@
     "tests/header-and-intro.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "2a314e1129ddbeee9bdb27e3cf8a732eff59e38f590e613592de1f3f58349f33",
+      "sha256": "dc8d6e50bc5e6b1160b58b2b226d1d6f5058b4debb5e495129c762b761455ccb",
       "how": "NEW: browser tests of the one-row header and the first-start introduction (phases, failure, source links) on the runtime fixture."
     },
     "tests/header-controls.cjs": {
       "kind": "extracted",
       "source": "docs/testing/header-controls.cjs",
-      "sha256": "a2dcd32986be94e5ada55410f53c4454f349aac3ff2ca0247768f970e1102bf7",
+      "sha256": "4ab5192e221b1c789ff79f2867531ea37eefea312141aa4916a6fbe92347c4fc",
       "sourceSha256": "84ae063e9bd837a4b6dc788afabb46f1d91ce6f456106e3df2bf0842094821ee",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -465,7 +465,7 @@
     "tests/runtime-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "55d79d95ffdcd166f24c6bfbb8286f0cb19cd291e34bd3605cc1631ef5a23bbe",
+      "sha256": "d4929b7ec794d4d2c2db5e98a818ede8e81b3ab42bb7ad2d3bc8c0b6aeca36c5",
       "how": "NEW: browser journeys for a two-lesson course on a fake runtime frame."
     },
     "tests/runtime-frame.test.mjs": {
@@ -477,8 +477,14 @@
     "tests/runtime-real.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "71459da35bc05ffab7447f9567dc9f3a54f9107a3e1e39a591e5d4d6fdad2178",
+      "sha256": "12d034aaadf64a3749d47f4c8501a8fd564b7eb4a5abb507069178cdab3ba597",
       "how": "NEW: the runtime hook against the real runtime-linux v0.2.0-rc.1 release, run locally when RUNTIME_LINUX_ROOT names its extracted offline archive."
+    },
+    "tests/settings.test.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "9e88dabd18aacb71cc160ec05266d962e845b998b416fb4a959e06efc1a61252",
+      "how": "NEW: the Settings control and its panel on the runtime fixture: theme choices and what they store, badge and name, a course row, unmigrated courses, widths, and the runner panel focus."
     }
   }
 }

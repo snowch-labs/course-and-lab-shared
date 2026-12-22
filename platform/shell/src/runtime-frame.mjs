@@ -21,10 +21,10 @@ const TAG = /^[a-z0-9]+(?:-[a-z0-9]+)*-v\d+\.\d+\.\d+(?:-rc\.\d+)?$/;
 export const failureText = {
   'frame-load': 'Linux could not be loaded. Check your connection, then reload the page to try again.',
   'frame-origin': 'Linux could not be loaded: this page and its runtime are on different sites.',
-  withdrawn: 'This version of Linux was withdrawn, so it cannot start. See App status for why.',
-  damaged: 'The Linux files on this device are damaged. Open App status and save Linux again to repair them.',
+  withdrawn: 'This version of Linux was withdrawn, so it cannot start. See Settings for why.',
+  damaged: 'The Linux files on this device are damaged. Open Settings and save Linux again to repair them.',
   'not-hosted': 'This version of Linux is no longer offered for saving.',
-  'needs-user-action': 'Saving needs a click: use Save for offline use in App status.',
+  'needs-user-action': 'Saving needs a click: use Save for offline use in Settings.',
   'not-started': 'Linux is not running. Start it again.',
   quota: 'Offline download stopped: not enough storage on this device. Free some space, then save again.',
   'no-answer': 'Linux did not answer in time. Try again.',
@@ -43,7 +43,7 @@ const noReload = new Set(['withdrawn', 'damaged', 'offline-missing']);
 // title: the set's title from the offline manifest, else its name.
 export const setMissingText = title => `Linux stopped: this needs the add-on "${title}", which is not saved on this ` +
   'device, and the network could not be reached. Connect to the internet, then start Linux again; your code is kept. ' +
-  'Save the add-on in App status to use it offline.';
+  'Save the add-on in Settings to use it offline.';
 const SET_NAME = /^[a-z][a-z0-9-]{0,31}$/;
 
 // An Error for the learner: plain text, with the frame's code and detail kept

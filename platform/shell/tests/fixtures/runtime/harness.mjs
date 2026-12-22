@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
-// The runtime section of App status on a fake runtime object, for the
+// The runtime section of Settings on a fake runtime object, for the
 // shell's browser tests of what the panel shows. harness.mount(id, options)
-// adds an App status dialog and mounts the section in it.
+// adds a Settings dialog and mounts the section in it.
 import {plainError} from './runtime-frame.mjs';
 import {mountRuntimeOffline} from './runtime-offline.mjs';
 
@@ -44,7 +44,7 @@ function fakeRuntime({saved = 'none', entry = {state: 'hosted'}, verify = null, 
 globalThis.harness = {
   mount(id, {runtime = {}, ...options} = {}) {
     document.body.insertAdjacentHTML('beforeend',
-      `<dialog id="${id}"><h2>App status</h2><section id="course-status"><p>Online only.</p></section></dialog>`);
+      `<dialog id="${id}"><h2>Settings</h2><section id="course-status"><p>Online only.</p></section></dialog>`);
     const fake = fakeRuntime(runtime);
     const api = mountRuntimeOffline({runtime: () => fake, label: 'runtime-demo v0.0.1', bytes: 316_500_000,
       report: './report', dialog: '#' + id, control: '#app-status-open', ...options});

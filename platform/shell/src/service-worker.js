@@ -295,7 +295,7 @@ async function nativeDeadline(work, message, ms=5000){
 async function nativeDownload(job) {
   if (!job || !self.registration.backgroundFetch) return null;
   try { return await nativeDeadline(self.registration.backgroundFetch.get(job.id),'Browser download status timed out.'); }
-  catch { throw new Error('The browser download status is unavailable. Reopen App status or cancel before retrying.'); }
+  catch { throw new Error('The browser download status is unavailable. Reopen Settings or cancel before retrying.'); }
 }
 // A crash/storage failure can lose the job record while the native browser
 // registration remains. Before allocating a new ID, stop only untracked
@@ -469,7 +469,7 @@ async function cancelDownload(id,clientId) {
   try {if(matched&&job.state!=='ready')await stopDownloadRequest(job.id);}
   finally {
     if(ownsOperation||matched&&operationDownload===job.id)operation?.abort();
-    if(matched){const native=await nativeDownload(job);if(native)await nativeDeadline(native.abort(),'Browser did not acknowledge stopping. Reopen App status and retry cancel.');}
+    if(matched){const native=await nativeDownload(job);if(native)await nativeDeadline(native.abort(),'Browser did not acknowledge stopping. Reopen Settings and retry cancel.');}
   }
   await broadcast({type:'STATUS_CHANGED'});
 }
@@ -707,7 +707,7 @@ async function offlineNavigationResponse(request,state={}) {
   }catch{/* Unavailable metadata must not prevent recovery. */}
   const title=pendingReady?'Your saved update is ready':unknownPage?'This page isn’t in the saved course':saved?'This offline copy needs repair':'This lesson isn’t saved offline';
   const explanation=pendingReady?'The saved update has not been opened yet.':unknownPage?'This address is not included in the offline copy.':saved?'The saved files for this lesson are missing or incomplete.':'The whole course has not been saved for offline use.';
-  const instruction=pendingReady?'Return to a course page and open App status. Choose Restart to update to open the saved course.':unknownPage?'Reconnect and try this address again, or return to a saved lesson.':saved?'Reconnect, return to a course page and open App status. Choose Repair offline copy, or Update offline copy if a newer version is offered. Wait for “Downloaded and ready to use offline”.':'Reconnect, return to a course page and open App status. Choose Save offline copy, then wait for “Downloaded and ready to use offline” before disconnecting.';
+  const instruction=pendingReady?'Return to a course page and open Settings. Choose Restart to update to open the saved course.':unknownPage?'Reconnect and try this address again, or return to a saved lesson.':saved?'Reconnect, return to a course page and open Settings. Choose Repair offline copy, or Update offline copy if a newer version is offered. Wait for “Downloaded and ready to use offline”.':'Reconnect, return to a course page and open Settings. Choose Save offline copy, then wait for “Downloaded and ready to use offline” before disconnecting.';
   const backLink=`<a id="recovery-back"${previous?' class="primary"':''} href="${escape(previous||BASE.href)}">${previous?'Back to previous lesson':'Course overview'}</a>`;
   const retryLink=`<a${previous?'':' class="primary"'} href="${escape(request.url)}">Try again</a>`;
   const fontFace='';
@@ -809,7 +809,7 @@ self.addEventListener('fetch', event => {
           try{response=await fetch(new URL(path,BASE),{cache:'no-store'});}catch{/* Report unavailable bytes below. */}
           if(!response||!await verified(response.clone(),file)){
             invalidateVerification(id);await broadcast({type:'STATUS_CHANGED'});
-            return topNavigation?offlineNavigationResponse(event.request,state):new Response('This release file could not be verified. Reload the lesson online, or use App status to repair the saved copy.',{status:503,headers:{'Content-Type':'text/plain'}});
+            return topNavigation?offlineNavigationResponse(event.request,state):new Response('This release file could not be verified. Reload the lesson online, or use Settings to repair the saved copy.',{status:503,headers:{'Content-Type':'text/plain'}});
           }
           // A live alias has a different response URL. Strip it so relative
           // module/CSS imports still resolve against the requested release URL.

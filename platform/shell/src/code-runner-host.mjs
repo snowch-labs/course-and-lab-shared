@@ -19,7 +19,7 @@ export const defaultText={
   introTitle:'Code runs on your device',
   introPurpose:'The runner uses your device’s CPU and memory. Keeping it ready avoids restarting between lessons.',
   introPolicy:label=>`The runner stops after <span data-intro-minutes></span> minutes without a run. Use <strong>${label}</strong> in the header to change the time or free memory sooner. Your code and results are kept.`, // HTML
-  introBack:'Back to lesson',introSettings:'Runner settings',
+  introBack:'Back to lesson',introSettings:'Code runner',
   // The introduction's status line, one sentence for each phase of the runner.
   introStatus:{
     preparing:()=>'The code runner is starting. This does not run your program.',
@@ -97,7 +97,7 @@ export function mountCodeRunner({appId,createBackend,save=async()=>{},embedded=(
     const panel=document.createElement('section');panel.id='code-runner-dialog';panel.className='code-runner-panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-labelledby','code-runner-title');panel.setAttribute('popover','auto');
     const native='showPopover' in panel;if(!native)panel.hidden=true;
     panel.innerHTML=`<div class="runner-heading"><h2 id="code-runner-title">${escape(text.label)}</h2><button type="button" data-runner-close>${escape(text.close)}</button></div>
-<p data-runner-status role="status"></p>
+<p data-runner-status role="status" tabindex="-1"></p>
 <dl class="runner-measures"><div><dt>${text.memoryLabel}</dt><dd data-runner-memory>0.0 MiB</dd></div><div><dt>${escape(text.timeLabel)}</dt><dd data-runner-time>No completed run</dd></div></dl>
 <p class="runner-measure-note">${escape(text.measureNote)}</p>
 <label class="runner-timeout" for="code-runner-timeout">${escape(text.keepReady)} <select id="code-runner-timeout" aria-describedby="runner-timeout-help">${idleChoices.map(value=>`<option value="${value}">${value} minutes</option>`).join('')}</select></label>
@@ -129,7 +129,7 @@ export function mountCodeRunner({appId,createBackend,save=async()=>{},embedded=(
     button.addEventListener('click',event=>{event.preventDefault();opened()?close(true):runner.openControls();});
     panel.querySelector('[data-runner-close]').addEventListener('click',()=>close(true));
     panel.addEventListener('toggle',()=>button.setAttribute('aria-expanded',String(opened())));
-    document.addEventListener('keydown',event=>{if(event.key==='Escape'&&opened()){event.preventDefault();close(panel.contains(document.activeElement));}});
+    document.addEventListener('keydown',event=>{if(event.key==='Escape'&&opened()){event.preventDefault();close(panel.contains(document.activeElement)||document.activeElement===document.body);}});
     document.addEventListener('pointerdown',event=>{if(!native&&opened()&&!panel.contains(event.target)&&!button.contains(event.target))close();});
     // Pointer events inside an editor iframe do not reach the parent popover.
     addEventListener('blur',()=>setTimeout(()=>{if(opened()&&document.activeElement?.tagName==='IFRAME')close();},0));
@@ -186,7 +186,7 @@ export function mountCodeRunner({appId,createBackend,save=async()=>{},embedded=(
     intro.querySelector('[data-intro-settings]').addEventListener('click',()=>dismissIntro(true));
     intro.addEventListener('keydown',event=>{
       if(event.key!=='Tab'||event.altKey||event.ctrlKey||event.metaKey)return;
-      // Back to lesson, Runner settings, then the source line and, when it is
+      // Back to lesson, Code runner, then the source line and, when it is
       // open, its links. The links of a closed panel are not stops.
       const stops=[...intro.querySelectorAll('button,summary,a[href]')].filter(node=>node.matches('summary')||!node.closest('details:not([open])'));
       const first=stops[0],last=stops.at(-1),active=document.activeElement;
@@ -205,6 +205,7 @@ export function mountCodeRunner({appId,createBackend,save=async()=>{},embedded=(
     const names=text.names;
     const put=(element,value)=>{if(element.textContent!==value)element.textContent=value;};
     const render=()=>{
+      const focused=document.activeElement;
       const availability=runner.availability;
       const label={neutral:text.states.neutral,busy:runner.state==='starting'?text.states.starting:text.states.busy,ready:text.states.ready,unavailable:text.states.unavailable}[availability];
       if(button.dataset.state!==runner.state)button.dataset.state=runner.state;
@@ -223,6 +224,10 @@ export function mountCodeRunner({appId,createBackend,save=async()=>{},embedded=(
       panel.querySelector('[data-runner-stop]').hidden=!runner.busy;
       panel.querySelector('[data-runner-stop]').textContent=runner.job?.preparing&&!runner.pending?text.stopStartup:text.stopRun;
       panel.querySelector('[data-runner-free]').hidden=runner.state!=='ready';
+      // An action that hides itself, such as Start code runner, leaves the focus
+      // on the status line and not on the page behind. The next action would be
+      // a risk there: a key still held down would press it.
+      if(opened()&&panel.contains(focused)&&focused.closest('[hidden]'))panel.querySelector('[data-runner-status]').focus({preventScroll:true});
       put(intro.querySelector('[data-intro-minutes]'),String(runner.idleMs/60_000));
       const phase=introPhase(runner),phases=text.introStatus;
       // A header start has no lesson message to point to, so it gives the reason here.

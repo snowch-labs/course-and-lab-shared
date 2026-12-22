@@ -258,7 +258,7 @@ test(`the shell runs real runtime-linux ${VERSION} through its frame`, {skip, ti
   report.restartAfterFree = {ms: result.ms, stopsBeforeRestart: freed.stop, starts: (await calls(page)).start};
   assert.equal(await frames(page), 1, 'still one frame');
 
-  // Save for offline use from App status, with progress in the header.
+  // Save for offline use from Settings, with progress in the header.
   await page.click('#app-status-open');
   await waitFor(page, () => /not saved/.test(document.querySelector('#runtime-offline-status').textContent) &&
     !document.querySelector('#runtime-save').disabled, null);

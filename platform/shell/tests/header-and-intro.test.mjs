@@ -69,7 +69,7 @@ for (const width of [320, 360, 390, 430, 480, 640, 820, 900, 1120, 1280])
   test(`the header is one row at ${width} px, with full targets, names and focus`, {skip}, async t => {
     const page = await open(t, {viewport: {width, height: 900}});
     await page.goto(await serve(t));
-    await page.waitForSelector('#header-theme-toggle:not(:disabled)');
+    await page.waitForSelector('#app-status-open.lab-header-control:not(:disabled)');
     const found = await items(page), byId = Object.fromEntries(found.map(item => [item.id, item]));
     const detail = JSON.stringify(found);
     // One row: every item shares a line, and none sits on or past another.
@@ -78,10 +78,10 @@ for (const width of [320, 360, 390, 430, 480, 640, 820, 900, 1120, 1280])
     for (const [index, item] of found.entries()) if (index) assert.ok(item.left >= found[index - 1].right - 1, `${item.id} overlaps: ${detail}`);
     assert.ok(found.at(-1).right <= width && found[0].left >= 0, 'nothing leaves the page: ' + detail);
     assert.equal(await page.evaluate(() => document.querySelector('header').scrollWidth <= document.querySelector('header').clientWidth), true);
-    assert.deepEqual(found.map(item => item.id).filter(id => id !== 'subtitle'), ['brand', 'runner', 'sources', 'manuals', 'offline', 'theme']);
+    assert.deepEqual(found.map(item => item.id).filter(id => id !== 'subtitle'), ['brand', 'runner', 'sources', 'manuals', 'settings']);
     assert.equal(Boolean(byId.subtitle), width >= 1120, 'the subtitle shows from 1120 px');
     // Size: 48 px tall, 44 px wide. Labels: all from 900 px, the source link always.
-    for (const id of ['runner', 'sources', 'manuals', 'offline', 'theme']) {
+    for (const id of ['runner', 'sources', 'manuals', 'settings']) {
       const item = byId[id];
       assert.ok(item.height >= 48 && item.width >= 44, `${id} is a full target: ${detail}`);
       assert.equal(item.labelled, id === 'sources' || width >= 900, `${id} label at ${width} px`);
@@ -89,14 +89,14 @@ for (const width of [320, 360, 390, 430, 480, 640, 820, 900, 1120, 1280])
       if (id !== 'sources') assert.ok(item.title, `${id} has a tooltip`);
     }
     assert.ok(byId.sources.lines <= (width < 640 ? 2 : 1), `the source link takes ${byId.sources.lines} lines`);
-    assert.equal(byId.brand.labelled, width >= 480, 'the course name');
+    assert.equal(byId.brand.labelled, width >= 360, 'the course name');
     // Names for a screen reader do not depend on the width.
     for (const [role, name] of [['link', 'Runtime course'], ['button', /^Code runner: not initialised$/], ['link', 'Source and licences'],
-      ['button', 'Manuals'], ['button', 'App status and offline access'], ['button', /^Switch to (dark|light) theme$/]])
+      ['button', 'Manuals'], ['button', 'Settings']])
       assert.equal(await page.locator('header').getByRole(role, {name, exact: true}).count(), 1, String(name));
     // Focus reaches each control in order and shows inside the page.
     await page.locator('header .brand').focus();
-    for (const id of ['runner', 'sources', 'manuals', 'offline', 'theme']) {
+    for (const id of ['runner', 'sources', 'manuals', 'settings']) {
       await page.keyboard.press('Tab');
       const focus = await page.evaluate(() => {
         const node = document.activeElement, style = getComputedStyle(node);
@@ -110,11 +110,11 @@ for (const width of [320, 360, 390, 430, 480, 640, 820, 900, 1120, 1280])
 test('text at twice the size moves the header down a row, never off the page', {skip}, async t => {
   const page = await open(t, {viewport: {width: 320, height: 900}});
   await page.goto(await serve(t));
-  await page.waitForSelector('#header-theme-toggle:not(:disabled)');
+  await page.waitForSelector('#app-status-open.lab-header-control:not(:disabled)');
   await page.addStyleTag({content: ':root { font-size: 200%; }'});
   const found = await items(page);
   for (const item of found) assert.ok(item.left >= 0 && item.right <= 320, JSON.stringify(item));
-  assert.ok(found.at(-1).top > found[1].top + 40, 'the controls really are on two rows: ' + JSON.stringify(found));
+  assert.ok(found.at(-1).top > found[0].top + 40, 'the controls really are on two rows: ' + JSON.stringify(found));
 });
 
 test('a much longer course name takes two lines at most, and never a second row', {skip}, async t => {
@@ -125,7 +125,7 @@ test('a much longer course name takes two lines at most, and never a second row'
       .replace('font:16px/1.6', 'font:1rem/1.6').replace('color:inherit; font-weight:700;', 'color:inherit; font-size:1.18rem; letter-spacing:-.04em; font-weight:700;')});
   });
   await page.goto(await serve(t));
-  await page.waitForSelector('#header-theme-toggle:not(:disabled)');
+  await page.waitForSelector('#app-status-open.lab-header-control:not(:disabled)');
   for (const width of [480, 640, 820, 900, 1119, 1120, 1280, 1440]) {
     await page.setViewportSize({width, height: 900});
     const found = await items(page), detail = width + ' px: ' + JSON.stringify(found);
@@ -139,7 +139,7 @@ test('a much longer course name takes two lines at most, and never a second row'
 test('large text wraps controls that a course puts straight into the header', {skip}, async t => {
   const page = await open(t, {viewport: {width: 320, height: 900}});
   await page.goto(await serve(t));
-  await page.waitForSelector('#header-theme-toggle:not(:disabled)');
+  await page.waitForSelector('#app-status-open.lab-header-control:not(:disabled)');
   await page.addStyleTag({content: ':root { font-size: 200%; } .site-nav { display: contents; }'});
   for (const item of await items(page)) assert.ok(item.left >= 0 && item.right <= 320, JSON.stringify(item));
 });
@@ -152,7 +152,7 @@ test('large text moves the controls down before it squeezes the course name away
       .replace('font:16px/1.6', 'font:1rem/1.6')});
   });
   await page.goto(await serve(t));
-  await page.waitForSelector('#header-theme-toggle:not(:disabled)');
+  await page.waitForSelector('#app-status-open.lab-header-control:not(:disabled)');
   for (let scale = 100; scale <= 200; scale += 5) {
     await page.evaluate(size => { document.documentElement.style.fontSize = size + '%'; }, scale);
     const width = await page.evaluate(() => document.querySelector('header .brand').getBoundingClientRect().width / parseFloat(getComputedStyle(document.querySelector('header .brand')).fontSize));
@@ -185,7 +185,7 @@ for (const [name, margin, scale] of [['RISC-V Assembly Lab', 16, 100], ['RISC-V 
         .replace('color:inherit; font-weight:700;', 'color:inherit; font-size:1.18rem; letter-spacing:-.04em; font-weight:700;').replace('font:16px/1.6', 'font:1rem/1.6')});
     });
     await page.goto(await serve(t));
-    await page.waitForSelector('#header-theme-toggle:not(:disabled)');
+    await page.waitForSelector('#app-status-open.lab-header-control:not(:disabled)');
     for (const width of [320, 360, 390, 430, 479, 480, 560, 639, 640, 820, 899, 900]) {
       await page.setViewportSize({width, height: 900});
       const found = await items(page), detail = width + ' px: ' + JSON.stringify(found);
@@ -305,7 +305,7 @@ test('Back to lesson works in every phase and leaves the build running', {skip},
 async function longPage(t, viewport, storage) {
   const page = await open(t, {viewport}, storage);
   await page.goto(await serve(t));
-  await page.waitForSelector('#header-theme-toggle:not(:disabled)');
+  await page.waitForSelector('#app-status-open.lab-header-control:not(:disabled)');
   await page.addStyleTag({content: 'main { padding-block: 1800px; }'});
   return page;
 }
@@ -328,10 +328,10 @@ async function pressStop(page, detail) {
 }
 for (const [width, height] of [[320, 800], [390, 844], [820, 1180], [320, 420], [390, 420], [820, 360]]) {
   const size = `${width} by ${height} px`;
-  test(`Runner settings in the introduction opens the panel on the screen, on a scrolled page at ${size}`, {skip}, async t => {
+  test(`Code runner in the introduction opens the panel on the screen, on a scrolled page at ${size}`, {skip}, async t => {
     const page = await longPage(t, {width, height}, {'fake-hold': 'start,run'});
     await page.click('#build');
-    await page.locator(intro).getByRole('button', {name: 'Runner settings'}).click();
+    await page.locator(intro).getByRole('button', {name: 'Code runner'}).click();
     await inView(page, 'while starting');
     assert.equal(await page.evaluate(() => document.activeElement.matches('[data-runner-close]')), true);
     await letGo(page);
@@ -349,9 +349,9 @@ for (const [width, height] of [[320, 800], [390, 844], [820, 1180], [320, 420], 
     await page.waitForFunction(() => scrollY > 500);
     await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
     await inView(page, 'after scrolling');
-    // Close leaves the focus on the header's control, which is off the screen.
+    // Escape puts the focus on the header's control, which is off the screen.
     // Enter opens the panel again.
-    await page.locator('[data-runner-close]').click();
+    await page.keyboard.press('Escape');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'code-runner-open');
     await page.evaluate(() => scrollTo(0, 1500));
     await page.keyboard.press('Enter');
@@ -536,10 +536,10 @@ test('the source links are one closed line in the introduction, complete in the 
   assert.deepEqual(links.intro, links.block);
   assert.equal(await box.locator('a').first().isVisible(), false);
   await shoot(page, 'intro-sources-closed');
-  // Keyboard: title, Back to lesson, Runner settings, the line, then back round.
+  // Keyboard: title, Back to lesson, Code runner, the line, then back round.
   const focused = () => page.evaluate(() => document.activeElement.textContent.trim());
   const press = async (key, expected) => { await page.keyboard.press(key); assert.equal(await focused(), expected); };
-  await press('Tab', 'Back to lesson'); await press('Tab', 'Runner settings'); await press('Tab', 'Source and licences');
+  await press('Tab', 'Back to lesson'); await press('Tab', 'Code runner'); await press('Tab', 'Source and licences');
   await press('Tab', 'Back to lesson'); await press('Shift+Tab', 'Source and licences');
   await page.keyboard.press('Enter');
   assert.equal(await box.evaluate(node => node.open), true, 'opens by keyboard');

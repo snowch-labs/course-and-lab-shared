@@ -1,7 +1,8 @@
-/* App status is available on every page, with the pending badge outside its dialog. */
+/* The Settings control is on every page, with the pending badge outside its
+   dialog. The ids keep the older App status names, which courses use. */
 #app-status-open { display:flex; flex-direction:column; align-items:start; line-height:1.4; text-align:left; max-width:230px; }
 #app-status-summary { font-size:.78em; color:var(--muted); overflow-wrap:anywhere; }
-#app-status-dialog { background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:12px; padding:24px; width:min(600px,calc(100% - 24px)); max-height:calc(100dvh - 32px); overflow:auto; }
+#app-status-dialog { background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:12px; padding:24px; box-sizing:border-box; width:min(600px,calc(100% - 24px)); max-height:calc(100dvh - 32px); overflow:auto; }
 #app-status-dialog::backdrop { background:#0009; }
 #app-status-dialog section { border-top:1px solid var(--line); padding-top:20px; margin-top:20px; }
 #app-status-dialog h3 { font-size:20px; margin-bottom:10px; }
@@ -194,7 +195,11 @@ header:has(.lab-header-control) > [data-subtitle] {
 }
 @media (max-width: 479.98px) {
   header:has(.lab-header-control) > [data-header-brand="mark"] { min-width: 44px; }
-  header [data-header-brand="mark"] > .lab-header-name {
+  /* header-controls.mjs measures whether the name fits on two lines. */
+  header [data-header-brand="mark"] > .lab-header-name { font-size: min(1em, 1rem); }
+  header [data-header-brand="mark"][data-name-fits] > .lab-header-name { overflow-wrap: normal; }
+  header:has([data-name-fits="tight"]) a.lab-header-link > .lab-header-visual { display: none; }
+  header [data-header-brand="mark"]:not([data-name-fits]) > .lab-header-name {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -257,12 +262,35 @@ header:has(.lab-header-control) > [data-subtitle] {
   .lab-header-badge[data-badge="busy"] > svg { animation: header-activity 1s linear infinite; }
   @keyframes header-activity { to { transform: rotate(1turn); } }
 }
-.header-theme-settings {
-  display: flex;
-  flex-wrap: wrap;
+/* A course's own theme control, once Settings has the choice. */
+header [data-header-replaced] { display: none !important; }
+#settings-theme { min-width: 0; margin: 20px 0; padding: 0; border: 0; }
+#settings-theme legend { padding: 0; margin-bottom: 10px; font-size: 20px; font-weight: 700; }
+.settings-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.settings-choices label {
+  display: inline-flex;
+  flex: 1 1 auto;
   align-items: center;
   gap: 8px;
-  margin-top: 16px;
+  min-height: 44px;
+  padding: 8px 12px;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.settings-choices label:has(:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.settings-choices input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+#settings-theme:disabled { opacity: .6; }
+/* A course's own settings, between the theme and the offline copy. */
+#settings-course-rows { margin: 20px 0; }
+#settings-course-rows:empty { display: none; }
+/* One primary action: the course's own copy first, then the runtime. */
+#app-status-dialog:has(:is(#download-update, #restart-update, #retry-update).primary:not([hidden])) #runtime-save.primary {
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: inherit;
 }
 @media (forced-colors: active) {
   .lab-header-badge {
