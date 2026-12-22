@@ -80,5 +80,6 @@ on `main` and only after its checks pass. A deploy of a runtime's Pages site tha
 versions never waits for approval. No deploy that removes source, or the RC.4 runtime or base source from
 shared Pages, is approved by a merge or exempt. That is a retirement under the decisions. A suspended
 version comes back only through the pull request that clears the suspension and records the incident
-steps. This repository's own Pages site and legacy workflows keep the separate approval until its
-demo becomes a consumer under the contract.
+steps. This repository's Linux demo is a consumer under the contract, with its pin in `runtime.json`,
+so the same rule covers its own Pages site: a merge to `main` deploys it. Its legacy workflows keep the
+separate approval.

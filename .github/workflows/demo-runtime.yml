@@ -1,0 +1,64 @@
+name: Demo runtime pin
+# The course checks of the runtime release contract
+# (docs/design/runtime-release-contract.md, section 5) for this site's Linux
+# demo and its pin, runtime.json. Pull requests check each source file by size.
+# The weekly run, and release-checks.yml before each deploy, download every
+# source file in full.
+on:
+  pull_request:
+  schedule:
+    - cron: '41 5 * * 2'
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+  attestations: read
+jobs:
+  runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Unit tests of the checks
+        run: python3 -B -m unittest discover -s pages -v
+      - name: Read the pin
+        id: pin
+        run: |
+          set -eu
+          python3 -B pages/runtime_pin.py pin
+          python3 -B -c 'import json; p = json.load(open("runtime.json"))["runtimes"][0]; print("repository=" + p["repository"]); print("commit=" + p["commit"])' >> "$GITHUB_OUTPUT"
+      - name: "Checks 1 and 2: the release, its inventory and its offline archive"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          python3 -B pages/runtime_pin.py release "$RUNNER_TEMP/runtime"
+          python3 -B pages/runtime_pin.py archive
+      - name: "Check 3: the inventory's attestation"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ steps.pin.outputs.repository }}
+          COMMIT: ${{ steps.pin.outputs.commit }}
+        run: |
+          set -eu
+          gh attestation verify "$RUNNER_TEMP/runtime/inventory.json" --repo "$REPOSITORY" \
+            --cert-identity "https://github.com/$REPOSITORY/.github/workflows/release.yml@refs/heads/main" \
+            --source-ref refs/heads/main --source-digest "$COMMIT" --deny-self-hosted-runners \
+            --format json --jq '.[] | "Verified: signed by " + .verificationResult.signature.certificate.buildSignerURI + " at " + .verificationResult.signature.certificate.sourceRepositoryDigest'
+      - name: "Check 4: Pages serves every row with the listed bytes"
+        run: python3 -B pages/runtime_pin.py pages "$RUNNER_TEMP/runtime"
+      - name: "Check 4: every source file downloads anonymously"
+        env:
+          FULL: ${{ github.event_name != 'pull_request' }}
+        run: |
+          set -eu
+          if [ "$FULL" = true ]; then
+            python3 -B pages/runtime_pin.py sources "$RUNNER_TEMP/runtime" --full
+          else
+            python3 -B pages/runtime_pin.py sources "$RUNNER_TEMP/runtime"
+          fi
+      - name: "Check 5: the source block and warnings on the demo page"
+        run: python3 -B pages/runtime_pin.py html "$RUNNER_TEMP/runtime"
+      # Check 6, no runtime file in the built site, runs in pages/check.py.

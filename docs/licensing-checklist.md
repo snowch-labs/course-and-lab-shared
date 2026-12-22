@@ -17,7 +17,7 @@ For a missing source, suspected violation or failed check, follow the
   SITE.sha256. Change only reviewed entries in sorted path order. Include
   nested and hidden files if added. A new licence or binary requires an
   appropriate inventory and independent checks before expanding the policy.
-- For rc.4 start with [Pages assembly and verification](../pages/README.md)
+- For rc.4 on Pages start with [Pages assembly and verification](../pages/README.md)
   and the [distribution notice](../platform/distribution/NOTICE.md).
   The [rc.2 obligations](../platform/distribution/rc2/NOTICE.md) apply to historical review. Verify source,
   build instructions, notices, checksums and applicable acknowledgements on

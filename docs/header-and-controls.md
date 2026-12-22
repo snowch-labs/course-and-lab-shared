@@ -213,10 +213,11 @@ header or from Run.
   `<a href>` links, in one line that is closed by default. The owner
   decided this on 2026-12-22 (contract decision 47, as amended).
   - The line is a `details` element whose `summary` reads "Source and
-    licences". The summary is always visible in the dialog. At the usual
-    text size it is in view when the dialog opens, from 320 by 568 px. On a
-    lower screen, or with large text on a phone, the learner scrolls to it.
-    It is never inside another closed panel.
+    licences". The summary is in the dialog without opening anything. At the
+    usual text size it is in view when the dialog opens, from 320 by 568 px.
+    On a lower screen, or with large text on a phone, the learner may need
+    to scroll to it. It is never hidden and never inside another closed
+    panel.
   - It opens without scripts, by keyboard and by screen reader. While it is
     closed, every link is still in the page.
   - A link to a file reads as a plain label with the file name after it,
