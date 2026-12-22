@@ -1793,6 +1793,10 @@ Later on 2026-12-21 the owner decided:
       switched course works on a tablet and a phone. They are then
       marked retired. There is no waiting period. The owner accepts the
       risk that someone else is using a hosted copy.
+    - The switched course went live on 2026-12-22 on
+      `runtime-linux-v0.2.0-rc.1`. The owner confirmed the same day that
+      it works on a tablet and a phone, so the condition above is met.
+      This takes nothing down by itself.
     - A licensing check and the list of what comes down are owed before
       anything is taken down.
     - The runtime build, capture and release code stays here until

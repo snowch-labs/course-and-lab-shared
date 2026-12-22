@@ -2389,7 +2389,9 @@ bytes. The review is not a legal opinion.
 recheck of 2026-12-21 passed both. The owner confirmed decision 48, the
 licence text exception, on 2026-12-22. RRC-18 no longer reads as
 proposed. Decision 50 records that the runtime in this repository is
-frozen and when its hosted copies come down.
+frozen and when its hosted copies come down. It also records that the
+owner confirmed the switched course on a tablet and a phone on
+2026-12-22.
 
 **Licensing effect.** None for decisions 47 and 48: no rule changed, and
 the first course built on them was reviewed with both in force.
