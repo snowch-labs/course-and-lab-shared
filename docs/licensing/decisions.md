@@ -17,8 +17,9 @@ The [rc.4 prerelease](https://github.com/snowch-labs/course-and-lab-shared/relea
 offers the self-contained offline bundle and identical complete source.
 [Publication verification](https://github.com/snowch-labs/course-and-lab-shared/actions/runs/50303042785)
 retrieved both anonymously. The owner separately approved merging and
-deploying the [Bash and GCC demo](../../pages/README.md#linux-rc4)
-after CI and independent review. Offer the complete source beside Start
+deploying the [Bash and GCC demo](../../pages/README.md#linux-demo)
+after CI and independent review. That demo ran rc.4. It has since
+[moved](#linux-demo-on-a-pinned-runtime). Offer the complete source beside Start
 on the same site. The historical split-host preference applied to rc.3.
 
 ## Runtime releases
@@ -121,6 +122,12 @@ suspension and records the incident steps. Removal-only deploys of a
 runtime's own hosted versions never wait. This repository's own Pages
 site and legacy workflows keep the separate approval until its demo
 becomes a consumer under the contract.
+
+Note added on 2026-12-22. The [demo's move](#linux-demo-on-a-pinned-runtime)
+makes it a consumer, so from that merge this rule covers this
+repository's own Pages site. That merge also deploys, so the owner's yes to
+it covers this first deploy too. The site's legacy workflows keep the separate
+approval.
 
 **Offline copies.** On 2026-12-20 the owner decided how a learner saves
 a runtime for offline use (issue #46). The runtime saves itself through
@@ -501,9 +508,13 @@ dialog says in three sentences that code runs on the learner's device. Its
 eleven source links took most of a tablet's screen.
 
 - The line is a `details` element whose `summary` reads "Source and
-  licences". The summary is always visible in the dialog and never inside
-  another closed panel. It opens without scripts, by keyboard and by screen
-  reader.
+  licences". The summary is in the dialog without opening anything. With
+  large text the reader may need to scroll to it. It is never hidden and
+  never inside another closed panel. It opens without scripts, by keyboard
+  and by screen reader. The owner agreed to this wording on 2026-12-22, on
+  the licensing reviewer's advice. It replaces "always visible in the
+  dialog". Someone who uses large text needs the runner's status first,
+  and the header link does not change.
 - Every link of the page's block stays in the page while the line is
   closed, with the same addresses. A link to a file reads as a plain label
   with the file name after it.
@@ -514,8 +525,8 @@ eleven source links took most of a tablet's screen.
   the dialog now names the source and is one step from the links. The
   header link beside the control that starts the runtime, and the block on
   the same page, do not change.
-- Not yet reviewed. A licensing review is requested before the first course
-  release that carries it.
+- The licensing review of 2026-12-22 found it enough for the licences
+  ([record](review-history.md)). It is not a legal opinion.
 
 ## Source links in v0.1.0-rc.10
 
@@ -664,6 +675,54 @@ Before rc.4 is retired:
 Record each retirement here with the tag, the date and what was checked
 first.
 
+### Linux demo on a pinned runtime
+
+On 2026-12-22 the owner decided to move the demo on shared Pages off
+the rc.4 runtime, so that rc.4's hosting there, and the weekly check of its
+served source, can end. The demo becomes a consumer under the
+[contract](../design/runtime-release-contract.md) with its own
+[runtime.json](../../runtime.json).
+
+**Two steps.** A merge to `main` deploys this site within minutes, with
+no further approval. So the move and the removal are separate changes:
+
+1. The demo starts `runtime-linux-v0.2.0-rc.2` from that runtime's own
+   Pages site. The rc.4 runtime, notices and source stay on this site,
+   linked from the demo page and from
+   [Licences and source access](../site-licensing.md). Nothing is removed.
+2. A later change removes the rc.4 runtime and base source from this
+   site. It is a retirement and needs the conditions below.
+
+**Which version.** The pin is runtime-linux v0.2.0-rc.2, the latest
+published. The C Foundry course pins v0.2.0-rc.1. On a slow connection
+rc.1 gives up its fast start after 15 seconds and downloads more, while rc.2 goes
+on for as long as data arrives. rc.2 also keeps its files on the device,
+which the shared shell shows and can remove. The demo is a low-risk first
+place to use rc.2. The cost: runtime-linux hosts two versions at most, so
+while the demo and the course pin different ones, a third cannot be hosted.
+
+**If a deploy is urgent.** Each deploy waits for the check of the pinned
+runtime. If the runtime's source or site is down, that check also blocks a
+deploy that turns the demo off. The owner then unpublishes the site, as in
+the [incident procedure](../licence-compliance-and-remediation.md#respond-to-a-report-or-failed-check).
+
+**Before step 2.** rc.4 is not retired, and its conditions are those in
+[Retiring superseded versions](#retiring-superseded-versions) and in the
+[operator commitment](source-distribution.md#operator-commitment-and-evidence):
+
+| Condition | State on 2026-12-22 |
+| --- | --- |
+| rc.8 or later is live on the C Foundry site and passes its hosted check | The course is live on runtime-linux v0.2.0-rc.1. Recheck on the day. |
+| No deployed page loads the rc.4 runtime on shared Pages | Not met until step 1 is deployed and checked live. |
+| No served binary depends on the shared base source copy | Not met. The rc.4 runtime on this site depends on it, so both come down in one deploy. Confirm the live C Foundry site no longer links to it. |
+| An independent licensing review checks the retirement | Not done. |
+| The owner's recorded retirement decision | Not recorded. The merge of step 2 alone does not approve it. |
+
+The files on the shared `v0.1.0-rc.4` release, its tag, notes and
+attestations stay in both steps. `runtime-linux` builds from the files.
+Until step 2 is deployed, the weekly check of the served rc.4 source is
+still required, and no workflow runs it.
+
 ### Retirement of rc.6 to rc.12
 
 **Status: done on 2026-12-22. The owner removed all seven offline bundles.**
@@ -699,8 +758,9 @@ These stay:
   above. `runtime-linux` also downloads the rc.7 one, by size and
   SHA-256, whenever it builds its base.
 - Everything on `v0.1.0-rc.4`, and the rc.4 runtime and base source on
-  shared Pages. `runtime-linux` builds from the release files, and the
-  demo on shared Pages runs that runtime.
+  shared Pages. `runtime-linux` builds from the release files. The
+  demo on shared Pages ran that runtime when this was decided. It has since
+  [moved](#linux-demo-on-a-pinned-runtime).
 - The rc.1 and rc.2 source-only corrections.
 - The tags, release pages, notes, digests and attestations.
 

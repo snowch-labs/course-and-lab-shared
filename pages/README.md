@@ -31,32 +31,69 @@ The [interface inventory](SITE.sha256) pins the static site before runtime assem
 guides and lab are copyright 2026 Christopher Snow under the [MIT licence](../LICENSE).
 Both the site and the lab include that notice. No fonts, analytics, test dependencies or external scripts ship.
 
+### Linux demo
+
+The demo at `linux/` is a consumer under the [runtime release contract](../docs/design/runtime-release-contract.md).
+[runtime.json](../runtime.json) pins one runtime-linux release by tag, commit and inventory SHA-256.
+The build copies it to the site root. The page opens that release's own frame, on runtime-linux's
+Pages site, through the [shared shell](../platform/shell/README.md). The demo loads it from there,
+not from this site. The older runtime below shares most of its files.
+
+The demo's scripts and styles, with unchanged copies of the shell files it uses, go into one folder,
+`linux/<version>/`. The build names it after their content. Browsers keep these files for 10 minutes, so
+with fixed addresses a reload after a deploy could run the new page with the old script.
+
+[runtime_pin.py](runtime_pin.py) runs the contract's course checks. The
+[demo runtime workflow](../.github/workflows/demo-runtime.yml) runs them on each pull request, weekly, and
+before each deploy. Weekly and before a deploy it downloads every source file in full. A download that is
+cut short is tried again, five times in all. "Cut short" in its message means the file was not compared.
+"Not the listed bytes" means a complete file differs.
+
+check.py downloads the pinned release's offline archive (1.1 GB), checks it and unpacks the version
+folder beside the site for the browser test. [serve.cjs](serve.cjs) serves both on one local HTTPS
+server and points Chrome's name lookup at it. The page, the pin and the runtime then run unchanged
+at their real addresses, fast start included. To run only this test:
+
+```sh
+work=$(mktemp -d)
+node pages/build.mjs "$work/site"
+python3 pages/runtime_pin.py runtime "$work/runtime"
+node pages/linux-test.cjs "$work/site" "$work/runtime"
+```
+
+To move the pin, change runtime.json and `ARCHIVE` in [linux.mjs](linux/linux.mjs), then rewrite the
+page's source block:
+
+```sh
+python3 pages/runtime_pin.py release "$work/lists"
+python3 pages/runtime_pin.py fill "$work/lists"
+python3 pages/runtime_pin.py archive
+```
+
+After a deploy run `node pages/linux-test.cjs --live`.
+
 ### Linux rc.4
 
+The demo no longer loads shared v0.1.0-rc.4. The site still serves that runtime, its notices and its
+source until the owner records its [retirement](../docs/licensing/decisions.md#linux-demo-on-a-pinned-runtime).
+
 [Assembly](rc4.py) downloads both files from the [rc.4 release](https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4)
-without credentials. Allow 4 GB of scratch space. For local checks with
+without credentials. Allow 6 GB of scratch space for the whole check. For local checks with
 both tar files already on disk, pass their directory as the second
-argument to check.py. All paths require the same pinned sizes and hashes.
+argument to check.py. A third argument names a directory that runtime_pin.py runtime wrote.
+All paths require the same pinned sizes and hashes.
 CI verifies the embedded and standalone source and the runtime inventories.
 
-The only launch profile is c-dev. The launcher uses the existing MIT
-[guest protocol](../templates/browser-linux/site/guest.mjs). The runtime
-comes from the pinned bundle with unmodified guest code, Bash, GCC,
-emulator, loader, notices and firmware. It needs a current browser with
-WebAssembly, Web Crypto and gzip DecompressionStream. Each launch checks
-source availability before boot. The loader verifies the packs, unpacks
-the boot and compiler data and checks disk blocks. To fit the 1 GiB limit
-the exporter removes only duplicate disk blocks after comparing each with
-the corresponding bytes inside those packs. All other blocks remain
-available on demand. A missing pack can prevent boot or compilation.
+To fit the 1 GiB limit the exporter removes only duplicate disk blocks after comparing each with
+the corresponding bytes inside the packs. All other blocks remain available.
 The exporter updates site/index.html for the compressed same-origin source
 link and regenerates the site file inventory. The release archives stay
 unchanged. Use the original offline bundle for an independent runtime.
 
-Before deployment verify keyboard access and the gzip download, unpack
-it and check the tar digest against the release. After deployment repeat
-these checks at the public URL and run `node pages/linux-test.cjs https://snowch-labs.github.io/course-and-lab-shared/`.
-Recheck weekly and after moves. On failure stop affected delivery immediately
+While rc.4 is served, verify keyboard access and the gzip download before
+a deployment, unpack it and check the tar digest against the release. Repeat
+these checks at the public URL after deployment, weekly and after moves. No workflow runs
+the weekly check. On failure stop affected delivery immediately
 by unpublishing the deployment, keep release source available and follow
 the [incident procedure](../docs/licence-compliance-and-remediation.md).
 Disabling future deployments alone leaves the current site live.
@@ -64,7 +101,7 @@ Disabling future deployments alone leaves the current site live.
 Build tools stay on the runner. [Marked](https://github.com/markedjs/marked)
 18.4.2 by MarkedJS and Christopher Jeffrey is MIT licensed with additional
 Markdown attribution and terms in its package licence. The [lockfile](package-lock.json)
-pins the npm tarball and integrity. The browser tests reuse the [starter's
+pins the npm tarball and integrity. The runtime checks are adapted from C Foundry under the same MIT licence. The browser tests reuse the [starter's
 test dependency](../templates/minimal-lab/REVIEW.md). GitHub's MIT-licensed
 checkout, upload-pages-artifact (including upload-artifact) and deploy-pages
 actions are pinned by commit in the [workflow](../.github/workflows/release-checks.yml)
@@ -103,8 +140,8 @@ Run the narrow viewport checks with the disclosure panels open.
 The Linux example uses the [shared touch terminal](../platform/shell/README.md#touch-terminal-for-browser-linux).
 Check the command toolbar at phone and tablet widths with the software
 keyboard open. Verify a draft survives history navigation, choose hello.c
-from Tab matches after compiling and interrupt sleep with Ctrl+C. Read
-hello.c again to check the session survived. Check Copy and the manual
+from Tab matches after compiling. The pinned runtime cannot interrupt a
+program, so there is no Ctrl+C key: a command stops after 60 seconds. Check Copy and the manual
 selection fallback, then exit the expanded terminal and reset the guest.
 
 The [shared editor](../platform/shell/README.md#touch-code-editor) operates

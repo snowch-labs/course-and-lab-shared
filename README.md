@@ -2,12 +2,12 @@
 
 **[Open GitHub Pages](https://snowch-labs.github.io/course-and-lab-shared/)** ·
 [Try the UTF-8 lab](https://snowch-labs.github.io/course-and-lab-shared/lab/) ·
-[Try Browser Linux rc.4](https://snowch-labs.github.io/course-and-lab-shared/linux/)
+[Try Linux](https://snowch-labs.github.io/course-and-lab-shared/linux/)
 
 | Lab | What runs in your browser | Uses WebAssembly? |
 | --- | --- | --- |
 | UTF-8 | Plain JavaScript calls the browser’s built-in `TextEncoder` and `TextDecoder` APIs. | No |
-| Browser Linux rc.4 | JavaScript loads the v64 emulator compiled to WebAssembly. Linux boots inside it and runs Bash and GCC. | Yes |
+| Linux demo | A pinned [runtime-linux](https://github.com/snowch-labs/runtime-linux) release loads the v64 emulator compiled to WebAssembly. Linux boots inside it and runs Bash and GCC. | Yes |
 
 ## How the labs run
 
@@ -17,13 +17,13 @@ flowchart TD
     Pages --> Demo["Linux demo · Start Linux"]
     subgraph Browser["In the learner's browser"]
         Text --> Encoder["Browser TextEncoder API"] --> Bytes["Byte count and prediction feedback"]
-        Demo --> Loader["Verify runtime and disk blocks"]
+        Demo --> Loader["Runtime frame · verify files"]
         Loader --> Wasm["v64 emulator · WebAssembly"]
-        Wasm --> Linux["Linux rc.4 · 256 MiB"]
+        Wasm --> Linux["Linux · 256 MiB"]
         Linux --> Tools["Bash and GCC"]
     end
-    Release["GitHub Releases · offline bundle and source"] --> Check["Pages build · verify SHA-256"]
-    Check --> Pages
+    Runtime["runtime-linux · its own Pages site"] --> Loader
+    Pin["runtime.json · version and SHA-256"] --> Demo
 ```
 
 Pages serves files. The learner's browser runs the exercises. The UTF-8
@@ -96,10 +96,13 @@ you can use without access to the course.
 
 ## Browser Linux
 
-[Try Browser Linux rc.4](https://snowch-labs.github.io/course-and-lab-shared/linux/)
-to run Bash and compile C with GCC in a WebAssembly guest. Download the
-[offline bundle and matching source](https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4)
-or review the [Pages delivery checks](pages/README.md). Earlier binary
+[Try Linux](https://snowch-labs.github.io/course-and-lab-shared/linux/)
+to run Bash and compile C with GCC in a WebAssembly guest. The demo starts
+the runtime-linux release that [runtime.json](runtime.json) pins. Get its
+[offline archive and matching source](https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.2)
+or review the [Pages delivery checks](pages/README.md). The older runtime,
+shared [v0.1.0-rc.4](https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4),
+stays available with its source. Earlier binary
 releases remain withdrawn. The UTF-8 lab works independently.
 
 ## Licence

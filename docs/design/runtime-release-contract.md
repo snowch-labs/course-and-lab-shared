@@ -115,7 +115,7 @@ at `5b98be0`.
 
 | Repository | Owns | Publishes | Hosts on Pages |
 | --- | --- | --- | --- |
-| Platform (this repository) | Reusable check workflows and scripts, page shell, templates, licensing policy, this contract | Nothing that learners download, once migration ends | Guides and the demo page, which becomes a consumer. The RC.4 runtime and base source stay until retired (section 8). |
+| Platform (this repository) | Reusable check workflows and scripts, page shell, templates, licensing policy, this contract | Nothing that learners download, once migration ends | Guides and the demo page, a consumer with its own `runtime.json`. The RC.4 runtime and base source stay until retired (section 8). |
 | `<runtime>` | Build recipe, pinned inputs, notices, licence policy, `hosted.json`, `consumers.json` | Releases tagged `<runtime>-vX.Y.Z`: offline archive, every source file, inventory | `snowch-labs.github.io/<runtime>/<version>/` for each hosted version |
 | `<course>` | Lessons, `course.sha256`, `runtime.json` | Nothing, or a Pages deploy | `snowch-labs.github.io/<course>/`, lessons only |
 
@@ -207,10 +207,20 @@ deploy are not approved by a merge alone:
   request that clears the suspension and records the incident steps
   (section 4).
 
-Shared's own Pages site and legacy workflows keep the separate owner
-approval until its demo becomes a consumer (section 8, step 6). Until
-the amendments in section 8 merge, every Pages deploy job waits on an
-owner approval in the `github-pages` environment.
+Shared's demo page is a consumer from the merge that adds its
+`runtime.json` (section 8, step 6). From then on, merging to `main` also
+approves the deploy of shared's own Pages site, with the same two
+exceptions. That merge is itself the first such deploy, so the
+owner's yes to it covers the deploy too. Shared's legacy workflows keep
+the separate owner approval. Until 2026-12-22 this section also said that
+every Pages deploy waits for an owner approval until the amendments in
+section 8 merge. They have merged, so that no longer applies.
+
+Every deploy of a consumer waits for the check of its pinned runtime. If
+the runtime's source or site is down, that check fails, and it also
+blocks an urgent deploy, such as one that turns the runtime off. The owner
+then unpublishes the site instead
+([incident procedure](../licence-compliance-and-remediation.md#respond-to-a-report-or-failed-check)).
 
 ### Permissions
 
@@ -1028,13 +1038,14 @@ that can start or use the runtime carries one short "Source and
 licences" link, because the header is inert behind it. The first-start
 introduction appears at the first start in a browser, from the header
 or from a lesson's run control. It carries the block's links too, in one
-line that opens to them, so the source is named on screen the first time a
+line that opens to them, so the dialog names the source the first time a
 browser fetches the runtime. The owner decided on 2026-12-22 that this line
 is closed by default (decision 47, as amended).
 
 - The line is a `details` element. Its `summary` reads "Source and
-  licences" and is always visible in the dialog. It is never inside another
-  closed panel.
+  licences". The summary is in the dialog without opening anything. With
+  large text the reader may need to scroll to it. It is never hidden and
+  never inside another closed panel.
 - It opens without scripts, by keyboard and by screen reader.
 - Its content is complete and in the page while the line is closed: every
   link of the page's block, with the same addresses. A link to a file reads
@@ -1432,7 +1443,8 @@ and RC.9, their tags, assets and both live sites stay as they are.
 5. Make C Foundry lessons only, with `runtime.json` and the HTML in
    section 5. Its live RC.7 site lists the shared base row, so the shared
    copy stays while RC.7 is live (rule 14).
-6. Make shared's demo page a consumer with its own `runtime.json`.
+6. Make shared's demo page a consumer with its own `runtime.json`
+   ([record](../licensing/decisions.md#linux-demo-on-a-pinned-runtime)).
    Retire the RC.4 runtime on shared Pages only when no deployed page
    loads it, and the shared base source last.
 
@@ -1817,16 +1829,23 @@ Later on 2026-12-21 the owner decided:
     same reason: eleven links pushed a message of three sentences off the
     screen of a tablet.
     - The line is a `details` element whose `summary` reads "Source and
-      licences". The summary is always visible in the dialog, opens without
-      scripts, by keyboard and by screen reader, and is never inside another
-      closed panel. The complete list stays in the page while it is closed.
+      licences". The summary is in the dialog without opening anything. With
+      large text the reader may need to scroll to it. It opens without
+      scripts, by keyboard and by screen reader, and is never hidden and
+      never inside another closed panel. The complete list stays in the page
+      while it is closed. The owner agreed to this wording on 2026-12-22. It
+      replaces "always visible in the dialog", which was not true at 200%
+      text on a phone.
     - This replaces "The first-start introduction still shows them in full
       at the first download" in the basis above. The summary names the
-      source on screen at that moment, and one step opens the links. The
+      source in the dialog at that moment, and one step opens the links. The
       header link and the block on the page do not change, and they are
       what the basis rests on.
-    - A licensing review is requested before the first course release that
-      carries this. The question for it is in question 7 below.
+    - The licensing review of 2026-12-22 found the closed line enough for
+      the licences and asked for the wording above (question 7 below).
+    - Later that day the shell also moved the line up for large text. The
+      owner had chosen to change the words and not to move the line. The
+      wording above stands: with large text the reader may still scroll.
 
     Amended again on 2026-12-22. The owner decided that the warnings "Use
     trusted code only" and "Keep secrets out of the guest" no longer sit
@@ -1841,8 +1860,8 @@ Later on 2026-12-21 the owner decided:
       now refuses a page whose block does not start with them.
     - A page of an earlier course release may keep the old place until the
       course takes this change.
-    - Open for the licensing review before the first course release that
-      carries this: question 9 below.
+    - The automated licensing review of 2026-12-22 found this enough, with
+      conditions: question 9 below.
 
     On the same day the owner decided that the panel that saves the runtime
     keeps its full set behind one closed line under the save button
@@ -1993,7 +2012,7 @@ supplement source first (section 2, "Snapshot").
      licences" and opens to the full links, "clear directions next to
      the object code" under GPLv3 section 6(d)? Is it still equivalent
      access from the same place under GPLv2 section 3 and LGPL-2.1?
-   - Added on 2026-12-22, not yet reviewed: in the first-start
+   - Added on 2026-12-22: in the first-start
      introduction the links are now one closed line as well. Is a visible
      line that reads "Source and licences" and opens to the links enough at
      the first download, given the header link and the block on the page?
@@ -2021,6 +2040,15 @@ supplement source first (section 2, "Snapshot").
      outside or move inside; and source link placement's basis needed
      amending, which is done
      ([decisions](../licensing/decisions.md#collapsed-source-block)).
+   - The licensing review of 2026-12-22, made for shared's demo page, answered
+     the added question: yes. No licence text it found asks for an open
+     list. The support comes from the notices page beside the runtime
+     files, the header link and the block on the page. The line in the
+     dialog is extra. At 100% text the line was on screen when the dialog
+     opened. At 200% on a phone it was two to four screens further down,
+     so "always visible" was too strong. The owner chose to change the
+     words, not to move the line (decision 47, as amended). The review is
+     automated careful reading, not a legal opinion.
 8. The licence text exception (decision 48). Needs licensing recheck.
    - May a course ship a licence text with the same bytes as a
      runtime's `licence` row, as its own licence text or for

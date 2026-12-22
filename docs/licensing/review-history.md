@@ -2595,6 +2595,70 @@ reader, and a published course.
 first course release that carries it. It has not been done. The question
 for it is in the contract, section 9, question 7.
 
+## 2026-12-22 · Linux demo moved to a pinned runtime, prepared
+
+**What changed.** The demo page on shared Pages starts
+`runtime-linux-v0.2.0-rc.2` from that runtime's own Pages site, under the
+runtime release contract. It no longer loads the shared `v0.1.0-rc.4`
+runtime. This site gains no runtime file. See the
+[decision and the two steps](decisions.md#linux-demo-on-a-pinned-runtime).
+
+- The demo page carries the contract's source block for exactly that
+  version, the header link, the two warnings, and the links in the
+  first-start introduction, the runner panel, App status and both
+  full-screen views.
+- The page now ships the shared shell's header icons, Material Symbols
+  under Apache-2.0, with their licence file.
+- The introduction shows those links in one closed line, as the shared
+  shell now builds it (entry above). This page would be the first public
+  one to carry that shell. The review below covers it.
+- The acknowledgements the page carried for rc.4 stay. The rc.2 notices
+  hold the same ones.
+- A new workflow runs the contract's course checks on pull requests,
+  weekly and before each deploy.
+
+**What stays.** The rc.4 runtime, notices, licence texts and compressed
+source are still built into this site and linked. The rc.4 release files
+stay. The weekly check of the served rc.4 source is still required, and
+no workflow runs it.
+
+**Checks.** The browser test ran the built page with the published files
+of runtime-linux v0.2.0-rc.2, each checked against the release's
+inventory, at their real addresses on a local server. The release's
+source files answered without signing in at the listed sizes. The
+attestation is checked by the workflow, not in the working session.
+
+**Not checked.** The live Pages sites could not be opened from the working
+session. Firefox, Safari, a real phone and a screen reader were not
+tried. runtime-linux v0.2.0-rc.2 has not been confirmed on the owner's devices.
+
+**Licensing review.** An independent automated licensing review of
+2026-12-22 read this change at commit `3849026`
+([review](https://github.com/snowch-labs/course-and-lab-shared/pull/67#issuecomment-7955100423)).
+It found it safe to merge, with nothing to fix first. It is careful
+reading, not a legal opinion.
+
+- The demo page's source block, links and warnings are correct and
+  complete for runtime-linux v0.2.0-rc.2. What the page says about shared
+  v0.1.0-rc.4 is enough while that is still served.
+- The closed "Source and licences" line in the first-start dialog is
+  enough for the licences. Its rule said "always visible", which was not
+  true at 200% text on a phone. The owner agreed on 2026-12-22 to change the
+  words ([collapsed source block](decisions.md#collapsed-source-block)).
+- Merge as approval is consistent with the owner's record. It asked to
+  record that the owner's yes covers this first deploy, what to do when an
+  urgent deploy is blocked, and to correct an old sentence in contract
+  section 1. All three are done in the same pull request.
+- "This site holds none of its files" was wrong: rc.4 shares most of its
+  files with runtime-linux v0.2.0-rc.2. The wording is corrected.
+- Still open: the weekly check of the served rc.4 source, the list of
+  consumers in runtime-linux, and a check that stops a removal of rc.4
+  without a recorded decision. rc.4's removal needs its own review.
+
+The changes made after `3849026` have not been reviewed yet.
+
+**Pending.** A short recheck of those changes, the owner's merge, which also deploys, and a check of the live demo.
+
 ## 2026-12-22 · Shared shell: one Settings control in the header
 
 **What changed.** One Settings control with a gear icon replaces the Offline
