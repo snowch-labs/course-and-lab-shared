@@ -1077,6 +1077,17 @@ plain `<a href>` links. A page cannot fetch release assets, so these are
 links, not saves. The panel's text counts as static HTML for this rule
 when the panel is open. The source block on the same page still applies.
 
+Since 2026-12-22, by the owner's decision, these items sit behind one line
+in the panel that is closed by default, as in the first-start introduction:
+
+- The line is a `details` element directly under the save button. Its
+  `summary` reads "Source and licences". When the save button is in view, no
+  other content stands between it and the line. The line is never inside
+  another closed element.
+- It opens in place, by keyboard and by screen reader.
+- All the items are in the page while the line is closed, with sizes and
+  SHA-256 values. The file links use the same labels as the introduction.
+
 Each offer to save for offline use, the first and each add-on set's, is
 also a control that saves the runtime (decision 46). Each is a short
 notice, so it carries a
@@ -1815,6 +1826,10 @@ Later on 2026-12-21 the owner decided:
       course takes this change.
     - Open for the licensing review before the first course release that
       carries this: question 9 below.
+
+    On the same day the owner decided that the panel that saves the runtime
+    keeps its full set behind one closed line under the save button
+    (section 5). Question 10 below is open for the same review.
 48. Licence texts may match a runtime inventory row (section 5, "What
     a course never ships"). Proposed on 2026-12-21. The licensing
     recheck of that day found it safe. The owner confirmed it on
@@ -2006,3 +2021,12 @@ supplement source first (section 2, "Snapshot").
    - Do any terms of the runtime's components ask for a notice of this kind
      beside the control that starts it? The project's position is that none
      do and that these are safety notes.
+10. The source items in the panel that saves the runtime (section 5, changed
+    by the owner on 2026-12-22). Not yet reviewed. Needed before the first
+    course release that carries the change. Saving is a download point, like
+    the first start. The items were open under the save button. Now one
+    closed line, "Source and licences", stands there and opens to all of
+    them. Is that line "clear directions next to the object code" under GPLv3
+    section 6(d), and equivalent access under GPLv2 section 3 and LGPL-2.1,
+    at this point too? On a small screen or with large text, the learner may
+    scroll a little from the button to the line. Is that enough?

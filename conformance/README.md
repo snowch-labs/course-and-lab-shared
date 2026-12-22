@@ -129,7 +129,9 @@ guidance at the time. Changes from the audit:
   one line, closed by default (contract decision 47, as amended). HC-32 and
   HC-35 follow the header's one row.
 - HC-41 records the owner's decision of 2026-12-22 that the choice of compiler
-  is one setting in Settings, with one offer after slow builds.
+  is one setting in Settings, with one offer after slow builds. RRC-8 was
+  reworded the same day: the source items in the save panel are behind one
+  closed line.
 
 ## What the check does
 

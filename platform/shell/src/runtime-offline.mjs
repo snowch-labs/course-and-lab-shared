@@ -4,7 +4,7 @@
 // runtime release contract, section 3). This section shows whether this
 // device has the runtime saved, saves it on the learner's click with progress
 // in the header's Offline control, checks it, removes it after a warning, and
-// carries the source items beside Save (RRC-8, RRC-15). It says what clearing
+// carries the source items in one closed line under Save (RRC-8). It says what clearing
 // site data removes (OU-10) and shows what the site's status says about the
 // version (OU-12 to OU-14).
 //
@@ -16,6 +16,7 @@
 // built(), the offer after the first successful build (OU-15, OU-16, OU-19),
 // and needSet(), the add-on offer and offline guard (OU-18).
 
+import {sourceText} from './code-runner-host.mjs';
 import {capabilities, plainError, within} from './runtime-frame.mjs';
 
 // A status note without its closing full stop, to sit inside a sentence.
@@ -75,9 +76,9 @@ export const defaultRuntimeText = {
   removed: 'The saved copy of Linux was removed.',
   removedKept: 'The kept Linux files were removed.',
   removedCourseFailed: 'The course’s own offline copy could not be removed, so it may still be here.',
-  storage: (usage, quota) => `This site uses ${roundMegabytes(usage)} MB of ${roundMegabytes(quota)} MB the browser allows.`,
-  clearing: 'Clearing this site’s data in the browser removes every course’s offline copy and the saved Linux, ' +
-    'any Linux files kept from visits, and work you have not exported, for every course on this site.',
+  storage: (usage, quota) => `This site uses ${roundMegabytes(usage)} MB of ${roundMegabytes(quota)} MB.`,
+  clearing: 'Clearing this site’s data in the browser removes every course’s offline copy, ' +
+    'saved and kept Linux files, and unexported work.',
   sources: 'Source and licences',
   // The runtime release contract's own words (section 5), above the files.
   sourceFiles: 'Complete corresponding source for exactly this version:',
@@ -290,7 +291,7 @@ export function sameRuntime(base, other) {
 // label: "runtime-linux v0.2.0-rc.1"; bytes: the full save's size, for a
 //   frame that reports no sizes (rc.1). Without a size, Save stays off.
 // sources: selector of the page's runtime source block part, whose links are
-//   copied beside Save; archive: {url, size, sha256} of the offline archive.
+//   copied under Save; archive: {url, size, sha256} of the offline archive.
 // control: the header's Offline control, which shows save progress.
 // appId: names what this course remembers in localStorage (the offer's
 //   answer, a save to resume, the version saved).
@@ -300,13 +301,15 @@ export function sameRuntime(base, other) {
 //   save(), remove()}, each optional and each may return a promise. A save
 //   that rejects, or gives false, failed. While missingBytes() fails or gives
 //   no number, the offer is not shown, because its size would be wrong.
+// labels: plain labels for the source files, by file name, the same as
+//   mountCodeRunner's sources.labels.
 // offerAfter: a selector, or a function returning an element, after which
 //   built() and needSet() put their notice (the lesson's status line).
 // frameMs: how long to wait for the frame to load; waitMs: how long to wait for each answer from the frame or the course;
 //   slowMs: for a check or a removal of all files;
 //   checkMs: for the last look at the size after a click; stallMs: how long a
 //   save may finish no file before the panel says so.
-export function mountRuntimeOffline({runtime, label, bytes = null, report, archive = null, sources = '.runtime-sources',
+export function mountRuntimeOffline({runtime, label, bytes = null, report, archive = null, sources = '.runtime-sources', labels = {},
   dialog = '#app-status-dialog', after = '#course-status', control = '#app-status-open', text: custom = {},
   appId = 'course', stop = null, course = null, offerAfter = '[data-offline-offer-after]',
   storage = globalThis.localStorage ?? null, online = () => globalThis.navigator?.onLine !== false,
@@ -315,7 +318,7 @@ export function mountRuntimeOffline({runtime, label, bytes = null, report, archi
     status: {...defaultRuntimeText.status, ...custom.status}};
   const panel = doc.querySelector(dialog);
   if (!panel) throw new Error('App status is missing: mount it before the runtime section.');
-  // The source items must sit beside Save (RRC-8): no links, no section.
+  // The source items must sit under Save (RRC-8): no links, no section.
   const links = [...doc.querySelectorAll(sources + ' a[href]')];
   if (!links.length) throw new Error(`The runtime source links (${sources}) are missing: put the source block on the page ` +
     'before the runtime section.');
@@ -323,26 +326,24 @@ export function mountRuntimeOffline({runtime, label, bytes = null, report, archi
   const section = doc.createElement('section');
   section.id = 'runtime-status';
   section.setAttribute('aria-labelledby', 'runtime-status-title');
-  section.innerHTML = `<h3 id="runtime-status-title">${escape(text.title)}</h3>
-<p id="runtime-name">${escape(label)}</p>
-<p id="runtime-offline-status" role="status" tabindex="-1"></p>
+  section.innerHTML = `<div class="runtime-heading"><h3 id="runtime-status-title">${escape(text.title)}</h3>
+<p id="runtime-name">${escape(label)}</p></div>
+<p><span id="runtime-offline-status" role="status" tabindex="-1"></span> <span id="runtime-size"></span></p>
 <p id="runtime-warning" class="runtime-warning" hidden></p>
 <div id="runtime-keep-rows" hidden><p><label class="runtime-keep"><input type="checkbox" id="runtime-keep">
 <span>${escape(text.keep)}</span></label></p><p id="runtime-kept"></p></div>
-<p id="runtime-size"></p>
 <p id="runtime-save-note" hidden></p>
 <div class="status-actions"><button id="runtime-save" class="primary" type="button"
 aria-describedby="runtime-size runtime-save-note">${escape(text.save)}</button>
-<button id="runtime-retry" type="button" hidden>${escape(text.retry)}</button>
-<a href="#source-and-licences" id="runtime-sources-link" data-source-link>${escape(text.sources)}</a></div>
+<button id="runtime-retry" type="button" hidden>${escape(text.retry)}</button></div>
+<details id="runtime-sources-line" class="source-line"><summary>${escape(text.sources)}</summary>
+<ul id="runtime-sources" class="runtime-source-list"></ul></details>
 <div id="runtime-progress" hidden><label for="runtime-progress-bar">${escape(text.save)}</label>
 <progress id="runtime-progress-bar"></progress><p id="runtime-progress-text"></p></div>
 <p id="runtime-persist" hidden>${escape(text.persist)}</p>
 <div id="runtime-sets" hidden><h4 id="runtime-sets-title">${escape(text.setsTitle)}</h4>
 <ul id="runtime-set-list" aria-labelledby="runtime-sets-title"></ul></div>
-<ul id="runtime-sources" class="runtime-source-list"></ul>
-<p id="runtime-storage"></p>
-<p id="runtime-clearing">${escape(text.clearing)}</p>
+<p class="runtime-storage-note"><span id="runtime-storage"></span> <span id="runtime-clearing">${escape(text.clearing)}</span></p>
 <div class="status-actions"><button id="runtime-verify" type="button">${escape(text.verify)}</button>
 <button id="runtime-remove" type="button">${escape(text.remove)}</button></div>
 <div id="runtime-remove-confirmation" hidden><p id="runtime-remove-question"></p>
@@ -354,7 +355,8 @@ aria-describedby="runtime-size runtime-save-note">${escape(text.save)}</button>
   if (anchor) anchor.after(section); else panel.append(section);
   const $ = id => section.querySelector('#' + id);
 
-  // The source items beside Save: the page's runtime block links in their
+  // The source items under Save, in one line that is closed until the learner
+  // opens it. All of it is in the page while closed: the page's runtime block links in their
   // order, with the source files under the contract's line, then the offline
   // archive with its size and SHA-256 (RRC-8). A source file is a row of the
   // block's .source-files list, or any row that states a SHA-256.
@@ -367,7 +369,7 @@ aria-describedby="runtime-size runtime-save-note">${escape(text.save)}</button>
     const item = doc.createElement('li');
     const copy = doc.createElement('a');
     copy.href = link.href;
-    copy.textContent = link.textContent;
+    copy.textContent = sourceText(link, labels);
     item.append(copy);
     const row = link.closest('li');
     if (row) item.append(doc.createTextNode(row.textContent.slice(link.textContent.length)));
@@ -389,7 +391,6 @@ aria-describedby="runtime-size runtime-save-note">${escape(text.save)}</button>
     copied.push(item);
   }
   list.replaceChildren(...copied);
-  list.hidden = !copied.length;
 
   // What this course remembers in the browser. Storage may be refused, as in
   // some private windows; the section then works without remembering.
@@ -1116,12 +1117,6 @@ aria-describedby="runtime-size runtime-save-note">${escape(text.save)}</button>
     status.focus();
     $('runtime-remove-confirmation').hidden = true;
     remove();
-  });
-  $('runtime-sources-link').addEventListener('click', event => {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    panel.close?.();
-    openSourceBlock(doc);
   });
   render();
   // Read the frame's state each time App status opens.

@@ -2682,3 +2682,33 @@ warnings in view, without scrolling, at 320 by 568, 390 by 844 and 820 by 1180
 px, before the first program runs, and that a screen reader is given them with
 the dialog. A unit test checks that the release pipeline accepts them in a closed
 block. No course page has changed yet.
+
+## 2026-12-22 · The source items in Settings behind one closed line
+
+**What changed.** In the panel that saves the runtime for offline use, the full
+set of source items was open under the save button. The owner decided on
+2026-12-22 to put it behind one line, "Source and licences", closed by default.
+On a phone the open list, with its sizes and SHA-256 values, filled the panel.
+
+- The line stands directly under the save button, with nothing between them. It
+  is in no other closed element.
+- It opens in place, by keyboard. The whole set is in the page while closed: the
+  notices, each source file with its size and SHA-256 value, the release page,
+  the reporting route and the offline archive. No address changes.
+- The file links use the same labels as the first-start introduction.
+- The separate link from the panel to the page's block is gone, because the line
+  takes its place. The offers in a lesson keep their link to the block.
+
+The [contract](../design/runtime-release-contract.md#its-own-html) carries the
+rule.
+
+**Open for the review before the first course release that carries this.** Saving
+is a download point, like the first start. Is one closed line under the button
+enough there? The contract, section 9, question 10 asks this. The review has not
+been done. This entry is not a legal opinion.
+
+**Checks.** Browser tests in Chromium, at 320 and 390 px in both themes, check
+that the line is closed, in view with the button and directly under it, that it
+is in no other closed or hidden element, that every link of the page's block is
+there in the introduction's words, and that it opens by keyboard. Firefox, Safari,
+a real device, a real screen reader and a published course are not tested.

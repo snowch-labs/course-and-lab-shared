@@ -135,7 +135,7 @@ test('Settings saves the runtime on a click, with progress in the header, and re
   assert.equal(await page.textContent('#runtime-size'), 'About 320 MB.');
   // The source items beside Save (RRC-8, RRC-15).
   const items = await page.locator('#runtime-sources li').allTextContents();
-  assert.ok(items.some(text => /notices/.test(text)) && items.some(text => /source\.tar\.gz, 12 bytes/.test(text)));
+  assert.ok(items.some(text => /notices/.test(text)) && items.some(text => /^Complete source for the demo system \(source\.tar\.gz\), 12 bytes/.test(text)));
   assert.ok(items.some(text => /release/.test(text)) && items.some(text => /Report/.test(text)));
   assert.match(items.at(-1), /Offline archive, 1,110,272,000 bytes\. SHA-256 3b02/);
   // The source files, and only they, sit under the contract's line.
@@ -145,11 +145,10 @@ test('Settings saves the runtime on a click, with progress in the header, and re
     return [line.textContent, line.nextElementSibling === files, [...files.children].map(row => row.textContent),
       [...document.querySelector('#runtime-sources').children].map(row => row.querySelector('a').textContent)];
   }), ['Complete corresponding source for exactly this version:', true,
-    ['source.tar.gz, 12 bytes (0.0 KB). SHA-256 4d48'],
-    ['Runtime notices, licences and build instructions', 'source.tar.gz', 'runtime-demo v0.0.1 release and offline archive',
+    ['Complete source for the demo system (source.tar.gz), 12 bytes (0.0 KB). SHA-256 4d48'],
+    ['Runtime notices, licences and build instructions', 'Complete source for the demo system (source.tar.gz)', 'runtime-demo v0.0.1 release and offline archive',
       'Report missing source or a licence concern', 'Offline archive']]);
-  assert.equal(await page.isVisible('#runtime-sources-link'), true);
-  assert.match(await page.textContent('#runtime-clearing'), /every course’s offline copy and the saved Linux/);
+  assert.match(await page.textContent('#runtime-clearing'), /every course’s offline copy, saved and kept Linux files, and unexported work/);
 
   await page.click('#runtime-save');
   await page.waitForFunction(() => document.querySelector('#app-status-open').dataset.runtimeState === 'busy');
@@ -173,7 +172,7 @@ test('Settings saves the runtime on a click, with progress in the header, and re
   assert.equal(await page.evaluate(() => localStorage.getItem('fake-runtime-saved')), null);
 });
 
-test('the panel link and the header link open the collapsed source block', {skip}, async t => {
+test('the header link opens the collapsed source block', {skip}, async t => {
   const page = await open(t);
   await page.goto(await serve(t));
   assert.equal(await page.evaluate(() => document.querySelector('.source-details').open), false);
@@ -190,11 +189,53 @@ test('the panel link and the header link open the collapsed source block', {skip
   assert.equal(await page.evaluate(() => document.querySelector('.source-details').open), true);
   assert.equal(await page.evaluate(() => document.activeElement.id), 'source-and-licences');
   assert.match(await page.textContent('h1'), /Lesson one/, 'the lesson does not change');
-  await page.evaluate(() => { document.querySelector('.source-details').open = false; });
+});
+
+for (const [width, height] of [[320, 740], [390, 740]]) for (const colorScheme of ['light', 'dark'])
+  test(`in Settings the source items are one closed line under Save, ${width} px, ${colorScheme}`, {skip}, async t => {
+    const page = await open(t);
+    await page.emulateMedia({colorScheme});
+    await page.setViewportSize({width, height});
+    await page.goto(await serve(t));
+    await page.click('#app-status-open');
+    await page.waitForFunction(() => /not saved/.test(document.querySelector('#runtime-offline-status').textContent));
+    // In view with Save, right under it, in no other closed or hidden element.
+    assert.deepEqual(await page.evaluate(() => {
+      const dialog = document.querySelector('#app-status-dialog'), line = document.querySelector('#runtime-sources-line');
+      const summary = line.querySelector('summary'), save = document.querySelector('#runtime-save');
+      summary.scrollIntoView({block: 'nearest'});
+      const [row, button] = [summary, save].map(node => node.getBoundingClientRect()), at = document.elementFromPoint(row.left + 30, row.top + row.height / 2);
+      return {text: summary.textContent, open: line.open, seen: summary.contains(at), under: row.top - button.bottom < 16 && row.top >= button.bottom,
+        tall: row.height >= 44, outer: Boolean(line.parentElement.closest('details,[hidden]')), wide: dialog.scrollWidth <= dialog.clientWidth};
+    }), {text: 'Source and licences', open: false, seen: true, under: true, tall: true, outer: false, wide: true});
+    // All of it is in the page while closed: every link of the block, in the
+    // same words as the first-start introduction, and the offline archive.
+    const [block, intro, panel] = await page.evaluate(() => ['.runtime-sources a', '[data-intro-sources] a', '#runtime-sources a']
+      .map(selector => [...document.querySelectorAll(selector)].map(link => [link.href, link.textContent])));
+    assert.deepEqual(panel.map(([href]) => href).slice(0, -1), block.map(([href]) => href));
+    assert.deepEqual(panel.slice(0, -1).map(([, words]) => words), intro.map(([, words]) => words));
+    // By keyboard, in place: Settings stays open and the page does not move.
+    await page.focus('#runtime-sources-line summary');
+    await page.keyboard.press('Enter');
+    assert.equal(await page.isVisible('#runtime-sources a >> nth=-1'), true);
+    assert.deepEqual(await page.evaluate(() => { const dialog = document.querySelector('#app-status-dialog');
+      return [dialog.open, dialog.scrollWidth <= dialog.clientWidth, document.querySelector('.source-details').open]; }), [true, true, false]);
+  });
+
+test('the theme, a compiler choice and the offline part fit one phone screen, with no box in the box', {skip}, async t => {
+  const page = await open(t);
+  await page.setViewportSize({width: 390, height: 740});
+  await page.goto(await serve(t) + '?compiler');
+  // A course's own style for sections, as C Foundry has.
+  await page.addStyleTag({content: 'section{border:1px solid;background:#888;padding:1rem;border-radius:1rem}'});
   await page.click('#app-status-open');
-  await page.click('#runtime-sources-link');
-  assert.equal(await page.evaluate(() => document.querySelector('#app-status-dialog').open), false);
-  assert.equal(await page.evaluate(() => document.querySelector('.source-details').open), true);
+  await page.waitForFunction(() => /not saved/.test(document.querySelector('#runtime-offline-status').textContent));
+  assert.deepEqual(await page.evaluate(() => {
+    const dialog = document.querySelector('#app-status-dialog'), style = getComputedStyle(document.querySelector('#runtime-status'));
+    return {fits: dialog.scrollHeight <= dialog.clientHeight, sides: style.borderLeftWidth, inside: style.paddingLeft, round: style.borderTopLeftRadius};
+  }), {fits: true, sides: '0px', inside: '0px', round: '0px'});
+  assert.equal(await page.evaluate(() => document.querySelector('#runtime-size').parentElement === document.querySelector('#runtime-offline-status').parentElement), true,
+    'the state and the size are one line');
 });
 
 test('failures reach the learner in plain words, with no addresses', {skip}, async t => {
@@ -355,14 +396,15 @@ test('the runtime panel escapes its text, needs its source items, and shows what
   assert.ok(announced.texts.length >= 10 && announced.texts.length <= 16, String(announced.texts.length));
   assert.equal(announced.texts.at(-1), 'Linux is saved for offline use, and every file was checked.');
 
-  // On a 320 px phone the source list wraps inside Settings and the
-  // panel's Source and licences link is a full-size target.
+  // On a 320 px phone the open source list wraps inside Settings and its
+  // line is a full-size target.
   await page.setViewportSize({width: 320, height: 640});
   assert.deepEqual(await page.evaluate(() => {
     const dialog = document.querySelector('#progress');
     dialog.showModal();
-    const link = dialog.querySelector('#runtime-sources-link');
-    return [dialog.scrollWidth <= dialog.clientWidth, link.getBoundingClientRect().height >= 44];
+    const line = dialog.querySelector('#runtime-sources-line');
+    line.open = true;
+    return [dialog.scrollWidth <= dialog.clientWidth, line.querySelector('summary').getBoundingClientRect().height >= 44];
   }), [true, true]);
 });
 

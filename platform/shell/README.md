@@ -457,7 +457,7 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   warnings with a Report link, the size, Save for offline use with progress,
   which stays off until the size is known and the site says the version may
   be saved,
-  a Source and licences link beside the button (RRC-15), the source items and
+  one closed "Source and licences" line under the button with the source items and
   offline archive (RRC-8), with the source files under "Complete corresponding
   source for exactly this version:" as the contract words it, the clearing-site-data statement (OU-10), Verify,
   and Remove with its warning that other courses will download Linux again.
@@ -468,7 +468,8 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   no longer hosts. After a start reports the copy as damaged, the panel shows
   it as incomplete, with "Save again to finish". The function throws if the
   page has no `.runtime-sources` links, because the source items must sit
-  beside Save (RRC-8).
+  under Save (RRC-8). `labels` takes the same plain labels as `sources.labels`
+  of `mountCodeRunner`; give both the same.
 - With a frame that keeps as you go (runtime-linux v0.2.0-rc.2 and later,
   contract decision 46), the same section also shows the settings rows of the
   [offline design](../../docs/offline-update-design.md#settings-rows):

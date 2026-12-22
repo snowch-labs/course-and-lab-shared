@@ -321,8 +321,11 @@ say what the links are.
   notes, not licence terms. The licensing review still has to confirm the
   place ([contract](design/runtime-release-contract.md#for-the-licensing-review-and-a-qualified-opinion),
   question 9).
-- **Offline.** The Settings panel keeps its own full set beside Save
-  offline copy (below). An offline or archive copy of the course keeps
+- **Offline.** The Settings panel keeps its own full set behind one closed
+  line, "Source and licences", directly under the save button (below). The
+  owner decided this on 2026-12-22, because on a phone the open list filled
+  the panel. The line is in view when the save button is, with nothing
+  between them, and is never inside another closed element. An offline or archive copy of the course keeps
   its block on every page, as the online pages do, one line and closed
   in the same way.
 
@@ -395,8 +398,12 @@ The offline copy part:
   Export work and Import work for the learner's work and progress. For a
   course that pins a runtime, the same runtime and source links as the
   page's source block (runtime release contract, section 5), and the
-  runtime's offline archive, as ordinary download links beside Save
-  offline copy.
+  runtime's offline archive, as ordinary download links. They are behind one
+  closed line under the save button, with the introduction's words and labels.
+- **One screen on a phone.** The theme, a course's choice and the offline part
+  fit 390 by 740 px without scrolling, while nothing is saved or kept and the
+  runtime has no add-ons. The panel has no box inside its box. The runtime's
+  version stands beside its heading, and its state and size are one line.
 - Opening it does not download anything. Only an explicit action starts a
   save or update. The [offline and update design](offline-update-design.md)
   defines the states behind each message.

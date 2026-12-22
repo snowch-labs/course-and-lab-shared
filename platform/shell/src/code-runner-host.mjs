@@ -60,11 +60,14 @@ const fileName=link=>new URL(link.href).pathname.split('/').at(-1);
 // as data-label on its own link. Otherwise it keeps the link's own text. The
 // shell never makes up a label, and never changes an address.
 export function sourceLinks(block,labels={}){
-  return [...block.querySelectorAll('a[href]')].filter(link=>!link.closest('[hidden]')).map(link=>{
-    const file=fileName(link),label=(file&&Object.hasOwn(labels,file)?labels[file]:link.dataset.label)?.trim();
-    const visible=link.textContent.trim().replace(/\s+/g,' ');
-    return {href:link.getAttribute('href'),download:link.hasAttribute('download'),text:!label?visible:!file||label.includes(file)?label:`${label} (${file})`};
-  });
+  return [...block.querySelectorAll('a[href]')].filter(link=>!link.closest('[hidden]')).map(link=>
+    ({href:link.getAttribute('href'),download:link.hasAttribute('download'),text:sourceText(link,labels)}));
+}
+// The words for one source link. Settings uses them too.
+export function sourceText(link,labels={}){
+  const file=fileName(link),label=(file&&Object.hasOwn(labels,file)?labels[file]:link.dataset.label)?.trim();
+  const visible=link.textContent.trim().replace(/\s+/g,' ');
+  return !label?visible:!file||label.includes(file)?label:`${label} (${file})`;
 }
 // One environment per reading window. Returns the window's runner (an existing
 // one if already mounted), or null inside an embedded frame that must attach
