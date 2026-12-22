@@ -1788,11 +1788,20 @@ Later on 2026-12-21 the owner decided:
       repository once the first course has switched to `runtime-linux`.
       Before the switch, one is made only to fix a fault in the live
       release.
-    - The hosted copies of RC.12 and of RC.6 to RC.8 come down, binaries
-      and source together, as soon as the owner confirms that the
-      switched course works on a tablet and a phone. They are then
-      marked retired. There is no waiting period. The owner accepts the
-      risk that someone else is using a hosted copy.
+    - The offline bundles of RC.12 and of RC.6 to RC.8 come down as soon
+      as the owner confirms that the switched course works on a tablet
+      and a phone. Each bundle holds the binaries and a copy of their
+      source, so both leave with it. The separate `c-foundry-source.tar`
+      stays on each release, under the
+      [decision of 2026-12-20](../licensing/decisions.md#retiring-superseded-versions)
+      and the
+      [delivery policy](../licence-compliance-and-remediation.md#source-and-binary-delivery).
+      The releases are then marked retired. There is no waiting period.
+      The owner accepts the risk that someone else is using a hosted
+      copy.
+    - Correction of 2026-12-22: this said "binaries and source together".
+      The rule that release source stays has not changed. The owner's
+      confirmation of this wording is awaited (first open point below).
     - The switched course went live on 2026-12-22 on
       `runtime-linux-v0.2.0-rc.1`. The owner confirmed the same day that
       it works on a tablet and a phone, so the condition above is met.
@@ -1809,8 +1818,6 @@ Later on 2026-12-21 the owner decided:
       stays for the same time at least.
     - The list of what comes down, and what stays, is in the
       [decisions](../licensing/decisions.md#retirement-of-rc6-rc7-rc8-and-rc12).
-      It keeps the source files while the first open point below waits
-      for the owner.
     - Still to decide: what this repository's Pages site serves after
       the hosted copies come down.
 
@@ -1818,11 +1825,12 @@ Later on 2026-12-21 the owner decided:
 
 Two points about decision 50 wait for the owner:
 
-1. Whether source comes down with the binaries. Decision 50 says so.
-   Section 4 ("Coming down") and the
+1. The wording of decision 50 on source. It now says that the bundles
+   come down and the release source stays, as section 4 ("Coming down")
+   and the
    [retirement policy](../licensing/decisions.md#retiring-superseded-versions)
-   say a retired version's source stays. Until the owner decides, the
-   source stays.
+   say. This awaits the owner's confirmation. Until then the source
+   stays.
 2. Whether RC.9, RC.10 and RC.11 are retired too. Decision 50 does not
    name them.
 

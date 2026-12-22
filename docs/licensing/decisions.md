@@ -657,15 +657,15 @@ These stay:
 
 Two points wait for the owner:
 
-- **Source.** The plan of 2026-12-21 says "binaries and source
-  together". The rule above says source is never deleted, and `AGENTS.md`
-  allows one exception, an incident. The review of PR #36, which would
-  have removed both together, returned a hold for several reasons. It
-  found that the licence texts themselves do not require keeping a
-  version once its binaries are withdrawn everywhere. It also found that
-  a later request for source could then not be met. This retirement
-  follows the stricter rule until the owner decides otherwise. The rc.7
-  source stays in either case.
+- **Source.** The bundles come down and the release source stays. The
+  plan of 2026-12-21 said "binaries and source together", and contract
+  decision 50 has been corrected. The owner's confirmation of the
+  corrected wording is awaited. The rule above says source is never
+  deleted, and `AGENTS.md` allows one exception, an incident. The review
+  of PR #36, which would have removed both together, returned a hold for
+  several reasons. It found that the licence texts themselves do not
+  require keeping a version once its binaries are withdrawn everywhere.
+  It also found that a later request for source could then not be met.
 - **rc.9, rc.10 and rc.11.** Decision 50 does not name them. They are
   superseded too, and their bundles stay up until the owner decides.
 
@@ -673,21 +673,27 @@ Two points wait for the owner:
 written offer ([above](#runtime-releases)). Its own records leave three
 duties: keep the release source, which is a practice and adds no promise
 beyond the licences; keep the rc.1 and rc.2 corrections; and keep the
-rc.4 operator commitment in
-[source-distribution.md](source-distribution.md#operator-commitment-and-evidence).
-The rc.4 source also answers for binaries still served. The reporting
-route stays open to earlier recipients. The published notes of rc.6 and
-rc.7 invite people to "request source", with no time limit. Keeping the
-source files meets that. Whether such an invitation binds the project is
-a question the review of PR #36 left for qualified advice. This restates
-the project's records. It is not a legal opinion.
+rc.4 operator commitment in [source-distribution.md](source-distribution
+.md#operator-commitment-and-evidence). The rc.4 source also answers for
+binaries still served. The reporting route stays open to earlier
+recipients. The published notes of rc.6 and rc.7 invite people to
+"request source", with no time limit. While the source files stay
+public, the project can meet such a request. Whether such an invitation
+binds the project is a question the review of PR #36 left for qualified
+advice. This restates the project's records. It is not a legal opinion.
 
 Before the owner removes a file:
 
 - C Foundry's `main` can no longer deploy a shared release.
-- An independent licensing review has checked this retirement.
-- Each release's `c-foundry-source.tar` still downloads anonymously with
-  the size and SHA-256 in its release notes.
+- An independent licensing review has checked this retirement. One did on
+  2026-12-22 ([review history](review-history.md)).
+- Just before the removal, each release's `c-foundry-source.tar` still
+  downloads anonymously with the right size, and with the SHA-256 in its
+  release notes.
+
+In the same edit that removes a bundle, the owner adds a line at the top
+of that release's notes: it is retired, the bundle link no longer works
+and the source stays. This is how a release is marked retired.
 
 After it, record the dates in the table and check that each bundle link
 answers 404 and each source link still works.

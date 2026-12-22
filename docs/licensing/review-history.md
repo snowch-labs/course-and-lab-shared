@@ -2403,8 +2403,7 @@ review was run for this entry. It is not a legal opinion.
 
 ## 2026-12-22 · Retirement of shared rc.6, rc.7, rc.8 and rc.12 prepared
 
-**What changed.** Records only. No file has been removed and no licensing
-review has been run. The [decisions](decisions.md#retirement-of-rc6-rc7-rc8-and-rc12)
+**What changed.** Records only. No file has been removed. The [decisions](decisions.md#retirement-of-rc6-rc7-rc8-and-rc12)
 now list what comes down: the four `c-foundry-offline.tar` files on
 shared `v0.1.0-rc.6`, `v0.1.0-rc.7`, `v0.1.0-rc.8` and `v0.1.0-rc.12`,
 4,387,921,920 bytes in all. The release source files, everything of
@@ -2416,11 +2415,13 @@ owner accepted that this ends the way back to the old site.
 
 **Findings.**
 
-- The plan of 2026-12-21 takes source down with the binaries. That
+- The plan of 2026-12-21 took source down with the binaries. That
   conflicts with the retirement policy, contract section 4 and
-  `AGENTS.md`. The stricter rule applies until the owner decides.
+  `AGENTS.md`. Decision 50 now says that the bundles come down and the
+  release source stays. The owner's confirmation is awaited.
 - The published notes of rc.6 and rc.7 invite people to "request source",
-  with no time limit. Keeping the source files meets that.
+  with no time limit. While the source files stay public, the project
+  can meet such a request.
 - `runtime-linux` downloads `c-foundry-source.tar` from rc.7 when it
   builds its base. Removing that file would stop its builds.
 - rc.9, rc.10 and rc.11 are superseded but not named in decision 50.
@@ -2435,7 +2436,18 @@ releases were searched on the main branches of the project's runtime,
 course and sandbox repositories. The public Pages sites could not be
 opened from the working session.
 
-**Requested.** An independent licensing review of this change before it
-merges, and the owner's answers on the source files and on rc.9 to
-rc.11. The owner removes the files by hand after the merge. This entry is
-not a legal opinion.
+**Licensing review.** An independent automated review read this change at
+abde4e0 on 2026-12-22. Its result: safe to proceed after four text fixes,
+and nothing in the takedown itself calls for a hold. It downloaded the
+source files and the bundles of rc.6 to rc.12. Each matched its published
+digest, and the source inside each bundle was byte-identical to the
+separate file. It could not open the live Pages sites and did not check
+attestation signatures. The four fixes were applied in the same pull
+request: correct decision 50 on source, make the retired line on each
+release a required step, check the source files just before the removal,
+and record the review here. The reviewer has not read the fixed text.
+The review is not a legal opinion.
+
+**Pending.** The owner's confirmation that the source files stay, and the
+owner's answer on rc.9 to rc.11. The owner removes the files by hand
+after the merge.
