@@ -31,7 +31,7 @@ const demo = SITE + 'linux/';
     context.on('request', r => { if (r.url().startsWith('http') && !r.url().endsWith('/favicon.ico')) requests.push(r.url()); });
     page.on('pageerror', e => problems.push(e.message));
     context.on('response', r => { if (r.status() >= 400 && !r.url().endsWith('/favicon.ico')) problems.push(r.status() + ' ' + r.url()); });
-    page.on('console', m => { if (/Content Security Policy/.test(m.text())) problems.push(m.text()); });
+    page.on('console', m => { if (/Content Security Policy|mountCodeRunner ignores|unknown reply outcome/i.test(m.text())) problems.push(m.text()); });
     const button = name => page.getByRole('button', {name, exact: true});
     const state = () => page.getAttribute('#status', 'data-state');
     const settled = async (expected = 'ready', timeout = 200000) => {
@@ -68,6 +68,11 @@ const demo = SITE + 'linux/';
         await page.evaluate(() => document.querySelectorAll('main > details').forEach(d => { d.open = true; }));
         assert(await wide(), width + ' overflow');
         assert.deepEqual(await contrast(), [], theme + ' ' + width);
+        assert(await page.locator('header').evaluate(header => {
+          const boxes = [...header.querySelectorAll('a, button')].filter(el => el.checkVisibility()).map(el => el.getBoundingClientRect());
+          const middles = boxes.map(box => box.top + box.height / 2);
+          return boxes.length >= 5 && Math.max(...middles) - Math.min(...middles) < 12;
+        }), 'The header is one row');
         const small = await page.locator('header :is(a,button), main button, .source-links a, .source-files a').evaluateAll(nodes =>
           nodes.filter(n => n.checkVisibility() && n.getBoundingClientRect().height < 43.5).map(n => n.textContent));
         assert.deepEqual(small.filter(text => text !== 'Snowch Labs'), [], 'small targets at ' + width);
@@ -161,6 +166,7 @@ const demo = SITE + 'linux/';
     const intro = page.locator('#code-runner-intro-dialog');
     await intro.waitFor();
     assert.match(await page.innerText('#status'), /Loading Linux|Checking Bash/);
+    assert.match(await intro.locator('[data-intro-status]').textContent(), /^Linux is starting\. This does not run your program\.$/);
     const introLinks = await intro.locator('a').evaluateAll(links => links.map(a => a.href));
     for (const href of await page.locator('.runtime-sources a').evaluateAll(links => links.map(a => a.href)))
       assert.equal(introLinks.filter(link => link === href).length, 1, 'introduction link ' + href);

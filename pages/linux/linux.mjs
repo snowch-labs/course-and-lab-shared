@@ -43,6 +43,11 @@ cat > hello.c || exit 1
 exec timeout -k 5 ${LIMIT} ./hello`;
 const quote = text => "'" + text.replaceAll("'", "'\\''") + "'";
 
+// How a run ended, for the introduction. The exit status does not say whether
+// GCC or the program failed, so the page's words for a failure name neither.
+const ended = result => ({result, outcome: result.expired || result.status === 124 ? 'timed-out'
+  : result.status ? 'program-failed' : 'done'});
+
 const tasks = {
   async versions(guest) {
     const result = await guest.run('mkdir -p /tmp/lab && uname -srm && bash --version | head -1 && gcc -dumpfullversion');
@@ -52,10 +57,10 @@ const tasks = {
     return {versions: [kernel, 'Bash ' + (bash.match(/version ([\d.]+)/)?.[1] || bash), 'GCC ' + gcc].join(' · ')};
   },
   async compile(guest, {source}) {
-    return {result: await guest.run(COMPILE, source + '\n')};
+    return ended(await guest.run(COMPILE, source + '\n'));
   },
   async command(guest, {command}) {
-    return {result: await guest.run(`cd /tmp/lab || exit 1\nexec timeout -k 5 ${LIMIT} bash -c ${quote(command)}`)};
+    return ended(await guest.run(`cd /tmp/lab || exit 1\nexec timeout -k 5 ${LIMIT} bash -c ${quote(command)}`));
   },
   // The typed text goes in on stdin, never as shell syntax. Only simple words
   // come back, so a match can be put in a command line unquoted.
@@ -117,10 +122,22 @@ const runner = mountCodeRunner({
     introPurpose: 'Linux and the C compiler run in this browser tab, on your device’s processor and memory.',
     introPolicy: label => `Linux stops after <span data-intro-minutes></span> minutes without a command, and its files are cleared. Use <strong>${label}</strong> in the header to change the time or stop it sooner. The text in the editor is kept.`,
     introBack: 'Back to the page',
-    introPreparing: () => 'Loading Linux. This does not run your program.',
-    introRunning: 'Linux keeps working while this dialog is open.',
-    introReady: 'Linux is ready.',
-    introAfterRun: 'Go back to the page to see the result.',
+    introStatus: {
+      preparing: () => 'Linux is starting. This does not run your program.',
+      starting: 'Linux is starting. Your program runs next.',
+      building: 'Linux is working…',
+      running: 'Linux is working…',
+      done: 'Done. Go back to the page to see the output.',
+      'build-failed': 'It ended with an error. Go back to the page to read it.',
+      'program-failed': 'It ended with an error. Go back to the page to read it.',
+      'run-failed': 'It ended with an error. Go back to the page to read it.',
+      'timed-out': `It was stopped after ${LIMIT} seconds. Go back to the page to see the output.`,
+      finished: 'Finished. Go back to the page to see the result.',
+      'start-failed': 'Linux could not start. Go back to the page to see why.',
+      failed: 'Linux stopped before it finished. Go back to the page to see why.',
+      stopped: 'Linux stopped. The text in the editor is kept.',
+      prepared: 'Linux is ready. Go back to the page to compile the example.',
+    },
     busyRestart: () => 'Wait for Linux to finish, or stop it, then try again.',
     recoveryTitle: 'Linux could not be loaded',
   },

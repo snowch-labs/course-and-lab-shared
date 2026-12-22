@@ -10,7 +10,12 @@
   --on-accent:#0d2320; --muted:#b4c7c3; --card:#1a2f34; --soft:#1f373b; --field:#15282c; --good-bg:#1d3d38;
   --warn:#f0a25c; --warn-bg:#40301d; --bad:#ff9d84; --bad-bg:#46251d; --bad-ink:#ffd9cd; --keys:#223d42; --keys-on:#2f565b;
   color:var(--ink); background:var(--page); color-scheme:dark } }
-main { padding-top:2.2rem; overflow-wrap:anywhere }
+/* The mark is an element here, so the shared header can keep it when a phone has no room for the name. */
+.brand::before { content:none }
+.brand .mark { display:inline-block; width:.42em; height:.9em; margin:0 .7em 0 .1em; background:var(--sea); box-shadow:.5em 0 #e67439; transform:skew(-14deg) }
+.site-links { justify-content:flex-start; gap:0 1.25rem }
+.site-links a { display:inline-flex; align-items:center; min-height:44px }
+main { padding-top:.8rem; overflow-wrap:anywhere }
 h1 { font-size:clamp(2rem,5vw,3rem) }
 button { border:1px solid var(--sea); background:var(--sea); color:var(--on-accent); font:600 .91rem system-ui; padding:.65em 1em; border-radius:.45rem; cursor:pointer; min-height:44px }
 button:disabled { cursor:default; opacity:.55 }
