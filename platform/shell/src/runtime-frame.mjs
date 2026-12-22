@@ -34,6 +34,8 @@ export const failureText = {
   'no-answer': 'Linux did not answer in time. Try again.',
   unknown: 'Linux did not understand a request from this course. Reload the page to try again.',
   start: 'Linux could not start. Try again, or reload the page.',
+  'storage-blocked': 'Your browser blocks storage for this site, so Linux cannot start or be saved. ' +
+    'Allow cookies and site data for this site, then reload the page.',
   failed: 'Linux stopped unexpectedly. Start it again; your code is kept.',
   // Neither sentence starts with "Linux stopped": a course may say that first.
   'offline-missing': 'Linux needs a file that is not saved on this device, and the network could not be ' +
@@ -42,7 +44,7 @@ export const failureText = {
 
 // Failures that reloading the page cannot fix. The runner does not offer its
 // reload dialog for them (backends.mjs reads error.reload).
-const noReload = new Set(['outdated', 'withdrawn', 'damaged', 'offline-missing']);
+const noReload = new Set(['outdated', 'storage-blocked', 'withdrawn', 'damaged', 'offline-missing']);
 
 // A file of an add-on set that is not on this device, offline (save rule 12).
 // title: the set's title from the offline manifest, else its name.
@@ -329,6 +331,11 @@ export function statusMemory(status) {
 
 // Per frame, the end of a start that was stopped before it was over.
 const endings = new WeakMap();
+// Whether the browser refuses this site its storage. It then refuses the
+// runtime's worker too, and the runtime can give no reason of its own.
+export function storageBlocked() {
+  try { return globalThis.window !== undefined && !globalThis.localStorage; } catch { return true; }
+}
 
 // A createMachine for machineBackend (backends.mjs) on a runtime frame.
 // runtime: the object openRuntimeFrame returns, a promise of it, or a
@@ -401,7 +408,8 @@ export function frameMachine(runtime, tasks, {onStart, startText = 'Starting Lin
         try {
           started = await (starting = frame.call('start'));
         } catch (error) {
-          throw error?.code && error.code !== 'failed' ? error : plainError('start', error?.detail);
+          throw error?.code && error.code !== 'failed' ? error
+            : plainError(storageBlocked() ? 'storage-blocked' : 'start', error?.detail);
         } finally {
           starting = null;
         }

@@ -17,7 +17,7 @@
 // and needSet(), the add-on offer and offline guard (OU-18).
 
 import {sourceText} from './code-runner-host.mjs';
-import {capabilities, plainError, within} from './runtime-frame.mjs';
+import {capabilities, plainError, storageBlocked, within} from './runtime-frame.mjs';
 
 // A status note without its closing full stop, to sit inside a sentence.
 const sentence = note => String(note).trim().replace(/\.+$/, '');
@@ -493,7 +493,8 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
   // 'failed'); site: whether the site says this version may be saved
   // ('reading', 'ok', 'unlisted', 'unreachable' or 'failed'). message: what
   // the last action said, until App status opens again. damaged: a start
-  // refused the files; bad: a check found some missing or damaged.
+  // refused the files; bad: a check found some missing or damaged. outdated:
+  // trying again cannot help (an old runtime, or storage that is blocked).
   const state = {read: 'reading', readError: null, outdated: false, site: 'reading', message: null, saved: 'none', busy: false,
     capabilities: capabilities(null), warning: null, damaged: false, bad: false, usage: null, version: null, base: null,
     persisted: null, saving: null, paused: null, again: [], free: null};
@@ -832,8 +833,13 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     try {
       await readDevice(await frame());
     } catch (error) {
-      state.outdated = error?.code === 'outdated';
-      unread(!error?.code ? plainError('frame-load').message : error.code === 'no-answer' ? text.unread : error.message);
+      // The runtime's own words for an unknown failure speak of a Linux that
+      // stopped. Here none was started: only the reading failed.
+      const known = error?.code && !['failed', 'no-answer', 'frame-load'].includes(error.code);
+      const blocked = !known && storageBlocked();
+      state.outdated = blocked || error?.code === 'outdated';
+      unread(blocked ? plainError('storage-blocked').message : known ? error.message
+        : !error?.code || error.code === 'frame-load' ? plainError('frame-load').message : text.unread);
     }
     renderUsage();
   });

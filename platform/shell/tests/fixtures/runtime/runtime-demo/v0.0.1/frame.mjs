@@ -174,6 +174,8 @@ addEventListener('message', event => {
     if (!Object.hasOwn(handlers, cmd)) return port.postMessage({id, ok: false, code: 'unknown', error: 'Unknown command'});
     calls.push({cmd, args: args ?? null, running});
     if (hangs(cmd)) return;
+    // fake-break: these commands fail without a reason of their own.
+    if ((localStorage.getItem('fake-break') || '').split(',').includes(cmd)) return port.postMessage({id, ok: false, code: 'failed', error: 'NotSupportedError', detail: null});
     if (holds(cmd)) await new Promise(resolve => { held.push(resolve); });
     try {
       port.postMessage({id, ok: true, result: await handlers[cmd](args || {}, (done, total) => port.postMessage({id, progress: [done, total]}))});

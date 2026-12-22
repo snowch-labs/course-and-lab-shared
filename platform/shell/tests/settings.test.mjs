@@ -491,3 +491,31 @@ test('with browser storage blocked every part mounts and works for the visit', {
   }, await page.evaluate(() => performance.getEntriesByType('resource').map(entry => entry.name).find(name => name.endsWith('/header-controls.mjs')).replace('header-controls', 'restart-participant')));
   assert.deepEqual(errors, []);
 });
+
+test('with storage blocked and Linux refused, Settings and the lesson say so, and offer no useless retry', {skip}, async t => {
+  const page = await open(t, {colorScheme: 'light', viewport: {width: 390, height: 740}});
+  await page.addInitScript(() => { if (window !== top) localStorage.setItem('fake-break', 'hello,start'); });
+  await blockStorage(page);
+  await page.goto(await serve(t));
+  await page.click('#app-status-open');
+  const words = 'Your browser blocks storage for this site, so Linux cannot start or be saved. Allow cookies and site data for this site, then reload the page.';
+  await page.waitForFunction(text => document.querySelector('#runtime-offline-status').textContent === text, words);
+  for (const selector of ['#runtime-retry', '#runtime-save']) assert.equal(await page.isHidden(selector), true, selector);
+  await page.click('#app-status-close');
+  await page.click('#build');
+  await page.waitForFunction(text => document.querySelector('#build-output').textContent.includes(text), words);
+  assert.equal(await page.locator('#runtime-recovery-dialog[open]').count(), 0, 'a reload alone cannot help');
+});
+
+test('a reading that fails without a reason does not speak of a Linux that stopped', {skip}, async t => {
+  const page = await open(t);
+  const url = await serve(t);
+  await page.goto(url);
+  await page.evaluate(() => { localStorage.setItem('fake-runtime-mode', 'keep'); localStorage.setItem('fake-break', 'hello'); });
+  await page.goto(url + '?again');
+  await page.click('#app-status-open');
+  await page.waitForFunction(() => /could not be read/.test(document.querySelector('#runtime-offline-status').textContent));
+  await page.evaluate(() => localStorage.removeItem('fake-break'));
+  await page.click('#runtime-retry');
+  await page.waitForSelector('#runtime-save', {state: 'visible'});
+});
