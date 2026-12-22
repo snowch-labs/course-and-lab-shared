@@ -1828,6 +1828,14 @@ Later on 2026-12-21 the owner decided:
     course offers the update after a successful build until the learner
     answers. Save rule 13 has the current wording.
 
+    Note, 2026-12-22: the owner changed step 3. When the runtime already
+    keeps the files it fetches (runtime-linux v0.2.0-rc.2 and later), a
+    lesson makes no offer to save the rest to a new learner. Saving stays
+    in Settings. A learner who saved an earlier version still gets an offer
+    of the new one. A course may still make the offer for a runtime that does
+    not keep its files. The automated licensing review of C Foundry on the
+    same day found that no licence asks for the offer.
+
 47. The source block is one line, closed by default (section 5, "Its
     own HTML"). Decided by the owner on 2026-12-21. It passed its
     licensing recheck the same day.

@@ -388,7 +388,7 @@ here, not a checkbox on every lesson. The owner decided this on 2026-12-22.
   or in a lesson that needs the other one.
 
 Nothing else moves in here. Code runner, Source and licences and Manuals stay
-in the header. The offer to save after a successful build stays in the lesson.
+in the header. An offer to save, where a course makes one, stays in the lesson.
 
 The offline copy part:
 
