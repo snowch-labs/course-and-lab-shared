@@ -19,7 +19,7 @@ export const defaultText={
   introTitle:'Code runs on your device',
   introPurpose:'The runner uses your device’s CPU and memory. Keeping it ready avoids restarting between lessons.',
   introPolicy:label=>`The runner stops after <span data-intro-minutes></span> minutes without a run. Use <strong>${label}</strong> in the header to change the time or free memory sooner. Your code and results are kept.`, // HTML
-  introBack:'Back to lesson',introSettings:'Runner settings',
+  introBack:'Back to lesson',introSettings:'Code runner',
   // The introduction's status line, one sentence for each phase of the runner.
   introStatus:{
     preparing:()=>'The code runner is starting. This does not run your program.',
@@ -39,9 +39,11 @@ export const defaultText={
     stopped:'Stopped. Your code is kept. Go back to the lesson to run it again.',
     prepared:'The runner is ready. Choose Back to lesson, then Run in an editor.',
   },
-  introSources:'Source and licences',
+  introWarnings:'Use trusted code only. Keep secrets out of the guest.',introSources:'Source and licences',
   busyRestart:label=>`Wait for the code runner to finish, or use Stop run in ${label}, then try again.`,
   recoveryTitle:'Code runner files could not be loaded',
+  // Completes "Reload …" and "Stay on …". A course says 'lesson' or its own word.
+  recoveryPlace:'page',
 };
 const escape=value=>String(value).replace(/[&<>"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[char]));
 // The introduction's status: which sentence to show and which mark goes with it.
@@ -60,11 +62,14 @@ const fileName=link=>new URL(link.href).pathname.split('/').at(-1);
 // as data-label on its own link. Otherwise it keeps the link's own text. The
 // shell never makes up a label, and never changes an address.
 export function sourceLinks(block,labels={}){
-  return [...block.querySelectorAll('a[href]')].filter(link=>!link.closest('[hidden]')).map(link=>{
-    const file=fileName(link),label=(file&&Object.hasOwn(labels,file)?labels[file]:link.dataset.label)?.trim();
-    const visible=link.textContent.trim().replace(/\s+/g,' ');
-    return {href:link.getAttribute('href'),download:link.hasAttribute('download'),text:!label?visible:!file||label.includes(file)?label:`${label} (${file})`};
-  });
+  return [...block.querySelectorAll('a[href]')].filter(link=>!link.closest('[hidden]')).map(link=>
+    ({href:link.getAttribute('href'),download:link.hasAttribute('download'),text:sourceText(link,labels)}));
+}
+// The words for one source link. Settings uses them too.
+export function sourceText(link,labels={}){
+  const file=fileName(link),label=(file&&Object.hasOwn(labels,file)?labels[file]:link.dataset.label)?.trim();
+  const visible=link.textContent.trim().replace(/\s+/g,' ');
+  return !label?visible:!file||label.includes(file)?label:`${label} (${file})`;
 }
 // One environment per reading window. Returns the window's runner (an existing
 // one if already mounted), or null inside an embedded frame that must attach
@@ -84,13 +89,17 @@ export function mountCodeRunner({appId,createBackend,save=async()=>{},embedded=(
   if(window[globalName])return window[globalName];
   // sources: true, or {block, labels}. The introduction then carries the links
   // of the page's own source block, closed by default. A page that asks for them
-  // and has none must not start the environment without them.
+  // and has none must not start the environment without them. A course that has
+  // them runs a guest, so the introduction also carries the two safety warnings.
   const sourceBlock=()=>document.querySelector(sources.block??'#source-and-licences');
   const listed=()=>{const block=sourceBlock();return block?sourceLinks(block,sources.labels):[];};
   if(sources&&!listed().length)throw new Error('mountCodeRunner found no links in the page’s source block.');
+  // Without a place for the header control there would be no introduction, and
+  // the learner would never see its warnings and links.
+  const actions=headerTargets.map(selector=>document.querySelector(selector)).find(Boolean);
+  if(sources&&!actions)throw new Error('mountCodeRunner found no header for its control, so the introduction with the source links and safety warnings could not show.');
   let minutes=idleMinutes(null);try{minutes=idleMinutes(localStorage.getItem(idlePreference));}catch{}
   const runner=new CodeRunner({idleMs:minutes*60_000,makeWorker:createBackend,messages,...(timeoutMs?{timeoutMs}:{})});runner.configure('',{});window[globalName]=runner;dispatchEvent(new Event(events.ready));
-  const actions=headerTargets.map(selector=>document.querySelector(selector)).find(Boolean);
   if(actions) {
     const button=document.createElement('button');button.type='button';button.className='button';button.id='code-runner-open';button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls','code-runner-dialog');button.setAttribute('popovertarget','code-runner-dialog');button.setAttribute('aria-expanded','false');
     button.append(text.label);const status=document.createElement('span');status.id='code-runner-summary';status.className='runner-status-announcement';status.setAttribute('role','status');document.body.append(status);actions.prepend(button);
@@ -129,7 +138,7 @@ export function mountCodeRunner({appId,createBackend,save=async()=>{},embedded=(
     button.addEventListener('click',event=>{event.preventDefault();opened()?close(true):runner.openControls();});
     panel.querySelector('[data-runner-close]').addEventListener('click',()=>close(true));
     panel.addEventListener('toggle',()=>button.setAttribute('aria-expanded',String(opened())));
-    document.addEventListener('keydown',event=>{if(event.key==='Escape'&&opened()){event.preventDefault();close(panel.contains(document.activeElement));}});
+    document.addEventListener('keydown',event=>{if(event.key==='Escape'&&opened()){event.preventDefault();close(panel.contains(document.activeElement)||document.activeElement===document.body);}});
     document.addEventListener('pointerdown',event=>{if(!native&&opened()&&!panel.contains(event.target)&&!button.contains(event.target))close();});
     // Pointer events inside an editor iframe do not reach the parent popover.
     addEventListener('blur',()=>setTimeout(()=>{if(opened()&&document.activeElement?.tagName==='IFRAME')close();},0));
@@ -144,14 +153,15 @@ export function mountCodeRunner({appId,createBackend,save=async()=>{},embedded=(
       runner.setIdleMinutes(value);
     });
     addEventListener('storage',event=>{if(event.key===idlePreference||event.key===null){settingSaved=true;runner.setIdleMinutes(idleMinutes(event.newValue));}});
-    const intro=document.createElement('dialog');intro.id='code-runner-intro-dialog';intro.setAttribute('aria-labelledby','runner-intro-title');intro.setAttribute('aria-describedby','runner-intro-status runner-intro-purpose runner-intro-policy');
+    const intro=document.createElement('dialog');intro.id='code-runner-intro-dialog';intro.setAttribute('aria-labelledby','runner-intro-title');intro.setAttribute('aria-describedby',`runner-intro-status${sources?' runner-intro-warnings':''} runner-intro-purpose runner-intro-policy`);
     intro.innerHTML=`<h2 id="runner-intro-title" tabindex="-1" autofocus>${escape(text.introTitle)}</h2>
-<div class="runner-intro-status" data-intro-phase="starting" data-intro-mark="busy"><span class="runner-intro-mark" aria-hidden="true"></span><p id="runner-intro-status" data-intro-status role="status"></p></div>
+<div class="runner-intro-status" data-intro-phase="starting" data-intro-mark="busy"><span class="runner-intro-mark" aria-hidden="true"></span><p id="runner-intro-status" data-intro-status role="status"></p></div>${sources?`
+<p id="runner-intro-warnings">${escape(text.introWarnings)}</p>`:''}
 <p id="runner-intro-purpose">${escape(text.introPurpose)}</p>
 <p id="runner-intro-policy">${text.introPolicy(escape(text.label))}</p>
 <div class="runner-intro-foot"><div class="runner-actions"><button type="button" class="primary" data-intro-back>${escape(text.introBack)}</button><button type="button" data-intro-settings>${escape(text.introSettings)}</button></div>${sources?`
 <details class="runner-intro-sources" data-intro-sources><summary>${escape(text.introSources)}</summary><ul></ul></details>`:''}</div>`;
-    intro.querySelectorAll('button').forEach(button=>button.classList.add('button'));document.body.append(intro);let introShown=false,introAcknowledged=false,introPreparation=false,introReturnFocus=button;
+    intro.querySelectorAll('button').forEach(button=>button.classList.add('button'));document.body.append(intro);let introJob=null,introReplaced=false,introAcknowledged=false,introPreparation=false,introReturnFocus=button;
     const introPanel=intro.querySelector('.runner-intro-status'),introMark=intro.querySelector('.runner-intro-mark');
     // The list is complete in the page from the start, whether the panel is
     // open or closed, and is read again when the introduction opens.
@@ -164,20 +174,41 @@ export function mountCodeRunner({appId,createBackend,save=async()=>{},embedded=(
     // The status and the buttons stay in view while the text scrolls, but only
     // where both fit with room for text between them. Measured, because the
     // learner's text size decides it and no media query can see that.
+    // The order is settled when the dialog opens, and again only when the
+    // screen or the text size changes: a shorter or longer status never moves
+    // the text a learner is reading.
+    let introShape='';
     const fitIntro=()=>{
       if(!intro.open)return;
-      const room=intro.clientHeight,status=introPanel.offsetHeight,foot=intro.querySelector('.runner-intro-foot');
-      const heading=intro.querySelector('h2'),above=heading.offsetTop+heading.offsetHeight+16;
+      const heading=intro.querySelector('h2'),shape=[innerWidth,innerHeight,getComputedStyle(heading).fontSize].join();
+      const settle=shape!==introShape;introShape=shape;
+      if(settle)for(const name of ['compact','warnings-first','text-last'])intro.removeAttribute('data-intro-'+name);
+      const room=intro.clientHeight,foot=intro.querySelector('.runner-intro-foot'),warnings=intro.querySelector('#runner-intro-warnings');
+      const measure=()=>({status:introPanel.offsetHeight,above:heading.offsetHeight+40,said:warnings?warnings.offsetHeight+16:0});
+      let {status,above,said}=measure();
+      // The warnings are in view when the dialog opens, at any text size. First
+      // the space around the text gives way, then they go above the status.
+      if(settle&&above+status+said+16>room){
+        intro.toggleAttribute('data-intro-compact',true);({status,above,said}=measure());
+        if(above+status+said+16>room)intro.toggleAttribute('data-intro-warnings-first',Boolean(warnings));
+      }
       intro.toggleAttribute('data-intro-status-fixed',status<=room*0.7);
-      const open=foot.querySelector('details[open]');
-      intro.toggleAttribute('data-intro-foot-fixed',!open&&above+status+foot.offsetHeight+48<=room);
+      const open=foot.querySelector('details[open]'),fits=above+status+said+foot.offsetHeight+48<=room;
+      intro.toggleAttribute('data-intro-foot-fixed',!open&&fits);
+      // With large text the buttons and the source line cannot stay in view.
+      // Then the two paragraphs of plain text come after them, so that they
+      // start higher. Opening the list does not change the order.
+      if(settle&&!open)intro.toggleAttribute('data-intro-text-last',!fits);
       intro.style.scrollPaddingTop=status+8+'px';
     };
     const introSize=new ResizeObserver(fitIntro);
     for(const part of [intro,introPanel,intro.querySelector('.runner-intro-foot')])introSize.observe(part);
     try{introAcknowledged=localStorage.getItem(introPreference)==='1';}catch{}
+    // Only the learner's own dismissal counts as seen. When the recovery dialog
+    // takes its place after a failed start, it shows again at the next start.
+    const acknowledgeIntro=()=>{introAcknowledged=true;try{localStorage.setItem(introPreference,'1');}catch{}};
     const dismissIntro=(settings=false)=>{
-      introAcknowledged=true;try{localStorage.setItem(introPreference,'1');}catch{}
+      acknowledgeIntro();
       intro.close();
       if(settings){button.focus({preventScroll:true});runner.openControls();}
       else (introReturnFocus?.isConnected?introReturnFocus:button).focus({preventScroll:true});
@@ -186,7 +217,7 @@ export function mountCodeRunner({appId,createBackend,save=async()=>{},embedded=(
     intro.querySelector('[data-intro-settings]').addEventListener('click',()=>dismissIntro(true));
     intro.addEventListener('keydown',event=>{
       if(event.key!=='Tab'||event.altKey||event.ctrlKey||event.metaKey)return;
-      // Back to lesson, Runner settings, then the source line and, when it is
+      // Back to lesson, Code runner, then the source line and, when it is
       // open, its links. The links of a closed panel are not stops.
       const stops=[...intro.querySelectorAll('button,summary,a[href]')].filter(node=>node.matches('summary')||!node.closest('details:not([open])'));
       const first=stops[0],last=stops.at(-1),active=document.activeElement;
@@ -194,10 +225,12 @@ export function mountCodeRunner({appId,createBackend,save=async()=>{},embedded=(
       else if(!event.shiftKey&&active===last){event.preventDefault();first.focus();}
     });
     intro.addEventListener('cancel',event=>{event.preventDefault();dismissIntro();});
-    const recovery=mountRuntimeRecovery({save,runLabel,title:text.recoveryTitle,...(stripParams?{stripParams}:{}),beforeOpen:()=>{
+    // A browser may close it without a cancel event, for example on a second Back.
+    intro.addEventListener('close',()=>{if(introReplaced)introReplaced=false;else if(!introAcknowledged)acknowledgeIntro();});
+    const recovery=mountRuntimeRecovery({save,runLabel,title:text.recoveryTitle,place:text.recoveryPlace,...(stripParams?{stripParams}:{}),beforeOpen:()=>{
       let target=intro.open?introReturnFocus:document.activeElement;
       if(target?.tagName==='IFRAME')try{target=target.contentDocument.activeElement;}catch{}
-      if(intro.open)intro.close();close();return target?.isConnected?target:button;
+      if(intro.open){introReplaced=true;intro.close();}close();return target?.isConnected?target:button;
     }});
     runner.showRuntimeRecovery=recovery.open;runner.reloadLesson=recovery.reload;
     runner.addEventListener('runtime-load-error',()=>recovery.open());
@@ -205,6 +238,7 @@ export function mountCodeRunner({appId,createBackend,save=async()=>{},embedded=(
     const names=text.names;
     const put=(element,value)=>{if(element.textContent!==value)element.textContent=value;};
     const render=()=>{
+      const focused=document.activeElement;
       const availability=runner.availability;
       const label={neutral:text.states.neutral,busy:runner.state==='starting'?text.states.starting:text.states.busy,ready:text.states.ready,unavailable:text.states.unavailable}[availability];
       if(button.dataset.state!==runner.state)button.dataset.state=runner.state;
@@ -223,6 +257,10 @@ export function mountCodeRunner({appId,createBackend,save=async()=>{},embedded=(
       panel.querySelector('[data-runner-stop]').hidden=!runner.busy;
       panel.querySelector('[data-runner-stop]').textContent=runner.job?.preparing&&!runner.pending?text.stopStartup:text.stopRun;
       panel.querySelector('[data-runner-free]').hidden=runner.state!=='ready';
+      // An action that hides itself, such as Start code runner, passes the focus
+      // to the next action or Close. It never falls to the page behind.
+      if(opened()&&panel.contains(focused)&&focused.closest('[hidden]'))
+        (panel.querySelector('.runner-actions button:not([hidden],:disabled)')??panel.querySelector('[data-runner-close]')).focus({preventScroll:true});
       put(intro.querySelector('[data-intro-minutes]'),String(runner.idleMs/60_000));
       const phase=introPhase(runner),phases=text.introStatus;
       // A header start has no lesson message to point to, so it gives the reason here.
@@ -230,11 +268,11 @@ export function mountCodeRunner({appId,createBackend,save=async()=>{},embedded=(
         :introPreparation&&['start-failed','failed','stopped'].includes(phase)?runner.reason:phases[phase];
       if(introPanel.dataset.introPhase!==phase||!introMark.firstChild){introPanel.dataset.introPhase=phase;introPanel.dataset.introMark=phaseMark(phase);introMark.innerHTML=badgeGlyph[phaseMark(phase)];}
       put(intro.querySelector('[data-intro-status]'),sentence);
-      if(runner.job&&!introAcknowledged&&!introShown){
+      if(runner.job&&!introAcknowledged&&!intro.open&&runner.job!==introJob&&!document.querySelector('#runtime-recovery-dialog[open]')){
         // Another open tab may have acknowledged the introduction since this one loaded.
         try{introAcknowledged=localStorage.getItem(introPreference)==='1';}catch{}
         if(introAcknowledged){fit();return;}
-        introShown=true;introPreparation=Boolean(runner.job.preparing);introReturnFocus=document.activeElement;
+        introJob=runner.job;introPreparation=Boolean(runner.job.preparing);introReturnFocus=document.activeElement;
         if(introReturnFocus===document.body||panel.contains(introReturnFocus))introReturnFocus=button;
         if(introReturnFocus?.tagName==='IFRAME')try{introReturnFocus=introReturnFocus.contentDocument.querySelector(editorSelector)??button;}catch{introReturnFocus=button;}
         close();fillSources();intro.showModal();fitIntro();

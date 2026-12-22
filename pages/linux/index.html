@@ -21,7 +21,6 @@
 <nav class="site-links" aria-label="Site"><a href="../#guides">Guides</a><a href="../lab/">UTF-8 lab</a></nav>
 <h1>Try Linux in your browser</h1>
 <p>Change the greeting, then compile and run your C program with GCC. Linux runs on your device, in this tab.</p>
-<p class="safety-note"><strong>Use trusted code only.</strong> <strong>Keep secrets out of the guest.</strong></p>
 <div class="launch"><button id="start" disabled>Start Linux</button><button id="stop" disabled>Stop and reset</button></div>
 <div id="feedback">
   <div role="status" aria-atomic="true"><strong id="status">Loading the page…</strong><span id="reason">If this does not change, reload the page.</span></div>
@@ -29,7 +28,7 @@
   <details id="diagnostics" hidden><summary>Technical details</summary><code id="detail"></code></details>
 </div>
 <p id="versions" hidden></p>
-<p class="note">The first start downloads about 40 MB, or about 60 MB if the fast start does not work on your device. Your browser keeps those files for next time. App status shows them and can remove them. Linux has 256 MiB of memory and no network, and you are root in it. Stopping Linux or closing this page clears its files.</p>
+<p class="note">The first start downloads about 40 MB, or about 60 MB if the fast start does not work on your device. Your browser keeps those files for next time. Settings shows them and can remove them. Linux has 256 MiB of memory and no network, and you are root in it. Stopping Linux or closing this page clears its files.</p>
 <noscript>Enable JavaScript to run Linux. The source files and licences below work without it.</noscript>
 <div class="workspace">
 <section>
@@ -73,6 +72,7 @@ int main(void) {
 <details class="source-details">
 <summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
 <section id="source-and-licences" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p class="safety-note">Use trusted code only. Keep secrets out of the guest.</p>
 <div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.2">
 <p>Linux and its compilers run in runtime-linux v0.2.0-rc.2.</p>
 <p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.2/index.html">Runtime notices, licences and build instructions</a></p>

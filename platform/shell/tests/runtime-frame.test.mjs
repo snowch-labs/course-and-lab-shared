@@ -7,7 +7,7 @@ import {test} from 'node:test';
 import {capabilities, checkPin, failureText, frameMachine, openRuntimeFrame, plainError, readRuntimePin, setMissingText,
   statusMemory, within} from '../src/runtime-frame.mjs';
 import {describeStatus, megabytes, offerText, progressAnnouncer, readUsage, resumeAllowed, roundMegabytes, sameRuntime,
-  savePlan, saveSummary, defaultRuntimeText} from '../src/runtime-offline.mjs';
+  savePlan, saveSummary, shortTitle, otherRelease, defaultRuntimeText} from '../src/runtime-offline.mjs';
 import {machineBackend} from '../src/backends.mjs';
 import {CodeRunner} from '../src/code-runner.mjs';
 
@@ -62,7 +62,7 @@ function fakePage(handlers, {ready = true, version = 'v0.2.0-rc.1', load = false
         send({source: frameWindow, origin: ORIGIN, data: {type: 'runtime-frame-ready', version}});
       }, 5);
     }},
-    createElement: () => ({style: {}, attributes: {}, setAttribute(name, value) { this.attributes[name] = value; },
+    createElement: () => ({style: {}, attributes: {}, remove() { this.removed = true; }, setAttribute(name, value) { this.attributes[name] = value; },
       addEventListener(type, fn) { if (type === 'load') this.loaded = fn; }, contentWindow: frameWindow}),
   };
   return {win, doc, appended, early, emit: event => ports.forEach(port => port.postMessage(event)),
@@ -91,7 +91,17 @@ test('checkPin accepts the pinned runtime and refuses anything else', () => {
 });
 
 test('readRuntimePin reports failures in plain words', async () => {
-  const ok = await readRuntimePin('/runtime.json', {origin: ORIGIN, fetcher: async () => ({ok: true, json: async () => PIN})});
+  const pinned = version => ({origin: ORIGIN, fetcher: async () => ({ok: true, json: async () => JSON.parse(JSON.stringify(PIN).replaceAll('v0.2.0-rc.1', version))})});
+  assert.equal((await readRuntimePin('/runtime.json', pinned('v0.2.0-rc.2'))).version, 'v0.2.0-rc.2');
+  // Not with this shell: a paused save of rc.1 would hold few notices.
+  const error = console.error, said = [];
+  console.error = message => said.push(message);
+  try {
+    await assert.rejects(readRuntimePin('/runtime.json', pinned('v0.2.0-rc.1')),
+      failure => failure.message === failureText['frame-load'] && failure.detail.reason === 'pin-refused');
+  } finally { console.error = error; }
+  assert.match(said[0], /does not run runtime-linux-v0\.2\.0-rc\.1: its paused save keeps runtime files without their notices/);
+  const ok = await readRuntimePin('/runtime.json', {...pinned('v0.2.0-rc.1'), allowRefused: true});
   assert.equal(ok.runtime_url, RUNTIME);
   for (const fetcher of [
     async () => { throw new TypeError('Failed to fetch https://snowch-labs.github.io/c-foundry/runtime.json'); },
@@ -439,7 +449,46 @@ test('capabilities are read from the shape of hello and default to none', () => 
   }
 });
 
-test('save progress is announced at the start, each tenth, every 5 s and the end', () => {
+test('no reason repeats what a course says first, that Linux stopped', () => {
+  // A course may write "Linux stopped. " before the reason.
+  for (const detail of [{set: 'gdb'}, null]) {
+    const {message} = plainError('offline-missing', detail);
+    assert.doesNotMatch(message, /^Linux stopped/);
+    assert.match(message, /^[A-Z].* needs? .*not saved on this device|^This needs the add-on/);
+  }
+});
+
+test('a start that failed in the frame gets a new frame at the next try, unless work is still going on in it', {timeout: 20_000}, async t => {
+  let code = 'failed', finish = null;
+  const page = fakePage({
+    start: () => { if (code) throw Object.assign(new Error('no'), {code}); return {restored: true}; },
+    save: () => new Promise(resolve => { finish = () => resolve({complete: true}); }),
+  });
+  t.after(() => page.close());
+  const runtime = openRuntimeFrame(RUNTIME, {document: page.doc, window: page.win, timeoutMs: 2000});
+  t.after(() => runtime.close());
+  const first = runtime.frame;
+  await runtime.retry();
+  assert.equal(runtime.frame, first, 'a frame that works is kept');
+  const saving = runtime.call('save');
+  await assert.rejects(runtime.call('start'), {code: 'failed'});
+  await runtime.retry();
+  assert.equal(runtime.frame, first, 'a save still runs in it');
+  finish();
+  await saving;
+  await runtime.retry();
+  assert.notEqual(runtime.frame, first);
+  assert.equal(first.removed, true, 'one frame at a time');
+  const second = runtime.frame;
+  code = 'damaged';
+  await assert.rejects(runtime.call('start'), {code: 'damaged'});
+  await runtime.retry();
+  assert.equal(runtime.frame, second, 'a new frame does not mend damaged files');
+  code = null;
+  assert.deepEqual(await runtime.call('start'), {restored: true});
+});
+
+test('save progress is announced at the start, each tenth, every 20 s and the end', () => {
   let time = 0;
   const announce = progressAnnouncer({now: () => time});
   const said = [];
@@ -449,8 +498,8 @@ test('save progress is announced at the start, each tenth, every 5 s and the end
   assert.ok(said.length >= 11 && said.length <= 13, String(said));
   const slow = progressAnnouncer({now: () => time});
   const slowSaid = [];
-  for (let done = 1; done <= 20; done++) { time += 3000; if (slow(done, 1000)) slowSaid.push(done); }
-  assert.deepEqual(slowSaid, [1, 3, 5, 7, 9, 11, 13, 15, 17, 19], 'about every 5 s when a tenth takes longer');
+  for (let done = 1; done <= 20; done++) { time += 12000; if (slow(done, 1000)) slowSaid.push(done); }
+  assert.deepEqual(slowSaid, [1, 3, 5, 7, 9, 11, 13, 15, 17, 19], 'about every 20 s when a tenth takes longer');
 });
 
 test('runtime panel text: sizes, the offer, status warnings and save results', () => {
@@ -601,4 +650,23 @@ test('megabytes: whole megabytes for what is kept', () => {
   assert.equal(megabytes(31_400_000), '31 MB');
   assert.equal(megabytes(3000), 'less than 1 MB');
   assert.equal(megabytes(1_214_000_000), '1,214 MB');
+});
+
+test('an older version’s release page comes from the page’s own release link', () => {
+  const release = 'https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.2';
+  const page = ['https://example.org/index.html', release.replace('/tag/', '/download/') + '/a.tar', release];
+  assert.equal(otherRelease(page, 'v0.2.0-rc.2', 'v0.2.0-rc.1'), release.replace('rc.2', 'rc.1'));
+  assert.equal(otherRelease(page, 'v0.2.0-rc.3', 'v0.2.0-rc.1'), null, 'a link to another release is not used');
+  assert.equal(otherRelease([], 'v0.2.0-rc.2', 'v0.2.0-rc.1'), null);
+  assert.equal(otherRelease(page, null, 'v0.2.0-rc.1'), null);
+});
+
+test('the add-ons’ closed line uses short names, and says what is saved or being saved', () => {
+  assert.deepEqual(['GCC extras: sanitizers, OpenMP', 'GDB and Python 3.11', 'Everything else on the disk, such as C++ headers', ': odd']
+    .map(shortTitle), ['GCC extras', 'GDB and Python 3.11', 'Everything else on the disk', ': odd']);
+  const {setsLine, setsState} = defaultRuntimeText;
+  assert.equal(setsLine(['A', 'B', 'C']), 'Add-on tools: A, B, C');
+  assert.equal(setsLine(['A', 'B', 'C', 'D', 'E']), 'Add-on tools: A, B, C, and 2 more');
+  assert.deepEqual([setsState([], []), setsState(['A'], []), setsState(['A'], ['B', 'C'])],
+    ['', 'Saving: A.', 'Saving: A. Saved: B, C.']);
 });

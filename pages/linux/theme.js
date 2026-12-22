@@ -1,5 +1,6 @@
 // Applies the saved theme before the page is drawn, so a reload does not flash
-// the other one. The built page serves this file one folder below itself. The header's Theme button (shell/header-controls.mjs) saves it.
+// the other one. The built page serves this file one folder below itself. The theme choice in Settings
+// (shell/header-controls.mjs) saves it.
 (function () {
   try {
     var key = new URL('../', document.currentScript.src).pathname + ':header-theme';

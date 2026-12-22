@@ -89,8 +89,10 @@ guidance at the time. Changes from the audit:
 - HC-39, RRC-16 and RRC-17 record the owner's decision of 2026-12-21 on
   a collapsed source block (contract decision 47): one line, closed by
   default, that opens without scripts, once its licensing recheck is
-  done, and the two warnings beside Build and run, outside the block,
-  from the course release that collapses it.
+  done. The two warnings first sat beside Build and run, outside the
+  block. The owner changed that on 2026-12-22: they are in the first-start
+  introduction and at the start of the block's content, so HC-39, RRC-2,
+  RRC-17 and CDG-72 were reworded.
   HC-36's quote moved to the new wording. HC-35, HC-38, RRC-2, RRC-10
   and SD-1 were reworded with them.
 - RRC-18 records the licence text exception (contract decision
@@ -126,6 +128,12 @@ guidance at the time. Changes from the audit:
   owner's decision of the same day that the introduction's source links are
   one line, closed by default (contract decision 47, as amended). HC-32 and
   HC-35 follow the header's one row.
+- HC-41 records the owner's decision of 2026-12-22 that the choice of compiler
+  is one setting in Settings, with one offer after slow builds. RRC-8 was
+  reworded the same day: the source items in the save panel are behind one
+  closed line. RRC-8 and OU-17 then followed the owner's decision to put the
+  add-ons behind a second closed line, and the licensing review's request that
+  an older saved version links its own source.
 - CDG-87 records the owner's exception of 2026-12-22 for a course that
   teaches another processor (contract decision 52). SE-1, CDG-38,
   CDG-39, RP-1, MIG-4 and PLT-2 were reworded with it.
@@ -245,12 +253,12 @@ NODE_PATH=/tmp/pw/node_modules CHROMIUM=/usr/bin/google-chrome \
 ```
 
 It prints `PASS` and the address for each course that passes. This was
-run against the shell demo on 2026-12-20 and passed.
+run against the shell demo on 2026-12-22 and passed.
 
-It checks the Theme control, the Offline or App status control and, if
+It checks the Settings control with its theme choices and, if
 present, the Code runner control: names, labels, 48 px targets, both
 themes at 320, 390, 820 and 1440 px, no page overflow, keyboard use of
-the runner panel and App status dialog, and that the theme persists
+the runner panel and Settings dialog, and that the theme persists
 across a reload. Its result is evidence for HC-34 and part of HC-3,
 HC-5, HC-6, HC-12 to HC-15, HC-25, HC-33 and CDG-52. It does not prove
 that an offline copy is complete.

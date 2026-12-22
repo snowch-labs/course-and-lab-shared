@@ -2659,6 +2659,201 @@ The changes made after `3849026` have not been reviewed yet.
 
 **Pending.** A short recheck of those changes, the owner's merge, which also deploys, and a check of the live demo.
 
+## 2026-12-22 · Shared shell: one Settings control in the header
+
+**What changed.** One Settings control with a gear icon replaces the Offline
+(or App status) and Theme controls in the shared header. The owner decided
+this on 2026-12-22. Its panel holds the theme choice and, unchanged, what App
+status held.
+
+**Source links.** The header's "Source and licences" link stays in the header
+with its visible text, at every width from 320 px. It is in no menu or panel.
+Two things around it change:
+
+- After the link come Manuals and Settings. Before, they were Manuals, Offline
+  and Theme. The link still follows Code runner.
+- Below 480 px its icon may hide, where that lets the course name show. Its
+  words never hide. Until now the icon could hide below 360 px only.
+
+The set of source items beside the save button stays in the same dialog, which
+is now titled Settings. The theme group is above it. The links, sizes, SHA-256
+values and addresses do not change. The page's source block and the line in the
+first-start introduction do not change either.
+
+**Icons.** The official Material Symbols Rounded `settings` icon is added, ©
+Google, Apache License 2.0, from the same revision as the others. Four icons
+that nothing uses any more are removed. The
+[notices](../../platform/shell/licenses/NOTICES.md) list what is left. The
+licence text does not change and still ships beside the file.
+
+**Checks.** Browser tests in Chromium check the link's text, size and place in
+the header at ten widths from 320 to 1280 px, and that Settings holds one
+native modal. The checks ran in both themes. This entry is not a legal opinion.
+
+**Not tested.** Firefox, Safari, a real phone or tablet, a real screen reader,
+and a published course.
+
+**Pending.** The licensing review requested in the entry before this one, for
+the first course release that carries this shell, should cover this change too.
+It did, on the same day: see "Licensing review of the Settings panel and the
+warnings" below.
+
+## 2026-12-22 · The place of the two safety warnings
+
+**What changed.** "Use trusted code only" and "Keep secrets out of the guest"
+no longer sit beside Build and run on every lesson. The owner decided this on
+2026-12-22, because text that repeats on every page is not read. They are safety
+notes for the learner, not licence terms.
+
+They now appear:
+
+- in the first-start introduction, right under the status line, outside every
+  closed panel, before the learner's first program runs;
+- as static text at the start of the "Source and licences" block's content, on
+  every page that can start the runtime. That block is one line, closed by
+  default;
+- on the runtime's own notices page, as before.
+
+This replaces one part of decision 47: a course's check no longer refuses the
+warnings inside a `details`. It now refuses a page whose block does not start
+with them. The [contract](../design/runtime-release-contract.md#its-own-html)
+carries the rule. The release pipeline's home page check needed no change: it
+already counts text inside a closed `details`.
+
+**Source links.** Nothing changes. The block keeps its links, sizes and SHA-256
+values, and the header link and the introduction's own line stay.
+
+**Open for the review before the first course release that carries this.** Is a
+closed block plus the first-start introduction enough?
+
+- A learner sees the introduction until they close it once in that browser.
+  After that they do not see it again, and neither does someone else who uses
+  the same browser.
+- A learner who closed it before this change saw it without the warnings. The
+  course can raise its introduction version so that it shows once more. The
+  shell's README asks for that.
+- Without scripts there is no introduction. The runtime does not start then
+  either, and the warnings are inside the block, which opens without scripts.
+
+The contract, section 9, question 9 asks this and records the answer. The review
+is the last entry below. This entry is not a legal opinion.
+
+**Also in this change.** The choice of compiler moves from a checkbox on every
+lesson to Settings (decision 21). Output still names the compiler when it is
+TinyCC. No binary, notice or source file changes.
+
+**Checks.** Browser tests in Chromium check that the introduction shows both
+warnings in view, without scrolling, at 320 by 568, 390 by 844 and 820 by 1180
+px, before the first program runs, and that a screen reader is given them with
+the dialog. A unit test checks that the release pipeline accepts them in a closed
+block. No course page has changed yet.
+
+## 2026-12-22 · The source items in Settings behind one closed line
+
+**What changed.** In the panel that saves the runtime for offline use, the full
+set of source items was open under the save button. The owner decided on
+2026-12-22 to put it behind one line, "Source and licences", closed by default.
+On a phone the open list, with its sizes and SHA-256 values, filled the panel.
+
+- The line stands directly under the save button, with nothing between them. It
+  is in no other closed element.
+- It opens in place, by keyboard. The whole set is in the page while closed: the
+  notices, each source file with its size and SHA-256 value, the release page,
+  the reporting route and the offline archive. No address changes.
+- While a save runs or is paused, the pause or resume button stands in the save
+  button's place. With a complete copy no save button is shown. The line stays
+  where it is in each case.
+- The file links use the same labels as the first-start introduction.
+- The separate link from the panel to the page's block is gone, because the line
+  takes its place. The offers in a lesson keep their link to the block.
+
+The [contract](../design/runtime-release-contract.md#its-own-html) carries the
+rule.
+
+**The review's answer, 2026-12-22.** An automated review on pull request 67 read
+the licences on this point. It is not a legal opinion, and it did not review this
+change itself. It found that no licence requires the list to be open. It asked
+for these, which this change carries:
+
+- the runtime's name and exact version, the size of each save, and the effect of
+  Remove on other courses stay in plain sight. The last is a new line beside
+  Remove; before, only the question after pressing it said so;
+- the line stands by the save button and above the add-ons' buttons, in no other
+  closed element;
+- the whole list is in the page and works by keyboard;
+- each short offer to save keeps its own link.
+
+**The add-ons behind a closed line.** After that answer, on 2026-12-22, the owner
+put the add-ons in the panel behind one closed line, to bring Remove nearer on a
+phone. The runtime's own size stays in plain sight. An add-on's size now shows
+with its save button and its own "Source and licences" link, once the line is
+open. The panel's source line stays above it, in no closed element.
+
+At 200% text the line in the first-start introduction started two to four screens
+down. It now comes right after the status, the warnings and the two buttons, which
+is one to one and a half screens down on the phones tested. The owner had chosen to
+change the contract's words and not to move the line. This change moves it as well,
+and the words stay as the owner agreed them.
+
+**The introduction after a failed start.** The two safety warnings live in the
+introduction. A failed start could replace it with the reload dialog, and it did
+not come back on that page. Now it counts as seen only when the learner closes
+it. A course whose header has no place for the control does not start, because it
+would have no introduction. A page without the introduction shows the warnings
+beside its own start control.
+
+**Checks.** Browser tests in Chromium, at 320 and 390 px in both themes, check
+that the line is closed, in view with the button and directly under it, that it
+is in no other closed or hidden element, that every link of the page's block is
+there in the introduction's words, and that it opens by keyboard. Firefox, Safari,
+a real device, a real screen reader and a published course are not tested.
+
+## 2026-12-22 · Licensing review of the Settings panel and the warnings
+
+An independent automated licensing review read pull request 68 at `139d9ea` and
+drove its pages in Chrome. It is careful reading, not a legal opinion. It found no
+licence reason against the design and asked for changes first.
+
+**Its answers.**
+
+- The place of the two warnings is enough for the licences: it found no term that
+  asks for them. For the project's own rules it is enough on four conditions, which
+  the contract now lists (section 5).
+- The panel met the conditions for the closed source line in each state it tried,
+  except that the size went missing while a save stalled.
+- The add-ons may sit behind one closed line, on conditions. It said this before
+  that line was built and has not looked at the result.
+- runtime-linux v0.2.0-rc.2 keeps all its notices in every paused state it tried
+  that held a runtime file. v0.2.0-rc.1 saves in name order: paused at about 300
+  files it had 6 of its 256 notices. This shell must not go live on a course that
+  pins v0.2.0-rc.1.
+
+**What changed after it.**
+
+- The demo takes this shell. It copies every shell file the page loads, and a check
+  now follows each file the built page names. Its two warnings moved from beside
+  Start to the start of its source block. The first-start introduction shows them
+  too, with a raised version. The build check asks for them in that place.
+- Rule CDG-72 and rule HC-39 say the same as the contract.
+- With large text the introduction keeps both warnings in view, and its buttons
+  never cover them.
+- An older saved version links its own release page, with its source files, and its
+  notices page where the copy has one.
+- The size and the count stay while a save stalls.
+- The shell refuses a pin of runtime-linux v0.2.0-rc.1.
+- The panel is shorter. The line for no kept files is gone, the check and the space
+  left show only when they matter, and an add-on's button says "Save", with its
+  full name for a screen reader. What a rule keeps in plain sight stays there: the
+  name and version, what the main save downloads, that add-ons are not in it, the
+  source line, and the effect of Remove on other courses. So does the line that
+  clearing the site's data also removes the learner's work. Rule OU-17 changed for
+  this. No licence rule did.
+
+No binary, notice, licence text or source file changes.
+
+**Not tested.** Firefox, Safari, a real phone, a real screen reader, and a
+published course.
+
 ## 2026-12-22 · Second emulator for the RISC-V course, prepared
 
 **Scope.** Text only. The v64 rule gains one exception, for a course that
@@ -2677,8 +2872,7 @@ source file or site changes with it.
   same is built again and compared at release) on 2026-12-22.
 
 **Checks.** The conformance check passes. The licence table was taken from
-`release/components.json` in `runtime-riscv` pull request 4, which is not
-merged.
+`release/components.json` in `runtime-riscv` pull request 4.
 
 **Licensing review.** An independent automated licensing review of 2026-12-22
 read the first `runtime-riscv` release files and this text at `6be9693`
@@ -2693,7 +2887,9 @@ It is careful reading, not a legal opinion.
 - The rules must allow the second emulator before the RISC-V course goes
   public. The runtime release may come first.
 
-**Pending.** A licensing check of the wording changed after `6be9693`.
+The same review then read this text at `4ece6a5` and found nothing to correct
+([recheck](https://github.com/snowch-labs/runtime-riscv/pull/4#issuecomment-7966114123)).
+Its wording on licences has not changed since.
 
 **Also on this branch, outside licensing.** The owner decided on 2026-12-22 that a
 course whose runtime starts fast on a phone may start a fresh machine on each

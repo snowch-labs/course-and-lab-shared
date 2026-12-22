@@ -1,7 +1,7 @@
 # @lab-platform/shell
 
 The app shell for browser course labs: the shared execution environment, the
-header controls and their forms, App status with the verified offline release
+header controls and their forms, Settings with the verified offline release
 and its service worker, and the optional Manuals control.
 
 Version 0.1.0. Extracted from CUDA Python Lab at `3ced65a` (identical at main,
@@ -21,14 +21,15 @@ Designs:
 | `src/config.mjs` | One configuration per course; storage names a configuration uses |
 | `src/backends.mjs` | Worker and machine backend factories |
 | `src/code-runner.mjs` | The environment manager |
+| `src/settings-choice.mjs`, `src/slow-build-offer.mjs` | A course's own choice in Settings, and the offer to switch after slow builds |
 | `src/code-runner-host.mjs` | Header control, runner panel, first-start introduction, recovery wiring |
 | `src/code-runner-settings.mjs` | Idle choices, preference keys, formatting |
 | `src/runtime-recovery.mjs` | The recovery dialog |
-| `src/header-controls.mjs` | Icons, labels and badges for header controls; theme button |
-| `src/offline.mjs` | App status panel and offline client |
+| `src/header-controls.mjs` | Icons, labels and badges for header controls; the Settings control, its panel and the theme choice |
+| `src/offline.mjs` | Offline copy part of the Settings panel, and the offline client |
 | `src/restart-participant.mjs` | The page side of the coordinated restart |
 | `src/service-worker.js` | Service worker source; the build prepends its configuration |
-| `src/build-offline.mjs` | Build step: release manifest, immutable copies, App status markup, `sw.js` |
+| `src/build-offline.mjs` | Build step: release manifest, immutable copies, Settings markup, `sw.js` |
 | `src/retain-releases.mjs` | Build step: keep prior releases on the host |
 | `src/release-contract.mjs`, `src/release-metadata.mjs`, `src/media-range.mjs` | Shared by page, worker and build |
 | `src/manuals.mjs`, `src/manuals.css` | **New.** The Manuals control |
@@ -90,7 +91,7 @@ const runner = mountCodeRunner({
 });
 ```
 
-The App status entry module calls `mountAppStatus(shell.appStatus)`. The build
+The Settings entry module calls `mountAppStatus(shell.appStatus)`. The build
 calls this after writing the course:
 
 ```js
@@ -167,6 +168,28 @@ return {...result, outcome: result.expired ? 'timed-out' : result.status ? 'prog
   the panel shows no run time for it. The lesson still gets the whole reply.
 - `replyOutcomes` in `src/code-runner.mjs` lists the values.
 
+**The two safety warnings.** With `sources`, the introduction also says "Use
+trusted code only. Keep secrets out of the guest.", right under the status line.
+Translate it with `text.introWarnings`. Do not remove it. A learner who closed an
+earlier introduction does not see a new one, so raise `introVersion` in the
+course release that takes this version of the shell. The dialog counts as seen only when the
+learner closes it. After a failed start that put the recovery dialog in its
+place, it shows again at the next start. With `sources`, `mountCodeRunner`
+throws when no `headerTargets` element is on the page, because the dialog
+could not show. A course that runs a guest without `sources`, or starts it
+without `mountCodeRunner`, gets no warnings from the shell and must show both
+beside its own start control. The page keeps the two
+warnings as static text at the start of its source block's content
+([contract](../../docs/design/runtime-release-contract.md#its-own-html)).
+Both warnings are in view when the dialog opens, from 320 by 568 px and up to
+200% text. With very large text on a small phone the shell puts them before the
+status line. It settles the order when the dialog opens and again only when the
+screen or the text size changes.
+
+**The recovery dialog.** Its buttons read "Reload page" and "Stay on page". A
+course whose pages are lessons passes `text: {recoveryPlace: 'lesson'}`. The
+dialog says to stay and run again first, and to reload if that does not help.
+
 **Source and licences.** Pass `sources: true` to show the links of the page's
 `#source-and-licences` block in the dialog, in one line that is closed by
 default. `sources: {block, labels}` names another block, or gives labels by
@@ -195,10 +218,115 @@ mark (an image or an `aria-hidden="true"` element) and the name as text, and
 `data-subtitle` on the subtitle. The controls sit in one `nav` or
 `.header-actions` element. Pass `brandSelector` for another home link, or
 `null` to leave it alone. A long name takes two lines and is then cut short on
-screen; the whole name stays in the link for a screen reader. Below 640 px the
-shell gives the header 8 px side margins, whatever the course's are. At 320 px,
-five controls leave about 49 px for the mark. Check a course at 320 px with
+screen; the whole name stays in the link for a screen reader. Below 480 px the
+shell measures the name and shows it whole, on two lines at most, or not at
+all; the source link gives up its icon where that makes the difference. Below
+640 px the shell gives the header 8 px side margins, whatever the course's are.
+At 320 px, four controls leave about 93 px for the mark and the name. Check a course at 320 px with
 `tests/header-controls.cjs`.
+
+### The Settings control
+
+`mountHeaderControls` turns the course's `#app-status-open` button into one
+gear, and its dialog into the Settings panel. The ids keep their older names,
+so that courses and their tests go on working. The dialog is the one the button
+names in `aria-controls`, or `#app-status-dialog`. The shell sets its title and
+puts the theme group first. Everything else in the dialog stays as it was.
+
+```js
+mountHeaderControls({baseMeta: 'my-course-base', themeKey: 'my-course-theme'});
+```
+
+With `defineShell`, put `themeKey` in `header`. `mountAppStatus` passes it on,
+and the offline recovery page reads the same key.
+
+- **Theme.** Without `themeKey` the choice is stored under the app's base path
+  followed by `:header-theme`, as before. The values are `light` and `dark`. Same as device removes
+  the key. A script in the page's head that applies the stored theme early
+  needs no change.
+- **The offline copy.** Its status shows as the badge and in the control's name.
+  The words are in `text.states`.
+- **A choice of the course's own.** Use `mountSettingsChoice`, below. The place
+  is between the theme and the offline copy, and takes no room while it is
+  empty.
+- **Without App status.** A course that passes `themeKey`, or has a theme
+  control in its header, gets the gear and a panel that holds the theme.
+
+A course written for the separate Offline and Theme controls still works:
+
+| The course has | What happens | To move on |
+| --- | --- | --- |
+| No theme control, as C Foundry | Nothing to do. Stored choices are kept. | Nothing |
+| A theme button | It leaves the header and the panel presses it. Light and Dark only, with a console warning. | Delete the button and its handler, pass its storage key as `themeKey`, and set `insertBefore` for `buildOffline` |
+| A theme list (`select`) | It leaves the header and the panel sets it. All choices stay. | As above, if the values are `light` and `dark` |
+| A theme button and `themeKey` | `themeKey` is ignored, with a warning | Delete the button |
+| `text.offline`, `status`, `offlineLabel` or `switchTo` | Ignored, with a warning | Use `text.settings`, `text.themes` and `text.states` |
+| An App status button without a dialog the shell can find | The theme control stays in the header, with a warning | Name the dialog in `aria-controls` |
+
+`buildOffline` puts the button before `insertBefore`, which is still the old
+theme button by default. The demo uses a `<!-- settings -->` comment. The build
+warns if no page has the text.
+
+#### A course's own choice
+
+`mountSettingsChoice` adds a labelled group of choices to the panel. Call it
+after `mountHeaderControls`, on every page that has the panel. The course stores
+the choice and acts on it. The shell stores nothing.
+
+```js
+const row = mountSettingsChoice({
+  id: 'compiler',
+  label: 'Compiler',
+  options: [
+    {value: 'gcc', label: 'GCC', description: 'The usual choice. Gives more warnings.'},
+    {value: 'tinycc', label: 'TinyCC', description: 'Faster builds, fewer warnings.'},
+  ],
+  value: chosenCompiler(),
+  onChange: value => chooseCompiler(value),
+  note: 'GCC 12.2 and TinyCC build your programs.',
+});
+```
+
+- `onChange` runs for each choice the learner makes, at once. If it returns
+  `false`, the choice was not kept: the group goes back and says so.
+- `row.set(value)` shows a change made elsewhere, for example in another tab.
+  It does not call `onChange`.
+- `row.note(text)` changes the line under the group. Use it to say "This
+  lesson always uses GCC." The setting stays as it is. The course picks the
+  compiler for each build, so such a lesson must build with GCC whatever the
+  setting says.
+
+#### The offer after slow builds
+
+`mountSlowBuildOffer` shows one notice under Output after three slow builds in a
+row, with Switch and Not now. It needs `app-status.css`.
+
+```js
+const slow = mountSlowBuildOffer({
+  appId: 'my-course',
+  after: () => document.querySelector('#output'),
+  available: () => tinyccReady() && chosenCompiler() === 'gcc' && !lessonNeedsGcc(),
+  onSwitch: () => { chooseCompiler('tinycc'); row.set('tinycc'); },
+});
+// After each build that used GCC:
+slow.built(buildMs);
+```
+
+- Report the time of the build alone: from the moment the compiler starts to
+  the moment it ends. Leave out the start of Linux, the wait for it and the
+  program's own run. The shell cannot tell these apart, so the course measures.
+- A build is slow from `slowMs`, 8000 by default. `inARow` is 3 by default. A
+  quicker build starts the count again.
+- `available()` is asked when the offer would show. Return `false` when the
+  faster compiler is missing or in use, or the lesson needs the other one.
+- Not now is kept in this browser under `<appId>:slow-build-offer`, and the
+  offer never shows again. The learner can still switch in Settings.
+- The notice is announced politely and does not move the focus. While an offer
+  to save for offline use is open, it waits for a later build.
+- If `onSwitch` returns `false`, the notice says that nothing changed.
+- An open offer goes when `available()` turns false. A choice made with
+  `mountSettingsChoice` does this by itself. After any other change, such as a
+  choice in another tab, call `slow.check()`.
 
 ## Backends
 
@@ -307,8 +435,12 @@ import {machineBackend} from './code-runner.mjs';
 import {readRuntimePin, openRuntimeFrame, frameMachine} from './runtime-frame.mjs';
 import {mountRuntimeOffline} from './runtime-offline.mjs';
 
-const pinned = readRuntimePin(new URL('runtime.json', document.baseURI));
-const runtime = () => pinned.then(pin => openRuntimeFrame(pin.runtime_url));
+// Keep the pin once it is read, and never keep a failure to read it.
+let pinned = null;
+const runtime = () => (pinned ??= readRuntimePin(new URL('runtime.json', document.baseURI)).catch(error => {
+  pinned = null;
+  throw error;
+})).then(pin => openRuntimeFrame(pin.runtime_url));
 const createBackend = machineBackend(() => frameMachine(runtime, {
   build: (guest, request) => guest.run(buildScript(request), request.input),
 }));
@@ -318,9 +450,18 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
 
 - `readRuntimePin` accepts one runtime with a release tag, an `https` (or
   local test) address on the page's origin whose path ends in the tag's
-  version, such as `/v0.2.0-rc.1/`, with no query. It refuses anything else.
+  version, such as `/v0.2.0-rc.2/`, with no query. It refuses anything else.
+  It also refuses `runtime-linux-v0.2.0-rc.1`, and says so in the console.
+  That version saves its files in name order, so a paused save holds runtime
+  files with few of their notices. **Do not release this shell on a course that
+  pins v0.2.0-rc.1:** Linux would not start there. Move the pin to v0.2.0-rc.2
+  or later in the same course release. `readRuntimePin(url, {allowRefused:
+  true})` is for tests only. A copy of v0.2.0-rc.1 that a learner saved before
+  still shows in Settings, with its size, links and Remove.
 - `openRuntimeFrame` adds one hidden frame per page, the first time a build
-  needs Linux, and keeps it across lesson changes. It checks the sender and
+  needs Linux, and keeps it across lesson changes. If the frame does not load,
+  or Linux fails to start in it, the next run gets a new frame (`retry()`), so
+  trying again works without a reload. It checks the sender and
   origin of every message. `call(cmd, args, onProgress)` rejects with a plain
   sentence. The frame's own error code is in `error.detail.frameCode`.
   `ready` fails if the frame's ready message names another version than the
@@ -342,42 +483,69 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   `memory: {guest, emulator}`. The runner's memory figure is
   `memory.emulator`. The shell asks for it after each task and never holds
   the result for the answer, because `status` can wait on the network.
-- `mountRuntimeOffline` adds a Linux section to App status: status and
+- `mountRuntimeOffline` adds a Linux section to the Settings panel: status and
   warnings with a Report link, the size, Save for offline use with progress,
   which stays off until the size is known and the site says the version may
   be saved,
-  a Source and licences link beside the button (RRC-15), the source items and
+  one closed "Source and licences" line under the button with the source items and
   offline archive (RRC-8), with the source files under "Complete corresponding
   source for exactly this version:" as the contract words it, the clearing-site-data statement (OU-10), Verify,
   and Remove with its warning that other courses will download Linux again.
-  While saving, the header's Offline control shows busy. The status line
-  speaks at the start, at each tenth of the files or every 5 seconds, and at
-  the end. The progress bar shows every file. If the site's status warns,
-  Save is turned off, because the frame refuses to save a version the site
-  no longer hosts. After a start reports the copy as damaged, the panel shows
+  One main button shows at a time: Save, Pause, Resume or Try again. While
+  saving, one status line and the bar show the same count, and the header's
+  Settings control shows busy. A visually hidden live region speaks at the
+  start, at each tenth of the files or every 20 seconds, and at the end. With
+  a complete copy there is a tick, the size and Remove, and no Save. A line
+  beside Remove says that it affects other courses on the site;
+  `save()` then does nothing. If the site's status warns, there is no
+  Save, because the frame refuses to save a version the site
+  no longer hosts.
+  The runtime has no command that stops a save. So the save runs in a second
+  hidden frame of the same version (`another()` of `openRuntimeFrame`), and
+  Pause closes that frame; Linux in the first one goes on. The second frame is
+  opened with the panel, before the click, because the runtime saves only just
+  after a click that the frame has seen. A runtime object without `another()`
+  still saves, without Pause. After a start reports the copy as damaged, the panel shows
   it as incomplete, with "Save again to finish". The function throws if the
   page has no `.runtime-sources` links, because the source items must sit
-  beside Save (RRC-8).
+  under Save (RRC-8). `labels` takes the same plain labels as `sources.labels`
+  of `mountCodeRunner`; give both the same.
 - With a frame that keeps as you go (runtime-linux v0.2.0-rc.2 and later,
   contract decision 46), the same section also shows the settings rows of the
   [offline design](../../docs/offline-update-design.md#settings-rows):
-  - the "Keep runtime files from my visits" checkbox, on by default, which
+  - the "Keep Linux files from my visits" checkbox, on by default, which
     sends the frame's `keep` from the click;
   - what is kept, in whole megabytes. Kept files are never called saved: with
-    nothing saved, the check, Remove and its question say "kept";
+    nothing saved, the check, Remove and its question say "kept". With nothing
+    kept there is no line;
   - Save with the size still missing. When the version has add-on sets, Save
     saves the core set first (`save({sets: []})`);
-  - each add-on set with its title, its own Save button and what that button
-    downloads: the set, the core files still missing, and any add-on asked
-    for before that is not complete, because the frame saves all of these;
+  - a line saying that the main save leaves out the add-ons;
+  - the add-on sets behind one closed line, which names them and says which
+    are saved or being saved. Inside, each has its short name, a link that opens the
+    panel's source line, its own Save button and what that button downloads:
+    the set, the core files still missing, and any add-on asked for before
+    that is not complete, because the frame saves all of these;
   - "This browser may remove saved files…" when persistent storage was
     refused;
-  - other versions of the same runtime on the site, each with Remove after a
-    question.
+  - other versions of the same runtime on the site, directly under the source
+    line, each with its size and Remove after a question. It removes that
+    version alone, and a running Linux goes on. The row links that version's
+    release page, which has its source files, and its notices page where the
+    copy has one. The address comes from the release link in the page's own
+    source block, so that link must end in `/releases/tag/<tag>`. v0.2.0-rc.2 cannot size a copy
+    of v0.2.0-rc.1, so the shell adds up that copy's own manifest. If the copy
+    is not whole, it shows the number of files instead.
 
   Remove stops Linux first: it calls the course's `stop`, then the frame's
   `stop`, then `remove`, then the course's `course.remove()`. A running Linux
   would otherwise keep the files it reads next again.
+- "Check saved files" shows only when something may be wrong with them. The
+  space left shows only when less than 500 MB would remain after the save, or it
+  will not fit. The mount also returns `verify()`, for a course that wants a check.
+- Resume, and "Save again to finish", send the add-ons of the save that was
+  paused or stopped again, for as long as the page is open. The frame notes them
+  only once its notices are here, so an early pause would lose them.
 - A save downloads only what the learner saw and agreed to. A frame that
   reports no sizes (rc.1) needs `bytes`. Without it Save stays off, and a console warning tells the
   course's author. The click reads
@@ -388,12 +556,21 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   sets first, because the frame takes any recent click for a new request to
   save everything. Where the browser has locks, two tabs do not save the
   same version at once, and a tab never forgets a yes while another tab's save
-  runs.
+  runs. It is forgotten only after two readings of the device agree that it no
+  longer fits.
 - Every wait has a limit: `waitMs` (10 s) for an answer, `frameMs` (65 s) for
   the frame to load, `slowMs` (5 minutes) for a check or a removal. What is
   on the device is read before the site's status. What cannot be read is
   said, with Try again, and Save stays off. A save has no limit, but says so
-  when no file finishes for `stallMs` (30 s).
+  when no file finishes for `stallMs` (30 s). Before the first file it says after
+  `askMs` (5 s) that the browser may be asking whether the site can keep data, as
+  Firefox does, unless the browser has already agreed. The count and the size stay
+  beside that message. The frame also counts files that it could not fetch. The
+  shell leaves out those counted without a connection, and every `recountMs`
+  (10 s) compares the count with the files on the device.
+- Where the browser blocks storage, naming `localStorage` already throws. The
+  shell guards each read. Every part still mounts, and what it would remember
+  lasts for the visit.
 - The mount returns two calls for the lesson:
   - `built()`, after a successful build. It puts the offer
     "Save this course for offline use? About N MB more." after the lesson's
@@ -567,15 +744,17 @@ The bundled Material Symbols retain their Apache-2.0 terms. See the
 
 ## Touch terminal for Browser Linux
 
-Copy `src/terminal.mjs`, `src/terminal.css` and the optional rc.4 adapter
-`src/bash.mjs` alongside the lab. The [Pages example](../../pages/linux/linux.mjs)
+Copy `src/terminal.mjs` and `src/terminal.css` alongside the lab. The adapter
+`src/bash.mjs` is optional and is for the rc.4 guest only. A course on a pinned
+runtime does not use it, and neither does the
+[Pages example](../../pages/linux/linux.mjs), which
 connects the shared controls to a heading, scrollable output and command form.
 The host owns execution. Call `remember(command)` when submitting a command,
 `update()` after changing the input's disabled state, `update(true)` once
 interruption is available and `reset()` when disposing of the guest. Keep one
 terminal per page and one outstanding request per agent.
 
-The Tab button and Alt+/ use Bash compgen for simple unquoted prefixes.
+With the rc.4 adapter, the Tab button and Alt+/ use Bash compgen for simple unquoted prefixes.
 Physical Tab still moves focus. Completion never runs the typed line. The
 adapter uses ttyS1 for agent requests and ttyS0 to signal the active process
 group. Ctrl+C requests SIGINT. Programs can catch or ignore it. Detached

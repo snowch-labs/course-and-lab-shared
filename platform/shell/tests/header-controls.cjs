@@ -20,12 +20,16 @@ const assert = require("node:assert/strict");
           errors = [];
         page.on("pageerror", (error) => errors.push(error.message));
         await page.goto(url, { waitUntil: "load" });
-        const theme = page.getByRole("button", {
-          name: /^Switch to (dark|light) theme$/,
-        });
         const status = page.locator("#app-status-open,#status-open");
-        await expect(theme).toHaveCount(1, { timeout: 45000 });
-        await expect(status).toHaveCount(1);
+        const modal = page.locator("#app-status-dialog,#status-dialog");
+        const theme = (name) =>
+          modal.getByRole("radio", { name, exact: true });
+        await expect(status).toHaveCount(1, { timeout: 45000 });
+        await expect(status).toHaveAttribute("aria-label", /^Settings/);
+        // One control for both: no theme button is left in the header.
+        await expect(
+          page.locator("header").getByRole("button", { name: /theme/i }),
+        ).toHaveCount(0);
         for (const width of [320, 360, 390, 820, 1440]) {
           await page.setViewportSize({ width, height: 900 });
           // Below 900 px a control shows its icon only; its label stays in the page.
@@ -48,26 +52,19 @@ const assert = require("node:assert/strict");
             `the header is one row at ${width} px`,
           );
           for (const target of ["dark", "light"]) {
-            if (
-              (await theme.getAttribute("aria-label")) ===
-              `Switch to ${target} theme`
-            )
-              await theme.click();
-            const action = `Switch to ${target === "dark" ? "light" : "dark"} theme`;
-            await expect(theme).toHaveAttribute("aria-label", action);
-            await expect(theme).toHaveAttribute("title", action);
-            await expect(theme.locator("[data-header-label]")).toHaveText(
-              "Theme",
-            );
+            await status.click();
+            await theme(target === "dark" ? "Dark" : "Light").check();
+            await page.keyboard.press("Escape");
+            await expect(status).toBeFocused();
             assert.equal(
-              await shown(theme.locator("[data-header-label]")),
-              labels,
-              "theme label",
+              await page.evaluate(() => document.documentElement.dataset.theme),
+              target,
+              "the theme applies at once",
             );
             const statusLabel = status.locator("[data-header-label]");
-            await expect(statusLabel).toHaveText(/^(Offline|App status)$/);
+            await expect(statusLabel).toHaveText("Settings");
             assert.equal(await shown(statusLabel), labels, "status label");
-            for (const control of [theme, status]) {
+            for (const control of [status]) {
               const box = await control.boundingBox();
               assert(
                 box && box.width >= least && box.height >= 48,
@@ -127,8 +124,8 @@ const assert = require("node:assert/strict");
               const cb = await caption.boundingBox();
               const ib = await sources.locator(".lab-header-visual").boundingBox();
               assert(box.width >= 48 && box.height >= 48, "link touch target");
-              // Below 360 px the icon may hide. On a phone the text may take two lines.
-              if (width >= 360) {
+              // On a phone the icon may hide, and the text may take two lines.
+              if (width >= 480) {
                 assert(ib.width === 24 && ib.height === 24, "24px link icon");
                 assert(
                   cb.x >= ib.x + ib.width + (width < 640 ? 3.5 : 7.5),
@@ -203,7 +200,6 @@ const assert = require("node:assert/strict");
               "no page overflow",
             );
             await status.click();
-            const modal = page.locator("#app-status-dialog,#status-dialog");
             await expect(modal).toBeVisible();
             assert(
               await modal.evaluate((node) => node.matches(":modal")),
@@ -223,12 +219,11 @@ const assert = require("node:assert/strict");
             await expect(status).toBeFocused();
           }
         }
-        await theme.click();
-        const action = await theme.getAttribute("aria-label");
+        await status.click();
+        await theme("Dark").check();
         await page.reload({ waitUntil: "load" });
-        await expect(
-          page.getByRole("button", { name: action, exact: true }),
-        ).toBeVisible();
+        await status.click();
+        await expect(theme("Dark")).toBeChecked();
         assert.deepEqual(errors, [], "no page script errors");
         console.log(
           "PASS",

@@ -23,7 +23,7 @@ Usage, from the repository root:
   runtime_pin.py pin                  check runtime.json alone
   runtime_pin.py release DIR          fetch the release's inventory.json and
                                       SHA256SUMS into DIR and run checks 1-2
-  runtime_pin.py archive              check the offline archive App status names
+  runtime_pin.py archive              check the offline archive Settings names
   runtime_pin.py lists DIR            fetch and check those two files only,
                                       without the GitHub API
   runtime_pin.py pages DIR            check 4, Pages rows (needs DIR)
@@ -432,7 +432,7 @@ BLOCK = re.compile(r'<div class="runtime-sources" data-runtime="[^"]*">\n.*?</di
 
 
 def load_archive(pin, script=SCRIPT):
-    """The offline archive the demo's App status names: its url, size and
+    """The offline archive the demo's Settings names: its url, size and
     SHA-256, read from the page's script. It must be the pinned release's."""
     found = re.search(r"const ARCHIVE = \{\s*url: '([^']+)',\s*size: ([\d_]+),\s*sha256: '([0-9a-f]{64})',\s*\};",
                       Path(script).read_text())
@@ -452,7 +452,7 @@ def check_archive(pin, script=SCRIPT):
     asset = next((row for row in release['assets'] if row['browser_download_url'] == url), None)
     require(asset and asset['size'] == size and asset.get('digest') == 'sha256:' + digest,
             f'{script}: ARCHIVE has another size or SHA-256 than the published file')
-    print('The offline archive in App status is the published file,', size, 'bytes')
+    print('The offline archive in Settings is the published file,', size, 'bytes')
 
 
 def check_tree(pin, rows, root):
@@ -530,8 +530,11 @@ class Visible(html.parser.HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.stack, self.text, self.links, self.all_links, self.blocks = [], [], [], [], []
-        # Text runs inside a disclosure or panel, and the details elements.
-        self.enclosed, self.details = [], []
+        # The details elements.
+        self.details = []
+        # The text of the Source and licences section, with how many
+        # disclosures and panels are around each run.
+        self.source_text = []
         self.link = None
 
     def hidden(self):
@@ -585,8 +588,8 @@ class Visible(html.parser.HTMLParser):
         if not self.hidden():
             run = ' '.join(data.split())
             self.text.append(run)
-            if any(entry[3] is not None for entry in self.stack):
-                self.enclosed.append(run)
+            if run and self.inside('sources') and not any(entry[0] == 'summary' for entry in self.stack):
+                self.source_text.append((run, len(self.panels())))
             if self.link is not None:
                 self.link['text'].append(run)
             for i, entry in enumerate(self.stack[1:]):
@@ -628,8 +631,10 @@ def check_html(pin, rows, pages):
       opening anything: the details is in no other details, dialog, menu
       or popover (contract decision 47).
     - "Use trusted code only" and "Keep secrets out of the guest" each
-      appear once, in one run of visible text, outside every details,
-      dialog, menu and popover.
+      appear once on the page, in one run of text, at the start of the
+      section's content and in no further disclosure. The page's first-start
+      introduction shows them in plain sight (contract section 5, "The two
+      safety warnings"). pages/linux-test.cjs checks that.
     - Every link on the page that names the runtime, hidden or not, names
       exactly the pinned version: the release page, a release download of
       the pinned tag, or a file under runtime_url. "latest" never passes.
@@ -660,8 +665,13 @@ def check_html(pin, rows, pages):
         for warning in WARNINGS:
             require(sum(run.count(warning) for run in reader.text) == 1,
                     f'{page}: "{warning}" must appear once, in one run of visible text')
-            require(not any(warning in run for run in reader.enclosed),
-                    f'{page}: "{warning}" must not be inside a details, dialog, menu or popover')
+        start, around = '', 0
+        for run, depth in reader.source_text:
+            if all(warning in start for warning in WARNINGS):
+                break
+            start, around = (start + ' ' + run).strip(), max(around, depth)
+        require(re.match(r'Use trusted code only\. Keep secrets out of the guest\b', start) and around == 1,
+                f'{page}: the Source and licences section must start with the two warnings')
         wrong = [href for href, ok in runtime_links(pin, reader.all_links) if not ok]
         require(not wrong, f'{page}: links that do not name the pinned runtime: ' + ', '.join(wrong))
     print('The demo page passes the static HTML rules')

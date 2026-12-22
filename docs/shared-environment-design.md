@@ -97,7 +97,8 @@ All of these must hold:
   files already downloaded, the runtime is ready within 2 seconds of the
   start, and the first program's result appears within 3 seconds of selecting
   Run. Both are the median of 5 page openings on a real phone that is three or
-  more years old. The two targets above hold as well.
+  more years old. The two targets above hold as well. These two limits are
+  proposed: the owner has not confirmed the numbers yet.
 - **Measured and recorded.** The course records both times, the phone, the
   browser and the runtime's version, and measures again when it takes another
   runtime version. A time from a computer, or from a browser that imitates a
@@ -311,8 +312,10 @@ whether it came from the header or from Run.
 
 - The page is dimmed and inert behind it. Startup, and any requested run,
   continue behind the dialog. The introduction is not a second confirmation.
-- It closes only on Back to lesson, Runner settings or Escape. A backdrop
+- It closes only on Back to lesson, Code runner or Escape. A backdrop
   click does not close it, and it never expires.
+- Only the learner's own dismissal counts. When the recovery dialog takes its
+  place after a failed start, it opens again at the next start.
 - Dismissal is stored in browser storage, so Start, then Ready, then Run does
   not show it again. A run queued during preparation does not show it again.
 - Its first line says what the runner is doing now, from the runner's own
@@ -321,6 +324,8 @@ whether it came from the header or from Run.
   start it gives the next step. After a run it points to the lesson. The
   [header and controls design](header-and-controls.md#first-start-introduction)
   lists the phases.
+- In a course that runs a guest it also says "Use trusted code only. Keep
+  secrets out of the guest.", in plain sight, before the first program runs.
 - Keyboard focus returns to the control that started it. See the known
   limitation in the [header and controls design](header-and-controls.md#known-limitations).
 
@@ -336,7 +341,9 @@ runtime-load flag, and the course shows the recovery dialog.
 
 - A persistent native alert dialog with a dimmed backdrop. It never stacks on
   another modal and never disappears on a timer.
-- Actions: **Reload lesson** and **Stay on lesson**. Escape stays and returns
+- Actions: **Reload lesson** and **Stay on lesson**. The course gives the word
+  for its page; without one the dialog says "page". After Stay, the next run
+  really tries again, with the learner's code as it is. Escape stays and returns
   focus to the control that started the run.
 - Reload first saves source, case, prediction, results, open sections and
   scroll position through the course's save hook. A failed save cancels the

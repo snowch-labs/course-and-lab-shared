@@ -2,7 +2,7 @@
 
 `@lab-platform/shell` 0.1.0 holds the parts of a browser course lab that are
 not about the subject: the shared execution environment, the header controls
-and their forms, App status with the verified offline release and its service
+and their forms, Settings (App status until 2026-12-22) with the verified offline release and its service
 worker, and the restart participant. It also holds one **new** component, the
 Manuals control, which no course had.
 

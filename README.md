@@ -81,7 +81,7 @@ to a server.
 
 - [Header and controls](docs/header-and-controls.md): the header pattern, icon
   and label contract, runner panel, first-start introduction, recovery dialog,
-  App status panel and the optional Manuals control.
+  Settings panel and the optional Manuals control.
 
 - [Offline copy and updates](docs/offline-update-design.md): the verified
   release, explicit save, update, repair and removal, the coordinated restart

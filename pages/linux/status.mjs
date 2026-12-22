@@ -1,6 +1,7 @@
-// App status for a page without an offline copy of its own, adapted from
-// C Foundry's site/status.mjs. The runtime section is added by the shell.
-export function mountAppStatus(actions) {
+// The Settings panel for a page without an offline copy of its own, adapted
+// from C Foundry's site/status.mjs. The shell adds the theme and the runtime
+// section. The ids keep the names the shell looks for.
+export function mountSettings(actions) {
   const button = document.createElement('button');
   button.type = 'button';
   button.id = 'app-status-open';
@@ -8,15 +9,14 @@ export function mountAppStatus(actions) {
   button.setAttribute('aria-controls', 'app-status-dialog');
   // Disabled until the header controls have decorated it.
   button.disabled = true;
-  button.textContent = 'App status';
+  button.textContent = 'Settings';
   actions.append(button);
   const dialog = document.createElement('dialog');
   dialog.id = 'app-status-dialog';
   dialog.setAttribute('aria-labelledby', 'app-status-title');
-  dialog.innerHTML = `<div class="status-heading"><h2 id="app-status-title">App status</h2><button type="button" data-status-close>Close</button></div>
+  dialog.innerHTML = `<div class="status-heading"><h2 id="app-status-title">Settings</h2><button type="button" data-status-close>Close</button></div>
 <p id="offline-status">This page needs a connection.</p>
-<p id="runtime-pin-status" role="status"></p>
-<p><a href="#source-and-licences" data-source-link>Source and licences</a></p>`;
+<p id="runtime-pin-status" role="status"></p>`;
   document.body.append(dialog);
   const close = dialog.querySelector('[data-status-close]');
   button.addEventListener('click', () => {

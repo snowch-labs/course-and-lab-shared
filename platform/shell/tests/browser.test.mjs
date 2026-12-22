@@ -168,7 +168,7 @@ test('keyboard: introduction focus cycle and return, panel Escape, recovery dial
   await page.waitForFunction(() => document.querySelector('#runtime-recovery-dialog').open);
   assert.equal(await recovery.getAttribute('role'), 'alertdialog');
   assert.ok(await recovery.evaluate(node => node.matches(':modal')));
-  assert.match(await recovery.locator('#runtime-recovery-description').textContent(), /Then choose Run\.$/);
+  assert.match(await recovery.locator('#runtime-recovery-description').textContent(), /^If the connection was lost, choose “Stay on page”, then Run to try again\./);
   assert.equal(await badge(page), 'unavailable');
   await page.keyboard.press('Escape');
   assert.equal(await recovery.evaluate(node => node.open), false, 'Escape stays on the lesson');
@@ -286,15 +286,14 @@ test('header at 360 px and desktop, light and dark: labels, full targets, no ove
     await page.goto(server.url + '#one');
     await page.waitForFunction(() => !document.querySelector('#app-status-open').disabled);
     assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), theme);
-    for (const [selector, label] of [['#code-runner-open', 'Code runner'], ['#manuals-open', 'Manuals'], ['#app-status-open', 'Offline'], ['#theme', 'Theme']]) {
+    for (const [selector, label] of [['#code-runner-open', 'Code runner'], ['#manuals-open', 'Manuals'], ['#app-status-open', 'Settings']]) {
       const control = page.locator(selector), box = await control.boundingBox();
       assert.ok(box.width >= (width < 900 ? 44 : 48) && box.height >= 48, `${selector} is a full target`);
       assert.equal((await control.locator('.lab-header-label,.lab-runner-label').textContent()).trim(), label);
       const text = await control.locator('.lab-header-label,.lab-runner-label').boundingBox();
       assert.equal(text.width > 1, width >= 900, 'labels show from 900 px; below that the name and tooltip carry them');
-      assert.match(await control.getAttribute('title'), label === 'Theme' ? /theme$/ : RegExp(label === 'Offline' ? 'offline' : label));
+      assert.match(await control.getAttribute('title'), RegExp(label));
     }
-    assert.equal(await page.locator('#theme').getAttribute('aria-label'), `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no horizontal page scrolling');
     await run(page, 'print screenshot');
     await page.screenshot({path: join(evidence, `page-${width}-${theme}.png`)});
@@ -312,6 +311,16 @@ test('header at 360 px and desktop, light and dark: labels, full targets, no ove
 });
 
 // Manuals: a NEW component (not extracted), mounted by the demo from its configuration.
+test('the demo keeps a theme that its own button stored before Settings', {skip, timeout: 60000}, async t => {
+  const {directory} = await demo(t), server = await serve(t);server.use(join(directory, 'a'));
+  const browser = await launch(t), context = await browser.newContext({colorScheme: 'light'}), page = await context.newPage();
+  await context.addInitScript(() => localStorage.setItem('shell-demo-theme', 'dark'));
+  await page.goto(server.url + '#one');
+  await page.waitForFunction(() => document.querySelector('#settings-theme'));
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
+  assert.equal(await page.locator('#settings-theme :checked').getAttribute('value'), 'dark');
+  await context.close();
+});
 const manualsTools = page => page.locator('#manuals-dialog .manuals-list > li h3').allTextContents();
 test('Manuals: absent without references; follows the hash route; keyboard open and dismissal; runInTerminal gets the exact command', {skip, timeout: 120000}, async t => {
   const {directory} = await demo(t), server = await serve(t);server.use(join(directory, 'a'));
@@ -327,7 +336,7 @@ test('Manuals: absent without references; follows the hash route; keyboard open 
   await page.waitForFunction(() => !document.querySelector('#app-status-open').disabled);
   const open = page.locator('#manuals-open'), panel = page.locator('#manuals-dialog');
   assert.deepEqual(await page.locator('.site-nav > button').evaluateAll(nodes => nodes.map(node => node.id)),
-    ['code-runner-open', 'manuals-open', 'app-status-open', 'theme'], 'order: Code runner, Manuals, Offline, Theme');
+    ['code-runner-open', 'manuals-open', 'app-status-open'], 'order: Code runner, Manuals, Settings');
   assert.equal(await open.getAttribute('aria-label'), 'Manuals');
   assert.equal(await open.getAttribute('aria-expanded'), 'false');
   assert.equal(await open.locator('svg').getAttribute('data-symbol'), 'menu_book');
@@ -463,4 +472,21 @@ test('a lesson reports preparation in the header and queues the edited source on
   await page.evaluate(() => window.finishInstall());
   await page.waitForFunction(() => document.querySelector('#run-output').textContent === 'edited');
   assert.deepEqual(await page.evaluate(() => window.calls), ['boot', 'sample', 'edited']);
+});
+
+test('with browser storage blocked the demo still starts, runs and opens Settings', {skip, timeout: 60000}, async t => {
+  const {directory} = await demo(t), host = await serve(t);
+  host.use(join(directory, 'a'));
+  const browser = await launch(t), page = await browser.newPage(), errors = [];
+  page.on('pageerror', error => errors.push(String(error)));
+  await page.addInitScript(() => { for (const name of ['localStorage', 'sessionStorage', 'indexedDB', 'caches'])
+    Object.defineProperty(window, name, {configurable: true, get() { throw new DOMException('The operation is insecure.', 'SecurityError'); }}); });
+  await page.goto(host.url);
+  await page.locator('#run:not([disabled])').click();
+  await page.locator('[data-intro-back]').click();
+  await page.waitForFunction(() => document.querySelector('#run-output').textContent.trim());
+  await page.click('#app-status-open');
+  await page.locator('#settings-theme').getByRole('radio', {name: 'Dark', exact: true}).check();
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
+  assert.deepEqual(errors, []);
 });
