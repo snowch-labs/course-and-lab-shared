@@ -384,10 +384,10 @@ test('Stop startup during a start stops the runtime once the start returns', asy
   await new Promise(resolve => setImmediate(resolve));
   controller.abort();
   await machine.destroy();
-  assert.deepEqual(runtime.calls, ['start'], 'nothing to stop before the start returns');
+  assert.deepEqual(runtime.calls, ['start', 'stop'], 'at once, for a runtime that can end a start');
   finish({restored: true});
   await assert.rejects(booting);
-  assert.deepEqual(runtime.calls, ['start', 'stop']);
+  assert.deepEqual(runtime.calls, ['start', 'stop', 'stop'], 'and again for one that has started Linux all the same');
 });
 
 test('a failed start is reported in plain words, with the frame code kept', async () => {
@@ -417,6 +417,27 @@ test('machineBackend on a frame: prepare starts once, Free memory stops it, the 
   const second = factory();
   assert.equal((await run(second)).stdout, 'ran make');
   assert.deepEqual(runtime.calls, ['start', 'hello', 'run', 'stop', 'start', 'hello', 'run']);
+});
+
+test('a start that a runtime can end lets the next run start as soon as it has ended', async () => {
+  let end = null, starts = 0;
+  const runtime = fakeRuntime({start: () => ++starts > 1 ? Promise.resolve({restored: true})
+    : new Promise((resolve, reject) => { end = () => reject(plainError('stopped')); })});
+  const call = runtime.call;
+  runtime.call = async (cmd, args) => { const reply = await call(cmd, args); if (cmd === 'stop') end(); return reply; };
+  const first = frameMachine(runtime, tasks)(), second = frameMachine(runtime, tasks)(), stages = [];
+  const controller = new AbortController();
+  const booting = first.boot(context(controller));
+  await new Promise(resolve => setImmediate(resolve));
+  controller.abort();
+  await first.destroy();
+  await second.boot({...context(), stage: (...args) => stages.push(args)});
+  await assert.rejects(booting);
+  assert.deepEqual(runtime.calls, ['start', 'stop', 'start', 'hello']);
+  assert.deepEqual(stages.map(([text, , options]) => [text.split(' ')[0], options?.waiting === true]),
+    [['Starting', false], ['Stopping', true], ['Starting', false]]);
+  await second.destroy();
+  assert.equal(runtime.calls.at(-1), 'stop');
 });
 
 test('a start failure reaches the runner in plain words; only one a reload can fix offers the reload', async () => {

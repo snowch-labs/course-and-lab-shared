@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "deb9c342f2e866f1d33a8b430c979ad669df94672febfae6784e48c47278d97a",
+      "sha256": "79bf29b0c66e7c783887a4485af1d7f7d4d443f207eb59c91dcb2e769e188efe",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -138,7 +138,7 @@
     "src/backends.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "12dbd7e69be2f8f5b87be3e18188ae44304bebb5e2e3b3864cbeb81e27721325",
+      "sha256": "82dd95d52703fa24cdda347aaa207d6d5dcdbee55868d64be77c59105c5958dd",
       "how": "NEW: backend factories. workerBackend(url) wraps new Worker; machineBackend(createMachine) adapts boot/restore, exec and destroy to the worker message protocol. Verify an optional lesson installation per machine and rebuild stale dependencies. Separate recipe selection from submitted data and recheck inputs after verification. A start error whose reload is false (a withdrawn or damaged runtime) does not offer the reload dialog."
     },
     "src/bash.mjs": {
@@ -159,7 +159,7 @@
     "src/code-runner-host.mjs": {
       "kind": "extracted",
       "source": "src/code-runner-host.mjs",
-      "sha256": "99c9fe7ed6c5ee90ff6d96f4466c2bedec353c20f4eefb264ec5fe568e4833b5",
+      "sha256": "802a4dc7e830a7e3ea55bf91bdb6d1d5708486f40f2fa9a5958da3843210014f",
       "sourceSha256": "794f9cf8e7fd180f0212beabe254ce3d357e024b862ad2fbeee235882b5fda14",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -186,7 +186,7 @@
     "src/code-runner.mjs": {
       "kind": "extracted",
       "source": "src/code-runner.mjs",
-      "sha256": "7b7815fd8e93da9ea747f4ea1861139c2fce9f5249c59cfa67e1a91b0d3c5db6",
+      "sha256": "74d4b20dde0bac076d277e1c23d99ca64e121219b37c47151ba4a1e7c265ab82",
       "sourceSha256": "7ac9f26b366a057fba43e7cfbd67c730263b494b809fc0345c027077bb556b84",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -297,7 +297,7 @@
     "src/runtime-frame.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "df582c3c0d3d7a9e32e56e182597e7ee62b0519eacaa2089f5b419ac760092a0",
+      "sha256": "8d8ba880760650e476a06528ebc9927c6e0769df261cad9083886110823afed8",
       "how": "NEW: reads the runtime pin, opens one runtime frame per document, sends frame commands, plain-word failures, and frameMachine for machineBackend."
     },
     "src/runtime-offline.mjs": {
@@ -477,13 +477,13 @@
     "tests/runtime-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "4c8283dcdcd9fe3bd6d32e6c937f2f9c93ada9e030fe1d261db61be21bdd9fc9",
+      "sha256": "3f6b2c0475383b80d14ec3bb0657c88e7f013b00f68868674dc0ced459d246bb",
       "how": "NEW: browser journeys for a two-lesson course on a fake runtime frame."
     },
     "tests/runtime-frame.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "6eb6725383232f4e491270709d521a1ec0d2253007ac08530c02b71cc973b9c0",
+      "sha256": "57adc96948d292602a1cac6c7f510dbdc9a7de76d322aeb48b13ca93bd19146e",
       "how": "NEW: runtime frame client, frameMachine and runtime panel text, with a fake frame over a MessageChannel."
     },
     "tests/runtime-real.test.mjs": {

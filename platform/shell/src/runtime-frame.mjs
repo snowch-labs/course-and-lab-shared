@@ -320,6 +320,9 @@ export function statusMemory(status) {
   return Number.isSafeInteger(bytes) && bytes >= 0 ? bytes : null;
 }
 
+// Per frame, the end of a start that was stopped before it was over.
+const endings = new WeakMap();
+
 // A createMachine for machineBackend (backends.mjs) on a runtime frame.
 // runtime: the object openRuntimeFrame returns, a promise of it, or a
 //   function returning either, called at the first start (so a page loads
@@ -333,9 +336,16 @@ export function statusMemory(status) {
 // port, which calls destroy: the frame's stop. The frame itself stays, so the
 // next start restores again. A crash event while Linux runs reaches the
 // runner through context.crash, in plain words.
-export function frameMachine(runtime, tasks, {onStart, startText = 'Starting Linux…'} = {}) {
+//
+// The learner may stop while Linux starts, and run again at once. v0.2.0-rc.1
+// and rc.2 ignore a stop during a start, so its late stop would end the Linux
+// of the new run. So stop is sent at once, for a runtime that can end a start,
+// and again when that start has ended; the next start waits for both, and
+// shows stoppingText meanwhile.
+export function frameMachine(runtime, tasks, {onStart, startText = 'Starting Linux…',
+  stoppingText = 'Stopping the earlier start of Linux. Then it starts again for this run…'} = {}) {
   return function createMachine() {
-    let frame = null, stopped = false, running = false, memory = null, unlisten = null, measuring = false;
+    let starting = null, frame = null, stopped = false, running = false, memory = null, unlisten = null, measuring = false;
     // Ask for the emulator's memory without holding up a result: the frame's
     // status can wait on the network (rc.2 fetches status.json first, with no
     // time limit). One question at a time; a late answer updates the runner
@@ -354,18 +364,35 @@ export function frameMachine(runtime, tasks, {onStart, startText = 'Starting Lin
       capabilities: capabilities(null),
       async boot(context) {
         context.stage(startText, 'starting');
-        try {
-          frame = await (typeof runtime === 'function' ? runtime() : runtime);
-          await (frame.retry?.() ?? frame.ready);
-        } catch (error) {
-          throw error?.code ? error : plainError('frame-load');
+        const load = async () => {
+          try {
+            frame ??= await (typeof runtime === 'function' ? runtime() : runtime);
+            await (frame.retry?.() ?? frame.ready);
+          } catch (error) {
+            throw error?.code ? error : plainError('frame-load');
+          }
+          context.signal.throwIfAborted();
+        };
+        await load();
+        if (endings.has(frame)) {
+          context.stage(stoppingText, 'starting', {waiting: true});
+          while (endings.has(frame)) await endings.get(frame);
+          context.signal.throwIfAborted();
+          context.stage(startText, 'starting');
+          await load();
         }
-        context.signal.throwIfAborted();
         let started;
         try {
-          started = await frame.call('start');
+          started = await (starting = frame.call('start'));
         } catch (error) {
           throw error?.code && error.code !== 'failed' ? error : plainError('start', error?.detail);
+        } finally {
+          starting = null;
+        }
+        // Stopped meanwhile: destroy() sees to the Linux that has just started.
+        if (stopped) {
+          context.signal.throwIfAborted();
+          throw plainError('not-started');
         }
         running = true;
         unlisten = frame.onEvent?.(event => {
@@ -374,10 +401,9 @@ export function frameMachine(runtime, tasks, {onStart, startText = 'Starting Lin
           unlisten?.();
           context.crash(plainError(event.code, {...(event.detail ?? {}), frameCode: event.code}, frame.setTitles));
         }) ?? null;
-        if (stopped || context.signal.aborted) {
+        if (context.signal.aborted) {
           await machine.destroy();
           context.signal.throwIfAborted();
-          throw plainError('not-started');
         }
         machine.restored = started?.restored === true;
         const hello = await frame.call('hello').catch(() => null);
@@ -404,6 +430,16 @@ export function frameMachine(runtime, tasks, {onStart, startText = 'Starting Lin
         stopped = true;
         unlisten?.();
         unlisten = null;
+        if (starting) {
+          const mine = frame, start = starting;
+          const ending = (async () => {
+            mine.call('stop').catch(() => {});
+            if (await start.then(() => true, () => false)) await within(mine.call('stop'), 10_000).catch(() => {});
+            if (endings.get(mine) === ending) endings.delete(mine);
+          })();
+          endings.set(mine, ending);
+          return;
+        }
         if (!running || !frame) return;
         running = false;
         await frame.call('stop').catch(() => {});

@@ -858,7 +858,7 @@ test('a save the learner started carries on at the next visit without a click', 
   await page.waitForTimeout(4000);
   assert.equal(await page.evaluate(() => localStorage.getItem('fake-runtime-saved')), 'complete');
   assert.deepEqual((await frameCalls(page)).filter(call => call.cmd === 'save').map(call => call.args),
-    [{sets: ['gdb']}, {resume: true}], 'the agreed sets by name first, in case of a click');
+    [{resume: true}]);
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('fake-keep-state')).chosen), ['gdb']);
   assert.equal(await page.evaluate(() => localStorage.getItem('runtime-test:runtime:saving')), null);
   assert.equal(await page.evaluate(() => runtimeTest.offline.resumed), true);
@@ -1564,4 +1564,32 @@ test('a page that pins a refused version says that the course needs an update, a
   await page.waitForFunction(() => /this course needs an update/.test(document.querySelector('#build-status').textContent +
     document.querySelector('#build-output').textContent));
   assert.equal(await page.locator('#runtime-recovery-dialog[open]').count(), 0, 'a reload cannot help');
+});
+
+test('Stop while Linux starts, then Build and run at once: the new run waits, says so, and works', {skip}, async t => {
+  const page = await keepPage(t, {'fake-hold': 'start'});
+  await page.click('#build');
+  const intro = page.locator('#code-runner-intro-dialog[open]');
+  await intro.waitFor();
+  await intro.getByRole('button', {name: 'Back to lesson'}).click();
+  await page.waitForFunction(() => fakeRuntime.held.length === 1);
+  const stopAndRun = async () => {
+    await page.click('#code-runner-open');
+    await page.click('[data-runner-stop]');
+    await page.click('[data-runner-close]');
+    await page.click('#build');
+  };
+  // Twice, so that a run that only waited is stopped too.
+  await stopAndRun();
+  const says = /^Stopping the earlier start of Linux\. Then it starts again for this run…$/;
+  await page.waitForFunction(source => new RegExp(source).test(document.querySelector('#build-status').textContent), says.source);
+  await stopAndRun();
+  await page.waitForFunction(source => new RegExp(source).test(document.querySelector('#build-status').textContent), says.source);
+  assert.match(await page.textContent('[data-runner-status]'), says);
+  assert.equal(await page.textContent('#build-output'), '');
+  const sent = async () => (await frameCalls(page)).map(call => call.cmd).filter(cmd => ['start', 'stop', 'run'].includes(cmd));
+  assert.deepEqual(await sent(), ['start', 'stop'], 'the stop goes out at once, and no second start');
+  await page.evaluate(() => { localStorage.removeItem('fake-hold'); fakeRuntime.held.shift()(); });
+  await page.waitForFunction(() => /ran: \.\/program/.test(document.querySelector('#build-output').textContent));
+  assert.deepEqual(await sent(), ['start', 'stop', 'stop', 'start', 'run', 'run']);
 });

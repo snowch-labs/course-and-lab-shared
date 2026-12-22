@@ -472,6 +472,10 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   waiting the full minute. `onEvent(listener)` receives the frame's events,
   which carry no `id`. `damaged` turns true when a reply reports the saved
   copy as damaged, and turns false again once a save completes.
+- A learner may stop while Linux starts and run again at once. v0.2.0-rc.1 and
+  rc.2 cannot end a start, so the new run waits until the old one is over and
+  stopped. The lesson and the panel say so (`stoppingText`), and the run's time
+  limit begins after the wait. A runtime that can end a start gets `stop` at once.
 - `frameMachine` turns the frame into a machine for `machineBackend`, so Stop,
   Stop startup, Free memory and the idle release all stop Linux in the frame.
   The next build starts it again in the same frame. `exec` runs
@@ -577,7 +581,10 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   shell guards each read. Every part still mounts, and what it would remember
   lasts for the visit.
 - The mount returns two calls for the lesson:
-  - `built()`, after a successful build. It puts the offer
+  - `built()`, after a successful build, in the cases where a lesson offers to
+    save: the learner saved an earlier runtime version, or the runtime does not
+    keep the files it fetches. For any other learner do not call it: saving is in
+    Settings ([the offer](../../docs/offline-update-design.md#the-offer)). It puts the offer
     "Save this course for offline use? About N MB more." after the lesson's
     status line (`offerAfter`), with Save for offline use, Not now and a
     Source and licences link, and one sentence naming an add-on. N is the core
@@ -604,7 +611,7 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   const offline = mountRuntimeOffline({runtime, label, report, archive, appId: 'c-foundry',
     stop: () => runner.release(), offerAfter: () => document.querySelector('main [role="status"]'),
     course: {missingBytes, save: saveCourse, remove: removeCourse}});
-  // after a build whose program ran:
+  // after a build whose program ran, in the cases above:
   offline.built();
   // before offering a debugger command:
   if (!(await offline.needSet('gdb')).ready) hideDebugCommand();
