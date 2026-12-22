@@ -1,0 +1,20 @@
+{
+  "type": "sandbox",
+  "description": "A throwaway test repository. Agents may push to main. Only deletion and force pushes are blocked.",
+  "default_checks": [],
+  "repo": {
+    "delete_branch_on_merge": true,
+    "has_wiki": false
+  },
+  "visibility": "public",
+  "security_and_analysis": {
+    "secret_scanning": "enabled",
+    "secret_scanning_push_protection": "enabled"
+  },
+  "private_vulnerability_reporting": true,
+  "immutable_releases": false,
+  "pages": null,
+  "rulesets": [
+    "main-sandbox.json"
+  ]
+}

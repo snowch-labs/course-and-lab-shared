@@ -41,13 +41,66 @@ SHARED_REVISION records which shared rules and starter were used.
    `git diff --cached --name-only`. From the existing lab directory repeat
    `python3 check.py` after each edit. Run the server again to preview. Never publish the checkout or test dependencies.
 3. With approval, create an empty private repository in snowch-labs. Push a
-   reviewed initial baseline including the workflow. Protect main with PRs,
-   blocked force pushes and deletions, resolved conversations and the required
-   up-to-date **lab** check once it has run. Require independent review of
+   reviewed initial baseline including the workflow. Then give the repository
+   the standard settings with the [repository setup script](../platform/tools/repo-setup/README.md).
+   Follow "Set up the repository" below. Require independent review of
    licence records, hashes and changes to CI. Use a branch for subsequent work.
 4. Before delivery complete [acceptance](lab-acceptance.md) on the actual site
    path. Obtain separate deployment approval. A template copy does not inherit
    future fixes. Compare SHARED_REVISION with the next reviewed shared commit
    and port changes with tests in a PR.
+
+## Set up the repository
+
+The setup script checks or sets the standard settings: squash merges only,
+branches deleted on merge, secret scanning, a read-only workflow token, Pages
+deployed from `main` by GitHub Actions, and a protected `main`. A protected
+`main` needs a pull request, resolved conversations, an up-to-date branch and
+the required check. Nobody bypasses it.
+
+You need a terminal with `gh` and `jq`, signed in as an admin of the new
+repository. A GitHub Codespace on this repository has both.
+
+1. In a Codespace, replace the built-in token first. It covers only the
+   repository the Codespace was opened on.
+
+   ```bash
+   unset GITHUB_TOKEN
+   gh auth login -h github.com -p https -w
+   ```
+
+   Stay in the same terminal tab. A new tab gets the built-in token back.
+2. From the root of this repository, see what differs. This changes nothing.
+
+   ```bash
+   ./platform/tools/repo-setup/repo-setup.sh check snowch-labs/my-lab --type course --checks lab
+   ```
+
+3. Preview the changes and read each line. This also changes nothing.
+
+   ```bash
+   ./platform/tools/repo-setup/repo-setup.sh apply snowch-labs/my-lab --type course --checks lab --dry-run
+   ```
+
+4. Apply. The script asks you to type the repository name. It ends by running
+   `check` again. Every line should say OK.
+
+   ```bash
+   ./platform/tools/repo-setup/repo-setup.sh apply snowch-labs/my-lab --type course --checks lab
+   ```
+
+5. Sign out with `gh auth logout` and delete the Codespace.
+
+`--checks lab` names the job in the starter's workflow. A course whose
+workflow has a job named `course` leaves `--checks` out. The required check
+must be the name of a job that runs on pull requests. A check that never runs
+blocks every merge.
+
+Two things can make a first run incomplete. Run `apply` again when they change.
+
+- A repository with no commits has no `main`, so the script leaves the rule
+  that protects it for later.
+- While the repository is private, the visibility line says it differs, and
+  GitHub may refuse the rules. The script never changes visibility.
 
 For existing material use the [migration path](migrating-a-lab.md).
