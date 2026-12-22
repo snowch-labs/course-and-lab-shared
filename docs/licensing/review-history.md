@@ -2517,3 +2517,46 @@ recheck on 2026-12-22 found no fault left that had to be fixed.
 
 **Not tested.** Firefox, Safari, a real phone, a screen reader, the live
 Pages site, and a real course using the new offers.
+
+## 2026-12-22 · Shared shell: source links in the first-start introduction become one closed line
+
+**What changed.** The dialog "Code runs on your device" can now carry the
+links of the page's "Source and licences" block in one line that is closed
+by default. The owner decided this on 2026-12-22, with the same reasoning
+as the collapsed block on lesson pages
+([collapsed source block](decisions.md#collapsed-source-block), contract
+decision 47 as amended). The shell builds the line when a course turns the
+option on. Until now a course built an open list itself.
+
+- The line is a `details` element. Its summary reads "Source and licences",
+  is always visible in the dialog and is not inside another closed panel.
+- Every link of the block is in the page while the line is closed. The
+  addresses are copied unchanged.
+- A file link reads as a plain label with the file name after it, when the
+  course gives a label. The shell makes up no label.
+- If the page has no source links, the runner does not mount, so nothing
+  starts without them.
+- The header is one row on phones. The "Source and licences" link beside
+  Code runner keeps its visible text at every width from 320 px.
+
+**Licensing effect.** One margin is given up. At the first download the
+exact links were on screen. Now the dialog names the source and is one step
+from them. The header link beside the control that starts the runtime does
+not change. Nor does the block on the same page, with its sizes and SHA-256
+values. The basis of decision 47 rests on those two. No binary, source
+file, notice or address changes. No learner sees this until a course pins
+this version of the shell.
+
+**Checks.** Browser tests in Chromium check that the line is closed at
+first, that its summary is in view at 390 by 844 and 320 by 568 px, that it
+is in no other closed or hidden element, that it opens by keyboard, that a
+screen reader is told it is collapsed, and that its links match the block's
+while it is closed. They check the header link's text and size at ten
+widths from 320 to 1280 px. The conformance and source checks pass.
+
+**Not tested.** Firefox, Safari, a real phone or tablet, a real screen
+reader, and a published course.
+
+**Pending.** A licensing review of this change is requested before the
+first course release that carries it. It has not been done. The question
+for it is in the contract, section 9, question 7.

@@ -60,8 +60,8 @@ editor, not in the header.
   and its tooltip. Do not shrink text or clip a label that is shown.
 - The **Source and licences** link keeps its visible text at every width,
   because the runtime release contract asks for a link with that visible
-  text. On a phone it may wrap onto two lines, and below 360 CSS px its
-  icon may hide.
+  text. On a phone it may wrap onto two lines of at least 14 px text, with
+  a 4 px gap after its icon. Below 360 CSS px its icon may hide.
 - Each control is at least 48 px tall and grows to fit its icon and label.
   A control that shows its icon only is at least 44 px wide.
 - Controls have a quiet transparent surface, a visible keyboard focus outline,
@@ -111,6 +111,16 @@ this on 2026-12-21 with the home page rules of the
 shows the lesson, not two or three rows of controls. The icon-only
 controls and the hidden subtitle and course name above are how it fits.
 The keyboard order stays the same, and nothing hides the focused element.
+If a learner's own text size is too large for one row, the controls move
+to a second row. They never leave the page or cover each other.
+
+The shell can hide the course name only if it can tell the mark from the
+name. The mark is an image, or an element with `aria-hidden="true"`,
+inside the home link. The name is the link's text. A home link without a
+mark keeps its name. The subtitle carries `data-subtitle`. At 320 CSS px
+with all five controls, the mark and the page's side margins share
+about 65 px.
+
 Panels anchored to a control stay inside the viewport and scroll on
 short screens.
 
@@ -158,17 +168,48 @@ states, measurements and idle rules the panel shows.
 A native modal dialog shown at the first startup in the browser, from the
 header or from Run.
 
-- Title "Code runs on your device", with the purpose and the idle policy,
-  which names the selected period and the Code runner control.
-- For a course that runs a guest whose licences need source links, the
-  same links as the page's source block, as plain `<a href>` links, under
-  the heading "Source and licences". They count in addition to the block.
-- Actions: **Back to lesson** and **Runner settings**. Escape acknowledges and
-  closes. A backdrop click does nothing. It never expires.
-- Focus starts on the heading so a short screen starts at the explanation;
-  Tab and Shift+Tab cycle between the two actions.
-- A status line follows the work: preparing, running, ready after a header
-  start, or pointing to the result after a run.
+- Title "Code runs on your device", with the status line first, then the
+  purpose and the idle policy, which names the selected period and the
+  Code runner control.
+- **Status line.** The first thing under the title says what is happening
+  now, in larger text than the rest, with a mark beside it. A learner who
+  pressed Run sees at once that something has started. The owner asked for
+  this on 2026-12-22.
+  - It follows the runner's real state, never a timer: starting, building,
+    running, then how it ended. The ends are done, did not build, stopped
+    with an error, could not start, and stopped before the program
+    finished. A start from the header ends in ready.
+  - The end is taken from the same reply that the lesson gets, so the two
+    never disagree. When a run ends, the line sends the learner back to the
+    lesson for the output, the compiler's messages or the reason. After a
+    header start no lesson has the reason, so the line gives it.
+  - It is a polite status region. Each phase is announced once and never
+    takes the focus. The first is read as part of the dialog's description.
+  - The mark turns while work goes on and stands still under reduced motion.
+    The words alone carry the state.
+  - A course names its own runtime in these sentences, and says how long a
+    first start takes only if that is true on a slow connection.
+- **Source and licences.** For a course that runs a guest whose licences
+  need source links, the same links as the page's source block, as plain
+  `<a href>` links, in one line that is closed by default. The owner
+  decided this on 2026-12-22 (contract decision 47, as amended).
+  - The line is a `details` element whose `summary` reads "Source and
+    licences". The summary is always visible in the dialog. It is in
+    view when the dialog opens, on any screen 480 px high or more. It is never inside another closed panel.
+  - It opens without scripts, by keyboard and by screen reader. While it is
+    closed, every link is still in the page.
+  - A link to a file reads as a plain label with the file name after it,
+    such as "Complete source for the Linux system
+    (complete-corresponding-source.tar.gz)". The label comes from the
+    course's block or its options. The shell never makes one up, and never
+    changes an address.
+  - These links count in addition to the block.
+- Actions: **Back to lesson** and **Runner settings**. Both work in every
+  phase, and the run goes on. Escape acknowledges and closes. A backdrop
+  click does nothing. It never expires.
+- Focus starts on the heading so a short screen starts at the status. Tab
+  and Shift+Tab cycle through the two actions, the Source and licences line
+  and, when it is open, its links.
 - Back to lesson returns focus to the control that started it. Runner settings
   opens the runner panel from the header control.
 - Acknowledgement is stored only after an explicit choice. Before showing it
@@ -218,8 +259,8 @@ say what the links are.
   licences" follows Code runner and points to the block, for example
   `<a href="#source-and-licences">`. It opens the block if it is closed,
   by a small script where the browser does not. It is not a button and
-  opens no other panel. It wraps with the other controls on phones and
-  stays visible at every width. Its target is at least 44 px tall.
+  opens no other panel. It stays in the header's one row and visible at
+  every width. On a phone its text may take two lines. Its target is at least 44 px tall.
   Keyboard order is Code runner, then this link. Following it never
   changes the lesson or the route, even while a program runs and before
   Linux starts. A course whose router reads the URL hash leaves this
@@ -234,8 +275,8 @@ say what the links are.
   carries one short "Source and licences" link, because the header is
   inert behind it. Activating the link closes the view, moves to the
   block and opens it.
-- **First start.** The first-start introduction carries the same links
-  (see above).
+- **First start.** The first-start introduction carries the same links,
+  in one line that is closed by default (see above).
 - **Warnings.** "Use trusted code only" and "Keep secrets out of the
   guest" appear once per page, in visible static HTML. While the block
   is open they may sit in it. From the course release that makes the
@@ -317,7 +358,7 @@ has it. It supports the guide's rule to
   outside closes it; it stays inside the viewport; a lesson change closes it.
 - **Content follows the current lesson.** The panel is rebuilt for the route
   each time it opens and on every lesson change.
-- **Phones:** the control wraps with the others; the panel fits the viewport
+- **Phones:** the control shows its icon only; the panel fits the viewport
   and its targets are at least 44 px tall.
 
 Each reference entry has:
@@ -371,8 +412,8 @@ lspci --help
 
 ## Verification
 
-- Both themes and widths of 320, 360, 390, 820 and 1440 px: the header is
-  one row; labels visible at 900 px and wider; below that, each icon-only
+- Both themes and widths of 320, 360, 390, 430, 820, 1280 and 1440 px: the
+  header is one row; labels visible at 900 px and wider; below that, each icon-only
   control has its accessible name and tooltip; "Source and licences"
   visible at every width; targets at least 48 px tall and 44 px wide; no
   horizontal scrolling; panels inside the viewport. Also check 200% zoom
@@ -380,6 +421,13 @@ lspci --help
 - Keyboard: every control reachable in order; each form opens and closes as in
   the table above; focus returns as stated.
 - Opening and closing the runner panel does not change the runner state.
+- First-start introduction, on a slowed start: starting, building, running
+  and done show in that order, each announced once, and match the lesson's
+  own status. A program that does not build, one that stops with an error,
+  a start that fails and a runner that stops each show their own sentence.
+  Back to lesson works in each phase. The source line is closed, in view at
+  320 by 568 px, opens by keyboard, and holds every link of the block while
+  it is closed.
 - Theme preference persists across reload and follows the device theme until
   chosen.
 - Offline badge states match the App status panel for a verified save, an
