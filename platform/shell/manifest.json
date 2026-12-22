@@ -129,7 +129,7 @@
     "src/app-status.css": {
       "kind": "extracted",
       "source": "src/app-status.css",
-      "sha256": "18d75d652b342d2a53603189a3036085ec9de3fb258b4c77ba29b6a7eefe3c26",
+      "sha256": "d4b6fdd1b47455ed1792eff5bfaf10af054e8754389887b2081e754c748aeec1",
       "sourceSha256": "f7cb1f9dc5b33bda9f4cdb48464fb3d23921838cfe9a3f79a0f03b63d2925386",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -159,7 +159,7 @@
     "src/code-runner-host.mjs": {
       "kind": "extracted",
       "source": "src/code-runner-host.mjs",
-      "sha256": "64bbe80398c90a4ac89fdfcccb5095b694b68ffcd77bb1f4a7373948e167f4e0",
+      "sha256": "78310b3be836adc7d03290136fb5955b516b944dde71d0f80f2ce0b90944209f",
       "sourceSha256": "794f9cf8e7fd180f0212beabe254ce3d357e024b862ad2fbeee235882b5fda14",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -177,7 +177,7 @@
     "src/code-runner.css": {
       "kind": "extracted",
       "source": "src/code-runner.css",
-      "sha256": "19266e8e8caed17521c4fda8d9fd8d8c09b71c01cd6f4c459ac22557482fb34b",
+      "sha256": "ac1f07e5b8e6bdc50886bc35b286704733d5e50b0834e73e89f3c28c595c6808",
       "sourceSha256": "0ede553128771602a3d00de37cd5588073ba5cde5fab33163a226e3c382e8ef0",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -186,7 +186,7 @@
     "src/code-runner.mjs": {
       "kind": "extracted",
       "source": "src/code-runner.mjs",
-      "sha256": "b2b4adf851634f180daba3b680a95a6b0de14fbae6faad134ef8e5ade91f1366",
+      "sha256": "7b7815fd8e93da9ea747f4ea1861139c2fce9f5249c59cfa67e1a91b0d3c5db6",
       "sourceSha256": "7ac9f26b366a057fba43e7cfbd67c730263b494b809fc0345c027077bb556b84",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -222,7 +222,7 @@
     "src/header-controls.mjs": {
       "kind": "extracted",
       "source": "src/header-controls.mjs",
-      "sha256": "4a0974b8bbb93678966c27db5417208eac18d652105882eb58cf829d5ea4db29",
+      "sha256": "73f115952cc648205577db240785f240cb7df558da2a872c20c9bf8465a4718f",
       "sourceSha256": "dc5ee90140da14e6fed3b02ed92b9d8ad43fb808732339f4a2c8a6959a034ead",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -303,7 +303,7 @@
     "src/runtime-offline.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "c6acb4e7d6bae5d9e2df81a2e35d2b90b83e1137906eb4e796ca3e6d6fd3ac3f",
+      "sha256": "8d2e30a78e1f18d0f9f322354131def91abf265cfb1e954b0387a610b1930fdd",
       "how": "NEW: the pinned runtime’s section in App status: save through the frame with header progress, check, remove after a warning, source items beside Save, status warnings."
     },
     "src/runtime-recovery.css": {
@@ -354,7 +354,7 @@
     "tests/code-runner.test.mjs": {
       "kind": "extracted",
       "source": "tests/code-runner.test.mjs",
-      "sha256": "4e79ed321d2cd8d111bd21fb346a03d2f09e1e3ab554a660abeb3f7ad4e704b2",
+      "sha256": "bf6fdcd3e3a50f63b4b319377c694dca615f0cd5c3c898721df9f911b23e312b",
       "sourceSha256": "b1f921f314006d49f7394231bcc87f15ee665a735af2bd4e8123a357a9e11850",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -399,7 +399,7 @@
     "tests/fixtures/runtime/page.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "cb04aedae3a1c3c9f61f389c6acf48c1530cf56f5323fc2d2de3c2d8c54519ac",
+      "sha256": "747943abdfc7eb451cd6552ad7c6187d831744bac88a5d95670e5340fe4f735a",
       "how": "NEW: test course wiring for the runtime frame."
     },
     "tests/fixtures/runtime/runtime-demo/v0.0.1/frame.html": {
@@ -423,7 +423,7 @@
     "tests/header-and-intro.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "aaef7823b9c37fed1569aa097860e7f750168697d1b856590aa0e5b951505145",
+      "sha256": "b9076a697c11376915a8ac81d36d5763e3c3f2e702d08529986f041d777eaae9",
       "how": "NEW: browser tests of the one-row header and the first-start introduction (phases, failure, source links) on the runtime fixture."
     },
     "tests/header-controls.cjs": {
@@ -465,7 +465,7 @@
     "tests/runtime-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "7cc830efe3abaeaf79b201b2b957196b61015313006677fc6d596b33caab3117",
+      "sha256": "db7d3696cc060590e8cd8d9e8483d4843f1c31d83c9081c0f8781bbda0a82395",
       "how": "NEW: browser journeys for a two-lesson course on a fake runtime frame."
     },
     "tests/runtime-frame.test.mjs": {

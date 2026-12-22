@@ -24,6 +24,9 @@ const tasks = {
     stage('Running…', 'running');
     const run = await guest.run('./program');
     if (/abort/.test(source)) return {error: 'The program stopped itself.', programError: true};
+    // "outcome: x" in the source is what this course says about the run.
+    const outcome = /outcome: ([a-z-]+)/.exec(source)?.[1];
+    if (outcome) return {stdout: 'The run was: ' + outcome, outcome};
     return {stdout: compile.out + '\n' + run.out};
   },
 };
@@ -31,6 +34,9 @@ const runner = mountCodeRunner({
   appId: 'runtime-test',
   createBackend: machineBackend(frameMachine(runtime, tasks, {onStart: started => runtimeTest.starts.push(started)})),
   headerTargets: ['.site-nav'],
+  ...(location.search.includes('course-text') ? {text: {introRunning: 'Old words', introStatus: {
+    starting: 'Linux is starting.', done: 'All done.'}}} : {}),
+  // ?course-text: the course's own words, and one old option name.
   // ?labels: the course names a file itself; ?plain: no source links in the introduction.
   sources: location.search.includes('plain') ? undefined : {labels: location.search.includes('labels') ? {'frame.html': 'Notices for the demo system'} : {}},
 });

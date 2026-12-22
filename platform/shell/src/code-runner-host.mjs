@@ -28,7 +28,12 @@ export const defaultText={
     running:'Running your program…',
     done:'Done. Go back to the lesson to see the output.',
     'build-failed':'Your program did not build. Go back to the lesson to read the compiler’s messages.',
-    'program-failed':'Your program stopped with an error. Go back to the lesson to read it.',
+    'program-failed':'Your program ran and ended with an error. Go back to the lesson to see it.',
+    'timed-out':'Your program ran out of time and was stopped. Go back to the lesson to see why.',
+    'no-compiler':'Your program was not built. The compiler is not available. Go back to the lesson to see why.',
+    // The reply did not say how the run ended, so these claim no more than that.
+    finished:'Finished. Go back to the lesson to see the result.',
+    'run-failed':'The run ended with an error. Go back to the lesson to read it.',
     'start-failed':'The code runner could not start. Go back to the lesson to see why.',
     failed:'The code runner stopped before your program finished. Go back to the lesson to see why.',
     stopped:'Stopped. Your code is kept. Go back to the lesson to run it again.',
@@ -40,13 +45,15 @@ export const defaultText={
 };
 const escape=value=>String(value).replace(/[&<>"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[char]));
 // The introduction's status: which sentence to show and which mark goes with it.
-// Every part comes from the runner's own state and the outcome of the reply the
-// lesson got, never from a timer.
+// Every part comes from the runner's own state and from what the reply said,
+// never from a timer. Without an outcome in the reply it says only "Finished".
 export function introPhase(runner){
   if(runner.busy)return runner.state==='starting'||runner.job?.preparing?'starting':runner.state==='running'?'running':'building';
   return runner.outcome??'starting';
 }
-const phaseMark=phase=>['starting','building','running'].includes(phase)?'busy':['done','prepared'].includes(phase)?'ready':phase==='stopped'?'neutral':'unavailable';
+const phaseMark=phase=>['starting','building','running'].includes(phase)?'busy':['done','prepared'].includes(phase)?'ready':['stopped','finished'].includes(phase)?'neutral':'unavailable';
+// Options of the introduction before introStatus. They have no effect now.
+const oldIntroText=['introPreparing','introRunning','introReady','introAfterRun'];
 const fileName=link=>new URL(link.href).pathname.split('/').at(-1);
 // The links of the page's source block, for the introduction. A file link reads
 // "label (file name)" when the course gives a label: in labels, by file name, or
@@ -67,6 +74,8 @@ export function mountCodeRunner({appId,createBackend,save=async()=>{},embedded=(
   stripParams,messages,timeoutMs,text:custom={}}={}) {
   if(typeof createBackend!=='function')throw new Error('mountCodeRunner needs createBackend.');
   const text={...defaultText,...custom,states:{...defaultText.states,...custom.states},names:{...defaultText.names,...custom.names},introStatus:{...defaultText.introStatus,...custom.introStatus}};
+  const unused=oldIntroText.filter(name=>Object.hasOwn(custom,name));
+  if(unused.length)console.warn(`mountCodeRunner ignores these text options: ${unused.join(', ')}. Use introStatus instead (platform/shell/README.md, "The first-start introduction").`);
   const {idle:idlePreference,intro:introPreference}=keys??preferenceKeys({appId,introVersion});
   const events={ready:`${appId}:runner-ready`,lessonChanged:`${appId}:lesson-changed`,beforeRestart:`${appId}:before-restart`};
   globalName??=appId.replace(/-([a-z0-9])/g,(_,c)=>c.toUpperCase())+'CodeRunner';
@@ -135,7 +144,7 @@ export function mountCodeRunner({appId,createBackend,save=async()=>{},embedded=(
     addEventListener('storage',event=>{if(event.key===idlePreference||event.key===null){settingSaved=true;runner.setIdleMinutes(idleMinutes(event.newValue));}});
     const intro=document.createElement('dialog');intro.id='code-runner-intro-dialog';intro.setAttribute('aria-labelledby','runner-intro-title');intro.setAttribute('aria-describedby','runner-intro-status runner-intro-purpose runner-intro-policy');
     intro.innerHTML=`<h2 id="runner-intro-title" tabindex="-1" autofocus>${escape(text.introTitle)}</h2>
-<div class="runner-intro-status" data-intro-phase="starting"><span class="runner-intro-mark" aria-hidden="true"></span><p id="runner-intro-status" data-intro-status role="status"></p></div>
+<div class="runner-intro-status" data-intro-phase="starting" data-intro-mark="busy"><span class="runner-intro-mark" aria-hidden="true"></span><p id="runner-intro-status" data-intro-status role="status"></p></div>
 <p id="runner-intro-purpose">${escape(text.introPurpose)}</p>
 <p id="runner-intro-policy">${text.introPolicy(escape(text.label))}</p>
 <div class="runner-intro-foot"><div class="runner-actions"><button type="button" class="primary" data-intro-back>${escape(text.introBack)}</button><button type="button" data-intro-settings>${escape(text.introSettings)}</button></div>${sources?`
@@ -150,6 +159,20 @@ export function mountCodeRunner({appId,createBackend,save=async()=>{},embedded=(
         link.setAttribute('href',href);if(download)link.setAttribute('download','');link.textContent=text;item.append(link);return item;
       }));};
     fillSources();
+    // The status and the buttons stay in view while the text scrolls, but only
+    // where both fit with room for text between them. Measured, because the
+    // learner's text size decides it and no media query can see that.
+    const fitIntro=()=>{
+      if(!intro.open)return;
+      const room=intro.clientHeight,status=introPanel.offsetHeight,foot=intro.querySelector('.runner-intro-foot');
+      const heading=intro.querySelector('h2'),above=heading.offsetTop+heading.offsetHeight+16;
+      intro.toggleAttribute('data-intro-status-fixed',status<=room*0.7);
+      const open=foot.querySelector('details[open]');
+      intro.toggleAttribute('data-intro-foot-fixed',!open&&above+status+foot.offsetHeight+48<=room);
+      intro.style.scrollPaddingTop=status+8+'px';
+    };
+    const introSize=new ResizeObserver(fitIntro);
+    for(const part of [intro,introPanel,intro.querySelector('.runner-intro-foot')])introSize.observe(part);
     try{introAcknowledged=localStorage.getItem(introPreference)==='1';}catch{}
     const dismissIntro=(settings=false)=>{
       introAcknowledged=true;try{localStorage.setItem(introPreference,'1');}catch{}
@@ -203,7 +226,7 @@ export function mountCodeRunner({appId,createBackend,save=async()=>{},embedded=(
       // A header start has no lesson message to point to, so it gives the reason here.
       const sentence=phase==='starting'?progress||(runner.job?.preparing&&!runner.pending?phases.preparing(runner.job.mode):phases.starting)
         :introPreparation&&['start-failed','failed','stopped'].includes(phase)?runner.reason:phases[phase];
-      if(introPanel.dataset.introPhase!==phase||!introMark.firstChild){introPanel.dataset.introPhase=phase;introMark.dataset.badge=phaseMark(phase);introMark.innerHTML=badgeGlyph[phaseMark(phase)];}
+      if(introPanel.dataset.introPhase!==phase||!introMark.firstChild){introPanel.dataset.introPhase=phase;introPanel.dataset.introMark=phaseMark(phase);introMark.innerHTML=badgeGlyph[phaseMark(phase)];}
       put(intro.querySelector('[data-intro-status]'),sentence);
       if(runner.job&&!introAcknowledged&&!introShown){
         // Another open tab may have acknowledged the introduction since this one loaded.
@@ -212,7 +235,7 @@ export function mountCodeRunner({appId,createBackend,save=async()=>{},embedded=(
         introShown=true;introPreparation=Boolean(runner.job.preparing);introReturnFocus=document.activeElement;
         if(introReturnFocus===document.body||panel.contains(introReturnFocus))introReturnFocus=button;
         if(introReturnFocus?.tagName==='IFRAME')try{introReturnFocus=introReturnFocus.contentDocument.querySelector(editorSelector)??button;}catch{introReturnFocus=button;}
-        close();fillSources();intro.showModal();
+        close();fillSources();intro.showModal();fitIntro();
       }
       fit();
     };

@@ -124,9 +124,37 @@ test('a home link without a mark keeps its name on a phone', {skip}, async t => 
   });
   await page.goto(await serve(t));
   await page.waitForSelector('header [data-header-brand="name"]');
-  assert.ok((await page.locator('header .brand').boundingBox()).width > 40);
-  assert.equal(await page.locator('header .lab-header-name').count(), 0);
+  assert.ok((await page.locator('header .lab-header-name').boundingBox()).width > 40);
 });
+
+// The shell keeps one row by itself: a longer name, a course with wide side
+// margins or none, and text a little larger than usual.
+for (const [name, margin, scale] of [['RISC-V Assembly Lab', 16, 100], ['RISC-V Assembly Lab', 24, 100], ['RISC-V Assembly Lab', 0, 100],
+  ['RISC-V Assembly Lab', 16, 105], ['Embedded Linux Foundry', 16, 100]])
+  test(`"${name}" keeps the header on one row from 320 to 900 px (margin ${margin} px, text ${scale}%)`, {skip}, async t => {
+    const page = await open(t, {viewport: {width: 320, height: 900}});
+    await page.route('**/course/', async route => {
+      const response = await route.fetch();
+      await route.fulfill({response, body: (await response.text()).replace('</span> Runtime course', '</span> ' + name)
+        .replace('padding:0 16px; color', `padding:0 ${margin}px; color`).replace(':root {', `:root { font-size:${scale}%;`)});
+    });
+    await page.goto(await serve(t));
+    await page.waitForSelector('#header-theme-toggle:not(:disabled)');
+    for (const width of [320, 360, 390, 430, 479, 480, 560, 639, 640, 820, 899, 900]) {
+      await page.setViewportSize({width, height: 900});
+      const found = await items(page), detail = width + ' px: ' + JSON.stringify(found);
+      const middle = item => (item.top + item.bottom) / 2;
+      for (const item of found) assert.ok(Math.abs(middle(item) - middle(found[0])) <= 4, detail);
+      for (const [index, item] of found.entries()) if (index) assert.ok(item.left >= found[index - 1].right - 1 && item.width >= 44, detail);
+      assert.ok(found[0].left >= 0 && found.at(-1).right <= width, detail);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, detail);
+      // What shows of the name stays inside the link, and the whole name is read out.
+      const [link, text] = await page.evaluate(() => ['.brand', '.lab-header-name'].map(part => document.querySelector('header ' + part).getBoundingClientRect().right));
+      assert.ok(text <= link + 1, detail);
+      if (width >= 480) assert.ok(found[0].labelled, detail);
+      assert.equal(await page.locator('header').getByRole('link', {name, exact: true}).count(), 1);
+    }
+  });
 
 // ---- The first-start introduction ----
 
@@ -135,7 +163,7 @@ const frame = page => page.frames().find(item => item.url().endsWith('/frame.htm
 const state = page => page.evaluate(selector => {
   const dialog = document.querySelector(selector), status = dialog.querySelector('[data-intro-status]');
   return {open: dialog.open, phase: dialog.querySelector('[data-intro-phase]').dataset.introPhase, text: status.textContent,
-    mark: dialog.querySelector('.runner-intro-mark').dataset.badge, lesson: document.querySelector('#build-status').textContent,
+    mark: dialog.querySelector('[data-intro-phase]').dataset.introMark, lesson: document.querySelector('#build-status').textContent,
     focus: document.activeElement.id, role: status.getAttribute('role')};
 }, intro);
 // Lets the held frame command go, once the frame has it.
@@ -160,6 +188,7 @@ test('the introduction follows a slow first build: starting, building, running, 
     globalThis.said = [];
     new MutationObserver(() => said.push(status.textContent)).observe(status, {childList: true, characterData: true, subtree: true});
   });
+  await page.fill('#source', '/* outcome: done */');
   await page.click('#build');
   let now = await state(page);
   assert.deepEqual([now.open, now.phase, now.text, now.mark], [true, 'starting',
@@ -210,8 +239,14 @@ test('Back to lesson works in every phase and leaves the build running', {skip},
 });
 
 for (const [name, source, expected, text, mark] of [
+  ['a run whose end the course does not give', 'int main;', 'finished', 'Finished. Go back to the lesson to see the result.', 'neutral'],
+  ['an outcome the shell does not know', 'outcome: great', 'finished', 'Finished. Go back to the lesson to see the result.', 'neutral'],
+  ['a crash or an exit status that is not 0', 'outcome: program-failed', 'program-failed', 'Your program ran and ended with an error. Go back to the lesson to see it.', 'unavailable'],
+  ['a run stopped at the time limit', 'outcome: timed-out', 'timed-out', 'Your program ran out of time and was stopped. Go back to the lesson to see why.', 'unavailable'],
+  ['a compiler that is not available', 'outcome: no-compiler', 'no-compiler', 'Your program was not built. The compiler is not available. Go back to the lesson to see why.', 'unavailable'],
+  ['a run the learner stopped', 'outcome: stopped', 'stopped', 'Stopped. Your code is kept. Go back to the lesson to run it again.', 'neutral'],
   ['a program that does not build', 'not C', 'build-failed', 'Your program did not build. Go back to the lesson to read the compiler’s messages.', 'unavailable'],
-  ['a program that stops with an error', 'abort', 'program-failed', 'Your program stopped with an error. Go back to the lesson to read it.', 'unavailable'],
+  ['a program that stops with an error', 'abort', 'run-failed', 'The run ended with an error. Go back to the lesson to read it.', 'unavailable'],
 ]) test(`the introduction says so after ${name}`, {skip}, async t => {
   const page = await open(t);
   await page.goto(await serve(t));
@@ -253,6 +288,106 @@ test('Start in the header: the introduction prepares, then is ready, and gives t
   const {text} = await state(failed);
   assert.match(text, /^The code runner could not start\. .*withdrawn/, 'no lesson holds the reason, so the dialog does');
   assert.doesNotMatch(text, /Go back to the lesson/);
+});
+
+test('the course’s own words show, and an old option name is reported', {skip}, async t => {
+  const page = await open(t, {}, {'fake-hold': 'start'}), warned = [];
+  page.on('console', message => { if (message.type() === 'warning') warned.push(message.text()); });
+  await page.goto(await serve(t) + '?course-text');
+  await page.fill('#source', '/* outcome: done */');
+  await page.click('#build');
+  assert.equal((await state(page)).text, 'Linux is starting.');
+  await letGo(page); await phase(page, 'done');
+  assert.equal((await state(page)).text, 'All done.');
+  assert.equal(warned.length, 1);
+  assert.match(warned[0], /ignores these text options: introRunning\. Use introStatus instead/);
+});
+
+test('the mark turns while work goes on, and stands still under reduced motion', {skip}, async t => {
+  const url = await serve(t);
+  for (const [reducedMotion, expected] of [['no-preference', 'runner-intro-activity'], ['reduce', 'none']]) {
+    const page = await open(t, {reducedMotion}, {'fake-hold': 'start'});
+    await page.goto(url);
+    await page.click('#build');
+    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.runner-intro-mark svg')).animationName), expected);
+  }
+});
+
+test('the mark and the edge have 3:1 contrast in both themes', {skip}, async t => {
+  const page = await open(t, {}, {'fake-hold': 'start'});
+  await page.goto(await serve(t));
+  await page.click('#build');
+  for (const [paper, ground] of [['#fff', '#f7faf9'], ['#fffefa', '#faf8f2'], ['#1c302f', '#122122']]) {
+    const low = await page.evaluate(([paper, ground]) => {
+      document.documentElement.style.cssText = `--paper:${paper}; --page:${ground}`;
+      const light = colour => { const part = colour.match(/[\d.]+/g).slice(0, 3).map(value => { value /= 255; return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4; });
+        return 0.2126 * part[0] + 0.7152 * part[1] + 0.0722 * part[2]; };
+      const ratio = (a, b) => { const [high, low] = [light(a), light(b)].sort((x, y) => y - x); return (high + 0.05) / (low + 0.05); };
+      const panel = document.querySelector('.runner-intro-status'), mark = panel.querySelector('.runner-intro-mark'), found = [];
+      for (const name of ['busy', 'ready', 'neutral', 'unavailable']) {
+        panel.dataset.introMark = name;
+        const edge = getComputedStyle(panel).borderLeftColor, fill = getComputedStyle(mark);
+        for (const [part, value] of [['edge on dialog', ratio(edge, getComputedStyle(panel.parentElement).backgroundColor)], ['edge on panel', ratio(edge, getComputedStyle(panel).backgroundColor)],
+          ['mark on panel', ratio(fill.backgroundColor, getComputedStyle(panel).backgroundColor)], ['symbol on mark', ratio(fill.color, fill.backgroundColor)]])
+          if (value < 3) found.push([name, part, value]);
+      }
+      return found;
+    }, [paper, ground]);
+    assert.deepEqual(low, [], paper);
+  }
+});
+
+test('nothing covers the status, at any text size, at the top or scrolled', {skip}, async t => {
+  const page = await open(t, {}, {'fake-hold': 'start'});
+  await page.goto(await serve(t));
+  await page.click('#build');
+  for (const [width, height] of [[320, 568], [320, 800], [360, 740], [390, 844], [820, 1180], [740, 360]])
+    for (const scale of [100, 130, 200]) {
+      await page.setViewportSize({width, height});
+      await page.evaluate(size => { document.documentElement.style.fontSize = size + '%'; }, scale);
+      await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+      const seen = await page.evaluate(selector => {
+        const dialog = document.querySelector(selector), status = dialog.querySelector('.runner-intro-status');
+        const share = () => {
+          const box = status.getBoundingClientRect();
+          let hits = 0;
+          for (let step = 0; step < 20; step++) if (status.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height * (step + 0.5) / 20))) hits++;
+          return hits / 20;
+        };
+        dialog.scrollTop = 0;
+        const top = share();
+        dialog.scrollTop = dialog.scrollHeight;
+        const foot = dialog.querySelector('.runner-intro-foot').getBoundingClientRect(), box = status.getBoundingClientRect();
+        return {top, end: share(), fixed: dialog.hasAttribute('data-intro-status-fixed'), apart: foot.top >= box.bottom - 1 || !dialog.hasAttribute('data-intro-status-fixed')};
+      }, intro);
+      const detail = `${width}x${height} at ${scale}%: ${JSON.stringify(seen)}`;
+      // On a small phone or a low screen, doubled text makes the title and the
+      // status taller than the screen. The status then runs past the fold and
+      // scrolls with the text. Still, nothing covers it.
+      const small = height <= 568 && scale === 200;
+      assert.ok(small ? seen.top > 0.3 : seen.top === 1, detail);
+      if (seen.fixed) assert.ok(seen.end === 1 && seen.apart, detail);
+      assert.ok(seen.fixed || small, detail);
+    }
+});
+
+test('the list leaves out hidden links, keeps downloads, and is read again when the dialog opens', {skip}, async t => {
+  const page = await open(t, {}, {'fake-hold': 'start'});
+  await page.route('**/course/', async route => {
+    const response = await route.fetch();
+    await route.fulfill({response, body: (await response.text()).replace('<ul class="source-files">',
+      '<p hidden><a href="./hidden">Hidden</a></p><p><a href="./notes.txt" download>Notes</a></p><ul class="source-files">')});
+  });
+  await page.goto(await serve(t));
+  await page.waitForSelector('#code-runner-open');
+  const listed = () => page.evaluate(selector => [...document.querySelectorAll(selector + ' [data-intro-sources] a')]
+    .map(link => [link.getAttribute('href'), link.hasAttribute('download')]), intro);
+  const before = await listed();
+  assert.deepEqual(before.map(([href]) => href), ['./runtime-demo/v0.0.1/frame.html', './notes.txt', './source.tar.gz', './release', './report']);
+  assert.deepEqual(before.filter(([, download]) => download).map(([href]) => href), ['./notes.txt']);
+  await page.evaluate(() => { document.querySelector('#source-and-licences a[href="./release"]').setAttribute('href', './newer'); });
+  await page.click('#build');
+  assert.ok((await listed()).some(([href]) => href === './newer'), 'the block changed after the page loaded');
 });
 
 test('the source links are one closed line in the introduction, complete in the page, and open by keyboard', {skip}, async t => {

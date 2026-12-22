@@ -276,7 +276,7 @@ export function mountHeaderControls({
       (node) => node !== mark && node.textContent.trim(),
     );
     brand.dataset.headerBrand = mark && names.length ? "mark" : "name";
-    if (!mark || !names.length) return;
+    if (!names.length) return;
     // Not a span: a course may style its mark as ".brand > span".
     const name = document.createElement("bdi");
     name.className = "lab-header-name";

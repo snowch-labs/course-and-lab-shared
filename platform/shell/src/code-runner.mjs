@@ -19,6 +19,19 @@ export const defaultMessages={
   startTimedOut:seconds=>`The code runner could not finish starting within ${seconds} seconds. Your code and previous results are kept.`,
   cannotStart:'The code runner could not start. Run tries again.',
 };
+// What a course's final reply may say in its outcome field: how the build or run
+// really ended. Only 'done' is a success. Anything the reply leaves out, the
+// shell does not guess (README, "How a run ended").
+export const replyOutcomes=['done','program-failed','timed-out','build-failed','no-compiler','stopped'];
+// The outcome of a final reply that did not end the environment. Without a
+// usable outcome it is 'finished', which claims nothing, or the plain failure
+// that compileError or error already tells. 'done' never overrides those two.
+export function replyOutcome(reply) {
+  const given=reply.outcome,known=replyOutcomes.includes(given);
+  if(given!==undefined&&!known)console.warn(`The code runner ignored an unknown reply outcome: ${String(given)}. Use one of ${replyOutcomes.join(', ')}.`);
+  if(known&&!(given==='done'&&(reply.compileError||reply.error)))return given;
+  return reply.compileError?'build-failed':reply.error?'run-failed':'finished';
+}
 // One cancellable toolchain per reading window. Program state belongs to each run.
 // createBackend (alias makeWorker) returns a Worker or any object with the same
 // port interface: postMessage(data), terminate(), onmessage, onerror (see backends.mjs).
@@ -37,12 +50,11 @@ export class CodeRunner extends EventTarget {
     return this.busy?'busy':this.state==='ready'?'ready':this.failed?'unavailable':'neutral';
   }
   // How the last start or run ended, null while one is in progress:
-  // 'prepared' (a start without a run), 'done', 'build-failed', 'program-failed',
-  // 'start-failed' (before the program could run), 'failed' or 'stopped'.
-  // It is set from the reply the lesson gets, so the two cannot disagree.
-  #settle(reply,job) {
-    this.outcome=job.preparing?'prepared':reply.compileError?'build-failed':reply.error?'program-failed':'done';
-  }
+  // 'prepared' (a start without a run), one of replyOutcomes, 'finished' or
+  // 'run-failed' (the reply did not say more), 'start-failed' (before the
+  // program could run), 'failed' (the environment ended first) or 'stopped'.
+  // It is as true as the reply: only the course knows how its program ended.
+  #settle(reply,job) { this.outcome=job.preparing?'prepared':replyOutcome(reply); }
   configure(text,data) { this.config={text,data}; this.notify(); }
   notify() { this.dispatchEvent(new Event('change')); }
   set(state,reason='') { this.state=state; this.reason=reason; this.notify(); }
@@ -145,7 +157,7 @@ export class CodeRunner extends EventTarget {
             if(reply.runtimeLoad)this.dispatchEvent(new CustomEvent('runtime-load-error',{detail:reply}));return;
           }
           this.#settle(reply,job);
-          if(!job.preparing&&!reply.compileError&&!reply.error){this.lastRunMs=Math.max(0,this.now()-job.requestedAt);this.completedRuns++;}
+          if(!job.preparing&&!reply.compileError&&!reply.error&&!['build-failed','no-compiler','stopped'].includes(this.outcome)){this.lastRunMs=Math.max(0,this.now()-job.requestedAt);this.completedRuns++;}
           // A queued Run owns the next turn. A Ready notification here could
           // start competing navigation work before that Run claims the VM.
           if(pending){

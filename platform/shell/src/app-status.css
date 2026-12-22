@@ -117,15 +117,33 @@ header:has(.lab-header-control) > [data-subtitle] {
 }
 @media (max-width: 1119.98px) {
   header:has(.lab-header-control) [data-subtitle] { display: none; }
-  /* A long course name takes a second line inside the row, not a second row. */
+  /* The course name takes the room the controls leave. A long one goes on to a
+     second line and is then cut short on screen. It never makes a second row,
+     and the whole name stays in the page for a screen reader. */
   header:has(.lab-header-control) > [data-header-brand] {
     flex: 1 1 0;
+    min-width: 5em;
     min-height: 48px;
     line-height: 1.2;
+  }
+  header [data-header-brand] > :not(.lab-header-name) { flex: none; }
+  header [data-header-brand] > .lab-header-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    min-width: 0;
+    overflow: hidden;
+    overflow-wrap: anywhere;
   }
 }
 @media (max-width: 1279.98px) {
   header :is(button, a):is(.lab-header-control, .lab-header-runner) { padding-inline: 8px !important; }
+}
+@media (min-width: 900px) and (max-width: 1119.98px) {
+  /* Labels and a course name share this row, so the spaces are small. */
+  header:has(.lab-header-control),
+  header:has(.lab-header-control) :is(nav, .top-actions, .global-nav, .header-actions) { column-gap: 2px; }
+  header :is(button, a):is(.lab-header-control, .lab-header-runner) { padding-inline: 5px !important; gap: 5px !important; }
 }
 @media (max-width: 899.98px) {
   /* Icons only. The label leaves the screen and stays in the page. */
@@ -137,13 +155,23 @@ header:has(.lab-header-control) > [data-subtitle] {
     overflow: hidden;
   }
   header button:is(.lab-header-control, .lab-header-runner) {
+    min-width: 44px !important;
+    padding-inline: 10px !important;
     gap: 0 !important;
   }
-}
-@media (max-width: 639.98px) {
   header:has(.lab-header-control),
   header:has(.lab-header-control) :is(nav, .top-actions, .global-nav, .header-actions) {
     column-gap: 0;
+  }
+}
+@media (max-width: 639.98px) {
+  /* 8 px from each side of the screen, whatever margins the course gives. */
+  header:has(.lab-header-control) {
+    box-sizing: border-box;
+    width: calc(100vw - 16px);
+    max-width: none;
+    margin-inline: calc(50% - 50vw + 8px);
+    padding-inline: 0;
   }
   /* The source link keeps its words, on two lines. */
   header a.lab-header-link {
@@ -161,10 +189,7 @@ header:has(.lab-header-control) > [data-subtitle] {
   }
 }
 @media (max-width: 479.98px) {
-  header button:is(.lab-header-control, .lab-header-runner) {
-    min-width: 44px !important;
-    padding-inline: 10px !important;
-  }
+  header:has(.lab-header-control) > [data-header-brand="mark"] { min-width: 44px; }
   header [data-header-brand="mark"] > .lab-header-name {
     position: absolute;
     width: 1px;
