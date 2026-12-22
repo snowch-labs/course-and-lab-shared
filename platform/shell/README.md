@@ -104,8 +104,9 @@ The router dispatches the lesson-change event (`appId` followed by
 ### The first-start introduction
 
 The dialog's first line says what the runner is doing. The shell works the
-phase out from the runner's state and from the reply the lesson gets. A course
-supplies nothing for that except its own words, in `text.introStatus`:
+phase out from the runner's state, and the end of a run from what the course's
+reply says ([How a run ended](#how-a-run-ended)). A course's own words go in
+`text.introStatus`:
 
 | Key | Shown when | Source of the phase |
 | --- | --- | --- |
@@ -113,12 +114,16 @@ supplies nothing for that except its own words, in `text.introStatus`:
 | `preparing(mode)` | The learner pressed Start in the header | The job is a preparation |
 | `building` | The program is being built | A stage with phase `compiling` |
 | `running` | The program is running | A stage with phase `running` |
-| `done` | The run ended | The final reply has no error |
-| `build-failed` | The program did not build | The final reply has `compileError` |
-| `program-failed` | The program ended with an error | The final reply has `programError` |
+| `done` | The run was a success | The reply's `outcome` |
+| `program-failed` | The program ended with an error or a signal | The reply's `outcome` |
+| `timed-out` | The program was stopped at the course's time limit | The reply's `outcome` |
+| `no-compiler` | Nothing was built, because there is no compiler | The reply's `outcome` |
+| `build-failed` | The program did not build | The reply's `outcome`, or `compileError` |
+| `finished` | The run ended and the reply does not say how | A reply without an `outcome` or an error |
+| `run-failed` | The run ended with an error and the reply does not say which | `programError` without an `outcome` |
 | `start-failed` | The environment could not start | A failure before the program could run |
 | `failed` | The environment stopped during the run | Any later failure or time limit |
-| `stopped` | The run was cancelled | The runner was released |
+| `stopped` | The run was cancelled | The runner was released, or the reply's `outcome` |
 | `prepared` | Ready after Start in the header | The preparation ended |
 
 The default words are in `defaultText.introStatus` in
@@ -128,8 +133,39 @@ holds how the last start or run ended. A lesson preparation's own stage text
 is shown as it is.
 
 `introStatus` replaces the earlier `introPreparing`, `introRunning`,
-`introReady` and `introAfterRun`. The shell ignores those now, so a course
-moves its words over when it updates.
+`introReady` and `introAfterRun`. The shell ignores those now and names them in
+a console warning, so a course moves its words over when it updates.
+
+The status stays in view while the text scrolls. The buttons and the source
+line do too where they fit under it, which the shell measures.
+
+#### How a run ended
+
+The shell cannot tell a crash from a success: the exit status and the time
+limit belong to the course. So the final reply of a run says it, in `outcome`:
+
+| `outcome` | Send it when |
+| --- | --- |
+| `done` | The program was built, ran and ended with status 0 |
+| `program-failed` | It ran and ended with another status or a signal |
+| `timed-out` | It ran and the course stopped it at its time limit |
+| `build-failed` | The compiler refused it, or did not finish |
+| `no-compiler` | Nothing was built, because the compiler is not available |
+| `stopped` | The learner cancelled the build or the run |
+
+```js
+return {...result, outcome: result.expired ? 'timed-out' : result.status ? 'program-failed' : 'done'};
+```
+
+- Without `outcome` the dialog says "Finished. Go back to the lesson to see
+  the result." with a neutral mark. It never claims a success that the course
+  did not claim. An unknown value counts as missing and gives a console
+  warning.
+- `done` does not count in a reply that also has `compileError` or `error`.
+- The field changes the dialog, `runner.outcome` and one more thing: a reply
+  with `build-failed`, `no-compiler` or `stopped` is not counted as a run, so
+  the panel shows no run time for it. The lesson still gets the whole reply.
+- `replyOutcomes` in `src/code-runner.mjs` lists the values.
 
 **Source and licences.** Pass `sources: true` to show the links of the page's
 `#source-and-licences` block in the dialog, in one line that is closed by
@@ -158,8 +194,10 @@ sources: {labels: {'complete-corresponding-source.tar.gz': 'Complete source for 
 mark (an image or an `aria-hidden="true"` element) and the name as text, and
 `data-subtitle` on the subtitle. The controls sit in one `nav` or
 `.header-actions` element. Pass `brandSelector` for another home link, or
-`null` to leave it alone. At 320 px, five controls leave about 65 px for the
-mark and the page's side margins. Check a course at 320 px with
+`null` to leave it alone. A long name takes two lines and is then cut short on
+screen; the whole name stays in the link for a screen reader. Below 640 px the
+shell gives the header 8 px side margins, whatever the course's are. At 320 px,
+five controls leave about 49 px for the mark. Check a course at 320 px with
 `tests/header-controls.cjs`.
 
 ## Backends
@@ -181,7 +219,7 @@ the manager assigns. A dedicated Worker is a port.
 | --- | --- | --- |
 | `restore(context)` | One of the two | Start from a snapshot; used when present |
 | `boot(context)` | One of the two | Cold start |
-| `exec(request, context)` | Yes | Resolve with the final reply fields; reject only for an infrastructure failure |
+| `exec(request, context)` | Yes | Resolve with the final reply fields, `outcome` included ([How a run ended](#how-a-run-ended)); reject only for an infrastructure failure |
 | `destroy()` | Yes | Release the machine; called at most once |
 | `memoryBytes()` | No | Current allocation in bytes, or null |
 

@@ -58,6 +58,8 @@ editor, not in the header.
   900 px, Code runner, Manuals, Offline or App status, and Theme may show
   their icons only. The label then stays as the control's accessible name
   and its tooltip. Do not shrink text or clip a label that is shown.
+  From 900 to 1119 px the gaps are smaller, so that the labels and the
+  course name fit.
 - The **Source and licences** link keeps its visible text at every width,
   because the runtime release contract asks for a link with that visible
   text. On a phone it may wrap onto two lines of at least 14 px text, with
@@ -114,12 +116,17 @@ The keyboard order stays the same, and nothing hides the focused element.
 If a learner's own text size is too large for one row, the controls move
 to a second row. They never leave the page or cover each other.
 
+The course name gives way, not the row. A long name takes two lines below
+1120 px. If that is not enough it is cut short on screen, and the whole
+name stays in the page for a screen reader. Below 640 px the shell sets
+the header's side margins itself, 8 px on each side of the screen, so the
+row does not depend on the course's margins.
+
 The shell can hide the course name only if it can tell the mark from the
 name. The mark is an image, or an element with `aria-hidden="true"`,
 inside the home link. The name is the link's text. A home link without a
 mark keeps its name. The subtitle carries `data-subtitle`. At 320 CSS px
-with all five controls, the mark and the page's side margins share
-about 65 px.
+with all five controls, about 49 px are left for the mark.
 
 Panels anchored to a control stay inside the viewport and scroll on
 short screens.
@@ -176,17 +183,29 @@ header or from Run.
   pressed Run sees at once that something has started. The owner asked for
   this on 2026-12-22.
   - It follows the runner's real state, never a timer: starting, building,
-    running, then how it ended. The ends are done, did not build, stopped
-    with an error, could not start, and stopped before the program
-    finished. A start from the header ends in ready.
-  - The end is taken from the same reply that the lesson gets, so the two
-    never disagree. When a run ends, the line sends the learner back to the
-    lesson for the output, the compiler's messages or the reason. After a
-    header start no lesson has the reason, so the line gives it.
+    running, then how it ended. A start from the header ends in ready.
+  - **Only the course knows how its program ended,** so the course says it in
+    its reply: the run was done, ended with an error, was stopped at the time
+    limit or by the learner, did not build, or had no compiler. The shell
+    shows that. Without it the line reads "Finished. Go back to the lesson to
+    see the result." with the neutral mark. The green tick shows only when the
+    course said that the run was a success. The fields are in the
+    [shell's README](../platform/shell/README.md#how-a-run-ended).
+  - The shell itself knows when the runner could not start, stopped before
+    the program finished, or was stopped, and says so.
+  - When a run ends, the line sends the learner back to the lesson for the
+    output, the compiler's messages or the reason. After a header start no
+    lesson has the reason, so the line gives it.
   - It is a polite status region. Each phase is announced once and never
     takes the focus. The first is read as part of the dialog's description.
   - The mark turns while work goes on and stands still under reduced motion.
-    The words alone carry the state.
+    The words alone carry the state. The mark and the coloured edge have at
+    least 3:1 contrast with the panel in both themes.
+  - It stays in view while the text scrolls, and nothing covers it. The
+    buttons and the source line stay in view too, but only where they fit
+    under it. With large text on a phone they come after the text instead.
+    If the title and the status alone are taller than the screen, as with
+    doubled text at 320 by 568 px, the status scrolls as well.
   - A course names its own runtime in these sentences, and says how long a
     first start takes only if that is true on a slow connection.
 - **Source and licences.** For a course that runs a guest whose licences
@@ -194,8 +213,10 @@ header or from Run.
   `<a href>` links, in one line that is closed by default. The owner
   decided this on 2026-12-22 (contract decision 47, as amended).
   - The line is a `details` element whose `summary` reads "Source and
-    licences". The summary is always visible in the dialog. It is in
-    view when the dialog opens, on any screen 480 px high or more. It is never inside another closed panel.
+    licences". The summary is always visible in the dialog. At the usual
+    text size it is in view when the dialog opens, from 320 by 568 px. On a
+    lower screen, or with large text on a phone, the learner scrolls to it.
+    It is never inside another closed panel.
   - It opens without scripts, by keyboard and by screen reader. While it is
     closed, every link is still in the page.
   - A link to a file reads as a plain label with the file name after it,
@@ -421,11 +442,15 @@ lspci --help
 - Keyboard: every control reachable in order; each form opens and closes as in
   the table above; focus returns as stated.
 - Opening and closing the runner panel does not change the runner state.
+- The header with the course's own name at 320 to 900 px, and at 105% text.
 - First-start introduction, on a slowed start: starting, building, running
   and done show in that order, each announced once, and match the lesson's
-  own status. A program that does not build, one that stops with an error,
-  a start that fails and a runner that stops each show their own sentence.
-  Back to lesson works in each phase. The source line is closed, in view at
+  own status. In the course itself, run a program that works, one that
+  crashes, one that returns a status other than 0, one that never ends and
+  one that does not build, and run without the compiler if the course can.
+  None but the first may show the green tick. A start that fails and a runner
+  that stops show their own sentences. Back to lesson works in each phase.
+  Nothing covers the status at 200% text on a phone. The source line is closed, in view at
   320 by 568 px, opens by keyboard, and holds every link of the block while
   it is closed.
 - Theme preference persists across reload and follows the device theme until

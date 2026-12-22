@@ -284,7 +284,8 @@ whether it came from the header or from Run.
 - Dismissal is stored in browser storage, so Start, then Ready, then Run does
   not show it again. A run queued during preparation does not show it again.
 - Its first line says what the runner is doing now, from the runner's own
-  state: starting, building, running, and how it ended. After a header
+  state: starting, building or running. How a run ended comes from the
+  course's reply. Without that it says only "Finished". After a header
   start it gives the next step. After a run it points to the lesson. The
   [header and controls design](header-and-controls.md#first-start-introduction)
   lists the phases.

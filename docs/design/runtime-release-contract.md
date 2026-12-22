@@ -1927,6 +1927,8 @@ supplement source first (section 2, "Snapshot").
      introduction the links are now one closed line as well. Is a visible
      line that reads "Source and licences" and opens to the links enough at
      the first download, given the header link and the block on the page?
+     With large text on a phone, or on a low screen, that line starts below
+     the fold and the learner scrolls to it. Is that enough too?
    - Does it meet the notice duties for the course's own MIT and Apache
      notices, which today sit visibly after the block? The rule does not
      move them. May they move inside the block?

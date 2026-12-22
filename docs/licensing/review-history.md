@@ -2538,6 +2538,10 @@ option on. Until now a course built an open list itself.
   starts without them.
 - The header is one row on phones. The "Source and licences" link beside
   Code runner keeps its visible text at every width from 320 px.
+- With large text on a phone, or on a low screen, the line starts below the
+  fold of the dialog, after the text. An independent technical review on
+  2026-12-22 found that fixed buttons covered the runner's status there, so
+  the buttons and this line now scroll when they do not fit.
 
 **Licensing effect.** One margin is given up. At the first download the
 exact links were on screen. Now the dialog names the source and is one step
