@@ -88,9 +88,21 @@ const demo = SITE + 'linux/';
         assert(await page.locator('header').evaluate(header => {
           const boxes = [...header.querySelectorAll('a, button')].filter(el => el.checkVisibility()).map(el => el.getBoundingClientRect());
           const middles = boxes.map(box => box.top + box.height / 2);
-          return boxes.length === 4 && Math.max(...middles) - Math.min(...middles) < 12;
+          return boxes.length === 3 && Math.max(...middles) - Math.min(...middles) < 12;
         }), 'The header is one row');
-        const small = await page.locator('header :is(a,button), main button, .source-links a, .source-files a').evaluateAll(nodes =>
+        // The source link stands beside Compile and run, and pushes nothing down.
+        assert.deepEqual(await page.evaluate(() => {
+          const link = document.querySelector('#compile + a[data-source-link]'), run = document.getElementById('compile'), next = document.querySelector('.shell');
+          const [a, b] = [link, run].map(el => el.getBoundingClientRect()), top = () => Math.round(next.getBoundingClientRect().top + scrollY), before = top();
+          link.style.display = 'none';
+          const without = top();
+          link.style.display = '';
+          return [link.innerText, a.height >= 43.5, Math.abs(a.top + a.height / 2 - b.top - b.height / 2) < 2,
+            // The GCC line beside it may go below on a phone narrower than 390 px.
+            innerWidth < 390 ? 0 : before - without,
+            document.querySelectorAll('header a[data-source-link]').length];
+        }), ['Source and licences', true, true, 0, 0], 'The source link at ' + width);
+        const small = await page.locator('header :is(a,button), main button, .run-source-link, .source-links a, .source-files a').evaluateAll(nodes =>
           nodes.filter(n => n.checkVisibility() && n.getBoundingClientRect().height < 43.5).map(n => n.textContent));
         assert.deepEqual(small.filter(text => text !== 'Snowch Labs'), [], 'small targets at ' + width);
         await page.evaluate(() => document.querySelectorAll('main > details').forEach(d => { d.open = false; }));
@@ -101,11 +113,11 @@ const demo = SITE + 'linux/';
     await pickTheme('Same as device');
     assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'light', 'It follows the device again');
 
-    // The source block: closed, named by the header link, opened by keyboard, hash and print.
+    // The source block: closed, named by the link beside Compile and run, opened by keyboard, hash and print.
     const box = page.locator('.source-details'), block = page.locator('#source-and-licences');
     const focused = () => block.evaluate(el => document.activeElement === el);
     assert(await block.isHidden());
-    await page.locator('header a[data-source-link]').focus();
+    await page.locator('#compile + a[data-source-link]').focus();
     await page.keyboard.press('Enter');
     assert(await block.isVisible() && await focused());
     // The two warnings start the block and are nowhere else on the page before the first start.

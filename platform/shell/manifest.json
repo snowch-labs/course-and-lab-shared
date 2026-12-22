@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "97071f431a2e92bd54b9d60927fe4812da216a97cc315cbe35431f7387c3e435",
+      "sha256": "3bd8dbc9cc767ff14459c0a192196b9f7db1a521dac0d89f6037689b87be38f0",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -177,7 +177,7 @@
     "src/code-runner.css": {
       "kind": "extracted",
       "source": "src/code-runner.css",
-      "sha256": "4519e1d34b20e637f0b8748dbfcf06bf59eb2dc6d1b7b58fff976d167d8dbcfc",
+      "sha256": "a63965e887fa97773be004e8d1b20bffb490c6a9465c8815045fed087668c2fc",
       "sourceSha256": "0ede553128771602a3d00de37cd5588073ba5cde5fab33163a226e3c382e8ef0",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -405,13 +405,13 @@
     "tests/fixtures/runtime/index.html": {
       "kind": "new",
       "source": null,
-      "sha256": "c82f95634d873256127ffd0f3ceb5ef78181ad5458466f1790a13bbd59ba0abb",
+      "sha256": "e22897deaf49dfc4cc494efd9aa86732de7a57d689b50ae216c7ee0b5e2cea1a",
       "how": "NEW: test course page on a runtime frame."
     },
     "tests/fixtures/runtime/page.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "58d3dee9922135fb17e6835c1d818321a53b5a141016b399edb6bf90c36318f8",
+      "sha256": "92180e7636e6cd6097fe27222ee8c34b69f3d2b79dd096c89eec0cde39ca85f1",
       "how": "NEW: test course wiring for the runtime frame."
     },
     "tests/fixtures/runtime/runtime-demo/v0.0.1/frame.html": {
@@ -477,7 +477,7 @@
     "tests/runtime-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "b94c8ebbddde0ba64501ec1c5cc38ed041f6b67daf426e155bcecad8ed6a2918",
+      "sha256": "16a3e0a34f32d833f61c5bb521543eb2366141fe6c67e8da8df06a69c97af383",
       "how": "NEW: browser journeys for a two-lesson course on a fake runtime frame."
     },
     "tests/runtime-frame.test.mjs": {
@@ -495,7 +495,7 @@
     "tests/settings.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "5852b5a3020f3a3303176c9e7385fbf59136a17a7bc758d30761f2a84e22f131",
+      "sha256": "685f57aafdacc50def4f11cd19ea8fd3ae4430ee4e4425c2f1c890c99b137391",
       "how": "NEW: the Settings control and its panel on the runtime fixture: theme choices and what they store, badge and name, a course row, unmigrated courses, widths, and the runner panel focus."
     }
   }

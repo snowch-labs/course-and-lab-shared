@@ -532,6 +532,8 @@ class Visible(html.parser.HTMLParser):
         self.stack, self.text, self.links, self.all_links, self.blocks = [], [], [], [], []
         # The details elements.
         self.details = []
+        # The element around each visible button, and whether it is in main.
+        self.buttons = []
         # The text of the Source and licences section, with how many
         # disclosures and panels are around each run.
         self.source_text = []
@@ -552,7 +554,8 @@ class Visible(html.parser.HTMLParser):
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
         concealed = tag in self.CONCEALED or 'hidden' in values
-        place = 'sources' if values.get('id') == 'source-and-licences' else 'header' if tag == 'header' else None
+        place = ('sources' if values.get('id') == 'source-and-licences' else
+                 tag if tag in ('header', 'main') else None)
         visible = not (concealed or self.hidden())
         panel = None
         if tag == 'details':
@@ -560,11 +563,14 @@ class Visible(html.parser.HTMLParser):
             self.details.append(panel)
         elif tag in self.PANELS or 'popover' in values:
             panel = tag
+        if tag == 'button' and visible:
+            self.buttons.append((self.stack[-1] if self.stack else None, self.inside('main')))
         if tag == 'a' and 'href' in values:
             self.all_links.append(values['href'])
             if visible:
                 self.link = {'href': values['href'], 'text': [], 'sources': self.inside('sources') or place == 'sources',
-                             'header': self.inside('header') or place == 'header'}
+                             'header': self.inside('header') or place == 'header', 'main': self.inside('main'),
+                             'row': self.stack[-1] if self.stack else None, 'panels': self.panels()}
                 self.links.append(self.link)
         if 'data-runtime' in values:
             self.blocks.append({'runtime': values['data-runtime'], 'visible': visible,
@@ -597,6 +603,21 @@ class Visible(html.parser.HTMLParser):
                     self.stack[i][3]['summary'].append(run)
 
 
+def start_link(reader):
+    """Whether the page shows a "Source and licences" link to its block where
+    the runtime starts: in the same element as a visible button, or anywhere
+    in main when main has no button. The header is the older place. It
+    passes until every course has moved the link (owner decision, 2026-12-22)."""
+    def beside(link):
+        if link['sources'] or link['panels']:
+            return False
+        return (any(row is link['row'] for row, main in reader.buttons if main) or
+                not any(main for _, main in reader.buttons)) and link['main']
+    return any(link['href'] == '#source-and-licences' and
+               ' '.join(filter(None, link['text'])) == 'Source and licences' and
+               (link['header'] or beside(link)) for link in reader.links)
+
+
 WARNINGS = ('Use trusted code only', 'Keep secrets out of the guest')
 
 
@@ -624,8 +645,10 @@ def check_html(pin, rows, pages):
 
     - The block this script writes appears once, byte for byte, as a
       visible element inside the Source and licences section.
-    - The header carries a visible "Source and licences" link to that
-      section.
+    - A visible "Source and licences" link to that section stands beside a
+      button in the main part of the page, or anywhere there when it has no
+      button. A link in the header passes too, until every course has moved
+      its link. A page with neither is refused.
     - One details element, closed by default, wraps the section from
       outside. Its summary reads "Source and licences" and shows without
       opening anything: the details is in no other details, dialog, menu
@@ -659,9 +682,8 @@ def check_html(pin, rows, pages):
         sources = [link for link in reader.links if link['sources']]
         for url, *_ in rows['sources']:
             require(any(link['href'] == url for link in sources), f'{page}: no visible link to {url} in the block')
-        require(any(link['header'] and link['href'] == '#source-and-licences' and
-                    ' '.join(filter(None, link['text'])) == 'Source and licences' for link in reader.links),
-                f'{page}: the header has no visible "Source and licences" link to the block')
+        require(start_link(reader),
+                f'{page}: no visible "Source and licences" link to the block beside a button, or in the header')
         for warning in WARNINGS:
             require(sum(run.count(warning) for run in reader.text) == 1,
                     f'{page}: "{warning}" must appear once, in one run of visible text')
