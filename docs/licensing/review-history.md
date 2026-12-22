@@ -2841,6 +2841,13 @@ licence reason against the design and asked for changes first.
   notices page where the copy has one.
 - The size and the count stay while a save stalls.
 - The shell refuses a pin of runtime-linux v0.2.0-rc.1.
+- The panel is shorter. The line for no kept files is gone, the check and the space
+  left show only when they matter, and an add-on's button says "Save", with its
+  full name for a screen reader. What a rule keeps in plain sight stays there: the
+  name and version, what the main save downloads, that add-ons are not in it, the
+  source line, and the effect of Remove on other courses. So does the line that
+  clearing the site's data also removes the learner's work. Rule OU-17 changed for
+  this. No licence rule did.
 
 No binary, notice, licence text or source file changes.
 

@@ -235,9 +235,9 @@ for (const width of [320, 390]) for (const scheme of ['light', 'dark'])
     assert.equal((await panel(page)).badge, 'busy');
     await page.waitForFunction(() => document.querySelector('#app-status-open').dataset.runtimeState === 'saved');
     await page.click('#app-status-open');
-    await page.waitForFunction(() => document.querySelector('#runtime-storage').textContent);
+    await page.waitForFunction(() => runtimeTest.offline.state.free !== null);
     assert.deepEqual(await panel(page), {status: 'Linux is saved on this device.', size: '317 MB.', main: [], bars: 0, tick: true,
-      more: ['Check saved files', 'Remove saved Linux files'], said: 0, line: whole, badge: null, name: 'Settings: Linux is saved on this device'});
+      more: ['Remove saved Linux files'], said: 0, line: whole, badge: null, name: 'Settings: Linux is saved on this device'});
     assert.equal(await page.evaluate(() => { const node = document.querySelector('#app-status-dialog'); return node.scrollWidth <= node.clientWidth; }), true);
   });
 
@@ -246,11 +246,13 @@ test('Save is never offered while a complete copy is here, and a call to save do
   const look = async why => { const {main, tick} = await panel(page); assert.deepEqual([main, tick], [[], true], why); };
   await panelStatus(page, /^Linux is saved on this device\.$/);
   await look('as soon as it is read');
-  await page.waitForFunction(() => document.querySelector('#runtime-storage').textContent);
+  await page.waitForFunction(() => runtimeTest.offline.state.free !== null);
   await look('once the site has answered');
   assert.equal(await page.evaluate(() => runtimeTest.offline.save()), null);
   assert.deepEqual((await frameCalls(page)).filter(call => call.cmd === 'save'), []);
-  await page.click('#runtime-verify');
+  // Nothing is wrong, so no check is offered; a course can still ask for one.
+  assert.equal(await page.isHidden('#runtime-verify'), true);
+  await page.evaluate(() => runtimeTest.offline.verify());
   await panelStatus(page, /checked and is complete/);
   await look('after a check');
   await page.evaluate(() => localStorage.setItem('fake-site', 'unreachable'));
@@ -623,7 +625,7 @@ test('keep as you go in Settings: the keep checkbox, what is kept, core first, a
   await page.click('#app-status-open');
   await page.waitForSelector('#runtime-keep-rows:not([hidden])');
   assert.equal(await page.isChecked('#runtime-keep'), true, 'on by default');
-  assert.equal(await page.textContent('#runtime-keep-rows label'), '\nKeep runtime files from my visits');
+  assert.equal(await page.textContent('#runtime-keep-rows label'), '\nKeep Linux files from my visits');
   assert.equal(await page.textContent('#runtime-kept'),
     'Linux files kept from your visits: 30 MB. They let Linux start without downloading again.');
   assert.equal(await page.textContent('#runtime-size'), 'About 70 MB more to save.');
@@ -654,7 +656,7 @@ test('keep as you go in Settings: the keep checkbox, what is kept, core first, a
   await page.keyboard.press('Enter');
   assert.equal((await addons())[1], true, 'opens by keyboard');
   assert.deepEqual(await page.locator('#runtime-set-list li').allTextContents(),
-    ['GDB and Python 3.11. Saving it downloads about 110 MB, with the Linux files it needs. Save GDB and Python 3.11Source and licences']);
+    ['GDB and Python 3.11: downloads about 110 MB, with the Linux files it needs. SaveSource and licences']);
   // Each add-on's own source link opens the panel's list, and stays in the panel.
   await page.focus('#runtime-set-list a');
   await page.keyboard.press('Enter');
@@ -692,10 +694,10 @@ test('keep as you go in Settings: the keep checkbox, what is kept, core first, a
   assert.equal(await page.textContent('#runtime-kept'), 'Linux files on this device, saved and kept: 100 MB.');
 
   // An add-on, from its own button, which now brings only its own files.
-  assert.match(await page.textContent('#runtime-set-list'), /Saving it downloads about 40 MB\. Save GDB/);
+  assert.match(await page.textContent('#runtime-set-list'), /GDB and Python 3\.11: downloads about 40 MB\. Save/);
   await page.click('#runtime-set-list button');
   await page.waitForFunction(() => document.querySelector('#runtime-sets-state').textContent === 'Saving: GDB and Python 3.11.');
-  await page.waitForFunction(() => /Saved\./.test(document.querySelector('#runtime-set-list').textContent));
+  await page.waitForFunction(() => /: saved\./.test(document.querySelector('#runtime-set-list').textContent));
   assert.equal(await page.textContent('#runtime-sets-left'), '');
   await page.click('#runtime-sets summary');
   assert.deepEqual(await addons(), [false, false, 'Add-on tools: GDB and Python 3.11', 'Saved: GDB and Python 3.11.'],
@@ -732,7 +734,7 @@ test('Remove stops a running Linux first, removes the course copy too, and the n
   assert.ok(calls.slice(0, remove).some(call => call.cmd === 'stop'));
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('fake-keep-state')).keptWhileRunning), undefined);
   assert.equal(await page.evaluate(() => runtimeTest.courseRemoves), 1);
-  assert.equal(await page.textContent('#runtime-kept'), 'No Linux files are kept from your visits yet.');
+  assert.equal(await page.isHidden('#runtime-kept'), true, 'no line when nothing is kept');
   await page.click('#app-status-close');
   await page.click('#code-runner-open');
   assert.match(await page.textContent('[data-runner-status]'), /stopped|released|not started/i);
@@ -1290,10 +1292,15 @@ test('the focus stays in Settings through every action, and the wording follows 
   assert.equal(await focus(), 'runtime-keep');
   assert.equal(await page.isChecked('#runtime-keep'), false);
 
+  // Something may be wrong with the files: now the check is offered.
+  assert.equal(await page.isHidden('#runtime-verify'), true);
+  await page.evaluate(() => { runtimeTest.offline.state.bad = true; });
+  await press('#runtime-keep');
+  await idle();
   assert.equal(await page.textContent('#runtime-verify'), 'Check kept files');
   await press('#runtime-verify');
   await panelStatus(page, /^Every Linux file kept on this device was checked and is undamaged\. Linux is not saved for offline use\.$/);
-  assert.equal(await focus(), 'runtime-verify');
+  assert.equal(await focus(), 'runtime-offline-status', 'all is well, so the check is gone');
 
   await press('#runtime-save');
   await page.waitForFunction(() => document.querySelector('#app-status-open').dataset.runtimeState === 'busy');
@@ -1305,9 +1312,8 @@ test('the focus stays in Settings through every action, and the wording follows 
 
   await press('#runtime-sets summary');
   await press('[data-set-save=gdb]');
-  await page.waitForFunction(() => /Saved\./.test(document.querySelector('#runtime-set-list').textContent));
+  await page.waitForFunction(() => /: saved\./.test(document.querySelector('#runtime-set-list').textContent));
   assert.equal(await focus(), 'gdb');
-  assert.equal(await page.textContent('#runtime-verify'), 'Check saved files');
   await press('[data-other-remove]');
   await page.keyboard.press('Enter');
   await panelStatus(page, /v0\.0\.0 was removed/);
@@ -1352,4 +1358,127 @@ test('an add-on cannot be saved under a warning, and a refused keep choice reads
   assert.equal(await page.isHidden('#runtime-retry'), true, 'the site did answer');
   assert.equal(await page.evaluate(() => runtimeTest.offline.save()), null, 'nor from the course');
   assert.deepEqual(await saves(page), []);
+});
+
+test('a runtime that cannot be reached: Try again, no greyed Save, and it works once the network is back', {skip}, async t => {
+  const page = await open(t);
+  await page.route('**/runtime-demo/**/frame.html', route => route.abort());
+  await page.goto(await serve(t));
+  await page.click('#app-status-open');
+  await panelStatus(page, /^Linux could not be loaded\. Check your connection, then try again\.$/);
+  await page.waitForSelector('#runtime-retry:not([hidden])');
+  assert.deepEqual((await panel(page)).main, ['Try again']);
+  await page.unroute('**/runtime-demo/**/frame.html');
+  await page.focus('#runtime-retry');
+  await page.keyboard.press('Enter');
+  await canSave(page);
+  assert.deepEqual((await panel(page)).main, ['Save Linux for offline use']);
+});
+
+test('Resume finishes the add-on that was paused, however early, and has Pause again', {skip}, async t => {
+  for (const saved of [false, true]) {
+    const page = await keepPage(t, {'fake-late-choice': '1', ...(saved ? {'fake-runtime-saved': 'complete',
+      'fake-keep-state': JSON.stringify({kept: 100_000_000, chosen: []})} : {})});
+    await page.click('#app-status-open');
+    await page.waitForFunction(() => document.querySelector('[data-set-save=gdb]')?.disabled === false);
+    await page.click('#runtime-sets summary');
+    await page.click('[data-set-save=gdb]');
+    await page.waitForFunction(() => document.querySelector('#runtime-progress-bar').value > 0);
+    await page.click('#runtime-pause');
+    await panelStatus(page, /^Saving is paused/);
+    await canSave(page);
+    const seen = await panel(page);
+    assert.deepEqual(seen.main, ['Resume saving'], String(saved));
+    assert.match(seen.size, saved ? /40 MB/ : /110 MB/, 'the size of the whole of that save');
+    assert.equal(await page.textContent('#runtime-sets-left'), '');
+    await page.click('#runtime-save');
+    await page.waitForSelector('#runtime-pause:not([hidden])');
+    assert.deepEqual((await panel(page)).main, ['Pause saving'], 'a resumed save can be paused too');
+    await panelStatus(page, /every file was checked/);
+    assert.deepEqual(await saves(page), [{sets: ['gdb']}, {sets: ['gdb']}]);
+    assert.match(await page.textContent('#runtime-sets-state'), /Saved: GDB/);
+  }
+});
+
+test('a save that the learner paused does not start again at the next visit', {skip}, async t => {
+  const page = await keepPage(t);
+  await page.click('#app-status-open');
+  await canSave(page);
+  await page.click('#runtime-save');
+  await page.waitForFunction(() => document.querySelector('#runtime-progress-bar').value > 5);
+  await page.click('#runtime-pause');
+  await panelStatus(page, /^Saving is paused/);
+  assert.equal(await page.evaluate(() => localStorage.getItem('runtime-test:runtime:saving')), null);
+  await page.reload();
+  assert.equal(await page.evaluate(() => runtimeTest.offline.resumed), false);
+  assert.equal(await page.evaluate(() => localStorage.getItem('fake-runtime-saved')), 'partial');
+});
+
+test('a cut-off save carries on after a reading of the files that fails', {skip}, async t => {
+  const page = await keepPage(t);
+  await page.click('#app-status-open');
+  await canSave(page);
+  await page.click('#runtime-save');
+  await page.waitForFunction(() => document.querySelector('#runtime-progress-bar').value > 5);
+  // The first look, and the one that decides, both misread the device.
+  await page.evaluate(() => localStorage.setItem('fake-misread', '2'));
+  await page.reload();
+  assert.equal(await page.evaluate(() => runtimeTest.offline.resumed), true);
+  await page.waitForFunction(() => localStorage.getItem('fake-runtime-saved') === 'complete');
+});
+
+test('without a connection the count stands still and the panel says why', {skip}, async t => {
+  const page = await keepPage(t);
+  await page.click('#app-status-open');
+  await canSave(page);
+  await page.click('#runtime-save');
+  await page.waitForFunction(() => document.querySelector('#runtime-progress-bar').value >= 5);
+  // The frame goes on counting, as rc.2 does for files that it could not fetch.
+  await page.evaluate(() => { Object.defineProperty(navigator, 'onLine', {configurable: true, get: () => window.connected ?? false});
+    dispatchEvent(new Event('offline')); });
+  await panelStatus(page, /There is no connection, so nothing more arrives\./);
+  const line = await page.textContent('#runtime-offline-status');
+  assert.match(line, /^Saving Linux: \d+ of 30 files/);
+  await page.waitForTimeout(300);
+  assert.equal(await page.textContent('#runtime-offline-status'), line);
+  await page.evaluate(() => { window.connected = true; dispatchEvent(new Event('online')); });
+  await panelStatus(page, /You can close this and keep working\.$/);
+  await panelStatus(page, /every file was checked/);
+});
+
+test('space is a line only when it is short, or a save will not fit', {skip}, async t => {
+  for (const [quota, expected] of [[10_000_000_000, null], [600_000_000, /^About 330 MB of space is left for this site\.$/],
+    [300_000_000, /^About 30 MB of space is left for this site\. That is not enough for this save\.$/]]) {
+    const page = await keepPage(t, {'fake-quota': String(quota)});
+    await page.click('#app-status-open');
+    await canSave(page);
+    if (expected) assert.match(await page.textContent('#runtime-storage'), expected);
+    assert.equal(await page.isVisible('#runtime-storage'), Boolean(expected), String(quota));
+    // What clearing the site's data removes is always there, before Remove.
+    assert.match(await page.textContent('#runtime-clearing'), /unexported work/);
+    assert.equal(await page.evaluate(() => Boolean(document.querySelector('#runtime-clearing').compareDocumentPosition(
+      document.querySelector('#runtime-remove')) & Node.DOCUMENT_POSITION_FOLLOWING)), true);
+    assert.equal(await page.isVisible('#runtime-clearing'), true);
+  }
+});
+
+test('an add-on’s button says Save, and its whole name to a screen reader', {skip}, async t => {
+  const page = await keepPage(t);
+  await page.click('#app-status-open');
+  await page.click('#runtime-sets summary');
+  const button = page.locator('#runtime-set-list').getByRole('button', {name: 'Save GDB and Python 3.11', exact: true});
+  assert.equal(await button.textContent(), 'Save');
+});
+
+test('files that could not be fetched do not count as saved', {skip}, async t => {
+  const page = await keepPage(t, {'fake-save': 'lost', 'test-wait': '1'});
+  await page.click('#app-status-open');
+  await canSave(page);
+  await page.click('#runtime-save');
+  await panelStatus(page, /^Saving Linux: /);
+  let most = 0;
+  while (await page.isVisible('#runtime-pause')) most = Math.max(most, await page.evaluate(() => document.querySelector('#runtime-progress-bar').value));
+  // The frame reports all 30. The panel stops soon after the tenth.
+  assert.ok(most >= 10 && most < 27, String(most));
+  assert.match(await page.textContent('#runtime-offline-status'), /^Saving stopped: 20 files could not be saved\./);
 });

@@ -104,7 +104,7 @@ document.addEventListener('click', event => {
 const dialog = document.getElementById('app-status-dialog');
 document.getElementById('app-status-open').addEventListener('click', () => dialog.showModal());
 document.getElementById('app-status-close').addEventListener('click', () => dialog.close());
-mountRuntimeOffline({
+test.offline = mountRuntimeOffline({
   runtime,
   appId: 'runtime-real-test',
   // label, bytes (null when the frame reports its own sizes) and archive.

@@ -383,6 +383,19 @@ test('Not now is for good, also after a reload and in another tab', {skip}, asyn
   assert.deepEqual(await built(page, 9000, 9000, 9000), [false, false, false]);
 });
 
+test('an open offer goes when the learner picks the faster compiler in Settings', {skip}, async t => {
+  const page = await open(t, {}, {});
+  await page.goto(await serve(t) + '?compiler');
+  await page.waitForFunction(() => globalThis.runtimeTest?.slow);
+  assert.deepEqual(await built(page, 9000, 9000, 9000), [false, false, true]);
+  assert.equal(await offer(page).count(), 1);
+  await page.click(gear);
+  await page.locator('#settings-compiler').getByRole('radio', {name: 'GCC'}).check();
+  assert.equal(await offer(page).count(), 1);
+  await page.locator('#settings-compiler').getByRole('radio', {name: 'TinyCC'}).check();
+  assert.equal(await offer(page).count(), 0);
+});
+
 test('no offer where the switch would not help, or while another offer waits', {skip}, async t => {
   const page = await lesson(t);
   await page.evaluate(() => { runtimeTest.needsGcc = true; });

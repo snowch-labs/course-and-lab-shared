@@ -348,6 +348,8 @@ A persistent native alert dialog for runtime files that could not be loaded.
 - Title "Code runner files could not be loaded" (configurable), an explanation
   that names the course's run control, and the actions **Reload lesson** and
   **Stay on lesson**. The course gives the word; without one it is "page".
+  The explanation offers staying and running again first, which is enough when
+  the connection was lost, and the reload after that.
 - Escape and Stay close it and return focus to the control that started the
   run. Tab cycles between the two actions.
 - Reload shows "Saving work…", calls the course's save hook, removes the
@@ -380,7 +382,8 @@ here, not a checkbox on every lesson. The owner decided this on 2026-12-22.
   "Builds are slow on this device. Switch to the faster compiler? It gives
   fewer warnings." with Switch and Not now. A build is slow from 8 seconds,
   unless the course sets another limit. Only the build counts, never the
-  start of Linux. The notice does not move the focus. After Not now it never
+  start of Linux. The notice does not move the focus. It goes when the learner
+  picks the faster compiler in Settings. After Not now it never
   shows again. It does not show while the faster compiler is not available,
   or in a lesson that needs the other one.
 

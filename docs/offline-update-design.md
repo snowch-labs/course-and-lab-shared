@@ -164,23 +164,29 @@ offers to save it when online.
 
 These go in the Settings panel, under Offline copy:
 
-- A checkbox, on by default: "Keep runtime files from my visits". Turned
+- A checkbox, on by default: "Keep Linux files from my visits". Turned
   off, nothing more is kept. What is kept stays until removed.
 - What is kept: "Linux files kept from your visits: 31 MB. They let
   Linux start without downloading again." The save button follows, with
-  its size.
+  its size. With nothing kept there is no line.
 - While saving: "Saving Linux: 412 of 1,214 files, about 320 MB in all. You
   can close this and keep working." [Pause saving] One line gives the count.
   The progress bar under it has a name for screen readers and no second label
   on screen. The runtime reports files only, so no figure for the bytes done
   is shown. If no file finishes for a while, the panel says so and keeps the
-  count and the size.
+  count and the size. Without a connection the count stands still and the
+  panel says why. The count is of files that are here and checked, so files
+  that could not be fetched are left out.
 - When paused: "Saving is paused at 412 of 1,214 files. The files already
   here stay." [Resume saving] A pause also ends the learner's yes, so no
-  later visit carries on by itself. Linux itself goes on.
+  later visit carries on by itself. Linux itself goes on. Resume finishes the
+  same save, its add-on included, and shows the size of all of it.
 - When saved: a tick and "Linux is saved on this device. 317 MB." There is
-  no save button while a complete copy is here. [Check saved files]
-  [Remove saved Linux files]
+  no save button while a complete copy is here. [Remove saved Linux files]
+- [Check saved files] shows only when something may be wrong: a start or a
+  check found damaged files, or the copy is not complete.
+- How much space is left shows only when it is short, or when what is still to
+  save will not fit.
 - One main button at a time: save, pause, resume or try again. The panel
   never shows a greyed save button beside another one. Closing the panel does
   not stop a save.
@@ -188,8 +194,9 @@ These go in the Settings panel, under Offline copy:
   seconds, and the result. It does not hear every file.
 - The add-on sets, behind one closed line: "Add-on tools: GDB and Python
   3.11", then "Saving: …" or "Saved: …" when there is something to say. Inside,
-  each add-on set: its name, what saving it downloads beside its button, core
-  files still missing included, Save, and a "Source and licences" link. A line
+  each add-on set: its short name, what saving it downloads beside its button,
+  core files still missing included, Save, and a "Source and licences" link. The
+  button says "Save", and its full name to a screen reader. A line
   outside says that the main save does not include them. The progress, pause
   and failures of an add-on's save show outside as well.
 - If persistent storage was refused: "This browser may remove saved
@@ -197,7 +204,7 @@ These go in the Settings panel, under Offline copy:
 - Always: "Saved files and your work are kept in this browser. Clearing
   site data for snowch-labs.github.io removes both, for every course on
   the site. Export your work to keep a copy." [Export work] [Import
-  work]
+  work] It stands above Remove, in no closed element.
 - Remove asks first: "Remove saved files? Your code and progress are
   kept. Other courses on this site that use the same runtime version
   will download it again." It removes the course's caches and the

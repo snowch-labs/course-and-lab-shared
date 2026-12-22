@@ -326,7 +326,7 @@ const demo = SITE + 'linux/';
     const rows = addons.locator('li');
     assert(await rows.count() > 1);
     for (const row of await rows.all()) {
-      assert.match(await row.innerText(), /Saving it downloads about \d+ MB/);
+      assert.match(await row.innerText(), /: downloads about \d+ MB/);
       assert.equal(await row.getByRole('button').count(), 1);
       assert.equal(await row.getByRole('link', {name: 'Source and licences', exact: true}).count(), 1);
     }

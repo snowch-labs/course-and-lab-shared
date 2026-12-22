@@ -306,15 +306,15 @@ test(`the shell runs real runtime-linux ${VERSION} through its frame`, {skip, ti
   await waitFor(page, () => /every file was checked|could not be saved|no room/.test(
     document.querySelector('#runtime-offline-status').textContent), null, 1_800_000);
   report.save = {ms: Date.now() - started, bytes: state.runtimeBytes - bytesBeforeSave,
-    status: await page.textContent('#runtime-offline-status'), storage: await page.textContent('#runtime-storage')};
+    status: await page.textContent('#runtime-offline-status')};
   assert.match(report.save.status, /every file was checked/);
   // What was sent is what was shown, which is rounded to 10 MB.
   const near = (bytes, text) => assert.ok(Math.abs(bytes / 1e6 - shown(text)) <= 6, `${bytes} bytes for "${text}"`);
   near(report.save.bytes, report.sizeShown);
-  assert.match(report.save.storage, RELEASE.keeps ? /This site uses \d{3} MB of/ : /This site uses [3-9]\d\d MB of/,
-    'the storage line counts the saved copy');
   assert.equal(await page.getAttribute('#app-status-open', 'data-runtime-state'), 'saved');
-  await page.click('#runtime-verify');
+  // Nothing is wrong, so the panel offers no check. A course can still ask.
+  assert.equal(await page.isHidden('#runtime-verify'), true);
+  await page.evaluate(() => { void realTest.offline.verify(); });
   await waitFor(page, () => /checked and is complete|missing or damaged/.test(
     document.querySelector('#runtime-offline-status').textContent), null, 600_000);
   assert.match(await page.textContent('#runtime-offline-status'), /checked and is complete/);

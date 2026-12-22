@@ -507,7 +507,7 @@ test('the recovery dialog uses the course’s word for its page', {skip}, async 
     const dialog = document.querySelector('#runtime-recovery-dialog');
     return [...dialog.querySelectorAll('button, #runtime-recovery-description, [role=alert]')].map(node => node.textContent);
   });
-  assert.deepEqual(words, ['Reload the lesson while online to load the current runner files. Your work is saved before reloading. Then choose Run.',
+  assert.deepEqual(words, ['If the connection was lost, choose “Stay on lesson”, then Run to try again. If that does not help, reload the lesson while online. Your work is saved before reloading.',
     'Reload cancelled: No room. Keep this lesson open until your work can be saved or exported.', 'Reload lesson', 'Stay on lesson']);
 });
 

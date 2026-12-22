@@ -187,7 +187,8 @@ status line. It settles the order when the dialog opens and again only when the
 screen or the text size changes.
 
 **The recovery dialog.** Its buttons read "Reload page" and "Stay on page". A
-course whose pages are lessons passes `text: {recoveryPlace: 'lesson'}`.
+course whose pages are lessons passes `text: {recoveryPlace: 'lesson'}`. The
+dialog says to stay and run again first, and to reload if that does not help.
 
 **Source and licences.** Pass `sources: true` to show the links of the page's
 `#source-and-licences` block in the dialog, in one line that is closed by
@@ -323,6 +324,9 @@ slow.built(buildMs);
 - The notice is announced politely and does not move the focus. While an offer
   to save for offline use is open, it waits for a later build.
 - If `onSwitch` returns `false`, the notice says that nothing changed.
+- An open offer goes when `available()` turns false. A choice made with
+  `mountSettingsChoice` does this by itself. After any other change, such as a
+  choice in another tab, call `slow.check()`.
 
 ## Backends
 
@@ -509,15 +513,16 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
 - With a frame that keeps as you go (runtime-linux v0.2.0-rc.2 and later,
   contract decision 46), the same section also shows the settings rows of the
   [offline design](../../docs/offline-update-design.md#settings-rows):
-  - the "Keep runtime files from my visits" checkbox, on by default, which
+  - the "Keep Linux files from my visits" checkbox, on by default, which
     sends the frame's `keep` from the click;
   - what is kept, in whole megabytes. Kept files are never called saved: with
-    nothing saved, the check, Remove and its question say "kept";
+    nothing saved, the check, Remove and its question say "kept". With nothing
+    kept there is no line;
   - Save with the size still missing. When the version has add-on sets, Save
     saves the core set first (`save({sets: []})`);
   - a line saying that the main save leaves out the add-ons;
   - the add-on sets behind one closed line, which names them and says which
-    are saved or being saved. Inside, each has its title, a link that opens the
+    are saved or being saved. Inside, each has its short name, a link that opens the
     panel's source line, its own Save button and what that button downloads:
     the set, the core files still missing, and any add-on asked for before
     that is not complete, because the frame saves all of these;
@@ -535,6 +540,12 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   Remove stops Linux first: it calls the course's `stop`, then the frame's
   `stop`, then `remove`, then the course's `course.remove()`. A running Linux
   would otherwise keep the files it reads next again.
+- "Check saved files" shows only when something may be wrong with them. The
+  space left shows only when less than 500 MB would remain after the save, or it
+  will not fit. The mount also returns `verify()`, for a course that wants a check.
+- Resume, and "Save again to finish", send the add-ons of the save that was
+  paused or stopped again, for as long as the page is open. The frame notes them
+  only once its notices are here, so an early pause would lose them.
 - A save downloads only what the learner saw and agreed to. A frame that
   reports no sizes (rc.1) needs `bytes`. Without it Save stays off, and a console warning tells the
   course's author. The click reads
@@ -545,13 +556,16 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   sets first, because the frame takes any recent click for a new request to
   save everything. Where the browser has locks, two tabs do not save the
   same version at once, and a tab never forgets a yes while another tab's save
-  runs.
+  runs. It is forgotten only after two readings of the device agree that it no
+  longer fits.
 - Every wait has a limit: `waitMs` (10 s) for an answer, `frameMs` (65 s) for
   the frame to load, `slowMs` (5 minutes) for a check or a removal. What is
   on the device is read before the site's status. What cannot be read is
   said, with Try again, and Save stays off. A save has no limit, but says so
   when no file finishes for `stallMs` (30 s). The count and the size stay
-  beside that message.
+  beside that message. The frame also counts files that it could not fetch. The
+  shell leaves out those counted without a connection, and every `recountMs`
+  (10 s) compares the count with the files on the device.
 - Where the browser blocks storage, naming `localStorage` already throws. The
   shell guards each read. Every part still mounts, and what it would remember
   lasts for the visit.
