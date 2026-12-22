@@ -120,7 +120,8 @@ guidance at the time. Changes from the audit:
   first run and collapsible, no earlier output before this visit's run,
   and a checked "Fix this code" step that marks the lesson done.
   CDG-3, CDG-10, CDG-33 and CDG-75 were reworded with it.
-- CDG-87 to CDG-95 are proposed rules for programs that ask for input.
+- CDG-87 to CDG-96 are proposed rules for programs that ask for input, and
+  CDG-97 to CDG-99 for repeating a lesson.
   The owner has not decided them yet.
 
 ## What the check does

@@ -261,13 +261,13 @@
     "src/program-input.css": {
       "kind": "new",
       "source": null,
-      "sha256": "fab84b7c8cb54b5f6142ae4d5d3ce88179534f16d2fa14e384959be3bf9b6dcf",
+      "sha256": "5568c56862ca7b0ba5f29d56290709abd67a967d3475c5ceb65c29e20a3a2435",
       "how": "NEW: the field under a running program's output."
     },
     "src/program-input.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "ff6b96d0fd546c0ed4da0f2e3e9f1eb91d80a9401aec731d5af76fd558ff7d69",
+      "sha256": "d637fbb4541574a039b381df9eb8d60fa7879ac954f7ab5a235be24fcc59bd52",
       "how": "NEW: type into a running program: transcript, field, Enter and Stop."
     },
     "src/release-contract.mjs": {
@@ -462,7 +462,7 @@
     "tests/program-input.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "fc06b310c50379d0f832de4d95205127479b248c988e62bb3993000fe96d0fa2",
+      "sha256": "0e86a209fc663aac2a494eb91f29577e772710498323a8755acfe0096569cc89",
       "how": "NEW: unit tests for the words and the transcript of program-input.mjs."
     },
     "tests/release-contract.test.mjs": {

@@ -699,6 +699,24 @@ visit. A question that is too easy teaches the learner to skip.
   Feedback is announced once. The collapsed box is a native disclosure.
   Every target is at least 44 px.
 
+### Repeating a lesson
+
+**Proposed.** The owner asked for this on 2026-12-22. The wording is not
+decided yet.
+
+- **A learner can repeat any lesson.** Every lesson and chapter task that
+  keeps the learner's work has "Start this lesson again" as its last
+  control, in a quiet style. It shows only when there is something to
+  clear. After one confirmation that names what goes, the page is as on
+  a first visit: the guess, the code, the output, the fix step and the
+  done mark. Never ask a learner to clear the browser's data.
+- **It clears that lesson only.** Other lessons, course settings and a
+  saved copy of Linux stay, and Linux keeps running.
+- **Each part can be repeated by itself.** The learner can answer the
+  question or the quiz again, load the faulty program again and check a
+  fix again. Answering again hides what gives the answer away until the
+  next run, and keeps the done mark and the learner's code.
+
 ### Programs that ask for input
 
 **Proposed.** The owner has not decided these rules yet. They apply to a
@@ -707,21 +725,30 @@ lesson whose program reads what the learner types.
 - **Type while it runs.** The learner types when the program asks, as in
   a terminal. A box of input filled in before the run is not a
   substitute: it hides the question and the waiting.
-- **One field, under the question.** The field sits directly under the
-  output and has a visible label. What the learner types appears in the
-  output, on the line of the question, marked by more than colour. The
-  field stays in place and keeps the focus from one question to the
-  next, so a phone's keyboard stays open.
-- **Say that it is waiting.** When the program waits, the status says so
-  and a screen reader also hears the question. A question without a
+- **One field, under the question.** The field comes next after the
+  output, in a block of its own with clear space around it. It has a
+  visible label. Only Enter stands beside it. What the learner types
+  appears in the output, on the line of the question, marked by more
+  than colour. The field stays in place and keeps the focus from one
+  question to the next, so a phone's keyboard stays open.
+- **The question stays in view.** The output has room for at least five
+  lines from the start. It grows with its content up to a limit, then
+  scrolls inside and shows its last line. With half of a phone's screen
+  covered by the keyboard, the field, Enter and the last line of the
+  output are all in view.
+- **Say that it is waiting.** When the program waits, a sentence directly
+  above the field says so. It is larger than ordinary text. A screen
+  reader hears it once, politely, with the question. A question without a
   newline appears before the program waits, and the code needs no
   `fflush` for that.
 - **Waiting is not running.** The time limit counts only the time the
   program runs. Stop ends the program and leaves Linux and the last
-  build ready to run again.
-- **Letters can always be typed.** A lesson that asks for a number may
-  open the number keyboard, with a button beside it for letters. A
-  learner must be able to type a wrong answer.
+  build ready to run again. It stands with the controls that start the
+  program, and shows only while a program runs.
+- **Letters can always be typed.** The page may open the number keyboard
+  when the question clearly asks for a number. A switch under the field,
+  named "Letters keyboard", then changes it, and the learner's choice
+  stays. A learner must be able to type a wrong answer.
 - **Values stay in the code unless typing is the point.** A prediction
   has one answer. The value is in the program, or the question says what
   is typed.
