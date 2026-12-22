@@ -408,6 +408,7 @@ test(`an add-on of ${VERSION} downloads what its button says, also when the tab 
   const row = await device.page.textContent('[data-set=gdb]');
   assert.match(row, /with the Linux files it needs\./);
   const bytesBefore = state.runtimeBytes;
+  await device.page.click('#runtime-sets summary');
   await button.click();
   while (state.runtimeBytes - bytesBefore < 40e6) await new Promise(resolve => setTimeout(resolve, 20));
   await device.page.close();
@@ -422,6 +423,8 @@ test(`an add-on of ${VERSION} downloads what its button says, also when the tab 
   await waitFor(again, () => /Saved\./.test(document.querySelector('[data-set=gdb]')?.textContent), null);
   // A file under way when the tab closed is fetched again, so allow for it.
   assert.ok(report.addon.total / 1e6 <= shown(row) + 30, JSON.stringify(report.addon));
+  report.addonLine = await again.textContent('#runtime-sets summary');
+  assert.match(report.addonLine, /^Add-on tools: Clang and LLVM 14, GCC extras, GDB and Python 3\.11, and 1 more\s+Saved: GDB and Python 3\.11\.$/);
   assert.equal(await again.locator('[data-set-save]').count() > 0, true, 'the other add-ons were not saved');
 });
 
@@ -434,7 +437,7 @@ test(`a learner who saved ${OLD} moves to ${VERSION}`,
   const {url, state} = await serve(t);
   const browser = await launch(t);
   const {page, errors} = await newPage(browser);
-  await page.setViewportSize({width: 390, height: 844});
+  await page.setViewportSize({width: 390, height: 740});
   const status = () => page.textContent('#runtime-offline-status');
   const caches_ = () => page.evaluate(async () => (await caches.keys()).filter(name => name.startsWith('runtime http')).map(name => name.split('/').at(-2)).sort());
   const canSave = () => waitFor(page, () => { const node = document.querySelector('#runtime-save'); return !node.hidden && !node.disabled; }, null);
@@ -470,9 +473,21 @@ test(`a learner who saved ${OLD} moves to ${VERSION}`,
   assert.equal(await page.textContent('#runtime-remove'), 'Remove kept Linux files');
   if (process.env.SHELL_EVIDENCE) {
     await page.evaluate(() => { document.querySelector('#runtime-sources-line').open = false; });
-    await page.locator('#app-status-dialog').screenshot({path: join(process.env.SHELL_EVIDENCE, 'rc1-saved-rc2-panel.png')});
-    await page.evaluate(() => document.querySelector('#runtime-others').scrollIntoView({block: 'center'}));
-    await page.locator('#app-status-dialog').screenshot({path: join(process.env.SHELL_EVIDENCE, 'rc1-saved-rc2-panel-other.png')});
+    for (const scheme of ['light', 'dark']) {
+      await page.emulateMedia({colorScheme: scheme});
+      for (const part of ['closed', 'add-ons']) {
+        await page.evaluate(open => {
+          const sets = document.querySelector('#runtime-sets');
+          sets.open = open;
+          if (open) sets.scrollIntoView({block: 'start'}); else document.querySelector('#app-status-dialog').scrollTop = 0;
+        }, part === 'add-ons');
+        await page.screenshot({path: join(process.env.SHELL_EVIDENCE, `rc1-saved-rc2-panel-${part}-390x740-${scheme}.png`)});
+      }
+    }
+    await page.evaluate(() => { document.querySelector('#runtime-sets').open = false; });
+    report.box = await page.evaluate(() => { const dialog = document.querySelector('#app-status-dialog');
+      return {scroll: dialog.scrollHeight, client: dialog.clientHeight, ...Object.fromEntries(['save', 'sources-line', 'others', 'sets', 'remove']
+        .map(id => [id, Math.round(document.querySelector('#runtime-' + id).getBoundingClientRect().bottom)]))}; });
   }
 
   // Only the old version goes; the kept files and a running Linux stay.

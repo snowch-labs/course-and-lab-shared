@@ -1096,10 +1096,14 @@ in the panel that is closed by default, as in the first-start introduction:
 - All the items are in the page while the line is closed, with sizes and
   SHA-256 values. The file links use the same labels as the introduction.
 - These stay in plain sight, outside every closed element: the runtime's name
-  and exact version, what each save downloads, and, wherever Remove is
+  and exact version, what saving it downloads, and, wherever Remove is
   offered, that it affects other courses on the same site.
 - The line stands above any add-on's own save button, so that it covers those
   too.
+- The add-ons sit behind one more closed line, below this one. That line says
+  which add-ons there are, and which are saved or being saved. Inside, each
+  add-on has its size, what saving it downloads and a "Source and licences"
+  link beside its save button. So no save button ever shows without them.
 
 Each offer to save for offline use, the first and each add-on set's, is
 also a control that saves the runtime (decision 46). Each is a short
@@ -2054,6 +2058,9 @@ supplement source first (section 2, "Snapshot").
     - The answer: the licences do not require the list to be open. The save
       fetches the same files from the same place as the first start, so the
       same reasoning applies.
+    - Later the same day the owner put the add-ons behind a closed line of
+      their own. The size of an add-on's save now shows with its button, once
+      that line is open. The answer was given before this change.
     - The conditions it set are in section 5, "Its own HTML": the name and
       exact version, the size of each save and the effect of Remove on other
       courses stay in plain sight; the line is by the save button, above any

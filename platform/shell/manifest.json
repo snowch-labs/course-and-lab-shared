@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "4ff4b1b67b363b61d9383e569e9aeeb55c78b36ce810da215b213c4554cc3085",
+      "sha256": "5e944da06d10ec6c41130e0481a0a9ebef8e1f5f9bb55e4780924a47d3d8ea32",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -129,7 +129,7 @@
     "src/app-status.css": {
       "kind": "extracted",
       "source": "src/app-status.css",
-      "sha256": "20f450337072799f09c7638c28fe60ce66df7dd0f594fbd2f996edb316ee16db",
+      "sha256": "c2aa70d1ac4b38faee5332ca052a1ac408813cbbec79c0f1f181fb276bd23b28",
       "sourceSha256": "f7cb1f9dc5b33bda9f4cdb48464fb3d23921838cfe9a3f79a0f03b63d2925386",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -303,7 +303,7 @@
     "src/runtime-offline.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "ee9620eb21adf539d29ea898e73d8d36870c94caba12f6374440b2593907fc13",
+      "sha256": "d93e5eba3920ef369f9c96e8d58a8d623bb565c4805a56cc66efc81d969c9f59",
       "how": "NEW: the pinned runtime’s section in App status: save through the frame with header progress, check, remove after a warning, source items beside Save, status warnings."
     },
     "src/runtime-recovery.css": {
@@ -477,19 +477,19 @@
     "tests/runtime-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "ed1e6fc2e08e25d2d2c6a3cdbdd11da9395ce71e22e4601b13fa6ba29f6db805",
+      "sha256": "f38d1e2f1d2312f499ba4c056fdf46be22c3ae32fb6655924f018d28d5048914",
       "how": "NEW: browser journeys for a two-lesson course on a fake runtime frame."
     },
     "tests/runtime-frame.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "3a6c8f5448fdb0769c039ab33d5cf2094b07997b525413eadd28a8f46946bd7e",
+      "sha256": "df54b9360f81034ebb9ff7e678d6ba44cafa69147bc5272758d0b71a2bfa8ca9",
       "how": "NEW: runtime frame client, frameMachine and runtime panel text, with a fake frame over a MessageChannel."
     },
     "tests/runtime-real.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "0205afee2faa5206778648b8f16b3545ab8ffa0f736a35c690aa22665fbf0e46",
+      "sha256": "9cd3aa839b74b66f84067a3639f81ba3a7f7e9bbed55c083f77c7db4eb6dc93d",
       "how": "NEW: the runtime hook against the real runtime-linux v0.2.0-rc.1 release, run locally when RUNTIME_LINUX_ROOT names its extracted offline archive."
     },
     "tests/settings.test.mjs": {

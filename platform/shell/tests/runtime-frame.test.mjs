@@ -7,7 +7,7 @@ import {test} from 'node:test';
 import {capabilities, checkPin, failureText, frameMachine, openRuntimeFrame, plainError, readRuntimePin, setMissingText,
   statusMemory, within} from '../src/runtime-frame.mjs';
 import {describeStatus, megabytes, offerText, progressAnnouncer, readUsage, resumeAllowed, roundMegabytes, sameRuntime,
-  savePlan, saveSummary, defaultRuntimeText} from '../src/runtime-offline.mjs';
+  savePlan, saveSummary, shortTitle, defaultRuntimeText} from '../src/runtime-offline.mjs';
 import {machineBackend} from '../src/backends.mjs';
 import {CodeRunner} from '../src/code-runner.mjs';
 
@@ -640,4 +640,14 @@ test('megabytes: whole megabytes for what is kept', () => {
   assert.equal(megabytes(31_400_000), '31 MB');
   assert.equal(megabytes(3000), 'less than 1 MB');
   assert.equal(megabytes(1_214_000_000), '1,214 MB');
+});
+
+test('the add-ons’ closed line uses short names, and says what is saved or being saved', () => {
+  assert.deepEqual(['GCC extras: sanitizers, OpenMP', 'GDB and Python 3.11', 'Everything else on the disk, such as C++ headers', ': odd']
+    .map(shortTitle), ['GCC extras', 'GDB and Python 3.11', 'Everything else on the disk', ': odd']);
+  const {setsLine, setsState} = defaultRuntimeText;
+  assert.equal(setsLine(['A', 'B', 'C']), 'Add-on tools: A, B, C');
+  assert.equal(setsLine(['A', 'B', 'C', 'D', 'E']), 'Add-on tools: A, B, C, and 2 more');
+  assert.deepEqual([setsState([], []), setsState(['A'], []), setsState(['A'], ['B', 'C'])],
+    ['', 'Saving: A.', 'Saving: A. Saved: B, C.']);
 });

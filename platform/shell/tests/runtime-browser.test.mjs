@@ -616,8 +616,24 @@ test('keep as you go in Settings: the keep checkbox, what is kept, core first, a
     return at('runtime-save') < at('runtime-sources-line') && at('runtime-sources-line') < at('runtime-sets'); }), true);
   assert.equal(await page.isVisible('#runtime-name'), true);
   assert.match(await page.textContent('#runtime-name'), /v0\.0\.1/);
+  // The add-ons are behind one closed line, which says what is there.
+  const addons = () => page.evaluate(() => { const seen = node => node.checkVisibility();
+    const box = document.querySelector('#runtime-sets');
+    return [box.open, seen(box.querySelector('ul')), box.querySelector('#runtime-sets-title').textContent,
+      box.querySelector('#runtime-sets-state').textContent]; });
+  assert.deepEqual(await addons(), [false, false, 'Add-on tools: GDB and Python 3.11', '']);
+  assert.equal(await page.evaluate(() => document.querySelector('#runtime-sources-line').closest('#runtime-sets')), null);
+  await page.focus('#runtime-sets summary');
+  await page.keyboard.press('Enter');
+  assert.equal((await addons())[1], true, 'opens by keyboard');
   assert.deepEqual(await page.locator('#runtime-set-list li').allTextContents(),
-    ['GDB and Python 3.11. Saving it downloads about 110 MB, with the Linux files it needs. Save GDB and Python 3.11']);
+    ['GDB and Python 3.11. Saving it downloads about 110 MB, with the Linux files it needs. Save GDB and Python 3.11Source and licences']);
+  // Each add-on's own source link opens the panel's list, and stays in the panel.
+  await page.focus('#runtime-set-list a');
+  await page.keyboard.press('Enter');
+  assert.deepEqual(await page.evaluate(() => [document.querySelector('#runtime-sources-line').open,
+    document.activeElement === document.querySelector('#runtime-sources-line summary'), document.querySelector('#app-status-dialog').open,
+    location.hash]), [true, true, true, '']);
   assert.deepEqual(await page.locator('#runtime-other-list > li > span').allTextContents(),
     ['Linux v0.0.0: 50 MB. This course does not use it. Other courses on this site may. '], 'another runtime\'s cache is not listed');
 
@@ -635,8 +651,10 @@ test('keep as you go in Settings: the keep checkbox, what is kept, core first, a
   assert.doesNotMatch(await page.textContent('#runtime-kept'), /Nothing more/);
   assert.deepEqual((await frameCalls(page)).filter(call => call.cmd === 'keep').map(call => call.args), [{on: false}, {on: true}]);
 
-  // Save saves the core set first (save rule 10).
+  // Save saves the core set first (save rule 10), so no add-on says Saving.
   await page.click('#runtime-save');
+  await page.waitForSelector('#runtime-progress-bar:not([hidden])');
+  assert.equal((await addons())[3], '');
   await page.waitForFunction(() => /every file was checked/.test(document.querySelector('#runtime-offline-status').textContent));
   assert.deepEqual((await frameCalls(page)).filter(call => call.cmd === 'save').map(call => call.args), [{sets: []}]);
   assert.equal(await page.textContent('#runtime-size'), '100 MB.');
@@ -649,7 +667,12 @@ test('keep as you go in Settings: the keep checkbox, what is kept, core first, a
   // An add-on, from its own button, which now brings only its own files.
   assert.match(await page.textContent('#runtime-set-list'), /Saving it downloads about 40 MB\. Save GDB/);
   await page.click('#runtime-set-list button');
+  await page.waitForFunction(() => document.querySelector('#runtime-sets-state').textContent === 'Saving: GDB and Python 3.11.');
   await page.waitForFunction(() => /Saved\./.test(document.querySelector('#runtime-set-list').textContent));
+  await page.click('#runtime-sets summary');
+  assert.deepEqual(await addons(), [false, false, 'Add-on tools: GDB and Python 3.11', 'Saved: GDB and Python 3.11.'],
+    'the closed line still says so');
+  assert.equal(await page.locator('#runtime-set-list a').count(), 1, 'a saved add-on keeps its source link');
   assert.deepEqual((await frameCalls(page)).filter(call => call.cmd === 'save').at(-1).args, {sets: ['gdb']});
 
   // Another version's files, after a question.
@@ -853,6 +876,7 @@ test('nothing resumes once the copy is no longer partial', {skip}, async t => {
 test('a save remembers the sets and size agreed to until it ends', {skip}, async t => {
   const page = await keepPage(t);
   await page.click('#app-status-open');
+  await page.click('#runtime-sets summary');
   await page.click('#runtime-set-list button');
   await page.waitForFunction(() => localStorage.getItem('runtime-test:runtime:saving'));
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('runtime-test:runtime:saving'))),
@@ -1234,6 +1258,7 @@ test('the focus stays in Settings through every action, and the wording follows 
   await page.keyboard.press('Enter');
   assert.equal((await saves(page)).length, 1);
 
+  await press('#runtime-sets summary');
   await press('[data-set-save=gdb]');
   await page.waitForFunction(() => /Saved\./.test(document.querySelector('#runtime-set-list').textContent));
   assert.equal(await focus(), 'gdb');

@@ -419,8 +419,8 @@ The offline copy part:
 - **Keep as you go.** For a course that pins a runtime, the panel also
   holds the settings rows of
   [keep as you go](offline-update-design.md#settings-rows): the keep
-  checkbox, what is kept and saved, add-on sets and files from earlier
-  runtime versions. While the course saves in the background, the
+  checkbox, what is kept and saved, files from earlier runtime versions, and
+  the add-on sets behind one closed line that says which are saved or saving. While the course saves in the background, the
   Settings control shows its progress.
 
 ## Manuals

@@ -185,8 +185,10 @@ These go in the Settings panel, under Offline copy:
   not stop a save.
 - A screen reader hears the start, each tenth of the files or a line every 20
   seconds, and the result. It does not hear every file.
-- Each add-on set: its name, what saving it downloads, core files still
-  missing included, and Save or Remove.
+- The add-on sets, behind one closed line: "Add-on tools: GDB and Python
+  3.11", then "Saving: …" or "Saved: …" when there is something to say. Inside,
+  each add-on set: its name, what saving it downloads, core files still
+  missing included, Save, and a "Source and licences" link.
 - If persistent storage was refused: "This browser may remove saved
   files when your device is short of space."
 - Always: "Saved files and your work are kept in this browser. Clearing

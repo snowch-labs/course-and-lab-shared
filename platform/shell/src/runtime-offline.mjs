@@ -103,7 +103,11 @@ export const defaultRuntimeText = {
   sizeNone: 'Every file is already here. Saving checks them and downloads nothing more.',
   sizeRepair: bytes => `Saving again downloads the missing and damaged files, at most about ${roundMegabytes(bytes)} MB.`,
   persist: 'This browser may remove saved files when your device is short of space.',
-  setsTitle: 'Add-ons',
+  // The closed line over the add-ons: what is there, then what is saved or
+  // being saved. names, saving and saved hold short names (shortTitle).
+  setsLine: names => `Add-on tools: ${names.slice(0, 3).join(', ')}${names.length > 3 ? `, and ${names.length - 3} more` : ''}`,
+  setsState: (saving, saved) => [saving.length ? `Saving: ${saving.join(', ')}.` : '', saved.length ? `Saved: ${saved.join(', ')}.` : '']
+    .filter(Boolean).join(' '),
   // What saving an add-on downloads. withLinux: some of the core files it
   // needs are missing too, and come with it (save rule 10).
   setRow: (title, size) => `${title}. ${size}`,
@@ -151,6 +155,11 @@ export const defaultRuntimeText = {
 export function megabytes(bytes) {
   const value = Math.round(Number(bytes) / 1e6);
   return value < 1 ? 'less than 1 MB' : `${value.toLocaleString('en')} MB`;
+}
+
+// An add-on's title without the list of examples that may follow its name.
+export function shortTitle(title) {
+  return String(title).split(/[:,]/)[0].trim() || String(title);
 }
 
 // Sizes shown to the learner are rounded to 10 MB, never below 10 MB.
@@ -370,8 +379,9 @@ aria-describedby="runtime-size runtime-save-note">${escape(text.save)}</button>
 <p id="runtime-persist" hidden>${escape(text.persist)}</p>
 <div id="runtime-others" hidden><h4 id="runtime-others-title">${escape(text.othersTitle)}</h4>
 <ul id="runtime-other-list" aria-labelledby="runtime-others-title"></ul></div>
-<div id="runtime-sets" hidden><h4 id="runtime-sets-title">${escape(text.setsTitle)}</h4>
-<ul id="runtime-set-list" aria-labelledby="runtime-sets-title"></ul></div>
+<details id="runtime-sets" class="source-line" hidden><summary><span id="runtime-sets-title"></span>
+<span id="runtime-sets-state"></span></summary>
+<ul id="runtime-set-list" aria-labelledby="runtime-sets-title"></ul></details>
 <p class="runtime-storage-note"><span id="runtime-storage"></span> <span id="runtime-clearing">${escape(text.clearing)}</span>
 <span id="runtime-remove-shared" hidden>${escape(text.removeShared)}</span></p>
 <div class="status-actions"><button id="runtime-verify" type="button">${escape(text.verify)}</button>
@@ -545,6 +555,14 @@ aria-describedby="runtime-size runtime-save-note">${escape(text.save)}</button>
         (state.usage.keep ? '' : ' ' + text.keepOff));
     }
     $('runtime-persist').hidden = state.persisted !== false || keptOnly;
+    // The add-ons' closed line. A save also carries on every add-on asked for
+    // before (savePlan), so all of those count as being saved.
+    const addons = state.usage?.sets.filter(set => set.name !== 'core') ?? [];
+    const whole = set => set.saved && !state.damaged && !state.bad;
+    const under = set => saving && !whole(set) && (state.saving.sets === 'all' || state.saving.sets.includes(set.name));
+    const short = sets => sets.map(set => shortTitle(set.title));
+    write($('runtime-sets-title'), addons.length ? text.setsLine(short(addons)) : '');
+    write($('runtime-sets-state'), text.setsState(short(addons.filter(under)), short(addons.filter(whole))));
     for (const button of section.querySelectorAll('[data-set-save]')) {
       setOff(button, state.busy || !savable() || !price([button.dataset.setSave]));
     }
@@ -588,14 +606,31 @@ aria-describedby="runtime-size runtime-save-note">${escape(text.save)}</button>
       item.dataset.set = set.name;
       item.tabIndex = -1;
       item.append(doc.createTextNode(text.setRow(set.title, set.saved ? text.setSaved : set.size + ' ')));
+      const actions = doc.createElement('div');
+      actions.className = 'runtime-offer-actions';
       if (!set.saved) {
         const button = doc.createElement('button');
         button.type = 'button';
         button.dataset.setSave = set.name;
         button.textContent = text.setSave(set.title);
         button.addEventListener('click', () => runSave([set.name]));
-        item.append(button);
+        actions.append(button);
       }
+      // The runtime's source items cover every add-on. They are in this panel,
+      // so the link opens them here; in a new tab it goes to the page's block.
+      const source = doc.createElement('a');
+      source.href = '#source-and-licences';
+      source.textContent = text.sources;
+      source.addEventListener('click', event => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        const line = $('runtime-sources-line');
+        line.open = true;
+        line.scrollIntoView({block: 'start'});
+        line.querySelector('summary').focus({preventScroll: true});
+      });
+      actions.append(source);
+      item.append(actions);
       return item;
     }));
     $('runtime-others').hidden = !others.length;
@@ -784,7 +819,7 @@ aria-describedby="runtime-size runtime-save-note">${escape(text.save)}</button>
       return outcome;
     }
     const bar = $('runtime-progress-bar'), own = saver?.isReady ? saver : null;
-    const saving = {done: 0, total: 0, paused: false,
+    const saving = {done: 0, total: 0, paused: false, sets: agreed.sets,
       stop: own && (() => { saving.paused = true; if (saver === own) saver = null; own.close(); })};
     state.busy = true;
     state.saving = saving;

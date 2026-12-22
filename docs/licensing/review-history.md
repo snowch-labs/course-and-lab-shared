@@ -2718,6 +2718,13 @@ for these, which this change carries:
 - the whole list is in the page and works by keyboard;
 - each short offer to save keeps its own link.
 
+**The add-ons behind a closed line.** After that answer, on 2026-12-22, the owner
+put the add-ons in the panel behind one closed line, to bring Remove nearer on a
+phone. The runtime's own size stays in plain sight. An add-on's size now shows
+with its save button and its own "Source and licences" link, once the line is
+open. The panel's source line stays above it, in no closed element. No review has
+read this change yet.
+
 At 200% text the line in the first-start introduction started two to four screens
 down. It now comes right after the status, the warnings and the two buttons, which
 is one to one and a half screens down on the phones tested. The contract's words

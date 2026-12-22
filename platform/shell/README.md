@@ -504,9 +504,11 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
     nothing saved, the check, Remove and its question say "kept";
   - Save with the size still missing. When the version has add-on sets, Save
     saves the core set first (`save({sets: []})`);
-  - each add-on set with its title, its own Save button and what that button
-    downloads: the set, the core files still missing, and any add-on asked
-    for before that is not complete, because the frame saves all of these;
+  - the add-on sets behind one closed line, which names them and says which
+    are saved or being saved. Inside, each has its title, a link that opens the
+    panel's source line, its own Save button and what that button downloads:
+    the set, the core files still missing, and any add-on asked for before
+    that is not complete, because the frame saves all of these;
   - "This browser may remove saved files…" when persistent storage was
     refused;
   - other versions of the same runtime on the site, directly under the source
