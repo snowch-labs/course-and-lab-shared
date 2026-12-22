@@ -1,4 +1,4 @@
-/* Colours. The Theme button sets data-theme; without scripts the page follows the device. */
+/* Colours. The theme choice in Settings sets data-theme; without scripts the page follows the device. */
 :root { --paper:#ffffff; --page:#fafbf6; --panel:#ffffff; --line:var(--rule); --accent:var(--sea); --on-accent:#ffffff;
   --muted:#41585d; --card:#ffffff; --soft:#eef3ef; --field:#f3f6f3; --good-bg:#e3f2e8; --warn:#be570d; --warn-bg:#fff4e3;
   --bad:#ad381d; --bad-bg:#ffede6; --bad-ink:#712614; --keys:#f1f7f4; --keys-on:#d5eee4 }

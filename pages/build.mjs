@@ -119,7 +119,7 @@ copyFileSync('runtime.json', output + '/runtime.json');
 const files = ['linux.css', 'linux.mjs', 'status.mjs', 'theme.js'].map(name => [name, 'pages/linux/' + name]);
 for (const name of ['app-status.css', 'backends.mjs', 'code-runner-host.mjs', 'code-runner-settings.mjs', 'code-runner.css',
   'code-runner.mjs', 'editor.css', 'editor.mjs', 'header-controls.LICENSE.txt', 'header-controls.mjs', 'runtime-frame.mjs',
-  'runtime-offline.mjs', 'runtime-recovery.css', 'runtime-recovery.mjs', 'terminal.css', 'terminal.mjs'])
+  'runtime-offline.mjs', 'runtime-recovery.css', 'runtime-recovery.mjs', 'settings-choice.mjs', 'terminal.css', 'terminal.mjs'])
   files.push(['shell/' + name, 'platform/shell/src/' + name]);
 // Browsers keep these files for 10 minutes. Their folder is named after their
 // content, so a page never runs with the files of another deploy.

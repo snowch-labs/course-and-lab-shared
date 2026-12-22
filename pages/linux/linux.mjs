@@ -8,12 +8,12 @@ import { machineBackend } from './shell/backends.mjs';
 import { mountHeaderControls } from './shell/header-controls.mjs';
 import { frameMachine, openRuntimeFrame, readRuntimePin } from './shell/runtime-frame.mjs';
 import { mountRuntimeOffline } from './shell/runtime-offline.mjs';
-import { mountAppStatus } from './status.mjs';
+import { mountSettings } from './status.mjs';
 
 // The build puts this file in a folder named after its content, below the page.
 const PIN = new URL('../../runtime.json', import.meta.url).href;
 const REPORT = 'https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern';
-// The pinned release's offline archive, for App status. pages/runtime_pin.py
+// The pinned release's offline archive, for Settings. pages/runtime_pin.py
 // checks it against runtime.json and the published file.
 const ARCHIVE = {
   url: 'https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.2/runtime-linux-v0.2.0-rc.2-offline.tar',
@@ -27,7 +27,7 @@ const DRAFT = 'linux-demo:draft';
 const el = id => document.getElementById(id);
 const log = el('log'), cmd = el('command'), code = el('code');
 
-// The one runtime frame, opened at the first start or when App status opens.
+// The one runtime frame, opened at the first start or when Settings opens.
 let opened = null;
 function runtime() {
   opened ??= readRuntimePin(PIN)
@@ -133,8 +133,11 @@ const runner = mountCodeRunner({
   editorSelector: '#code',
   runLabel: 'Compile and run',
   timeoutMs: START_LIMIT,
-  // The introduction carries the links of the Source and licences block.
+  // The introduction carries the links of the Source and licences block, and
+  // the two safety warnings. The page holds those only in that block. Version
+  // 1 of the introduction had no warnings, so everyone sees it once more.
   sources: true,
+  introVersion: 2,
   // The recovery dialog calls this before it reloads the page.
   save: async () => sessionStorage.setItem(DRAFT, code.value),
   text: {
@@ -405,9 +408,9 @@ note.className = 'runner-setting-note runner-sources-link';
 note.append('Linux and GCC: ', sourceLink(''));
 el('code-runner-dialog').append(note);
 
-// App status, with the runtime's own section: what this device keeps, saving,
-// removing, and the same source links.
-const status = mountAppStatus(document.querySelector('header .header-actions'));
+// Settings: the theme, and the runtime's own section with what this device
+// keeps, saving, removing, and the same source links.
+const status = mountSettings(document.querySelector('header .header-actions'));
 readRuntimePin(PIN).then(pin => {
   mountRuntimeOffline({runtime, label: pin.tag.replace(/-(v\d.*)$/, ' $1'), report: REPORT, archive: ARCHIVE,
     text: {saved: {none: 'Linux is not saved on this device. This page downloads the files it needs when Linux starts.'}},
