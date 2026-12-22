@@ -2381,3 +2381,20 @@ asked for one fix: a course deploy puts out pages that start the
 runtime, not binaries, so decision 49 now says that no such page goes
 out unless every source file was downloaded in full with the listed
 bytes. The review is not a legal opinion.
+
+### 2026-12-22: decisions 47 and 48 recorded as settled, decision 50 added
+
+**What changed.** Records only. The contract no longer says that decision
+47 waits for its recheck or that decision 48 waits for the owner. The
+recheck of 2026-12-21 passed both. The owner confirmed decision 48, the
+licence text exception, on 2026-12-22. RRC-18 no longer reads as
+proposed. Decision 50 records that the runtime in this repository is
+frozen and when its hosted copies come down.
+
+**Licensing effect.** None for decisions 47 and 48: no rule changed, and
+the first course built on them was reviewed with both in force.
+Decision 50 takes nothing down by itself. A licensing check and the
+list of what comes down are owed before any hosted copy is removed.
+
+**Checks.** Conformance tests and the source check pass. No licensing
+review was run for this entry. It is not a legal opinion.

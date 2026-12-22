@@ -93,10 +93,11 @@ guidance at the time. Changes from the audit:
   from the course release that collapses it.
   HC-36's quote moved to the new wording. HC-35, HC-38, RRC-2, RRC-10
   and SD-1 were reworded with them.
-- RRC-18 records the proposed licence text exception (contract decision
+- RRC-18 records the licence text exception (contract decision
   48): a course file may match a runtime inventory row only if the row
   is a `licence` row and the course ships the file as a licence text.
-  It waits for the owner and the licensing recheck. RRC-5 was reworded
+  The licensing recheck found it safe and the owner confirmed it on
+  2026-12-22. RRC-5 was reworded
   with it.
 - The licensing recheck of decisions 47 and 48 asked that the header
   link and the full-screen link open the block, by script where the
