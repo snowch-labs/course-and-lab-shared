@@ -2893,8 +2893,8 @@ Its wording on licences has not changed since.
 
 **Also on this branch, outside licensing.** The owner decided on 2026-12-22 that a
 course whose runtime starts fast on a phone may start a fresh machine on each
-lesson page (rule SE-31, with SE-8, SE-28, CDG-37 and CDG-66 reworded). The limits,
-2 seconds until ready and 3 seconds until the first result, are proposed with
-this text. `runtime-riscv` starts in 0.3 to 0.5 seconds on a build machine. No
+lesson page (rule SE-31, with SE-8, SE-28, CDG-37 and CDG-66 reworded). The owner
+accepted its limits the same day: 2 seconds until ready and 3 seconds until the
+first result. `runtime-riscv` starts in 0.3 to 0.5 seconds on a build machine. No
 phone has been measured yet. This part changes no file, source or notice that is
 shipped, so it needs no licensing review.

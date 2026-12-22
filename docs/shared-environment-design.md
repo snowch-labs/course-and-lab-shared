@@ -97,8 +97,8 @@ All of these must hold:
   files already downloaded, the runtime is ready within 2 seconds of the
   start, and the first program's result appears within 3 seconds of selecting
   Run. Both are the median of 5 page openings on a real phone that is three or
-  more years old. The two targets above hold as well. These two limits are
-  proposed: the owner has not confirmed the numbers yet.
+  more years old. The two targets above hold as well. The owner
+  accepted these two limits on 2026-12-22.
 - **Measured and recorded.** The course records both times, the phone, the
   browser and the runtime's version, and measures again when it takes another
   runtime version. A time from a computer, or from a browser that imitates a
