@@ -198,7 +198,7 @@ These go in the Settings panel, under Offline copy:
   will download it again." It removes the course's caches and the
   runtime version's kept and saved files. It never touches work.
 - Files of other versions of the runtime: "Linux v0.2.0-rc.1: 290 MB.
-  Other courses on this site may use it." [Remove] The page cannot tell
+  This course does not use it. Other courses on this site may." [Remove] The page cannot tell
   which course left them, so it does not say.
 - Files kept from visits are never called saved. With nothing saved, the
   buttons and questions say "kept" instead.

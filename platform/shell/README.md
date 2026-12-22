@@ -182,6 +182,9 @@ beside its own start control. The page keeps the two
 warnings as static text at the start of its source block's content
 ([contract](../../docs/design/runtime-release-contract.md#its-own-html)).
 
+**The recovery dialog.** Its buttons read "Reload page" and "Stay on page". A
+course whose pages are lessons passes `text: {recoveryPlace: 'lesson'}`.
+
 **Source and licences.** Pass `sources: true` to show the links of the page's
 `#source-and-licences` block in the dialog, in one line that is closed by
 default. `sources: {block, labels}` names another block, or gives labels by
@@ -424,8 +427,12 @@ import {machineBackend} from './code-runner.mjs';
 import {readRuntimePin, openRuntimeFrame, frameMachine} from './runtime-frame.mjs';
 import {mountRuntimeOffline} from './runtime-offline.mjs';
 
-const pinned = readRuntimePin(new URL('runtime.json', document.baseURI));
-const runtime = () => pinned.then(pin => openRuntimeFrame(pin.runtime_url));
+// Keep the pin once it is read, and never keep a failure to read it.
+let pinned = null;
+const runtime = () => (pinned ??= readRuntimePin(new URL('runtime.json', document.baseURI)).catch(error => {
+  pinned = null;
+  throw error;
+})).then(pin => openRuntimeFrame(pin.runtime_url));
 const createBackend = machineBackend(() => frameMachine(runtime, {
   build: (guest, request) => guest.run(buildScript(request), request.input),
 }));
@@ -437,7 +444,9 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   local test) address on the page's origin whose path ends in the tag's
   version, such as `/v0.2.0-rc.1/`, with no query. It refuses anything else.
 - `openRuntimeFrame` adds one hidden frame per page, the first time a build
-  needs Linux, and keeps it across lesson changes. It checks the sender and
+  needs Linux, and keeps it across lesson changes. If the frame does not load,
+  or Linux fails to start in it, the next run gets a new frame (`retry()`), so
+  trying again works without a reload. It checks the sender and
   origin of every message. `call(cmd, args, onProgress)` rejects with a plain
   sentence. The frame's own error code is in `error.detail.frameCode`.
   `ready` fails if the frame's ready message names another version than the
@@ -500,8 +509,11 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
     for before that is not complete, because the frame saves all of these;
   - "This browser may remove saved files…" when persistent storage was
     refused;
-  - other versions of the same runtime on the site, each with Remove after a
-    question.
+  - other versions of the same runtime on the site, directly under the source
+    line, each with its size and Remove after a question. It removes that
+    version alone, and a running Linux goes on. v0.2.0-rc.2 cannot size a copy
+    of v0.2.0-rc.1, so the shell adds up that copy's own manifest. If the copy
+    is not whole, it shows the number of files instead.
 
   Remove stops Linux first: it calls the course's `stop`, then the frame's
   `stop`, then `remove`, then the course's `course.remove()`. A running Linux
@@ -695,15 +707,17 @@ The bundled Material Symbols retain their Apache-2.0 terms. See the
 
 ## Touch terminal for Browser Linux
 
-Copy `src/terminal.mjs`, `src/terminal.css` and the optional rc.4 adapter
-`src/bash.mjs` alongside the lab. The [Pages example](../../pages/linux/linux.mjs)
+Copy `src/terminal.mjs` and `src/terminal.css` alongside the lab. The adapter
+`src/bash.mjs` is optional and is for the rc.4 guest only. A course on a pinned
+runtime does not use it, and neither does the
+[Pages example](../../pages/linux/linux.mjs), which
 connects the shared controls to a heading, scrollable output and command form.
 The host owns execution. Call `remember(command)` when submitting a command,
 `update()` after changing the input's disabled state, `update(true)` once
 interruption is available and `reset()` when disposing of the guest. Keep one
 terminal per page and one outstanding request per agent.
 
-The Tab button and Alt+/ use Bash compgen for simple unquoted prefixes.
+With the rc.4 adapter, the Tab button and Alt+/ use Bash compgen for simple unquoted prefixes.
 Physical Tab still moves focus. Completion never runs the typed line. The
 adapter uses ttyS1 for agent requests and ttyS0 to signal the active process
 group. Ctrl+C requests SIGINT. Programs can catch or ignore it. Detached

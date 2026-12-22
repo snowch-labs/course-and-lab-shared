@@ -431,38 +431,32 @@ for (const [name, start, breakIt, mend] of [
 ]) test(`the introduction shows again after a failed start: ${name}`, {skip}, async t => {
   const page = await open(t, {viewport: {width: 390, height: 844}}, ['worker', 'course'].includes(start) ? {'fake-hold': 'start'} : {});
   await page.goto(await serve(t));
+  await page.fill('#source', 'int main(void) { return 7; }');
   await breakIt(page);
   if (start === 'header') { await page.click('#code-runner-open'); await page.click('[data-runner-start]'); } else await page.click('#build');
   if (start === 'worker') await page.evaluate(() => runtimeTestCodeRunner.worker.onerror({message: 'gone'}));
   if (start === 'course') await page.evaluate(() => runtimeTestCodeRunner.showRuntimeRecovery());
   await page.waitForSelector(stay);
+  assert.doesNotMatch(await page.textContent('#runtime-recovery-dialog'), /lesson/i, 'the course has not said that this is a lesson');
+  assert.equal(await page.textContent(stay), 'Stay on page');
   // A job that still goes on does not bring it back over that dialog.
   await page.evaluate(() => runtimeTestCodeRunner.dispatchEvent(new Event('change')));
   assert.equal((await state(page)).open, false, 'the recovery dialog has taken its place');
   assert.deepEqual(await seenBefore(page), [], 'that is not the learner’s dismissal');
   await page.click(stay);
   if (start === 'course') await page.evaluate(() => runtimeTestCodeRunner.release());
-  if (start === 'run' || start === 'header') {
-    // This page's runtime frame is lost, so the next build fails too. The
-    // introduction opens for it all the same, until the reload dialog comes.
-    await page.evaluate(selector => {
-      globalThis.introOpened = 0;
-      new MutationObserver(() => { if (document.querySelector(selector).open) introOpened++; }).observe(document.querySelector(selector), {attributeFilter: ['open']});
-      const show = HTMLDialogElement.prototype.showModal;
-      HTMLDialogElement.prototype.showModal = function () { if (this.matches(selector)) introOpened++; return show.call(this); };
-    }, intro);
-    await page.click('#build');
-    await page.waitForSelector(stay);
-    assert.ok(await page.evaluate(() => introOpened) > 0, 'shown at the next start on this page');
-    await mend(page);
-    await page.reload();
-  }
+  await mend(page);
   await page.evaluate(() => localStorage.removeItem('fake-hold'));
   await page.click('#build');
   await page.waitForSelector(intro + '[open]');
   assert.equal(await page.locator('#runner-intro-warnings').isVisible(), true, 'with the two warnings');
   await page.click('[data-intro-back]');
   assert.equal((await seenBefore(page)).length, 1);
+  // The next try really tries again, without a reload, and the code is kept.
+  await page.waitForFunction(() => document.querySelector('#build-status').textContent === 'Finished.');
+  assert.match(await page.textContent('#build-output'), /ran: \.\/program/);
+  assert.equal(await page.inputValue('#source'), 'int main(void) { return 7; }');
+  assert.equal(await page.locator('iframe.lab-runtime-frame').count(), 1, 'one runtime frame');
   await page.click('#build');
   await page.waitForTimeout(100);
   assert.equal((await state(page)).open, false, 'and never again once dismissed');
@@ -499,6 +493,22 @@ test('Start in the header: the introduction prepares, then is ready, and gives t
   const {text} = await state(failed);
   assert.match(text, /^The code runner could not start\. .*withdrawn/, 'no lesson holds the reason, so the dialog does');
   assert.doesNotMatch(text, /Go back to the lesson/);
+});
+
+test('the recovery dialog uses the course’s word for its page', {skip}, async t => {
+  const page = await open(t);
+  await page.goto(await serve(t));
+  const words = await page.evaluate(async () => {
+    const {mountRuntimeRecovery} = await import('./runtime-recovery.mjs');
+    document.querySelector('#runtime-recovery-dialog').remove();
+    const recovery = mountRuntimeRecovery({place: 'lesson', save: async () => { throw new Error('No room.'); }});
+    recovery.open();
+    await recovery.reload();
+    const dialog = document.querySelector('#runtime-recovery-dialog');
+    return [...dialog.querySelectorAll('button, #runtime-recovery-description, [role=alert]')].map(node => node.textContent);
+  });
+  assert.deepEqual(words, ['Reload the lesson while online to load the current runner files. Your work is saved before reloading. Then choose Run.',
+    'Reload cancelled: No room. Keep this lesson open until your work can be saved or exported.', 'Reload lesson', 'Stay on lesson']);
 });
 
 test('the course’s own words show, and an old option name is reported', {skip}, async t => {

@@ -340,7 +340,7 @@ A persistent native alert dialog for runtime files that could not be loaded.
 
 - Title "Code runner files could not be loaded" (configurable), an explanation
   that names the course's run control, and the actions **Reload lesson** and
-  **Stay on lesson**.
+  **Stay on lesson**. The course gives the word; without one it is "page".
 - Escape and Stay close it and return focus to the control that started the
   run. Tab cycles between the two actions.
 - Reload shows "Saving work…", calls the course's save hook, removes the

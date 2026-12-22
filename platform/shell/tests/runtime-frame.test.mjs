@@ -62,7 +62,7 @@ function fakePage(handlers, {ready = true, version = 'v0.2.0-rc.1', load = false
         send({source: frameWindow, origin: ORIGIN, data: {type: 'runtime-frame-ready', version}});
       }, 5);
     }},
-    createElement: () => ({style: {}, attributes: {}, setAttribute(name, value) { this.attributes[name] = value; },
+    createElement: () => ({style: {}, attributes: {}, remove() { this.removed = true; }, setAttribute(name, value) { this.attributes[name] = value; },
       addEventListener(type, fn) { if (type === 'load') this.loaded = fn; }, contentWindow: frameWindow}),
   };
   return {win, doc, appended, early, emit: event => ports.forEach(port => port.postMessage(event)),
@@ -437,6 +437,45 @@ test('capabilities are read from the shape of hello and default to none', () => 
   for (const status of [null, {memory: null}, {memory: 5}, {memory: {guest: 1}}, {memory: {emulator: -1}}]) {
     assert.equal(statusMemory(status), null, JSON.stringify(status));
   }
+});
+
+test('no reason repeats what a course says first, that Linux stopped', () => {
+  // A course may write "Linux stopped. " before the reason.
+  for (const detail of [{set: 'gdb'}, null]) {
+    const {message} = plainError('offline-missing', detail);
+    assert.doesNotMatch(message, /^Linux stopped/);
+    assert.match(message, /^[A-Z].* needs? .*not saved on this device|^This needs the add-on/);
+  }
+});
+
+test('a start that failed in the frame gets a new frame at the next try, unless work is still going on in it', {timeout: 20_000}, async t => {
+  let code = 'failed', finish = null;
+  const page = fakePage({
+    start: () => { if (code) throw Object.assign(new Error('no'), {code}); return {restored: true}; },
+    save: () => new Promise(resolve => { finish = () => resolve({complete: true}); }),
+  });
+  t.after(() => page.close());
+  const runtime = openRuntimeFrame(RUNTIME, {document: page.doc, window: page.win, timeoutMs: 2000});
+  t.after(() => runtime.close());
+  const first = runtime.frame;
+  await runtime.retry();
+  assert.equal(runtime.frame, first, 'a frame that works is kept');
+  const saving = runtime.call('save');
+  await assert.rejects(runtime.call('start'), {code: 'failed'});
+  await runtime.retry();
+  assert.equal(runtime.frame, first, 'a save still runs in it');
+  finish();
+  await saving;
+  await runtime.retry();
+  assert.notEqual(runtime.frame, first);
+  assert.equal(first.removed, true, 'one frame at a time');
+  const second = runtime.frame;
+  code = 'damaged';
+  await assert.rejects(runtime.call('start'), {code: 'damaged'});
+  await runtime.retry();
+  assert.equal(runtime.frame, second, 'a new frame does not mend damaged files');
+  code = null;
+  assert.deepEqual(await runtime.call('start'), {restored: true});
 });
 
 test('save progress is announced at the start, each tenth, every 20 s and the end', () => {

@@ -50,7 +50,7 @@ function usage() {
     sets: {core: {title: 'Linux with GCC', files: 600, bytes: coreBytes, kept: {files: 1, bytes: coreKept}, saved: coreKept === coreBytes},
       gdb: {title: 'GDB and Python 3.11', files: 300, bytes: gdbBytes, kept: {files: gdbKept ? 300 : 0, bytes: gdbKept},
         saved: gdbKept === gdbBytes}},
-    others: state.others ? [{version: 'v0.0.0', base: new URL('../v0.0.0/', base).href, files: 500, bytes: 50_000_000},
+    others: state.others ? [{version: 'v0.0.0', base: new URL('../v0.0.0/', base).href, files: 500, bytes: state.others === 'unsized' ? null : 50_000_000},
       {version: 'v1.0.0', base: new URL('../../runtime-other/v1.0.0/', base).href, files: 5, bytes: 5_000_000}] : []};
 }
 globalThis.calls = shared.calls;

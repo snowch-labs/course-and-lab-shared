@@ -115,7 +115,7 @@ export const defaultRuntimeText = {
   setSave: title => `Save ${title}`,
   othersTitle: 'Other versions of Linux',
   other: (version, bytes, files) => `Linux ${version}: ${bytes === null ? `${files.toLocaleString('en')} files` : megabytes(bytes)}. ` +
-    'Other courses on this site may use it.',
+    'This course does not use it. Other courses on this site may.',
   otherRemove: version => `Remove Linux ${version}`,
   otherQuestion: version => `Remove Linux ${version} from this device? Other courses on this site that use it will download it again.`,
   otherRemoved: version => `Linux ${version} was removed from this device.`,
@@ -280,6 +280,23 @@ export function resumeAllowed(agreed, plan) {
   return within && roundMegabytes(plan.missing) <= roundMegabytes(agreed.bytes);
 }
 
+// The size of another version's saved copy that the frame could only count:
+// v0.2.0-rc.2 does not read v0.2.0-rc.1's manifest. That manifest is in the
+// copy itself. This reads it and changes nothing (match, unlike open, never
+// makes a cache). null when it cannot be read or the copy is not whole, so no
+// size is ever guessed.
+export async function otherSize({base, files}, storage = globalThis.caches) {
+  try {
+    const hit = await storage.match(new URL('offline-manifest.json', base).href, {cacheName: 'runtime ' + base});
+    const listed = (await hit.json()).files;
+    if (!Array.isArray(listed) || files < listed.length) return null;
+    const bytes = listed.reduce((sum, file) => sum + file.size, 0);
+    return Number.isSafeInteger(bytes) && bytes > 0 ? bytes : null;
+  } catch {
+    return null;
+  }
+}
+
 // Whether a cache folder from usage.others is another version of the same
 // runtime as base (a sibling version folder on the same site).
 export function sameRuntime(base, other) {
@@ -336,9 +353,9 @@ export function mountRuntimeOffline({runtime, label, bytes = null, report, archi
   section.setAttribute('aria-labelledby', 'runtime-status-title');
   section.innerHTML = `<div class="runtime-heading"><h3 id="runtime-status-title">${escape(text.title)}</h3>
 <p id="runtime-name">${escape(label)}</p></div>
-<div class="runtime-state"><svg id="runtime-saved-icon" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="m5 12 4 4L19 6"/></svg>
+<div class="runtime-state"><span id="runtime-saved-icon" aria-hidden="true" hidden><svg viewBox="0 0 24 24" width="20" height="20"><path d="m5 12 4 4L19 6"/></svg></span>
 <p><span id="runtime-offline-status" tabindex="-1"></span> <span id="runtime-size"></span></p></div>
-<p id="runtime-announcement" class="runtime-announcement" role="status"></p>
+<p id="runtime-announcement" role="status"></p>
 <progress id="runtime-progress-bar" aria-label="${escape(text.progressName)}" hidden></progress>
 <p id="runtime-warning" class="runtime-warning" hidden></p>
 <div id="runtime-keep-rows" hidden><p><label class="runtime-keep"><input type="checkbox" id="runtime-keep">
@@ -351,6 +368,8 @@ aria-describedby="runtime-size runtime-save-note">${escape(text.save)}</button>
 <details id="runtime-sources-line" class="source-line"><summary>${escape(text.sources)}</summary>
 <ul id="runtime-sources" class="runtime-source-list"></ul></details>
 <p id="runtime-persist" hidden>${escape(text.persist)}</p>
+<div id="runtime-others" hidden><h4 id="runtime-others-title">${escape(text.othersTitle)}</h4>
+<ul id="runtime-other-list" aria-labelledby="runtime-others-title"></ul></div>
 <div id="runtime-sets" hidden><h4 id="runtime-sets-title">${escape(text.setsTitle)}</h4>
 <ul id="runtime-set-list" aria-labelledby="runtime-sets-title"></ul></div>
 <p class="runtime-storage-note"><span id="runtime-storage"></span> <span id="runtime-clearing">${escape(text.clearing)}</span>
@@ -359,9 +378,7 @@ aria-describedby="runtime-size runtime-save-note">${escape(text.save)}</button>
 <button id="runtime-remove" type="button" aria-describedby="runtime-remove-shared">${escape(text.remove)}</button></div>
 <div id="runtime-remove-confirmation" hidden><p id="runtime-remove-question"></p>
 <button id="runtime-confirm-remove" type="button">${escape(text.confirmRemove)}</button>
-<button id="runtime-cancel-remove" type="button">${escape(text.cancelRemove)}</button></div>
-<div id="runtime-others" hidden><h4 id="runtime-others-title">${escape(text.othersTitle)}</h4>
-<ul id="runtime-other-list" aria-labelledby="runtime-others-title"></ul></div>`;
+<button id="runtime-cancel-remove" type="button">${escape(text.cancelRemove)}</button></div>`;
   const anchor = panel.querySelector(after);
   if (anchor) anchor.after(section); else panel.append(section);
   const $ = id => section.querySelector('#' + id);
@@ -470,6 +487,10 @@ aria-describedby="runtime-size runtime-save-note">${escape(text.save)}</button>
   // so it is not a live region itself. This one is emptied after a while, so
   // that nobody reads the same words twice.
   const announcement = $('runtime-announcement');
+  // Set here, not in the markup: a page's content security policy may refuse
+  // style attributes, and the words would then show twice.
+  Object.assign(announcement.style, {position: 'absolute', width: '1px', height: '1px', margin: '-1px', overflow: 'hidden',
+    clipPath: 'inset(50%)', whiteSpace: 'nowrap'});
   let told = null, quiet = null;
   function tell(message) {
     if (message === told) return;
@@ -615,7 +636,7 @@ aria-describedby="runtime-size runtime-save-note">${escape(text.save)}</button>
   async function frame() {
     const opened = await within((async () => {
       const made = await (typeof runtime === 'function' ? runtime() : runtime);
-      await made.ready;
+      await (made.retry?.() ?? made.ready);
       return made;
     })(), frameMs);
     if (!known.has(opened)) {
@@ -650,6 +671,7 @@ aria-describedby="runtime-size runtime-save-note">${escape(text.save)}</button>
       usage = readUsage(await ask(opened, 'usage').catch(() => null));
       if (usage) {
         saved = usage.saved;
+        for (const other of usage.others) other.bytes ??= await within(otherSize(other), waitMs).catch(() => null);
         opened.setTitles = Object.fromEntries(usage.sets.map(set => [set.name, set.title]));
       }
     }

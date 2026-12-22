@@ -42,6 +42,8 @@ export const defaultText={
   introWarnings:'Use trusted code only. Keep secrets out of the guest.',introSources:'Source and licences',
   busyRestart:label=>`Wait for the code runner to finish, or use Stop run in ${label}, then try again.`,
   recoveryTitle:'Code runner files could not be loaded',
+  // Completes "Reload …" and "Stay on …". A course says 'lesson' or its own word.
+  recoveryPlace:'page',
 };
 const escape=value=>String(value).replace(/[&<>"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[char]));
 // The introduction's status: which sentence to show and which mark goes with it.
@@ -211,7 +213,7 @@ export function mountCodeRunner({appId,createBackend,save=async()=>{},embedded=(
     intro.addEventListener('cancel',event=>{event.preventDefault();dismissIntro();});
     // A browser may close it without a cancel event, for example on a second Back.
     intro.addEventListener('close',()=>{if(introReplaced)introReplaced=false;else if(!introAcknowledged)acknowledgeIntro();});
-    const recovery=mountRuntimeRecovery({save,runLabel,title:text.recoveryTitle,...(stripParams?{stripParams}:{}),beforeOpen:()=>{
+    const recovery=mountRuntimeRecovery({save,runLabel,title:text.recoveryTitle,place:text.recoveryPlace,...(stripParams?{stripParams}:{}),beforeOpen:()=>{
       let target=intro.open?introReturnFocus:document.activeElement;
       if(target?.tagName==='IFRAME')try{target=target.contentDocument.activeElement;}catch{}
       if(intro.open){introReplaced=true;intro.close();}close();return target?.isConnected?target:button;

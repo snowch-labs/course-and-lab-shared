@@ -272,6 +272,20 @@ test('Save is never offered while a complete copy is here, and a call to save do
   assert.equal((await panel(page)).tick, false);
 });
 
+test('the spoken text and the tick stay hidden without the shell’s stylesheet, under a strict content policy', {skip}, async t => {
+  const page = await open(t);
+  await page.route('**/app-status.css', route => route.abort());
+  await page.route('**/course/', async route => {
+    const response = await route.fetch();
+    await route.fulfill({response, headers: {...response.headers(), 'content-security-policy': "style-src 'self'"}});
+  });
+  await page.goto(await serve(t));
+  await page.click('#app-status-open');
+  await canSave(page);
+  assert.deepEqual(await page.evaluate(() => { const box = document.querySelector('#runtime-announcement').getBoundingClientRect();
+    return [box.width, box.height, document.querySelector('#runtime-saved-icon').checkVisibility()]; }), [1, 1, false]);
+});
+
 test('Pause stops the save and not Linux', {skip}, async t => {
   const page = await open(t);
   await page.goto(await serve(t));
@@ -397,7 +411,7 @@ test('failures reach the learner in plain words, with no addresses', {skip}, asy
   await page.goto(url);
   for (const [mode, expected] of [['withdrawn', /This version of Linux was withdrawn, so it cannot start/],
     ['crash', /Linux stopped unexpectedly/], ['damaged', /The Linux files on this device are damaged/],
-    ['crash-event', /Linux stopped: it needs a file that is not saved on this device/]]) {
+    ['crash-event', /Linux needs a file that is not saved on this device/]]) {
     await page.evaluate(value => localStorage.setItem('fake-runtime-mode', value), mode);
     await page.goto(url + '?' + mode);
     const output = await build(page);
@@ -605,7 +619,7 @@ test('keep as you go in Settings: the keep checkbox, what is kept, core first, a
   assert.deepEqual(await page.locator('#runtime-set-list li').allTextContents(),
     ['GDB and Python 3.11. Saving it downloads about 110 MB, with the Linux files it needs. Save GDB and Python 3.11']);
   assert.deepEqual(await page.locator('#runtime-other-list > li > span').allTextContents(),
-    ['Linux v0.0.0: 50 MB. Other courses on this site may use it. '], 'another runtime\'s cache is not listed');
+    ['Linux v0.0.0: 50 MB. This course does not use it. Other courses on this site may. '], 'another runtime\'s cache is not listed');
 
   // Turning keeping off, from the click; what is kept stays.
   const settled = () => page.waitForFunction(() => {
@@ -1169,6 +1183,29 @@ test('a click on Save while this tab looks for a save to carry on is not taken f
   await panelStatus(page, /every file was checked/);
   assert.doesNotMatch((await page.evaluate(() => said)).join(' '), /another tab/);
   assert.equal((await saves(page)).length, 1, 'one save, not two');
+});
+
+test('an older copy that the runtime cannot size shows its size from its own manifest, and never a guess', {skip}, async t => {
+  const page = await keepPage(t, {'fake-keep-state': JSON.stringify({others: 'unsized'})});
+  await page.click('#app-status-open');
+  const line = async files => {
+    const old = new URL('../v0.0.0/', (await runtimeFrame(page)).url()).href;
+    await page.evaluate(async ([files, base]) => {
+      await caches.delete('runtime ' + base);
+      if (!files) return;
+      const cache = await caches.open('runtime ' + base);
+      await cache.put(base + 'offline-manifest.json', new Response(JSON.stringify({files: Array.from({length: files}, () => ({size: 600_000}))})));
+    }, [files, old]);
+    await page.reload();
+    await page.click('#app-status-open');
+    await page.waitForSelector('#runtime-others:not([hidden])');
+    return page.locator('#runtime-other-list > li > span').first().textContent();
+  };
+  const rest = ' This course does not use it. Other courses on this site may. ';
+  assert.equal(await line(499), 'Linux v0.0.0: 299 MB.' + rest);
+  assert.equal(await line(900), 'Linux v0.0.0: 500 files.' + rest, 'not all of it is here');
+  assert.equal(await line(0), 'Linux v0.0.0: 500 files.' + rest);
+  assert.deepEqual(await page.evaluate(() => caches.keys()), [], 'looking makes no cache');
 });
 
 test('the focus stays in Settings through every action, and the wording follows what is here', {skip}, async t => {

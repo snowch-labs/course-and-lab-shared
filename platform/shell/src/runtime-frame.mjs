@@ -19,7 +19,7 @@ const TAG = /^[a-z0-9]+(?:-[a-z0-9]+)*-v\d+\.\d+\.\d+(?:-rc\.\d+)?$/;
 // Plain words for every way the frame can fail. A message never carries a
 // module address or a stack: the learner sees one of these sentences.
 export const failureText = {
-  'frame-load': 'Linux could not be loaded. Check your connection, then reload the page to try again.',
+  'frame-load': 'Linux could not be loaded. Check your connection, then try again.',
   'frame-origin': 'Linux could not be loaded: this page and its runtime are on different sites.',
   withdrawn: 'This version of Linux was withdrawn, so it cannot start. See Settings for why.',
   damaged: 'The Linux files on this device are damaged. Open Settings and save Linux again to repair them.',
@@ -30,9 +30,10 @@ export const failureText = {
   quota: 'Offline download stopped: not enough storage on this device. Free some space, then save again.',
   'no-answer': 'Linux did not answer in time. Try again.',
   unknown: 'Linux did not understand a request from this course. Reload the page to try again.',
-  start: 'Linux could not start. Reload the page to try again.',
+  start: 'Linux could not start. Try again, or reload the page.',
   failed: 'Linux stopped unexpectedly. Start it again; your code is kept.',
-  'offline-missing': 'Linux stopped: it needs a file that is not saved on this device, and the network could not be ' +
+  // Neither sentence starts with "Linux stopped": a course may say that first.
+  'offline-missing': 'Linux needs a file that is not saved on this device, and the network could not be ' +
     'reached. Connect to the internet, then start Linux again; your code is kept.',
 };
 
@@ -42,7 +43,7 @@ const noReload = new Set(['withdrawn', 'damaged', 'offline-missing']);
 
 // A file of an add-on set that is not on this device, offline (save rule 12).
 // title: the set's title from the offline manifest, else its name.
-export const setMissingText = title => `Linux stopped: this needs the add-on "${title}", which is not saved on this ` +
+export const setMissingText = title => `This needs the add-on "${title}", which is not saved on this ` +
   'device, and the network could not be reached. Connect to the internet, then start Linux again; your code is kept. ' +
   'Save the add-on in Settings to use it offline.';
 const SET_NAME = /^[a-z][a-z0-9-]{0,31}$/;
@@ -109,7 +110,8 @@ const opened = new WeakMap();
 // onEvent(listener) hears the frame's events ({event: 'crash', ...}) and the
 // shell's own {event: 'damaged'} when a reply says the saved copy is
 // damaged; it returns a function that stops listening. damaged stays true
-// from such a reply until a save completes.
+// from such a reply until a save completes. retry() gives ready, with a new
+// frame if the last one did not load or could not start Linux.
 export function openRuntimeFrame(runtimeUrl, options = {}) {
   const doc = options.document ?? globalThis.document;
   const existing = opened.get(doc);
@@ -134,68 +136,90 @@ function makeFrame(runtimeUrl, options) {
   if (url.origin !== origin) throw plainError('frame-origin');
   const folder = url.pathname.split('/').at(-2);
   const expected = /^v\d+\.\d+\.\d+(?:-rc\.\d+)?$/.test(folder) ? folder : null;
-  const frame = doc.createElement('iframe');
-  frame.className = className;
-  frame.title = title;
-  frame.tabIndex = -1;
-  frame.setAttribute('aria-hidden', 'true');
-  frame.setAttribute('inert', '');
-  // Rendered but invisible: some engines slow timers in frames they do not
-  // render, so the frame is never display: none.
-  Object.assign(frame.style, {position: 'fixed', width: '1px', height: '1px', border: '0', left: '0', bottom: '0',
-    opacity: '0', pointerEvents: 'none'});
+  const newFrame = () => {
+    const frame = doc.createElement('iframe');
+    frame.className = className;
+    frame.title = title;
+    frame.tabIndex = -1;
+    frame.setAttribute('aria-hidden', 'true');
+    frame.setAttribute('inert', '');
+    // Rendered but invisible: some engines slow timers in frames they do not
+    // render, so the frame is never display: none.
+    Object.assign(frame.style, {position: 'fixed', width: '1px', height: '1px', border: '0', left: '0', bottom: '0',
+      opacity: '0', pointerEvents: 'none'});
+    return frame;
+  };
   const replies = new Map(), listeners = new Set();
-  let next = 1, port = null, grace = null, closed = false, giveUp = null;
+  let next = 1, port = null, closed = false, giveUp = null, frame, ready;
+  // lost: the frame did not load. stale: Linux failed to start in it. A page
+  // keeps a module that failed to load, so only a new frame can try again.
+  let lost = false, stale = false;
   const emit = event => { for (const listener of [...listeners]) try { listener(event); } catch { /* A listener's own fault. */ } };
-  const ready = new Promise((resolve, reject) => {
-    const fail = reason => {
-      clearTimeout(timer);
-      clearTimeout(grace);
-      win.removeEventListener('message', waitReady);
-      reject(plainError('frame-load', {reason}));
-    };
-    const timer = setTimeout(() => fail('timeout'), timeoutMs);
-    giveUp = () => fail('closed');
-    // A frame that has loaded has run its module; if it said nothing, its
-    // frame.html is missing or broken.
-    frame.addEventListener?.('load', () => {
-      if (!port && grace === null) grace = setTimeout(() => { if (!port) fail('no-ready'); }, loadGraceMs);
-    });
-    function waitReady(event) {
-      if (event.source !== frame.contentWindow || event.origin !== origin || event.data?.type !== 'runtime-frame-ready') return;
-      if (expected && typeof event.data.version === 'string' && event.data.version !== expected) return fail('version');
-      win.removeEventListener('message', waitReady);
-      clearTimeout(grace);
-      const channel = new MessageChannel();
-      port = channel.port1;
-      port.onmessage = ({data}) => {
-        if (data?.id === undefined && typeof data?.event === 'string') return emit(data);
-        const waiting = replies.get(data?.id);
-        if (!waiting) return;
-        if (data.progress) return void waiting.progress?.(...data.progress);
-        replies.delete(data.id);
-        if (data.ok) waiting.resolve(data.result);
-        else waiting.reject(plainError(data.code, {...(data.detail ?? {}), frameCode: data.code}, runtime.setTitles));
+  const connect = () => {
+    frame?.remove();
+    port?.close();
+    port = null;
+    lost = stale = false;
+    const mine = frame = newFrame();
+    let grace = null;
+    ready = new Promise((resolve, reject) => {
+      const fail = reason => {
+        clearTimeout(timer);
+        clearTimeout(grace);
+        win.removeEventListener('message', waitReady);
+        if (frame === mine) lost = true;
+        reject(plainError('frame-load', {reason}));
       };
-      replies.set(0, {
-        resolve: result => { clearTimeout(timer); runtime.isReady = true; resolve(result); },
-        reject: error => { clearTimeout(timer); reject(error); },
+      const timer = setTimeout(() => fail('timeout'), timeoutMs);
+      giveUp = () => fail('closed');
+      // A frame that has loaded has run its module; if it said nothing, its
+      // frame.html is missing or broken.
+      frame.addEventListener?.('load', () => {
+        if (!port && grace === null) grace = setTimeout(() => { if (!port) fail('no-ready'); }, loadGraceMs);
       });
-      frame.contentWindow.postMessage({type: 'connect'}, origin, [channel.port2]);
-    }
-    win.addEventListener('message', waitReady);
-  });
-  frame.src = new URL('frame.html', url).href;
-  doc.body.append(frame);
+      function waitReady(event) {
+        if (event.source !== frame.contentWindow || event.origin !== origin || event.data?.type !== 'runtime-frame-ready') return;
+        if (expected && typeof event.data.version === 'string' && event.data.version !== expected) return fail('version');
+        win.removeEventListener('message', waitReady);
+        clearTimeout(grace);
+        const channel = new MessageChannel();
+        port = channel.port1;
+        port.onmessage = ({data}) => {
+          if (data?.id === undefined && typeof data?.event === 'string') return emit(data);
+          const waiting = replies.get(data?.id);
+          if (!waiting) return;
+          if (data.progress) return void waiting.progress?.(...data.progress);
+          replies.delete(data.id);
+          if (data.ok) waiting.resolve(data.result);
+          else waiting.reject(plainError(data.code, {...(data.detail ?? {}), frameCode: data.code}, runtime.setTitles));
+        };
+        replies.set(0, {
+          resolve: result => { clearTimeout(timer); runtime.isReady = true; resolve(result); },
+          reject: error => { clearTimeout(timer); if (frame === mine) lost = true; reject(error); },
+        });
+        frame.contentWindow.postMessage({type: 'connect'}, origin, [channel.port2]);
+      }
+      win.addEventListener('message', waitReady);
+    });
+    ready.catch(() => {});
+    frame.src = new URL('frame.html', url).href;
+    doc.body.append(frame);
+  };
   const runtime = {
     url: runtimeUrl,
-    frame,
-    ready,
+    get frame() { return frame; },
+    get ready() { return ready; },
     damaged: false,
     isReady: false,
     // {set name: title}, filled in by runtime-offline.mjs from the frame's
     // usage, so a failure can name the add-on it needs.
     setTitles: null,
+    // ready, after a new try if the last one failed. Call it when the learner
+    // tries again. A frame that works, or still has work to answer, is kept.
+    retry() {
+      if (!closed && (lost || stale && !replies.size)) { runtime.isReady = false; connect(); }
+      return ready;
+    },
     async call(cmd, args = {}, progress) {
       await ready;
       if (closed) throw plainError('stopped');
@@ -208,6 +232,7 @@ function makeFrame(runtimeUrl, options) {
         if (cmd === 'save' && result?.complete) runtime.damaged = false;
         return result;
       } catch (error) {
+        if (cmd === 'start' && error.code === 'failed') stale = true;
         if (error.code === 'damaged' && !runtime.damaged) {
           runtime.damaged = true;
           emit({event: 'damaged'});
@@ -236,6 +261,7 @@ function makeFrame(runtimeUrl, options) {
       for (const {reject} of waiting) reject(plainError('stopped'));
     },
   };
+  connect();
   return runtime;
 }
 
@@ -303,7 +329,7 @@ export function frameMachine(runtime, tasks, {onStart, startText = 'Starting Lin
         context.stage(startText, 'starting');
         try {
           frame = await (typeof runtime === 'function' ? runtime() : runtime);
-          await frame.ready;
+          await (frame.retry?.() ?? frame.ready);
         } catch (error) {
           throw error?.code ? error : plainError('frame-load');
         }

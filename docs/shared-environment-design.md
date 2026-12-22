@@ -308,7 +308,9 @@ runtime-load flag, and the course shows the recovery dialog.
 
 - A persistent native alert dialog with a dimmed backdrop. It never stacks on
   another modal and never disappears on a timer.
-- Actions: **Reload lesson** and **Stay on lesson**. Escape stays and returns
+- Actions: **Reload lesson** and **Stay on lesson**. The course gives the word
+  for its page; without one the dialog says "page". After Stay, the next run
+  really tries again, with the learner's code as it is. Escape stays and returns
   focus to the control that started the run.
 - Reload first saves source, case, prediction, results, open sections and
   scroll position through the course's save hook. A failed save cancels the
