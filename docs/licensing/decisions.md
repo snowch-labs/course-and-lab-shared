@@ -598,16 +598,18 @@ never deleted or replaced. Two kinds of other source also stay:
 - Source that a served binary depends on. The rc.4 base source on shared
   Pages stays while any served runtime depends on it. The rc.6, rc.7 and
   rc.8 guests are built on it, and until 2026-12-22 the C Foundry site
-  linked to it as the base source. On 2026-12-20 the owner decided that this copy may come
-  down later, only by the owner's recorded retirement decision, after no
-  served binary depends on it. The source file on the rc.4 release then
-  stays as the source for earlier recipients. It is never deleted.
+  linked to it as the base source. On 2026-12-20 the owner decided that
+  this copy may come down later, only by the owner's recorded retirement
+  decision, after no served binary depends on it. The source file on the
+  rc.4 release then stays as the source for earlier recipients. It is
+  never deleted.
 - The rc.1 and rc.2 source-only corrections. They answer for binaries
   that were withdrawn without their source.
 
 rc.8 supersedes rc.4, rc.6 and rc.7. There is no rc.5 release. The first
-retirements are [below](#retirement-of-rc6-rc7-rc8-and-rc12). On retirement the offline bundle comes down with any
-hosted copy, as the owner confirmed on 2026-12-20. The source stays.
+retirements are [below](#retirement-of-rc6-rc7-rc8-and-rc12). On
+retirement the offline bundle comes down with any hosted copy, as the
+owner confirmed on 2026-12-20. The source stays.
 Before rc.4 is retired:
 
 - rc.8 or a later release must be live on the C Foundry site and pass
@@ -657,8 +659,11 @@ Two points wait for the owner:
 
 - **Source.** The plan of 2026-12-21 says "binaries and source
   together". The rule above says source is never deleted, and `AGENTS.md`
-  allows one exception, an incident. The licensing review of PR #36, which
-  would have removed both together, returned a hold. This retirement
+  allows one exception, an incident. The review of PR #36, which would
+  have removed both together, returned a hold for several reasons. It
+  found that the licence texts themselves do not require keeping a
+  version once its binaries are withdrawn everywhere. It also found that
+  a later request for source could then not be met. This retirement
   follows the stricter rule until the owner decides otherwise. The rc.7
   source stays in either case.
 - **rc.9, rc.10 and rc.11.** Decision 50 does not name them. They are
@@ -671,8 +676,11 @@ beyond the licences; keep the rc.1 and rc.2 corrections; and keep the
 rc.4 operator commitment in
 [source-distribution.md](source-distribution.md#operator-commitment-and-evidence).
 The rc.4 source also answers for binaries still served. The reporting
-route stays open to earlier recipients. This restates the project's
-records. It is not a legal opinion.
+route stays open to earlier recipients. The published notes of rc.6 and
+rc.7 invite people to "request source", with no time limit. Keeping the
+source files meets that. Whether such an invitation binds the project is
+a question the review of PR #36 left for qualified advice. This restates
+the project's records. It is not a legal opinion.
 
 Before the owner removes a file:
 

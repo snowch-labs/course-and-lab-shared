@@ -2418,8 +2418,9 @@ owner accepted that this ends the way back to the old site.
 
 - The plan of 2026-12-21 takes source down with the binaries. That
   conflicts with the retirement policy, contract section 4 and
-  `AGENTS.md`, and with the hold on PR #36. The stricter rule applies
-  until the owner decides.
+  `AGENTS.md`. The stricter rule applies until the owner decides.
+- The published notes of rc.6 and rc.7 invite people to "request source",
+  with no time limit. Keeping the source files meets that.
 - `runtime-linux` downloads `c-foundry-source.tar` from rc.7 when it
   builds its base. Removing that file would stop its builds.
 - rc.9, rc.10 and rc.11 are superseded but not named in decision 50.
