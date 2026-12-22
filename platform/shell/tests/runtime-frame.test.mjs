@@ -338,6 +338,11 @@ test('a crash event while Linux runs reaches the runner in plain words; after a 
   await next.boot(context(new AbortController(), later));
   runtime.emit({event: 'crash', code: 'crash', error: 'x', detail: {cause: 'x'}});
   assert.equal(later[0].message, failureText.failed);
+  runtime.setTitles = {gdb: 'GDB and Python 3.11'};
+  const named = [];
+  await frameMachine(runtime, tasks)().boot(context(new AbortController(), named));
+  runtime.emit({event: 'crash', code: 'offline-missing', error: 'x', detail: {set: 'gdb'}});
+  assert.equal(named[0].message, setMissingText('GDB and Python 3.11'), 'the add-on by its title');
   const stopped = frameMachine(runtime, tasks)();
   const none = [];
   await stopped.boot(context(new AbortController(), none));
@@ -516,6 +521,8 @@ test('readUsage: core first, kept never counts as saved, other versions checked'
   assert.deepEqual(usage.sets.map(set => set.name), ['core', 'gdb', 'other']);
   assert.deepEqual(usage.sets[0], {name: 'core', title: 'Linux with GCC', bytes: 126_500_000, missing: 90_500_000,
     present: false, saved: false});
+  const {core, gdb} = USAGE.sets;
+  assert.deepEqual(readUsage({...USAGE, sets: {gdb, core}}).sets.map(set => set.name), ['core', 'gdb'], 'whatever their order');
   const other = usage.sets.find(set => set.name === 'other');
   assert.equal(other.present, true, 'every file kept: its commands work offline');
   assert.equal(other.saved, false, 'kept files alone are never saved (save rule 11)');

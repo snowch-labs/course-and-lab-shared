@@ -268,6 +268,19 @@ test('the runtime panel escapes its text, needs its source items, and shows what
   }), ['Save Linux for offline use', 'The saved copy of Linux is incomplete. Save again to finish it; the files already here stay.',
     'Save again to finish', 'partial', 'complete']);
 
+  // Without a course stop, the frame's own stop still comes before Remove.
+  // The add-on titles go to the frame, for its failure messages.
+  assert.deepEqual(await page.evaluate(async () => {
+    const {api, fake} = harness.mount('remove', {runtime: {saved: 'complete'}});
+    await api.refresh();
+    await api.remove();
+    const size = bytes => ({title: 'Title ' + bytes, files: 1, bytes, kept: {files: 0, bytes: 0}, saved: false});
+    const titled = harness.mount('titles', {runtime: {usage: {saved: 'none', kept: {files: 0, bytes: 0},
+      total: {files: 2, bytes: 3}, keep: true, chosen: null, sets: {core: size(1), gdb: size(2)}, others: []}}});
+    await titled.api.refresh();
+    return [fake.calls.filter(cmd => ['stop', 'remove'].includes(cmd)), titled.fake.setTitles];
+  }), [['stop', 'remove'], {core: 'Title 1', gdb: 'Title 2'}]);
+
   // Save is off when the site's status warns: the frame would refuse it.
   assert.deepEqual(await page.evaluate(async () => {
     const result = [];
@@ -467,6 +480,7 @@ test('saying yes to the offer saves the course and the core set in the backgroun
   assert.match(await offerText(page), /Offline in the header shows the progress/);
   await page.waitForFunction(() => /are saved/.test(document.querySelector('.runtime-offer').textContent));
   assert.equal(await offerText(page), 'This course and Linux are saved for offline use, and every Linux file was checked.');
+  assert.equal(await page.evaluate(() => localStorage.getItem('runtime-test:runtime:offer')), '"saved"');
   assert.equal(await page.evaluate(() => runtimeTest.courseSaves), 1);
   assert.deepEqual((await frameCalls(page)).filter(call => call.cmd === 'save').map(call => call.args), [{sets: []}]);
   assert.equal(await page.getAttribute('#app-status-open', 'data-runtime-state'), 'saved');
@@ -487,6 +501,14 @@ test('a new pinned version: a learner who saved an earlier one is offered the up
   await page.waitForFunction(() => runtimeTest.offers.length === 2);
   assert.deepEqual(await page.evaluate(() => runtimeTest.offers), [true, false], 'once, and no second offer');
   assert.deepEqual((await frameCalls(page)).filter(call => call.cmd === 'save'), []);
+});
+
+test('a learner who has this version saved is not offered an update to it', {skip}, async t => {
+  const page = await keepPage(t, {'runtime-test:runtime:saved': JSON.stringify({version: 'v0.0.0'}),
+    'fake-runtime-saved': 'complete', 'fake-keep-state': JSON.stringify({chosen: []})});
+  await build(page);
+  await page.waitForSelector('.runtime-offer');
+  assert.match(await offerText(page), /^Save this course for offline use\? About 10 MB more\./, 'only the course is missing');
 });
 
 test('an add-on: offered once when a lesson needs it online; offline the lesson does not offer its command', {skip}, async t => {
@@ -598,6 +620,16 @@ test('Save is off until its size is known, and stays off with a retry when it ca
   await page.waitForFunction(() => !document.querySelector('#runtime-save').disabled);
   assert.equal(await page.textContent('#runtime-size'), 'About 70 MB more to save.');
   assert.equal(await page.isHidden('#runtime-retry'), true);
+  // An earlier size does not stand in for one that cannot be read.
+  await page.click('#app-status-close');
+  await page.evaluate(() => localStorage.setItem('fake-hang', 'usage'));
+  await page.click('#app-status-open');
+  await page.waitForSelector('#runtime-retry:not([hidden])');
+  assert.equal(await page.textContent('#runtime-size'), '');
+  assert.equal(await page.isDisabled('#runtime-save'), true);
+  await page.evaluate(() => localStorage.removeItem('fake-hang'));
+  await page.click('#runtime-retry');
+  await page.waitForFunction(() => !document.querySelector('#runtime-save').disabled);
   assert.equal(await page.evaluate(() => Boolean(document.activeElement.closest('#runtime-status'))), true, 'focus stays');
 });
 
@@ -605,6 +637,7 @@ test('a status that never answers: what is here still shows, Save is off with a 
   const page = await keepPage(t, {'test-wait': '1', 'fake-hang': 'status'});
   await page.click('#debug');
   await page.waitForFunction(() => runtimeTest.debugReady === true);
+  await page.waitForTimeout(600);
   assert.equal(await page.locator('.runtime-offer').count(), 0, 'no offer that could not be saved');
   assert.match(await build(page), /ran: \.\/program/);
   await page.waitForFunction(() => runtimeTest.offers.length === 1);
@@ -764,11 +797,13 @@ test('an add-on that is here is not offered', {skip}, async t => {
   const page = await keepPage(t, {'fake-runtime-saved': 'complete', 'fake-keep-state': JSON.stringify({chosen: ['gdb']})});
   await page.click('#debug');
   await page.waitForFunction(() => runtimeTest.debugReady === true);
+  await page.waitForTimeout(500); // An offer follows the answer.
   assert.equal(await page.locator('.runtime-offer').count(), 0);
   const other = await keepPage(t);
   await other.evaluate(() => localStorage.setItem('runtime-test:runtime:set-offered:gdb', 'true'));
   await other.click('#debug');
   await other.waitForFunction(() => runtimeTest.debugReady === true);
+  await other.waitForTimeout(500); // An offer follows the answer.
   assert.equal(await other.locator('.runtime-offer').count(), 0, 'nor is one the learner answered');
 });
 
@@ -842,6 +877,17 @@ test('the focus stays in App status through every action, and the wording follow
   assert.equal(await page.evaluate(() => localStorage.getItem('runtime-test:runtime:saved')), null);
 });
 
+test('a focused control that goes away leaves the focus on the status line', {skip}, async t => {
+  const page = await keepPage(t, {'test-wait': '1'});
+  await page.click('#app-status-open');
+  await page.waitForFunction(() => !document.querySelector('#runtime-save').disabled);
+  await page.evaluate(() => localStorage.setItem('fake-hang', 'usage'));
+  await page.focus('#runtime-keep');
+  await page.keyboard.press('Space');
+  await page.waitForFunction(() => document.querySelector('#runtime-keep-rows').hidden);
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'runtime-offline-status');
+});
+
 test('an add-on cannot be saved under a warning, and a refused keep choice reads back', {skip}, async t => {
   const page = await keepPage(t);
   await page.click('#app-status-open');
@@ -860,5 +906,6 @@ test('an add-on cannot be saved under a warning, and a refused keep choice reads
   assert.equal(await page.isDisabled('[data-set-save=gdb]'), true);
   assert.equal(await page.isDisabled('#runtime-save'), true);
   assert.equal(await page.isHidden('#runtime-retry'), true, 'the site did answer');
+  assert.equal(await page.evaluate(() => runtimeTest.offline.save()), null, 'nor from the course');
   assert.deepEqual(await saves(page), []);
 });

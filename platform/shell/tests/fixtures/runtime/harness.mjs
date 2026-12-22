@@ -6,16 +6,22 @@ import {mountRuntimeOffline} from './runtime-offline.mjs';
 
 // A runtime object as openRuntimeFrame returns it, answering from options:
 // saved, entry (status.json row), verify (its result), total (files a save
-// reports, one progress message each) and damaged.
-function fakeRuntime({saved = 'none', entry = {state: 'hosted'}, verify = null, total = 3, damaged = false} = {}) {
+// reports, one progress message each), damaged and usage (its reply, from a
+// frame that keeps files). calls lists the commands it received.
+function fakeRuntime({saved = 'none', entry = {state: 'hosted'}, verify = null, total = 3, damaged = false, usage = null} = {}) {
   const listeners = new Set();
   return {
     ready: Promise.resolve(),
     damaged,
     onEvent(listener) { listeners.add(listener); return () => listeners.delete(listener); },
     emit(event) { for (const listener of listeners) listener(event); },
+    calls: [],
     async call(cmd, args, progress) {
-      if (cmd === 'hello') return {runtime: 'runtime-demo', version: 'v0.0.1', saved};
+      this.calls.push(cmd);
+      if (cmd === 'hello') return {runtime: 'runtime-demo', version: 'v0.0.1', saved, ...(usage ? {keep: true} : {})};
+      if (cmd === 'usage' && usage) return usage;
+      if (cmd === 'stop') return {stopped: true};
+      if (cmd === 'remove') { saved = 'none'; return {removed: true}; }
       if (cmd === 'status') return {reachable: true, entry};
       if (cmd === 'estimate') return null;
       if (cmd === 'verify') return verify;

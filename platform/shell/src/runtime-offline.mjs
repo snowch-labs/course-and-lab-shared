@@ -850,9 +850,10 @@ aria-describedby="runtime-size runtime-save-note">${escape(text.save)}</button>
     hush = setTimeout(() => { announcer.textContent = ''; }, 10_000);
   }
   let notice = null, missingNote = null;
+  const placeOf = where => typeof where === 'function' ? where() : typeof where === 'string' ? doc.querySelector(where) : where;
   function addNotice(where) {
-    const target = typeof where === 'function' ? where() : where ? doc.querySelector(where) : null;
-    if (!target) return null;
+    const target = placeOf(where);
+    if (!target?.isConnected) return null;
     const box = doc.createElement('div');
     box.className = 'runtime-offer';
     target.after(box);
@@ -996,7 +997,8 @@ aria-describedby="runtime-size runtime-save-note">${escape(text.save)}</button>
   // lesson does not offer the command (save rule 12, OU-18). The offline line
   // shows beside any offer still on the page. An unknown set, or a frame
   // without sets, is ready. Always resolves: a set that could not be read is
-  // not ready offline.
+  // not ready offline, and the
+  // site's status is never waited for.
   async function needSet(name, {after: where = offerAfter} = {}) {
     const usage = await current();
     if (missingNote && !missingNote.contains(doc.activeElement)) missingNote.remove();
@@ -1018,11 +1020,14 @@ aria-describedby="runtime-size runtime-save-note">${escape(text.save)}</button>
     if (set.present) return {ready: true, title: set.title};
     if (!online()) return lacking(text.setMissing(set.title), set.title);
     const offered = 'set-offered:' + name;
-    if (!recall(offered) && !offering() && !state.busy && await hosted()) {
-      offerNotice(where, {names: [name], accept: () => remember(offered, 'saved'), decline: () => remember(offered, true), quote: () => {
+    if (!recall(offered) && !offering() && !state.busy) {
+      // The lesson does not wait for the site's answer. The offer follows it,
+      // if the same lesson is still on the page.
+      const place = placeOf(where);
+      hosted().then(yes => yes && !state.busy && offerNotice(place, {names: [name], accept: () => remember(offered, 'saved'), decline: () => remember(offered, true), quote: () => {
         const plan = price([name]);
         return plan && {plan, label: text.setSave(set.title), lines: [text.setOffer(set.title, plan.missing, plan)]};
-      }});
+      }})).catch(() => {});
     }
     return {ready: true, title: set.title};
   }

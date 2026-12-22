@@ -279,7 +279,8 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   Remove stops Linux first: it calls the course's `stop`, then the frame's
   `stop`, then `remove`, then the course's `course.remove()`. A running Linux
   would otherwise keep the files it reads next again.
-- A save downloads only what the learner saw and agreed to. The click reads
+- A save downloads only what the learner saw and agreed to. A frame that
+  reports no sizes (rc.1) needs `bytes`; without it Save stays off. The click reads
   the size again and sends nothing if it has grown. An interrupted save
   resumes at the next visit for the sets and size remembered in localStorage
   under `<appId>:runtime:saving`, and not at all without them. An offer whose
@@ -418,8 +419,9 @@ npm run manifest:check         # manifest.json is current
 ```
 
 The browser tests for the runtime frame use a fake frame. To run the same
-hook against the real runtime-linux v0.2.0-rc.1 release, download its
-offline archive (1.1 GB) from the release page and check its SHA-256 there.
+hook against a real runtime-linux release, v0.2.0-rc.1 or v0.2.0-rc.2,
+download its offline archive (1.1 GB) from the release page and check its
+SHA-256 there. The test tells the version from the `SHA256SUMS` file.
 Unpack its `SHA256SUMS` and version folder (303 MB), then name the unpacked
 top folder:
 
@@ -434,7 +436,9 @@ that file against the release's published digest. The browser's saved copy
 needs another 320 MB. The check takes about two minutes. It covers starting Linux, GCC and TinyCC builds, a lesson
 change, Stop, Stop startup, Free memory, saving for offline use, a start
 from the saved copy with the runtime host refused, a withdrawn version,
-Remove and a failed start. It records timings in the report file.
+Remove and a failed start. On rc.2 it also saves an add-on from nothing,
+closes the tab part way, and compares what was sent with the size on the
+button. It records timings in the report file.
 
 Screenshots go to the directory named by the SHELL_EVIDENCE variable (default:
 a temporary directory). Keep them out of the repository.
