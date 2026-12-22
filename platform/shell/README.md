@@ -25,6 +25,7 @@ Designs:
 | `src/code-runner-host.mjs` | Header control, runner panel, first-start introduction, recovery wiring |
 | `src/code-runner-settings.mjs` | Idle choices, preference keys, formatting |
 | `src/runtime-recovery.mjs` | The recovery dialog |
+| `src/program-input.mjs`, `src/program-input.css` | **New.** The field for typing into a running program, and the loop that follows the program |
 | `src/header-controls.mjs` | Icons, labels and badges for header controls; the Settings control, its panel and the theme choice |
 | `src/offline.mjs` | Offline copy part of the Settings panel, and the offline client |
 | `src/restart-participant.mjs` | The page side of the coordinated restart |
@@ -489,7 +490,9 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   `keep`, `sets`, `kept` and `tinycc`, and `status` adds
   `memory: {guest, emulator}`. The runner's memory figure is
   `memory.emulator`. The shell asks for it after each task and never holds
-  the result for the answer, because `status` can wait on the network.
+  the result for the answer, because `status` can wait on the network. From
+  v0.2.0-rc.3 `features` names the newer commands. `console` is true when a
+  program can take typed input.
 - `mountRuntimeOffline` adds a Linux section to the Settings panel: status and
   warnings with a Report link, the size, Save for offline use with progress,
   which stays off until the size is known and the site says the version may
@@ -689,6 +692,60 @@ Deferred, waiting for a later runtime-linux version, the course or tracker #67:
   visits and saving the rest. The course gives `course.missingBytes()`,
   `course.save()` and `course.remove()` to the offer and to Remove.
 - Moving the router into shared and the machine adapter into runtime-linux.
+
+## Typing into a program (new component)
+
+`program-input.mjs` lets a learner answer a program while it runs, as in a
+terminal: one field and Enter under the output. The rules are in
+[Programs that ask for input](../../docs/course-design-guide.md#programs-that-ask-for-input).
+It needs `runtime-linux` v0.2.0-rc.3 or later. Load `program-input.css` with it.
+
+A course task starts the program and follows it. The page has the field:
+
+```js
+import {followProgram, mountProgramInput} from './program-input.mjs';
+
+const tasks = {
+  async open(guest, request) {
+    const built = await guest.run(buildScript(request));
+    if (built.status) return {compileError: true, stderr: built.err};
+    return {turn: await followProgram(guest, guest.console.open({directory, seconds: 10}), request)};
+  },
+  // action: type, end or close
+  turn: async (guest, request) =>
+    ({turn: await followProgram(guest, guest.console[request.action]({line: request.line}), request)}),
+};
+
+const input = mountProgramInput(output, {name: 'lesson 3.5', stop: stopButton,
+  onLine: line => send('type', line), onEnd: () => send('end'), onStop});
+input.begin(event.currentTarget);  // a new program
+input.wrote(text);                 // what it has written, as it comes
+input.running();                   // it runs, so Enter has to wait
+input.ask();                       // it waits: the field gets the focus
+input.ended(nextButton);           // it ended, or was stopped
+```
+
+- `guest.console` has `open`, `type`, `more`, `end`, `close` and `check`, with
+  the arguments and results of the frame's commands of the same name.
+- `followProgram(guest, turn, {heard, stopping})` calls `heard(out, running)`
+  with what the program writes, until it waits, ends or is stopped. When
+  `stopping()` turns true it closes the program. It returns the last turn, with
+  `state` as `wait`, `exit`, `time`, `output`, `stop` or `gone`.
+- `ask()` returns `{words, question}` for the course's one live region, or
+  nothing when a line that the learner entered early has already gone to the
+  program.
+- `keyboard` in the options is `text` (the default), `number`, or `auto`:
+  numbers when the question names one. `end: true` shows an End input button. The "Letters keyboard" switch shows on touch screens
+  for a number, and the learner's choice stays until the next program.
+- With an older runtime, `guest.console` fails with a plain message in the
+  result's `error`, and `programError` is true, so Linux keeps running. The
+  learner reads that this version of Linux cannot take typed input and that
+  trying again will not help. A page can know it before a build from
+  `machine.capabilities.console`, once Linux has started.
+- What a lesson does with the turns stays in the course: when a build is
+  needed, which inputs a fix step types, and how the answers are judged.
+
+`tests/fixtures/runtime/typing.mjs` is the smallest page that uses all of it.
 
 ## Manuals (new component)
 
