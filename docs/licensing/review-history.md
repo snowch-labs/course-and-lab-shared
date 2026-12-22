@@ -2381,3 +2381,34 @@ asked for one fix: a course deploy puts out pages that start the
 runtime, not binaries, so decision 49 now says that no such page goes
 out unless every source file was downloaded in full with the listed
 bytes. The review is not a legal opinion.
+
+## 2026-12-22 · Shared shell: keeping and saving runtime files on the learner's device
+
+**What changed.** The shared shell's App status section and lesson
+offers now work with a runtime that keeps files as the learner goes
+(contract decision 46). This changes how runtime files are kept on a
+learner's device, and the consent wording that decision 46 relied on:
+
+- Each offer, row and button states what the click downloads, core
+  files still missing included. A click that would download more than
+  the page showed sends nothing.
+- An interrupted save resumes only for the sets, and no more than the
+  size, the learner agreed to.
+- An offer the learner does not answer shows again after a later
+  successful build. Not now hides it for good.
+- Files kept from visits are called kept, never saved. Other versions'
+  files are listed as files other courses on this site may use.
+- The save panel puts the source files under "Complete corresponding
+  source for exactly this version", as the contract's section 5 words
+  it. Every offer keeps its "Source and licences" link.
+
+**Licensing effect.** Not yet reviewed. No runtime version, source link
+or licence text changes. A licensing review of the fixed version is
+requested before the first release that carries it. This entry is not a
+legal opinion.
+
+**Checks.** Unit and browser tests cover the sizes, the resume, the
+wording and the source files in the panel. The same code ran against
+the published files of runtime-linux v0.2.0-rc.1 and v0.2.0-rc.2 on a
+local server. An independent review of the first version found the size,
+resume and wording faults that this version fixes.
