@@ -20,9 +20,9 @@ without booting or signing in. Place them as the
 [runtime release contract](../design/runtime-release-contract.md#its-own-html)
 places a runtime's links: once per page in a source block headed
 "Source and licences", with a link to that block beside the control
-that starts Linux, and in one line, closed by default, in the
-first-start introduction (decision 47, as amended). A lesson's
-Build and run needs no block or link of its own. Once its licensing
+that starts Linux, the main Run (or Build and run) button, and in one line, closed by default, in the
+first-start introduction (decision 47, as amended). A course that still has
+the link in its header keeps it there until the release that moves it. Once its licensing
 recheck is done, the block is one line, closed by default, as the
 contract describes (decision 47).
 
@@ -31,8 +31,8 @@ The owner decided this placement on 2026-12-20
 earlier rule of the links immediately beside each launch control.
 
 A course page that lacks its block or its link is handled for that
-course only, as for runtime releases. A block that the header link does
-not open, with scripts on, counts as a missing link. It is fixed, or that course's
+course only, as for runtime releases. A block that the link beside Run
+does not open, with scripts on, counts as a missing link. It is fixed, or that course's
 launch is turned off, within 24 hours of the gap being found. At 24
 hours an unfixed page has its course's launch turned off until it is
 fixed. Other courses and the rc.4 source are not affected. The outage

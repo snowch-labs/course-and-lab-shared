@@ -32,12 +32,12 @@ The owner decided on 2026-12-22 that Settings replaces the separate Offline
 (or App status) and Theme controls. That leaves room for the course name on
 most phones. "Settings" names this panel only.
 
-A course that runs a guest whose licences need source links also carries a
-**Source and licences** link right after Code runner (see
-[Source and licences](#source-and-licences)). It looks like the other
-controls: the Material Symbols `license` icon and a plain label, in the
-same row. It stays a link to the block, not a button. It never moves into
-Settings or any other panel or menu. The owner decided this on 2026-12-21.
+The **Source and licences** link is not in the header. It stands beside the
+lesson's main Run button (see [Source and licences](#source-and-licences)).
+The owner decided this on 2026-12-22, because a text label between icons
+looked out of place on a phone. A course that still has the link in its
+header, right after Code runner, keeps it there until its release that adds
+the new one.
 
 For a course that pins a runtime, a complete offline copy is the
 course's own files and the runtime's saved copy, both verified (see the
@@ -62,9 +62,9 @@ editor, not in the header.
   and its tooltip. Do not shrink text or clip a label that is shown.
   From 900 to 1119 px the gaps are smaller, so that the labels and the
   course name fit.
-- The **Source and licences** link keeps its visible text at every width,
-  because the runtime release contract asks for a link with that visible
-  text. On a phone it may wrap onto two lines of at least 14 px text, with
+- In a course that still has the **Source and licences** link in the header,
+  it keeps its visible text at every width, because the runtime release
+  contract asks for a link with that visible text. On a phone it may wrap onto two lines of at least 14 px text, with
   a 4 px gap after its icon. Below 360 CSS px its icon may hide, and below
   480 px it may hide where that lets the course name show.
 - Each control is at least 48 px tall and grows to fit its icon and label.
@@ -288,7 +288,7 @@ say what the links are.
   and licences", visible on every page that can start or save the guest.
   It is never inside another closed disclosure, dialog, popover or menu.
   It opens without scripts, by keyboard, and a screen reader announces
-  it as collapsed or expanded. The header link and each full-screen
+  it as collapsed or expanded. The link beside Run and each full-screen
   view's short link open it, by a small script where the browser does
   not. It also opens when the page is printed, and when another link
   leads into it, where the browser or a small script can do so. Its
@@ -299,24 +299,27 @@ say what the links are.
   collapses the block is approved only once the course's check refuses a
   block inside another closed panel, and refuses a page whose block does
   not start with the two warnings.
-- **The header link.** A plain link with the visible text "Source and
-  licences" follows Code runner and points to the block, for example
-  `<a href="#source-and-licences">`. It opens the block if it is closed,
-  by a small script where the browser does not. It is not a button and
-  opens no other panel. It stays in the header's one row and visible at
-  every width. On a phone its text may take two lines. Its target is at least 44 px tall.
-  Keyboard order is Code runner, then this link. Following it never
-  changes the lesson or the route, even while a program runs and before
-  Linux starts. A course whose router reads the URL hash leaves this
+- **The link beside Run.** A plain link with the visible text "Source and
+  licences" stands in the row of the main Run (or Build and run) button and
+  points to the block, for example
+  `<a href="#source-and-licences">`. It is static HTML, shows whenever the
+  button shows, and moves with it from step to step. It opens the block if it
+  is closed, by a small script where the browser does not. It is not a button
+  and opens no other panel. Keyboard order is Run, then this link. Following
+  it never changes the lesson or the route, even while a program runs and
+  before Linux starts. A course whose router reads the URL hash leaves this
   target out of routing, or scrolls to and focuses the block without a
   route change.
-- **Lessons.** A lesson's Build and run, terminal or editor needs no
-  source links of its own. A course may add one short "Source and
-  licences" link after the editor, pointing to the same block. It never
-  repeats the block.
+- **Quiet.** The link is small plain text with an underline, at least 44 px
+  tall to tap. On a phone it may take two lines beside the button. It never
+  pushes the button or the output down at 390 px and the usual text size.
+- **Several buttons, or none.** With several Run buttons, only the main one
+  has the link. The Code runner panel carries one beside its Start, which
+  serves a home page without a Run button. A page that starts the guest
+  without a button shows the link without one.
 - **Full-screen views.** A modal or full-screen view that can start or
   use the guest, such as the expanded terminal or the expanded editor,
-  carries one short "Source and licences" link, because the header is
+  carries one short "Source and licences" link, because the page is
   inert behind it. Activating the link closes the view, moves to the
   block and opens it.
 - **First start.** The first-start introduction carries the same links,
@@ -337,9 +340,6 @@ say what the links are.
   between them, and is never inside another closed element. An offline or archive copy of the course keeps
   its block on every page, as the online pages do, one line and closed
   in the same way.
-
-A page without the shared header puts the link beside each control that
-can start the guest.
 
 ## Recovery dialog
 
@@ -387,8 +387,8 @@ here, not a checkbox on every lesson. The owner decided this on 2026-12-22.
   shows again. It does not show while the faster compiler is not available,
   or in a lesson that needs the other one.
 
-Nothing else moves in here. Code runner, Source and licences and Manuals stay
-in the header. An offer to save, where a course makes one, stays in the lesson.
+Nothing else moves in here. Code runner and Manuals stay in the header, and
+Source and licences beside Run. An offer to save, where a course makes one, stays in the lesson.
 
 The offline copy part:
 
@@ -510,7 +510,7 @@ lspci --help
 - Both themes and widths of 320, 360, 390, 430, 820, 1280 and 1440 px: the
   header is one row; labels visible at 900 px and wider; below that, each icon-only
   control has its accessible name and tooltip; "Source and licences"
-  visible at every width; targets at least 48 px tall and 44 px wide; no
+  visible beside Run at every width, and nothing pushed down by it; targets at least 48 px tall and 44 px wide; no
   horizontal scrolling; panels inside the viewport. Also check 200% zoom
   and reduced motion.
 - Keyboard: every control reachable in order; each form opens and closes as in
@@ -538,7 +538,7 @@ lspci --help
 - Manuals: absent without references; content changes with the lesson; the
   terminal receives the exact command; copyable text without a terminal.
 - Source and licences: from a deep lesson link, activate the
-  header link before Linux starts and again while a program runs. Each
+  link beside Run before Linux starts and again while a program runs. Each
   time the lesson and route stay the same, and the block is open, in
   view and has focus. In each full-screen view that can start the guest,
   the short link closes the view, moves to the block and opens it. With

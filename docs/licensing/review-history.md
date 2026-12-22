@@ -2905,3 +2905,20 @@ accepted its limits the same day: 2 seconds until ready and 3 seconds until the
 first result. `runtime-riscv` starts in 0.3 to 0.5 seconds on a build machine. No
 phone has been measured yet. This part changes no file, source or notice that is
 shipped, so it needs no licensing review.
+
+## The source link beside Run
+
+2026-12-22. The owner decided that the "Source and licences" link leaves the
+header of a course page and stands beside the main Run (or Build and run)
+button. The shell's style, the demo page, the course check, rules HC-13, HC-29,
+HC-35, HC-36, RRC-10, RRC-12, RRC-16, CDG-72, SD-1 and SD-4, and the contract
+change with it. No runtime file, source file, notice or licence changes.
+
+An automated licensing review of the idea found it safe on seven conditions
+([decisions](decisions.md#source-link-placement)). It is careful reading, not a
+legal opinion. A short look at this wording and at one built page is still to
+come.
+
+The course check now accepts a link beside a button, or a header link, and
+refuses a page with neither. The header link stops passing when every course has
+moved it.
