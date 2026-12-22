@@ -218,6 +218,11 @@ header or from Run.
     doubled text at 320 by 568 px, the status scrolls as well.
   - A course names its own runtime in these sentences, and says how long a
     first start takes only if that is true on a slow connection.
+- **The two safety warnings.** For a course that runs a guest: "Use trusted
+  code only. Keep secrets out of the guest." It stands right under the status
+  line, in view when the dialog opens from 320 by 568 px, and never in a
+  closed panel. The dialog opens before the learner's first program runs.
+  The shell adds it for every course that shows its source links here.
 - **Source and licences.** For a course that runs a guest whose licences
   need source links, the same links as the page's source block, as plain
   `<a href>` links, in one line that is closed by default. The owner
@@ -283,9 +288,9 @@ say what the links are.
   `details` wraps the block from outside: an element the course build
   fills inside it stays unchanged. The `details` has no `hidden`
   attribute, `hidden="until-found"` included. The course release that
-  collapses the block is approved only once the course's check refuses
-  the warnings inside any `details`, and refuses a block inside another
-  closed panel.
+  collapses the block is approved only once the course's check refuses a
+  block inside another closed panel, and refuses a page whose block does
+  not start with the two warnings.
 - **The header link.** A plain link with the visible text "Source and
   licences" follows Code runner and points to the block, for example
   `<a href="#source-and-licences">`. It opens the block if it is closed,
@@ -309,11 +314,13 @@ say what the links are.
 - **First start.** The first-start introduction carries the same links,
   in one line that is closed by default (see above).
 - **Warnings.** "Use trusted code only" and "Keep secrets out of the
-  guest" appear once per page, in visible static HTML. While the block
-  is open they may sit in it. From the course release that makes the
-  block one line, they sit beside the lesson's first Build and run, or
-  near the start of the main content on a page with no Build and run,
-  and never in the block or any other disclosure.
+  guest" are static text at the start of the block's content, once per
+  page. The first-start introduction shows them in plain sight. They no
+  longer sit beside Build and run. The owner changed this on 2026-12-22,
+  because text that repeats on every page is not read. They are safety
+  notes, not licence terms. The licensing review still has to confirm the
+  place ([contract](design/runtime-release-contract.md#for-the-licensing-review-and-a-qualified-opinion),
+  question 9).
 - **Offline.** The Settings panel keeps its own full set beside Save
   offline copy (below). An offline or archive copy of the course keeps
   its block on every page, as the online pages do, one line and closed
@@ -343,9 +350,27 @@ The Settings control opens a native modal dialog titled Settings. It holds, in
 this order:
 
 1. **Theme:** the group above.
-2. **A course's own settings,** if it has any, one row each. The shell leaves
-   the place empty and unseen until a course fills it.
+2. **A course's own settings,** if it has any, one labelled choice each, with
+   a short description for each option. The course keeps the choice. The
+   place is empty and unseen until a course fills it.
 3. **Offline copy:** what App status held before.
+
+**Compiler,** where a course has two. The choice is one course-wide setting
+here, not a checkbox on every lesson. The owner decided this on 2026-12-22.
+
+- The row names each compiler with what the learner gains and loses, for
+  example "GCC" and "TinyCC: faster builds, fewer warnings". The line that
+  says which compiler versions build the code is here too.
+- A lesson that needs one compiler uses it, whatever the setting says, and
+  never fails because of the setting. The row says so.
+- The output names the compiler when it is not the default one.
+- **The offer.** After three slow builds in a row, a notice under Output says
+  "Builds are slow on this device. Switch to the faster compiler? It gives
+  fewer warnings." with Switch and Not now. A build is slow from 8 seconds,
+  unless the course sets another limit. Only the build counts, never the
+  start of Linux. The notice does not move the focus. After Not now it never
+  shows again. It does not show while the faster compiler is not available,
+  or in a lesson that needs the other one.
 
 Nothing else moves in here. Code runner, Source and licences and Manuals stay
 in the header. The offer to save after a successful build stays in the lesson.

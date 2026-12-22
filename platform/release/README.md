@@ -333,6 +333,9 @@ The course, at `course.revision`:
    only" and "Keep secrets out of the guest" as static text, and a link
    `href="linux/site/index.html"`. Text and links inside `script`, `style`
    or `template`, or inside an element marked `hidden`, do not count.
+   Text inside a closed `details` does count: since 2026-12-22 the two
+   sentences sit at the start of the "Source and licences" block's content
+   ([contract, section 5](../../docs/design/runtime-release-contract.md#its-own-html)).
    Shared's check is strict: each sentence must sit in one run of text.
    (plan)
 6. `site/` matches `course.sha256` exactly: the same regular files with the

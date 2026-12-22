@@ -6,6 +6,8 @@ import {machineBackend} from './backends.mjs';
 import {frameMachine, openRuntimeFrame, readRuntimePin} from './runtime-frame.mjs';
 import {mountRuntimeOffline, openSourceBlock} from './runtime-offline.mjs';
 import {mountHeaderControls} from './header-controls.mjs';
+import {mountSettingsChoice} from './settings-choice.mjs';
+import {mountSlowBuildOffer} from './slow-build-offer.mjs';
 import {mountManuals} from './manuals.mjs';
 
 let opened = null;
@@ -121,3 +123,23 @@ mountHeaderControls({
   ...(location.search.includes('theme-key') ? {themeKey: 'runtime-test-theme'} : {}),
   ...(location.search.includes('old-text') ? {text: {offline: 'Old words'}} : {}),
 });
+
+// ?compiler: the course's own choice in Settings, kept by the course, and the
+// offer to switch after slow builds. The tests report the times of builds.
+if (location.search.includes('compiler')) {
+  const KEY = 'runtime-test:compiler';
+  const chosen = () => localStorage.getItem(KEY) === 'tinycc' ? 'tinycc' : 'gcc';
+  const choose = value => {
+    if (runtimeTest.refuse) return false;
+    if (value === 'tinycc') localStorage.setItem(KEY, value); else localStorage.removeItem(KEY);
+  };
+  runtimeTest.compiler = mountSettingsChoice({id: 'compiler', label: 'Compiler', value: chosen(), onChange: choose,
+    options: [
+      {value: 'gcc', label: 'GCC', description: 'The usual choice. Gives more warnings.'},
+      {value: 'tinycc', label: 'TinyCC', description: 'Faster builds, fewer warnings.'},
+    ],
+    note: 'GCC 12.2 and TinyCC run on Linux in this browser. A lesson that needs GCC uses GCC.'});
+  runtimeTest.slow = mountSlowBuildOffer({appId: 'runtime-test', after: () => document.querySelector('#build-output'),
+    available: () => chosen() === 'gcc' && !runtimeTest.needsGcc,
+    onSwitch: () => { if (choose('tinycc') === false) return false; runtimeTest.compiler.set('tinycc'); }});
+}

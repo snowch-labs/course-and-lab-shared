@@ -15,6 +15,8 @@
     "./code-runner-settings": "./src/code-runner-settings.mjs",
     "./runtime-recovery": "./src/runtime-recovery.mjs",
     "./header-controls": "./src/header-controls.mjs",
+    "./settings-choice": "./src/settings-choice.mjs",
+    "./slow-build-offer": "./src/slow-build-offer.mjs",
     "./manuals": "./src/manuals.mjs",
     "./app-status": "./src/offline.mjs",
     "./restart-participant": "./src/restart-participant.mjs",

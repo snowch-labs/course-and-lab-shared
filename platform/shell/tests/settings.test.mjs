@@ -297,6 +297,121 @@ test('the panel shows one primary action when the course and Linux can both be s
   assert.deepEqual(await primary(), ['download-update']);
 });
 
+// ---- A course's own choice, and the offer after slow builds ----
+
+test('a course adds a choice of its own: labelled, described, kept by the course, and undone when it is not kept', {skip}, async t => {
+  const page = await open(t), url = await serve(t) + '?compiler';
+  await show(page, url);
+  const group = page.getByRole('group', {name: 'Compiler', exact: true});
+  const radio = name => group.getByRole('radio', {name, exact: true});
+  assert.equal(await group.getByRole('radio').count(), 2);
+  assert.equal(await radio('GCC').isChecked(), true);
+  assert.equal(await radio('TinyCC').evaluate(node => document.getElementById(node.getAttribute('aria-describedby')).textContent), 'Faster builds, fewer warnings.');
+  await radio('TinyCC').click();
+  assert.equal((await stored(page, 'runtime-test:compiler'))[0], 'tinycc');
+  assert.equal((await theme(page)).choice, 'device', 'the theme is another group');
+  await page.reload(); await ready(page); await page.click(gear);
+  assert.equal(await radio('TinyCC').isChecked(), true);
+  // A choice the browser refuses to keep goes back, and says so.
+  await page.evaluate(() => { runtimeTest.refuse = true; });
+  await radio('GCC').click();
+  assert.equal(await radio('TinyCC').isChecked(), true);
+  assert.match(await group.getByRole('status').textContent(), /did not keep this choice/);
+  // A change made elsewhere, and a note that depends on the lesson.
+  await page.evaluate(() => { runtimeTest.compiler.set('gcc'); runtimeTest.compiler.note('This lesson uses GCC.'); });
+  assert.equal(await radio('GCC').isChecked(), true);
+  assert.equal(await group.getByText('This lesson uses GCC.').isVisible(), true);
+  assert.equal(await group.getByRole('status').textContent(), '');
+  for (const width of [320, 390, 820]) {
+    await page.setViewportSize({width, height: 844});
+    assert.deepEqual(await page.evaluate(selector => { const dialog = document.querySelector(selector);
+      return [dialog.scrollWidth <= dialog.clientWidth, [...dialog.querySelectorAll('#settings-compiler label')].every(node => node.offsetHeight >= 44)]; }, panel), [true, true]);
+  }
+});
+
+test('a wrong choice row is refused with its reason', {skip}, async t => {
+  const page = await open(t);
+  await page.goto(await serve(t) + '?compiler'); await ready(page);
+  const refusal = options => page.evaluate(async given => {
+    const {mountSettingsChoice} = await import('./settings-choice.mjs');
+    try { mountSettingsChoice({label: 'L', options: [{value: 'a', label: 'A'}, {value: 'b', label: 'B'}], value: 'a', onChange() {}, ...given}); return 'mounted'; }
+    catch (error) { return error.message; }
+  }, options);
+  assert.match(await refusal({id: 'theme'}), /id of its own/);
+  assert.match(await refusal({id: 'compiler'}), /already a "compiler" row/);
+  assert.match(await refusal({id: 'x', value: 'c'}), /"c" is not one of the options/);
+  assert.match(await refusal({id: 'x', options: [{value: 'a', label: 'A'}]}), /two or more options/);
+  assert.equal(await refusal({id: 'x'}), 'mounted');
+});
+
+const built = (page, ...times) => page.evaluate(all => all.map(ms => runtimeTest.slow.built(ms)), times);
+const offer = page => page.locator('.slow-build-offer');
+async function lesson(t, storage) {
+  const page = await open(t, {}, storage), url = await serve(t) + '?compiler';
+  await page.goto(url); await ready(page);
+  return page;
+}
+
+test('three slow builds in a row bring one offer under Output, and the focus stays', {skip}, async t => {
+  const page = await lesson(t);
+  await page.focus('#source');
+  assert.deepEqual(await built(page, 8000, 9000, 7999, 8000), [false, false, false, false], 'a quick build starts the count again');
+  assert.deepEqual(await built(page, NaN, undefined, 8000, 8000), [false, false, false, true], 'a build without a time is not counted');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'source');
+  assert.equal(await page.evaluate(() => document.querySelector('#build-output').nextElementSibling.matches('.slow-build-offer')), true);
+  assert.equal(await offer(page).getByRole('status').textContent(), 'Builds are slow on this device. Switch to the faster compiler? It gives fewer warnings.');
+  assert.deepEqual(await built(page, 9000, 9000), [false, false], 'one notice, not three');
+  assert.equal(await offer(page).count(), 1);
+  // Switch: the choice is made, Settings shows it, and the notice says where.
+  await offer(page).getByRole('button', {name: 'Switch', exact: true}).click();
+  assert.equal((await stored(page, 'runtime-test:compiler'))[0], 'tinycc');
+  assert.equal(await page.locator('#settings-compiler :checked').getAttribute('value'), 'tinycc');
+  assert.match(await offer(page).textContent(), /^Your next build uses the faster compiler\. You can change this in Settings\.$/);
+  assert.equal(await page.evaluate(() => document.activeElement.closest('.slow-build-offer') !== null), true, 'the learner is still at the notice');
+});
+
+test('Not now is for good, also after a reload and in another tab', {skip}, async t => {
+  const page = await lesson(t);
+  await built(page, 9000, 9000, 9000);
+  const other = await page.context().newPage();
+  await other.goto(page.url()); await ready(other);
+  await offer(page).getByRole('button', {name: 'Not now', exact: true}).click();
+  assert.equal((await stored(page, 'runtime-test:compiler'))[0], null);
+  assert.deepEqual(await built(page, 9000, 9000, 9000, 9000), [false, false, false, false]);
+  assert.deepEqual(await built(other, 9000, 9000, 9000), [false, false, false]);
+  await page.reload(); await ready(page);
+  assert.deepEqual(await built(page, 9000, 9000, 9000), [false, false, false]);
+});
+
+test('no offer where the switch would not help, or while another offer waits', {skip}, async t => {
+  const page = await lesson(t);
+  await page.evaluate(() => { runtimeTest.needsGcc = true; });
+  assert.deepEqual(await built(page, 9000, 9000, 9000), [false, false, false], 'a lesson that needs GCC, or no TinyCC');
+  await page.evaluate(() => { runtimeTest.needsGcc = false;
+    document.querySelector('#build-status').insertAdjacentHTML('afterend', '<div class="runtime-offer" data-state="open">Save?</div>'); });
+  assert.deepEqual(await built(page, 9000), [false], 'the offer to save comes first');
+  await page.evaluate(() => { document.querySelector('.runtime-offer').dataset.state = 'done'; });
+  assert.deepEqual(await built(page, 9000), [true]);
+  // A switch that is not kept changes nothing and says so.
+  await page.evaluate(() => { runtimeTest.refuse = true; });
+  await offer(page).getByRole('button', {name: 'Switch', exact: true}).click();
+  assert.match(await offer(page).textContent(), /did not keep this choice, so nothing changed/);
+  assert.equal(await page.locator('#settings-compiler :checked').getAttribute('value'), 'gcc');
+  assert.deepEqual(await built(page, 9000, 9000, 9000), [false, false, false], 'not while the learner reads the answer');
+  await page.focus('#source');
+  assert.deepEqual(await built(page, 9000), [true]);
+  assert.equal(await offer(page).count(), 1, 'the new offer replaces the answered one');
+});
+
+test('the course sets the limit and the count', {skip}, async t => {
+  const page = await lesson(t);
+  assert.deepEqual(await page.evaluate(async () => {
+    const {mountSlowBuildOffer} = await import('./slow-build-offer.mjs');
+    const own = mountSlowBuildOffer({appId: 'own', after: () => document.querySelector('#build-output'), available: () => true, onSwitch() {}, slowMs: 100, inARow: 2, text: {offer: 'Own words?'}});
+    return [own.built(99), own.built(100), own.built(100), document.querySelector('.slow-build-offer p').textContent];
+  }), [false, false, true, 'Own words?']);
+});
+
 // ---- The runner panel ----
 
 test('starting from the runner panel keeps the focus in it, and Escape returns to the header', {skip}, async t => {

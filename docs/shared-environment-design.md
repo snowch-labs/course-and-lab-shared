@@ -289,6 +289,8 @@ whether it came from the header or from Run.
   start it gives the next step. After a run it points to the lesson. The
   [header and controls design](header-and-controls.md#first-start-introduction)
   lists the phases.
+- In a course that runs a guest it also says "Use trusted code only. Keep
+  secrets out of the guest.", in plain sight, before the first program runs.
 - Keyboard focus returns to the control that started it. See the known
   limitation in the [header and controls design](header-and-controls.md#known-limitations).
 

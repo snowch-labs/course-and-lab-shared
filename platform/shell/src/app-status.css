@@ -264,8 +264,8 @@ header:has(.lab-header-control) > [data-subtitle] {
 }
 /* A course's own theme control, once Settings has the choice. */
 header [data-header-replaced] { display: none !important; }
-#settings-theme { min-width: 0; margin: 20px 0; padding: 0; border: 0; }
-#settings-theme legend { padding: 0; margin-bottom: 10px; font-size: 20px; font-weight: 700; }
+.settings-choice { min-width: 0; margin: 20px 0; padding: 0; border: 0; }
+.settings-choice legend { padding: 0; margin-bottom: 10px; font-size: 20px; font-weight: 700; }
 .settings-choices { display: flex; flex-wrap: wrap; gap: 8px; }
 .settings-choices label {
   display: inline-flex;
@@ -282,10 +282,13 @@ header [data-header-replaced] { display: none !important; }
 }
 .settings-choices label:has(:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .settings-choices input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
-#settings-theme:disabled { opacity: .6; }
-/* A course's own settings, between the theme and the offline copy. */
-#settings-course-rows { margin: 20px 0; }
-#settings-course-rows:empty { display: none; }
+.settings-choice:disabled { opacity: .6; }
+/* Choices with a description stand under each other, the description below. */
+.settings-choices[data-described] { flex-direction: column; }
+.settings-choices[data-described] label { display: grid; grid-template-columns: auto 1fr; row-gap: 2px; }
+.settings-choices small { grid-column: 2; font-size: 13px; color: var(--muted); }
+#app-status-dialog .settings-note { margin: 10px 0 0; color: var(--muted); }
+#app-status-dialog .settings-note:empty { margin: 0; }
 /* One primary action: the course's own copy first, then the runtime. */
 #app-status-dialog:has(:is(#download-update, #restart-update, #retry-update).primary:not([hidden])) #runtime-save.primary {
   background: var(--paper);

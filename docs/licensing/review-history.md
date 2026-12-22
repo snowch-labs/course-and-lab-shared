@@ -2632,3 +2632,53 @@ and a published course.
 **Pending.** The licensing review requested in the entry before this one, for
 the first course release that carries this shell, should cover this change too.
 It has not been done.
+
+## 2026-12-22 · The place of the two safety warnings
+
+**What changed.** "Use trusted code only" and "Keep secrets out of the guest"
+no longer sit beside Build and run on every lesson. The owner decided this on
+2026-12-22, because text that repeats on every page is not read. They are safety
+notes for the learner, not licence terms.
+
+They now appear:
+
+- in the first-start introduction, right under the status line, outside every
+  closed panel, before the learner's first program runs;
+- as static text at the start of the "Source and licences" block's content, on
+  every page that can start the runtime. That block is one line, closed by
+  default;
+- on the runtime's own notices page, as before.
+
+This replaces one part of decision 47: a course's check no longer refuses the
+warnings inside a `details`. It now refuses a page whose block does not start
+with them. The [contract](../design/runtime-release-contract.md#its-own-html)
+carries the rule. The release pipeline's home page check needed no change: it
+already counts text inside a closed `details`.
+
+**Source links.** Nothing changes. The block keeps its links, sizes and SHA-256
+values, and the header link and the introduction's own line stay.
+
+**Open for the review before the first course release that carries this.** Is a
+closed block plus the first-start introduction enough?
+
+- A learner sees the introduction until they close it once in that browser.
+  After that they do not see it again, and neither does someone else who uses
+  the same browser.
+- A learner who closed it before this change saw it without the warnings. The
+  course can raise its introduction version so that it shows once more. The
+  shell's README asks for that.
+- Without scripts there is no introduction. The runtime does not start then
+  either, and the warnings are inside the block, which opens without scripts.
+
+The contract, section 9, question 9 asks this. The review has not been done.
+This entry is not a legal opinion.
+
+**Also in this change.** The choice of compiler moves from a checkbox on every
+lesson to Settings (decision 21). Output still names the compiler when it is
+TinyCC. No binary, notice or source file changes.
+
+**Checks.** Browser tests in Chromium check that the introduction shows both
+warnings in view, without scrolling, at 320 by 568, 390 by 844 and 820 by 1180
+px, before the first program runs, and that a screen reader is given them with
+the dialog. A unit test checks that the release pipeline accepts them in a closed
+block. No course page has changed yet.

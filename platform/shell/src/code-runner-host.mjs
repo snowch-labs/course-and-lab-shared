@@ -39,7 +39,7 @@ export const defaultText={
     stopped:'Stopped. Your code is kept. Go back to the lesson to run it again.',
     prepared:'The runner is ready. Choose Back to lesson, then Run in an editor.',
   },
-  introSources:'Source and licences',
+  introWarnings:'Use trusted code only. Keep secrets out of the guest.',introSources:'Source and licences',
   busyRestart:label=>`Wait for the code runner to finish, or use Stop run in ${label}, then try again.`,
   recoveryTitle:'Code runner files could not be loaded',
 };
@@ -84,7 +84,8 @@ export function mountCodeRunner({appId,createBackend,save=async()=>{},embedded=(
   if(window[globalName])return window[globalName];
   // sources: true, or {block, labels}. The introduction then carries the links
   // of the page's own source block, closed by default. A page that asks for them
-  // and has none must not start the environment without them.
+  // and has none must not start the environment without them. A course that has
+  // them runs a guest, so the introduction also carries the two safety warnings.
   const sourceBlock=()=>document.querySelector(sources.block??'#source-and-licences');
   const listed=()=>{const block=sourceBlock();return block?sourceLinks(block,sources.labels):[];};
   if(sources&&!listed().length)throw new Error('mountCodeRunner found no links in the page’s source block.');
@@ -144,9 +145,10 @@ export function mountCodeRunner({appId,createBackend,save=async()=>{},embedded=(
       runner.setIdleMinutes(value);
     });
     addEventListener('storage',event=>{if(event.key===idlePreference||event.key===null){settingSaved=true;runner.setIdleMinutes(idleMinutes(event.newValue));}});
-    const intro=document.createElement('dialog');intro.id='code-runner-intro-dialog';intro.setAttribute('aria-labelledby','runner-intro-title');intro.setAttribute('aria-describedby','runner-intro-status runner-intro-purpose runner-intro-policy');
+    const intro=document.createElement('dialog');intro.id='code-runner-intro-dialog';intro.setAttribute('aria-labelledby','runner-intro-title');intro.setAttribute('aria-describedby',`runner-intro-status${sources?' runner-intro-warnings':''} runner-intro-purpose runner-intro-policy`);
     intro.innerHTML=`<h2 id="runner-intro-title" tabindex="-1" autofocus>${escape(text.introTitle)}</h2>
-<div class="runner-intro-status" data-intro-phase="starting" data-intro-mark="busy"><span class="runner-intro-mark" aria-hidden="true"></span><p id="runner-intro-status" data-intro-status role="status"></p></div>
+<div class="runner-intro-status" data-intro-phase="starting" data-intro-mark="busy"><span class="runner-intro-mark" aria-hidden="true"></span><p id="runner-intro-status" data-intro-status role="status"></p></div>${sources?`
+<p id="runner-intro-warnings">${escape(text.introWarnings)}</p>`:''}
 <p id="runner-intro-purpose">${escape(text.introPurpose)}</p>
 <p id="runner-intro-policy">${text.introPolicy(escape(text.label))}</p>
 <div class="runner-intro-foot"><div class="runner-actions"><button type="button" class="primary" data-intro-back>${escape(text.introBack)}</button><button type="button" data-intro-settings>${escape(text.introSettings)}</button></div>${sources?`

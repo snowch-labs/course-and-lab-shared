@@ -926,11 +926,9 @@ as described below. Links are plain `<a href>`, usable by keyboard
 before any boot and without signing in.
 
 - "Use trusted code only" and "Keep secrets out of the guest", each in
-  one run of text. While a page's source block is open, they may sit in
-  it. From the course release that makes the block one line, closed by
-  default (below), they sit outside the block and any other disclosure,
-  beside the lesson's first Build and run, or near the start of the
-  main content on a page with no Build and run;
+  one run of text, once, at the start of the source block's content. The
+  first-start introduction shows both too, in plain sight ("The two safety
+  warnings" below);
 - one source block, described below;
 - a "Source and licences" link to that block beside the control that
   starts the runtime, described below.
@@ -983,8 +981,24 @@ that the learner must open.
 - An offline or archive copy of a page carries the block in the same
   way.
 - The course release that collapses the block is approved only once
-  the course's check refuses the warnings inside any `details`, and
-  refuses a block inside another closed panel.
+  the course's check refuses a block inside another closed panel, and
+  refuses a page whose block does not start with the two warnings.
+
+**The two safety warnings.** "Use trusted code only" and "Keep secrets
+out of the guest" are safety notes for the learner. They are not licence
+terms. They appear in three places:
+
+- In the first-start introduction, outside every closed panel and in view
+  when the dialog opens. It opens at the first start in a browser, while
+  Linux is still starting and before the learner's first program runs.
+- As static text at the start of the "Source and licences" block's content,
+  on every page that can start the runtime. No script puts them there.
+- On the runtime's own notices page (section 2, "Notices page").
+
+They no longer sit beside Build and run, and a page does not repeat them
+elsewhere. Note, 2026-12-22: the owner changed this. Text that repeats on
+every page is not read, so one clear showing is worth more. Whether this
+is enough is open for the licensing review (question 9 below).
 
 In a course that is one document, the block sits outside any element
 that a lesson change hides or replaces, for example in the footer. Text
@@ -1036,8 +1050,8 @@ serves, such as a service worker shim, has its notices on the course
 site. CI parses the static HTML as pipeline.py's `Visible` class does and
 checks that every runtime link matches `runtime.json`. `Visible` counts
 text inside a closed `details`, so it finds the block's links. It does
-not check that the warnings sit outside the block: the course's own
-check does. People still review what CSS can hide.
+not check where in the page the warnings sit: the course's own check
+does. People still review what CSS can hide.
 
 A course service worker passes runtime and source requests through to
 the network unchanged and never stores them in Cache Storage.
@@ -1562,9 +1576,14 @@ listed as open, and to three points from the runtime's release workflow:
 21. The TinyCC header, from `runtime-linux` pull request #3. The runtime
     ships TinyCC with real headers: the guest's C library headers,
     TinyCC's own headers and its helper library `libtcc1`. GCC stays the
-    default. TinyCC is an opt-in fast build on every lesson that allows
-    it, and the output names the compiler. A course marks the lessons
-    that need GCC, and its tests build with both. The pinned TinyCC
+    default. TinyCC is an opt-in fast build. A course marks the lessons
+    that need GCC, and its tests build with both. Changed by the owner on
+    2026-12-22: the choice is one setting in the header's Settings panel,
+    and no longer a checkbox on every lesson. A lesson that needs GCC
+    builds with GCC whatever the setting says. The output names the
+    compiler when it is TinyCC. After three slow builds in a row the
+    course may offer the switch once
+    ([header and controls](../header-and-controls.md#settings-panel)). The pinned TinyCC
     version stays for the first release. The default may switch later
     if GCC proves too slow in use. A feasibility test built all 29
     runnable C Foundry lesson programs with TinyCC, with output identical
@@ -1780,6 +1799,22 @@ Later on 2026-12-21 the owner decided:
       what the basis rests on.
     - A licensing review is requested before the first course release that
       carries this. The question for it is in question 7 below.
+
+    Amended again on 2026-12-22. The owner decided that the warnings "Use
+    trusted code only" and "Keep secrets out of the guest" no longer sit
+    beside Build and run on every lesson. The reason: text that repeats on
+    every page is not read. They are safety notes and not licence terms.
+    - They show in the first-start introduction, in plain sight, before the
+      learner's first program runs. They are also static text at the start
+      of the block's content on every page that can start the runtime. The
+      runtime's notices page keeps them.
+    - This replaces the point above that moved them out of the block, and
+      the check that refused them inside any `details`. The course's check
+      now refuses a page whose block does not start with them.
+    - A page of an earlier course release may keep the old place until the
+      course takes this change.
+    - Open for the licensing review before the first course release that
+      carries this: question 9 below.
 48. Licence texts may match a runtime inventory row (section 5, "What
     a course never ships"). Proposed on 2026-12-21. The licensing
     recheck of that day found it safe. The owner confirmed it on
@@ -1955,3 +1990,19 @@ supplement source first (section 2, "Snapshot").
      proposal says no.
    - The recheck of 2026-12-21 found the exception safe and narrow
      enough, and agreed that `notice` rows stay refused.
+9. The place of the two safety warnings (decision 47, amended again on
+   2026-12-22). Not yet reviewed. Needed before the first course release
+   that carries the change.
+   - Is a closed block that starts with the warnings, plus the first-start
+     introduction, enough?
+   - Is it enough for a learner who does not see the introduction again? It
+     shows once in each browser, until the learner closes it. Someone else
+     who uses the same browser later does not see it. A learner who closed
+     it before this change saw it without the warnings, unless the course
+     raises its introduction version.
+   - Is it enough without scripts? The introduction needs scripts, and so
+     does the runtime. Without them the warnings are one step away, in the
+     block, which opens without scripts.
+   - Do any terms of the runtime's components ask for a notice of this kind
+     beside the control that starts it? The project's position is that none
+     do and that these are safety notes.

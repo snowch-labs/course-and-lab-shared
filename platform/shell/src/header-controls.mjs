@@ -1,6 +1,7 @@
 // Copyright © 2026 Christopher Snow.
 // Official Material Symbols Rounded SVGs © Google, Apache-2.0.
 // The accompanying header-controls.LICENSE.txt is bundled with this module.
+import { choiceGroup } from "./settings-choice.mjs";
 const symbols = {
   terminal: {
     viewBox: "0 -960 960 960",
@@ -194,23 +195,12 @@ function fillPanel(panel, text, theme) {
     document.getElementById(panel.getAttribute("aria-labelledby")) ??
     panel.querySelector("h1,h2");
   if (title) title.textContent = text.settings;
-  const group = document.createElement("fieldset");
-  group.id = "settings-theme";
-  const legend = document.createElement("legend");
-  legend.textContent = text.theme;
-  const list = document.createElement("div");
-  list.className = "settings-choices";
-  for (const choice of theme.choices) {
-    const label = document.createElement("label");
-    const input = document.createElement("input");
-    input.type = "radio";
-    input.name = "settings-theme";
-    input.value = choice;
-    input.addEventListener("change", () => theme.set(choice));
-    label.append(input, text.themes[choice]);
-    list.append(label);
-  }
-  group.append(legend, list);
+  const { element: group, show } = choiceGroup({
+    id: "settings-theme",
+    label: text.theme,
+    options: theme.choices.map((value) => ({ value, label: text.themes[value] })),
+    pick: theme.set,
+  });
   // The course's own handlers attach by the time the page has loaded.
   if (theme.late && document.readyState !== "complete") {
     group.disabled = true;
@@ -223,12 +213,7 @@ function fillPanel(panel, text, theme) {
   );
   panel.insertBefore(group, body ?? null);
   group.after(rows);
-  return () => {
-    const choice = theme.get();
-    for (const input of group.querySelectorAll("input"))
-      if (input.checked !== (input.value === choice))
-        input.checked = input.value === choice;
-  };
+  return () => show(theme.get());
 }
 /** One Settings control in the header, and its panel. The App status control and
  *  dialog become them; their handlers, storage and verified state stay native. */

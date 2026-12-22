@@ -295,6 +295,22 @@ test('the status is the first thing under the title, and part of the description
   assert.ok(size[0] > size[1], 'larger than the text under it');
 });
 
+for (const [width, height] of [[320, 568], [390, 844], [820, 1180]])
+  test(`the two safety warnings are in plain sight before the first program runs, ${width} by ${height} px`, {skip}, async t => {
+    const page = await open(t, {viewport: {width, height}}, {'fake-hold': 'start,run'});
+    await page.goto(await serve(t));
+    await page.click('#build');
+    await runtimeFrame(page).then(frame => frame.waitForFunction(() => holding() > 0));
+    assert.equal((await state(page)).phase, 'starting', 'nothing has run yet');
+    const seen = await page.evaluate(selector => {
+      const dialog = document.querySelector(selector), node = dialog.querySelector('#runner-intro-warnings'), box = node.getBoundingClientRect();
+      const at = document.elementFromPoint(box.left + box.width / 2, box.bottom - 4);
+      return {text: node.textContent, shown: box.top >= 0 && box.bottom <= innerHeight && node.contains(at), scrolled: dialog.scrollTop,
+        closed: Boolean(node.closest('details,[hidden]')), described: dialog.getAttribute('aria-describedby').split(' ').includes(node.id)};
+    }, intro);
+    assert.deepEqual(seen, {text: 'Use trusted code only. Keep secrets out of the guest.', shown: true, scrolled: 0, closed: false, described: true});
+  });
+
 test('Back to lesson works in every phase and leaves the build running', {skip}, async t => {
   for (const steps of [0, 1, 2]) {
     const page = await open(t, {}, {'fake-hold': 'start,run'});
@@ -587,6 +603,7 @@ test('a course can name a file in its options; without the option there is no li
   await page.goto(url + '?labels');
   assert.equal(await page.locator(intro + ' [data-intro-sources] a').first().textContent(), 'Notices for the demo system (frame.html)');
   await page.goto(url + '?plain');
+  assert.equal(await page.locator('#runner-intro-warnings').count(), 0, 'a course without a guest has no guest warnings');
   await page.waitForSelector('#code-runner-open');
   assert.equal(await page.locator(intro + ' details').count(), 0);
   const thrown = await page.evaluate(async () => {

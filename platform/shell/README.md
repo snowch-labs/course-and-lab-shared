@@ -21,6 +21,7 @@ Designs:
 | `src/config.mjs` | One configuration per course; storage names a configuration uses |
 | `src/backends.mjs` | Worker and machine backend factories |
 | `src/code-runner.mjs` | The environment manager |
+| `src/settings-choice.mjs`, `src/slow-build-offer.mjs` | A course's own choice in Settings, and the offer to switch after slow builds |
 | `src/code-runner-host.mjs` | Header control, runner panel, first-start introduction, recovery wiring |
 | `src/code-runner-settings.mjs` | Idle choices, preference keys, formatting |
 | `src/runtime-recovery.mjs` | The recovery dialog |
@@ -167,6 +168,14 @@ return {...result, outcome: result.expired ? 'timed-out' : result.status ? 'prog
   the panel shows no run time for it. The lesson still gets the whole reply.
 - `replyOutcomes` in `src/code-runner.mjs` lists the values.
 
+**The two safety warnings.** With `sources`, the introduction also says "Use
+trusted code only. Keep secrets out of the guest.", right under the status line.
+Translate it with `text.introWarnings`. Do not remove it. A learner who closed an
+earlier introduction does not see a new one, so raise `introVersion` in the
+course release that takes this version of the shell. The page keeps the two
+warnings as static text at the start of its source block's content
+([contract](../../docs/design/runtime-release-contract.md#its-own-html)).
+
 **Source and licences.** Pass `sources: true` to show the links of the page's
 `#source-and-licences` block in the dialog, in one line that is closed by
 default. `sources: {block, labels}` names another block, or gives labels by
@@ -223,9 +232,9 @@ and the offline recovery page reads the same key.
   needs no change.
 - **The offline copy.** Its status shows as the badge and in the control's name.
   The words are in `text.states`.
-- **A row of the course's own.** Add it to `#settings-course-rows` after
-  mounting. The place is between the theme and the offline copy, and takes no
-  room while it is empty.
+- **A choice of the course's own.** Use `mountSettingsChoice`, below. The place
+  is between the theme and the offline copy, and takes no room while it is
+  empty.
 - **Without App status.** A course that passes `themeKey`, or has a theme
   control in its header, gets the gear and a panel that holds the theme.
 
@@ -243,6 +252,64 @@ A course written for the separate Offline and Theme controls still works:
 `buildOffline` puts the button before `insertBefore`, which is still the old
 theme button by default. The demo uses a `<!-- settings -->` comment. The build
 warns if no page has the text.
+
+#### A course's own choice
+
+`mountSettingsChoice` adds a labelled group of choices to the panel. Call it
+after `mountHeaderControls`, on every page that has the panel. The course stores
+the choice and acts on it. The shell stores nothing.
+
+```js
+const row = mountSettingsChoice({
+  id: 'compiler',
+  label: 'Compiler',
+  options: [
+    {value: 'gcc', label: 'GCC', description: 'The usual choice. Gives more warnings.'},
+    {value: 'tinycc', label: 'TinyCC', description: 'Faster builds, fewer warnings.'},
+  ],
+  value: chosenCompiler(),
+  onChange: value => chooseCompiler(value),
+  note: 'GCC 12.2 and TinyCC build your programs.',
+});
+```
+
+- `onChange` runs for each choice the learner makes, at once. If it returns
+  `false`, the choice was not kept: the group goes back and says so.
+- `row.set(value)` shows a change made elsewhere, for example in another tab.
+  It does not call `onChange`.
+- `row.note(text)` changes the line under the group. Use it to say "This
+  lesson always uses GCC." The setting stays as it is. The course picks the
+  compiler for each build, so such a lesson must build with GCC whatever the
+  setting says.
+
+#### The offer after slow builds
+
+`mountSlowBuildOffer` shows one notice under Output after three slow builds in a
+row, with Switch and Not now. It needs `app-status.css`.
+
+```js
+const slow = mountSlowBuildOffer({
+  appId: 'my-course',
+  after: () => document.querySelector('#output'),
+  available: () => tinyccReady() && chosenCompiler() === 'gcc' && !lessonNeedsGcc(),
+  onSwitch: () => { chooseCompiler('tinycc'); row.set('tinycc'); },
+});
+// After each build that used GCC:
+slow.built(buildMs);
+```
+
+- Report the time of the build alone: from the moment the compiler starts to
+  the moment it ends. Leave out the start of Linux, the wait for it and the
+  program's own run. The shell cannot tell these apart, so the course measures.
+- A build is slow from `slowMs`, 8000 by default. `inARow` is 3 by default. A
+  quicker build starts the count again.
+- `available()` is asked when the offer would show. Return `false` when the
+  faster compiler is missing or in use, or the lesson needs the other one.
+- Not now is kept in this browser under `<appId>:slow-build-offer`, and the
+  offer never shows again. The learner can still switch in Settings.
+- The notice is announced politely and does not move the focus. While an offer
+  to save for offline use is open, it waits for a later build.
+- If `onSwitch` returns `false`, the notice says that nothing changed.
 
 ## Backends
 

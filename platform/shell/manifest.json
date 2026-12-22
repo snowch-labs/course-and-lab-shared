@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "37820357dbf9f897310b65417de937ad512e8e2698e6cbb6bfa78d68a1a05bf0",
+      "sha256": "ec8d2eae7a2e6bdbf5b7d8cd31396ad560ebfab46ed8ba6f0106ec1c5ca8b626",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -57,7 +57,7 @@
     "demo/build.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "7c432f898ed154392c38debf45bbbe8106aed79be678bff02b9f541c2be8e1d8",
+      "sha256": "6bf6b89bb98c47dad035ecc8a1cdac11be28c4b7145d70108c2b80ceebd45bca",
       "how": "NEW: builds the demo as a release."
     },
     "demo/demo-runtime.json": {
@@ -111,7 +111,7 @@
     "package.json": {
       "kind": "new",
       "source": null,
-      "sha256": "d580360e43eb781c40f40395f9117d5b7d69dd93edfb5672a3210ffecf12a8d7",
+      "sha256": "c717a46341c9cd955f3025137a133a865a81a8102406c43fc05e1caa6d39383b",
       "how": "Package metadata for @lab-platform/shell 0.1.0; no dependencies."
     },
     "presets/cuda-python-lab.mjs": {
@@ -129,7 +129,7 @@
     "src/app-status.css": {
       "kind": "extracted",
       "source": "src/app-status.css",
-      "sha256": "1348b566f648d0d9e57ea890523abd42c5dff9cca9466d45775fc43475fbe3f8",
+      "sha256": "606bdbbd466d51c4809a1f37754898638eee61f7c6c1f0965b85e79458cf593d",
       "sourceSha256": "f7cb1f9dc5b33bda9f4cdb48464fb3d23921838cfe9a3f79a0f03b63d2925386",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -159,7 +159,7 @@
     "src/code-runner-host.mjs": {
       "kind": "extracted",
       "source": "src/code-runner-host.mjs",
-      "sha256": "7f5faf63f1a63ac1152457f6ad8ba07236a3d236bc637c96803aef70cfc0cc3c",
+      "sha256": "5f8e645255cae7ee1a12a8d24e7b38d9e449c0fad1a6e79b45d45962e57e9b79",
       "sourceSha256": "794f9cf8e7fd180f0212beabe254ce3d357e024b862ad2fbeee235882b5fda14",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -177,7 +177,7 @@
     "src/code-runner.css": {
       "kind": "extracted",
       "source": "src/code-runner.css",
-      "sha256": "864671730b40c4ac094c5936162dd00456a710b655972b716afa985326d2f9d2",
+      "sha256": "1689411e1c9402e5695458d53cc9366fa77e81eb24edd7165d3c7a0a01a558a1",
       "sourceSha256": "0ede553128771602a3d00de37cd5588073ba5cde5fab33163a226e3c382e8ef0",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -222,7 +222,7 @@
     "src/header-controls.mjs": {
       "kind": "extracted",
       "source": "src/header-controls.mjs",
-      "sha256": "e2c8f84cd977413493fdcd63b119afd1c48f7e9e259bed36fde9c4cd6f4fa60e",
+      "sha256": "77057add76af7b2f30a93a02a2c6ee67c57651f23f6de1655afb5ffd5eaa25a8",
       "sourceSha256": "dc5ee90140da14e6fed3b02ed92b9d8ad43fb808732339f4a2c8a6959a034ead",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -333,6 +333,18 @@
       "identicalAtMainHead": true,
       "how": "Reads SHELL_CONFIG (prepended by build-offline.mjs) for the app id, app name, download-ID prefix, URL parameters and recovery page; no other behaviour change."
     },
+    "src/settings-choice.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "2664f5b647c1d4e91ef974aa898a6442486c9896f33b06c9c95d08a0b965f2eb",
+      "how": "NEW: a labelled choice in the Settings panel; the theme group uses it, and a course adds its own."
+    },
+    "src/slow-build-offer.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "ecdc4b8c78376be23eb0e006fb0f5fa2263f7fa2ee116c0ae390495fc10ebdcc",
+      "how": "NEW: after slow builds in a row, one offer to switch to a faster compiler."
+    },
     "src/terminal.css": {
       "kind": "new",
       "source": null,
@@ -369,7 +381,7 @@
     "tests/fixtures/runtime-real/index.html": {
       "kind": "new",
       "source": null,
-      "sha256": "fbcb4ddd2726fe801b0652c245cff3b0d49b19f52a44ce4440a09357a2d8163f",
+      "sha256": "84e07a52339b405b4f9368c76343c1234366096187e11b5fe87c6959d268e8e8",
       "how": "NEW: test course page for the real runtime-linux v0.2.0-rc.1 frame, with its source block."
     },
     "tests/fixtures/runtime-real/page.mjs": {
@@ -393,13 +405,13 @@
     "tests/fixtures/runtime/index.html": {
       "kind": "new",
       "source": null,
-      "sha256": "b03073b666dfafa34ea72d1702441b2892d8562ecdfbc7f47ab3f64cfbd06d64",
+      "sha256": "ba5e6c1d20c3cdca3b46b4e3170745b323cdcdbe3e750a0d40d008e0eadbed93",
       "how": "NEW: test course page on a runtime frame."
     },
     "tests/fixtures/runtime/page.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "a4433f1f13c4807e208560f485af86b125bd7082e924f0941f4016d828f626fa",
+      "sha256": "3fe0c153f36a33c31b420818b821b4e72b56fc30dbc4dc462bf39ab2b2cac176",
       "how": "NEW: test course wiring for the runtime frame."
     },
     "tests/fixtures/runtime/runtime-demo/v0.0.1/frame.html": {
@@ -423,7 +435,7 @@
     "tests/header-and-intro.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "ccc0645de404904f355a55809136be2d3c4abadeb66f436515c90dfa600bfa3e",
+      "sha256": "c0911d93036541126694644b1f1c3fa2a3cd0885efed972c291d3a7995baa313",
       "how": "NEW: browser tests of the one-row header and the first-start introduction (phases, failure, source links) on the runtime fixture."
     },
     "tests/header-controls.cjs": {
@@ -483,7 +495,7 @@
     "tests/settings.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "34537947aad45e4879ed861b2aea6e5a7b8f62dcf0fa022b2f9fe163ebb0e62a",
+      "sha256": "8bde0b829a2fc5b036d681481bf020ac450d5813829f5b8e04006dd2b41909ae",
       "how": "NEW: the Settings control and its panel on the runtime fixture: theme choices and what they store, badge and name, a course row, unmigrated courses, widths, and the runner panel focus."
     }
   }
