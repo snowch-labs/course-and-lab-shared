@@ -2694,3 +2694,11 @@ It is careful reading, not a legal opinion.
   public. The runtime release may come first.
 
 **Pending.** A licensing check of the wording changed after `6be9693`.
+
+**Also on this branch, outside licensing.** The owner decided on 2026-12-22 that a
+course whose runtime starts fast on a phone may start a fresh machine on each
+lesson page (rule SE-31, with SE-8, SE-28, CDG-37 and CDG-66 reworded). The limits,
+2 seconds until ready and 3 seconds until the first result, are proposed with
+this text. `runtime-riscv` starts in 0.3 to 0.5 seconds on a build machine. No
+phone has been measured yet. This part changes no file, source or notice that is
+shipped, so it needs no licensing review.

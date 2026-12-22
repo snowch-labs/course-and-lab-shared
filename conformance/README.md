@@ -129,6 +129,10 @@ guidance at the time. Changes from the audit:
 - CDG-87 records the owner's exception of 2026-12-22 for a course that
   teaches another processor (contract decision 52). SE-1, CDG-38,
   CDG-39, RP-1, MIG-4 and PLT-2 were reworded with it.
+- SE-31 records the owner's decision of 2026-12-22 that a course whose
+  runtime starts fast on a phone may start a fresh machine on each lesson
+  page. SE-8, SE-28, CDG-37 and CDG-66 were reworded with it. Slow
+  runtimes keep the rule as it was.
 
 ## What the check does
 

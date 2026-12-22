@@ -172,7 +172,10 @@ is a design rule about what is on screen, not a word or length limit.
   single build, two known limits remain: leaving a lesson while a build
   is running, or while a program is running, may stop the runtime. These
   are limits to remove, not permissions. Work and progress must still be
-  kept in both cases.
+  kept in both cases. One exception: a course whose runtime
+  [starts fast on a phone](shared-environment-design.md#exception-a-runtime-that-starts-fast-on-a-phone)
+  may start a fresh machine on each lesson page, within the limits given
+  there. It keeps work and progress all the same.
 - **Each lesson opens from a plain link.** A lesson's address is an
   ordinary link, so it opens in a new tab and from the saved offline
   copy, as well as by the course's own navigation.
@@ -719,7 +722,9 @@ Optional environment choices are justified only when comparing environments
 teaches the current concept; they must not replace the normal Run action.
 
 Start the execution environment on first use and share it across lessons in
-the reading window; the environment never owns saved work. The
+the reading window; the environment never owns saved work. A runtime that
+[starts fast on a phone](shared-environment-design.md#exception-a-runtime-that-starts-fast-on-a-phone)
+may instead start on each lesson page. The
 [shared environment design](shared-environment-design.md) gives the
 lifecycle, reuse, idle release and resource-reporting rules.
 
