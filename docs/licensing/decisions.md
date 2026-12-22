@@ -624,8 +624,8 @@ first.
 
 **Status on 2026-12-22: approved to prepare. No file has been removed.**
 These are shared releases, `v0.1.0-rc.N`. The owner decided on
-2026-12-21 that rc.6, rc.7, rc.8 and rc.12 come down once the C Foundry course works on
-`runtime-linux`, with no waiting period
+2026-12-21 that rc.6, rc.7, rc.8 and rc.12 come down once the C Foundry
+course works on `runtime-linux`, with no waiting period
 ([contract decision 50](../design/runtime-release-contract.md#decided)).
 The course went live on `runtime-linux-v0.2.0-rc.1` on 2026-12-22. The
 owner confirmed it on a tablet and a phone that day, knowing that the
@@ -662,9 +662,9 @@ These stay:
 
 The owner decided two points on 2026-12-22:
 
-- **Source.** The bundles come down and the release source stays. The plan of 2026-12-21
-  said "binaries and source together", and contract decision 50 has been
-  corrected. The rule above says source is never
+- **Source.** The bundles come down and the release source stays. The
+  plan of 2026-12-21 said "binaries and source together", and contract
+  decision 50 has been corrected. The rule above says source is never
   deleted, and `AGENTS.md` allows one exception, an incident. The review
   of PR #36, which would have removed both together, returned a hold for
   several reasons. It found that the licence texts themselves do not
