@@ -31,6 +31,7 @@ export const defaultRuntimeText = {
   reading: 'Checking which Linux files are on this device…',
   unread: 'The Linux files on this device could not be read.',
   sizeUnknown: 'The download size could not be read, so saving is off.',
+  sizeMissing: 'This course does not say how large the download is, so saving is off.',
   siteReading: 'Checking whether this version can be saved…',
   siteUnread: 'The site did not say whether this version can still be saved, so saving is off.',
   siteUnreachable: 'The site could not be reached, so saving is off.',
@@ -429,6 +430,11 @@ aria-describedby="runtime-size runtime-save-note">${escape(text.save)}</button>
     const plan = savePlan(usage, names);
     return plan && faulty ? {...plan, missing: plan.bytes, upTo: true} : plan;
   }
+  // A frame that reports no sizes, on a page that gives none: only the
+  // course's author can put that right, so the learner gets no Try again.
+  const unsized = () => state.read === 'ok' && !state.capabilities.keep && bytes === null;
+  const sizeNote = () => unsized() ? text.sizeMissing : text.sizeUnknown;
+  let warned = false;
   const savable = () => state.read === 'ok' && state.site === 'ok' && !state.warning;
   // Turn a control off without losing the keyboard's place: a focused control
   // stays focusable and says it is off, until the focus leaves it.
@@ -462,11 +468,11 @@ aria-describedby="runtime-size runtime-save-note">${escape(text.save)}</button>
       : planned.missing === 0 ? text.sizeNone : planned.upTo ? text.sizeUpTo(planned.missing)
         : planned.missing >= planned.bytes ? text.size(planned.bytes) : text.sizeMore(planned.missing));
     const siteNote = {reading: text.siteReading, unreachable: text.siteUnreachable}[state.site] ?? text.siteUnread;
-    const note = !ready || state.warning || done ? '' : !planned ? text.sizeUnknown : state.site === 'ok' ? '' : siteNote;
+    const note = !ready || state.warning || done ? '' : !planned ? sizeNote() : state.site === 'ok' ? '' : siteNote;
     write($('runtime-save-note'), note);
     $('runtime-save-note').hidden = !note;
     $('runtime-retry').hidden = state.busy || !(state.read === 'failed' ? state.readError === text.unread
-      : Boolean(note) && state.site !== 'reading');
+      : Boolean(note) && !unsized() && state.site !== 'reading');
     const kept = state.usage?.kept.files ?? 0, keptOnly = state.saved === 'none';
     $('runtime-verify').hidden = $('runtime-remove').hidden = !ready || keptOnly && kept === 0;
     write($('runtime-verify'), keptOnly ? text.verifyKept : text.verify);
@@ -612,6 +618,11 @@ aria-describedby="runtime-size runtime-save-note">${escape(text.save)}</button>
     state.usage = usage;
     state.saved = shown(saved);
     state.read = 'ok';
+    if (unsized() && !warned) {
+      warned = true;
+      console.warn('mountRuntimeOffline: this runtime version reports no sizes, so saving is off. ' +
+        'Pass bytes, the sum of the sizes in its offline-manifest.json.');
+    }
   }
   function unread(message) {
     state.read = 'failed';
@@ -686,7 +697,7 @@ aria-describedby="runtime-size runtime-save-note">${escape(text.save)}</button>
     if (state.busy) return {...outcome, message: text.saveBusy};
     if (!agreed || !savable()) {
       outcome.message = state.warning ? state.warning.text + ' ' + text.status.noSave
-        : !agreed ? text.sizeUnknown : state.site === 'unreachable' ? text.siteUnreachable : text.siteUnread;
+        : !agreed ? sizeNote() : state.site === 'unreachable' ? text.siteUnreachable : text.siteUnread;
       return outcome;
     }
     state.busy = true;

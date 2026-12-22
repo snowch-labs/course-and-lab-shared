@@ -35,7 +35,8 @@ function usage() {
   const chosen = state.chosen;
   const has = name => chosen === 'all' || Array.isArray(chosen) && (name === 'core' || chosen.includes(name));
   const coreKept = has('core') && saved() === 'complete' ? coreBytes : Math.min(state.kept, coreBytes);
-  const gdbKept = has('gdb') && saved() === 'complete' ? gdbBytes : 0;
+  // gdbKept in the state: its files are here from visits, never asked for.
+  const gdbKept = has('gdb') && saved() === 'complete' || state.gdbKept ? gdbBytes : 0;
   return {version: 'v0.0.1', saved: saved(), keep: state.keep, chosen,
     kept: {files: coreKept + gdbKept ? 300 : 0, bytes: coreKept + gdbKept}, total: {files: 900, bytes: coreBytes + gdbBytes},
     sets: {core: {title: 'Linux with GCC', files: 600, bytes: coreBytes, kept: {files: 1, bytes: coreKept}, saved: coreKept === coreBytes},

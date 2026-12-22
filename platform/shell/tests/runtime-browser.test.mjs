@@ -281,6 +281,21 @@ test('the runtime panel escapes its text, needs its source items, and shows what
     return [fake.calls.filter(cmd => ['stop', 'remove'].includes(cmd)), titled.fake.setTitles];
   }), [['stop', 'remove'], {core: 'Title 1', gdb: 'Title 2'}]);
 
+  // A frame that reports no sizes, on a page that gives none: Save is off,
+  // with no Try again that could not help, and the author is told once.
+  assert.deepEqual(await page.evaluate(async () => {
+    const warnings = [], warn = console.warn;
+    console.warn = (...args) => warnings.push(args.join(' '));
+    const {api, fake} = harness.mount('unsized', {bytes: null});
+    const $ = id => api.section.querySelector('#' + id);
+    await api.refresh();
+    await api.refresh();
+    await api.save();
+    console.warn = warn;
+    return [$('runtime-save').disabled, $('runtime-retry').hidden, $('runtime-size').textContent, $('runtime-save-note').textContent,
+      fake.calls.includes('save'), warnings.length, /Pass bytes/.test(warnings[0])];
+  }), [true, true, '', 'This course does not say how large the download is, so saving is off.', false, 1, true]);
+
   // A save or a check that fails does not say that Linux stopped.
   assert.deepEqual(await page.evaluate(async () => {
     const {api} = harness.mount('fails', {runtime: {fails: ['save', 'verify']}});
@@ -810,6 +825,13 @@ test('an add-on that is here is not offered', {skip}, async t => {
   await page.waitForFunction(() => runtimeTest.debugReady === true);
   await page.waitForTimeout(500); // An offer follows the answer.
   assert.equal(await page.locator('.runtime-offer').count(), 0);
+  // Files only kept from visits work offline too (save rule 12).
+  const kept = await keepPage(t, {'fake-keep-state': JSON.stringify({gdbKept: true})});
+  await kept.click('#debug');
+  await kept.waitForFunction(() => runtimeTest.debugReady === true);
+  await kept.waitForTimeout(500);
+  assert.equal(await kept.evaluate(() => runtimeTest.offline.state.usage.sets.find(set => set.name === 'gdb').saved), false);
+  assert.equal(await kept.locator('.runtime-offer').count(), 0, 'kept, not saved');
   const other = await keepPage(t);
   await other.evaluate(() => localStorage.setItem('runtime-test:runtime:set-offered:gdb', 'true'));
   await other.click('#debug');

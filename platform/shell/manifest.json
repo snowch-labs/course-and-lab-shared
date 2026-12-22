@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "4cf1c81207415fb1458bbd79653741eb2ed7f2cd4be872059ec8b476f146cb15",
+      "sha256": "8947948dcd0fc6447fc4cf605876b16497112d68eab83336c5718afe4a8d960e",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -303,7 +303,7 @@
     "src/runtime-offline.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "43cfbc52261f05e628a03634ed8763eea939bf143acd5ed3b14bcbecb73138de",
+      "sha256": "c6acb4e7d6bae5d9e2df81a2e35d2b90b83e1137906eb4e796ca3e6d6fd3ac3f",
       "how": "NEW: the pinned runtime’s section in App status: save through the frame with header progress, check, remove after a warning, source items beside Save, status warnings."
     },
     "src/runtime-recovery.css": {
@@ -411,7 +411,7 @@
     "tests/fixtures/runtime/runtime-demo/v0.0.1/frame.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "5478a5c4d88eb9bb04b90427d7b7d4cdeeef5b286ea848b9332b1ca1ae53761b",
+      "sha256": "9769bd36b349a0361fb17aa075c6fb52b6a0516387526b18747d862730cd02dc",
       "how": "NEW: fake runtime frame that speaks the frame protocol without a guest."
     },
     "tests/fixtures/runtime/runtime.json": {
@@ -459,7 +459,7 @@
     "tests/runtime-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "681fb1b5eaa279642b1698b7a8b89cd75a5865578c078c4b026bae526bdb2c40",
+      "sha256": "7cc830efe3abaeaf79b201b2b957196b61015313006677fc6d596b33caab3117",
       "how": "NEW: browser journeys for a two-lesson course on a fake runtime frame."
     },
     "tests/runtime-frame.test.mjs": {

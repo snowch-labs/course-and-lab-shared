@@ -280,7 +280,8 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   `stop`, then `remove`, then the course's `course.remove()`. A running Linux
   would otherwise keep the files it reads next again.
 - A save downloads only what the learner saw and agreed to. A frame that
-  reports no sizes (rc.1) needs `bytes`; without it Save stays off. The click reads
+  reports no sizes (rc.1) needs `bytes`. Without it Save stays off, and a console warning tells the
+  course's author. The click reads
   the size again and sends nothing if it has grown. An interrupted save
   resumes at the next visit for the sets and size remembered in localStorage
   under `<appId>:runtime:saving`, and not at all without them. An offer whose
