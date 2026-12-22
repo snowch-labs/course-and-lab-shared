@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# A fake gh for tests. Reads fixtures from $FAKE_FIXTURES, logs every call to $FAKE_LOG.
+[ "$1" = api ] || { echo "fake gh: unsupported $*" >&2; exit 1; }
+shift; method=GET
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -X) method="$2"; shift 2 ;;
+    --input) cat >/dev/null; shift 2 ;;
+    *) path="$1"; shift ;;
+  esac
+done
+echo "$method $path" >> "$FAKE_LOG"
+f="$FAKE_FIXTURES/$(tr '/?=&' '____' <<<"$path").json"
+if [ "$method" != GET ]; then echo '{}'; exit 0; fi
+if [ -f "$f" ]; then cat "$f"; exit 0; fi
+echo '{"message":"Not Found"}'; echo "gh: Not Found (HTTP 404)" >&2; exit 1
