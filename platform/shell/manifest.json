@@ -435,7 +435,7 @@
     "tests/header-and-intro.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "2ae194c440e4dd99e8af933632bfc40b86ba7fffbe6d8d94c1cd66470cd6a0bf",
+      "sha256": "26c85851e9ff770b40395e99660cf7baf536d94d6b019de345d4aa722252580a",
       "how": "NEW: browser tests of the one-row header and the first-start introduction (phases, failure, source links) on the runtime fixture."
     },
     "tests/header-controls.cjs": {

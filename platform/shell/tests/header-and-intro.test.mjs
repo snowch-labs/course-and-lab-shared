@@ -628,6 +628,8 @@ test('the warnings are in view when the introduction opens, at any text size, an
     assert.ok(opened.lines > 0 && opened.seen === opened.lines, detail);
     assert.equal(opened.wide, 0, detail);
     if (scale === 100) assert.doesNotMatch(opened.order, /compact|first/, detail);
+    // The status comes first wherever both fit once the space has given way.
+    if (width >= 390) assert.doesNotMatch(opened.order, /first/, detail);
     assert.equal(parseFloat(opened.size), 16 * scale / 100, detail);
     // A shorter or longer status neither covers them nor changes the order.
     for (const words of ['Done.', 'Linux is starting. ' + 'It is still loading its files. '.repeat(3), 'Building your program…']) {
