@@ -648,32 +648,32 @@ first.
 
 ### Retirement of rc.6 to rc.12
 
-**Status on 2026-12-22: approved to prepare. No file has been removed.**
+**Status: done on 2026-12-22. The owner removed all seven offline bundles.**
 These are shared releases, `v0.1.0-rc.N`. The owner decided on
-2026-12-21 that rc.6, rc.7, rc.8 and rc.12 come down once the C Foundry
+2026-12-21 that rc.6, rc.7, rc.8 and rc.12 would come down once the C Foundry
 course works on `runtime-linux`, with no waiting period
 ([contract decision 50](../design/runtime-release-contract.md#decided)).
 The course went live on `runtime-linux-v0.2.0-rc.1` on 2026-12-22. The
 owner confirmed it on a tablet and a phone that day, knowing that the
 retirement removes the way back to the old site.
 
-The hosted copies are files on GitHub releases. This repository's Pages
+The hosted copies were files on GitHub releases. This repository's Pages
 site serves only the rc.4 runtime. The C Foundry site stopped serving
 rc.12 when the switched course replaced it.
 
-These seven offline bundles come down, 7,679,610,880 bytes in all. The
-owner added rc.9, rc.10 and rc.11 on 2026-12-22. The file is
+These seven offline bundles came down, 7,679,610,880 bytes in all. The
+owner added rc.9, rc.10 and rc.11 on 2026-12-22. The file was
 `c-foundry-offline.tar` on each release:
 
 | Release | Bytes | SHA-256 | Removed on |
 | --- | --- | --- | --- |
-| `v0.1.0-rc.6` | 1,096,796,160 | `8f81afd21f98acd9362fb1757c295f6ba5ca00f5aa047a59e8f8d2976f559eb6` | waiting for the owner |
-| `v0.1.0-rc.7` | 1,096,826,880 | `608aed428bdddeb25cdb97ae2c9f0d492e3241b5e034033a4d6e5e0775609a1d` | waiting for the owner |
-| `v0.1.0-rc.8` | 1,096,826,880 | `494e935b50befd4eac43e4a1a8cb1e68c80d863b8e1f2cfd90626d41b9212cd0` | waiting for the owner |
-| `v0.1.0-rc.9` | 1,097,041,920 | `31ca086be74a3c8440e5481bc712f21777e3638f28602939b269d4d070e7718c` | waiting for the owner |
-| `v0.1.0-rc.10` | 1,097,328,640 | `3d25993b07856f1f9917b4ed84e36ec27c66af64e081a7748c3683f553424935` | waiting for the owner |
-| `v0.1.0-rc.11` | 1,097,318,400 | `230919ec26482a9ad74a997a33d763ab230556267002a70cb6baf3bb604e8904` | waiting for the owner |
-| `v0.1.0-rc.12` | 1,097,472,000 | `5c55a0d9f9f564dd61da48c1850ed4d89bf35285d9349b9e639520c3e83e1553` | waiting for the owner |
+| `v0.1.0-rc.6` | 1,096,796,160 | `8f81afd21f98acd9362fb1757c295f6ba5ca00f5aa047a59e8f8d2976f559eb6` | 2026-12-22 |
+| `v0.1.0-rc.7` | 1,096,826,880 | `608aed428bdddeb25cdb97ae2c9f0d492e3241b5e034033a4d6e5e0775609a1d` | 2026-12-22 |
+| `v0.1.0-rc.8` | 1,096,826,880 | `494e935b50befd4eac43e4a1a8cb1e68c80d863b8e1f2cfd90626d41b9212cd0` | 2026-12-22 |
+| `v0.1.0-rc.9` | 1,097,041,920 | `31ca086be74a3c8440e5481bc712f21777e3638f28602939b269d4d070e7718c` | 2026-12-22 |
+| `v0.1.0-rc.10` | 1,097,328,640 | `3d25993b07856f1f9917b4ed84e36ec27c66af64e081a7748c3683f553424935` | 2026-12-22 |
+| `v0.1.0-rc.11` | 1,097,318,400 | `230919ec26482a9ad74a997a33d763ab230556267002a70cb6baf3bb604e8904` | 2026-12-22 |
+| `v0.1.0-rc.12` | 1,097,472,000 | `5c55a0d9f9f564dd61da48c1850ed4d89bf35285d9349b9e639520c3e83e1553` | 2026-12-22 |
 
 These stay:
 
@@ -697,45 +697,69 @@ The owner decided two points on 2026-12-22:
   require keeping a version once its binaries are withdrawn everywhere.
   It also found that a later request for source could then not be met.
 - **rc.9, rc.10 and rc.11.** The plan of 2026-12-21 did not name them.
-  They are superseded too, so their bundles come down in the same step
+  They were superseded too, so their bundles came down in the same step
   and their source stays.
 
 The design spike
 [C Foundry #17](https://github.com/snowch-labs/c-foundry/pull/17), closed
 without merging on 2026-12-22, also downloaded the rc.9 bundle. Its
-checks would fail if someone ran them again. No workflow on a main branch downloads rc.9, rc.10 or rc.11.
+checks would fail if someone ran them again. No workflow on a main branch
+downloaded rc.9, rc.10 or rc.11.
 
-**What remains owed after the bundles come down.** The project makes no
+**What remains owed now that the bundles are down.** The project makes no
 written offer ([above](#runtime-releases)). Its own records leave three
 duties: keep the release source, which is a practice and adds no promise
 beyond the licences; keep the rc.1 and rc.2 corrections; and keep the
 rc.4 operator commitment in
 [source-distribution.md](source-distribution.md#operator-commitment-and-evidence).
-The rc.4 source also answers for binaries still served. The reporting route stays open to earlier
-recipients. The published notes of rc.6 and rc.7 invite people to
+The rc.4 source also answers for binaries still served. rc.4 is not
+retired. Its served source must still be checked every week
+([rc.4 delivery](rc4-offline.md)). On 2026-12-22 no workflow ran that
+check, so it is still to be set up. The reporting route stays open to
+earlier recipients. The published notes of rc.6 and rc.7 invite people to
 "request source", with no time limit. While the source files stay
 public, the project can meet such a request. Whether such an invitation
 binds the project is a question the review of PR #36 left for qualified
 advice. This restates the project's records. It is not a legal opinion.
 
-Before the owner removes a file:
+Checked before the removal:
 
-- C Foundry's `main` can no longer deploy a shared release.
-- An independent licensing review has checked this retirement. One did on
+- C Foundry's `main` could no longer deploy a shared release.
+- An independent licensing review had checked this retirement. One did on
   2026-12-22 ([review history](review-history.md)). It recommended
   adding rc.9, rc.10 and rc.11. A recheck the same day read the text that
   adds them and found it safe to proceed. Both were automated and are not
   a legal opinion.
-- Just before the removal, each release's `c-foundry-source.tar` still
-  downloads anonymously with the right size, and with the SHA-256 in its
-  release notes.
+- At 10:57 UTC on 2026-12-22 each release's `c-foundry-source.tar`
+  downloaded anonymously, with the SHA-256 in its release notes.
 
-In the same edit that removes a bundle, the owner adds a line at the top
-of that release's notes: it is retired, the bundle link no longer works
-and the source stays. This is how a release is marked retired.
+The owner used a script. For each release it checked the source first,
+removed the bundle only if it had the expected size, added the retired
+line and then checked the links. The line is at the top of each
+release's notes: it is retired, the bundle link no longer works and the
+source stays. This is how a release is marked retired.
 
-After it, record the dates in the table and check that each bundle link
-answers 404 and each source link still works.
+Checked after the removal, at 11:15 UTC on 2026-12-22, without signing
+in for the links:
+
+- Each bundle link answers 404.
+- Each source link answers with the right size. GitHub lists the same
+  SHA-256 for each file as before:
+
+| Release | `c-foundry-source.tar`, bytes | SHA-256 |
+| --- | --- | --- |
+| `v0.1.0-rc.6` | 792,360,960 | `136db836e44d3725e116380ac67da343e31785755ff3428015a96a10e7d8d54f` |
+| `v0.1.0-rc.7` | 792,381,440 | `ba7d605f73ba21cbc1ecf434a991b4da5f57c241178b1fbaf9741b18e8f660c0` |
+| `v0.1.0-rc.8` | 792,381,440 | `2767425303c3f1ab08cd90fb9e96ce84110dac8212b2dd333b589b9ad4b16a18` |
+| `v0.1.0-rc.9` | 792,504,320 | `e3a1519c4f31d6a33f22c20cfad85c4779d950d9340f9394d1afc7164db407ed` |
+| `v0.1.0-rc.10` | 792,657,920 | `f72b95269b06024c825dede1affcde1dd7a375c7a300240332e0589aec9a71a6` |
+| `v0.1.0-rc.11` | 792,657,920 | `4d49279d719599417261a0597040ab0f5eef54966353a7cf94f0e4aaf4819096` |
+| `v0.1.0-rc.12` | 792,739,840 | `d9baa3a7a55fdad6102e274399b0991803640bd7668b11d0a0b82f381e13bdff` |
+
+- Each release lists only `c-foundry-source.tar`.
+- Each release's notes begin with the retired line.
+- The two rc.4 release files are still there, with the same sizes and
+  SHA-256.
 
 ## Downstream delivery of unchanged rc.4
 

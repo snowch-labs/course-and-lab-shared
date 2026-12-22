@@ -2518,6 +2518,36 @@ recheck on 2026-12-22 found no fault left that had to be fixed.
 **Not tested.** Firefox, Safari, a real phone, a screen reader, the live
 Pages site, and a real course using the new offers.
 
+## 2026-12-22 · Offline bundles of shared rc.6 to rc.12 removed
+
+**What changed.** The owner removed `c-foundry-offline.tar` from the
+seven shared releases `v0.1.0-rc.6` to `v0.1.0-rc.12`, 7,679,610,880
+bytes, and marked each one retired. The
+[decisions](decisions.md#retirement-of-rc6-to-rc12) hold the dates, sizes
+and digests. This completes the entry "Retirement of shared rc.6 to rc.12
+prepared" above.
+
+**Checked before.** At 10:57 UTC each release's `c-foundry-source.tar`
+downloaded in full without signing in, and its SHA-256 matched the
+release notes. The owner's script checked the source again before it
+removed each bundle, and removed a bundle only at the expected size.
+
+**Checked after.** At 11:15 UTC each bundle link answered 404. Each source
+link answered with the right size, and GitHub listed the same SHA-256 as
+before. Each release listed only its source file, and its notes began
+with the retired line. The source files were not downloaded in full again
+after the removal.
+
+**What continues.** The seven source files, the tags and the release
+notes stay. rc.4 is not retired: its release files, and its runtime and
+source on shared Pages, stay. The weekly check of the served rc.4 source
+is still required. No workflow ran it on 2026-12-22, so it is still to be
+set up.
+
+**Licensing effect.** This carries out the retirement that the review and
+recheck of 2026-12-22 found safe to proceed. No licensing review was run
+for this entry. It is not a legal opinion.
+
 ## 2026-12-22 · Shared shell: source links in the first-start introduction become one closed line
 
 **What changed.** The dialog "Code runs on your device" can now carry the

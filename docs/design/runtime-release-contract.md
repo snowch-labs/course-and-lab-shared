@@ -1843,8 +1843,11 @@ Later on 2026-12-21 the owner decided:
       `runtime-linux-v0.2.0-rc.1`. The owner confirmed the same day that
       it works on a tablet and a phone, so the condition above is met.
       This takes nothing down by itself.
-    - A licensing check and the list of what comes down are owed before
-      anything is taken down.
+    - A licensing check and the list of what comes down were owed before
+      anything was taken down. Both were done on 2026-12-22.
+    - Done on 2026-12-22: the owner removed the seven offline bundles of
+      RC.6 to RC.12 and marked the releases retired. The source files
+      stay, and so does RC.4.
     - The runtime build, capture and release code stays here until
       `runtime-linux` no longer depends on this repository. Today it
       downloads its base source from the RC.4 release here, and it
@@ -1853,10 +1856,10 @@ Later on 2026-12-21 the owner decided:
       Correction of 2026-12-22: it also downloads the RC.7 release's
       `c-foundry-source.tar` each time it builds its base, so that file
       stays for the same time at least.
-    - The list of what comes down, and what stays, is in the
+    - The list of what came down, and what stays, is in the
       [decisions](../licensing/decisions.md#retirement-of-rc6-to-rc12).
-    - Still to decide: what this repository's Pages site serves after
-      the hosted copies come down.
+    - Still to decide: what this repository's Pages site serves now that
+      the hosted copies are down. Today it serves RC.4.
 
 #### Open
 
