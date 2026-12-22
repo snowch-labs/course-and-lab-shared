@@ -23,16 +23,10 @@ emulator terms still apply.
 
 ## Earlier runtime: shared v0.1.0-rc.4
 
-The demo used this runtime before. This site still serves its files, so
-its notices and source stay here too.
-
-[Download rc.4 source (gzip, about 754 MiB)](https://snowch-labs.github.io/course-and-lab-shared/linux/complete-corresponding-source.tar.gz)
-or [browse notices and build instructions](https://snowch-labs.github.io/course-and-lab-shared/linux/site/index.html)
-without starting Linux.
-Decompress the download before comparing its SHA-256 with the release tar
-digest. Its compressed copy expands to the same tar as the versioned
-release. See the local runtime notice, package lists, build instructions
-and licence texts linked from the notices page.
+This site no longer serves the runtime the demo used before. Its complete
+source, notices and offline bundle stay on the
+[repository's release pages](https://github.com/snowch-labs/course-and-lab-shared/releases),
+under `v0.1.0-rc.4`. No sign-in is needed.
 See [Pages assembly and verification](../pages/README.md).
 
 For rc.1 or rc.2, [identify your version and check the correction status](licensing/historical-source.md).

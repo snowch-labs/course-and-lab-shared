@@ -41,14 +41,6 @@ const base = process.argv[2];
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), url + ' overflow');
       }
     }
-    for (const name of ['index', 'terms', 'rust']) {
-      await page.goto(base+'linux/site/'+name+'.html');
-      await page.setViewportSize({width:320,height:740});
-      await page.evaluate(() => document.querySelectorAll('details').forEach(d => d.open = true));
-      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name);
-      for (const href of await page.locator('a[href]').evaluateAll(nodes => nodes.map(a => a.href)))
-        if (href.startsWith(base) && !href.includes('#')) links.add(href);
-    }
     for (const link of links) {
       const [url, id] = link.split('#');
       if (!ids.has(url)) assert.ok((await page.request.head(url)).ok(), link);

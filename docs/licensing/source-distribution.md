@@ -42,8 +42,9 @@ unreachable (contract, section 9, decision 42).
   and the [versioned release with offline bundle](https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4).
   Generated repository snapshots and the C supplement alone are incomplete.
 - Also offer an equivalent same-site download at no charge. Use a local
-  copy or, for courses on `https://snowch-labs.github.io/`, the
-  [shared Pages gzip](https://snowch-labs.github.io/course-and-lab-shared/linux/complete-corresponding-source.tar.gz).
+  copy. The shared Pages gzip that courses on
+  `https://snowch-labs.github.io/` could link is
+  [retired](decisions.md#retirement-of-rc4-from-shared-pages).
   Verify the actual origin after any redirects. Keep reporting, notices,
   component licences and build and relinking directions accessible locally.
   Check links in the runtime index as well as in the course.

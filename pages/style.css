@@ -62,8 +62,3 @@ th { background:#e3f2e8; }
 }
 
 .linux-link { display:inline-block; padding:.65rem; font-weight:650; }
-.notices { max-width:46rem; overflow-wrap:anywhere; padding-bottom:3rem }
-.notices h1 { font-size:clamp(1.7rem,5vw,2.5rem) }
-.notices pre { background:white; color:var(--ink); border:1px solid var(--rule); font-size:.9rem }
-.notices ul { padding-left:1.25rem }
-.notices li { margin:.5rem 0 }

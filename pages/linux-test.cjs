@@ -95,7 +95,6 @@ const demo = SITE + 'linux/';
     assert(await block.isVisible());
     await page.evaluate(() => dispatchEvent(new Event('afterprint')));
     assert(await block.isHidden());
-    assert.equal(await page.locator('.earlier-runtime a[href="site/index.html"]').count(), 1);
 
     // The editor works before Linux starts.
     const editor = page.locator('.code-editor'), code = page.locator('#code');

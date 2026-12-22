@@ -5,10 +5,8 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import subprocess
 import sys
-import tempfile
 import threading
 
-import rc4
 import runtime_pin
 
 sys.path.insert(0, str(Path("platform/distribution").resolve()))
@@ -22,12 +20,9 @@ SHELL = ("app-status.css", "backends.mjs", "code-runner-host.mjs", "code-runner-
          "runtime-recovery.mjs", "terminal.css", "terminal.mjs")
 
 
-def verify(site, installed=False):
+def verify(site):
     files = sorted(str(p.relative_to(site)) for p in site.rglob("*")
                    if p.is_symlink() or not p.is_dir())
-    if installed:
-        files = [name for name in files if not name.startswith("linux/site/")
-                 and name != "linux/"+rc4.SOURCE+".gz"]
     allowed = {"linux/index.html", "linux/linux.css", "linux/linux.mjs", "linux/status.mjs",
                "linux/theme.js", "runtime.json", "style.css", "licence.txt", "lab/LICENSE", "lab/app.mjs",
                "lab/index.html", "lab/style.css"} | {"linux/shell/" + name for name in SHELL}
@@ -66,13 +61,11 @@ if __name__ == "__main__":
     # only. It goes beside the site folder, never into it.
     runtime = root / "runtime"
     pin = runtime_pin.load_pin()
-    if len(sys.argv) > 3:
-        runtime.symlink_to(Path(sys.argv[3]).resolve())
+    if len(sys.argv) > 2:
+        runtime.symlink_to(Path(sys.argv[2]).resolve())
     rows = runtime_pin.fetch_runtime(pin, runtime)
     runtime_pin.check_html(pin, rows, [site / "linux/index.html"])
     runtime_pin.check_site(rows, site)
-    with tempfile.TemporaryDirectory() as tmp:
-        rc4.install(site, Path(sys.argv[2] if len(sys.argv) > 2 else tmp))
     subprocess.run(["node", "pages/linux-test.cjs", site, runtime], check=True, timeout=480)
     handler = partial(SimpleHTTPRequestHandler, directory=str(root))
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
@@ -84,5 +77,4 @@ if __name__ == "__main__":
                            check=True, timeout=60)
         finally:
             server.shutdown()
-    subprocess.run(["sha256sum", "--quiet", "-c", "SHA256SUMS"], cwd=site/"linux/site", check=True)
-    verify(site, installed=True)
+    verify(site)

@@ -71,11 +71,11 @@ for (const [name, title] of guides) {
       if (token.type !== 'link' || token.href === 'http://127.0.0.1:8000/') return;
       if (name === 'licence-compliance-and-remediation' && policyLinks.has(token.href)) return;
       const live = 'https://snowch-labs.github.io/course-and-lab-shared/';
-      if (['lab/', 'linux/', 'linux/site/index.html', 'linux/complete-corresponding-source.tar.gz']
-          .some(route => token.href === live + route)) {
+      if (['lab/', 'linux/'].some(route => token.href === live + route)) {
         token.href = './' + token.href.slice(live.length);
         return;
       }
+      if (token.href === repo + '/releases') return;
       if (token.href === '../LICENSE') { token.href = './licence.txt'; return; }
       const [path, anchor] = token.href.split('#');
       const target = relative('.', resolve('docs', path));

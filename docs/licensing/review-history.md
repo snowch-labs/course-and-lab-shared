@@ -2587,3 +2587,13 @@ this change is needed before the merge, and another before rc.4 leaves
 this site. This entry is not a legal opinion.
 
 **Pending.** The review, the owner's merge, which also deploys, and a check of the live demo.
+
+## Date to be set · Shared v0.1.0-rc.4 leaves shared Pages, prepared
+
+**What changes.** The site stops building and serving the rc.4 runtime
+and the compressed base source. The release files stay. See the
+[retirement record](decisions.md#retirement-of-rc4-from-shared-pages).
+
+**Pending.** Every check in that record, an independent licensing review
+and the owner's recorded decision. Set the date and the results here
+before the merge. This entry is not a legal opinion.

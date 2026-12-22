@@ -669,6 +669,38 @@ attestations stay in both steps. `runtime-linux` builds from the files.
 Until step 2 is deployed, the weekly check of the served rc.4 source is
 still required, and no workflow runs it.
 
+### Retirement of rc.4 from shared Pages
+
+**Status: prepared, not approved and not done.** Update this section
+before the change is merged. It must hold the owner's recorded decision, with
+its date and link, and the result of each check below. The merge alone
+does not approve it, and the merge deploys at once.
+
+What leaves this site, in one deploy:
+
+- the rc.4 runtime, notices and licence texts under `linux/site/`;
+- the base source copy, `linux/complete-corresponding-source.tar.gz`,
+  790,303,732 bytes, SHA-256
+  `ad14eda8be42ba91b8c35626e9b8aba6dd160884ef2262201fd6e680023a7613`.
+
+What stays: every file on the shared `v0.1.0-rc.4` release, its tag, notes
+and attestations. The complete source there has SHA-256
+`9979ae93bf509671d94be769a554af8a1d70cc9c28f0adfc15f3e3780a6a7e08`.
+
+| Check before the merge | Result |
+| --- | --- |
+| The new demo is live and starts Linux at its public address | To do |
+| The C Foundry site is live on a runtime-linux release and its hosted check passes | To do |
+| The live C Foundry site links to neither path above | To do |
+| No other deployed page loads or links either path | To do |
+| The source and the offline bundle on the rc.4 release download in full without signing in and match | To do |
+| Independent licensing review of the retirement | To do |
+| Owner's recorded retirement decision | To do |
+
+After the deploy, check that both paths answer 404, that the demo works and that
+the release files still download. The weekly check of the served rc.4
+source then ends, because nothing of rc.4 is served here.
+
 ### Retirement of rc.6 to rc.12
 
 **Status: done on 2026-12-22. The owner removed all seven offline bundles.**

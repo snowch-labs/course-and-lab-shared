@@ -86,7 +86,7 @@ at `5b98be0`.
   2026-12-20).
 - C Foundry Pages hosts the guest, about 0.30 GB (owner comment on #37).
   Its notices page links to the RC.4 base source, a 0.79 GB gzip on
-  shared Pages made by [pages/rc4.py](../../pages/rc4.py). RC.7 adds a
+  shared Pages made by [pages/rc4.py](https://github.com/snowch-labs/course-and-lab-shared/blob/214bfe87541cd9e20ff053543a030885bbb43293/pages/rc4.py). RC.7 adds a
   supplement (C Foundry `experiments/rc6/static/README.md`).
 - C Foundry verifies the release attestation with the exact certificate
   identity of shared's `release.yml` on `refs/heads/main`, orders
@@ -115,7 +115,7 @@ at `5b98be0`.
 
 | Repository | Owns | Publishes | Hosts on Pages |
 | --- | --- | --- | --- |
-| Platform (this repository) | Reusable check workflows and scripts, page shell, templates, licensing policy, this contract | Nothing that learners download, once migration ends | Guides and the demo page, a consumer with its own `runtime.json`. The RC.4 runtime and base source stay until retired (section 8). |
+| Platform (this repository) | Reusable check workflows and scripts, page shell, templates, licensing policy, this contract | Nothing that learners download, once migration ends | Guides and the demo page, a consumer with its own `runtime.json`. The RC.4 runtime and base source are retired from Pages (section 8). |
 | `<runtime>` | Build recipe, pinned inputs, notices, licence policy, `hosted.json`, `consumers.json` | Releases tagged `<runtime>-vX.Y.Z`: offline archive, every source file, inventory | `snowch-labs.github.io/<runtime>/<version>/` for each hosted version |
 | `<course>` | Lessons, `course.sha256`, `runtime.json` | Nothing, or a Pages deploy | `snowch-labs.github.io/<course>/`, lessons only |
 

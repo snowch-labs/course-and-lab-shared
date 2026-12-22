@@ -46,7 +46,8 @@ before each deploy. Weekly and before a deploy it downloads every source file in
 check.py downloads the pinned release's offline archive (1.1 GB), checks it and unpacks the version
 folder beside the site for the browser test. [serve.cjs](serve.cjs) serves both on one local HTTPS
 server and points Chrome's name lookup at it. The page, the pin and the runtime then run unchanged
-at their real addresses, fast start included. To run only this test:
+at their real addresses, fast start included. With that
+folder already on disk, pass its directory as the second argument to check.py. To run only this test:
 
 ```sh
 work=$(mktemp -d)
@@ -68,28 +69,11 @@ After a deploy run `node pages/linux-test.cjs --live`.
 
 ### Linux rc.4
 
-The demo no longer loads shared v0.1.0-rc.4. The site still serves that runtime, its notices and its
-source until the owner records its [retirement](../docs/licensing/decisions.md#linux-demo-on-a-pinned-runtime).
-
-[Assembly](rc4.py) downloads both files from the [rc.4 release](https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4)
-without credentials. Allow 6 GB of scratch space for the whole check. For local checks with
-both tar files already on disk, pass their directory as the second
-argument to check.py. A third argument names a directory that runtime_pin.py runtime wrote.
-All paths require the same pinned sizes and hashes.
-CI verifies the embedded and standalone source and the runtime inventories.
-
-To fit the 1 GiB limit the exporter removes only duplicate disk blocks after comparing each with
-the corresponding bytes inside the packs. All other blocks remain available.
-The exporter updates site/index.html for the compressed same-origin source
-link and regenerates the site file inventory. The release archives stay
-unchanged. Use the original offline bundle for an independent runtime.
-
-While rc.4 is served, verify keyboard access and the gzip download before
-a deployment, unpack it and check the tar digest against the release. Repeat
-these checks at the public URL after deployment, weekly and after moves. No workflow runs
-the weekly check. On failure stop affected delivery immediately
-by unpublishing the deployment, keep release source available and follow
-the [incident procedure](../docs/licence-compliance-and-remediation.md).
+This site no longer builds or serves shared v0.1.0-rc.4. Its files stay on the
+[rc.4 release](https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4). See the
+[retirement record](../docs/licensing/decisions.md#retirement-of-rc4-from-shared-pages).
+If the demo's runtime or its source fails a check, follow the
+[incident procedure](../docs/licence-compliance-and-remediation.md).
 Disabling future deployments alone leaves the current site live.
 
 Build tools stay on the runner. [Marked](https://github.com/markedjs/marked)
@@ -125,11 +109,6 @@ PRs only verify. No release job or token is needed. Check the published lab,
 licence links and module loading on the live host. Disable the variable to stop
 future deployments. To roll back, revert the site change and its inventory via
 a reviewed PR and verify the replacement deployment.
-
-The Pages exporter also groups the terms index and adds a responsive
-Rust reading view alongside the unmodified original. It verifies terms.sha256
-again after rendering. The interface stylesheet is covered by SITE.sha256.
-Run the narrow viewport checks with the disclosure panels open.
 
 The Linux example uses the [shared touch terminal](../platform/shell/README.md#touch-terminal-for-browser-linux).
 Check the command toolbar at phone and tablet widths with the software
