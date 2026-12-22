@@ -19,7 +19,9 @@ For the first migration, the [C development layer](c-dev/) provides a
 with GCC, Clang, Make, GDB and pkg-config. Follow the [migration guide](../docs/migrating-a-lab.md)
 and [static export instructions](distribution/rc2/README.md) before adoption.
 
-Pin the exact shared v64 revision and guest image hashes in each lab. Test
+Pin the exact shared v64 revision and guest image hashes in each lab. Under the
+[exception for another processor](../docs/course-design-guide.md#exception-a-course-that-teaches-another-processor),
+pin the runtime's release and its inventory hash instead. Test
 a cold boot, restore, reset and a complete lesson in the browser. Regenerate
 snapshots whenever the machine or image changes. Review licences, copyright
 notices and matching sources before committing dependencies or serving binaries.

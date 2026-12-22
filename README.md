@@ -68,7 +68,8 @@ to a server.
   learner effort, retention and independent performance.
 
 - **[v64 is required for browser guests](docs/course-design-guide.md#use-v64-for-browser-guests)**
-  in new and migrated labs. See the [migration order](platform/README.md#lab-migration).
+  in new and migrated labs, with one [exception for a course that teaches another processor](docs/course-design-guide.md#exception-a-course-that-teaches-another-processor).
+  See the [migration order](platform/README.md#lab-migration).
 
 - [Lab platform design brief](docs/platform-design-brief.md): a proposal for
   one shared platform that runs real software on emulated machines for all

@@ -17,7 +17,9 @@ CUDA C++ Lab document is marked **(C++ Lab)**. The reusable code is
 ## Browser guests
 
 Follow the [v64 requirement](course-design-guide.md#use-v64-for-browser-guests)
-for all emulated machines. Key snapshots by the pinned emulator build,
+for all emulated machines, except where its
+[exception for another processor](course-design-guide.md#exception-a-course-that-teaches-another-processor)
+applies. Key snapshots by the pinned emulator build,
 machine configuration and guest image hashes. If any of these change,
 discard the incompatible snapshot and start a fresh guest. Preserve the
 learner's saved work separately.

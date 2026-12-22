@@ -126,6 +126,9 @@ guidance at the time. Changes from the audit:
   owner's decision of the same day that the introduction's source links are
   one line, closed by default (contract decision 47, as amended). HC-32 and
   HC-35 follow the header's one row.
+- CDG-87 records the owner's exception of 2026-12-22 for a course that
+  teaches another processor (contract decision 52). SE-1, CDG-38,
+  CDG-39, RP-1, MIG-4 and PLT-2 were reworded with it.
 
 ## What the check does
 

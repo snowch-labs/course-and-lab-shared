@@ -741,6 +741,34 @@ licences and copyright notices for every addition. Before distribution,
 provide required licence texts, notices and matching source access for the
 exact versions shipped.
 
+### Exception: a course that teaches another processor
+
+When a lesson teaches a processor that v64 cannot run, the course may use
+one other emulator for that processor. The exception covers that course
+only. All of these must hold:
+
+- **Source.** The emulator and the whole guest system are built from pinned
+  source. Their source and licences are published with each release.
+- **Release.** The emulator is released from its own runtime repository,
+  under the [runtime release contract](design/runtime-release-contract.md).
+- **Owner.** A named role or team fixes faults in it.
+- **Tests.** The runtime repository names the instruction groups that
+  lessons may use. Each named group is tested against a second emulator or
+  real hardware, in a check that must pass before a merge. The repository
+  also lists what is not tested.
+- **Scope.** Any part of the course that does not need that processor still
+  uses v64.
+
+In the audit evidence, the runtime's release and inventory hash take the
+place of the shared revision.
+
+The first use is TinyEMU, in `runtime-riscv`, for the RISC-V assembly
+course. The `snowch-labs` maintainers own its faults. Its required check
+compares it with QEMU. These groups must be tested: integer arithmetic and
+logic, loads and stores, branches and jumps, multiplication and division,
+atomics, single and double precision, conversions, 16-bit instructions, and
+loads and stores at misaligned addresses. Paging is not compared yet.
+
 ### Use real software for the concept being taught
 
 **Where a lesson teaches a tool, service or protocol, the learner uses the
