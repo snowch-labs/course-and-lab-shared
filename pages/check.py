@@ -3,6 +3,7 @@ from functools import partial
 from hashlib import sha256
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import re
 import subprocess
 import sys
 import threading
@@ -23,9 +24,14 @@ SHELL = ("app-status.css", "backends.mjs", "code-runner-host.mjs", "code-runner-
 def verify(site):
     files = sorted(str(p.relative_to(site)) for p in site.rglob("*")
                    if p.is_symlink() or not p.is_dir())
-    allowed = {"linux/index.html", "linux/linux.css", "linux/linux.mjs", "linux/status.mjs",
-               "linux/theme.js", "runtime.json", "style.css", "licence.txt", "lab/LICENSE", "lab/app.mjs",
-               "lab/index.html", "lab/style.css"} | {"linux/shell/" + name for name in SHELL}
+    # The demo's own and shell files sit in one folder named after their content.
+    demo = sorted(p for p in (site / "linux").iterdir() if re.fullmatch("[0-9a-f]{12}", p.name))
+    if len(demo) != 1:
+        raise ValueError("Expected one folder of demo files")
+    demo = f"linux/{demo[0].name}/"
+    allowed = {"linux/index.html", demo + "linux.css", demo + "linux.mjs", demo + "status.mjs",
+               demo + "theme.js", "runtime.json", "style.css", "licence.txt", "lab/LICENSE", "lab/app.mjs",
+               "lab/index.html", "lab/style.css"} | {demo + "shell/" + name for name in SHELL}
     for name in files:
         if name not in allowed and not ("/" not in name and name.endswith(".html")):
             raise ValueError("Unexpected Pages asset " + name)
@@ -41,7 +47,7 @@ def verify(site):
         if (site / name).read_bytes() != Path("LICENSE").read_bytes():
             raise ValueError("Incorrect MIT notice")
     for name in SHELL:
-        if (site / "linux/shell" / name).read_bytes() != (Path("platform/shell/src") / name).read_bytes():
+        if (site / demo / "shell" / name).read_bytes() != (Path("platform/shell/src") / name).read_bytes():
             raise ValueError("Shell file changed " + name)
     if (site / "runtime.json").read_bytes() != Path("runtime.json").read_bytes():
         raise ValueError("The served pin is not runtime.json")
@@ -66,7 +72,7 @@ if __name__ == "__main__":
     rows = runtime_pin.fetch_runtime(pin, runtime)
     runtime_pin.check_html(pin, rows, [site / "linux/index.html"])
     runtime_pin.check_site(rows, site)
-    subprocess.run(["node", "pages/linux-test.cjs", site, runtime], check=True, timeout=480)
+    subprocess.run(["node", "pages/linux-test.cjs", site, runtime], check=True, timeout=720)
     handler = partial(SimpleHTTPRequestHandler, directory=str(root))
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()

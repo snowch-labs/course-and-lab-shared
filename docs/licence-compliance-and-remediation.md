@@ -156,7 +156,11 @@ independent report and owner decisions before requesting distribution.
    promptly suspend affected downloads and deployments. Keep lawful
    source access available. Remove a published source file only on the
    owner's recorded decision, with a corrected, separately named file
-   beside it. Record when each channel stopped serving the
+   beside it. A site that uses a pinned runtime deploys only after the check
+   of that runtime passes. If the runtime's source is down, that check also
+   blocks an urgent deploy, even one that turns the runtime off. The owner
+   then unpublishes the site in the repository's Settings, under Pages,
+   until the check passes again. Record when each channel stopped serving the
    affected files. Agents must escalate to the owner for actions outside
    their authority.
 5. **Correct and verify.** Recover the exact reviewed source from

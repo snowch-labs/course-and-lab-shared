@@ -1,6 +1,7 @@
 import { marked } from 'marked';
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, statSync } from 'node:fs';
 import { resolve, relative } from 'node:path';
+import { createHash } from 'node:crypto';
 
 const output = process.argv[2];
 mkdirSync(output);
@@ -112,13 +113,24 @@ for (const name of ['index.html', 'style.css', 'app.mjs', 'LICENSE'])
   copyFileSync('templates/minimal-lab/site/' + name, output + '/lab/' + name);
 
 mkdirSync(output + '/linux');
-for (const name of ['index.html', 'linux.css', 'linux.mjs', 'status.mjs', 'theme.js'])
-  copyFileSync('pages/linux/' + name, output + '/linux/' + name);
 // The demo is a consumer of a pinned runtime release. Its pin is served at
 // the site root, and the shell files it uses are copied unchanged.
 copyFileSync('runtime.json', output + '/runtime.json');
-mkdirSync(output + '/linux/shell');
+const files = ['linux.css', 'linux.mjs', 'status.mjs', 'theme.js'].map(name => [name, 'pages/linux/' + name]);
 for (const name of ['app-status.css', 'backends.mjs', 'code-runner-host.mjs', 'code-runner-settings.mjs', 'code-runner.css',
   'code-runner.mjs', 'editor.css', 'editor.mjs', 'header-controls.LICENSE.txt', 'header-controls.mjs', 'runtime-frame.mjs',
   'runtime-offline.mjs', 'runtime-recovery.css', 'runtime-recovery.mjs', 'terminal.css', 'terminal.mjs'])
-  copyFileSync('platform/shell/src/' + name, output + '/linux/shell/' + name);
+  files.push(['shell/' + name, 'platform/shell/src/' + name]);
+// Browsers keep these files for 10 minutes. Their folder is named after their
+// content, so a page never runs with the files of another deploy.
+const digest = data => createHash('sha256').update(data).digest('hex').slice(0, 12);
+const version = digest(files.map(([name, from]) => name + ' ' + digest(readFileSync(from)) + '\n').join(''));
+mkdirSync(output + '/linux/' + version + '/shell', {recursive: true});
+for (const [name, from] of files) copyFileSync(from, output + '/linux/' + version + '/' + name);
+const demo = readFileSync('pages/linux/index.html', 'utf8')
+  .replace(/(href|src)="\.\/([\w./-]+\.(?:css|m?js|txt))"/g, (all, attribute, name) => {
+    if (!files.some(([file]) => file === name)) throw Error('Not a file of the demo: ' + name);
+    return `${attribute}="./${version}/${name}"`;
+  })
+  .replace('href="../style.css"', `href="../style.css?v=${digest(readFileSync('pages/style.css'))}"`);
+writeFileSync(output + '/linux/index.html', demo);

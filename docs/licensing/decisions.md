@@ -125,7 +125,8 @@ becomes a consumer under the contract.
 
 Note added on 2026-12-22. The [demo's move](#linux-demo-on-a-pinned-runtime)
 makes it a consumer, so from that merge this rule covers this
-repository's own Pages site. Its legacy workflows keep the separate
+repository's own Pages site. That merge also deploys, so the owner's yes to
+it covers this first deploy too. The site's legacy workflows keep the separate
 approval.
 
 **Offline copies.** On 2026-12-20 the owner decided how a learner saves
@@ -489,9 +490,13 @@ dialog says in three sentences that code runs on the learner's device. Its
 eleven source links took most of a tablet's screen.
 
 - The line is a `details` element whose `summary` reads "Source and
-  licences". The summary is always visible in the dialog and never inside
-  another closed panel. It opens without scripts, by keyboard and by screen
-  reader.
+  licences". The summary is in the dialog without opening anything. With
+  large text the reader may need to scroll to it. It is never hidden and
+  never inside another closed panel. It opens without scripts, by keyboard
+  and by screen reader. The owner agreed to this wording on 2026-12-22, on
+  the licensing reviewer's advice. It replaces "always visible in the
+  dialog". Someone who uses large text needs the runner's status first,
+  and the header link does not change.
 - Every link of the page's block stays in the page while the line is
   closed, with the same addresses. A link to a file reads as a plain label
   with the file name after it.
@@ -502,8 +507,8 @@ eleven source links took most of a tablet's screen.
   the dialog now names the source and is one step from the links. The
   header link beside the control that starts the runtime, and the block on
   the same page, do not change.
-- Not yet reviewed. A licensing review is requested before the first course
-  release that carries it.
+- The licensing review of 2026-12-22 found it enough for the licences
+  ([record](review-history.md)). It is not a legal opinion.
 
 ## Source links in v0.1.0-rc.10
 
@@ -678,6 +683,11 @@ which the shared shell shows and can remove. The demo is a low-risk first
 place to use rc.2. The cost: runtime-linux hosts two versions at most, so
 while the demo and the course pin different ones, a third cannot be hosted.
 
+**If a deploy is urgent.** Each deploy waits for the check of the pinned
+runtime. If the runtime's source or site is down, that check also blocks a
+deploy that turns the demo off. The owner then unpublishes the site, as in
+the [incident procedure](../licence-compliance-and-remediation.md#respond-to-a-report-or-failed-check).
+
 **Before step 2.** rc.4 is not retired, and its conditions are those in
 [Retiring superseded versions](#retiring-superseded-versions) and in the
 [operator commitment](source-distribution.md#operator-commitment-and-evidence):
@@ -702,7 +712,7 @@ before the change is merged. It must hold the owner's recorded decision, with
 its date and link, and the result of each check below. The merge alone
 does not approve it, and the merge deploys at once.
 
-What leaves this site, in one deploy:
+What leaves this site:
 
 - the rc.4 runtime, notices and licence texts under `linux/site/`;
 - the base source copy, `linux/complete-corresponding-source.tar.gz`,
@@ -723,9 +733,23 @@ and attestations. The complete source there has SHA-256
 | Independent licensing review of the retirement | To do |
 | Owner's recorded retirement decision | To do |
 
-After the deploy, check that both paths answer 404, that the demo works and that
-the release files still download. The weekly check of the served rc.4
-source then ends, because nothing of rc.4 is served here.
+**Added after the licensing review of 2026-12-22**, which read this branch
+before it was proposed
+([review, part 6](https://github.com/snowch-labs/course-and-lab-shared/pull/67#issuecomment-7955100423)).
+Each is a condition too:
+
+| Condition | Result |
+| --- | --- |
+| **Order.** The contract takes the binary down first and the shared base source last. This branch removes both in one deploy. Use two deploys, or record why one is enough: the same source stays on the release. | To decide |
+| **The offline bundle stays.** The retirement policy says a version's bundle comes down with its hosted copy. Record the exception for rc.4 and its reason: `runtime-linux` builds from it. | To record |
+| **A weekly check goes on.** The bundle is still a binary on offer, so the rc.4 release files, source included, are checked weekly after the hosted copy is gone. | To set up |
+| **`runtime-linux` first.** Its `tools/base/assemble.py` records the shared Pages addresses for rc.4's notices and licence texts. Change that before the pages go. | To do |
+| **Old copies.** Saved copies may link to the removed addresses. Leave a short page at the old notices address that points to the release. | To do |
+| **Wait after the demo's deploy.** Open tabs and caches may still hold the old demo, which loads rc.4 from this site. | To do |
+
+After the deploy, check that the runtime and source paths answer 404, that
+the old notices address shows the short page, that the demo works and that
+the release files still download.
 
 ### Retirement of rc.6 to rc.12
 

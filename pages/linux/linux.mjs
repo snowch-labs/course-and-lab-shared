@@ -1,6 +1,6 @@
 // The Linux demo page. Linux runs in the frame of the runtime-linux release
-// that runtime.json pins, through the shared shell (platform/shell). This site
-// holds no file of that runtime.
+// that runtime.json pins, through the shared shell (platform/shell). The page
+// loads that runtime from its own site, not from this one.
 import { attachEditor } from './shell/editor.mjs';
 import { attachTerminal } from './shell/terminal.mjs';
 import { mountCodeRunner } from './shell/code-runner-host.mjs';
@@ -10,7 +10,8 @@ import { frameMachine, openRuntimeFrame, readRuntimePin } from './shell/runtime-
 import { mountRuntimeOffline } from './shell/runtime-offline.mjs';
 import { mountAppStatus } from './status.mjs';
 
-const PIN = new URL('../runtime.json', import.meta.url).href;
+// The build puts this file in a folder named after its content, below the page.
+const PIN = new URL('../../runtime.json', import.meta.url).href;
 const REPORT = 'https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern';
 // The pinned release's offline archive, for App status. pages/runtime_pin.py
 // checks it against runtime.json and the published file.
@@ -19,7 +20,7 @@ const ARCHIVE = {
   size: 1_110_814_720,
   sha256: '907988ee22e72b85f597dde73ba39aed1ca4e84a6a8f08c24bb2718ba8dda84d',
 };
-const LIMIT = 60;
+const LIMIT = 60, GCC_LIMIT = 120;
 const START_LIMIT = 360_000;
 const DRAFT = 'linux-demo:draft';
 
@@ -39,14 +40,36 @@ function runtime() {
 // may write more, and only up to 1 MB.
 const COMPILE = `mkdir -p /tmp/lab && cd /tmp/lab || exit 1
 cat > hello.c || exit 1
-(ulimit -f 2048 2>/dev/null; timeout -k 5 120 gcc -std=c17 -Wall -Wextra hello.c -o hello) || exit
+ulimit -f 2048 2>/dev/null
+exec timeout -k 5 ${GCC_LIMIT} gcc -std=c17 -Wall -Wextra hello.c -o hello`;
+const PROGRAM = `cd /tmp/lab || exit 1
 exec timeout -k 5 ${LIMIT} ./hello`;
 const quote = text => "'" + text.replaceAll("'", "'\\''") + "'";
 
-// How a run ended, for the introduction. The exit status does not say whether
-// GCC or the program failed, so the page's words for a failure name neither.
-const ended = result => ({result, outcome: result.expired || result.status === 124 ? 'timed-out'
-  : result.status ? 'program-failed' : 'done'});
+// One step with its time limit in seconds. A program may itself end with 124 or
+// 137, the statuses of the timeout command, so the time it took decides.
+async function timed(guest, limit, script, input) {
+  const from = performance.now();
+  const result = await guest.run(script, input);
+  const full = performance.now() - from >= limit * 900;
+  return {...result, limit, late: result.expired || full && [124, 137].includes(result.status)};
+}
+const ended = result => ({result, outcome: result.late ? 'timed-out' : result.status ? 'program-failed' : 'done'});
+
+// What the learner reads when a step did not end well.
+const MEANINGS = {
+  134: 'the program stopped itself with abort()',
+  136: 'the program made an arithmetic error, such as dividing by zero',
+  137: 'Linux ended the program, for example because memory ran out',
+  139: 'the program crashed, for example by using memory that is not its own',
+  153: 'the program was stopped because it wrote more than 48 KB',
+};
+function ending({late, limit, status, gcc}) {
+  if (late) return `Stopped: the time limit${gcc ? ' for GCC' : ''} is ${limit} seconds.` +
+    (status === 137 ? ' It ignored the first signal to stop, so Linux ended it.' : '');
+  if (!status) return '';
+  return `Exit status ${status}` + (!gcc && MEANINGS[status] ? `. This usually means ${MEANINGS[status]}.` : '');
+}
 
 const tasks = {
   async versions(guest) {
@@ -57,10 +80,13 @@ const tasks = {
     return {versions: [kernel, 'Bash ' + (bash.match(/version ([\d.]+)/)?.[1] || bash), 'GCC ' + gcc].join(' · ')};
   },
   async compile(guest, {source}) {
-    return ended(await guest.run(COMPILE, source + '\n'));
+    const built = {...await timed(guest, GCC_LIMIT, COMPILE, source + '\n'), gcc: true};
+    if (built.late || built.status) return {result: built, outcome: built.late ? 'timed-out' : 'build-failed'};
+    const ran = await timed(guest, LIMIT, PROGRAM);
+    return ended({...ran, out: built.out + ran.out, err: built.err + ran.err});
   },
   async command(guest, {command}) {
-    return ended(await guest.run(`cd /tmp/lab || exit 1\nexec timeout -k 5 ${LIMIT} bash -c ${quote(command)}`));
+    return ended(await timed(guest, LIMIT, `cd /tmp/lab || exit 1\nexec timeout -k 5 ${LIMIT} bash -c ${quote(command)}`));
   },
   // The typed text goes in on stdin, never as shell syntax. Only simple words
   // come back, so a match can be put in a command line unquoted.
@@ -128,10 +154,10 @@ const runner = mountCodeRunner({
       building: 'Linux is working…',
       running: 'Linux is working…',
       done: 'Done. Go back to the page to see the output.',
-      'build-failed': 'It ended with an error. Go back to the page to read it.',
+      'build-failed': 'GCC did not build the program. Go back to the page to see why.',
       'program-failed': 'It ended with an error. Go back to the page to read it.',
       'run-failed': 'It ended with an error. Go back to the page to read it.',
-      'timed-out': `It was stopped after ${LIMIT} seconds. Go back to the page to see the output.`,
+      'timed-out': 'It was stopped at its time limit. Go back to the page to see the output.',
       finished: 'Finished. Go back to the page to see the result.',
       'start-failed': 'Linux could not start. Go back to the page to see why.',
       failed: 'Linux stopped before it finished. Go back to the page to see why.',
@@ -171,6 +197,15 @@ const terminal = attachTerminal({
   }
 });
 [...document.querySelectorAll('.terminal-keys button')].find(key => key.textContent === 'Ctrl+C').hidden = true;
+// Someone who presses Ctrl+C anyway is told what works. With text selected it copies.
+const message = document.querySelector('.terminal-message');
+const NO_INTERRUPT = 'Ctrl+C cannot stop this. Wait for the time limit, or use Stop and reset.';
+document.addEventListener('keydown', event => {
+  const field = document.activeElement;
+  if (!event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || event.key.toLowerCase() !== 'c' ||
+      !runner.busy || runner.state === 'starting' || String(getSelection()) || field?.selectionStart !== field?.selectionEnd) return;
+  message.textContent = NO_INTERRUPT;
+});
 
 function print(text) {
   log.textContent = (log.textContent + text + '\n').slice(-32000);
@@ -237,6 +272,7 @@ function render() {
   put(el('draft'), changed() ? 'Editor changed. Compile and run to update hello.c and rebuild ./hello.' : '');
   el('past').hidden = !changed();
   terminal.update();
+  if (!runner.busy && message.textContent === NO_INTERRUPT) message.textContent = '';
 }
 function tick() {
   el('elapsed').textContent = clock ? Math.floor((performance.now() - started) / 1000) + ' s elapsed' : '';
@@ -278,10 +314,9 @@ async function run(compile) {
   if (compile) submitted = source;
   if (result.out) print(result.out.trimEnd());
   if (result.err) print(result.err.trimEnd());
-  const late = result.expired || result.status === 124;
-  if (late) print(`Stopped: the time limit is ${LIMIT} seconds.`);
-  else if (result.status) print('Exit status ' + result.status);
-  outcome = [late || result.status ? 'Check the terminal output' : 'Done'];
+  const end = ending(result);
+  if (end) print(end);
+  outcome = [end ? 'Check the terminal output' : 'Done'];
   render();
   if (document.querySelector('dialog[open]:not(.terminal-screen,.edit-screen)')) return;
   if (compile) { if (!document.querySelector('.edit-screen[open]')) el('compile').focus({preventScroll: true}); }

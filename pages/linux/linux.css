@@ -47,6 +47,9 @@ textarea { resize:vertical; background:var(--field) }
 .shell { border-radius:0 .9rem .9rem 0; background:#132c33; color:white }
 .shell h2 button, form span { color:#adf3cf }
 .shell :focus-visible { outline-color:#adf3cf }
+.shell p { margin:0; font-size:.85rem }
+/* The full-screen terminal has no room for the note above a keyboard. */
+@media(max-height:540px) { .terminal-screen #limits { display:none } }
 form { border-top:1px solid #567576; padding-top:.5rem; flex-wrap:nowrap }
 input { flex:1; width:100%; padding:.3rem }
 input::placeholder { color:#bed4d3 }

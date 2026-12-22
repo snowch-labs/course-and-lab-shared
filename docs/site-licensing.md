@@ -15,8 +15,9 @@ course, use the [licence checklist](licensing-checklist.md).
 ## Linux in the demo
 
 The [Linux demo](https://snowch-labs.github.io/course-and-lab-shared/linux/)
-starts runtime-linux v0.2.0-rc.2 from that runtime's own site. This site
-holds none of its files. The demo page lists its notices, licences and
+starts runtime-linux v0.2.0-rc.2. The demo loads it from that runtime's own
+site. This site holds none of its files.
+The demo page lists its notices, licences and
 every source file under **Source and licences**, before Linux starts. Those
 links lead to the runtime's own release. The MIT site licence covers the interface. Individual guest and
 emulator terms still apply.
