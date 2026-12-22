@@ -281,6 +281,17 @@ test('the runtime panel escapes its text, needs its source items, and shows what
     return [fake.calls.filter(cmd => ['stop', 'remove'].includes(cmd)), titled.fake.setTitles];
   }), [['stop', 'remove'], {core: 'Title 1', gdb: 'Title 2'}]);
 
+  // A save or a check that fails does not say that Linux stopped.
+  assert.deepEqual(await page.evaluate(async () => {
+    const {api} = harness.mount('fails', {runtime: {fails: ['save', 'verify']}});
+    const said = () => api.section.querySelector('#runtime-offline-status').textContent;
+    await api.refresh();
+    await api.save();
+    const save = said();
+    await api.verify();
+    return [save, said()];
+  }), ['Saving stopped. Save again to finish; the files already here stay.', 'That did not work. Try again.']);
+
   // Save is off when the site's status warns: the frame would refuse it.
   assert.deepEqual(await page.evaluate(async () => {
     const result = [];

@@ -45,6 +45,8 @@ export const defaultRuntimeText = {
   saveElsewhere: 'Linux is already being saved in another tab.',
   saveGone: 'Linux is not saved: its files were removed while they were being saved.',
   saveUnread: 'The download ended, but the files on this device could not be read, so Linux may not be saved.',
+  saveFailed: 'Saving stopped. Save again to finish; the files already here stay.',
+  actionFailed: 'That did not work. Try again.',
   sizeChanged: 'There is more to download than this page showed. Nothing was downloaded. Look at the new size, then choose again.',
   saving: (done, total) => `Saving Linux: ${done.toLocaleString('en')} of ${total.toLocaleString('en')} files.`,
   savedAll: 'Linux is saved for offline use, and every file was checked.',
@@ -407,8 +409,11 @@ aria-describedby="runtime-size runtime-save-note">${escape(text.save)}</button>
     persisted: null};
   const status = $('runtime-offline-status');
   const setHeader = value => { if (header) header.dataset.runtimeState = value; };
-  const plain = error => error?.code === 'not-hosted' && error.detail?.reachable === false ? text.siteUnreachable
-    : error?.code ? error.message : plainError('failed').message;
+  // A failure of an action here, in plain words. An unknown one is not a
+  // stopped Linux, which is what the frame's general message says.
+  const plain = (error, otherwise = text.actionFailed) =>
+    error?.code === 'not-hosted' && error.detail?.reachable === false ? text.siteUnreachable
+      : error?.code && error.code !== 'failed' ? error.message : otherwise;
   // What a save of the core set, or of the add-ons named, downloads now, or
   // null when that is not known. Every offer, row and button states this, and
   // a save is sent only for a figure the learner saw. Damaged files count as
@@ -754,7 +759,7 @@ aria-describedby="runtime-size runtime-save-note">${escape(text.save)}</button>
       } else await reread(opened);
       await storageLine(opened);
     } catch (error) {
-      outcome.message = plain(error);
+      outcome.message = plain(error, text.saveFailed);
       // Refused before anything was sent for: there is nothing to carry on.
       if (['needs-user-action', 'not-hosted'].includes(error?.code)) {
         outcome.started = false;

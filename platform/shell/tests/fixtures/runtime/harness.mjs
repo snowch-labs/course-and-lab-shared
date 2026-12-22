@@ -2,13 +2,15 @@
 // The runtime section of App status on a fake runtime object, for the
 // shell's browser tests of what the panel shows. harness.mount(id, options)
 // adds an App status dialog and mounts the section in it.
+import {plainError} from './runtime-frame.mjs';
 import {mountRuntimeOffline} from './runtime-offline.mjs';
 
 // A runtime object as openRuntimeFrame returns it, answering from options:
 // saved, entry (status.json row), verify (its result), total (files a save
 // reports, one progress message each), damaged and usage (its reply, from a
-// frame that keeps files). calls lists the commands it received.
-function fakeRuntime({saved = 'none', entry = {state: 'hosted'}, verify = null, total = 3, damaged = false, usage = null} = {}) {
+// frame that keeps files). fails: commands that fail with no code of their
+// own. calls lists the commands it received.
+function fakeRuntime({saved = 'none', entry = {state: 'hosted'}, verify = null, total = 3, damaged = false, usage = null, fails = []} = {}) {
   const listeners = new Set();
   return {
     ready: Promise.resolve(),
@@ -18,6 +20,7 @@ function fakeRuntime({saved = 'none', entry = {state: 'hosted'}, verify = null, 
     calls: [],
     async call(cmd, args, progress) {
       this.calls.push(cmd);
+      if (fails.includes(cmd)) throw plainError('failed');
       if (cmd === 'hello') return {runtime: 'runtime-demo', version: 'v0.0.1', saved, ...(usage ? {keep: true} : {})};
       if (cmd === 'usage' && usage) return usage;
       if (cmd === 'stop') return {stopped: true};
