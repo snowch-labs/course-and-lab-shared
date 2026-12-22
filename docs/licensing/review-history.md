@@ -2547,3 +2547,43 @@ set up.
 **Licensing effect.** This carries out the retirement that the review and
 recheck of 2026-12-22 found safe to proceed. No licensing review was run
 for this entry. It is not a legal opinion.
+
+## 2026-12-22 · Linux demo moved to a pinned runtime, prepared
+
+**What changed.** The demo page on shared Pages starts
+`runtime-linux-v0.2.0-rc.2` from that runtime's own Pages site, under the
+runtime release contract. It no longer loads the shared `v0.1.0-rc.4`
+runtime. This site gains no runtime file. See the
+[decision and the two steps](decisions.md#linux-demo-on-a-pinned-runtime).
+
+- The demo page carries the contract's source block for exactly that
+  version, the header link, the two warnings, and the links in the
+  first-start introduction, the runner panel, App status and both
+  full-screen views.
+- The page now ships the shared shell's header icons, Material Symbols
+  under Apache-2.0, with their licence file.
+- The acknowledgements the page carried for rc.4 stay. The rc.2 notices
+  hold the same ones.
+- A new workflow runs the contract's course checks on pull requests,
+  weekly and before each deploy.
+
+**What stays.** The rc.4 runtime, notices, licence texts and compressed
+source are still built into this site and linked. The rc.4 release files
+stay. The weekly check of the served rc.4 source is still required, and
+no workflow runs it.
+
+**Checks.** The browser test ran the built page with the published files
+of runtime-linux v0.2.0-rc.2, each checked against the release's
+inventory, at their real addresses on a local server. The release's
+source files answered without signing in at the listed sizes. The
+attestation is checked by the workflow, not in the working session.
+
+**Not checked.** The live Pages sites could not be opened from the working
+session. Firefox, Safari, a real phone and a screen reader were not
+tried. runtime-linux v0.2.0-rc.2 has not been confirmed on the owner's devices.
+
+**Licensing effect.** Not yet reviewed. An independent licensing review of
+this change is needed before the merge, and another before rc.4 leaves
+this site. This entry is not a legal opinion.
+
+**Pending.** The review, the owner's merge, which also deploys, and a check of the live demo.

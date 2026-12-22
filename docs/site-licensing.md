@@ -12,16 +12,27 @@ values. See the [build instructions](../pages/README.md) to verify a copy.
 Third-party works retain their own terms. Before adapting material for a
 course, use the [licence checklist](licensing-checklist.md).
 
-## Browser Linux rc.4
+## Linux in the demo
+
+The [Linux demo](https://snowch-labs.github.io/course-and-lab-shared/linux/)
+starts runtime-linux v0.2.0-rc.2 from that runtime's own site. This site
+holds none of its files. The demo page lists its notices, licences and
+every source file under **Source and licences**, before Linux starts. Those
+links lead to the runtime's own release. The MIT site licence covers the interface. Individual guest and
+emulator terms still apply.
+
+## Earlier runtime: shared v0.1.0-rc.4
+
+The demo used this runtime before. This site still serves its files, so
+its notices and source stay here too.
 
 [Download rc.4 source (gzip, about 754 MiB)](https://snowch-labs.github.io/course-and-lab-shared/linux/complete-corresponding-source.tar.gz)
 or [browse notices and build instructions](https://snowch-labs.github.io/course-and-lab-shared/linux/site/index.html)
-without starting [Linux](https://snowch-labs.github.io/course-and-lab-shared/linux/).
+without starting Linux.
 Decompress the download before comparing its SHA-256 with the release tar
 digest. Its compressed copy expands to the same tar as the versioned
 release. See the local runtime notice, package lists, build instructions
-and licence texts linked from the demo. The MIT site licence covers
-the interface. Individual guest and emulator terms still apply.
+and licence texts linked from the notices page.
 See [Pages assembly and verification](../pages/README.md).
 
 For rc.1 or rc.2, [identify your version and check the correction status](licensing/historical-source.md).

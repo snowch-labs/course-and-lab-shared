@@ -115,7 +115,7 @@ at `5b98be0`.
 
 | Repository | Owns | Publishes | Hosts on Pages |
 | --- | --- | --- | --- |
-| Platform (this repository) | Reusable check workflows and scripts, page shell, templates, licensing policy, this contract | Nothing that learners download, once migration ends | Guides and the demo page, which becomes a consumer. The RC.4 runtime and base source stay until retired (section 8). |
+| Platform (this repository) | Reusable check workflows and scripts, page shell, templates, licensing policy, this contract | Nothing that learners download, once migration ends | Guides and the demo page, a consumer with its own `runtime.json`. The RC.4 runtime and base source stay until retired (section 8). |
 | `<runtime>` | Build recipe, pinned inputs, notices, licence policy, `hosted.json`, `consumers.json` | Releases tagged `<runtime>-vX.Y.Z`: offline archive, every source file, inventory | `snowch-labs.github.io/<runtime>/<version>/` for each hosted version |
 | `<course>` | Lessons, `course.sha256`, `runtime.json` | Nothing, or a Pages deploy | `snowch-labs.github.io/<course>/`, lessons only |
 
@@ -207,8 +207,10 @@ deploy are not approved by a merge alone:
   request that clears the suspension and records the incident steps
   (section 4).
 
-Shared's own Pages site and legacy workflows keep the separate owner
-approval until its demo becomes a consumer (section 8, step 6). Until
+Shared's demo page is a consumer from the merge that adds its
+`runtime.json` (section 8, step 6). From then on, merging to `main` also
+approves the deploy of shared's own Pages site, with the same two
+exceptions. Shared's legacy workflows keep the separate owner approval. Until
 the amendments in section 8 merge, every Pages deploy job waits on an
 owner approval in the `github-pages` environment.
 
@@ -1378,7 +1380,8 @@ and RC.9, their tags, assets and both live sites stay as they are.
 5. Make C Foundry lessons only, with `runtime.json` and the HTML in
    section 5. Its live RC.7 site lists the shared base row, so the shared
    copy stays while RC.7 is live (rule 14).
-6. Make shared's demo page a consumer with its own `runtime.json`.
+6. Make shared's demo page a consumer with its own `runtime.json`
+   ([record](../licensing/decisions.md#linux-demo-on-a-pinned-runtime)).
    Retire the RC.4 runtime on shared Pages only when no deployed page
    loads it, and the shared base source last.
 

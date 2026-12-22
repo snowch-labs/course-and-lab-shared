@@ -246,7 +246,7 @@ const demo = SITE + 'linux/';
     const panel = await page.innerText('#app-status-dialog');
     assert.match(panel, /Complete corresponding source for exactly this version:/);
     assert.match(panel, /907988ee22e72b85f597dde73ba39aed1ca4e84a6a8f08c24bb2718ba8dda84d/);
-    assert(await page.locator('#runtime-save').isEnabled());
+    await page.locator('#runtime-save:enabled').waitFor({timeout: 30000});
     for (const width of [320, 820]) {
       await page.setViewportSize({width, height: 740});
       assert(await page.locator('#app-status-dialog').evaluate(el => el.scrollWidth <= el.clientWidth));
