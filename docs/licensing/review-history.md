@@ -2382,7 +2382,7 @@ runtime, not binaries, so decision 49 now says that no such page goes
 out unless every source file was downloaded in full with the listed
 bytes. The review is not a legal opinion.
 
-### 2026-12-22: decisions 47 and 48 recorded as settled, decision 50 added
+## 2026-12-22 · Decisions 47 and 48 recorded as settled, decision 50 added
 
 **What changed.** Records only. The contract no longer says that decision
 47 waits for its recheck or that decision 48 waits for the owner. The
