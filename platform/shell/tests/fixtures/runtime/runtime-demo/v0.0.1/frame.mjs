@@ -8,7 +8,8 @@
 // crash-event (rc2, and a run stops Linux with an id-less crash event first),
 // crash-idle (rc2, and Linux stops by itself just after a build, with only
 // the event), keep (rc2 with keep as you go: usage, keep, sets and other
-// versions, kept in localStorage "fake-keep-state"). Two more settings, read
+// versions, kept in localStorage "fake-keep-state"), typing (rc2 with the
+// commands of v0.2.0-rc.3 for a program that asks for input). Two more settings, read
 // at each command: "fake-hold" names commands that wait until the test calls
 // letGo() in this frame, once for each. Its word save-files holds a save that
 // has begun, before its first file; "fake-hang" names commands, joined by commas, that never
@@ -30,7 +31,7 @@ globalThis.holding = () => held.length;
 const site = () => localStorage.getItem('fake-site');
 const refused = (code, message) => Object.assign(new Error(message), {code});
 const ports = new Set();
-const rc2 = ['rc2', 'crash-event', 'crash-idle', 'keep'].includes(mode);
+const rc2 = ['rc2', 'crash-event', 'crash-idle', 'keep', 'typing'].includes(mode);
 const keeping = mode === 'keep';
 const base = new URL('./', location.href).href;
 // Keep as you go: core is 100 MB, 30 MB of it kept from visits; gdb is an
@@ -57,11 +58,44 @@ function usage() {
 globalThis.calls = shared.calls;
 const activated = () => navigator.userActivation ? navigator.userActivation.isActive : false;
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+// The program that a page types into. It asks for a number from 1 to 10 until
+// it gets one, then for a name, and ends. "go" as a name prints for ever.
+let program = null;
+const turn = (state, out, status = 0) => { program = state === 'wait' || state === 'run' ? program : null; return {state, status, ms: 5, out}; };
+const typing = {
+  async open({directory, seconds}) {
+    if (!running) throw refused('not-started', 'Start the runtime first.');
+    program = {directory, seconds, asks: 'number', left: 1};
+    return turn('run', 'Welcome.\n');
+  },
+  async more() {
+    if (!program) return turn('gone', '');
+    await wait(20);
+    if (program.asks === 'nothing') return turn('run', 'again\n');
+    return turn('wait', 'Number from 1 to 10: ');
+  },
+  async type({line}) {
+    if (!program) return turn('gone', '');
+    await wait(20);
+    if (program.asks === 'number') {
+      if (!(Number(line) >= 1 && Number(line) <= 10)) return turn('wait', 'Not from 1 to 10.\nNumber from 1 to 10: ');
+      program.asks = 'name';
+      return turn('wait', 'Your name: ');
+    }
+    if (line !== 'go') return turn('exit', 'Hello, ' + line + '.\n');
+    program.asks = 'nothing';
+    return turn('run', 'again\n');
+  },
+  end: async () => turn(program ? 'exit' : 'gone', 'No more input.\n', 1),
+  close: async () => turn(program ? 'stop' : 'gone', ''),
+  check: async ({sets}) => sets.map(() => ({state: 'exit', status: 0, ms: 5, out: '', err: '', turns: ['']})),
+};
 const handlers = {
   hello: async () => ({runtime: 'runtime-demo', version: 'v0.0.1', base: new URL('./', location.href).href, saved: saved(),
     ...(rc2 ? {kept: {files: 3, bytes: 3000}, keep: true, tinycc: {command: 'tcc', libraries: ' -lc'}, sets: {core: true}} : {}),
     ...(keeping ? {kept: usage().kept, keep: usage().keep, sets: Object.fromEntries(Object.entries(usage().sets)
-      .map(([name, set]) => [name, set.saved]))} : {})}),
+      .map(([name, set]) => [name, set.saved]))} : {}), ...(mode === 'typing' ? {features: ['console', 'interrupt', 'network']} : {})}),
+  ...(mode === 'typing' ? typing : {}),
   ...(keeping ? {
     // fake-misread: this many answers fail, or say that nothing is here.
     async usage() {

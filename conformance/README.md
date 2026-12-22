@@ -141,6 +141,13 @@ guidance at the time. Changes from the audit:
   runtime starts fast on a phone may start a fresh machine on each lesson
   page. SE-8, SE-28, CDG-37 and CDG-66 were reworded with it. Slow
   runtimes keep the rule as it was.
+- CDG-88 to CDG-107 record the owner's decisions of 2026-12-22 on the
+  lesson form. CDG-88 to CDG-93 are the four steps: one main button, nothing
+  locked, little to read before the choices, a program to fix that the example
+  does not solve, and the reason of a failed build in view. CDG-94 to CDG-96
+  are for repeating a lesson. CDG-97 to CDG-107 are for programs that ask for
+  input, under the new condition `typed-input`. CDG-11, CDG-75, CDG-80 to
+  CDG-82 and CDG-84 to CDG-86 were reworded with them.
 
 ## What the check does
 

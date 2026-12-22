@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "3bd8dbc9cc767ff14459c0a192196b9f7db1a521dac0d89f6037689b87be38f0",
+      "sha256": "c0adab4c26cabee769957eb26fdc86ab711faf34918afd42ddbd8e637cc81bc7",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -111,7 +111,7 @@
     "package.json": {
       "kind": "new",
       "source": null,
-      "sha256": "57788fe985ab1c118a899b23ff01bc6fefbaab5e81e94fa72ee346837bceacf1",
+      "sha256": "3f1aafbc711ed64b76621f1814aa02e994e4d62182a3d191627c111b269e8d96",
       "how": "Package metadata for @lab-platform/shell 0.1.0; no dependencies."
     },
     "presets/cuda-python-lab.mjs": {
@@ -261,7 +261,7 @@
     "src/program-input.css": {
       "kind": "new",
       "source": null,
-      "sha256": "5568c56862ca7b0ba5f29d56290709abd67a967d3475c5ceb65c29e20a3a2435",
+      "sha256": "6d52e1c55d40e325f50fbb1da752ed1274ce24962cebf06e3e74b598419b4620",
       "how": "NEW: the field under a running program's output."
     },
     "src/program-input.mjs": {
@@ -435,7 +435,7 @@
     "tests/fixtures/runtime/runtime-demo/v0.0.1/frame.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "8c26d3f374cf522129aba5b7fe0cc4d36f31172425afc53873ae6fd443cada81",
+      "sha256": "7fb7a0ccf73e1bb22f65499054581a7607d120a970e6cec8efe9d01d777bb8f8",
       "how": "NEW: fake runtime frame that speaks the frame protocol without a guest."
     },
     "tests/fixtures/runtime/runtime.json": {
@@ -443,6 +443,18 @@
       "source": null,
       "sha256": "43adab44cec92d3a5539f9f145ac7d835773e52e0c033c14921b75d9db0ec8df",
       "how": "NEW: test runtime pin; the test server fills in its own address."
+    },
+    "tests/fixtures/runtime/typing.html": {
+      "kind": "new",
+      "source": null,
+      "sha256": "df36f108784193525e73d8d43eb565be769c50f7f2ac856f57f431be8069fcbd",
+      "how": "NEW: the page of the smallest lesson whose program asks for input."
+    },
+    "tests/fixtures/runtime/typing.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "8d06cb13ceb6673b9cf90f9c7ca9bca921dc08e23a0056318a4c3815fe6439d9",
+      "how": "NEW: the smallest lesson that uses program-input.mjs with a runtime frame."
     },
     "tests/header-and-intro.test.mjs": {
       "kind": "new",
@@ -476,6 +488,12 @@
       "source": null,
       "sha256": "7412fd0fdf14d5cd4e2c14601133bfbc91240e172eef97f64921b53e3c5e98a3",
       "how": "NEW: Manuals reference model and validation."
+    },
+    "tests/program-input-browser.test.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "1febf6cb27b61648777887ebd534db9ae99cc6ae06446ed388baca08253a7ca5",
+      "how": "NEW: browser journeys for typing into a running program."
     },
     "tests/program-input.test.mjs": {
       "kind": "new",
