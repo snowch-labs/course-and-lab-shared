@@ -2666,14 +2666,30 @@ teaches a processor v64 cannot run. The runtime release contract gains
 decisions 51 to 54 and a licence table for `runtime-riscv`. No runtime file,
 source file or site changes with it.
 
-- GCC's and Emscripten's source is on each `runtime-riscv` release. That
-  runtime does not rely on the GCC Runtime Library Exception. Decision 44
-  still covers `runtime-linux` only.
+- GCC's and Emscripten's source is on each `runtime-riscv` release, with no
+  exception to the source rule. The project does rely on the GCC Runtime
+  Library Exception, version 3.1, and on the linking permission in the LGPL
+  files, to combine GCC's objects with the programs. BusyBox needs this,
+  because it is GPL version 2 only. Decision 44, which also leaves GCC's
+  source out, still covers `runtime-linux` only.
 - Decisions 53 and 54 are proposals. The owner has not decided them.
 
 **Checks.** The conformance check passes. The licence table was taken from
 `release/components.json` in `runtime-riscv` pull request 4, which is not
-merged and has had no licensing review.
+merged.
 
-**Pending.** The licensing review of this change, and of the first
-`runtime-riscv` release files, which must confirm the licence table.
+**Licensing review.** An independent automated licensing review of 2026-12-22
+read the first `runtime-riscv` release files and this text at `6be9693`
+([review](https://github.com/snowch-labs/runtime-riscv/pull/4#issuecomment-7964595932)).
+It is careful reading, not a legal opinion.
+
+- The release files are safe to release, and their list of components and
+  licences is right and complete.
+- This text said that `runtime-riscv` does not rely on the GCC Runtime Library
+  Exception. That was wrong. It is corrected above, in decision 51 and in
+  contract section 2.
+- The rules must allow the second emulator before the RISC-V course goes
+  public. The runtime release may come first.
+
+**Pending.** The owner's answer on decisions 53 and 54, and a licensing check
+of the wording changed after `6be9693`.

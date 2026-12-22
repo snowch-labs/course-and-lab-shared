@@ -329,11 +329,14 @@ fails the build if any other GCC file, any member of a GCC archive, or
 any other file under `/usr/` is linked in, so the notice stays true.
 No other GCC code is linked into a shipped file of `runtime-linux`.
 
-`runtime-riscv` does not use this exception (decision 51). Its programs
-also contain helper routines from `libgcc`. Each release carries the source
-of GCC, with Ubuntu's changes, and `gcc-objects.txt`, which lists the GCC
-objects inside each program. It carries the source of Emscripten too, whose
-support code is in the emulator.
+`runtime-riscv` makes no exception to the source rule (decision 51). Its
+programs also contain helper routines from `libgcc`. Each release carries
+the source of GCC, with Ubuntu's changes, and `gcc-objects.txt`, which lists
+the GCC objects inside each program. It carries the source of Emscripten
+too, whose support code is in the emulator. The project does rely on the GCC
+Runtime Library Exception, version 3.1, and on the linking permission in the
+LGPL files, to combine GCC's objects with the programs. BusyBox needs this,
+because it is under the GPL, version 2 only.
 
 ### Inventory
 
@@ -510,7 +513,7 @@ is the authoritative one.
 | GPL-2.0-only, with the Linux syscall note | Linux kernel |
 | GPL-2.0-only, with BSD-3-Clause parts | BusyBox |
 | GPL-3.0-or-later, with LGPL-2.0-or-later, LGPL-2.1-or-later, BSD-3-Clause and Zlib parts | GNU binutils |
-| GPL-3.0-or-later with the GCC Runtime Library Exception 3.1; parts LGPL-2.1-or-later | GCC's start-up code and helper routines, with their source on the release (decision 51) |
+| GPL-3.0-or-later with the GCC Runtime Library Exception 3.1; parts LGPL-2.1-or-later | GCC's start-up code and helper routines, with their source on the release. The exception is relied on to combine them with the programs (decision 51) |
 
 A Python runtime has its own policy file. This list does not apply to it.
 
@@ -1900,10 +1903,13 @@ Later on 2026-12-21 the owner decided:
 
 On 2026-12-22 the owner decided, for `runtime-riscv`:
 
-51. Each release carries the source of GCC and of Emscripten. The project
-    does not rely on the GCC Runtime Library Exception for this runtime.
-    Decision 44 stays as it is for `runtime-linux` (section 2, "Files on
-    the release", and "Licence texts").
+51. Each release carries the source of GCC and of Emscripten. No exception
+    is made to the source rule for them. The project does rely on the GCC
+    Runtime Library Exception, version 3.1, and on the linking permission in
+    the LGPL files, to combine GCC's objects with the programs. BusyBox
+    needs this, because it is GPL version 2 only. Decision 44, which also
+    leaves GCC's source out, stays for `runtime-linux` only (section 2,
+    "Files on the release", and "Licence texts").
 52. A course that teaches a processor v64 cannot run may use one other
     emulator, under the conditions in the
     [course design guide](../course-design-guide.md#exception-a-course-that-teaches-another-processor).
@@ -1920,7 +1926,8 @@ These two are proposed. They need the owner's yes before this text merges:
     hosts, both kept in its repository and reviewed. This widens decisions
     24, 25 and 45. `runtime-riscv` carries each publisher's archive
     unchanged, its own repository, `BUILD.md` and `gcc-objects.txt`. Its
-    hosts are `archive.ubuntu.com`, `launchpad.net`, `ftp.gnu.org`,
+    hosts are `archive.ubuntu.com`, `launchpad.net` and
+    `launchpadlibrarian.net`, to which it sends downloads on, `ftp.gnu.org`,
     `busybox.net`, `cdn.kernel.org`, `www.kernel.org`, `musl.libc.org` and
     `bellard.org`. Every file is checked by its pinned SHA-256.
 54. A runtime whose snapshot comes out the same each time does not keep a
