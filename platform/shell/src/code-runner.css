@@ -47,3 +47,7 @@
 [data-intro-status-fixed]>.runner-intro-status { position:sticky; top:-24px; z-index:1; }
 .runner-intro-foot { margin:0 -24px -24px; padding:8px 24px 12px; background:var(--paper); }
 [data-intro-foot-fixed]>.runner-intro-foot { position:sticky; bottom:-24px; }
+#code-runner-intro-dialog[data-intro-text-last][open] { display:flex; flex-direction:column; }
+[data-intro-text-last]>* { flex:none; }
+[data-intro-text-last]>:is(#runner-intro-purpose,#runner-intro-policy) { order:1; }
+[data-intro-text-last]>.runner-intro-foot { margin-bottom:0; }

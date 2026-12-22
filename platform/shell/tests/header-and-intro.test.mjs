@@ -419,6 +419,69 @@ for (const [mode, expected, text] of [
   await shoot(page, 'intro-' + expected);
 });
 
+// Each way a start can fail and put the recovery dialog in place of the
+// introduction. The learner has not dismissed it, so it is not yet seen.
+const stay = '#runtime-recovery-dialog[open] [data-runtime-stay]';
+const seenBefore = page => page.evaluate(() => Object.entries(localStorage).filter(([key]) => /intro/.test(key)));
+for (const [name, start, breakIt, mend] of [
+  ['the runtime’s page does not load', 'run', page => page.route('**/frame.html', route => route.abort()), page => page.unroute('**/frame.html')],
+  ['the runtime’s page does not load, from Start in the header', 'header', page => page.route('**/frame.html', route => route.abort()), page => page.unroute('**/frame.html')],
+  ['the worker stops while it starts', 'worker', async () => {}, async () => {}],
+  ['the course opens the recovery dialog itself', 'course', async () => {}, async () => {}],
+]) test(`the introduction shows again after a failed start: ${name}`, {skip}, async t => {
+  const page = await open(t, {viewport: {width: 390, height: 844}}, ['worker', 'course'].includes(start) ? {'fake-hold': 'start'} : {});
+  await page.goto(await serve(t));
+  await breakIt(page);
+  if (start === 'header') { await page.click('#code-runner-open'); await page.click('[data-runner-start]'); } else await page.click('#build');
+  if (start === 'worker') await page.evaluate(() => runtimeTestCodeRunner.worker.onerror({message: 'gone'}));
+  if (start === 'course') await page.evaluate(() => runtimeTestCodeRunner.showRuntimeRecovery());
+  await page.waitForSelector(stay);
+  // A job that still goes on does not bring it back over that dialog.
+  await page.evaluate(() => runtimeTestCodeRunner.dispatchEvent(new Event('change')));
+  assert.equal((await state(page)).open, false, 'the recovery dialog has taken its place');
+  assert.deepEqual(await seenBefore(page), [], 'that is not the learner’s dismissal');
+  await page.click(stay);
+  if (start === 'course') await page.evaluate(() => runtimeTestCodeRunner.release());
+  if (start === 'run' || start === 'header') {
+    // This page's runtime frame is lost, so the next build fails too. The
+    // introduction opens for it all the same, until the reload dialog comes.
+    await page.evaluate(selector => {
+      globalThis.introOpened = 0;
+      new MutationObserver(() => { if (document.querySelector(selector).open) introOpened++; }).observe(document.querySelector(selector), {attributeFilter: ['open']});
+      const show = HTMLDialogElement.prototype.showModal;
+      HTMLDialogElement.prototype.showModal = function () { if (this.matches(selector)) introOpened++; return show.call(this); };
+    }, intro);
+    await page.click('#build');
+    await page.waitForSelector(stay);
+    assert.ok(await page.evaluate(() => introOpened) > 0, 'shown at the next start on this page');
+    await mend(page);
+    await page.reload();
+  }
+  await page.evaluate(() => localStorage.removeItem('fake-hold'));
+  await page.click('#build');
+  await page.waitForSelector(intro + '[open]');
+  assert.equal(await page.locator('#runner-intro-warnings').isVisible(), true, 'with the two warnings');
+  await page.click('[data-intro-back]');
+  assert.equal((await seenBefore(page)).length, 1);
+  await page.click('#build');
+  await page.waitForTimeout(100);
+  assert.equal((await state(page)).open, false, 'and never again once dismissed');
+});
+
+for (const mode of ['withdrawn', 'damaged'])
+test(`a failure that keeps the introduction open (${mode}) does not count as seen, also after a reload`, {skip}, async t => {
+  const page = await open(t, {}, {'fake-runtime-mode': mode});
+  await page.goto(await serve(t));
+  await page.click('#build');
+  await phase(page, 'start-failed');
+  assert.deepEqual([(await state(page)).open, await seenBefore(page)], [true, []]);
+  assert.equal(await page.locator('#runtime-recovery-dialog[open]').count(), 0);
+  await page.evaluate(() => localStorage.removeItem('fake-runtime-mode'));
+  await page.reload();
+  await page.click('#build');
+  await page.waitForSelector(intro + '[open]');
+});
+
 test('Start in the header: the introduction prepares, then is ready, and gives the reason when it cannot start', {skip}, async t => {
   const start = async page => { await page.click('#code-runner-open'); await page.click('[data-runner-start]'); };
   const page = await open(t, {}, {'fake-hold': 'start'}), url = await serve(t);
@@ -505,6 +568,8 @@ test('nothing covers the status, at any text size, at the top or scrolled', {ski
         dialog.scrollTop = 0;
         const top = share();
         dialog.scrollTop = dialog.scrollHeight;
+        // With large text the buttons are not last: they scroll clear of it.
+        if (dialog.hasAttribute('data-intro-text-last')) dialog.querySelector('.runner-intro-foot').scrollIntoView();
         const foot = dialog.querySelector('.runner-intro-foot').getBoundingClientRect(), box = status.getBoundingClientRect();
         return {top, end: share(), fixed: dialog.hasAttribute('data-intro-status-fixed'), apart: foot.top >= box.bottom - 1 || !dialog.hasAttribute('data-intro-status-fixed')};
       }, intro);
@@ -517,6 +582,35 @@ test('nothing covers the status, at any text size, at the top or scrolled', {ski
       if (seen.fixed) assert.ok(seen.end === 1 && seen.apart, detail);
       assert.ok(seen.fixed || small, detail);
     }
+});
+
+test('large text brings the source line up, under the status and the warnings', {skip}, async t => {
+  const page = await open(t, {}, {'fake-hold': 'start'});
+  await page.goto(await serve(t));
+  await page.click('#build');
+  for (const [width, height] of [[390, 740], [360, 640], [320, 568]]) for (const scale of [100, 200]) {
+    await page.setViewportSize({width, height});
+    await page.evaluate(size => { document.documentElement.style.fontSize = size + '%'; }, scale);
+    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+    const read = () => page.evaluate(selector => {
+      const dialog = document.querySelector(selector);
+      dialog.scrollTop = 0;
+      const top = name => dialog.querySelector(name).getBoundingClientRect().top;
+      return {order: ['.runner-intro-status', '#runner-intro-warnings', '#runner-intro-purpose', '#runner-intro-policy', 'summary'].sort((a, b) => top(a) - top(b)),
+        line: Math.round((top('summary') + dialog.scrollTop) / innerHeight * 10) / 10, wide: dialog.scrollWidth - dialog.clientWidth};
+    }, intro);
+    const seen = await read(), detail = `${width}x${height} at ${scale}%: ${JSON.stringify(seen)}`;
+    if (process.env.SHELL_EVIDENCE) console.log('# ' + detail);
+    assert.deepEqual(seen.order.slice(0, 2), ['.runner-intro-status', '#runner-intro-warnings'], detail);
+    assert.equal(seen.order.indexOf('summary'), scale === 200 ? 2 : 4, detail);
+    assert.equal(seen.wide, 0, detail);
+    // Opening the list moves nothing above it.
+    await page.click(intro + ' summary');
+    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+    assert.deepEqual((await read()).order, seen.order, detail);
+    await page.click(intro + ' summary');
+    await page.evaluate(selector => { document.querySelector(selector).scrollTop = 0; }, intro);
+  }
 });
 
 test('the list leaves out hidden links, keeps downloads, and is read again when the dialog opens', {skip}, async t => {
@@ -613,4 +707,11 @@ test('a course can name a file in its options; without the option there is no li
     catch (error) { return [error.message, 'otherCodeRunner' in window]; }
   });
   assert.deepEqual(thrown, ['mountCodeRunner found no links in the page’s source block.', false]);
+  // No place for the control means no introduction, so nothing may start.
+  await page.goto(url);
+  assert.deepEqual(await page.evaluate(async () => {
+    const {mountCodeRunner} = await import('./code-runner-host.mjs');
+    try { mountCodeRunner({appId: 'other', createBackend: () => {}, headerTargets: ['.nowhere'], sources: true}); return null; }
+    catch (error) { return [/found no header/.test(error.message), 'otherCodeRunner' in window]; }
+  }), [true, false]);
 });

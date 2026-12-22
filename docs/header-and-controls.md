@@ -183,7 +183,9 @@ states, measurements and idle rules the panel shows.
 ## First-start introduction
 
 A native modal dialog shown at the first startup in the browser, from the
-header or from Run.
+header or from Run. It counts as seen only when the learner closes it. If a
+start fails and the recovery dialog takes its place, it shows again at the
+next start.
 
 - Title "Code runs on your device", with the status line first, then the
   purpose and the idle policy, which names the selected period and the
@@ -405,6 +407,8 @@ The offline copy part:
   page's source block (runtime release contract, section 5), and the
   runtime's offline archive, as ordinary download links. They are behind one
   closed line under the save button, with the introduction's words and labels.
+  The runtime's version, the size of each save, and the effect of Remove on
+  other courses stay in plain sight.
 - **One screen on a phone.** The theme, a course's choice and the offline part
   fit 390 by 740 px without scrolling, while nothing is saved or kept and the
   runtime has no add-ons. The panel has no box inside its box. The runtime's

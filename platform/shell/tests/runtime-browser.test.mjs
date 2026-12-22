@@ -259,6 +259,8 @@ test('Save is never offered while a complete copy is here, and a call to save do
   await panelStatus(page, /^Linux is saved on this device\.$/);
   await look('offline');
   assert.equal(await page.isHidden('#runtime-save-note'), true);
+  assert.equal(await page.isVisible('#runtime-remove-shared'), true, 'what Remove does to other courses, without opening anything');
+  assert.match(await page.textContent('#runtime-remove-shared'), /affects other courses on this site/);
   // Remove asks first, and only then is Save back.
   await page.evaluate(() => localStorage.removeItem('fake-site'));
   await page.click('#runtime-remove');
@@ -594,6 +596,12 @@ test('keep as you go in Settings: the keep checkbox, what is kept, core first, a
     'Linux files kept from your visits: 30 MB. They let Linux start without downloading again.');
   assert.equal(await page.textContent('#runtime-size'), 'About 70 MB more to save.');
   assert.match(await page.textContent('#runtime-offline-status'), /not saved/, 'kept files are never called saved');
+  // The source line, by Save and above the add-ons' buttons, covers both. The
+  // exact version shows without opening anything.
+  assert.equal(await page.evaluate(() => { const at = id => document.getElementById(id).getBoundingClientRect().top;
+    return at('runtime-save') < at('runtime-sources-line') && at('runtime-sources-line') < at('runtime-sets'); }), true);
+  assert.equal(await page.isVisible('#runtime-name'), true);
+  assert.match(await page.textContent('#runtime-name'), /v0\.0\.1/);
   assert.deepEqual(await page.locator('#runtime-set-list li').allTextContents(),
     ['GDB and Python 3.11. Saving it downloads about 110 MB, with the Linux files it needs. Save GDB and Python 3.11']);
   assert.deepEqual(await page.locator('#runtime-other-list > li > span').allTextContents(),

@@ -990,13 +990,19 @@ terms. They appear in three places:
 
 - In the first-start introduction, outside every closed panel and in view
   when the dialog opens. It opens at the first start in a browser, while
-  Linux is still starting and before the learner's first program runs.
+  Linux is still starting and before the learner's first program runs. It
+  counts as seen only when the learner closes it. If a failed start replaces
+  it with another dialog, it opens again at the next start.
 - As static text at the start of the "Source and licences" block's content,
   on every page that can start the runtime. No script puts them there.
 - On the runtime's own notices page (section 2, "Notices page").
 
-They no longer sit beside Build and run, and a page does not repeat them
-elsewhere. Note, 2026-12-22: the owner changed this. Text that repeats on
+A page that can start the runtime and never opens that introduction, for
+example because it does not use the shared Code runner control, shows both
+warnings in plain sight beside the control that starts it.
+
+On other pages they no longer sit beside Build and run, and a page does not
+repeat them elsewhere. Note, 2026-12-22: the owner changed this. Text that repeats on
 every page is not read, so one clear showing is worth more. Whether this
 is enough is open for the licensing review (question 9 below).
 
@@ -1089,6 +1095,11 @@ in the panel that is closed by default, as in the first-start introduction:
 - It opens in place, by keyboard and by screen reader.
 - All the items are in the page while the line is closed, with sizes and
   SHA-256 values. The file links use the same labels as the introduction.
+- These stay in plain sight, outside every closed element: the runtime's name
+  and exact version, what each save downloads, and, wherever Remove is
+  offered, that it affects other courses on the same site.
+- The line stands above any add-on's own save button, so that it covers those
+  too.
 
 Each offer to save for offline use, the first and each add-on set's, is
 also a control that saves the runtime (decision 46). Each is a short
@@ -1831,7 +1842,7 @@ Later on 2026-12-21 the owner decided:
 
     On the same day the owner decided that the panel that saves the runtime
     keeps its full set behind one closed line under the save button
-    (section 5). Question 10 below is open for the same review.
+    (section 5). Question 10 below records the review's answer.
 48. Licence texts may match a runtime inventory row (section 5, "What
     a course never ships"). Proposed on 2026-12-21. The licensing
     recheck of that day found it safe. The owner confirmed it on
@@ -1993,6 +2004,14 @@ supplement source first (section 2, "Snapshot").
      The project's
      [source link placement](../licensing/decisions.md#source-link-placement)
      named that as a condition of the ease test.
+   - The automated review of 2026-12-22 (a comment on pull request 67)
+     answered the point on the first-start introduction: no licence text it
+     found asks for an open list, so the closed line is enough for the
+     licences. The words "always visible in the dialog" in section 5 are the
+     project's own rule and are not met to the letter at 200% text. The
+     shell now moves the line up there, under the status and the warnings,
+     but it can still start below the first screen. Whether to change those
+     words is the owner's decision.
    - The recheck of 2026-12-21 answered: yes, if the header link opens
      the block whenever scripts run; the course's own notices may stay
      outside or move inside; and source link placement's basis needed
@@ -2024,11 +2043,21 @@ supplement source first (section 2, "Snapshot").
      beside the control that starts it? The project's position is that none
      do and that these are safety notes.
 10. The source items in the panel that saves the runtime (section 5, changed
-    by the owner on 2026-12-22). Not yet reviewed. Needed before the first
-    course release that carries the change. Saving is a download point, like
-    the first start. The items were open under the save button. Now one
+    by the owner on 2026-12-22). Answered on 2026-12-22 by the automated
+    review on pull request 67, which is careful reading and not a legal
+    opinion. Saving is a download point, like the first start. The items were open under the save button. Now one
     closed line, "Source and licences", stands there and opens to all of
     them. Is that line "clear directions next to the object code" under GPLv3
     section 6(d), and equivalent access under GPLv2 section 3 and LGPL-2.1,
     at this point too? On a small screen or with large text, the learner may
     scroll a little from the button to the line. Is that enough?
+    - The answer: the licences do not require the list to be open. The save
+      fetches the same files from the same place as the first start, so the
+      same reasoning applies.
+    - The conditions it set are in section 5, "Its own HTML": the name and
+      exact version, the size of each save and the effect of Remove on other
+      courses stay in plain sight; the line is by the save button, above any
+      add-on's button and in no other closed element; the list is complete
+      and works by keyboard; each short offer keeps its own link; and the
+      saved copy keeps its notices and licence texts. Only the line's place
+      and the list are licence matters. The rest are the project's rules.

@@ -22,8 +22,11 @@
 .source-line li { margin:0 0 6px; }
 .source-line a { display:inline-flex; align-items:center; min-height:44px; color:inherit; overflow-wrap:anywhere; }
 #runtime-sources li,#runtime-sources code { overflow-wrap:anywhere; }
+#runtime-status .status-actions:not(:has(>:not([hidden]))) { display:none; }
+#runtime-status .status-actions { row-gap:8px; }
 .runtime-state { display:flex; align-items:flex-start; gap:8px; }
 .runtime-state>p { flex:1 1 0; min-width:0; }
+#runtime-saved-icon:not([hidden])+p { margin-bottom:0; }
 #runtime-saved-icon { flex:none; width:20px; height:20px; fill:none; stroke:var(--accent); stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
 #runtime-saved-icon[hidden] { display:none; }
 #app-status-dialog .runtime-announcement { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }

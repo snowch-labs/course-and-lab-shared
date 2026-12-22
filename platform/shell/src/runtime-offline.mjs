@@ -78,6 +78,7 @@ export const defaultRuntimeText = {
   removeKept: 'Remove kept Linux files',
   removeKeptQuestion: label => `Remove the kept files of ${label} from this device? Linux stops first if it is running. ` +
     `Your code and progress are kept. Other courses on this site that use ${label} will download it again.`,
+  removeShared: 'Remove also affects other courses on this site.',
   removeCourse: 'This course’s own offline copy goes too.',
   confirmRemove: 'Remove',
   cancelRemove: 'Keep the files',
@@ -352,9 +353,10 @@ aria-describedby="runtime-size runtime-save-note">${escape(text.save)}</button>
 <p id="runtime-persist" hidden>${escape(text.persist)}</p>
 <div id="runtime-sets" hidden><h4 id="runtime-sets-title">${escape(text.setsTitle)}</h4>
 <ul id="runtime-set-list" aria-labelledby="runtime-sets-title"></ul></div>
-<p class="runtime-storage-note"><span id="runtime-storage"></span> <span id="runtime-clearing">${escape(text.clearing)}</span></p>
+<p class="runtime-storage-note"><span id="runtime-storage"></span> <span id="runtime-clearing">${escape(text.clearing)}</span>
+<span id="runtime-remove-shared" hidden>${escape(text.removeShared)}</span></p>
 <div class="status-actions"><button id="runtime-verify" type="button">${escape(text.verify)}</button>
-<button id="runtime-remove" type="button">${escape(text.remove)}</button></div>
+<button id="runtime-remove" type="button" aria-describedby="runtime-remove-shared">${escape(text.remove)}</button></div>
 <div id="runtime-remove-confirmation" hidden><p id="runtime-remove-question"></p>
 <button id="runtime-confirm-remove" type="button">${escape(text.confirmRemove)}</button>
 <button id="runtime-cancel-remove" type="button">${escape(text.cancelRemove)}</button></div>
@@ -506,7 +508,7 @@ aria-describedby="runtime-size runtime-save-note">${escape(text.save)}</button>
     $('runtime-pause').hidden = !state.saving?.stop;
     $('runtime-progress-bar').hidden = !saving;
     const kept = state.usage?.kept.files ?? 0, keptOnly = state.saved === 'none';
-    $('runtime-verify').hidden = $('runtime-remove').hidden = !ready || saving || keptOnly && kept === 0;
+    $('runtime-verify').hidden = $('runtime-remove').hidden = $('runtime-remove-shared').hidden = !ready || saving || keptOnly && kept === 0;
     write($('runtime-verify'), keptOnly ? text.verifyKept : text.verify);
     write($('runtime-remove'), keptOnly ? text.removeKept : text.remove);
     write($('runtime-remove-question'), (keptOnly ? text.removeKeptQuestion : text.removeQuestion)(label) +

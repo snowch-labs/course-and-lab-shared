@@ -437,8 +437,9 @@ this has to say whether it is enough (contract, question 9).
 saves the runtime keeps its full set behind one closed line, "Source and
 licences", directly under the save button. Before, the set was open there.
 All of it stays in the page while the line is closed. This changes "the save
-panel's full set" above only in how it is shown. It is open for the same
-review (contract, question 10).
+panel's full set" above only in how it is shown. The automated review
+of the same day found that no licence requires the list to be open, and named
+what must stay in plain sight (contract, question 10).
 
 The [contract, section 5](../design/runtime-release-contract.md#its-own-html)
 (decision 47), the [header design](../header-and-controls.md#source-and-licences)

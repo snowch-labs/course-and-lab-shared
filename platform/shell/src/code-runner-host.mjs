@@ -92,9 +92,12 @@ export function mountCodeRunner({appId,createBackend,save=async()=>{},embedded=(
   const sourceBlock=()=>document.querySelector(sources.block??'#source-and-licences');
   const listed=()=>{const block=sourceBlock();return block?sourceLinks(block,sources.labels):[];};
   if(sources&&!listed().length)throw new Error('mountCodeRunner found no links in the page’s source block.');
+  // Without a place for the header control there would be no introduction, and
+  // the learner would never see its warnings and links.
+  const actions=headerTargets.map(selector=>document.querySelector(selector)).find(Boolean);
+  if(sources&&!actions)throw new Error('mountCodeRunner found no header for its control, so the introduction with the source links and safety warnings could not show.');
   let minutes=idleMinutes(null);try{minutes=idleMinutes(localStorage.getItem(idlePreference));}catch{}
   const runner=new CodeRunner({idleMs:minutes*60_000,makeWorker:createBackend,messages,...(timeoutMs?{timeoutMs}:{})});runner.configure('',{});window[globalName]=runner;dispatchEvent(new Event(events.ready));
-  const actions=headerTargets.map(selector=>document.querySelector(selector)).find(Boolean);
   if(actions) {
     const button=document.createElement('button');button.type='button';button.className='button';button.id='code-runner-open';button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls','code-runner-dialog');button.setAttribute('popovertarget','code-runner-dialog');button.setAttribute('aria-expanded','false');
     button.append(text.label);const status=document.createElement('span');status.id='code-runner-summary';status.className='runner-status-announcement';status.setAttribute('role','status');document.body.append(status);actions.prepend(button);
@@ -156,7 +159,7 @@ export function mountCodeRunner({appId,createBackend,save=async()=>{},embedded=(
 <p id="runner-intro-policy">${text.introPolicy(escape(text.label))}</p>
 <div class="runner-intro-foot"><div class="runner-actions"><button type="button" class="primary" data-intro-back>${escape(text.introBack)}</button><button type="button" data-intro-settings>${escape(text.introSettings)}</button></div>${sources?`
 <details class="runner-intro-sources" data-intro-sources><summary>${escape(text.introSources)}</summary><ul></ul></details>`:''}</div>`;
-    intro.querySelectorAll('button').forEach(button=>button.classList.add('button'));document.body.append(intro);let introShown=false,introAcknowledged=false,introPreparation=false,introReturnFocus=button;
+    intro.querySelectorAll('button').forEach(button=>button.classList.add('button'));document.body.append(intro);let introJob=null,introReplaced=false,introAcknowledged=false,introPreparation=false,introReturnFocus=button;
     const introPanel=intro.querySelector('.runner-intro-status'),introMark=intro.querySelector('.runner-intro-mark');
     // The list is complete in the page from the start, whether the panel is
     // open or closed, and is read again when the introduction opens.
@@ -174,15 +177,22 @@ export function mountCodeRunner({appId,createBackend,save=async()=>{},embedded=(
       const room=intro.clientHeight,status=introPanel.offsetHeight,foot=intro.querySelector('.runner-intro-foot');
       const heading=intro.querySelector('h2'),above=heading.offsetTop+heading.offsetHeight+16;
       intro.toggleAttribute('data-intro-status-fixed',status<=room*0.7);
-      const open=foot.querySelector('details[open]');
-      intro.toggleAttribute('data-intro-foot-fixed',!open&&above+status+foot.offsetHeight+48<=room);
+      const open=foot.querySelector('details[open]'),fits=above+status+foot.offsetHeight+48<=room;
+      intro.toggleAttribute('data-intro-foot-fixed',!open&&fits);
+      // With large text the buttons and the source line cannot stay in view.
+      // Then the two paragraphs of plain text come after them, so that they
+      // start higher. Opening the list does not change the order.
+      if(!open)intro.toggleAttribute('data-intro-text-last',!fits);
       intro.style.scrollPaddingTop=status+8+'px';
     };
     const introSize=new ResizeObserver(fitIntro);
     for(const part of [intro,introPanel,intro.querySelector('.runner-intro-foot')])introSize.observe(part);
     try{introAcknowledged=localStorage.getItem(introPreference)==='1';}catch{}
+    // Only the learner's own dismissal counts as seen. When the recovery dialog
+    // takes its place after a failed start, it shows again at the next start.
+    const acknowledgeIntro=()=>{introAcknowledged=true;try{localStorage.setItem(introPreference,'1');}catch{}};
     const dismissIntro=(settings=false)=>{
-      introAcknowledged=true;try{localStorage.setItem(introPreference,'1');}catch{}
+      acknowledgeIntro();
       intro.close();
       if(settings){button.focus({preventScroll:true});runner.openControls();}
       else (introReturnFocus?.isConnected?introReturnFocus:button).focus({preventScroll:true});
@@ -199,10 +209,12 @@ export function mountCodeRunner({appId,createBackend,save=async()=>{},embedded=(
       else if(!event.shiftKey&&active===last){event.preventDefault();first.focus();}
     });
     intro.addEventListener('cancel',event=>{event.preventDefault();dismissIntro();});
+    // A browser may close it without a cancel event, for example on a second Back.
+    intro.addEventListener('close',()=>{if(introReplaced)introReplaced=false;else if(!introAcknowledged)acknowledgeIntro();});
     const recovery=mountRuntimeRecovery({save,runLabel,title:text.recoveryTitle,...(stripParams?{stripParams}:{}),beforeOpen:()=>{
       let target=intro.open?introReturnFocus:document.activeElement;
       if(target?.tagName==='IFRAME')try{target=target.contentDocument.activeElement;}catch{}
-      if(intro.open)intro.close();close();return target?.isConnected?target:button;
+      if(intro.open){introReplaced=true;intro.close();}close();return target?.isConnected?target:button;
     }});
     runner.showRuntimeRecovery=recovery.open;runner.reloadLesson=recovery.reload;
     runner.addEventListener('runtime-load-error',()=>recovery.open());
@@ -240,11 +252,11 @@ export function mountCodeRunner({appId,createBackend,save=async()=>{},embedded=(
         :introPreparation&&['start-failed','failed','stopped'].includes(phase)?runner.reason:phases[phase];
       if(introPanel.dataset.introPhase!==phase||!introMark.firstChild){introPanel.dataset.introPhase=phase;introPanel.dataset.introMark=phaseMark(phase);introMark.innerHTML=badgeGlyph[phaseMark(phase)];}
       put(intro.querySelector('[data-intro-status]'),sentence);
-      if(runner.job&&!introAcknowledged&&!introShown){
+      if(runner.job&&!introAcknowledged&&!intro.open&&runner.job!==introJob&&!document.querySelector('#runtime-recovery-dialog[open]')){
         // Another open tab may have acknowledged the introduction since this one loaded.
         try{introAcknowledged=localStorage.getItem(introPreference)==='1';}catch{}
         if(introAcknowledged){fit();return;}
-        introShown=true;introPreparation=Boolean(runner.job.preparing);introReturnFocus=document.activeElement;
+        introJob=runner.job;introPreparation=Boolean(runner.job.preparing);introReturnFocus=document.activeElement;
         if(introReturnFocus===document.body||panel.contains(introReturnFocus))introReturnFocus=button;
         if(introReturnFocus?.tagName==='IFRAME')try{introReturnFocus=introReturnFocus.contentDocument.querySelector(editorSelector)??button;}catch{introReturnFocus=button;}
         close();fillSources();intro.showModal();fitIntro();

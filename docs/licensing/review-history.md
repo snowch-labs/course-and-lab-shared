@@ -2705,10 +2705,30 @@ On a phone the open list, with its sizes and SHA-256 values, filled the panel.
 The [contract](../design/runtime-release-contract.md#its-own-html) carries the
 rule.
 
-**Open for the review before the first course release that carries this.** Saving
-is a download point, like the first start. Is one closed line under the button
-enough there? The contract, section 9, question 10 asks this. The review has not
-been done. This entry is not a legal opinion.
+**The review's answer, 2026-12-22.** An automated review on pull request 67 read
+the licences on this point. It is not a legal opinion, and it did not review this
+change itself. It found that no licence requires the list to be open. It asked
+for these, which this change carries:
+
+- the runtime's name and exact version, the size of each save, and the effect of
+  Remove on other courses stay in plain sight. The last is a new line beside
+  Remove; before, only the question after pressing it said so;
+- the line stands by the save button and above the add-ons' buttons, in no other
+  closed element;
+- the whole list is in the page and works by keyboard;
+- each short offer to save keeps its own link.
+
+At 200% text the line in the first-start introduction started two to four screens
+down. It now comes right after the status, the warnings and the two buttons, which
+is one to one and a half screens down on the phones tested. The contract's words
+on that line are with the owner.
+
+**The introduction after a failed start.** The two safety warnings live in the
+introduction. A failed start could replace it with the reload dialog, and it did
+not come back on that page. Now it counts as seen only when the learner closes
+it. A course whose header has no place for the control does not start, because it
+would have no introduction. A page without the introduction shows the warnings
+beside its own start control.
 
 **Checks.** Browser tests in Chromium, at 320 and 390 px in both themes, check
 that the line is closed, in view with the button and directly under it, that it

@@ -281,6 +281,8 @@ whether it came from the header or from Run.
   continue behind the dialog. The introduction is not a second confirmation.
 - It closes only on Back to lesson, Code runner or Escape. A backdrop
   click does not close it, and it never expires.
+- Only the learner's own dismissal counts. When the recovery dialog takes its
+  place after a failed start, it opens again at the next start.
 - Dismissal is stored in browser storage, so Start, then Ready, then Run does
   not show it again. A run queued during preparation does not show it again.
 - Its first line says what the runner is doing now, from the runner's own

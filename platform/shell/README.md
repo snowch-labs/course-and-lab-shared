@@ -172,7 +172,13 @@ return {...result, outcome: result.expired ? 'timed-out' : result.status ? 'prog
 trusted code only. Keep secrets out of the guest.", right under the status line.
 Translate it with `text.introWarnings`. Do not remove it. A learner who closed an
 earlier introduction does not see a new one, so raise `introVersion` in the
-course release that takes this version of the shell. The page keeps the two
+course release that takes this version of the shell. The dialog counts as seen only when the
+learner closes it. After a failed start that put the recovery dialog in its
+place, it shows again at the next start. With `sources`, `mountCodeRunner`
+throws when no `headerTargets` element is on the page, because the dialog
+could not show. A course that runs a guest without `sources`, or starts it
+without `mountCodeRunner`, gets no warnings from the shell and must show both
+beside its own start control. The page keeps the two
 warnings as static text at the start of its source block's content
 ([contract](../../docs/design/runtime-release-contract.md#its-own-html)).
 
@@ -465,7 +471,8 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   saving, one status line and the bar show the same count, and the header's
   Settings control shows busy. A visually hidden live region speaks at the
   start, at each tenth of the files or every 20 seconds, and at the end. With
-  a complete copy there is a tick, the size and Remove, and no Save;
+  a complete copy there is a tick, the size and Remove, and no Save. A line
+  beside Remove says that it affects other courses on the site;
   `save()` then does nothing. If the site's status warns, there is no
   Save, because the frame refuses to save a version the site
   no longer hosts.
