@@ -235,7 +235,11 @@ function makeFrame(runtimeUrl, options) {
         const channel = new MessageChannel();
         port = channel.port1;
         port.onmessage = ({data}) => {
-          if (data?.id === undefined && typeof data?.event === 'string') return emit(data);
+          if (data?.id === undefined && typeof data?.event === 'string') {
+            // Linux stopped by itself, unless a new start is already on its way.
+            if (data.event === 'crash' && ![...replies.values()].some(({cmd}) => cmd === 'start')) runtime.inUse = false;
+            return emit(data);
+          }
           const waiting = replies.get(data?.id);
           if (!waiting) return;
           if (data.progress) return void waiting.progress?.(...data.progress);

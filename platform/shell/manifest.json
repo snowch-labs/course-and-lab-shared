@@ -309,7 +309,7 @@
     "src/runtime-frame.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "efb7344060aec4cc886f50ac19d763cb07edd1153cdfda7ac1fb47545accd814",
+      "sha256": "c46cfaac2cdb6ec3c99bcb9b11e91d3ef71fba8bcc41d915e04c18f83b39413d",
       "how": "NEW: reads the runtime pin, opens one runtime frame per document, sends frame commands, plain-word failures, and frameMachine for machineBackend."
     },
     "src/runtime-offline.mjs": {
@@ -519,7 +519,7 @@
     "tests/runtime-frame.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "6ad887abe429a2901c950d60ad79a81ba96a1da5f80acb7b623ff5846f3c9dce",
+      "sha256": "f4b78aa1e7bbe826f3f80835afddc18e18df26ed5f785b7158b9f22365ed1693",
       "how": "NEW: runtime frame client, frameMachine and runtime panel text, with a fake frame over a MessageChannel."
     },
     "tests/runtime-real.test.mjs": {

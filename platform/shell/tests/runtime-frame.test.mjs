@@ -777,7 +777,7 @@ test('the add-ons’ closed line uses short names, and says what is saved or bei
 test('a frame is in use from a start until its stop or failure, and a late stop says nothing about a newer start', async () => {
   const stops = [];
   let broken = false;
-  const {win, doc} = fakePage({
+  const {win, doc, emit} = fakePage({
     start: async () => { if (broken) throw new Error('x'); return {restored: true}; },
     stop: () => new Promise(resolve => stops.push(resolve)),
   });
@@ -798,6 +798,11 @@ test('a frame is in use from a start until its stop or failure, and a late stop 
   broken = true;
   await assert.rejects(runtime.call('start'));
   assert.equal(runtime.inUse, false, 'a start that failed left no Linux');
+  broken = false;
+  await runtime.call('start');
+  emit({event: 'crash', code: 'crash', error: 'x', detail: null});
+  await new Promise(resolve => setTimeout(resolve, 20));
+  assert.equal(runtime.inUse, false, 'Linux stopped by itself');
   runtime.close();
 });
 
