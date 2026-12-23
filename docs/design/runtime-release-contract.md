@@ -791,8 +791,10 @@ retired version.
 The block, and every hash check before a start, are choices of the
 project's own frame and worker, which are MIT files and not part of any
 covered work. They decide only what the project's page starts. They
-never delete or alter the saved files. Removal happens only on the
-learner's request. A recipient may run, study, modify and relink the
+never delete or alter the saved files. A saved copy is removed only when
+the learner asks, or saves a newer version. A course may remove an older
+version's files that were only kept from visits (decision 46, note of
+2026-12-23). A recipient may run, study, modify and relink the
 covered works by other means, from their own origin or from the offline
 archive (section 2), as for a modified snapshot.
 
@@ -1909,9 +1911,10 @@ Later on 2026-12-21 the owner decided:
     Files are kept without a checkbox. The checkbox shows only to a learner
     who turned keeping off before, so that the learner can turn it on again.
     Files of an older version that were only kept are removed by the course
-    once a program has run with the version it pins now. A copy that a course
-    saved for the learner stays until the new version is saved, or the learner
-    removes it.
+    once a program has run with the version it pins now, or once the learner
+    has saved that version. A copy that the learner saved, whole or paused,
+    stays until the new version is saved, or the learner removes it. A copy that
+    another course on the site still counts on stays as well.
 
 47. The source block is one line, closed by default (section 5, "Its
     own HTML"). Decided by the owner on 2026-12-21. It passed its

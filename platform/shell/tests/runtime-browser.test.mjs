@@ -1028,6 +1028,17 @@ test('files of an older version go by themselves once a program has run, and onl
     assert.equal((await left()).includes(names.older), true, key);
     await page.evaluate(name => localStorage.removeItem(name), key);
   }
+  // The runtime's own mark of a save, also of a paused one, with no course's record: it stays, and Settings shows it.
+  await fill();
+  await page.evaluate(async name => { await (await caches.open(name)).put(name.slice(8) + 'offline-manifest.json?consent', new Response('{}')); }, names.older);
+  assert.deepEqual(await tidy(), []);
+  assert.equal((await left()).includes(names.older), true);
+  await page.evaluate(() => runtimeTest.offline.refresh());
+  await openSettings(page);
+  await page.waitForSelector('#runtime-others:not([hidden])');
+  await page.click('#app-status-close');
+  await page.evaluate(name => caches.delete(name), names.older);
+  await fill();
   // A record that cannot be read: nothing goes on a guess.
   await page.evaluate(() => localStorage.setItem('another-course:runtime:saved', '{'));
   assert.deepEqual(await tidy(), []);
@@ -1040,7 +1051,8 @@ test('files of an older version go by themselves once a program has run, and onl
 test('an older version that the learner saved goes once the new one is saved', {skip}, async t => {
   const page = await keepPage(t, EARLIER);
   const older = new URL('/runtime-demo/v0.0.0/', page.url()).href;
-  await page.evaluate(async name => { await (await caches.open(name)).put('/x', new Response('x')); }, 'runtime ' + older);
+  await page.evaluate(async name => { await (await caches.open(name)).put('/x', new Response('x'));
+    await (await caches.open(name)).put(name.slice(8) + 'offline-manifest.json?consent', new Response('{}')); }, 'runtime ' + older);
   await openSettings(page);
   await page.waitForSelector('#runtime-others:not([hidden])');
   await page.waitForFunction(() => !document.querySelector('#runtime-save').disabled);

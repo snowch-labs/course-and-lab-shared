@@ -587,7 +587,9 @@ mountRuntimeOffline({runtime, label: 'Linux v0.2.0-rc.3', bytes, report, archive
   Call it when a program has run; `built()` and a complete save call it too. It
   removes older versions of the same runtime only, and none that a course on the
   site saved or is saving (`<appId>:runtime:saved` and `:saving` in this
-  browser). It uses the browser's storage itself, because the frame removes files
+  browser). A copy that carries the runtime's own mark of a save, whole or
+  paused, and any copy of runtime-linux v0.2.0-rc.1, stays until the learner has
+  saved the new version. It uses the browser's storage itself, because the frame removes files
   only after a click. A course that still pins the older version downloads it
   again.
 

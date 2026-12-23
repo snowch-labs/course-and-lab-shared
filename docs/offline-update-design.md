@@ -228,9 +228,9 @@ These go in the Settings panel, under Offline copy:
   runtime version's kept and saved files. It never touches work.
 - Files of an older version of the runtime are no task for the learner. Once a
   program has run with the version that the course uses now, the course removes
-  them. It never removes a version that a course on the site saved for the
-  learner, or is saving, nor a newer version.
-- An older version that this course saved stays until the learner saves the new
+  them. It never removes a version that the learner saved or began to save, nor
+  a newer version.
+- An older version that the learner saved stays until the learner saves the new
   one. Until then it has a row: "Linux v0.2.0-rc.1: 290 MB.
   This course does not use it. Other courses on this site may." [Remove] The
   row links that version's release page, which has its source files, and its

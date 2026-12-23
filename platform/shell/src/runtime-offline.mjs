@@ -384,6 +384,20 @@ export function savedVersions(storage) {
   }
 }
 
+// Whether the learner asked for this copy, whole or not. A runtime marks a save
+// in the copy itself. runtime-linux v0.2.0-rc.1 kept nothing from visits, so
+// every copy of it was saved. True when the copy cannot be read.
+export async function savedCopy(base, storage = globalThis.caches) {
+  if (/\/runtime-linux\/v0\.2\.0-rc\.1\/$/.test(base)) return true;
+  try {
+    const name = 'runtime ' + base;
+    if (!await storage.has(name)) return false;
+    return (await (await storage.open(name)).keys()).some(request => new URL(request.url).search === '?consent');
+  } catch {
+    return true;
+  }
+}
+
 // Whether a cache folder from usage.others is another version of the same
 // runtime as base (a sibling version folder on the same site).
 export function sameRuntime(base, other) {
@@ -760,10 +774,10 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
       return {name: set.name, title: set.title, saved: set.saved && !state.damaged && !state.bad,
         size: plan ? text.setSize(plan.missing, plan) : text.setUnknown};
     });
-    // An older version that is only kept goes by itself (tidy). One that this
-    // course saved stays, and shows here, until the learner saves the new one.
+    // An older version that is only kept goes by itself (tidy). One that the
+    // learner saved stays, and shows here, until the learner saves the new one.
     const others = usage && state.base ? usage.others.filter(other => sameRuntime(state.base, other.base) &&
-      recall('saved')?.version === other.version) : [];
+      (other.asked || recall('saved')?.version === other.version)) : [];
     const view = JSON.stringify([addons, others, state.blocked]);
     if (view === drawn) return render();
     drawn = view;
@@ -906,6 +920,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
         saved = usage.saved;
         for (const other of usage.others) {
           other.bytes ??= await within(otherSize(other), waitMs).catch(() => null);
+          other.asked = await within(savedCopy(other.base), waitMs).catch(() => true);
           other.notices = await within(otherNotices(other), waitMs).catch(() => null);
           other.release = otherRelease(links.map(link => link.href), state.base, other.version);
         }
@@ -1215,7 +1230,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
       state.message = state.paused ? null : outcome.message;
       renderUsage();
     }
-    if (outcome.complete) await tidy().catch(() => []);
+    if (outcome.complete) await tidy({replaced: true}).catch(() => []);
     return outcome;
   }
   const verify = () => act(async opened => {
@@ -1255,12 +1270,14 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     return text.otherRemoved(version);
   });
   // Remove what a course's move to a newer version of the runtime left on this
-  // device. Not a version that any course on this site saved or is saving for
-  // its learner, nor a newer one. The runtime itself removes files only after
+  // device. Not a copy that the learner saved, nor a version that any course on
+  // this site saved or is saving, nor a newer one. replaced: the learner has
+  // just saved this version, so an older saved copy goes too, unless a course
+  // still counts on it. The runtime itself removes files only after
   // a click, so this uses the browser's storage. A course calls it when a
   // program has run, so the new version is known to work here; built() and a
   // complete save call it too. Gives the versions removed.
-  async function tidy() {
+  async function tidy({replaced = false} = {}) {
     const usage = await current();
     if (!usage || state.busy || !state.base || !state.version) return [];
     const wanted = savedVersions(storage);
@@ -1268,6 +1285,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     const gone = [];
     for (const {version, base} of usage.others) {
       if (!sameRuntime(state.base, base) || !olderVersion(version, state.version) || wanted.has(version)) continue;
+      if (!replaced && await savedCopy(base)) continue;
       if (await caches.delete('runtime ' + base).catch(() => false)) gone.push(version);
     }
     if (gone.length && !state.busy) {
