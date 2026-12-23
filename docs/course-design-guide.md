@@ -711,7 +711,9 @@ for input.
   doubt and names the line it is about.
 - **The prediction is optional.** It never blocks the run. With no choice
   made, the button that goes on says so, for example "Skip the guess, and
-  run it". It need not stand out, because the choice comes first.
+  run it". It need not stand out, because the choice comes first. Proposed
+  on 2026-12-23, not yet approved: in steps the button says "Skip the guess"
+  only, because it opens the next step and does not run the program.
 - **Code before the question.** At every width the program comes before
   the question about it. On wide screens the program stays in view
   beside the steps. The program for a prediction fits on one phone

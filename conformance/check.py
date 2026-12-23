@@ -18,6 +18,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from lessons import PARTS
+
 ROOT = Path(__file__).resolve().parent.parent
 RULES = "conformance/rules.json"
 BRIEF = "docs/conformance-review-brief.md"
@@ -26,7 +28,6 @@ END = "<!-- End of generated list. -->"
 CHECKS = ("automated", "browser", "human")
 RULE_KEYS = {"id", "document", "section", "quote", "text", "applies_when", "check"}
 ID = re.compile(r"^([A-Z]+)-([1-9][0-9]*)$")
-SCOPES = ("lessons",)  # the answer names every lesson that was read
 MIN_QUOTE = 20
 
 
@@ -127,9 +128,10 @@ def check(root, data):
     seen, used = set(), set()
     for rule in data["rules"]:
         rid = rule.get("id", "?")
-        keys = set(rule) - {"scope"}
-        if "scope" in rule and rule["scope"] not in SCOPES:
-            fail(f"{rid}: scope must be one of {', '.join(SCOPES)}")
+        keys = set(rule) - {"reads"}
+        reads = rule.get("reads", ["words"])
+        if not isinstance(reads, list) or not reads or [part for part in PARTS if part in reads] != reads:
+            fail(f"{rid}: reads must list parts of a lesson, in the order of PARTS in lessons.py: {', '.join(PARTS)}")
         expected = RULE_KEYS | ({"script"} if rule.get("check") == "automated" else set())
         if keys != expected:
             fail(f"{rid}: fields must be {sorted(expected)}, found {sorted(keys)}")
@@ -226,7 +228,7 @@ def brief_block(root, data):
         rows.append(f"| [{title}]({link}) | {doc['follow']} | {ranges(r['id'] for r in rules)} | {counts} |")
     rows += ["", f"{len(data['rules'])} rules in {len(data['documents'])} documents.", ""]
     for doc in data["documents"]:
-        lessons = [r["id"] for r in data["rules"] if r["document"] == doc["path"] and r.get("scope") == "lessons"]
+        lessons = [r["id"] for r in data["rules"] if r["document"] == doc["path"] and "reads" in r]
         if lessons:
             rows += [f"Rules whose answer names every lesson that was read ({len(lessons)}): {ranges(lessons)}.", ""]
     rows += [

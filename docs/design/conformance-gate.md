@@ -46,43 +46,65 @@ need a person.
 
 ## The size of the answer follows the change
 
-| What changed | What needs answers |
+This was tried on a copy of C Foundry at `2b1bec5`, with 12 lessons and tasks.
+55 lesson rules apply there. An answer "to look at again" means one rule and one
+lesson. The other lessons in that answer stay as they are.
+
+| What changed | Answers to look at again |
 | --- | --- |
-| A new lesson, or a lesson's program, steps, question or fix | Every lesson rule, 58 at most. One answer for each rule, however many lessons changed |
-| Other words that a learner reads | The text rules, 21 at most, one answer each for all changed sentences of the pull request |
-| Neither: styles, tests, pins | Only rules that shared added or reworded, once the course moves its pin |
+| One sentence in lesson 1.2 | 10 |
+| One instruction in lesson 1.2 | 15 |
+| One hint in lesson 1.2 | 15 |
+| The program of lesson 1.2 | 27 |
+| A new lesson | 53 for the lesson. 17 of these also for the chapter page, which now lists it |
+| One message in a script that all lessons share | 9, for the script |
+| Runtime version, shared shell version, styles and page structure without words | 0 |
+
+Then each of 373 sentences was changed on its own. Half of the sentences asked
+for 15 answers or fewer, three quarters for 16 or fewer, and the most was 27, for
+a sentence in the feedback to a question.
+
+**Fifteen is more than is sensible for one sentence.** Nine rules are asked for
+every sentence: CDG-108 to 110 and CDG-117 to 122. A reviewer can often answer
+six of them with "nothing of that kind here". They stay for now, because no word
+list finds a claim or a needless sentence. Two ways to make the number smaller
+are to merge CDG-120 with CDG-121, which are both about evidence, and to drop
+CDG-109, which CDG-122 nearly covers. Both change rules, so the owner decides.
+
+Real changes in C Foundry give the same picture:
+
+- Of the 34 commits from `2b1bec5` to `839e07a`, 18 ask nothing. Among them
+  are the moves to another runtime and another version of the shell.
+- The new question in lesson 1.4 (`81243d3`) asks 42 rules for that lesson and
+  10 for a script.
+- `bb43440` rewords sentences in every lesson. It asks 49 rules, each for many
+  lessons, 532 looks in all. That is a lot of reading, and the change needs it.
+- Chapter 3 (pull request 31 at `2a2fd50`), with eight lessons, a task and a
+  chapter page, asks 55 rules and 609 looks. It still adds no answers: each
+  answer names the new lessons.
 
 ## How the validator tells the changes apart
 
-Nobody states the kind of change. The validator reads the built site and takes
-two things from it:
+Nobody states the kind of change. [`lessons.py`](../../conformance/lessons.py)
+reads the built site and takes 14 parts from each lesson, each with its own
+digest. Some are kinds of content: the programs, the question with its right
+answer, the program to fix, the goal and hints with their conditions, and the
+order of the page. Others are kinds of sentences: all sentences, instructions,
+comparisons, sentences with inline code, and sentences with "it" or "them".
+Headings and links have their own parts too.
 
-- **The core of each lesson:** its code blocks, the order of its steps, its
-  question with the choices and the right answer, and its fix with the goal and
-  the conditions of the hints. The course names these parts of its pages once.
-  A lesson where one is not found fails, unless the course lists it as a page
-  without a question or a fix.
-- **The sentences**, each with the one before it, from each page's `main`
-  element and from the scripts, as the [wording check](../../conformance/README.md#wording-check)
-  reads them. Page navigation, code and the shared shell are left out.
+Each lesson rule in `rules.json` names the parts that it reads. The rule about
+links reads the links, so a changed sentence without a link does not ask it. The
+rules about hints read the hints. The digest in an answer covers only the parts
+of its rule in one lesson.
 
-Each review file records a digest of what it covers. The check has two
-conditions:
-
-1. The core of each lesson, as it is now, is covered by a review with an answer
-   to each lesson rule.
-2. Each sentence, as it is now, is covered by a review with an answer to each
-   text rule.
-
-A changed style changes neither digest. A changed sentence breaks only the
-second condition. A changed program breaks the first. A sentence that is
-removed changes the one after it, which then needs a look. Each answer also
-keeps a digest of its rule's text, so a reworded rule has no answer any more.
+Not read, so never asked for: styles, the page's header and footer, versions,
+the shared shell, and the code in scripts apart from its sentences.
 
 ## One answer names every lesson
 
 In 58 rules a single lesson can break the rule. `rules.json` marks them with
-`scope`. Each still has one answer. The answer lists the lessons and
+`reads`. Each still has one answer. The answer lists the lessons and
 tasks that were read, and each lesson where the rule fails has its own line:
 
 - **36 on teaching.** Three of them apply only to a course with programs that
@@ -91,42 +113,19 @@ tasks that were read, and each lesson where the rule fails has its own line:
 - **22 on words:** CDG-21 and CDG-108 to CDG-128. All but CDG-108, which is
   about reading the whole lesson, are the 21 text rules.
 
-The validator on this branch already checks the list against the lessons that
-the course's build finds. A new lesson makes the 58 answers old. The reviewer
-reads the new lesson, adds its name to each answer, and adds an exception
-where the rule fails. The validator refuses "meets" with an exception. It also
-refuses "meets" when the evidence says, for example, "one weak place". Those
-words were chosen from the three answers above, so other words get past it.
+The validator checks the list against the lessons in the built site. For a new
+or changed lesson it names the rules. The reviewer reads the lesson for those
+rules, writes `read` beside its name in each answer, and adds an exception
+where the rule fails. `--stamp` turns `read` into the digest. It never
+writes a digest where a reviewer did not write `read`.
+
+The validator refuses "meets" with an exception. It also refuses "meets" when
+the evidence says, for example, "one weak place". Those words were chosen from
+the three answers above, so other words get past it.
 
 Rules that the lesson form or the course decides, such as the four steps, are
 answered once and do not list lessons. A [new lesson](../../conformance/README.md#answer-file)
 does not reopen them.
-
-For a change of text, two things make the 21 smaller:
-
-- Five rules are asked only when the validator finds what they are about: a
-  heading or label (CDG-123), "it" or "this" (CDG-124), "helps" or "better"
-  (CDG-126), a link (CDG-127), "them" or "they" (CDG-128).
-- One answer, such as "no comparison in the changed text", closes a group:
-  instructions (CDG-21, 111, 112, 113, 125), comparisons (CDG-114 to 116) or
-  claims about how something behaves (CDG-119 to 121).
-
-## Three real changes in C Foundry, on paper
-
-| Change | What the validator sees | Answers | With one answer for each lesson |
-| --- | --- | --- | --- |
-| "Lesson 1.4 shows how to read them" reworded | 1 of 78 sentences, core unchanged | 9: five rules, three "none here", the link rule | 9 |
-| The new question in lesson 1.4 (`81243d3`) | Program and question changed, 24 of 86 sentences | 55 at most | 55 |
-| Chapter 3 (pull request 31 at `2a2fd50`): eight lessons, a task, a chapter page | Nine new cores, and about 125 sentences on other pages and in scripts | 58 at most, each naming the nine new pages | up to 522 |
-
-The digests were tried with a rough script on these commits. The answers are
-counted from the rule list, not written. As a fourth case, pull request 32 moves
-the shared pin and changes styles and scripts. It changes no core and no
-sentence, and needs 13 answers, for the 13 rules that shared added or reworded.
-
-The last row shows what the list saves in writing. The reading stays the same:
-the reviewer checks nine pages against each rule. The list shows which pages a reviewer claims to
-have read. It does not prove it.
 
 ## A test can be the answer
 
@@ -136,36 +135,46 @@ rule whose condition is false in the course's profile needs no answer at all.
 
 ## How a review hands in its answers
 
-1. A helper runs the check and writes one review file for the pull request, with
-   what it covers and only the questions that are open. Empty answers fail.
+1. The validator lists the open rules, lesson by lesson.
 2. A reviewer who did not write the change answers them. An agent's reviewer
    starts in a fresh context.
-3. For a lesson rule, `meets` quotes words from the page, and the validator looks
-   them up. For a change of text, the file shows the changed sentences.
+3. The reviewer changes the evidence where it no longer fits, and writes `read`
+   beside the lesson.
 4. A second reviewer checks some of the "meets" answers again. The teaching rules
    come first: ten of them, or all if there are fewer. Then three others, and
    always the ones that rest on "nothing happens", such as "downloads nothing".
-5. The file is committed with the change. The helper removes old reviews that
-   cover nothing any more, and the check refuses them. A review that is only a
-   comment does not count.
+5. The answer file is committed with the change. A review that is only a comment
+   does not count.
 
 ## Its limits
 
 - The gate shows that each rule was answered for this text, not that the answer
   is right. Only the second look in step 4 finds a wrong answer.
 - A new lesson rule is asked of every lesson when the course moves its pin, in
-  one answer.
-- A reviewer can add a lesson's name without reading the lesson. The second
-  look in step 4 is the only check on that.
-- Scripts and styles can make a lesson work worse without changing a core or a
+  one answer. A reworded rule is not asked again yet: the answers do not record
+  the wording of their rule.
+- A reviewer can write `read` without reading the lesson. The second look in
+  step 4 is the only check on that.
+- One changed sentence does not ask the teaching rules, unless it holds an
+  instruction, inline code or a link, or belongs to the question or the hints.
+  A sentence can make a lesson teach two ideas, and only a reader notices.
+- The kinds of sentences come from word lists. An instruction with an unusual
+  verb is not taken for one. The nine rules for every sentence are still asked.
+- A sentence that stands in every lesson asks for every lesson when it changes.
+- The parts are found by the marks of the lesson form: `data-lesson`,
+  `lesson-predict`, `data-fix` and `data-output`. `lessons.py` names each lesson
+  where a part is not found. It also ran on an older build of the RISC-V course.
+  A course that keeps its lessons in JSON files is not covered.
+- Two pull requests can each pass and together leave an old answer. The check
+  has to run again on the merged commit.
+- Scripts and styles can make a lesson work worse without changing a part or a
   sentence. The course's browser tests have to catch that.
-- A pull request can remove the step or change which parts count as the core.
+- A pull request can remove the step or change which parts a rule reads.
   The diff shows it, and shared's weekly check should look for it.
 
 ## Order of work
 
 1. Turn on today's validator in C Foundry with the answers of 2026-12-23. They
-   follow the rule list of that day. 55 lesson rules need their list of lessons,
-   and the new rules need answers.
-2. Build the digests, the two conditions and the helper here, with tests.
-3. Move C Foundry's answers over, then ask the same of the RISC-V course.
+   follow the rule list of that day. 55 lesson rules need `read` for each lesson
+   that the review did read, and the new rules need answers.
+2. Ask the same of the RISC-V course.

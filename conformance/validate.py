@@ -1,18 +1,22 @@
 """Validate a course's CONFORMANCE.json against shared's rule list.
 
-    python3 validate.py CONFORMANCE.json --rules rules.json --lessons lessons.txt
+    python3 validate.py CONFORMANCE.json --lessons .work/lessons.json
+    python3 validate.py CONFORMANCE.json --lessons .work/lessons.json --stamp
 
-Use the rules.json and validate.py of the shared revision that the course
-pins. The script uses the Python standard library only. It exits 1 and lists
-every problem when an applicable rule has no answer, an answer names an
-unknown or retired id, or a rule that is not met has no linked issue.
+Run it from the shared revision that the course pins. The script uses the
+Python standard library only. It exits 1 and lists every problem when an
+applicable rule has no answer, an answer names an unknown or retired id, or a
+rule that is not met has no linked issue.
 
-lessons.txt has the name of each lesson and task of the course, one on each
-line. The course's build writes it. An answer to a rule about lessons names
-every one of them, so a new lesson makes the answer old.
+lessons.json is the output of lessons.py for the built site. An answer to a
+rule about lessons names every lesson that was read, with a digest of the parts
+that the rule reads there. A new or changed lesson makes only its own part of
+the answer old. Whoever reads it again for that rule writes "read" in place of
+the digest, and --stamp then writes the new digest there.
 """
 import argparse
 import datetime
+import hashlib
 import json
 import re
 import sys
@@ -30,6 +34,7 @@ DECISION = re.compile(
 GAP = re.compile(r"\b(?:one (?:weak|open) (?:place|point|part)|weak (?:place|point)s?|(?:the |with )?(?:one|only|an) exceptions?|"
                  r"except (?:for|in|that|when|where)|apart from|comes? (?:too )?early|(?:is|are) for a person|"
                  r"not in (?:every|all) lessons?|still (?:fails|missing))\b", re.I)
+READ = "read"  # a reviewer read the lesson for this rule, and --stamp has not run yet
 REVISION = re.compile(r"^[0-9a-f]{40}$")
 
 
@@ -37,18 +42,31 @@ def applicable(rule, profile):
     return all(profile.get(name) is True for name in rule["applies_when"])
 
 
-def check_lessons(rid, answer, verdict, course):
-    """The problems of an answer to a rule about lessons. course: the names of the course's lessons."""
+def reads(rule, lessons):
+    """Return {lesson: digest} of what a rule reads in each lesson that has any of it."""
+    result = {}
+    for name, parts in lessons.items():
+        seen = [[part, parts[part]] for part in rule["reads"] if part in parts]
+        if seen:
+            result[name] = hashlib.sha256(json.dumps(seen).encode()).hexdigest()[:12]
+    return result
+
+
+def check_lessons(rid, answer, verdict, rule, course, old):
+    """The problems of an answer to a rule about lessons. Adds each lesson to read again to old."""
     read, failing = answer.get("lessons"), answer.get("exceptions", {})
-    if not isinstance(read, list) or not all(isinstance(name, str) and name for name in read) or len(set(read)) != len(read):
-        return [f"{rid}: lessons must list each lesson and task that was read, once"]
+    if not isinstance(read, dict) or not all(isinstance(value, str) for value in read.values()):
+        return [f"{rid}: lessons must map each lesson and task that was read to its digest"]
     errors = []
     if course is not None:
-        unread, gone = sorted(set(course) - set(read)), sorted(set(read) - set(course))
-        if unread:
-            errors.append(f"{rid}: not read for this answer: {', '.join(unread)}")
-        if gone:
-            errors.append(f"{rid}: not a lesson of this course: {', '.join(gone)}")
+        now = reads(rule, course)
+        for name in sorted({*now, *read}):
+            if name not in course:
+                old.setdefault((name, "is not in this course any more. Remove it from"), []).append(rid)
+            elif name in now and read.get(name) != now[name]:
+                problem = ("is new here. Read it for" if name not in read else
+                           "is not stamped. Run --stamp for" if read[name] == READ else "changed. Read it again for")
+                old.setdefault((name, problem), []).append(rid)
     if not isinstance(failing, dict) or not all(isinstance(text, str) and text.strip() for text in failing.values()):
         return errors + [f"{rid}: exceptions must map a lesson to what fails there"]
     if set(failing) - set(read):
@@ -60,13 +78,27 @@ def check_lessons(rid, answer, verdict, course):
     return errors
 
 
+def stamp(answers_file, rules_file, lessons):
+    """Write the digest of each lesson that an answer marks as read. Return how many."""
+    count = 0
+    for rule in rules_file["rules"]:
+        answer = answers_file.get("answers", {}).get(rule["id"])
+        if "reads" not in rule or not isinstance(answer, dict) or not isinstance(answer.get("lessons"), dict):
+            continue
+        for name, value in reads(rule, lessons).items():
+            if answer["lessons"].get(name) == READ:
+                answer["lessons"][name] = value
+                count += 1
+    return count
+
+
 def validate(answers_file, rules_file, lessons=None):
     """Return (errors, counts). An empty error list means the file passes.
 
-    lessons: the names of the course's lessons and tasks. Without it, only
-    the form of the lists in the answers is checked.
+    lessons: {lesson: {part: digest}} from lessons.py. Without it, only the
+    form of the lessons in the answers is checked.
     """
-    errors = []
+    errors, old = [], {}
     rules = {rule["id"]: rule for rule in rules_file["rules"]}
     retired = {entry["id"] for entry in rules_file.get("retired", [])}
     conditions = set(rules_file["conditions"])
@@ -118,8 +150,8 @@ def validate(answers_file, rules_file, lessons=None):
             errors.append(f"{rid}: evidence is required")
         elif verdict == "meets" and (gap := GAP.search(answer["evidence"])):
             errors.append(f"{rid}: meets, but the evidence says \"{gap.group(0)}\". Answer partly, or say what holds everywhere")
-        if rules[rid].get("scope") == "lessons":
-            errors += check_lessons(rid, answer, verdict, lessons)
+        if "reads" in rules[rid]:
+            errors += check_lessons(rid, answer, verdict, rules[rid], lessons, old)
         elif "lessons" in answer or "exceptions" in answer:
             errors.append(f"{rid}: only a rule about lessons has lessons and exceptions")
         if verdict in UNMET:
@@ -146,6 +178,8 @@ def validate(answers_file, rules_file, lessons=None):
     for rid, rule in rules.items():
         if applicable(rule, profile) and rid not in answers:
             errors.append(f"{rid} applies to this course and has no answer ({rule['document']}, \"{rule['section']}\")")
+    for (name, problem), ids in sorted(old.items()):
+        errors.append(f"{name} {problem} {', '.join(ids)}")
     return errors, counts
 
 
@@ -155,11 +189,16 @@ def main(argv=None):
     parser.add_argument("--rules", default=str(Path(__file__).with_name("rules.json")),
                         help="rules.json from the shared revision the course pins")
     parser.add_argument("--lessons", required=True,
-                        help="a file from the course's build with the name of each lesson and task, one on each line")
+                        help="the output of lessons.py for the built site")
+    parser.add_argument("--stamp", action="store_true",
+                        help="write the digest of each lesson that an answer marks as \"read\", then validate")
     args = parser.parse_args(argv)
     rules_file = json.loads(Path(args.rules).read_text(encoding="utf-8"))
     answers_file = json.loads(Path(args.answers).read_text(encoding="utf-8"))
-    lessons = [line.strip() for line in Path(args.lessons).read_text(encoding="utf-8").splitlines() if line.strip()]
+    lessons = json.loads(Path(args.lessons).read_text(encoding="utf-8"))
+    if args.stamp:
+        print(f"{stamp(answers_file, rules_file, lessons)} lessons stamped")
+        Path(args.answers).write_text(json.dumps(answers_file, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     errors, counts = validate(answers_file, rules_file, lessons)
     if not lessons:
         errors.append(f"{args.lessons} names no lesson")

@@ -29,11 +29,14 @@ together with the course's shared revision.
      points to, not only its short text. If one demand there fails, the
      answer is `partly`.
    - For a rule about lessons, read every lesson and task, and name each one
-     in `lessons`. Give each failing lesson its own line in `exceptions`.
+     in `lessons`, with the word `read`. Give each failing lesson its own
+     line in `exceptions`. The validator with `--stamp` then replaces `read` by
+     a digest of the lesson. When a lesson changes later, the validator names
+     the rules to read it for again.
    - Do not answer `meets` when your evidence names a gap or an exception.
    - A second reader, who did not write the answers, then checks some of the
-     `meets` answers again. Start with the teaching rules, those with `scope`
-     `lessons`. In the first such check, 12 of 20 chosen teaching and lesson
+     `meets` answers again. Start with the teaching rules, those with `reads`
+     in the rule list. In the first such check, 12 of 20 chosen teaching and lesson
      answers did not hold in full, and 1 of 10 random others.
 
    Answer each rule from what you saw, not from memory. For "downloads

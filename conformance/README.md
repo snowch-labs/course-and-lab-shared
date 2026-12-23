@@ -42,7 +42,7 @@ Each rule has:
 | `text` | A short statement of the rule |
 | `applies_when` | Conditions that must all hold for the rule to apply. An empty list means every course |
 | `check` | `automated`, `browser` or `human` |
-| `scope` | Optional. `lessons` means that a single lesson can break the rule, so its answer names every lesson that was read |
+| `reads` | Optional. The parts of a lesson that can change the answer, from the list in `lessons.py`. A single lesson can break such a rule, so its answer names every lesson that was read |
 | `script` | For `automated` only: the script in this repository that checks it, or `course` when the course's own build must check it |
 
 `documents` lists each normative document with its id prefix and when a
@@ -180,8 +180,9 @@ guidance at the time. Changes from the audit:
   for three wrong answers to each fix, also proposed.
 - Proposed on 2026-12-23, after a second reader looked again at 30 "meets"
   answers for C Foundry and found 13 that did not hold in full. CDG-18 and
-  CDG-29 fit lessons in four steps. 58 rules have the field `scope`, so their
-  answers name the lessons that were read.
+  CDG-29 fit lessons in four steps. 58 rules have the field `reads`, so their
+  answers name the lessons that were read. It lists the parts of a lesson that
+  can change the answer, so that a changed lesson asks only those rules again.
 
 ### Rules that still stand for several demands
 
@@ -284,7 +285,7 @@ A course keeps `CONFORMANCE.json` at its root. The schema is
   "answers": {
     "HC-1": {"verdict": "meets", "evidence": "site/index.html:10, home link"},
     "CDG-9": {"verdict": "partly", "evidence": "Read all words that are new in each lesson",
-              "lessons": ["values/lesson-1", "values/lesson-2"],
+              "lessons": {"values/lesson-1": "5b1c09e2f7a4", "values/lesson-2": "read"},
               "exceptions": {"values/lesson-2": "Uses \"header\" and does not explain the word"},
               "issue": "https://github.com/snowch-labs/<course>/issues/13"},
     "HC-3": {"verdict": "does-not-meet", "evidence": "No Code runner control",
@@ -303,9 +304,11 @@ A course keeps `CONFORMANCE.json` at its root. The schema is
 - `partly` and `does-not-meet` need a linked GitHub issue. A `waiver`,
   linking the owner's decision and its date, is optional and only for
   those two verdicts. A waiver does not remove the need for the issue.
-- Proposed on 2026-12-23, not yet approved: a rule with `scope` `lessons`
-  still gets one answer. `lessons` names every lesson and task that was read
-  for the answer. `exceptions` names each lesson where the rule fails, and
+- Proposed on 2026-12-23, not yet approved: a rule with `reads` still gets one
+  answer. `lessons` names every lesson and task that was read for the answer,
+  and every other page and script with sentences that the rule reads. Write
+  `read` beside each name. `--stamp` replaces `read` by the digest of what the
+  rule reads there. `exceptions` names each lesson where the rule fails, and
   what fails there. `partly` and `does-not-meet` need at least one.
 - `meets` has no exceptions. The validator also refuses `meets` when the
   evidence has words such as "one weak place", "except for", "comes early" or
@@ -314,19 +317,25 @@ A course keeps `CONFORMANCE.json` at its root. The schema is
 
 The validator fails on a missing answer, an unknown or retired id, a
 condition missing from the profile, or an unmet rule without an issue.
-It also fails when the lessons in an answer are not the lessons of the
-course. So a new lesson makes each of these answers old, until someone reads
-the new lesson for that rule. The course's build writes the list of its
-lessons and tasks, one name on each line, and gives it as `--lessons`. Do not
-keep the list by hand.
-A course runs the copy from the shared revision it pins:
+It also fails when a lesson is new, changed or gone since it was read for a
+rule, and it lists the rules under the name of the lesson:
+
+```text
+error: values/lesson-2 changed. Read it again for CDG-108, CDG-109, CDG-119
+```
+
+Read `values/lesson-2` for those three rules, correct the answers where needed,
+write `read` beside its name in the three answers, and run `--stamp`. The other
+lessons in the answers keep their digests. The digests come from
+[`lessons.py`](lessons.py), which reads the built site. It finds the lessons
+itself, so nobody keeps a list.
+
+A course runs the scripts from the shared checkout that it pins, after its
+build:
 
 ```sh
-rev=$(cat SHARED_REVISION)
-base=https://raw.githubusercontent.com/snowch-labs/course-and-lab-shared/$rev/conformance
-curl -fsSLo /tmp/rules.json "$base/rules.json"
-curl -fsSLo /tmp/validate.py "$base/validate.py"
-python3 /tmp/validate.py CONFORMANCE.json --rules /tmp/rules.json --lessons .work/lessons.txt
+python3 .work/shared/conformance/lessons.py --skip .work/site/shell .work/site > .work/lessons.json
+python3 .work/shared/conformance/validate.py CONFORMANCE.json --lessons .work/lessons.json
 ```
 
 No course has an answer file in its repository yet. Adding one, and the CI step, is each

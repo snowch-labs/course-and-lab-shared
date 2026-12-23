@@ -38,13 +38,12 @@
           "minLength": 1
         },
         "lessons": {
-          "description": "For a rule with scope lessons: every lesson and task that was read for this answer, by the names that the course's build lists.",
-          "type": "array",
-          "items": {"type": "string", "minLength": 1},
-          "uniqueItems": true
+          "description": "For a rule with reads: every lesson, task, page and script that was read for this answer, with the digest of what the rule reads there. A reviewer writes read, and validate.py --stamp writes the digest.",
+          "type": "object",
+          "additionalProperties": {"type": "string", "pattern": "^(read|[0-9a-f]{12})$"}
         },
         "exceptions": {
-          "description": "For a rule with scope lessons: each lesson where the rule fails, and what fails there. Only for partly and does-not-meet.",
+          "description": "For a rule with reads: each lesson where the rule fails, and what fails there. Only for partly and does-not-meet.",
           "type": "object",
           "minProperties": 1,
           "additionalProperties": {"type": "string", "minLength": 1}
