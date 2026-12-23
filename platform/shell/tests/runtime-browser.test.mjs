@@ -66,8 +66,16 @@ async function runtimeFrame(page) {
 // Settings, and in it the part on Linux, which downloads nothing until asked.
 async function openSettings(page) {
   await page.click('#app-status-open');
-  if (await page.isVisible('#runtime-look')) await page.click('#runtime-look');
+  if (!await page.isVisible('#runtime-look')) return;
+  await page.click('#runtime-look');
+  // Nothing else shows for a moment, for the second tap of a double tap.
+  await page.waitForTimeout(800);
 }
+// The part on Linux before its button is pressed: the line, the button and the warning.
+const firstLook = page => page.evaluate(() => ['offline-status', 'look', 'warning'].map(name => {
+  const node = document.querySelector('#runtime-' + name);
+  return node.checkVisibility() ? node.textContent : '';
+}));
 const frameCounts = async page => (await runtimeFrame(page)).evaluate(() => ({...counts}));
 async function build(page) {
   await page.click('#build');
@@ -317,6 +325,7 @@ test('opening Settings sends no request, on a first visit, with Linux saved and 
   await quiet('first visit');
   assert.equal(await page.locator('iframe').count(), 0, 'no frame either');
   assert.deepEqual(await part(), ['You can save Linux on this device, to use it without a connection.', 'Show details and save', 'Source and licences']);
+  assert.equal(await page.isVisible('#runtime-clearing'), true, 'what clearing the site’s data removes');
 
   // The button loads the part, and the second click of a double click saves nothing.
   await page.dblclick('#runtime-look');
@@ -338,6 +347,68 @@ test('opening Settings sends no request, on a first visit, with Linux saved and 
   await page.click('#app-status-close');
   await build(page);
   await quiet('with Linux running');
+});
+
+test('a double click or double tap on Show details changes nothing else', {skip}, async t => {
+  const browserPage = await keepPage(t);
+  const url = browserPage.url();
+  const phone = await browserPage.context().browser().newContext({viewport: {width: 390, height: 780}, hasTouch: true, isMobile: true});
+  const touch = await phone.newPage();
+  await touch.goto(url);
+  await touch.evaluate(() => localStorage.setItem('fake-runtime-mode', 'keep'));
+  const same = async (page, when) => {
+    await page.waitForFunction(() => !document.querySelector('#runtime-status').hasAttribute('data-settling'));
+    await page.waitForTimeout(150);
+    assert.deepEqual(await page.evaluate(() => [document.querySelector('#runtime-keep').checked,
+      document.querySelector('#runtime-sources-line').open, document.querySelector('#app-status-dialog').open]), [true, false, true], when);
+    assert.deepEqual((await frameCalls(page)).filter(({cmd}) => ['save', 'keep', 'remove'].includes(cmd)), [], when);
+  };
+  const middle = async page => {
+    const box = await page.locator('#runtime-look').boundingBox();
+    return [box.x + box.width / 2, box.y + box.height / 2];
+  };
+  for (const [page, name] of [[browserPage, 'click'], [touch, 'tap']]) for (const gap of [40, 200, 450, 900]) for (const first of [true, false]) {
+    if (first) await page.reload();
+    const when = `${name}, ${gap} ms, ${first ? 'first' : 'later'} opening`;
+    await page.click('#app-status-open');
+    const [x, y] = await middle(page);
+    if (name === 'tap') {
+      await page.touchscreen.tap(x, y);
+      // After the moment that nothing shows, a tap is a new one.
+      if (gap < 700) {
+        await page.waitForTimeout(gap);
+        await page.touchscreen.tap(x, y);
+      }
+    } else {
+      await page.mouse.click(x, y);
+      await page.waitForTimeout(gap);
+      await page.mouse.down({clickCount: 2});
+      await page.mouse.up({clickCount: 2});
+    }
+    await same(page, when);
+    await page.click('#app-status-close');
+  }
+  // Enter held down, then Enter twice.
+  for (const keys of [['down', 'down', 'down', 'up'], ['down', 'up', 'down', 'up']]) {
+    await browserPage.reload();
+    await browserPage.click('#app-status-open');
+    await browserPage.focus('#runtime-look');
+    for (const key of keys) await browserPage.keyboard[key]('Enter');
+    await same(browserPage, 'keyboard');
+    assert.equal(await browserPage.evaluate(() => document.activeElement.id), 'runtime-offline-status');
+  }
+  // One click on the checkbox still works, by its words too.
+  await browserPage.click('.runtime-keep');
+  await browserPage.waitForFunction(() => JSON.parse(localStorage.getItem('fake-keep-state'))?.keep === false);
+});
+
+test('the focus stays in Settings when a save carries on while it is on Show details', {skip}, async t => {
+  const page = await keepPage(t, {'fake-runtime-saved': 'partial', 'fake-keep-state': JSON.stringify({chosen: ['gdb']}),
+    'runtime-test:runtime:saving': JSON.stringify({version: 'v0.0.1', sets: ['gdb'], bytes: 140_000_000})});
+  await page.evaluate(() => { document.querySelector('#app-status-dialog').showModal(); document.querySelector('#runtime-look').focus(); });
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'runtime-look');
+  await page.waitForFunction(() => !document.querySelector('#runtime-status').hasAttribute('data-unasked'));
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'runtime-offline-status');
 });
 
 test('Pause stops the save and not Linux', {skip}, async t => {
@@ -596,6 +667,15 @@ test('failures reach the learner in plain words, with no addresses', {skip}, asy
     assert.match(output, expected, mode);
     assert.doesNotMatch(output, /https?:|\.mjs|usr\/lib/, mode);
     if (mode === 'withdrawn') {
+      // What the start found out shows before the button, also after the details were open.
+      for (let i = 0; i < 2; i++) {
+        await page.click('#app-status-open');
+        assert.deepEqual(await firstLook(page), ['', 'Show details',
+          'This version of Linux was withdrawn: a rights claim. It will not start. No update is available yet. Report a concern']);
+        await page.click('#runtime-look');
+        await page.waitForSelector('#runtime-keep-rows, #runtime-status:not([data-settling])', {state: 'attached'});
+        await page.keyboard.press('Escape');
+      }
       await openSettings(page);
       await page.waitForSelector('#runtime-warning:not([hidden])');
       assert.equal(await page.isDisabled('#runtime-save'), true, 'no Save for a withdrawn version');
@@ -604,8 +684,12 @@ test('failures reach the learner in plain words, with no addresses', {skip}, asy
     if (mode === 'damaged') {
       // The copy reads as saved until the start finds it damaged.
       await page.evaluate(() => localStorage.setItem('fake-runtime-saved', 'complete'));
-      await openSettings(page);
-      await page.waitForFunction(() => /incomplete/.test(document.querySelector('#runtime-offline-status').textContent));
+      await page.click('#app-status-open');
+      const damaged = 'The Linux files on this device are damaged. Save Linux again to repair them.';
+      assert.deepEqual(await firstLook(page), [damaged, 'Show details and save', '']);
+      await page.click('#runtime-look');
+      await page.waitForFunction(() => !document.querySelector('#runtime-save').hidden && !document.querySelector('[data-settling]'));
+      assert.equal(await page.textContent('#runtime-offline-status'), damaged);
       assert.equal(await page.textContent('#runtime-save'), 'Save again to finish');
       await page.keyboard.press('Escape');
       await page.evaluate(() => localStorage.removeItem('fake-runtime-saved'));
@@ -630,7 +714,11 @@ test('failures reach the learner in plain words, with no addresses', {skip}, asy
   await page.evaluate(() => localStorage.removeItem('fake-code'));
   await page.evaluate(() => localStorage.setItem('fake-runtime-mode', 'suspended'));
   await page.goto(url + '?suspended');
-  await openSettings(page);
+  await build(page);
+  await page.click('#app-status-open');
+  assert.deepEqual(await firstLook(page), ['', 'Show details', 'This version of Linux is suspended: a source file is missing. ' +
+    'It still runs. It cannot be saved for offline use. Report a concern']);
+  await page.click('#runtime-look');
   await page.waitForSelector('#runtime-warning:not([hidden])');
   assert.match(await page.textContent('#runtime-warning'), /suspended: a source file is missing\. It still runs\. It cannot be saved for offline use\. Report a concern/);
   assert.match(await page.getAttribute('#runtime-warning a', 'href'), /\/course\/report$/);
@@ -679,7 +767,7 @@ test('the runtime panel escapes its text, needs its source items, and shows what
     fake.damaged = false;
     await api.save();
     return [before, ...live, again, api.state.saved];
-  }), ['Save Linux for offline use', 'The saved copy of Linux is incomplete. Save again to finish it; the files already here stay.',
+  }), ['Save Linux for offline use', 'The Linux files on this device are damaged. Save Linux again to repair them.',
     'Save again to finish', 'partial', 'complete']);
 
   // Without a course stop, the frame's own stop still comes before Remove.
@@ -1802,7 +1890,7 @@ test('nothing in Settings moves once it can be tapped, on a phone, a tablet and 
       window.seen = first;
       const look = () => {
         if (dialog.open) for (const node of dialog.querySelectorAll('button, input, summary')) {
-          if (node.disabled || !node.checkVisibility()) { first.delete(node); continue; }
+          if (node.disabled || !node.checkVisibility({visibilityProperty: true})) { first.delete(node); continue; }
           const {x, y} = node.getBoundingClientRect(), was = first.get(node);
           if (!was) first.set(node, {x, y});
           else if (Math.abs(was.x - x) > 1 || Math.abs(was.y - y) > 1) moved.push([node.id || node.value || node.textContent, Math.round(x - was.x), Math.round(y - was.y)]);

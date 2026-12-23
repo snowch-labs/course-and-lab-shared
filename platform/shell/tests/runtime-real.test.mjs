@@ -439,13 +439,15 @@ test(`opening Settings before any start of ${VERSION} downloads nothing, and its
     await new Promise(resolve => setTimeout(resolve, 3000));
     count('Settings');
     assert.equal(visits.pop().requests, 0, 'Settings alone');
-    await page.click('#runtime-look');
+    await page.dblclick('#runtime-look', {delay: 60});
     await waitFor(page, () => !document.querySelector('#runtime-save').disabled, null);
     await new Promise(resolve => setTimeout(resolve, visit ? 20_000 : 3000));
     count('details');
+    assert.equal(await page.isChecked('#runtime-keep'), true, 'a double click on the button changes nothing');
   }
+  // On some visits v0.2.0-rc.3 reads its list of files and the status twice.
   for (const {requests, bytes} of RELEASE.lateNotices ? visits : visits.slice(0, 1))
-    assert.ok(requests <= 8 && bytes < 400_000, `${requests} requests, ${bytes} bytes`);
+    assert.ok(requests <= 8 && bytes < 600_000, `${requests} requests, ${bytes} bytes`);
 });
 
 test(`an add-on of ${VERSION} downloads what its button says, also when the tab closes part way`,
