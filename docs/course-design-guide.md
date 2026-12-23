@@ -1128,7 +1128,7 @@ lesson for a new learner ([keep as you go](offline-update-design.md#keep-as-you-
 
 ### The home page
 
-**The home page orients the learner and lists the contents.** The owner
+**The home page orients the learner and lists the chapters.** The owner
 decided on 2026-12-21 how a course's home page is laid out. A learner
 arrives, sees what the course teaches and whether it suits them, and
 starts or continues in one step.
@@ -1143,10 +1143,14 @@ starts or continues in one step.
   reads "Continue: Lesson X", with the lesson's number and title, and
   leads to the first lesson in course order that is not done. It is a
   plain link.
-- **The contents are on the home page.** List every chapter with a
-  one-line summary, then its lessons and its task as plain links, each
-  with a done mark. A chapter not yet written may be named as coming
-  next, with no links.
+- **The home page lists chapters, not lessons.** The owner decided this on
+  2026-12-23. Before, the home page listed every lesson, and one course's
+  home page was seven phone screens long.
+  - One row per chapter: number, title, and how much is done. The row leads
+    to the chapter page, which lists the lessons and the task.
+  - Only the part where the learner is stands open. Other parts are one line
+    each, and parts with nothing to read yet share one folded row.
+  - Start or Continue stays at the top.
 - **Say where progress is kept.** Done marks and the Continue link come
   from the learner's browser only. Say so on the page, for example
   "Your progress is kept in this browser."
@@ -1172,16 +1176,17 @@ starts or continues in one step.
   something, such as how the chapters build on each other.
 - **Phone first.** Design the home page for a 390 px phone first, then
   widen it. The header stays one row at that width, as the
-  [header design](header-and-controls.md#phones) says. The contents read
-  as one column on a phone and may use two columns on wider screens.
+  [header design](header-and-controls.md#phones) says. The rows of
+  chapters are one column on a phone and may be two columns on wider screens.
 
 **When a lesson is done.** A lesson is marked done when the learner
 passes its fix step
 ([the lesson form](course-design-guide.md#the-lesson-form)).
 A lesson with no fix step is marked done when the learner opens the
 next lesson. A chapter task is done when the learner
-passes its check. The home page, the chapter page and the lesson's own
-place marker show the same marks. Keep them with the course's other
+passes its check. The chapter page and the lesson's own place marker show
+the same marks. The home page counts the marks: it shows how much of each
+chapter is done. Keep them with the course's other
 learner state, under the course's own storage key, so two courses never
 share marks.
 
