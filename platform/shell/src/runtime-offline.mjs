@@ -856,18 +856,29 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     state.site = !site ? 'failed' : entry ? 'ok' : site.reachable === false ? 'unreachable' : 'unlisted';
     render();
   });
-  async function refresh() {
+  // opening: App status has just opened. What was known at the last visit may
+  // have grown, as with files kept since, so the choices wait again until the
+  // device is read. The site's answer from before stands until it says otherwise.
+  async function refresh({opening = false} = {}) {
     if (state.busy) return;
+    const known = state.read === 'ok' && state.site === 'ok';
+    if (opening) {
+      settled = false;
+      section.dataset.settling = '';
+    }
+    let slow = known ? setTimeout(() => { settle(); render(); }, 2000) : null;
     state.message = null;
     if (state.read === 'failed') state.read = 'reading';
     if (state.site !== 'ok') state.site = 'reading';
     keepRoom(false);
     render();
     await readFiles();
-    if (state.read !== 'ok') return;
+    if (state.read !== 'ok') return clearTimeout(slow);
     await storageLine(await frame());
+    if (known) settle();
     render();
-    const slow = setTimeout(() => { settle(); render(); }, 2000);
+    clearTimeout(slow);
+    slow = setTimeout(() => { settle(); render(); }, 2000);
     await readSite();
     clearTimeout(slow);
     settle();
@@ -1415,7 +1426,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
   });
   render();
   // Read the frame's state each time App status opens.
-  new MutationObserver(() => { if (panel.open) refresh(); }).observe(panel, {attributes: true, attributeFilter: ['open']});
+  new MutationObserver(() => { if (panel.open) refresh({opening: true}); }).observe(panel, {attributes: true, attributeFilter: ['open']});
   if (panel.open) refresh();
   const resumed = recall('saving') ? resume().catch(() => false) : Promise.resolve(false);
   return {state, refresh, save: async () => (await runSave()).result, verify, remove, section, built, needSet, resumed};

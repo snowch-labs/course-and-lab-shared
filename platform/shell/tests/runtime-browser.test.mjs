@@ -1663,7 +1663,7 @@ test('a start that never ends does not hold up the next run for ever', {skip}, a
   assert.equal(await page.evaluate(() => stuck.isConnected), false, 'a new frame took the place of the stuck one');
 });
 
-test('nothing in Settings moves once it can be tapped, on a phone, a tablet and a large screen', {skip}, async t => {
+test('nothing in Settings moves once it can be tapped, on a phone, a tablet and a large screen, also when it opens again', {skip}, async t => {
   for (const [width, height, slow] of [[390, 740, 100], [820, 1180, 100], [1280, 800, 100], [1920, 1080, 100], [390, 740, 2600], [1280, 800, 2600]]) {
     const page = await keepPage(t, {'fake-hold': 'usage,status'});
     await page.setViewportSize({width, height});
@@ -1699,5 +1699,23 @@ test('nothing in Settings moves once it can be tapped, on a phone, a tablet and 
     assert.ok(after[0] > before + 60, `${width}: the panel did grow, from ${before} to ${after[0]}`);
     assert.ok(after[2] >= 4, String(after[2]));
     assert.deepEqual(after[1].slice(0, 4), [], `${width} by ${height}, ${slow} ms`);
+    // Closed, and opened again after a visit that kept its first files, turned
+    // keeping off and took most of the space: up to three lines more.
+    await page.evaluate(() => {
+      localStorage.setItem('fake-hold', 'usage');
+      localStorage.setItem('fake-keep-state', JSON.stringify({kept: 60_000_000, keep: false}));
+      localStorage.setItem('fake-quota', '300000000');
+    });
+    await page.click('#app-status-close');
+    await page.evaluate(() => { moved.length = 0; });
+    await page.click('#app-status-open');
+    await page.waitForFunction(() => fakeRuntime.held.length === 1);
+    await page.waitForTimeout(slow);
+    await page.evaluate(() => fakeRuntime.held.shift()());
+    await page.waitForFunction(() => /Nothing more is kept/.test(document.querySelector('#runtime-kept').textContent));
+    await canSave(page);
+    await page.waitForTimeout(200);
+    // A device that takes over two seconds to answer shows the choices first.
+    if (slow < 2000) assert.deepEqual(await page.evaluate(() => moved.slice(0, 4)), [], `${width} by ${height}, opened again`);
   }
 });
