@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "52d3d60cf9f9c78785bac925e0574eabf4e2ddd8dd992d0f52bef7e476760540",
+      "sha256": "f3bb84e27857e4eae7977de05e8faa37dede1a9c5b56c219368c11b7d20a2d6e",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -117,7 +117,7 @@
     "demo/shell.config.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "c6c7af58e0ef82287c55c73ddf70b5b7cee054734fc64f2a62417841999e242d",
+      "sha256": "20bd9adc8eafd693c3aca37587e1fb46e1a264d536732cd44f239186e0bc29d8",
       "how": "NEW: demo configuration, including Manuals references."
     },
     "demo/state.mjs": {
@@ -171,7 +171,7 @@
     "src/app-status.css": {
       "kind": "extracted",
       "source": "src/app-status.css",
-      "sha256": "693c0bb55bf1d1ead724d68cc67b6fc46b435b6724bd3f3d982b2db2bf433718",
+      "sha256": "f5805383c38920a270f704f60312327f362e041cc6bb289afdff5b022999a30b",
       "sourceSha256": "f7cb1f9dc5b33bda9f4cdb48464fb3d23921838cfe9a3f79a0f03b63d2925386",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -357,13 +357,13 @@
     "src/runtime-frame.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "2092d29a9d214268ce6ed22209958d922d1862816849eda1bc381eb58de359fc",
+      "sha256": "c46cfaac2cdb6ec3c99bcb9b11e91d3ef71fba8bcc41d915e04c18f83b39413d",
       "how": "NEW: reads the runtime pin, opens one runtime frame per document, sends frame commands, plain-word failures, and frameMachine for machineBackend."
     },
     "src/runtime-offline.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "6d4aedb0f9d0fd335f61aac8f9d8a2766418ef8e425b301d126c9ce88b1950e0",
+      "sha256": "411d2b2ea52207a25398ac8cd85a2dc86a6d2b798402c68ddaeb94c7d6961a79",
       "how": "NEW: the pinned runtime’s section in App status: save through the frame with header progress, check, remove after a warning, source items beside Save, status warnings."
     },
     "src/runtime-recovery.css": {
@@ -567,25 +567,25 @@
     "tests/runtime-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "bc970de465ba4312b952097ed9d4457e7e8dac73d7553823b75dd0187ef781e8",
+      "sha256": "3dab6d1e473e8b0fb06828a8ade2ff06f1e2c01c01eb3994fb296abebdb58d2a",
       "how": "NEW: browser journeys for a two-lesson course on a fake runtime frame."
     },
     "tests/runtime-frame.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "902ab4ceaa220f55f2eb4491c6b8ef914b10773ce0ea5913f6a1a68eb11ba717",
+      "sha256": "f4b78aa1e7bbe826f3f80835afddc18e18df26ed5f785b7158b9f22365ed1693",
       "how": "NEW: runtime frame client, frameMachine and runtime panel text, with a fake frame over a MessageChannel."
     },
     "tests/runtime-real.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "7ea0f59e59dcc050cb0c995ef29e76857f7991ab6344befd864be0d020653a76",
+      "sha256": "e30366f36c9d263661fe4348b577d25ca2c5fd320bda98e80fd8056a50ad9390",
       "how": "NEW: the runtime hook against the real runtime-linux v0.2.0-rc.1 release, run locally when RUNTIME_LINUX_ROOT names its extracted offline archive."
     },
     "tests/settings.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "c279584d5009973885937283c682911b5939733863a61bc0bb0cb4400d62fcbc",
+      "sha256": "6ab086d22319e7ed64e0d4a7b42282745a18b22f28fe867e4fd0daf984ff2ea5",
       "how": "NEW: the Settings control and its panel on the runtime fixture: theme choices and what they store, badge and name, a course row, unmigrated courses, widths, and the runner panel focus."
     }
   }

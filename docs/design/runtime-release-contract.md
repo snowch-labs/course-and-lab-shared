@@ -251,7 +251,8 @@ and `deploy.yml`.
 The Pages jobs of a runtime read the list of workflow runs (`actions: read`).
 Each takedown names its versions there, so a later deploy does not bring one
 back while the site still serves an old `status.json`. The weekly check
-reads the list to see when the last check gave a result.
+reads the list of artifacts to see when the last check was done. A check is
+done when its report has ended without a fault.
 
 ### Where the attest step lives
 
@@ -895,14 +896,15 @@ is transient, not definite (section 6).
 
 ### Weekly check and suspension
 
-- Every week, and after any failure in each hourly run, the runtime repository
+- Every week, and after any failure every 4 to 8 hours, the runtime repository
   downloads every source file of every hosted or retained version and
   compares the bytes.
 - On a definite failure (section 6) of a hosted version's source, the
   workflow starts a removal-only deploy at once to suspend that
   version's binary. On a transient failure it checks again in the next
-  hourly run, and suspends the version after 24 hours of failed checks of
-  that version, one after the other (decision 36). The incident procedure in
+  run, 4 to 8 hours later, and suspends the version after 24 hours of failed
+  checks of that version, one after the other (decision 36). The incident
+  procedure in
   [licence-compliance-and-remediation.md](../licence-compliance-and-remediation.md#respond-to-a-report-or-failed-check)
   then applies.
 - The 24 hours count for each hosted version by itself, from the first
@@ -918,18 +920,16 @@ is transient, not definite (section 6).
 - The issue's text keeps these times in a hidden last line. If that line is
   missing or cannot be read, the hours start again. They also start again in
   a new issue. Nobody should close the issue by hand while a version fails:
-  the hourly runs then end too, and the next check can be a week away.
-- GitHub starts hourly runs late or leaves some out, so there are fewer
-  checks than hours.
-- On 2026-12-23 the check in `runtime-riscv` does three things that the one
-  in `runtime-linux` does not do yet:
-  - It asks for the removal before it writes the issue. `runtime-linux`
-    writes the issue first. If GitHub refuses that, the run asks for no
-    removal, also after a definite failure.
-  - It starts the hours again when more than 12 hours lie between two
-    checks, because nobody knows what happened in between.
-  - It deletes the hidden line when a check closes the issue. In
-    `runtime-linux` an issue that is opened again counts from the old times.
+  the frequent runs then end too, and the next check can be a week away.
+- The check asks for a run each hour. GitHub leaves most of them out and
+  starts one every 4 to 8 hours.
+- The check asks for the removal before it writes the issue, so a refused
+  write cannot stop it. When the list of issues cannot be read, only a
+  definite failure starts a removal, because the times are in the issue.
+- The hours start again when more than 12 hours lie between two checks,
+  because nobody knows what happened in between. When a check closes the
+  issue, it deletes the hidden line, so an issue that is opened again starts
+  anew.
 - A removed file may still be served from cache for roughly 10 to 15
   minutes after the removal deploy. In spike test 3 a file removed by a
   removal-only deploy still answered 200 with its old bytes on about one
@@ -1322,7 +1322,7 @@ than the delays measured in spike test 3 (section 4, "Going live").
 | --- | --- | --- |
 | Before publication or deploy | Stop. Change nothing. | Stop. Change nothing. Try again later. |
 | After publication | Withdraw the offline archive. Keep every source file. Owner decides. | Change nothing. Re-run to verify. |
-| Weekly source check | Start the removal deploy at once to suspend the version's binary. Confirm the removal with retries. | Check again in each hourly run. Suspend after 24 hours of failed checks of that version, one after the other. |
+| Weekly source check | Start the removal deploy at once to suspend the version's binary. Confirm the removal with retries. | Check again in the next run, 4 to 8 hours later. Suspend after 24 hours of failed checks of that version, one after the other. |
 | Course check | Fail. Keep the live site. A definite source failure starts the runtime's source check at once. | Retry later. |
 
 Never backwards: the runtime site drops a version only through

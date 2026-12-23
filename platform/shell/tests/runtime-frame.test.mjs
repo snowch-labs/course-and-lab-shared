@@ -773,3 +773,47 @@ test('the add-ons’ closed line uses short names, and says what is saved or bei
   assert.deepEqual([setsState([], []), setsState(['A'], []), setsState(['A'], ['B', 'C'])],
     ['', 'Saving: A.', 'Saving: A. Saved: B, C.']);
 });
+
+test('a frame is in use from a start until its stop or failure, and a late stop says nothing about a newer start', async () => {
+  const stops = [];
+  let broken = false;
+  const {win, doc, emit} = fakePage({
+    start: async () => { if (broken) throw new Error('x'); return {restored: true}; },
+    stop: () => new Promise(resolve => stops.push(resolve)),
+  });
+  const runtime = openRuntimeFrame(RUNTIME, {document: doc, window: win});
+  assert.equal(runtime.inUse, false);
+  await runtime.call('start');
+  const first = runtime.call('stop');
+  const again = runtime.call('start');
+  await again;
+  stops[0]({stopped: true});
+  await first;
+  assert.equal(runtime.inUse, true, 'the newer Linux runs');
+  const last = runtime.call('stop');
+  while (!stops[1]) await new Promise(resolve => setTimeout(resolve, 1));
+  stops[1]({stopped: true});
+  await last;
+  assert.equal(runtime.inUse, false);
+  broken = true;
+  await assert.rejects(runtime.call('start'));
+  assert.equal(runtime.inUse, false, 'a start that failed left no Linux');
+  broken = false;
+  await runtime.call('start');
+  emit({event: 'crash', code: 'crash', error: 'x', detail: null});
+  await new Promise(resolve => setTimeout(resolve, 20));
+  assert.equal(runtime.inUse, false, 'Linux stopped by itself');
+  runtime.close();
+});
+
+test('a command that a new frame ends says what was stopped', async () => {
+  const {win, doc} = fakePage({save: () => new Promise(() => {}), start: () => new Promise(() => {}), run: () => new Promise(() => {})});
+  const runtime = openRuntimeFrame(RUNTIME, {document: doc, window: win});
+  await runtime.ready;
+  const ended = ['save', 'start', 'run'].map(cmd => runtime.call(cmd).catch(error => [error.code, error.message]));
+  await new Promise(resolve => setTimeout(resolve, 5));
+  await runtime.retry({force: true});
+  assert.deepEqual(await Promise.all(ended), [['stopped', 'Saving stopped. Save again to finish; the files already here stay.'],
+    ['stopped', 'The start of Linux was stopped.'], ['stopped', 'That was stopped.']]);
+  runtime.close();
+});

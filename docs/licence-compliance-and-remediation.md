@@ -79,7 +79,7 @@ archive contents and keyboard access without launching a guest. If access
 or correspondence fails, suspend affected binary delivery immediately,
 keep lawful source available and follow the incident procedure below.
 Under the runtime release contract, a failure with no definite answer,
-such as a timeout or rate limit, is checked again in each hourly run. It
+such as a timeout or rate limit, is checked again every 4 to 8 hours. It
 suspends delivery of a version after 24 hours of failed checks of that
 version, one after the other. A definite failure starts the removal deploy at once.
 On GitHub Pages a removed file may still be served from cache for

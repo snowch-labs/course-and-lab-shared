@@ -154,10 +154,6 @@ guidance at the time. Changes from the audit:
   lesson. CDG-97 to CDG-107 are for programs that ask for input, under the
   new condition `typed-input`. CDG-11, CDG-75, CDG-80 to CDG-82 and CDG-84
   to CDG-86 were reworded with them.
-- CDG-99 and OU-10 were reworded on 2026-12-23. On a screen too small for
-  five lines of output and the field, the output is as tall as its text, so
-  that the question stays in view. A course without Export work says that all
-  work goes when the site's data is cleared, not only unexported work.
 - CDG-108 to CDG-128 replace CDG-20, "Apply the clear wording rules". One
   id stood for about twenty demands, and every review of a lesson missed
   "Lesson 1.4 shows how to read them". The guide now also asks that a
@@ -189,14 +185,17 @@ guidance at the time. Changes from the audit:
   reworded for lessons in four steps.
 - The owner approved all changes above that are dated 2026-12-23, or that
   came from the review of that day, on 2026-12-23. HC-42 stays strict: opening
-  Settings downloads nothing. A small file with the sizes is a later request to
-  the runtimes.
+  Settings downloads nothing.
 - Later on 2026-12-23 the owner also approved `reads` and the digests, which ask
   again about a changed lesson, with fewer rules for each sentence: CDG-121 is
   now part of CDG-120, and CDG-109 is dropped. 57 rules have the field `reads`.
   Approved with them: two steps of the review brief (read the guidance behind a
   rule, and a second reader for some "meets" answers), and CDG-145, the shown
   answer in playground challenges and practice pages.
+- CDG-99 and OU-10 were reworded on 2026-12-23. On a screen too small for
+  five lines of output and the field, the output is as tall as its text, so
+  that the question stays in view. A course without Export work says that all
+  work goes when the site's data is cleared, not only unexported work.
 
 ### Rules that still stand for several demands
 

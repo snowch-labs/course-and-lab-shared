@@ -393,6 +393,12 @@ Source and licences beside Run. An offer to save, where a course makes one, stay
 
 The offline copy part:
 
+- **Opening Settings sends no request.** The owner decided this on 2026-12-23.
+  In a course with a pinned runtime, the part on the runtime shows one line from
+  what the page already knows, the button "Show details and save", and the line
+  with the source items. The button loads the runtime's frame. Then the part
+  shows what is saved, the size and the save button. The frame has to be there
+  before the learner chooses Save, so the size alone would not be enough.
 - **Status:** one status line combining online freshness and offline
   availability, for example "Up to date online. Not saved for offline use."
   or "Up to date. Downloaded and ready to use offline.", with a tick only for
