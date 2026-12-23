@@ -235,7 +235,8 @@ for (const width of [320, 390]) for (const scheme of ['light', 'dark'])
     assert.equal((await panel(page)).badge, 'busy');
     await page.waitForFunction(() => document.querySelector('#app-status-open').dataset.runtimeState === 'saved');
     await page.click('#app-status-open');
-    await page.waitForFunction(() => runtimeTest.offline.state.free !== null);
+    // The choices show once the device is read again.
+    await page.waitForSelector('#runtime-status:not([data-settling])');
     assert.deepEqual(await panel(page), {status: 'Linux is saved on this device.', size: '317 MB.', main: [], bars: 0, tick: true,
       more: ['Remove saved Linux files'], said: 0, line: whole, badge: null, name: 'Settings: Linux is saved on this device'});
     assert.equal(await page.evaluate(() => { const node = document.querySelector('#app-status-dialog'); return node.scrollWidth <= node.clientWidth; }), true);
@@ -501,6 +502,23 @@ test('failures reach the learner in plain words, with no addresses', {skip}, asy
       await page.evaluate(() => localStorage.removeItem('fake-runtime-saved'));
     }
   }
+  // A file that does not arrive while the device says it is online (v0.2.0-rc.3).
+  await page.evaluate(() => { localStorage.setItem('fake-runtime-mode', 'keep'); localStorage.setItem('fake-code', 'run=network'); });
+  await page.goto(url + '?network-run');
+  assert.match(await build(page), /Linux needs a file that did not arrive, so it had to stop\. Check your connection/);
+  await page.evaluate(() => localStorage.setItem('fake-code', 'save=network'));
+  await page.click('#app-status-open');
+  await page.waitForFunction(() => { const save = document.querySelector('#runtime-save'); return save && !save.hidden && !save.disabled; });
+  await page.click('#runtime-save');
+  await page.waitForFunction(() => /^The save did not start, because the site did not answer\. Check your connection/
+    .test(document.querySelector('#runtime-offline-status').textContent));
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => localStorage.setItem('fake-code', 'start=network'));
+  await page.goto(url + '?network-start');
+  const failed = await build(page);
+  assert.match(failed, /Linux could not start, because a file it needs did not arrive\. Check your connection, then try again\./);
+  assert.doesNotMatch(failed, /https?:|usr\/lib/);
+  await page.evaluate(() => localStorage.removeItem('fake-code'));
   await page.evaluate(() => localStorage.setItem('fake-runtime-mode', 'suspended'));
   await page.goto(url + '?suspended');
   await page.click('#app-status-open');

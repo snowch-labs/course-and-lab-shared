@@ -4,7 +4,7 @@
 // MessageChannel, as runtime-linux's offline/frame.mjs does.
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {capabilities, checkPin, failureText, frameMachine, openRuntimeFrame, plainError, readRuntimePin, setMissingText,
+import {capabilities, checkPin, failureText, frameMachine, knownCode, networkText, openRuntimeFrame, plainError, readRuntimePin, setMissingText,
   statusMemory, within} from '../src/runtime-frame.mjs';
 import {describeStatus, megabytes, offerText, progressAnnouncer, readUsage, resumeAllowed, roundMegabytes, sameRuntime,
   savePlan, saveSummary, shortTitle, otherRelease, defaultRuntimeText} from '../src/runtime-offline.mjs';
@@ -132,6 +132,61 @@ test('plainError never carries an address and maps unknown codes to a plain fail
   const framed = plainError('failed', {error: 'Linux stopped at https://x/v86.wasm'});
   assert.equal(framed.message, failureText.failed);
   assert.equal(plainError('crash', 'at https://x/runtime.mjs').message, failureText.failed);
+});
+
+// Every failure code in a frame's source: new Refused('x', code: 'x', code = 'x'.
+const codesIn = source => [...new Set([...source.matchAll(/Refused\(\s*['"]([a-z-]+)['"]|\bcode\s*[:=]\s*['"]([a-z-]+)['"]/g)]
+  .map(match => match[1] ?? match[2]))].sort();
+// What codesIn finds in frame.mjs of runtime-linux v0.2.0-rc.3. rc.1 and rc.2 have fewer.
+const FRAME_CODES = ['bad-request', 'bad-version', 'crash', 'damaged', 'needs-user-action', 'network', 'not-hosted', 'not-started',
+  'offline-missing', 'quota', 'stopped', 'storage-blocked', 'unknown', 'withdrawn'];
+
+test('the shell has words for every code that a runtime frame sends', () => {
+  // failed is what the frame sends for an error without a code.
+  for (const code of [...FRAME_CODES, 'failed']) assert.ok(knownCode(code), `no words for the frame's code ${code}`);
+  assert.equal(knownCode('something-new'), false);
+  assert.equal(knownCode('toString'), false);
+  assert.deepEqual(codesIn("throw new Refused('one', x); return {code: 'two'}; e.code = 'three'; const other = 'four';"), ['one', 'three', 'two']);
+});
+
+// Against real frames: RUNTIME_LINUX_ROOT as in runtime-real.test.mjs. It need
+// not be a published release, so a new version can be held against the shell.
+test('the shell has words for every code in the frame files of RUNTIME_LINUX_ROOT',
+  {skip: !process.env.RUNTIME_LINUX_ROOT && 'RUNTIME_LINUX_ROOT is not set'}, async () => {
+    const {readdir, readFile} = await import('node:fs/promises');
+    const base = process.env.RUNTIME_LINUX_ROOT + '/runtime-linux/';
+    const versions = (await readdir(base)).filter(name => /^v\d/.test(name));
+    assert.ok(versions.length);
+    for (const version of versions) {
+      let found = 0;
+      for (const name of (await readdir(base + version)).filter(name => /\.m?js$/.test(name))) {
+        for (const code of codesIn(await readFile(`${base}${version}/${name}`, 'utf8'))) {
+          found++;
+          assert.ok(knownCode(code), `${version}/${name}: no words for ${code}`);
+          assert.ok(FRAME_CODES.includes(code), `${version}/${name}: add ${code} to FRAME_CODES`);
+        }
+      }
+      assert.ok(found > 5, `${version}: codes were found`);
+    }
+  });
+
+test('a file that does not arrive is named as the cause of a failed start, run or save', async t => {
+  const refuse = async () => { throw Object.assign(new Error('https://x/runtime.mjs did not come'), {code: 'network'}); };
+  const page = fakePage({start: refuse, run: refuse, save: refuse});
+  t.after(page.close);
+  const runtime = openRuntimeFrame(RUNTIME, {document: page.doc, window: page.win});
+  for (const [cmd, words] of [['save', networkText.save], ['run', failureText.network], ['start', networkText.start]])
+    await assert.rejects(runtime.call(cmd), error => error.code === 'network' && error.message === words, cmd);
+  // The browser may keep a module that failed, so the next try gets a new frame.
+  const before = runtime.frame;
+  await runtime.retry();
+  assert.notEqual(runtime.frame, before);
+  // The crash event of a running Linux has the words of a run.
+  assert.equal(plainError('network', {missing: ['x']}).message, failureText.network);
+  for (const words of [...Object.values(networkText), failureText.network]) {
+    assert.match(words, /Check your connection/);
+    assert.doesNotMatch(words, /^Linux stopped|https?:|\.mjs/);
+  }
 });
 
 test('the frame connects once per document and answers commands with progress', async t => {

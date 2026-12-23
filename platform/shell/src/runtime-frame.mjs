@@ -33,6 +33,8 @@ export const failureText = {
   quota: 'Offline download stopped: not enough storage on this device. Free some space, then save again.',
   'no-answer': 'Linux did not answer in time. Try again.',
   unknown: 'Linux did not understand a request from this course. Reload the page to try again.',
+  'bad-request': 'Linux did not understand a request from this course. Reload the page to try again.',
+  'bad-version': 'Linux did not understand a request from this course. Reload the page to try again.',
   start: 'Linux could not start. Try again, or reload the page.',
   // From v0.2.0-rc.3 Linux starts without the browser's storage, and only a
   // save is refused, with this code. An older version cannot start either.
@@ -47,7 +49,22 @@ export const failureText = {
   // Neither sentence starts with "Linux stopped": a course may say that first.
   'offline-missing': 'Linux needs a file that is not saved on this device, and the network could not be ' +
     'reached. Connect to the internet, then start Linux again; your code is kept.',
+  // From v0.2.0-rc.3: a file came late, broke off or was not the right one,
+  // while the device says it is online. These words are for a running Linux.
+  network: 'Linux needs a file that did not arrive, so it had to stop. Check your connection, then start Linux ' +
+    'again; your code is kept.',
 };
+// The same code from a start or a save.
+export const networkText = {
+  start: 'Linux could not start, because a file it needs did not arrive. Check your connection, then try again.',
+  save: 'The save did not start, because the site did not answer. Check your connection, then save again. ' +
+    'The files already here stay.',
+};
+// Codes of a frame that say no more than another one does.
+const sameAs = new Map([['crash', 'failed']]);
+// Whether the shell has words for a frame's code. The tests hold every code of
+// the published frames against this.
+export const knownCode = code => sameAs.has(code) || Object.hasOwn(failureText, code);
 
 // Failures that reloading the page cannot fix. The runner does not offer its
 // reload dialog for them (backends.mjs reads error.reload).
@@ -63,12 +80,12 @@ const SET_NAME = /^[a-z][a-z0-9-]{0,31}$/;
 // An Error for the learner: plain text, with the frame's code and detail kept
 // for the course. Addresses and module names never reach the text. titles:
 // {set name: title}, so an offline-missing failure that names an add-on set
-// (detail.set, from v0.2.0-rc.2) says which one.
-export function plainError(code, detail = null, titles = null) {
+// (detail.set, from v0.2.0-rc.2) says which one. cmd: the command that failed.
+export function plainError(code, detail = null, titles = null, cmd = null) {
   const known = Object.hasOwn(failureText, code) ? code : 'failed';
   const set = known === 'offline-missing' && typeof detail?.set === 'string' && SET_NAME.test(detail.set) ? detail.set : null;
   const title = set && titles && Object.hasOwn(titles, set) && typeof titles[set] === 'string' ? titles[set] : set;
-  const message = set ? setMissingText(title) : failureText[known];
+  const message = set ? setMissingText(title) : known === 'network' && Object.hasOwn(networkText, cmd) ? networkText[cmd] : failureText[known];
   return Object.assign(new Error(message), {code: known, detail, reload: !noReload.has(known)});
 }
 
@@ -215,7 +232,7 @@ function makeFrame(runtimeUrl, options) {
           if (data.progress) return void waiting.progress?.(...data.progress);
           replies.delete(data.id);
           if (data.ok) waiting.resolve(data.result);
-          else waiting.reject(plainError(data.code, {...(data.detail ?? {}), frameCode: data.code}, runtime.setTitles));
+          else waiting.reject(plainError(data.code, {...(data.detail ?? {}), frameCode: data.code}, runtime.setTitles, waiting.cmd));
         };
         replies.set(0, {
           resolve: result => { clearTimeout(timer); runtime.isReady = true; resolve(result); },
@@ -257,13 +274,13 @@ function makeFrame(runtimeUrl, options) {
       const id = next++;
       try {
         const result = await new Promise((resolve, reject) => {
-          replies.set(id, {resolve, reject, progress});
+          replies.set(id, {resolve, reject, progress, cmd});
           port.postMessage({id, cmd, args});
         });
         if (cmd === 'save' && result?.complete) runtime.damaged = false;
         return result;
       } catch (error) {
-        if (cmd === 'start' && error.code === 'failed') stale = true;
+        if (cmd === 'start' && ['failed', 'network'].includes(error.code)) stale = true;
         if (error.code === 'damaged' && !runtime.damaged) {
           runtime.damaged = true;
           emit({event: 'damaged'});

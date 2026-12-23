@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "f8a96c8441a42be7198d43b3fecdcbfdf9560972841a0b43c8d4825a5f66995d",
+      "sha256": "33790ccf80a6ab3bb064a0750f26316e0fab6f90e3af94d7834df8613cc827eb",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -297,7 +297,7 @@
     "src/runtime-frame.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "07bb935a7a8d2f10c157f5c118bdbfe23fa13756640788be78f7b6d9256170ef",
+      "sha256": "c678981c279b74815389f574b63a94bc277dcacd2f83133806eb1c24dd469d8d",
       "how": "NEW: reads the runtime pin, opens one runtime frame per document, sends frame commands, plain-word failures, and frameMachine for machineBackend."
     },
     "src/runtime-offline.mjs": {
@@ -423,7 +423,7 @@
     "tests/fixtures/runtime/runtime-demo/v0.0.1/frame.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "020f6b2fb1fb18aea73861cca41ef0f674a090740842b1a82c4c151c3400362b",
+      "sha256": "437bf4ee8155e2b42039c1a6929a416b063cccf7305de25ddece6ded2b04dd00",
       "how": "NEW: fake runtime frame that speaks the frame protocol without a guest."
     },
     "tests/fixtures/runtime/runtime.json": {
@@ -477,13 +477,13 @@
     "tests/runtime-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "d784211d8c90adde0ee8fada00b6a9645c0646ef6a4c7aba58412fd2d40b62cd",
+      "sha256": "0d5b01859cd5edad24f202343bd4f01febf2b7906767a4434e7d368db076cc4c",
       "how": "NEW: browser journeys for a two-lesson course on a fake runtime frame."
     },
     "tests/runtime-frame.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "f2cb842b827950ce79b1cbe543bd424670abc4c8156ed0b1a7c5ccab7504a6e9",
+      "sha256": "6596166d54c06c24d5b8dd01a15440fed9bb60938c51127d2f69e75590b0d0a8",
       "how": "NEW: runtime frame client, frameMachine and runtime panel text, with a fake frame over a MessageChannel."
     },
     "tests/runtime-real.test.mjs": {

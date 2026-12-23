@@ -628,6 +628,9 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
 - Failures read as plain sentences and never show a module address. A
   withdrawn or damaged runtime does not open the runner's reload dialog,
   because reloading cannot fix it.
+- From v0.2.0-rc.3 the code `network` says that a file did not arrive although
+  the device says it is online. The words name the connection and fit what
+  failed: a start, a run or a save (`networkText`).
 - Where the browser blocks storage for the site, runtime-linux v0.2.0-rc.2
   cannot start. The start error and Settings then say so (code
   `start-blocked`), without a retry that cannot help. From v0.2.0-rc.3 Linux
