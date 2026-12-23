@@ -478,6 +478,12 @@ domain.
   operation. Apply learner-readiness guidance: incidental constructs
   required for a complete runnable example need not all be taught at once;
   identify which ones matter now and defer the rest.
+- **When most lines of a program are not explained yet, and the lesson does
+  not already point to the lines that matter, mark the lines to read.** The
+  first lesson says what a mark means. The marks go once the learner runs or
+  changes the program, and they look different from the line that runs next.
+  A short program whose question names its line needs no mark. The shared
+  style has the mark (`marker is-look` in `course-parts.css`).
 - Keep the relevant code and its explanation visible together, including
   on narrow and short viewports. Placing an explanation immediately before
   a tall editor is not enough if the relevant lines are still off-screen.
