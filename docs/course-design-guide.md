@@ -402,8 +402,10 @@ diagram captions, notebook/export cells, feedback and error messages.
   models, assumptions, estimates and production claims; say which conclusions
   need further measurement or evidence.
 - Remove repetition, filler and meaningless labels without losing context.
-- Flag vague references such as "this", "these", "it", "they", "them" or
-  "the result". Name the thing itself wherever the sentence does not.
+- Flag vague references such as "this", "it" or "the result". Name the thing
+  itself wherever the immediate context does not.
+- Do not use "them", "they" or "these" for things that only another sentence
+  names. Name the things again.
 - Say what to decide, which results to compare and what to check. Name the
   missing detail wherever the immediate context does not.
 - Make the words of each link name what it opens, so that the link makes
@@ -415,8 +417,8 @@ diagram captions, notebook/export cells, feedback and error messages.
   text and add only the missing detail.
 
 **Example — a word that points out of its sentence.** Before: "Lesson 1.4
-shows how to read them", as a link two sentences after the compiler's error
-messages were named. The learner has to look back for what "them" means, and
+shows how to read them", as a link after a sentence about the compiler's
+error messages. The learner has to look back for what "them" means, and
 somebody who hears only the link cannot. After: "Lesson 1.4 shows how to read
 the compiler's error messages".
 

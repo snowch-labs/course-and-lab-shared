@@ -20,7 +20,8 @@ it ships nothing to learners.
 | [`check.py`](check.py) | Shared's check that the rules still match the guidance. Runs in CI |
 | [`validate.py`](validate.py) | The check a course runs on its `CONFORMANCE.json` |
 | [`conformance.schema.json`](conformance.schema.json) | JSON Schema for `CONFORMANCE.json` |
-| `test_check.py`, `test_validate.py` | Unit tests |
+| [`wording.py`](wording.py) | A check a course runs on its built site. It lists sentences with a word that may point outside its sentence |
+| `test_check.py`, `test_validate.py`, `test_wording.py` | Unit tests |
 
 The [reviewer brief](../docs/conformance-review-brief.md) is the standard
 instruction for any review of a course or migration. Its list of
@@ -144,11 +145,12 @@ guidance at the time. Changes from the audit:
   runtime starts fast on a phone may start a fresh machine on each lesson
   page. SE-8, SE-28, CDG-37 and CDG-66 were reworded with it. Slow
   runtimes keep the rule as it was.
-- CDG-108 to CDG-127 replace CDG-20, "Apply the clear wording rules". One
+- CDG-108 to CDG-128 replace CDG-20, "Apply the clear wording rules". One
   id stood for about twenty demands, and every review of a lesson missed
-  "Lesson 1.4 shows how to read them". The guide now also names "these",
-  "they" and "them" as vague words (CDG-124) and asks that the words of a
-  link make sense when read alone (CDG-127). CDG-21 stays as it was.
+  "Lesson 1.4 shows how to read them". The guide now also asks that a
+  sentence with "them", "they" or "these" names the things itself
+  (CDG-128), and that the words of a link make sense when read alone
+  (CDG-127). CDG-21 stays as it was.
 
 ### Rules that still stand for several demands
 
@@ -274,6 +276,57 @@ python3 /tmp/validate.py CONFORMANCE.json --rules /tmp/rules.json
 
 No course has an answer file yet. Adding one, and the CI step, is each
 course's own pull request.
+
+## Wording check
+
+[`wording.py`](wording.py) lists the sentences of a built site where "them",
+"they", "their", "these" or "those" stands and the script finds nothing in
+the plural before the word. It also lists links whose words mean nothing
+alone, such as "here" or "shows how to read them". It reads pages,
+templates, labels, data blocks and the text strings in scripts, so hints and
+results count too.
+
+```sh
+python3 wording.py --accepted wording-accepted.json --skip site/shell site
+```
+
+It fails until somebody has looked at each sentence and has either reworded
+it or accepted it in a file in the course:
+
+```json
+{
+  "schema": 1,
+  "accepted": [
+    {"sentence": "Keep them.", "before": "There are two bits.", "means": "the two bits"}
+  ]
+}
+```
+
+`before` is the sentence just before, or empty. `means` says what the word
+stands for. When either sentence changes, the entry no longer matches and
+the sentence is listed again. An entry that matches nothing fails, so the
+file does not collect old sentences. `--new` prints the missing entries with
+`means` left empty, and an empty `means` fails.
+
+**It cannot judge wording.** It makes sure that somebody looked. A pass says
+nothing about the sentences it does not list, and it misses some: for
+"Lessons 1.6 and 1.7 explain them" it takes "Lessons" for the things. It
+does not list "it", "this" or "that" inside a sentence. A review still reads
+every sentence (CDG-108).
+
+Tried on 2026-12-23, without the shared shell's files:
+
+| Course | Sentences read, with repeats | Listed | Things named in the sentence after all | Hard to follow even with the sentence before |
+| --- | --- | --- | --- | --- |
+| C Foundry, `2b1bec5` | 1,862 | 8 | 0 | 3 |
+| RISC-V Assembly, `a31fb48` | 5,280 | 49 | 1 | 12 |
+
+The last two columns are one reader's judgement. The other sentences listed
+break CDG-128, though most learners would follow them. A first version also
+listed "it", "its", "this" and "that". It gave 131 and 342 sentences, and
+most were clear, such as "It has one fault" after a sentence about the
+program. A list like that would be accepted without reading, so those words
+stay with the reviewer (CDG-124).
 
 ## Browser checks a course can run today
 

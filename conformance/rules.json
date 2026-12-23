@@ -114,7 +114,7 @@
   },
   {
    "id": "CDG-20",
-   "reason": "It said only \"Apply the clear wording rules\", one id for about twenty demands. A review could answer it without looking at each. CDG-108 to CDG-127 are one rule for each demand."
+   "reason": "It said only \"Apply the clear wording rules\", one id for about twenty demands. A review could answer it without looking at each. CDG-108 to CDG-128 are one rule for each demand."
   }
  ],
  "rules": [
@@ -310,10 +310,11 @@
   {"id": "CDG-121", "document": "docs/course-design-guide.md", "section": "Clear wording", "quote": "say which conclusions need further measurement or evidence.", "text": "The text says which conclusions need more measurement or evidence.", "applies_when": [], "check": "human"},
   {"id": "CDG-122", "document": "docs/course-design-guide.md", "section": "Clear wording", "quote": "Remove repetition, filler and meaningless labels", "text": "No repetition or filler, and no context lost by removing them.", "applies_when": [], "check": "human"},
   {"id": "CDG-123", "document": "docs/course-design-guide.md", "section": "Clear wording", "quote": "filler and meaningless labels without losing context.", "text": "Each label tells the learner something.", "applies_when": [], "check": "human"},
-  {"id": "CDG-124", "document": "docs/course-design-guide.md", "section": "Clear wording", "quote": "Flag vague references such as \"this\", \"these\", \"it\", \"they\", \"them\" or \"the result\".", "text": "No vague reference such as \"this\", \"these\", \"it\", \"they\", \"them\" or \"the result\": the sentence names the thing itself.", "applies_when": [], "check": "human"},
+  {"id": "CDG-124", "document": "docs/course-design-guide.md", "section": "Clear wording", "quote": "Flag vague references such as \"this\", \"it\" or \"the result\".", "text": "No vague reference such as \"this\", \"it\" or \"the result\": the text names the thing itself wherever the immediate context does not.", "applies_when": [], "check": "human"},
   {"id": "CDG-125", "document": "docs/course-design-guide.md", "section": "Clear wording", "quote": "Say what to decide, which results to compare and what to check.", "text": "The text says what to decide, which results to compare and what to check.", "applies_when": [], "check": "human"},
   {"id": "CDG-126", "document": "docs/course-design-guide.md", "section": "Clear wording", "quote": "When words such as \"matters\", \"helps\" or \"better\" appear, ask: for what goal,", "text": "Where the text says that something \"matters\", \"helps\" or is \"better\", it says for what goal, under what conditions and how that changes the learner's choice.", "applies_when": [], "check": "human"},
   {"id": "CDG-127", "document": "docs/course-design-guide.md", "section": "Clear wording", "quote": "Make the words of each link name what it opens, so that the link makes sense when it is read alone.", "text": "The words of each link name what the link opens and make sense when read alone.", "applies_when": [], "check": "human"},
+  {"id": "CDG-128", "document": "docs/course-design-guide.md", "section": "Clear wording", "quote": "Do not use \"them\", \"they\" or \"these\" for things that only another sentence names.", "text": "A sentence with \"them\", \"they\" or \"these\" names the things itself.", "applies_when": [], "check": "human"},
   {"id": "LR-1", "document": "docs/learning-review.md", "section": "1. Define success before inspecting the interface", "quote": "Complete these sentences in terms a learner could use.", "text": "Define success in the four sentences.", "applies_when": [], "check": "human"},
   {"id": "LR-2", "document": "docs/learning-review.md", "section": "2. Walk the resource as a beginner", "quote": "Start at the normal entry point with fresh state.", "text": "Walk as a beginner from fresh state, from four perspectives.", "applies_when": [], "check": "human"},
   {"id": "LR-3", "document": "docs/learning-review.md", "section": "3. Score the evidence", "quote": "Give each row a rating, a precise reference and a short reason.", "text": "Score each dimension 0, 1, 2 or unknown with a reference.", "applies_when": [], "check": "human"},
