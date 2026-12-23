@@ -174,6 +174,17 @@ test('the course says how a run ended, and success is never taken from anything 
 test('an outcome is cleared when the next run begins, and a run that never ran has no time',()=>{
  const {runner:r,workers:w,advance}=fixture();
  for(const outcome of ['no-compiler','build-failed','stopped']){r.execute({},'worker',{},()=>{});assert.equal(r.outcome,null,'before '+outcome);advance(10);w[0].reply({outcome});assert.equal(r.outcome,outcome);assert.equal(r.completedRuns,0);assert.equal(r.lastRunMs,null);}
- for(const outcome of ['done','program-failed','timed-out']){r.execute({},'worker',{},()=>{});assert.equal(r.outcome,null,'before '+outcome);advance(10);w[0].reply({outcome});assert.equal(r.lastRunMs,10);}
- assert.equal(r.completedRuns,3);
+ r.execute({},'worker',{},()=>{});advance(10);w[0].reply({outcome:'done'});assert.equal(r.lastRunMs,10);assert.equal(r.completedRuns,1);
+});
+test('a failed run keeps the last successful time',()=>{
+ const {runner:r,workers:w,advance}=fixture();
+ const run=(ms,reply)=>{r.execute({},'worker',{},()=>{});advance(ms);w[0].reply(reply);};
+ run(10,{outcome:'program-failed'});assert.equal(r.lastRunMs,null,'no success yet');
+ run(20,{outcome:'done'});assert.equal(r.lastRunMs,20);
+ for(const reply of [{outcome:'program-failed',status:3},{outcome:'timed-out'},{outcome:'build-failed'},{outcome:'no-compiler'},{outcome:'stopped'},{compileError:true},{error:'x',programError:true}]){
+  run(500,reply);assert.equal(r.lastRunMs,20,JSON.stringify(reply));
+ }
+ // A course that sends no outcome keeps its time as before: the shell cannot tell.
+ run(30,{stdout:'done'});assert.equal(r.lastRunMs,30);
+ run(40,{outcome:'done'});assert.equal(r.lastRunMs,40);
 });

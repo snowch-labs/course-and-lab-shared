@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "6b9946e5e6305b30cfb1aca1792950b2217c7323f655d782dc05df9b8bd1f0e3",
+      "sha256": "30a8c02f6b18c5c681bdeec8b6deedef762cdf451f906dce1bceeda337c013ad",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -186,7 +186,7 @@
     "src/code-runner.mjs": {
       "kind": "extracted",
       "source": "src/code-runner.mjs",
-      "sha256": "74d4b20dde0bac076d277e1c23d99ca64e121219b37c47151ba4a1e7c265ab82",
+      "sha256": "6c387b2b9cd7a35ae9f24d6cb07bc4e75ece1f086f41e414679fa6ee9fa988fa",
       "sourceSha256": "7ac9f26b366a057fba43e7cfbd67c730263b494b809fc0345c027077bb556b84",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -378,7 +378,7 @@
     "tests/code-runner.test.mjs": {
       "kind": "extracted",
       "source": "tests/code-runner.test.mjs",
-      "sha256": "bf6fdcd3e3a50f63b4b319377c694dca615f0cd5c3c898721df9f911b23e312b",
+      "sha256": "9c189f974243973e581fc5baa30836416fc216cd1b4d5653d8c9327d44e663de",
       "sourceSha256": "b1f921f314006d49f7394231bcc87f15ee665a735af2bd4e8123a357a9e11850",
       "identicalToSource": false,
       "identicalAtMainHead": true,

@@ -164,9 +164,10 @@ return {...result, outcome: result.expired ? 'timed-out' : result.status ? 'prog
   did not claim. An unknown value counts as missing and gives a console
   warning.
 - `done` does not count in a reply that also has `compileError` or `error`.
-- The field changes the dialog, `runner.outcome` and one more thing: a reply
-  with `build-failed`, `no-compiler` or `stopped` is not counted as a run, so
-  the panel shows no run time for it. The lesson still gets the whole reply.
+- The field changes the dialog, `runner.outcome` and the run time in the
+  panel. Only `done` sets that time. A failed, timed-out or stopped run keeps
+  the time of the last success. A reply without `outcome` or an error sets it
+  too, because the shell cannot tell. The lesson still gets the whole reply.
 - `replyOutcomes` in `src/code-runner.mjs` lists the values.
 
 **The two safety warnings.** With `sources`, the introduction also says "Use
