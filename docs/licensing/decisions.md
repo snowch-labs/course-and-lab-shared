@@ -731,15 +731,18 @@ archive may stay longer.
 - **Until when:** until C Foundry works on v0.2.0-rc.3. The last day is
   2027-01-20, also if C Foundry does not work on it by then. The owner then
   removes the archive.
-- **Why:** while the archive is there, v0.2.0-rc.1 can be hosted again if
-  v0.2.0-rc.2 turns out to be bad. Without it, it cannot.
+- **Why:** the runtime's site is built from the archives. While this one is
+  there, a reviewed pull request can host v0.2.0-rc.1 again if v0.2.0-rc.2
+  turns out to be bad. Without it, that is impossible. For the same reason
+  v0.2.0-rc.1 must be off the site before its archive is removed.
 - **What stays for good:** every source file on that release, as for every
-  retired version. The weekly check goes on checking them. So the archive
-  is never offered without its source.
+  retired version. The weekly check goes on checking them. So the source
+  stays beside the archive.
 - **What does not change:** after a definite failure the archive still comes
   down, whatever the day (contract, section 2). For a version that is not
-  hosted the check opens an issue, and the owner removes the archive under
-  the incident procedure. The rule stays as it is for every other version.
+  hosted the check only opens an issue, and the owner removes the archive
+  under the incident procedure. The same holds when a passing fault leaves
+  required source unavailable: nothing comes down by itself. The rule stays as it is for every other version.
 
 The retirement gets its own record here once the archive is gone, with the
 date and what was checked first.

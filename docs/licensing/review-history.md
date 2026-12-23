@@ -2939,16 +2939,21 @@ file, source file, notice or release changes with this text.
   opens. Contract decision 36, sections 4 and 6, the delivery policy and the
   [decisions](decisions.md#runtime-release-answers-of-2026-12-20) say so now. The text was written
   from `tools/release/watch.py` on `main` of `runtime-linux` (`bc2b56c`) and
-  `runtime-riscv` (`1528b84`). They differ in one point, a long pause between
-  checks, and the contract names it. A definite failure still starts the
-  removal of a hosted version at once.
+  `runtime-riscv` (`1528b84`). They differ in three points, and contract
+  section 4 names them. One is about a takedown: `runtime-linux` writes the
+  issue before it asks for the removal, so a refused write means no removal in
+  that run. That program needs its own fix, which is not part of this text.
 - **The offline archive of runtime-linux v0.2.0-rc.1.** It may stay on its
-  release page after the hosted copy comes down, at the latest until
-  2027-01-20 ([decisions](decisions.md#the-offline-archive-of-runtime-linux-v020-rc1)).
+  release page after the hosted copy comes down, until C Foundry works on
+  v0.2.0-rc.3, and at the latest until 2027-01-20 ([decisions](decisions.md#the-offline-archive-of-runtime-linux-v020-rc1)).
   Its source stays for good.
 
 **Licensing effect.** A passing fault can now take longer to bring a version
 down, because one passed check starts the count again. The archive is offered
 for some weeks more, with its complete source beside it on the same release.
-An independent look at this text is recorded in the pull request. It is
-careful reading, not a legal opinion.
+An independent look at this text on 2026-12-23
+([record](https://github.com/snowch-labs/course-and-lab-shared/pull/72#issuecomment-7987848065))
+found the 24 hours described as both programs count them, and the archive
+exception no wider than the owner's answer. It asked for two corrections, the
+three differences above and the archive in section 4, and both are in this text.
+It is careful reading, not a legal opinion.

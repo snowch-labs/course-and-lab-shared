@@ -909,16 +909,27 @@ is transient, not definite (section 6).
   failed check in the row, not from the opening of the issue. The first
   failed check that comes 24 hours or more later starts the removal. A check
   that the version passes ends the row, also while the issue stays open for
-  another version. A check that does not finish counts as failed for every
-  hosted version. A check that cannot read the live `status.json` keeps the
-  times that are there, adds none and removes nothing.
+  another version. A check that breaks off counts as failed for every hosted
+  version, but a run that somebody cancels does not count.
+- A check that cannot read the live `status.json` keeps the times that are
+  there and adds none. It removes nothing, also when it finds a definite
+  failure. The next check that can read the file starts that removal. Until
+  then only the owner can take the version down, by hand.
 - The issue's text keeps these times in a hidden last line. If that line is
-  missing or cannot be read, or if somebody closes the issue, the hours
-  start again.
+  missing or cannot be read, the hours start again. They also start again in
+  a new issue. Nobody should close the issue by hand while a version fails:
+  the hourly runs then end too, and the next check can be a week away.
 - GitHub starts hourly runs late or leaves some out, so there are fewer
-  checks than hours. In `runtime-riscv` the hours also start again when more
-  than 12 hours lie between two checks, because nobody knows what happened
-  in between. `runtime-linux` did not have this on 2026-12-23.
+  checks than hours.
+- On 2026-12-23 the check in `runtime-riscv` does three things that the one
+  in `runtime-linux` does not do yet:
+  - It asks for the removal before it writes the issue. `runtime-linux`
+    writes the issue first. If GitHub refuses that, the run asks for no
+    removal, also after a definite failure.
+  - It starts the hours again when more than 12 hours lie between two
+    checks, because nobody knows what happened in between.
+  - It deletes the hidden line when a check closes the issue. In
+    `runtime-linux` an issue that is opened again counts from the old times.
 - A removed file may still be served from cache for roughly 10 to 15
   minutes after the removal deploy. In spike test 3 a file removed by a
   removal-only deploy still answered 200 with its old bytes on about one
@@ -930,7 +941,8 @@ is transient, not definite (section 6).
   approval either (section 1). Until then the owner must approve it at
   once.
 - A failure on a retired version's source is an incident with no binary
-  to suspend.
+  to suspend. `runtime-linux-v0.2.0-rc.1` is different while its offline
+  archive stays on its release: the owner then removes that archive.
 - A suspension is recorded in the runtime repository, for example in
   `release/suspended.json`. Every deploy leaves out a suspended version,
   and its check does not count it as missing. Only a reviewed pull
