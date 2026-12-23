@@ -144,6 +144,39 @@ guidance at the time. Changes from the audit:
   runtime starts fast on a phone may start a fresh machine on each lesson
   page. SE-8, SE-28, CDG-37 and CDG-66 were reworded with it. Slow
   runtimes keep the rule as it was.
+- CDG-108 to CDG-127 replace CDG-20, "Apply the clear wording rules". One
+  id stood for about twenty demands, and every review of a lesson missed
+  "Lesson 1.4 shows how to read them". The guide now also names "these",
+  "they" and "them" as vague words (CDG-124) and asks that the words of a
+  link make sense when read alone (CDG-127). CDG-21 stays as it was.
+
+### Rules that still stand for several demands
+
+CDG-20 stood for about twenty demands, and a review could answer it
+without looking at each. These rules have the same fault. They are listed
+here and not yet split. A new rule names one demand.
+
+**The rule points to a section, table or list of steps, and does not say
+what it asks for.** Split these first:
+
+- CDG-14, CDG-22, CDG-25 and CDG-27: a whole section of the quality guide
+- HC-26, HC-30, HC-31 and HC-32: a panel, a table or a list of checks
+- SE-9, SE-15 and SE-27: a table, or ten checks
+- OU-4, OU-5 and OU-7: whole sections, or nine checks
+- LR-2 and LR-3: a walk with four perspectives, a score for each dimension
+- LA-2, LA-3, LA-5, LA-7 and LA-8: a whole row of the acceptance table
+
+**The rule names its demands, but one answer covers several.** A page can
+meet one and break another:
+
+- CDG-10, CDG-16, CDG-32, CDG-33, CDG-48, CDG-52, CDG-53, CDG-58, CDG-63,
+  CDG-65, CDG-66, CDG-68, CDG-72, CDG-74, CDG-75, CDG-77, CDG-81, CDG-82,
+  CDG-84, CDG-86 and CDG-87
+- HC-1, HC-6, HC-13 to HC-17, HC-22, HC-24, HC-27, HC-29 and HC-35 to HC-41
+- SE-13, SE-17, SE-18, SE-24 to SE-26 and SE-29 to SE-31
+- OU-3, OU-9 to OU-12 and OU-14 to OU-19
+- MIG-1 to MIG-3, SD-1, SD-4, LC-1, LC-3, PLT-1 and PLT-3
+- RRC-2, RRC-4, RRC-5, RRC-8, RRC-10, RRC-13, RRC-14 and RRC-16 to RRC-18
 
 ## What the check does
 
