@@ -37,6 +37,18 @@
           "type": "string",
           "minLength": 1
         },
+        "lessons": {
+          "description": "For a rule with scope lessons: every lesson and task that was read for this answer, by the names that the course's build lists.",
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        },
+        "exceptions": {
+          "description": "For a rule with scope lessons: each lesson where the rule fails, and what fails there. Only for partly and does-not-meet.",
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {"type": "string", "minLength": 1}
+        },
         "issue": {
           "description": "Required for partly and does-not-meet.",
           "type": "string",
@@ -60,7 +72,7 @@
         {
           "if": {"properties": {"verdict": {"enum": ["partly", "does-not-meet"]}}},
           "then": {"required": ["issue"]},
-          "else": {"not": {"required": ["waiver"]}}
+          "else": {"not": {"anyOf": [{"required": ["waiver"]}, {"required": ["exceptions"]}]}}
         }
       ]
     }

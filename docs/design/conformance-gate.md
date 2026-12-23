@@ -34,19 +34,22 @@ need a person.
   download, until the reviewer logged the requests.
 - **Packed rules hid faults.** Eleven answers of "partly" did not say which
   part was open. Eight of those rules are now split.
+- **A second reader found 13 of 30 "meets" answers not right in full.** One was
+  wrong and 12 held only partly. Among 20 teaching and lesson answers, chosen
+  because a learner would notice them, 12 failed. Among 10 random others, 1 did.
+  The most common reason was one answer for ten lessons, where the rule held
+  in most and failed in one to four. In three answers the evidence itself named
+  the gap.
 - **Some answers added nothing.** Many "meets" answers only repeat a test that
   runs in CI, most of all for the header and the runtime. Five "does not apply"
   answers could come from the profile.
-- **Each lesson rule got one answer for all ten lessons.** The reviewer read
-  every lesson, and expects that answers for each lesson would find a little
-  more. That was not tried.
 
 ## The size of the answer follows the change
 
 | What changed | What needs answers |
 | --- | --- |
-| A new lesson, or a lesson's program, steps, question or fix | Every lesson rule, 44 at most, for that lesson |
-| Other words that a learner reads | The text rules, 21 at most, once for all changed sentences of the pull request |
+| A new lesson, or a lesson's program, steps, question or fix | Every lesson rule, 58 at most. One answer for each rule, however many lessons changed |
+| Other words that a learner reads | The text rules, 21 at most, one answer each for all changed sentences of the pull request |
 | Neither: styles, tests, pins | Only rules that shared added or reworded, once the course moves its pin |
 
 ## How the validator tells the changes apart
@@ -76,20 +79,28 @@ second condition. A changed program breaks the first. A sentence that is
 removed changes the one after it, which then needs a look. Each answer also
 keeps a digest of its rule's text, so a reworded rule has no answer any more.
 
-## Fewer rules for each lesson
+## One answer names every lesson
 
-About 62 rules concern a lesson. Eighteen of them have the same answer in
-every lesson, because the lesson form or the course decides them: CDG-3, 4, 5,
-10, 12, 17, 18, 19, 23, 27, 29, 30, 35, 42, 44, 48, 77 and 129. The course answers
-them once, with its other course rules. A script can count for two of them,
-CDG-12 (length) and CDG-77 (number of choices). That leaves 44, with
-three that are only proposed (CDG-137 to 139):
+In 58 rules a single lesson can break the rule. `rules.json` marks them with
+`scope`. Each still has one answer. The answer lists the lessons and
+tasks that were read, and each lesson where the rule fails has its own line:
 
-- **22 on teaching:** CDG-1, 7, 8, 9, 11, 13, 15, 25, 26, 28, 31, 43, 132, 133,
-  134, 76, 78, 79, 84, 137, 138 and 139. A page without a question or a fix is
-  not asked the last seven.
+- **36 on teaching.** Three of them apply only to a course with programs that
+  ask for input, so C Foundry has 33 today. Three others are only proposed
+  (CDG-137 to CDG-139).
 - **22 on words:** CDG-21 and CDG-108 to CDG-128. All but CDG-108, which is
   about reading the whole lesson, are the 21 text rules.
+
+The validator on this branch already checks the list against the lessons that
+the course's build finds. A new lesson makes the 58 answers old. The reviewer
+reads the new lesson, adds its name to each answer, and adds an exception
+where the rule fails. The validator refuses "meets" with an exception. It also
+refuses "meets" when the evidence says, for example, "one weak place". Those
+words were chosen from the three answers above, so other words get past it.
+
+Rules that the lesson form or the course decides, such as the four steps, are
+answered once and do not list lessons. A [new lesson](../../conformance/README.md#answer-file)
+does not reopen them.
 
 For a change of text, two things make the 21 smaller:
 
@@ -102,21 +113,20 @@ For a change of text, two things make the 21 smaller:
 
 ## Three real changes in C Foundry, on paper
 
-| Change | What the validator sees | Answers | With a full file for each page |
+| Change | What the validator sees | Answers | With one answer for each lesson |
 | --- | --- | --- | --- |
-| "Lesson 1.4 shows how to read them" reworded | 1 of 78 sentences, core unchanged | 9: five rules, three "none here", the link rule | 62 |
-| The new question in lesson 1.4 (`81243d3`) | Program and question changed, 24 of 86 sentences | 44 at most | 62 |
-| Chapter 3 (pull request 31 at `2a2fd50`): eight lessons, a task, a chapter page | Nine new cores, and about 125 sentences on other pages and in scripts | 413 at most: 8 × 44, 40 for the task, 21 for the other text | 620, and 186 more for three changed pages |
+| "Lesson 1.4 shows how to read them" reworded | 1 of 78 sentences, core unchanged | 9: five rules, three "none here", the link rule | 9 |
+| The new question in lesson 1.4 (`81243d3`) | Program and question changed, 24 of 86 sentences | 55 at most | 55 |
+| Chapter 3 (pull request 31 at `2a2fd50`): eight lessons, a task, a chapter page | Nine new cores, and about 125 sentences on other pages and in scripts | 58 at most, each naming the nine new pages | up to 522 |
 
 The digests were tried with a rough script on these commits. The answers are
 counted from the rule list, not written. As a fourth case, pull request 32 moves
 the shared pin and changes styles and scripts. It changes no core and no
 sentence, and needs 13 answers, for the 13 rules that shared added or reworded.
 
-The last row is the size to doubt. The full review shows that a reviewer can
-read ten lessons in one sitting and still give each rule one answer. If 413
-answers for a chapter turn into copied text, ask for one answer to each rule
-for the chapter, with the failing lessons named.
+The last row shows what the list saves in writing. The reading stays the same:
+the reviewer checks nine pages against each rule. The list shows which pages a reviewer claims to
+have read. It does not prove it.
 
 ## A test can be the answer
 
@@ -132,10 +142,9 @@ rule whose condition is false in the course's profile needs no answer at all.
    starts in a fresh context.
 3. For a lesson rule, `meets` quotes words from the page, and the validator looks
    them up. For a change of text, the file shows the changed sentences.
-4. A second reviewer checks a sample of the "meets" answers again: five, or all
-   if there are fewer, and always the ones that rest on "nothing happens", such
-   as "downloads nothing". Two wrong answers in the first full review were of
-   the kind that no validator sees.
+4. A second reviewer checks some of the "meets" answers again. The teaching rules
+   come first: ten of them, or all if there are fewer. Then three others, and
+   always the ones that rest on "nothing happens", such as "downloads nothing".
 5. The file is committed with the change. The helper removes old reviews that
    cover nothing any more, and the check refuses them. A review that is only a
    comment does not count.
@@ -144,8 +153,10 @@ rule whose condition is false in the course's profile needs no answer at all.
 
 - The gate shows that each rule was answered for this text, not that the answer
   is right. Only the second look in step 4 finds a wrong answer.
-- A new lesson rule is asked of every lesson when the course moves its pin. The
-  21 text rules on this branch cost each lesson one round.
+- A new lesson rule is asked of every lesson when the course moves its pin, in
+  one answer.
+- A reviewer can add a lesson's name without reading the lesson. The second
+  look in step 4 is the only check on that.
 - Scripts and styles can make a lesson work worse without changing a core or a
   sentence. The course's browser tests have to catch that.
 - A pull request can remove the step or change which parts count as the core.
@@ -154,6 +165,7 @@ rule whose condition is false in the course's profile needs no answer at all.
 ## Order of work
 
 1. Turn on today's validator in C Foundry with the answers of 2026-12-23. They
-   follow the rule list of that day, so the new rules need answers first.
+   follow the rule list of that day. 55 lesson rules need their list of lessons,
+   and the new rules need answers.
 2. Build the digests, the two conditions and the helper here, with tests.
 3. Move C Foundry's answers over, then ask the same of the RISC-V course.

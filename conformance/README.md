@@ -42,6 +42,7 @@ Each rule has:
 | `text` | A short statement of the rule |
 | `applies_when` | Conditions that must all hold for the rule to apply. An empty list means every course |
 | `check` | `automated`, `browser` or `human` |
+| `scope` | Optional. `lessons` means that a single lesson can break the rule, so its answer names every lesson that was read |
 | `script` | For `automated` only: the script in this repository that checks it, or `course` when the course's own build must check it |
 
 `documents` lists each normative document with its id prefix and when a
@@ -145,6 +146,14 @@ guidance at the time. Changes from the audit:
   runtime starts fast on a phone may start a fresh machine on each lesson
   page. SE-8, SE-28, CDG-37 and CDG-66 were reworded with it. Slow
   runtimes keep the rule as it was.
+- CDG-88 to CDG-107 are the rules for the lesson form in four steps, which
+  the owner approved on 2026-12-23. CDG-88 to CDG-93 are the four steps: one
+  main button, nothing locked, little to read before the choices, a program
+  to fix that the example does not solve, and the reason of a failed build in
+  view. CDG-94 to CDG-96 are for repeating a
+  lesson. CDG-97 to CDG-107 are for programs that ask for input, under the
+  new condition `typed-input`. CDG-11, CDG-75, CDG-80 to CDG-82 and CDG-84
+  to CDG-86 were reworded with them.
 - CDG-108 to CDG-128 replace CDG-20, "Apply the clear wording rules". One
   id stood for about twenty demands, and every review of a lesson missed
   "Lesson 1.4 shows how to read them". The guide now also asks that a
@@ -169,6 +178,10 @@ guidance at the time. Changes from the audit:
   got stuck in a live lesson. CDG-84 asked only for a one-line
   goal and a hint, so the lesson could meet that rule. The review brief asks
   for three wrong answers to each fix, also proposed.
+- Proposed on 2026-12-23, after a second reader looked again at 30 "meets"
+  answers for C Foundry and found 13 that did not hold in full. CDG-18 and
+  CDG-29 fit lessons in four steps. 58 rules have the field `scope`, so their
+  answers name the lessons that were read.
 
 ### Rules that still stand for several demands
 
@@ -176,16 +189,15 @@ CDG-20 stood for about twenty demands, and a review could answer it
 without looking at each. These rules have the same fault. They are listed
 here and not yet split. A new rule names one demand.
 
-**Split next: CDG-82, CDG-84 and CDG-86.** The review of C Foundry on
-2026-12-23 answered "partly" for each, which hides what is open: the box can
-be closed before the first run, there is no goal in one line, and the
-box is not a native disclosure. The pull request for lessons in steps rewords
-all three, so they wait for it.
+**Split next: CDG-22, CDG-29, CDG-32, CDG-75, CDG-82, CDG-84 and CDG-86.**
+Two readings of C Foundry on 2026-12-23 found that one answer to each of them
+hid an open part. For the lesson rules among them, naming the exception for
+each lesson may be enough.
 
 **The rule points to a section, table or list of steps, and does not say
 what it asks for.** Split these after that:
 
-- CDG-14, CDG-22 and CDG-27: a whole section of the quality guide
+- CDG-14 and CDG-27: a whole section of the quality guide
 - HC-26, HC-30, HC-31 and HC-32: a panel, a table or a list of checks
 - SE-9 and SE-27: a table, or ten checks
 - OU-4, OU-5 and OU-7: whole sections, or nine checks
@@ -197,8 +209,9 @@ meet one and break another. The review found all parts of HC-35 to HC-37,
 HC-40, HC-41, CDG-66, CDG-72, RRC-8, RRC-10 and RRC-16 met, so those can wait
 longest:
 
-- CDG-10, CDG-32, CDG-48, CDG-52, CDG-53, CDG-58, CDG-63, CDG-65, CDG-66,
-  CDG-68, CDG-72, CDG-74, CDG-75, CDG-77, CDG-81 and CDG-87
+- CDG-10, CDG-48, CDG-52, CDG-53, CDG-58, CDG-63, CDG-65, CDG-66,
+  CDG-68, CDG-72, CDG-74, CDG-77, CDG-81, CDG-87, CDG-88 to CDG-90,
+  CDG-96, CDG-98 to CDG-102, CDG-104, CDG-105 and CDG-107
 - HC-1, HC-6, HC-13 to HC-17, HC-22, HC-24, HC-27 and HC-35 to HC-41
 - SE-13, SE-17, SE-18, SE-24 to SE-26, SE-29 and SE-31
 - OU-3, OU-9, OU-11, OU-12, OU-14 to OU-16, OU-18 and OU-19
@@ -270,6 +283,10 @@ A course keeps `CONFORMANCE.json` at its root. The schema is
   "profile": {"managed-environment": true, "offline-copy": false, "...": false},
   "answers": {
     "HC-1": {"verdict": "meets", "evidence": "site/index.html:10, home link"},
+    "CDG-9": {"verdict": "partly", "evidence": "Read all words that are new in each lesson",
+              "lessons": ["values/lesson-1", "values/lesson-2"],
+              "exceptions": {"values/lesson-2": "Uses \"header\" and does not explain the word"},
+              "issue": "https://github.com/snowch-labs/<course>/issues/13"},
     "HC-3": {"verdict": "does-not-meet", "evidence": "No Code runner control",
              "issue": "https://github.com/snowch-labs/<course>/issues/12",
              "waiver": {"decision": "https://github.com/snowch-labs/<course>/issues/12#issuecomment-1",
@@ -286,9 +303,22 @@ A course keeps `CONFORMANCE.json` at its root. The schema is
 - `partly` and `does-not-meet` need a linked GitHub issue. A `waiver`,
   linking the owner's decision and its date, is optional and only for
   those two verdicts. A waiver does not remove the need for the issue.
+- Proposed on 2026-12-23, not yet approved: a rule with `scope` `lessons`
+  still gets one answer. `lessons` names every lesson and task that was read
+  for the answer. `exceptions` names each lesson where the rule fails, and
+  what fails there. `partly` and `does-not-meet` need at least one.
+- `meets` has no exceptions. The validator also refuses `meets` when the
+  evidence has words such as "one weak place", "except for", "comes early" or
+  "is for a person". It cannot find a gap that the evidence says in other
+  words.
 
 The validator fails on a missing answer, an unknown or retired id, a
 condition missing from the profile, or an unmet rule without an issue.
+It also fails when the lessons in an answer are not the lessons of the
+course. So a new lesson makes each of these answers old, until someone reads
+the new lesson for that rule. The course's build writes the list of its
+lessons and tasks, one name on each line, and gives it as `--lessons`. Do not
+keep the list by hand.
 A course runs the copy from the shared revision it pins:
 
 ```sh
@@ -296,10 +326,10 @@ rev=$(cat SHARED_REVISION)
 base=https://raw.githubusercontent.com/snowch-labs/course-and-lab-shared/$rev/conformance
 curl -fsSLo /tmp/rules.json "$base/rules.json"
 curl -fsSLo /tmp/validate.py "$base/validate.py"
-python3 /tmp/validate.py CONFORMANCE.json --rules /tmp/rules.json
+python3 /tmp/validate.py CONFORMANCE.json --rules /tmp/rules.json --lessons .work/lessons.txt
 ```
 
-No course has an answer file yet. Adding one, and the CI step, is each
+No course has an answer file in its repository yet. Adding one, and the CI step, is each
 course's own pull request.
 A [proposal](../docs/design/conformance-gate.md) says how each course's
 required check could demand the answers.

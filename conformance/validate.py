@@ -1,11 +1,15 @@
 """Validate a course's CONFORMANCE.json against shared's rule list.
 
-    python3 validate.py CONFORMANCE.json --rules rules.json
+    python3 validate.py CONFORMANCE.json --rules rules.json --lessons lessons.txt
 
 Use the rules.json and validate.py of the shared revision that the course
 pins. The script uses the Python standard library only. It exits 1 and lists
 every problem when an applicable rule has no answer, an answer names an
 unknown or retired id, or a rule that is not met has no linked issue.
+
+lessons.txt has the name of each lesson and task of the course, one on each
+line. The course's build writes it. An answer to a rule about lessons names
+every one of them, so a new lesson makes the answer old.
 """
 import argparse
 import datetime
@@ -16,12 +20,16 @@ from pathlib import Path
 
 VERDICTS = ("meets", "partly", "does-not-meet", "not-applicable", "needs-person")
 UNMET = ("partly", "does-not-meet")
-ANSWER_KEYS = {"verdict", "evidence", "issue", "waiver"}
+ANSWER_KEYS = {"verdict", "evidence", "issue", "waiver", "lessons", "exceptions"}
 WAIVER_KEYS = {"decision", "date"}
 TOP_KEYS = {"schema", "shared_revision", "profile", "answers"}
 ISSUE = re.compile(r"^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/issues/[1-9][0-9]*$")
 DECISION = re.compile(
     r"^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/(issues|pull)/[1-9][0-9]*(#[A-Za-z0-9_-]+)?$")
+# Words with which an answer admits a gap. They cannot find every gap.
+GAP = re.compile(r"\b(?:one (?:weak|open) (?:place|point|part)|weak (?:place|point)s?|(?:the |with )?(?:one|only|an) exceptions?|"
+                 r"except (?:for|in|that|when|where)|apart from|comes? (?:too )?early|(?:is|are) for a person|"
+                 r"not in (?:every|all) lessons?|still (?:fails|missing))\b", re.I)
 REVISION = re.compile(r"^[0-9a-f]{40}$")
 
 
@@ -29,8 +37,35 @@ def applicable(rule, profile):
     return all(profile.get(name) is True for name in rule["applies_when"])
 
 
-def validate(answers_file, rules_file):
-    """Return (errors, counts). An empty error list means the file passes."""
+def check_lessons(rid, answer, verdict, course):
+    """The problems of an answer to a rule about lessons. course: the names of the course's lessons."""
+    read, failing = answer.get("lessons"), answer.get("exceptions", {})
+    if not isinstance(read, list) or not all(isinstance(name, str) and name for name in read) or len(set(read)) != len(read):
+        return [f"{rid}: lessons must list each lesson and task that was read, once"]
+    errors = []
+    if course is not None:
+        unread, gone = sorted(set(course) - set(read)), sorted(set(read) - set(course))
+        if unread:
+            errors.append(f"{rid}: not read for this answer: {', '.join(unread)}")
+        if gone:
+            errors.append(f"{rid}: not a lesson of this course: {', '.join(gone)}")
+    if not isinstance(failing, dict) or not all(isinstance(text, str) and text.strip() for text in failing.values()):
+        return errors + [f"{rid}: exceptions must map a lesson to what fails there"]
+    if set(failing) - set(read):
+        errors.append(f"{rid}: exceptions name a lesson that is not in lessons: {', '.join(sorted(set(failing) - set(read)))}")
+    if verdict in UNMET and not failing:
+        errors.append(f"{rid}: {verdict} needs exceptions, the lessons where the rule fails and what fails there")
+    if verdict not in UNMET and failing:
+        errors.append(f"{rid}: {verdict} cannot have exceptions. Answer partly")
+    return errors
+
+
+def validate(answers_file, rules_file, lessons=None):
+    """Return (errors, counts). An empty error list means the file passes.
+
+    lessons: the names of the course's lessons and tasks. Without it, only
+    the form of the lists in the answers is checked.
+    """
     errors = []
     rules = {rule["id"]: rule for rule in rules_file["rules"]}
     retired = {entry["id"] for entry in rules_file.get("retired", [])}
@@ -81,6 +116,12 @@ def validate(answers_file, rules_file):
         counts[verdict] += 1
         if not isinstance(answer.get("evidence"), str) or not answer["evidence"].strip():
             errors.append(f"{rid}: evidence is required")
+        elif verdict == "meets" and (gap := GAP.search(answer["evidence"])):
+            errors.append(f"{rid}: meets, but the evidence says \"{gap.group(0)}\". Answer partly, or say what holds everywhere")
+        if rules[rid].get("scope") == "lessons":
+            errors += check_lessons(rid, answer, verdict, lessons)
+        elif "lessons" in answer or "exceptions" in answer:
+            errors.append(f"{rid}: only a rule about lessons has lessons and exceptions")
         if verdict in UNMET:
             if not ISSUE.match(str(answer.get("issue", ""))):
                 errors.append(f"{rid}: {verdict} needs a linked issue (https://github.com/<owner>/<repo>/issues/<n>)")
@@ -113,10 +154,15 @@ def main(argv=None):
     parser.add_argument("answers", help="the course's CONFORMANCE.json")
     parser.add_argument("--rules", default=str(Path(__file__).with_name("rules.json")),
                         help="rules.json from the shared revision the course pins")
+    parser.add_argument("--lessons", required=True,
+                        help="a file from the course's build with the name of each lesson and task, one on each line")
     args = parser.parse_args(argv)
     rules_file = json.loads(Path(args.rules).read_text(encoding="utf-8"))
     answers_file = json.loads(Path(args.answers).read_text(encoding="utf-8"))
-    errors, counts = validate(answers_file, rules_file)
+    lessons = [line.strip() for line in Path(args.lessons).read_text(encoding="utf-8").splitlines() if line.strip()]
+    errors, counts = validate(answers_file, rules_file, lessons)
+    if not lessons:
+        errors.append(f"{args.lessons} names no lesson")
     for error in errors:
         print("error:", error, file=sys.stderr)
     summary = ", ".join(f"{n} {v}" for v, n in counts.items() if n)
