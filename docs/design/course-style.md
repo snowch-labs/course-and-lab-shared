@@ -23,7 +23,7 @@ A course sets its name, its mark and its accent colour, light and dark. The
 accent comes with the colour of the text on it. Both courses may keep today's accent.
 
 A course's own sheet holds only the parts that it alone has. For the RISC-V course
-these are the registers, the memory table, the loop view, 
+these are the registers, the memory table, the loop view
 and the playground. For C Foundry little is left.
 
 The colour names are the ones that the shell reads: `--page` is the background of the
