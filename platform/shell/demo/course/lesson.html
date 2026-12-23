@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1.2 Print two lines · Style demo</title>
+<link rel="stylesheet" href="../../src/course-parts.css">
+<link rel="stylesheet" href="course.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="index.html"><span aria-hidden="true">SD</span> <span>Style demo</span></a>
+</header>
+<main id="main" tabindex="-1">
+<article>
+<p class="place"><a href="chapter.html">Chapter 1: Your first programs</a> <span>Lesson 2 of 3</span></p>
+<h1>1.2 Print two lines</h1>
+<div class="intro"><p>Lesson 1.1 printed one line. This program prints two. The mark <code>\n</code> in a text ends a line of output.</p></div>
+<div class="lesson-form is-steps" data-form>
+<div class="steps-bench"></div>
+<ol class="steps">
+<li class="step"><h2 class="step-title"><button type="button" aria-expanded="true" aria-current="step"><span class="visually-hidden">Step 1 of 4: </span><span class="step-name">Read the program and guess</span><span class="step-result"></span></button></h2>
+<div class="step-body">
+<div class="step-slot" data-bench><div class="lesson-card lesson-code">
+<div class="bar"><label for="code-a">main.c</label></div>
+<div class="editor"><pre class="numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</pre><textarea id="code-a" rows="8" spellcheck="false" autocapitalize="off" autocomplete="off">#include &lt;stdio.h&gt;
+
+int main(void) {
+    // Print two messages, in order.
+    printf(&quot;First\n&quot;);
+    printf(&quot;Second\n&quot;);
+    return 0;
+}</textarea></div>
+<p class="edit-note">Your changes are kept in this browser.</p>
+</div></div>
+<div class="lesson-predict"><p class="lesson-question" id="q-a">What will Output show?</p>
+<fieldset class="lesson-choices" aria-labelledby="q-a">
+<label class="lesson-choice"><input type="radio" name="a" value="A"><span class="lesson-letter">A</span><span>Two lines<br><code class="lesson-out">First
+Second</code></span></label>
+<label class="lesson-choice"><input type="radio" name="a" value="B"><span class="lesson-letter">B</span><span>One line, because nothing in the program starts a new one<br><code class="lesson-out">FirstSecond</code></span></label>
+<label class="lesson-choice"><input type="radio" name="a" value="C"><span class="lesson-letter">C</span><span>Three lines, because of the return line<br><code class="lesson-out">First
+Second
+0</code></span></label>
+</fieldset></div>
+<p class="step-next"><button type="button">Skip the guess</button></p>
+</div></li>
+<li class="step"><h2 class="step-title"><button type="button" aria-expanded="false"><span class="visually-hidden">Step 2 of 4: </span><span class="step-name">Run the program</span><span class="step-result"></span></button></h2>
+</li>
+<li class="step"><h2 class="step-title"><button type="button" aria-expanded="false"><span class="visually-hidden">Step 3 of 4: </span><span class="step-name">What happened</span><span class="step-result"></span></button></h2>
+</li>
+<li class="step"><h2 class="step-title"><button type="button" aria-expanded="false"><span class="visually-hidden">Step 4 of 4: </span><span class="step-name">Fix a program and check it</span><span class="step-result"></span></button></h2>
+</li>
+</ol>
+</div>
+<p><button type="button" class="lesson-quiet">Start this lesson again</button></p>
+</article>
+<nav class="pager" aria-label="Lessons"><a rel="prev" href="lesson.html">Previous: 1.1 Run your first program</a> <a rel="next" href="lesson.html">Next: 1.3 Read an error message</a></nav>
+</main>
+<footer>
+<details class="source-details" id="source-and-licences"><summary><h2>Source and licences</h2></summary>
+<section tabindex="-1" aria-label="Source and licences">
+<p>This page is a demo of the shared style. It runs no program, so nothing here needs a source link.</p>
+<div class="source-links"><a href="../../README.md">About the shell</a> <a href="../../../../LICENSE">MIT licence</a></div>
+<ul class="source-files"><li><code>course-parts.css</code> has the shared parts</li><li><code>course.css</code> has the accent and one part of this course</li></ul>
+</section></details>
+</footer>
+<script type="module" src="demo.mjs"></script>
+</body>
+</html>

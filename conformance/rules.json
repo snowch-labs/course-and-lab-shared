@@ -98,6 +98,7 @@
   "docs/performance-research.md": "A research record.",
   "docs/linux-rc3-jslinux.md": "A historical record of rc.3.",
   "docs/site-licensing.md": "Describes shared's own site and how shared reviews a distribution. A course follows the licence checklist and the compliance policy.",
+  "docs/design/course-style.md": "Explains the shared course style and the order in which courses move to it. How to use it is in the shell README.",
   "docs/licensing/decisions.md": "Shared's licensing decisions. A course meets them through the licence checklist, the compliance policy, the source rules and the runtime release contract.",
   "docs/licensing/due-diligence.md": "Shared's licensing record.",
   "docs/licensing/enforcement.md": "Shared's licensing record.",
