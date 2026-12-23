@@ -45,6 +45,21 @@ found. At 24 hours an unfixed page has its course's launch turned off
 until it is fixed. The runtime's binary stays up for every other course
 (contract decisions 38 and 41).
 
+<a id="source-with-files-taken-out"></a>
+**Source with files taken out.** Decided by the owner on 2026-12-23, in these
+words:
+
+> - A source archive may leave out files that we may not pass on, or don't
+>   want to.
+> - The archive lists every file that was taken out, with the reason and a
+>   link to the original project.
+> - The program we ship builds from the shortened source and gives exactly the
+>   same bytes.
+> - Every licence that asks for the full source still gets the full source.
+
+The contract has the details (decision 55). No published release uses this
+yet.
+
 Note added later on 2026-12-20. The owner reworded this condition when
 deciding the source link placement. It said before: "Each hosted binary
 and each course launch control has an exact link to every source file

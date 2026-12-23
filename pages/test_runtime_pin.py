@@ -35,7 +35,8 @@ def sha(data):
 def inventory(**change):
     rows = [{'kind': KINDS.get(name, 'runtime'), 'path': 'runtime-linux/v0.2.0-rc.1/' + name,
              'size': len(data), 'sha256': sha(data)} for name, data in FILES.items()]
-    rows.append({'kind': 'source', 'url': DOWNLOAD + 'source.tar.gz', 'size': len(SOURCE), 'sha256': sha(SOURCE)})
+    # removed: the archive has files taken out (contract decision 55). The pin check accepts the row as any other.
+    rows.append({'kind': 'source', 'url': DOWNLOAD + 'source.tar.gz', 'size': len(SOURCE), 'sha256': sha(SOURCE), 'removed': 'FILES-REMOVED.txt'})
     data = {'runtime': 'runtime-linux', 'tag': TAG, 'version': 'v0.2.0-rc.1', 'commit': COMMIT, 'files': rows,
             'components': [], 'licences': {}}
     data.update(change)
