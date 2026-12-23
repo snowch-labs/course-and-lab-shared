@@ -26,6 +26,11 @@ together with the course's shared revision.
    Run the validator. A review is not complete while it fails.
    Answer each rule from what you saw, not from memory. For "downloads
    nothing", log the requests. For a rule about sentences, read them all.
+   Proposed, not yet approved by the owner: for each fix and each task,
+   try at least three likely wrong answers, as a learner who does not know
+   the answer. Take one of them from the words of the goal, typed as they
+   stand. Read each hint, and ask whether it tells you what to do next.
+   Record the wrong answers and the hints as evidence.
 5. Run the browser checks that exist for the course's served site
    (see the README) and record their results as evidence.
 6. If you find a requirement in the guidance that has no rule id, report
@@ -43,7 +48,7 @@ as learner validation.
 
 | Document | Follow it when | Rule ids | How each rule is checked |
 | --- | --- | --- | --- |
-| [Shared course and lab quality guide](course-design-guide.md) | Every course | CDG-1 to CDG-19, CDG-21 to CDG-87, CDG-108 to CDG-136 | 1 automated, 35 browser, 79 human |
+| [Shared course and lab quality guide](course-design-guide.md) | Every course | CDG-1 to CDG-19, CDG-21 to CDG-87, CDG-108 to CDG-139 | 1 automated, 38 browser, 79 human |
 | [Header and controls](header-and-controls.md) | Every course | HC-1 to HC-44 | 1 automated, 42 browser, 1 human |
 | [Shared execution environment](shared-environment-design.md) | The course runs learner code in an environment it manages | SE-1 to SE-18, SE-20 to SE-37 | 29 browser, 7 human |
 | [Offline copy and updates](offline-update-design.md) | Every course: offline support is required, and most rules apply once it offers an offline copy | OU-1 to OU-31 | 1 automated, 29 browser, 1 human |
@@ -59,7 +64,7 @@ as learner validation.
 | [Release pipeline](../platform/release/README.md) | The course is released by shared's pipeline: "Contract with C Foundry" | REL-4 to REL-6, REL-12 to REL-13 | 5 automated |
 | [Lab platform](../platform/README.md) | The course runs a browser guest: "Lab migration" | PLT-1 to PLT-4 | 2 browser, 2 human |
 
-298 rules in 15 documents.
+301 rules in 15 documents.
 
 | Condition | A rule with this condition applies when |
 | --- | --- |

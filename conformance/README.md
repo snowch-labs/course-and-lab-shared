@@ -163,6 +163,12 @@ guidance at the time. Changes from the audit:
   course's worker keeps visited pages) and CDG-129 (going back to a simpler
   form) had no rule. SE-35 and SE-37 let a machine end the program alone.
   CDG-36 now agrees with HC-41 on when a result names the compiler.
+- CDG-137 to CDG-139 are proposed and wait for the owner. They ask that a fix
+  shows its wanted output as a block, that the second hint says where the
+  change goes, and that the general hint repeats the wanted result. The owner
+  got stuck in a live lesson. CDG-84 asked only for a one-line
+  goal and a hint, so the lesson could meet that rule. The review brief asks
+  for three wrong answers to each fix, also proposed.
 
 ### Rules that still stand for several demands
 

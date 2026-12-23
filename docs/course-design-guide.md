@@ -714,6 +714,28 @@ visit. A question that is too easy teaches the learner to skip.
   Feedback is announced once. The collapsed box is a native disclosure.
   Every target is at least 44 px.
 
+### The goal and hints of a fix
+
+Proposed on 2026-12-23. The owner has not approved these three rules yet. The
+owner tried a live lesson and got stuck. The goal said in a sentence that
+the program should show two words on two lines, joined by "and". The owner
+typed "and" as part of the text. The hint named what was missing, but not
+where it goes. The rules apply to the fix step and to a chapter task.
+
+- **Show the wanted output.** The goal shows the wanted output as a block,
+  exactly as Output shows it: the same lines, spaces and punctuation, and
+  nothing else. A sentence may say what the program is for. The sentence does
+  not list the output, because the learner cannot see which of its words
+  belong to the output. The block is the target to reach, so it is not the
+  repeated result that the guide warns about elsewhere.
+- **Each hint is more exact than the last.** The first hint may name what is
+  wrong. The hint after the second wrong try says where in the program the
+  change goes. For example: "Add the line after the first printf line." It
+  still does not give the code to type.
+- **The general hint stands alone.** Some wrong tries match no other hint.
+  The general hint repeats the wanted result. "Read the goal again" is not a
+  hint, because the learner has read the goal and understood it differently.
+
 ## Execution backend portability
 
 Changing the execution backend should not require changing the learner’s

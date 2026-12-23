@@ -45,7 +45,7 @@ need a person.
 
 | What changed | What needs answers |
 | --- | --- |
-| A new lesson, or a lesson's program, steps, question or fix | Every lesson rule, 41 at most, for that lesson |
+| A new lesson, or a lesson's program, steps, question or fix | Every lesson rule, 44 at most, for that lesson |
 | Other words that a learner reads | The text rules, 21 at most, once for all changed sentences of the pull request |
 | Neither: styles, tests, pins | Only rules that shared added or reworded, once the course moves its pin |
 
@@ -78,15 +78,16 @@ keeps a digest of its rule's text, so a reworded rule has no answer any more.
 
 ## Fewer rules for each lesson
 
-About 59 rules concern a lesson. Eighteen of them have the same answer in
+About 62 rules concern a lesson. Eighteen of them have the same answer in
 every lesson, because the lesson form or the course decides them: CDG-3, 4, 5,
 10, 12, 17, 18, 19, 23, 27, 29, 30, 35, 42, 44, 48, 77 and 129. The course answers
 them once, with its other course rules. A script can count for two of them,
-CDG-12 (length) and CDG-77 (number of choices). That leaves 41:
+CDG-12 (length) and CDG-77 (number of choices). That leaves 44, with
+three that are only proposed (CDG-137 to 139):
 
-- **19 on teaching:** CDG-1, 7, 8, 9, 11, 13, 15, 25, 26, 28, 31, 43, 132, 133,
-  134, 76, 78, 79 and 84. A page without a question or a fix is not asked the
-  last four.
+- **22 on teaching:** CDG-1, 7, 8, 9, 11, 13, 15, 25, 26, 28, 31, 43, 132, 133,
+  134, 76, 78, 79, 84, 137, 138 and 139. A page without a question or a fix is
+  not asked the last seven.
 - **22 on words:** CDG-21 and CDG-108 to CDG-128. All but CDG-108, which is
   about reading the whole lesson, are the 21 text rules.
 
@@ -103,9 +104,9 @@ For a change of text, two things make the 21 smaller:
 
 | Change | What the validator sees | Answers | With a full file for each page |
 | --- | --- | --- | --- |
-| "Lesson 1.4 shows how to read them" reworded | 1 of 78 sentences, core unchanged | 9: five rules, three "none here", the link rule | 59 |
-| The new question in lesson 1.4 (`81243d3`) | Program and question changed, 24 of 86 sentences | 41 at most | 59 |
-| Chapter 3 (pull request 31 at `2a2fd50`): eight lessons, a task, a chapter page | Nine new cores, and about 125 sentences on other pages and in scripts | 386 at most: 8 × 41, 37 for the task, 21 for the other text | 590, and 177 more for three changed pages |
+| "Lesson 1.4 shows how to read them" reworded | 1 of 78 sentences, core unchanged | 9: five rules, three "none here", the link rule | 62 |
+| The new question in lesson 1.4 (`81243d3`) | Program and question changed, 24 of 86 sentences | 44 at most | 62 |
+| Chapter 3 (pull request 31 at `2a2fd50`): eight lessons, a task, a chapter page | Nine new cores, and about 125 sentences on other pages and in scripts | 413 at most: 8 × 44, 40 for the task, 21 for the other text | 620, and 186 more for three changed pages |
 
 The digests were tried with a rough script on these commits. The answers are
 counted from the rule list, not written. As a fourth case, pull request 32 moves
@@ -113,7 +114,7 @@ the shared pin and changes styles and scripts. It changes no core and no
 sentence, and needs 13 answers, for the 13 rules that shared added or reworded.
 
 The last row is the size to doubt. The full review shows that a reviewer can
-read ten lessons in one sitting and still give each rule one answer. If 386
+read ten lessons in one sitting and still give each rule one answer. If 413
 answers for a chapter turn into copied text, ask for one answer to each rule
 for the chapter, with the failing lessons named.
 
