@@ -152,6 +152,10 @@ guidance at the time. Changes from the audit:
   lesson. CDG-97 to CDG-107 are for programs that ask for input, under the
   new condition `typed-input`. CDG-11, CDG-75, CDG-80 to CDG-82 and CDG-84
   to CDG-86 were reworded with them.
+- CDG-99 and OU-10 were reworded on 2026-12-23. On a screen too small for
+  five lines of output and the field, the output is as tall as its text, so
+  that the question stays in view. A course without Export work says that all
+  work goes when the site's data is cleared, not only unexported work.
 
 ## What the check does
 

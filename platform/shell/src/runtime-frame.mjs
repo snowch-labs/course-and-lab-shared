@@ -255,6 +255,9 @@ function makeFrame(runtimeUrl, options) {
     get ready() { return ready; },
     damaged: false,
     isReady: false,
+    // Linux was started in this frame and not stopped since. A new frame in its
+    // place (retry with force) would end that Linux.
+    inUse: false,
     // {set name: title}, filled in by runtime-offline.mjs from the frame's
     // usage, so a failure can name the add-on it needs.
     setTitles: null,
@@ -266,7 +269,7 @@ function makeFrame(runtimeUrl, options) {
         const waiting = force ? [...replies.values()] : [];
         if (force) replies.clear();
         for (const {reject} of waiting) reject(plainError('stopped'));
-        runtime.isReady = false;
+        runtime.isReady = runtime.inUse = false;
         connect();
       }
       return ready;
@@ -275,12 +278,14 @@ function makeFrame(runtimeUrl, options) {
       await ready;
       if (closed) throw plainError('stopped');
       const id = next++;
+      if (cmd === 'start') runtime.inUse = true;
       try {
         const result = await new Promise((resolve, reject) => {
           replies.set(id, {resolve, reject, progress, cmd});
           port.postMessage({id, cmd, args});
         });
         if (cmd === 'save' && result?.complete) runtime.damaged = false;
+        if (cmd === 'stop') runtime.inUse = false;
         return result;
       } catch (error) {
         if (cmd === 'start' && ['failed', 'network'].includes(error.code)) stale = true;
@@ -347,6 +352,8 @@ export function capabilities(hello) {
     tinycc,
     // The versions that report keep also report memory in status.
     memory: keep,
+    // Whether the version names what it can do, as v0.2.0-rc.3 and later do.
+    features: Array.isArray(hello?.features),
     // Typing into a running program: open, type, more, end, close and check.
     // runtime-linux has it from v0.2.0-rc.3.
     console: Array.isArray(hello?.features) && hello.features.includes('console'),

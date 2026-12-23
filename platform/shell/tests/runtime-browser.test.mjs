@@ -148,7 +148,7 @@ test('Settings saves the runtime on a click, with progress in the header, and re
     ['Complete source for the demo system (source.tar.gz), 12 bytes (0.0 KB). SHA-256 4d48'],
     ['Runtime notices, licences and build instructions', 'Complete source for the demo system (source.tar.gz)', 'runtime-demo v0.0.1 release and offline archive',
       'Report missing source or a licence concern', 'Offline archive']]);
-  assert.match(await page.textContent('#runtime-clearing'), /every course’s offline copy, saved and kept Linux files, and unexported work/);
+  assert.match(await page.textContent('#runtime-clearing'), /every course’s offline copy, saved and kept Linux files, and your work in every course\.$/);
 
   await page.click('#runtime-save');
   await page.waitForFunction(() => document.querySelector('#app-status-open').dataset.runtimeState === 'busy');
@@ -305,6 +305,41 @@ test('Pause stops the save and not Linux', {skip}, async t => {
   await page.click('#app-status-close');
   assert.match(await build(page), /ran: \.\/program/);
   assert.deepEqual([(await frameCounts(page)).start, (await frameCounts(page)).stop], [1, 0], 'the same Linux goes on');
+});
+
+test('opening Settings opens no second frame while nothing is kept, and a save still has Pause', {skip}, async t => {
+  const none = {'fake-keep-state': JSON.stringify({kept: 0, others: false})};
+  const frames = page => page.locator('iframe').count();
+  const page = await keepPage(t, none);
+  await page.click('#app-status-open');
+  await canSave(page);
+  assert.equal(await frames(page), 1, 'the worker of v0.2.0-rc.2 fetches 260 files for a second one');
+  await page.click('#runtime-save');
+  await page.waitForFunction(() => document.querySelector('#runtime-progress-bar').value > 2);
+  assert.deepEqual((await panel(page)).main, ['Pause saving']);
+  await page.click('#runtime-pause');
+  await panelStatus(page, /^Saving is paused at \d+ of 30 files/);
+  await page.click('#runtime-save');
+  await panelStatus(page, /every file was checked/);
+
+  // Linux started during the save must go on, so Pause goes away.
+  const other = await keepPage(t, none);
+  await other.click('#app-status-open');
+  await canSave(other);
+  await other.click('#runtime-save');
+  await other.waitForFunction(() => document.querySelector('#runtime-progress-bar').value > 2);
+  await other.evaluate(() => document.querySelector('#build').click());
+  await other.waitForFunction(() => document.querySelector('#runtime-pause').hidden && document.querySelector('#runtime-progress-bar').value > 3);
+  await panelStatus(other, /every file was checked/);
+  await other.waitForFunction(() => /Finished/.test(document.querySelector('#build-status').textContent));
+
+  // Files are kept already, or the version says what it can do: nothing to spare.
+  for (const setup of [{}, {...none, 'fake-features': '1'}]) {
+    const ready = await keepPage(t, setup);
+    await ready.click('#app-status-open');
+    await canSave(ready);
+    assert.equal(await frames(ready), 2, JSON.stringify(setup));
+  }
 });
 
 test('a save that fails, fills the device, stalls or has no connection says so once, with one way on', {skip}, async t => {
@@ -1529,13 +1564,14 @@ test('without a connection the count stands still and the panel says why', {skip
 test('space is a line only when it is short, or a save will not fit', {skip}, async t => {
   for (const [quota, expected] of [[10_000_000_000, null], [600_000_000, /^About 330 MB of space is left for this site\.$/],
     [300_000_000, /^About 30 MB of space is left for this site\. That is not enough for this save\.$/]]) {
-    const page = await keepPage(t, {'fake-quota': String(quota)});
+    const page = await keepPage(t, {'fake-quota': String(quota), ...(quota === 300_000_000 ? {'test-exports': '1'} : {})});
     await page.click('#app-status-open');
     await canSave(page);
     if (expected) assert.match(await page.textContent('#runtime-storage'), expected);
     assert.equal(await page.isVisible('#runtime-storage'), Boolean(expected), String(quota));
     // What clearing the site's data removes is always there, before Remove.
-    assert.match(await page.textContent('#runtime-clearing'), /unexported work/);
+    // It speaks of work not exported only where the course has an export.
+    assert.match(await page.textContent('#runtime-clearing'), quota === 300_000_000 ? /work that you have not exported\.$/ : /your work in every course\.$/);
     assert.equal(await page.evaluate(() => Boolean(document.querySelector('#runtime-clearing').compareDocumentPosition(
       document.querySelector('#runtime-remove')) & Node.DOCUMENT_POSITION_FOLLOWING)), true);
     assert.equal(await page.isVisible('#runtime-clearing'), true);

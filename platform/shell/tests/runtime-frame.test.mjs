@@ -290,7 +290,7 @@ const RC1_HELLO = {runtime: 'runtime-linux', version: 'v0.2.0-rc.1', base: RUNTI
 const RC2_HELLO = {runtime: 'runtime-linux', version: 'v0.2.0-rc.2', base: RUNTIME, saved: 'partial',
   kept: {files: 40, bytes: 61_000_000}, keep: true, tinycc: {command: '/tmp/tiny/tcc -B/tmp/tiny', libraries: ' -lc'},
   sets: {core: true, clang: false}};
-const NONE = {keep: false, sets: false, kept: null, tinycc: null, memory: false, console: false};
+const NONE = {keep: false, sets: false, kept: null, tinycc: null, memory: false, features: false, console: false};
 const tasks = {echo: async (guest, request) => ({stdout: (await guest.run(request.script)).out})};
 
 test('frameMachine starts, runs course tasks and stops through the frame', async () => {
@@ -317,7 +317,7 @@ test('frameMachine on an rc.2 frame reads its capabilities and the emulator memo
   const machine = frameMachine(runtime, tasks)();
   await machine.boot(context());
   assert.deepEqual(machine.capabilities, {keep: true, sets: true, kept: {files: 40, bytes: 61_000_000},
-    tinycc: RC2_HELLO.tinycc, memory: true, console: false});
+    tinycc: RC2_HELLO.tinycc, memory: true, features: false, console: false});
   await machine.exec({task: 'echo', script: 'x'}, context());
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(machine.memoryBytes(), 301989888);
@@ -536,7 +536,7 @@ test('capabilities are read from the shape of hello and default to none', () => 
   assert.deepEqual(capabilities(RC1_HELLO), NONE);
   assert.deepEqual(capabilities({capabilities: ['keep', 'sets', 'memory', 'cancel']}), NONE, 'no capabilities list');
   assert.deepEqual(capabilities(RC2_HELLO), {keep: true, sets: true, kept: {files: 40, bytes: 61_000_000},
-    tinycc: {command: '/tmp/tiny/tcc -B/tmp/tiny', libraries: ' -lc'}, memory: true, console: false});
+    tinycc: {command: '/tmp/tiny/tcc -B/tmp/tiny', libraries: ' -lc'}, memory: true, features: false, console: false});
   assert.equal(capabilities({...RC2_HELLO, keep: false}).keep, true, 'keep reports the setting; the capability is there');
   assert.deepEqual(capabilities({keep: 'yes', sets: ['core'], kept: {files: 1.5, bytes: 0}, tinycc: {command: 1}}), NONE);
   assert.equal(statusMemory({memory: {guest: 1, emulator: 2}}), 2);

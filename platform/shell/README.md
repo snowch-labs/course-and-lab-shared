@@ -514,8 +514,13 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   hidden frame of the same version (`another()` of `openRuntimeFrame`), and
   Pause closes that frame; Linux in the first one goes on. The second frame is
   opened with the panel, before the click, because the runtime saves only just
-  after a click that the frame has seen. A runtime object without `another()`
-  still saves, without Pause. After a start reports the copy as damaged, the panel shows
+  after a click that the frame has seen. With v0.2.0-rc.2 and nothing kept, the
+  panel does not open it, because that version's worker then fetches 260
+  files. The save then runs in the first frame, and Pause replaces that
+  frame. Pause goes away if Linux starts there meanwhile. A runtime object without `another()`
+  still saves, without Pause. Pass `exportsWork: true` when Settings has Export
+  work. The clearing-site-data line then speaks of work that was not exported,
+  and otherwise of all the learner's work. After a start reports the copy as damaged, the panel shows
   it as incomplete, with "Save again to finish". The function throws if the
   page has no `.runtime-sources` links, because the source items must sit
   under Save (RRC-8). `labels` takes the same plain labels as `sources.labels`
