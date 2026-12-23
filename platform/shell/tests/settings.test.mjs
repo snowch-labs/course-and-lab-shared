@@ -292,6 +292,7 @@ test('the panel shows one primary action when the course and Linux can both be s
   await show(page, await serve(t));
   const primary = () => page.evaluate(selector => [...document.querySelectorAll(selector + ' button')].filter(node => node.getClientRects().length &&
     getComputedStyle(node).backgroundColor === 'rgb(20, 102, 83)').map(node => node.id), panel);
+  await page.click('#runtime-look');
   await page.waitForSelector('#runtime-save', {state: 'visible'});
   assert.deepEqual(await primary(), ['runtime-save']);
   await page.evaluate(() => document.querySelector('#course-status').insertAdjacentHTML('beforeend', '<button id="download-update" class="primary" type="button">Save offline copy</button>'));
@@ -481,6 +482,7 @@ test('with browser storage blocked every part mounts and works for the visit', {
   assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
   await page.locator('#settings-compiler').getByRole('radio', {name: 'TinyCC'}).click();
   assert.match(await page.textContent('#settings-compiler'), /did not keep this choice/);
+  await page.click('#runtime-look');
   await page.waitForFunction(() => { const save = document.querySelector('#runtime-save'); return save && !save.hidden && !save.disabled; });
   await page.click('#runtime-save');
   await page.waitForFunction(() => /every file was checked/.test(document.querySelector('#runtime-offline-status').textContent));
@@ -498,6 +500,9 @@ test('with storage blocked and a Linux that needs it, Settings and the lesson sa
   await blockStorage(page);
   await page.goto(await serve(t));
   await page.click('#app-status-open');
+  assert.deepEqual([await page.textContent('#runtime-offline-status'), await page.textContent('#runtime-look')],
+    ['Your browser blocks storage for this site, so Linux cannot be saved.', 'Show details']);
+  await page.click('#runtime-look');
   const words = 'Your browser blocks storage for this site, so Linux cannot start or be saved. Allow cookies and site data for this site, then reload the page.';
   await page.waitForFunction(text => document.querySelector('#runtime-offline-status').textContent === text, words);
   for (const selector of ['#runtime-retry', '#runtime-save']) assert.equal(await page.isHidden(selector), true, selector);
@@ -518,6 +523,7 @@ test('with storage blocked and a Linux that starts without it, only saving is re
   await page.waitForTimeout(500);
   assert.equal(await page.locator('.runtime-offer').count(), 0, 'no offer of a save that cannot work');
   await page.click('#app-status-open');
+  await page.click('#runtime-look');
   await page.waitForFunction(() => document.querySelector('#runtime-offline-status').textContent ===
     'Your browser blocks storage for this site, so Linux cannot be saved. It still works, but needs the network each time. ' +
     'To save it, allow cookies and site data for this site, then reload the page.');
@@ -536,7 +542,8 @@ test('with storage blocked, a start that fails for another reason is not put dow
   await page.goto(await serve(t));
   await page.click('#build');
   await page.waitForFunction(() => /Linux could not start\. Try again/.test(document.body.textContent));
-  assert.doesNotMatch(await page.textContent('body'), /blocks storage/);
+  // Settings, which is closed, may say that nothing can be saved.
+  assert.doesNotMatch(await page.innerText('body'), /blocks storage/);
 });
 
 test('a reading that fails without a reason does not speak of a Linux that stopped', {skip}, async t => {
@@ -546,6 +553,7 @@ test('a reading that fails without a reason does not speak of a Linux that stopp
   await page.evaluate(() => { localStorage.setItem('fake-runtime-mode', 'keep'); localStorage.setItem('fake-break', 'hello'); });
   await page.goto(url + '?again');
   await page.click('#app-status-open');
+  await page.click('#runtime-look');
   await page.waitForFunction(() => /could not be read/.test(document.querySelector('#runtime-offline-status').textContent));
   await page.evaluate(() => localStorage.removeItem('fake-break'));
   await page.click('#runtime-retry');

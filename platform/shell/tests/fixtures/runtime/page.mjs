@@ -104,6 +104,7 @@ offline = runtimeTest.offline = mountRuntimeOffline({
   appId: 'runtime-test',
   stop: () => runner.release(),
   offerAfter: '#build-status',
+  exportsWork: Boolean(kept('test-exports')),
   // The course's own offline copy: 5 MB still missing.
   course: {
     missingBytes: () => runtimeTest.courseMissing,

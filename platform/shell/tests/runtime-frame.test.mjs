@@ -290,7 +290,7 @@ const RC1_HELLO = {runtime: 'runtime-linux', version: 'v0.2.0-rc.1', base: RUNTI
 const RC2_HELLO = {runtime: 'runtime-linux', version: 'v0.2.0-rc.2', base: RUNTIME, saved: 'partial',
   kept: {files: 40, bytes: 61_000_000}, keep: true, tinycc: {command: '/tmp/tiny/tcc -B/tmp/tiny', libraries: ' -lc'},
   sets: {core: true, clang: false}};
-const NONE = {keep: false, sets: false, kept: null, tinycc: null, memory: false, console: false};
+const NONE = {keep: false, sets: false, kept: null, tinycc: null, memory: false, features: false, console: false};
 const tasks = {echo: async (guest, request) => ({stdout: (await guest.run(request.script)).out})};
 
 test('frameMachine starts, runs course tasks and stops through the frame', async () => {
@@ -317,7 +317,7 @@ test('frameMachine on an rc.2 frame reads its capabilities and the emulator memo
   const machine = frameMachine(runtime, tasks)();
   await machine.boot(context());
   assert.deepEqual(machine.capabilities, {keep: true, sets: true, kept: {files: 40, bytes: 61_000_000},
-    tinycc: RC2_HELLO.tinycc, memory: true, console: false});
+    tinycc: RC2_HELLO.tinycc, memory: true, features: false, console: false});
   await machine.exec({task: 'echo', script: 'x'}, context());
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(machine.memoryBytes(), 301989888);
@@ -536,7 +536,7 @@ test('capabilities are read from the shape of hello and default to none', () => 
   assert.deepEqual(capabilities(RC1_HELLO), NONE);
   assert.deepEqual(capabilities({capabilities: ['keep', 'sets', 'memory', 'cancel']}), NONE, 'no capabilities list');
   assert.deepEqual(capabilities(RC2_HELLO), {keep: true, sets: true, kept: {files: 40, bytes: 61_000_000},
-    tinycc: {command: '/tmp/tiny/tcc -B/tmp/tiny', libraries: ' -lc'}, memory: true, console: false});
+    tinycc: {command: '/tmp/tiny/tcc -B/tmp/tiny', libraries: ' -lc'}, memory: true, features: false, console: false});
   assert.equal(capabilities({...RC2_HELLO, keep: false}).keep, true, 'keep reports the setting; the capability is there');
   assert.deepEqual(capabilities({keep: 'yes', sets: ['core'], kept: {files: 1.5, bytes: 0}, tinycc: {command: 1}}), NONE);
   assert.equal(statusMemory({memory: {guest: 1, emulator: 2}}), 2);
@@ -772,4 +772,48 @@ test('the add-ons’ closed line uses short names, and says what is saved or bei
   assert.equal(setsLine(['A', 'B', 'C', 'D', 'E']), 'Add-on tools: A, B, C, and 2 more');
   assert.deepEqual([setsState([], []), setsState(['A'], []), setsState(['A'], ['B', 'C'])],
     ['', 'Saving: A.', 'Saving: A. Saved: B, C.']);
+});
+
+test('a frame is in use from a start until its stop or failure, and a late stop says nothing about a newer start', async () => {
+  const stops = [];
+  let broken = false;
+  const {win, doc, emit} = fakePage({
+    start: async () => { if (broken) throw new Error('x'); return {restored: true}; },
+    stop: () => new Promise(resolve => stops.push(resolve)),
+  });
+  const runtime = openRuntimeFrame(RUNTIME, {document: doc, window: win});
+  assert.equal(runtime.inUse, false);
+  await runtime.call('start');
+  const first = runtime.call('stop');
+  const again = runtime.call('start');
+  await again;
+  stops[0]({stopped: true});
+  await first;
+  assert.equal(runtime.inUse, true, 'the newer Linux runs');
+  const last = runtime.call('stop');
+  while (!stops[1]) await new Promise(resolve => setTimeout(resolve, 1));
+  stops[1]({stopped: true});
+  await last;
+  assert.equal(runtime.inUse, false);
+  broken = true;
+  await assert.rejects(runtime.call('start'));
+  assert.equal(runtime.inUse, false, 'a start that failed left no Linux');
+  broken = false;
+  await runtime.call('start');
+  emit({event: 'crash', code: 'crash', error: 'x', detail: null});
+  await new Promise(resolve => setTimeout(resolve, 20));
+  assert.equal(runtime.inUse, false, 'Linux stopped by itself');
+  runtime.close();
+});
+
+test('a command that a new frame ends says what was stopped', async () => {
+  const {win, doc} = fakePage({save: () => new Promise(() => {}), start: () => new Promise(() => {}), run: () => new Promise(() => {})});
+  const runtime = openRuntimeFrame(RUNTIME, {document: doc, window: win});
+  await runtime.ready;
+  const ended = ['save', 'start', 'run'].map(cmd => runtime.call(cmd).catch(error => [error.code, error.message]));
+  await new Promise(resolve => setTimeout(resolve, 5));
+  await runtime.retry({force: true});
+  assert.deepEqual(await Promise.all(ended), [['stopped', 'Saving stopped. Save again to finish; the files already here stay.'],
+    ['stopped', 'The start of Linux was stopped.'], ['stopped', 'That was stopped.']]);
+  runtime.close();
 });

@@ -164,9 +164,10 @@ return {...result, outcome: result.expired ? 'timed-out' : result.status ? 'prog
   did not claim. An unknown value counts as missing and gives a console
   warning.
 - `done` does not count in a reply that also has `compileError` or `error`.
-- The field changes the dialog, `runner.outcome` and one more thing: a reply
-  with `build-failed`, `no-compiler` or `stopped` is not counted as a run, so
-  the panel shows no run time for it. The lesson still gets the whole reply.
+- The field changes the dialog, `runner.outcome` and the run time in the
+  panel. Only `done` sets that time. A failed, timed-out or stopped run keeps
+  the time of the last success. A reply without `outcome` or an error sets it
+  too, because the shell cannot tell. The lesson still gets the whole reply.
 - `replyOutcomes` in `src/code-runner.mjs` lists the values.
 
 **The two safety warnings.** With `sources`, the introduction also says "Use
@@ -501,6 +502,12 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   offline archive (RRC-8), with the source files under "Complete corresponding
   source for exactly this version:" as the contract words it, the clearing-site-data statement (OU-10), Verify,
   and Remove with its warning that other courses will download Linux again.
+  Opening Settings sends no request. The section then shows the button "Show
+  details and save" (`#runtime-look`), or "Show details" after an earlier save,
+  and the source items. That button loads the frame and shows the rest. A
+  course's browser tests must press it before they look for Save. While a save
+  runs or is paused, the details show at once. The `refresh()` that the function
+  returns shows them too.
   One main button shows at a time: Save, Pause, Resume or Try again. While
   saving, one status line and the bar show the same count, and the header's
   Settings control shows busy. A visually hidden live region speaks at the
@@ -513,9 +520,15 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   The runtime has no command that stops a save. So the save runs in a second
   hidden frame of the same version (`another()` of `openRuntimeFrame`), and
   Pause closes that frame; Linux in the first one goes on. The second frame is
-  opened with the panel, before the click, because the runtime saves only just
-  after a click that the frame has seen. A runtime object without `another()`
-  still saves, without Pause. After a start reports the copy as damaged, the panel shows
+  opened with the details, before the click, because the runtime saves only just
+  after a click that the frame has seen. With v0.2.0-rc.2 and nothing kept, the
+  panel does not open it, because that version's worker then fetches 260
+  files. The save then runs in the first frame, and Pause replaces that
+  frame. Pause goes away while Linux runs there. It is back when Linux stops or
+  its start fails. A runtime object without `another()`
+  still saves, without Pause. Pass `exportsWork: true` when Settings has Export
+  work. The clearing-site-data line then speaks of work that was not exported,
+  and otherwise of all the learner's work. After a start reports the copy as damaged, the panel shows
   it as incomplete, with "Save again to finish". The function throws if the
   page has no `.runtime-sources` links, because the source items must sit
   under Save (RRC-8). `labels` takes the same plain labels as `sources.labels`
