@@ -1145,7 +1145,7 @@ starts or continues in one step.
   plain link.
 - **The home page lists chapters, not lessons.** The owner decided this on
   2026-12-23. Before, the home page listed every lesson, and one course's
-  home page was seven phone screens long.
+  home page was about seven phone screens long.
   - One row per chapter: number, title, and how much is done. The row leads
     to the chapter page, which lists the lessons and the task.
   - Only the part where the learner is stands open. Other parts are one line
