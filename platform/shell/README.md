@@ -750,8 +750,10 @@ runner.addEventListener('change', () => {
   nothing when a line that the learner entered early has already gone to the
   program. `question` is what the program has written since the last line, so
   after a wrong answer it has the reason too. Long output is cut to its last
-  lines. Announce both, once. The field gives the question as its description
-  only to a learner who comes back to it.
+  lines. Announce both, once. Empty the live region when a line is sent, and
+  say there, once, when the program runs on. Else it still says that the
+  program waits. The field gives the question as its description only to a
+  learner who comes back to it.
 - `keyboard` in the options is `text` (the default), `number`, or `auto`:
   numbers when the question names one. `end: true` shows an End input button.
   The "Letters keyboard" switch shows on touch screens unless `keyboard` is

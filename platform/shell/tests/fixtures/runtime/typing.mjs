@@ -24,10 +24,13 @@ const input = mountProgramInput($('output'), {name: 'the test lesson', keyboard:
   onLine: line => act('type', line), onEnd: () => act('end'),
   onStop: () => { stopping = true; if (!busy) act('close'); }});
 
+// A live region: the same words again would be read again.
+const say = words => { if (status.textContent !== words) status.textContent = words; };
 function act(action, line) {
   busy = true;
+  status.textContent = ''; // It no longer waits, and the same words are news the next time.
   runner.execute(client, '', {task: action === 'open' ? 'open' : 'turn', action, line, runId: crypto.randomUUID(),
-    heard: (out, running) => { input.wrote(out); if (running) input.running(); }, stopping: () => stopping}, reply => {
+    heard: (out, running) => { input.wrote(out); if (running) { input.running(); say('The program is running.'); } }, stopping: () => stopping}, reply => {
     if (reply.stage && !reply.cancelled) { status.textContent = reply.stage; return; }
     busy = false;
     if (reply.turn?.state === 'wait') {

@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "bbf1ec86d19357f4ed346ce09d5a1b563264daee9321f706a3ad027b958f3e99",
+      "sha256": "ec1c3ec270602699a4fa76284d8026cdbf11bdd602b2e7872997ace271ec76b2",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -453,7 +453,7 @@
     "tests/fixtures/runtime/typing.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "aa3f9af7e914680033e1c155bbca04f7fa2a5367e3cadfbfaae6157c9425cbd9",
+      "sha256": "5eb0d4a92d2cfb7500ffa1de8f90003af3744a189e79e8615a9afc1d64a624d2",
       "how": "NEW: the smallest lesson that uses program-input.mjs with a runtime frame."
     },
     "tests/header-and-intro.test.mjs": {
@@ -492,7 +492,7 @@
     "tests/program-input-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "c361fe9278d04ea721b3fd455900347697c3deff92643f00838d6092f9a27997",
+      "sha256": "6797fc76d4eb0e47a8ef495322a08ff80fa4ef18ad43a1c7347286ffd576a14d",
       "how": "NEW: browser journeys for typing into a running program."
     },
     "tests/program-input.test.mjs": {

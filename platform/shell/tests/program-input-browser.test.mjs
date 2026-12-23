@@ -123,6 +123,7 @@ test('a line entered early waits for the question; Ctrl+D ends the input; Stop e
   await answer(page, 'go');
   await page.waitForFunction(() => document.querySelector('#output').textContent.split('again').length > 4);
   assert.match(await page.textContent('.program-waiting'), /is running/);
+  assert.equal(await page.textContent('#status'), 'The program is running.', 'a screen reader is not told that it still waits');
   await page.tap('#stop');
   await says(page, 'The program ended: stop');
   assert.deepEqual(await page.evaluate(() => [fakeRuntime.counts.start, fakeRuntime.counts.stop]), [1, 0], 'Linux ran all the time');
