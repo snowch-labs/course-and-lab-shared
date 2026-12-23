@@ -188,7 +188,8 @@ guidance at the time. Changes from the audit:
   Settings downloads nothing. A small file with the sizes is a later request to
   the runtimes.
 - Waiting for the owner: `reads` and the digests, which ask again about a
-  changed lesson, and two steps of the review brief that it marks as proposed.
+  changed lesson, two steps of the review brief that it marks as proposed, and
+  CDG-145, the shown answer in playground challenges and practice pages.
   59 rules have the field `reads`.
 
 ### Rules that still stand for several demands

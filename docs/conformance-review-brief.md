@@ -64,7 +64,7 @@ as learner validation.
 
 | Document | Follow it when | Rule ids | How each rule is checked |
 | --- | --- | --- | --- |
-| [Shared course and lab quality guide](course-design-guide.md) | Every course | CDG-1 to CDG-19, CDG-21 to CDG-144 | 2 automated, 58 browser, 83 human |
+| [Shared course and lab quality guide](course-design-guide.md) | Every course | CDG-1 to CDG-19, CDG-21 to CDG-145 | 2 automated, 59 browser, 83 human |
 | [Header and controls](header-and-controls.md) | Every course | HC-1 to HC-44 | 1 automated, 42 browser, 1 human |
 | [Shared execution environment](shared-environment-design.md) | The course runs learner code in an environment it manages | SE-1 to SE-18, SE-20 to SE-37 | 29 browser, 7 human |
 | [Offline copy and updates](offline-update-design.md) | Every course: offline support is required, and most rules apply once it offers an offline copy | OU-1 to OU-31 | 1 automated, 29 browser, 1 human |
@@ -80,7 +80,7 @@ as learner validation.
 | [Release pipeline](../platform/release/README.md) | The course is released by shared's pipeline: "Contract with C Foundry" | REL-4 to REL-6, REL-12 to REL-13 | 5 automated |
 | [Lab platform](../platform/README.md) | The course runs a browser guest: "Lab migration" | PLT-1 to PLT-4 | 2 browser, 2 human |
 
-326 rules in 15 documents.
+327 rules in 15 documents.
 
 Rules whose answer names every lesson that was read (59): CDG-1, CDG-3 to CDG-4, CDG-7 to CDG-9, CDG-11 to CDG-13, CDG-15, CDG-18, CDG-21 to CDG-22, CDG-25 to CDG-26, CDG-28, CDG-31 to CDG-32, CDG-43, CDG-76 to CDG-79, CDG-81, CDG-84, CDG-91 to CDG-92, CDG-103 to CDG-104, CDG-106, CDG-108 to CDG-129, CDG-132 to CDG-134, CDG-137 to CDG-139, CDG-141.
 

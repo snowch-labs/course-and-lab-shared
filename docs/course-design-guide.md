@@ -733,7 +733,7 @@ for input.
   lesson's idea and uses nothing a later lesson teaches. The lesson
   checks the result and says when it is fixed. A wrong attempt gets a hint,
   not the answer. After three wrong tries the learner can
-  [ask for the answer](#the-answer-after-three-wrong-tries).
+  [ask for the answer](course-design-guide.md#the-answer-after-three-wrong-tries).
 - **The example is not the answer.** The learner can look at the example
   while fixing. So the program to fix is a different program, and copying the
   example, or any one of its lines, does not fix it. The course has a test
@@ -878,6 +878,15 @@ hints must not have to leave the lesson or look for the answer elsewhere.
 - **A chapter task does the same.** It has no faulty line to change, so the
   answer is one whole program that passes, with one sentence on its main idea.
   The page says that other programs can pass too.
+
+Proposed, not yet approved by the owner:
+
+- **Playground challenges and practice pages do the same.** Where the page
+  checks the learner's program, the link comes after the same three wrong
+  tries, in the same form. Where the learner writes the whole program, the page
+  says that other programs can pass too. Where a challenge has no "Start again",
+  the count belongs to the learner's program for it, and goes when the learner
+  deletes that program.
 
 ## Execution backend portability
 
