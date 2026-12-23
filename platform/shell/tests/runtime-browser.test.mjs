@@ -148,7 +148,7 @@ test('Settings saves the runtime on a click, with progress in the header, and re
     ['Complete source for the demo system (source.tar.gz), 12 bytes (0.0 KB). SHA-256 4d48'],
     ['Runtime notices, licences and build instructions', 'Complete source for the demo system (source.tar.gz)', 'runtime-demo v0.0.1 release and offline archive',
       'Report missing source or a licence concern', 'Offline archive']]);
-  assert.match(await page.textContent('#runtime-clearing'), /every course’s offline copy, saved and kept Linux files, and unexported work/);
+  assert.match(await page.textContent('#runtime-clearing'), /every course’s offline copy, saved and kept Linux files, and your work in every course\.$/);
 
   await page.click('#runtime-save');
   await page.waitForFunction(() => document.querySelector('#app-status-open').dataset.runtimeState === 'busy');
@@ -235,7 +235,8 @@ for (const width of [320, 390]) for (const scheme of ['light', 'dark'])
     assert.equal((await panel(page)).badge, 'busy');
     await page.waitForFunction(() => document.querySelector('#app-status-open').dataset.runtimeState === 'saved');
     await page.click('#app-status-open');
-    await page.waitForFunction(() => runtimeTest.offline.state.free !== null);
+    // The choices show once the device is read again.
+    await page.waitForSelector('#runtime-status:not([data-settling])');
     assert.deepEqual(await panel(page), {status: 'Linux is saved on this device.', size: '317 MB.', main: [], bars: 0, tick: true,
       more: ['Remove saved Linux files'], said: 0, line: whole, badge: null, name: 'Settings: Linux is saved on this device'});
     assert.equal(await page.evaluate(() => { const node = document.querySelector('#app-status-dialog'); return node.scrollWidth <= node.clientWidth; }), true);
@@ -304,6 +305,41 @@ test('Pause stops the save and not Linux', {skip}, async t => {
   await page.click('#app-status-close');
   assert.match(await build(page), /ran: \.\/program/);
   assert.deepEqual([(await frameCounts(page)).start, (await frameCounts(page)).stop], [1, 0], 'the same Linux goes on');
+});
+
+test('opening Settings opens no second frame while nothing is kept, and a save still has Pause', {skip}, async t => {
+  const none = {'fake-keep-state': JSON.stringify({kept: 0, others: false})};
+  const frames = page => page.locator('iframe').count();
+  const page = await keepPage(t, none);
+  await page.click('#app-status-open');
+  await canSave(page);
+  assert.equal(await frames(page), 1, 'the worker of v0.2.0-rc.2 fetches 260 files for a second one');
+  await page.click('#runtime-save');
+  await page.waitForFunction(() => document.querySelector('#runtime-progress-bar').value > 2);
+  assert.deepEqual((await panel(page)).main, ['Pause saving']);
+  await page.click('#runtime-pause');
+  await panelStatus(page, /^Saving is paused at \d+ of 30 files/);
+  await page.click('#runtime-save');
+  await panelStatus(page, /every file was checked/);
+
+  // Linux started during the save must go on, so Pause goes away.
+  const other = await keepPage(t, none);
+  await other.click('#app-status-open');
+  await canSave(other);
+  await other.click('#runtime-save');
+  await other.waitForFunction(() => document.querySelector('#runtime-progress-bar').value > 2);
+  await other.evaluate(() => document.querySelector('#build').click());
+  await other.waitForFunction(() => document.querySelector('#runtime-pause').hidden && document.querySelector('#runtime-progress-bar').value > 3);
+  await panelStatus(other, /every file was checked/);
+  await other.waitForFunction(() => /Finished/.test(document.querySelector('#build-status').textContent));
+
+  // Files are kept already, or the version says what it can do: nothing to spare.
+  for (const setup of [{}, {...none, 'fake-features': '1'}]) {
+    const ready = await keepPage(t, setup);
+    await ready.click('#app-status-open');
+    await canSave(ready);
+    assert.equal(await frames(ready), 2, JSON.stringify(setup));
+  }
 });
 
 test('a save that fails, fills the device, stalls or has no connection says so once, with one way on', {skip}, async t => {
@@ -501,6 +537,23 @@ test('failures reach the learner in plain words, with no addresses', {skip}, asy
       await page.evaluate(() => localStorage.removeItem('fake-runtime-saved'));
     }
   }
+  // A file that does not arrive while the device says it is online (v0.2.0-rc.3).
+  await page.evaluate(() => { localStorage.setItem('fake-runtime-mode', 'keep'); localStorage.setItem('fake-code', 'run=network'); });
+  await page.goto(url + '?network-run');
+  assert.match(await build(page), /Linux needs a file that did not arrive, so it had to stop\. Check your connection/);
+  await page.evaluate(() => localStorage.setItem('fake-code', 'save=network'));
+  await page.click('#app-status-open');
+  await page.waitForFunction(() => { const save = document.querySelector('#runtime-save'); return save && !save.hidden && !save.disabled; });
+  await page.click('#runtime-save');
+  await page.waitForFunction(() => /^The save did not start, because the site did not answer\. Check your connection/
+    .test(document.querySelector('#runtime-offline-status').textContent));
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => localStorage.setItem('fake-code', 'start=network'));
+  await page.goto(url + '?network-start');
+  const failed = await build(page);
+  assert.match(failed, /Linux could not start, because a file it needs did not arrive\. Check your connection, then try again\./);
+  assert.doesNotMatch(failed, /https?:|usr\/lib/);
+  await page.evaluate(() => localStorage.removeItem('fake-code'));
   await page.evaluate(() => localStorage.setItem('fake-runtime-mode', 'suspended'));
   await page.goto(url + '?suspended');
   await page.click('#app-status-open');
@@ -1511,13 +1564,14 @@ test('without a connection the count stands still and the panel says why', {skip
 test('space is a line only when it is short, or a save will not fit', {skip}, async t => {
   for (const [quota, expected] of [[10_000_000_000, null], [600_000_000, /^About 330 MB of space is left for this site\.$/],
     [300_000_000, /^About 30 MB of space is left for this site\. That is not enough for this save\.$/]]) {
-    const page = await keepPage(t, {'fake-quota': String(quota)});
+    const page = await keepPage(t, {'fake-quota': String(quota), ...(quota === 300_000_000 ? {'test-exports': '1'} : {})});
     await page.click('#app-status-open');
     await canSave(page);
     if (expected) assert.match(await page.textContent('#runtime-storage'), expected);
     assert.equal(await page.isVisible('#runtime-storage'), Boolean(expected), String(quota));
     // What clearing the site's data removes is always there, before Remove.
-    assert.match(await page.textContent('#runtime-clearing'), /unexported work/);
+    // It speaks of work not exported only where the course has an export.
+    assert.match(await page.textContent('#runtime-clearing'), quota === 300_000_000 ? /work that you have not exported\.$/ : /your work in every course\.$/);
     assert.equal(await page.evaluate(() => Boolean(document.querySelector('#runtime-clearing').compareDocumentPosition(
       document.querySelector('#runtime-remove')) & Node.DOCUMENT_POSITION_FOLLOWING)), true);
     assert.equal(await page.isVisible('#runtime-clearing'), true);
@@ -1663,7 +1717,7 @@ test('a start that never ends does not hold up the next run for ever', {skip}, a
   assert.equal(await page.evaluate(() => stuck.isConnected), false, 'a new frame took the place of the stuck one');
 });
 
-test('nothing in Settings moves once it can be tapped, on a phone, a tablet and a large screen', {skip}, async t => {
+test('nothing in Settings moves once it can be tapped, on a phone, a tablet and a large screen, also when it opens again', {skip}, async t => {
   for (const [width, height, slow] of [[390, 740, 100], [820, 1180, 100], [1280, 800, 100], [1920, 1080, 100], [390, 740, 2600], [1280, 800, 2600]]) {
     const page = await keepPage(t, {'fake-hold': 'usage,status'});
     await page.setViewportSize({width, height});
@@ -1699,5 +1753,23 @@ test('nothing in Settings moves once it can be tapped, on a phone, a tablet and 
     assert.ok(after[0] > before + 60, `${width}: the panel did grow, from ${before} to ${after[0]}`);
     assert.ok(after[2] >= 4, String(after[2]));
     assert.deepEqual(after[1].slice(0, 4), [], `${width} by ${height}, ${slow} ms`);
+    // Closed, and opened again after a visit that kept its first files, turned
+    // keeping off and took most of the space: up to three lines more.
+    await page.evaluate(() => {
+      localStorage.setItem('fake-hold', 'usage');
+      localStorage.setItem('fake-keep-state', JSON.stringify({kept: 60_000_000, keep: false}));
+      localStorage.setItem('fake-quota', '300000000');
+    });
+    await page.click('#app-status-close');
+    await page.evaluate(() => { moved.length = 0; });
+    await page.click('#app-status-open');
+    await page.waitForFunction(() => fakeRuntime.held.length === 1);
+    await page.waitForTimeout(slow);
+    await page.evaluate(() => fakeRuntime.held.shift()());
+    await page.waitForFunction(() => /Nothing more is kept/.test(document.querySelector('#runtime-kept').textContent));
+    await canSave(page);
+    await page.waitForTimeout(200);
+    // A device that takes over two seconds to answer shows the choices first.
+    if (slow < 2000) assert.deepEqual(await page.evaluate(() => moved.slice(0, 4)), [], `${width} by ${height}, opened again`);
   }
 });

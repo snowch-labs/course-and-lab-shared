@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Typed input test lesson</title>
+  <style>
+    :root { --page:#f7faf9; --paper:#fff; --ink:#193237; --muted:#536e71; --line:#d5e2e1; --accent:#146653; --on-accent:#fff; }
+    body { margin:0; padding:0 16px; color:var(--ink); background:var(--page); font:16px/1.6 system-ui, sans-serif; }
+    header { display:flex; align-items:center; }
+    .site-nav { display:flex; margin-left:auto; }
+    main { padding-bottom:40vh; }
+    .controls button { min-height:48px; }
+    pre { padding:12px; line-height:1.5; white-space:pre-wrap; border:1px solid var(--line); }
+  </style>
+  <link rel="stylesheet" href="./code-runner.css">
+  <link rel="stylesheet" href="./runtime-recovery.css">
+  <link rel="stylesheet" href="./program-input.css">
+  <script type="module" src="./typing.mjs"></script>
+</head>
+<body>
+  <header><span>Runtime course</span><nav class="site-nav" aria-label="Course resources"></nav></header>
+  <main>
+    <h1>A program that asks</h1>
+    <p class="controls"><button type="button" id="build">Build and run</button> <button type="button" id="stop" hidden>Stop program</button></p>
+    <p id="status" role="status"></p>
+    <pre id="output"></pre>
+    <button type="button" id="plain">Run without typing</button>
+  </main>
+</body>
+</html>

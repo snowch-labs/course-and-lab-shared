@@ -8,7 +8,8 @@
 // crash-event (rc2, and a run stops Linux with an id-less crash event first),
 // crash-idle (rc2, and Linux stops by itself just after a build, with only
 // the event), keep (rc2 with keep as you go: usage, keep, sets and other
-// versions, kept in localStorage "fake-keep-state"). Two more settings, read
+// versions, kept in localStorage "fake-keep-state"), typing (rc2 with the
+// commands of v0.2.0-rc.3 for a program that asks for input). Two more settings, read
 // at each command: "fake-hold" names commands that wait until the test calls
 // letGo() in this frame, once for each. Its word save-files holds a save that
 // has begun, before its first file; "fake-hang" names commands, joined by commas, that never
@@ -27,10 +28,18 @@ const holds = cmd => (localStorage.getItem('fake-hold') || '').split(',').includ
 const held = shared.held;
 globalThis.letGo = () => held.shift()();
 globalThis.holding = () => held.length;
+// Linux stops by itself, as v0.2.0-rc.3 does when a file does not arrive.
+globalThis.loseFile = () => {
+  running = false;
+  for (const port of ports) port.postMessage({event: 'crash', code: 'network', error: 'Not delivered: ' + location.href, detail: null});
+};
 const site = () => localStorage.getItem('fake-site');
+// fake-storage set to blocked: as v0.2.0-rc.3 where the browser blocks storage.
+// Linux starts and nothing can be saved.
+const noStorage = () => localStorage.getItem('fake-storage') === 'blocked';
 const refused = (code, message) => Object.assign(new Error(message), {code});
 const ports = new Set();
-const rc2 = ['rc2', 'crash-event', 'crash-idle', 'keep'].includes(mode);
+const rc2 = ['rc2', 'crash-event', 'crash-idle', 'keep', 'typing'].includes(mode);
 const keeping = mode === 'keep';
 const base = new URL('./', location.href).href;
 // Keep as you go: core is 100 MB, 30 MB of it kept from visits; gdb is an
@@ -57,11 +66,46 @@ function usage() {
 globalThis.calls = shared.calls;
 const activated = () => navigator.userActivation ? navigator.userActivation.isActive : false;
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+// The program that a page types into. It asks for a number from 1 to 10 until
+// it gets one, then for a name, and ends. "go" as a name prints for ever.
+let program = null;
+const turn = (state, out, status = 0) => { program = state === 'wait' || state === 'run' ? program : null; return {state, status, ms: 5, out}; };
+const typing = {
+  async open({directory, seconds}) {
+    if (!running) throw refused('not-started', 'Start the runtime first.');
+    program = {directory, seconds, asks: 'number', left: 1};
+    return turn('run', 'Welcome.\n');
+  },
+  async more() {
+    if (!program) return turn('gone', '');
+    await wait(20);
+    if (program.asks === 'nothing') return turn('run', 'again\n');
+    return turn('wait', 'Number from 1 to 10: ');
+  },
+  async type({line}) {
+    if (!program) return turn('gone', '');
+    await wait(20);
+    if (program.asks === 'number') {
+      if (!(Number(line) >= 1 && Number(line) <= 10)) return turn('wait', 'Not from 1 to 10.\nNumber from 1 to 10: ');
+      program.asks = 'name';
+      return turn('wait', 'Your name: ');
+    }
+    if (line !== 'go') return turn('exit', 'Hello, ' + line + '.\n');
+    program.asks = 'nothing';
+    return turn('run', 'again\n');
+  },
+  end: async () => turn(program ? 'exit' : 'gone', 'No more input.\n', 1),
+  close: async () => turn(program ? 'stop' : 'gone', ''),
+  check: async ({sets}) => sets.map(() => ({state: 'exit', status: 0, ms: 5, out: '', err: '', turns: ['']})),
+};
 const handlers = {
   hello: async () => ({runtime: 'runtime-demo', version: 'v0.0.1', base: new URL('./', location.href).href, saved: saved(),
     ...(rc2 ? {kept: {files: 3, bytes: 3000}, keep: true, tinycc: {command: 'tcc', libraries: ' -lc'}, sets: {core: true}} : {}),
     ...(keeping ? {kept: usage().kept, keep: usage().keep, sets: Object.fromEntries(Object.entries(usage().sets)
-      .map(([name, set]) => [name, set.saved]))} : {})}),
+      .map(([name, set]) => [name, set.saved]))} : {}),
+    ...(noStorage() ? {storage: 'blocked', keep: false} : {}),
+    ...(mode === 'typing' || localStorage.getItem('fake-features') ? {features: ['console', 'interrupt', 'network']} : {})}),
+  ...(mode === 'typing' ? typing : {}),
   ...(keeping ? {
     // fake-misread: this many answers fail, or say that nothing is here.
     async usage() {
@@ -81,6 +125,7 @@ const handlers = {
       : mode === 'withdrawn' ? {state: 'retired', withdrawn: true, notice: 'a rights claim'} : {state: 'hosted'},
     ...(rc2 ? {memory: running ? {guest: 268435456, emulator: 301989888} : null} : {})}),
   async save(args, progress) {
+    if (noStorage()) throw refused('storage-blocked', 'This browser does not let this page keep files.');
     // As rc.2: a recent click makes any save a new request, and one that names
     // no sets then asks for everything; only without a click does it resume.
     const resumed = keeping && !activated() && args.resume === true && args.sets === undefined && saved() === 'partial';
@@ -176,6 +221,9 @@ addEventListener('message', event => {
     if (hangs(cmd)) return;
     // fake-break: these commands fail without a reason of their own.
     if ((localStorage.getItem('fake-break') || '').split(',').includes(cmd)) return port.postMessage({id, ok: false, code: 'failed', error: 'NotSupportedError', detail: null});
+    // fake-code: this command fails with this code, as in "run=network".
+    const [failing, failure] = (localStorage.getItem('fake-code') || '').split('=');
+    if (failing === cmd) return port.postMessage({id, ok: false, code: failure, error: 'Not delivered: ' + location.href, detail: {missing: ['usr/lib/x.so']}});
     if (holds(cmd)) await new Promise(resolve => { held.push(resolve); });
     try {
       port.postMessage({id, ok: true, result: await handlers[cmd](args || {}, (done, total) => port.postMessage({id, progress: [done, total]}))});

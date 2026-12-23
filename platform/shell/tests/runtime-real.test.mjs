@@ -394,6 +394,20 @@ test(`the shell runs real runtime-linux ${VERSION} through its frame`, {skip, ti
 // An add-on from nothing: its button states the core files too, and that is
 // what it downloads. The tab closes part way; the next visit carries on with
 // the same sets, not with the whole version.
+// The frame's files, sizes and status: the shell asks for nothing more. On a
+// later visit the worker of v0.2.0-rc.2 fetches its notices for the first frame.
+test(`opening Settings before any start of ${VERSION} downloads no more than its list of files`,
+  {skip: skip || (RELEASE.keeps ? false : 'this version does not keep files'), timeout: 120_000}, async t => {
+  const {url, state} = await serve(t);
+  const {page} = await newPage(await launch(t));
+  await page.goto(url);
+  await page.click('#app-status-open');
+  await waitFor(page, () => !document.querySelector('#runtime-save').disabled, null);
+  await new Promise(resolve => setTimeout(resolve, 3000));
+  t.diagnostic(JSON.stringify({requests: state.runtimeRequests, bytes: state.runtimeBytes}));
+  assert.ok(state.runtimeRequests <= 8 && state.runtimeBytes < 400_000, `${state.runtimeRequests} requests, ${state.runtimeBytes} bytes`);
+});
+
 test(`an add-on of ${VERSION} downloads what its button says, also when the tab closes part way`,
   {skip: skip || (RELEASE.keeps ? false : 'this version has no add-ons'), timeout: 600_000}, async t => {
   const report = {};

@@ -4,7 +4,7 @@
 // MessageChannel, as runtime-linux's offline/frame.mjs does.
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {capabilities, checkPin, failureText, frameMachine, openRuntimeFrame, plainError, readRuntimePin, setMissingText,
+import {capabilities, checkPin, failureText, frameMachine, knownCode, networkText, openRuntimeFrame, plainError, readRuntimePin, setMissingText,
   statusMemory, within} from '../src/runtime-frame.mjs';
 import {describeStatus, megabytes, offerText, progressAnnouncer, readUsage, resumeAllowed, roundMegabytes, sameRuntime,
   savePlan, saveSummary, shortTitle, otherRelease, defaultRuntimeText} from '../src/runtime-offline.mjs';
@@ -134,6 +134,61 @@ test('plainError never carries an address and maps unknown codes to a plain fail
   assert.equal(plainError('crash', 'at https://x/runtime.mjs').message, failureText.failed);
 });
 
+// Every failure code in a frame's source: new Refused('x', code: 'x', code = 'x'.
+const codesIn = source => [...new Set([...source.matchAll(/Refused\(\s*['"]([a-z-]+)['"]|\bcode\s*[:=]\s*['"]([a-z-]+)['"]/g)]
+  .map(match => match[1] ?? match[2]))].sort();
+// What codesIn finds in frame.mjs of runtime-linux v0.2.0-rc.3. rc.1 and rc.2 have fewer.
+const FRAME_CODES = ['bad-request', 'bad-version', 'crash', 'damaged', 'needs-user-action', 'network', 'not-hosted', 'not-started',
+  'offline-missing', 'quota', 'stopped', 'storage-blocked', 'unknown', 'withdrawn'];
+
+test('the shell has words for every code that a runtime frame sends', () => {
+  // failed is what the frame sends for an error without a code.
+  for (const code of [...FRAME_CODES, 'failed']) assert.ok(knownCode(code), `no words for the frame's code ${code}`);
+  assert.equal(knownCode('something-new'), false);
+  assert.equal(knownCode('toString'), false);
+  assert.deepEqual(codesIn("throw new Refused('one', x); return {code: 'two'}; e.code = 'three'; const other = 'four';"), ['one', 'three', 'two']);
+});
+
+// Against real frames: RUNTIME_LINUX_ROOT as in runtime-real.test.mjs. It need
+// not be a published release, so a new version can be held against the shell.
+test('the shell has words for every code in the frame files of RUNTIME_LINUX_ROOT',
+  {skip: !process.env.RUNTIME_LINUX_ROOT && 'RUNTIME_LINUX_ROOT is not set'}, async () => {
+    const {readdir, readFile} = await import('node:fs/promises');
+    const base = process.env.RUNTIME_LINUX_ROOT + '/runtime-linux/';
+    const versions = (await readdir(base)).filter(name => /^v\d/.test(name));
+    assert.ok(versions.length);
+    for (const version of versions) {
+      let found = 0;
+      for (const name of (await readdir(base + version)).filter(name => /\.m?js$/.test(name))) {
+        for (const code of codesIn(await readFile(`${base}${version}/${name}`, 'utf8'))) {
+          found++;
+          assert.ok(knownCode(code), `${version}/${name}: no words for ${code}`);
+          assert.ok(FRAME_CODES.includes(code), `${version}/${name}: add ${code} to FRAME_CODES`);
+        }
+      }
+      assert.ok(found > 5, `${version}: codes were found`);
+    }
+  });
+
+test('a file that does not arrive is named as the cause of a failed start, run or save', async t => {
+  const refuse = async () => { throw Object.assign(new Error('https://x/runtime.mjs did not come'), {code: 'network'}); };
+  const page = fakePage({start: refuse, run: refuse, save: refuse});
+  t.after(page.close);
+  const runtime = openRuntimeFrame(RUNTIME, {document: page.doc, window: page.win});
+  for (const [cmd, words] of [['save', networkText.save], ['run', failureText.network], ['start', networkText.start]])
+    await assert.rejects(runtime.call(cmd), error => error.code === 'network' && error.message === words, cmd);
+  // The browser may keep a module that failed, so the next try gets a new frame.
+  const before = runtime.frame;
+  await runtime.retry();
+  assert.notEqual(runtime.frame, before);
+  // The crash event of a running Linux has the words of a run.
+  assert.equal(plainError('network', {missing: ['x']}).message, failureText.network);
+  for (const words of [...Object.values(networkText), failureText.network]) {
+    assert.match(words, /Check your connection/);
+    assert.doesNotMatch(words, /^Linux stopped|https?:|\.mjs/);
+  }
+});
+
 test('the frame connects once per document and answers commands with progress', async t => {
   const page = fakePage({
     hello: async () => ({runtime: 'runtime-linux', version: 'v0.2.0-rc.1', saved: 'none'}),
@@ -222,6 +277,7 @@ function fakeRuntime({start = async () => ({restored: true, saved: 'none'}), hel
       if (cmd === 'status') return typeof status === 'function' ? status() : status;
       if (cmd === 'run') return {status: 0, out: 'ran ' + args.script, err: ''};
       // As rc.1 and rc.2: nothing to stop while it starts.
+      if (cmd === 'type' && hello?.features) return {state: 'wait', out: 'typed ' + args.line};
       if (cmd === 'stop') { const stopped = running; running = false; return {stopped}; }
       throw Object.assign(new Error('?'), {code: 'unknown'});
     },
@@ -234,7 +290,7 @@ const RC1_HELLO = {runtime: 'runtime-linux', version: 'v0.2.0-rc.1', base: RUNTI
 const RC2_HELLO = {runtime: 'runtime-linux', version: 'v0.2.0-rc.2', base: RUNTIME, saved: 'partial',
   kept: {files: 40, bytes: 61_000_000}, keep: true, tinycc: {command: '/tmp/tiny/tcc -B/tmp/tiny', libraries: ' -lc'},
   sets: {core: true, clang: false}};
-const NONE = {keep: false, sets: false, kept: null, tinycc: null, memory: false};
+const NONE = {keep: false, sets: false, kept: null, tinycc: null, memory: false, features: false, console: false};
 const tasks = {echo: async (guest, request) => ({stdout: (await guest.run(request.script)).out})};
 
 test('frameMachine starts, runs course tasks and stops through the frame', async () => {
@@ -261,11 +317,27 @@ test('frameMachine on an rc.2 frame reads its capabilities and the emulator memo
   const machine = frameMachine(runtime, tasks)();
   await machine.boot(context());
   assert.deepEqual(machine.capabilities, {keep: true, sets: true, kept: {files: 40, bytes: 61_000_000},
-    tinycc: RC2_HELLO.tinycc, memory: true});
+    tinycc: RC2_HELLO.tinycc, memory: true, features: false, console: false});
   await machine.exec({task: 'echo', script: 'x'}, context());
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(machine.memoryBytes(), 301989888);
   assert.deepEqual(runtime.calls, ['start', 'hello', 'run', 'status']);
+});
+
+test('a course task types into a program, and an older runtime says plainly that it cannot', async () => {
+  const typing = {answer: async (guest, request) => ({turn: await guest.console.type({line: request.line})})};
+  for (const [features, expected] of [
+    [['console', 'interrupt', 'network'], {turn: {state: 'wait', out: 'typed 5'}}],
+    [undefined, {error: failureText['no-typing'], programError: true}]]) {
+    const runtime = fakeRuntime({hello: {...RC2_HELLO, features}});
+    const machine = frameMachine(runtime, typing)();
+    await machine.boot(context());
+    assert.equal(machine.capabilities.console, Boolean(features), 'a page can know before it builds');
+    // programError: Linux stays, for the lessons that need no typing.
+    assert.deepEqual(await machine.exec({task: 'answer', line: '5'}, context()), expected);
+    assert.equal(runtime.calls.includes('stop'), false);
+  }
+  assert.doesNotMatch(failureText['no-typing'], /reload/i);
 });
 
 // CodeRunner on an rc.2-shaped frame whose status reply the test controls.
@@ -464,7 +536,7 @@ test('capabilities are read from the shape of hello and default to none', () => 
   assert.deepEqual(capabilities(RC1_HELLO), NONE);
   assert.deepEqual(capabilities({capabilities: ['keep', 'sets', 'memory', 'cancel']}), NONE, 'no capabilities list');
   assert.deepEqual(capabilities(RC2_HELLO), {keep: true, sets: true, kept: {files: 40, bytes: 61_000_000},
-    tinycc: {command: '/tmp/tiny/tcc -B/tmp/tiny', libraries: ' -lc'}, memory: true});
+    tinycc: {command: '/tmp/tiny/tcc -B/tmp/tiny', libraries: ' -lc'}, memory: true, features: false, console: false});
   assert.equal(capabilities({...RC2_HELLO, keep: false}).keep, true, 'keep reports the setting; the capability is there');
   assert.deepEqual(capabilities({keep: 'yes', sets: ['core'], kept: {files: 1.5, bytes: 0}, tinycc: {command: 1}}), NONE);
   assert.equal(statusMemory({memory: {guest: 1, emulator: 2}}), 2);

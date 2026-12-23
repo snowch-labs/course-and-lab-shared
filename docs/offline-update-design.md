@@ -93,7 +93,8 @@ On 2026-12-20 the owner decided that every offline option includes:
 - a plain statement in the offline panel of what clearing site data
   removes: the offline copies of every course and of the runtime, the
   runtime files kept from visits, and saved work on this site that has
-  not been exported, for every course on the site.
+  not been exported, for every course on the site. A course without
+  Export work says that all of the learner's work goes.
 
 ## Keep as you go
 

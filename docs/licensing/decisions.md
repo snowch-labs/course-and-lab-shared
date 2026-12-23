@@ -238,8 +238,9 @@ licensing:
   (decision 29).
 - The source checks follow any HTTPS redirect and compare the bytes
   (decision 24). A definite failure of a source check suspends the
-  binary at once. A failure that stays transient suspends it 24 hours
-  after its issue opens (decision 36).
+  binary at once. A failure that stays transient suspends it after 24
+  hours of failed checks of that version, one after the other (decision 36,
+  amended on 2026-12-23).
 - On 2026-12-21 the owner added the Debian snapshot archive,
   `snapshot.debian.org`, to the build tools' host list, as a fallback
   behind `deb.debian.org`. Every Debian input is still checked by its
@@ -714,6 +715,37 @@ Before rc.4 is retired:
 
 Record each retirement here with the tag, the date and what was checked
 first.
+
+### The offline archive of runtime-linux v0.2.0-rc.1
+
+On 2026-12-23 the owner made an exception for one version of
+`runtime-linux`, `runtime-linux-v0.2.0-rc.1`. By the rule above its offline
+archive would come down together with its hosted copy. For this version the
+archive may stay longer.
+
+- **What stays for a time:** `runtime-linux-v0.2.0-rc.1-offline.tar` on its
+  release page, 1,110,272,000 bytes, SHA-256
+  `3b02911da7f8a287733f2f6c4b8c77929fb674fe59f5724ca135772c91d39e3d`.
+- **From when:** from the day when the hosted copy comes down. That happens
+  when v0.2.0-rc.3 takes its place on the runtime's site.
+- **Until when:** until C Foundry works on v0.2.0-rc.3. The last day is
+  2027-01-20, also if C Foundry does not work on it by then. The owner then
+  removes the archive.
+- **Why:** the runtime's site is built from the archives. While this one is
+  there, a reviewed pull request can host v0.2.0-rc.1 again if v0.2.0-rc.2
+  turns out to be bad. Without it, that is impossible. For the same reason
+  v0.2.0-rc.1 must be off the site before its archive is removed.
+- **What stays for good:** every source file on that release, as for every
+  retired version. The weekly check goes on checking them. So the source
+  stays beside the archive.
+- **What does not change:** after a definite failure the archive still comes
+  down, whatever the day (contract, section 2). For a version that is not
+  hosted the check only opens an issue, and the owner removes the archive
+  under the incident procedure. The same holds when a passing fault leaves
+  required source unavailable: nothing comes down by itself. The rule stays as it is for every other version.
+
+The retirement gets its own record here once the archive is gone, with the
+date and what was checked first.
 
 ### Linux demo on a pinned runtime
 
