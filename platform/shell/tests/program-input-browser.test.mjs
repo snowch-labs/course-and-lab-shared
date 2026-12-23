@@ -152,9 +152,17 @@ test('Linux stops while the program waits: the page says so at once and takes th
   await says(page, 'Your name:');
   await answer(page, 'go');
   await page.waitForFunction(() => /is running/.test(document.querySelector('.program-waiting').textContent));
+  // Its last output is still on its way, and must not reach the page.
+  await page.evaluate(() => localStorage.setItem('fake-hold', 'more'));
+  await frame().waitForFunction(() => holding() === 1);
+  const before = await shown(page);
   await page.evaluate(() => typingTestCodeRunner.release());
-  await says(page, 'Memory released');
+  await frame().evaluate(() => letGo());
+  await page.waitForTimeout(200);
+  assert.match(await page.textContent('#status'), /^Memory released/);
+  assert.equal(await shown(page), before);
   assert.equal(await page.isVisible('.program-input'), false);
+  assert.equal(await page.isVisible('#stop'), false);
 });
 
 test('a click on Enter gives the focus back to the field', {skip}, async t => {

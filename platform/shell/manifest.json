@@ -309,7 +309,7 @@
     "src/runtime-frame.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "cf4a8453a8b4eef7f2e7f58f364b64eca7a918776763be1d7ceaea2534d6d3b5",
+      "sha256": "852558128e92757502dbcf3f93d07050292d513d28e059d8b68fdb38eab9b673",
       "how": "NEW: reads the runtime pin, opens one runtime frame per document, sends frame commands, plain-word failures, and frameMachine for machineBackend."
     },
     "src/runtime-offline.mjs": {
@@ -492,7 +492,7 @@
     "tests/program-input-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "6797fc76d4eb0e47a8ef495322a08ff80fa4ef18ad43a1c7347286ffd576a14d",
+      "sha256": "2bbe2749bc08c820bce792a29d514d020173d97b449afa2ce153620876b7adcd",
       "how": "NEW: browser journeys for typing into a running program."
     },
     "tests/program-input.test.mjs": {

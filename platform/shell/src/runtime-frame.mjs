@@ -484,11 +484,16 @@ export function frameMachine(runtime, tasks, {onStart, startText = 'Starting Lin
         const task = Object.hasOwn(tasks, request?.task) ? tasks[request.task] : null;
         if (!task) throw new Error('Unknown course task.');
         const send = async (cmd, args) => {
+          let result;
           try {
-            return await frame.call(cmd, args);
+            result = await frame.call(cmd, args);
           } catch (error) {
             throw error?.code ? error : plainError('failed');
           }
+          // Linux was stopped meanwhile. The page has been told, so a task must
+          // not show it an answer that was still on its way.
+          context.signal.throwIfAborted();
+          return result;
         };
         const typing = cmd => async (args = {}) => {
           try {
