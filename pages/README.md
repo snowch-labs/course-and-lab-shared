@@ -50,7 +50,9 @@ page's source block, which is one closed line. The introduction shows them in pl
 first start. Raise `introVersion` in [linux.mjs](linux/linux.mjs) when its text changes, so that a
 returning reader sees it once more.
 
-[runtime_pin.py](runtime_pin.py) runs the contract's course checks. The
+[runtime_pin.py](runtime_pin.py) runs the contract's course checks. It asks for the "Source and licences"
+link right after a row of buttons with a Run button in it. It knows a button by its name only and cannot tell
+which Run button is the main one, or whether the row fits. So each course needs a browser test of its own. The
 [demo runtime workflow](../.github/workflows/demo-runtime.yml) runs them on each pull request, weekly, and
 before each deploy. Weekly and before a deploy it downloads every source file in full. A download that is
 cut short is tried again, five times in all. "Cut short" in its message means the file was not compared.

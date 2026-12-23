@@ -421,8 +421,15 @@ conditions. It is not a legal opinion.
 
 A course keeps its header link until the release that adds the new one, so no
 page is without both. The [contract, section 5](../design/runtime-release-contract.md#its-own-html)
-(decision 37, as amended) carries the wording. A short licensing look at that
-wording and at one built page is still to come.
+(decision 37, as amended) carries the wording.
+
+An automated licensing look at the wording and at the built demo page followed
+on 2026-12-22 ([record](https://github.com/snowch-labs/course-and-lab-shared/pull/71#issuecomment-7974659148)).
+It found all seven conditions met. It also advised one more link: a page with
+a separate button that only starts the runtime has the link near that button
+too. The licences do not ask for it, because the exact links are one step away on the
+same page. But that button starts the download, and it may come long before
+the Run button. The rule and the demo page have it.
 
 ## Collapsed source block
 

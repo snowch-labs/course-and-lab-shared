@@ -1651,10 +1651,16 @@ test('a start that never ends does not hold up the next run for ever', {skip}, a
   await page.click('#build');
   await page.locator('#code-runner-intro-dialog[open]').getByRole('button', {name: 'Back to lesson'}).click();
   await page.waitForFunction(() => fakeRuntime.held.length === 1);
-  await page.evaluate(() => { localStorage.removeItem('fake-hold'); document.querySelector('[data-runner-stop]').click(); });
+  await page.evaluate(() => {
+    globalThis.stuck = document.querySelector('iframe.lab-runtime-frame');
+    localStorage.removeItem('fake-hold');
+    document.querySelector('[data-runner-stop]').click();
+  });
   await page.click('#build');
   await page.waitForFunction(() => /ran: \.\/program/.test(document.querySelector('#build-output').textContent));
   assert.equal(await page.locator('iframe.lab-runtime-frame').count(), 1);
+  // The fake would start again in the stuck frame too, which a real one cannot do.
+  assert.equal(await page.evaluate(() => stuck.isConnected), false, 'a new frame took the place of the stuck one');
 });
 
 test('nothing in Settings moves once it can be tapped, on a phone, a tablet and a large screen', {skip}, async t => {

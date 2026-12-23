@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "3bd8dbc9cc767ff14459c0a192196b9f7db1a521dac0d89f6037689b87be38f0",
+      "sha256": "6fcb9fab6a9713cc604f28ab435786aa1441b2d7a4b4668bfbfb27af1a61ade1",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -477,7 +477,7 @@
     "tests/runtime-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "16a3e0a34f32d833f61c5bb521543eb2366141fe6c67e8da8df06a69c97af383",
+      "sha256": "7f26b13e90ed14128d6d014cc1c1a6bbdedbf9492728eae72c2c7ff4e4643246",
       "how": "NEW: browser journeys for a two-lesson course on a fake runtime frame."
     },
     "tests/runtime-frame.test.mjs": {

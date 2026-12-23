@@ -532,8 +532,9 @@ class Visible(html.parser.HTMLParser):
         self.stack, self.text, self.links, self.all_links, self.blocks = [], [], [], [], []
         # The details elements.
         self.details = []
-        # The element around each visible button, and whether it is in main.
-        self.buttons = []
+        # The names of the visible buttons in main, outside closed panels.
+        # For each open element, the buttons just before this point in it.
+        self.buttons, self.button, self.rows = [], None, [[]]
         # The text of the Source and licences section, with how many
         # disclosures and panels are around each run.
         self.source_text = []
@@ -563,20 +564,27 @@ class Visible(html.parser.HTMLParser):
             self.details.append(panel)
         elif tag in self.PANELS or 'popover' in values:
             panel = tag
-        if tag == 'button' and visible:
-            self.buttons.append((self.stack[-1] if self.stack else None, self.inside('main')))
+        before = list(self.rows[-1])
+        if tag == 'button':
+            if visible and self.inside('main') and not self.panels():
+                self.button = {'label': values.get('aria-label'), 'text': []}
+                self.buttons.append(self.button)
+                self.rows[-1].append(self.button)
+        else:
+            self.rows[-1].clear()
         if tag == 'a' and 'href' in values:
             self.all_links.append(values['href'])
             if visible:
                 self.link = {'href': values['href'], 'text': [], 'sources': self.inside('sources') or place == 'sources',
                              'header': self.inside('header') or place == 'header', 'main': self.inside('main'),
-                             'row': self.stack[-1] if self.stack else None, 'panels': self.panels()}
+                             'after': before, 'panels': self.panels()}
                 self.links.append(self.link)
         if 'data-runtime' in values:
             self.blocks.append({'runtime': values['data-runtime'], 'visible': visible,
                                 'sources': self.inside('sources') and visible, 'panels': self.panels()})
         if tag not in self.VOID:
             self.stack.append((tag, concealed, place, panel))
+            self.rows.append([])
 
     def handle_startendtag(self, tag, attrs):
         # HTML ignores the slash, so <div hidden/> stays open.
@@ -585,15 +593,22 @@ class Visible(html.parser.HTMLParser):
     def handle_endtag(self, tag):
         if tag == 'a':
             self.link = None
+        if tag == 'button':
+            self.button = None
         for i in range(len(self.stack) - 1, -1, -1):
             if self.stack[i][0] == tag:
                 del self.stack[i:]
+                del self.rows[i + 1:]
                 return
 
     def handle_data(self, data):
         if not self.hidden():
             run = ' '.join(data.split())
             self.text.append(run)
+            if run:
+                self.rows[-1].clear()
+            if self.button is not None:
+                self.button['text'].append(run)
             if run and self.inside('sources') and not any(entry[0] == 'summary' for entry in self.stack):
                 self.source_text.append((run, len(self.panels())))
             if self.link is not None:
@@ -603,16 +618,28 @@ class Visible(html.parser.HTMLParser):
                     self.stack[i][3]['summary'].append(run)
 
 
+# The names of a button that runs a program ("Run", "Build and run") and of
+# one that only starts the runtime ("Start Linux").
+RUNS = re.compile(r'\W*(run\b|.*\band run\b)', re.I)
+STARTS = re.compile(r'\W*start\b(?! again)', re.I)
+
+
 def start_link(reader):
     """Whether the page shows a "Source and licences" link to its block where
-    the runtime starts: in the same element as a visible button, or anywhere
-    in main when main has no button. The header is the older place. It
-    passes until every course has moved the link (owner decision, 2026-12-22)."""
+    the runtime starts: right after a row of buttons, one of which is a Run
+    button. Without a Run button in main, a Start button counts; without
+    either, the link may be anywhere in main. The header is the older place.
+    It passes until every course has moved the link (owner decision,
+    2026-12-22). A button's name is all this can see: which Run button is the
+    main one is for the course's own browser test."""
+    def named(names, buttons):
+        return [button for button in buttons
+                if names.match(button['label'] or ' '.join(filter(None, button['text'])))]
+    names = next((names for names in (RUNS, STARTS) if named(names, reader.buttons)), None)
+
     def beside(link):
-        if link['sources'] or link['panels']:
-            return False
-        return (any(row is link['row'] for row, main in reader.buttons if main) or
-                not any(main for _, main in reader.buttons)) and link['main']
+        return (link['main'] and not link['sources'] and not link['panels'] and
+                (names is None or bool(named(names, link['after']))))
     return any(link['href'] == '#source-and-licences' and
                ' '.join(filter(None, link['text'])) == 'Source and licences' and
                (link['header'] or beside(link)) for link in reader.links)
@@ -646,8 +673,8 @@ def check_html(pin, rows, pages):
     - The block this script writes appears once, byte for byte, as a
       visible element inside the Source and licences section.
     - A visible "Source and licences" link to that section stands beside a
-      button in the main part of the page, or anywhere there when it has no
-      button. A link in the header passes too, until every course has moved
+      Run button in the main part of the page, or anywhere there when it has
+      no Run or Start button. A link in the header passes too, until every course has moved
       its link. A page with neither is refused.
     - One details element, closed by default, wraps the section from
       outside. Its summary reads "Source and licences" and shows without
@@ -683,7 +710,7 @@ def check_html(pin, rows, pages):
         for url, *_ in rows['sources']:
             require(any(link['href'] == url for link in sources), f'{page}: no visible link to {url} in the block')
         require(start_link(reader),
-                f'{page}: no visible "Source and licences" link to the block beside a button, or in the header')
+                f'{page}: no visible "Source and licences" link to the block beside a Run button, or in the header')
         for warning in WARNINGS:
             require(sum(run.count(warning) for run in reader.text) == 1,
                     f'{page}: "{warning}" must appear once, in one run of visible text')

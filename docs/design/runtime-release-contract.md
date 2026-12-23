@@ -1069,6 +1069,8 @@ The owner decided this on 2026-12-22 (decision 37, as amended).
 - Following it never changes the course's lesson or route, even while a
   program runs and before the runtime starts.
 - With several Run buttons, only the main one has the link.
+- A page with a separate button that only starts the runtime has the link
+  near that button too, for example at the end of the sentence below it.
 - The Code runner panel in the header can start the runtime too. It
   carries the link beside its own Start. This serves a home page that has
   no Run button.

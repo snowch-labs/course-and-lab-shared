@@ -314,7 +314,8 @@ say what the links are.
   tall to tap. On a phone it may take two lines beside the button. It never
   pushes the button or the output down at 390 px and the usual text size.
 - **Several buttons, or none.** With several Run buttons, only the main one
-  has the link. The Code runner panel carries one beside its Start, which
+  has the link. A page with a separate button that only starts the guest has
+  the link near that button too. The Code runner panel carries one beside its Start, which
   serves a home page without a Run button. A page that starts the guest
   without a button shows the link without one.
 - **Full-screen views.** A modal or full-screen view that can start or
@@ -507,6 +508,10 @@ lspci --help
 
 ## Verification
 
+- `runtime_pin.py` accepts the source link after any row of buttons with a Run
+  button in it. It knows a button by its name only, and cannot tell which Run
+  button is the main one. Each course has a browser test of its own that finds
+  the link beside the main Run button at 320, 360 and 390 px.
 - Both themes and widths of 320, 360, 390, 430, 820, 1280 and 1440 px: the
   header is one row; labels visible at 900 px and wider; below that, each icon-only
   control has its accessible name and tooltip; "Source and licences"

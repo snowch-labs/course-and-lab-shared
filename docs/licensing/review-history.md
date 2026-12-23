@@ -2916,9 +2916,15 @@ change with it. No runtime file, source file, notice or licence changes.
 
 An automated licensing review of the idea found it safe on seven conditions
 ([decisions](decisions.md#source-link-placement)). It is careful reading, not a
-legal opinion. A short look at this wording and at one built page is still to
-come.
+legal opinion.
 
-The course check now accepts a link beside a button, or a header link, and
-refuses a page with neither. The header link stops passing when every course has
+A second look read the wording and the built demo page at `da66d39`
+([record](https://github.com/snowch-labs/course-and-lab-shared/pull/71#issuecomment-7974659148)).
+It found the conditions met and nothing in licensing that blocks the change. On its
+advice, a page with a separate button that only starts the runtime has the
+link near that button too. On the demo page the sentence below Start Linux has it.
+
+The course check now accepts a link beside a Run button, or a header link, and
+refuses a page with neither. It cannot tell which Run button is the main one, so
+each course needs a browser test of its own. The header link stops passing when every course has
 moved it.

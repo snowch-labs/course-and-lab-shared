@@ -668,7 +668,23 @@ class Block(unittest.TestCase):
         self.check(page('<p>' + run + self.LINK + '<span>GCC</span></p>'))
         # A page that starts Linux without a button shows the link without one.
         self.check(page('<p>' + self.LINK + '</p>'))
-        # Never neither, and never one the reader cannot see or that is not beside a button.
+        for buttons in ('<button>Run</button><button>Step</button><button hidden>Stop</button>',
+                        '<button>Step</button> <button><svg></svg> Run</button>', '<button aria-label="Run">&#9654;</button>',
+                        '<button>Compile and run</button><button>Run last build</button>', '<button>Start Linux and run it</button>'):
+            with self.subTest(buttons=buttons):
+                self.check(page('<div>' + buttons + self.LINK + '</div><p><button>Reset</button></p>'))
+                self.refused(page('<div>' + buttons + '</div><p><button>Reset</button>' + self.LINK + '</p>'), none)
+        # Without a Run button, beside Start; with other buttons only, anywhere.
+        start = '<p><button>Start Linux</button>'
+        self.check(page(start + self.LINK + '</p>'))
+        self.refused(page(start + '</p>' + self.LINK), none)
+        self.refused(page(start + self.LINK + '</p><p>' + run + '</p>'), none)
+        self.check(page('<p><button>Check answer</button><button>Start again</button></p>' + self.LINK))
+        # Loose at the end of main, with Run directly in main, or after other text.
+        self.refused(page(run + '<p>Text</p>' + self.LINK), none)
+        self.refused(page(run + 'Text' + self.LINK), none)
+        self.refused(page(run + '<button>Stop run</button><br><button>Stop run</button>' + self.LINK), none)
+        # Never neither, and never one the reader cannot see or that is not beside Run.
         self.refused(page(''), none)
         self.refused(page('<p>' + run + '</p>'), none)
         self.refused(page('<p>' + run + '</p><p>' + self.LINK + '</p>'), none)

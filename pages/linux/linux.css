@@ -36,8 +36,11 @@ button:enabled:hover { text-decoration:underline }
 #status[data-state=busy]::before { background:#cb601d }
 #status[data-state=ready]::before { background:#00856d }
 .note, #hint { font-size:.85rem }
-/* On a phone the button, the source link and the compiler's name share one row. */
-@media(max-width:480px) { .actions { gap:.6rem .35rem } }
+#hint { flex:1 1 2.6em; min-width:0; font-family:system-ui,sans-serif; font-weight:400; line-height:1.25 }
+/* The button and its source link share one row at 320 px, in a wide font too. */
+@media(max-width:480px) { .actions { gap:.6rem .35rem } #compile { padding-inline:.7em } }
+/* In the text under Start Linux. Its room to tap lies over the lines around it, so it moves nothing. */
+.start-source-link { position:relative; color:inherit; padding-block:.8rem; white-space:nowrap }
 .note { margin:.5rem 0 1.25rem; color:var(--muted) }
 .workspace { display:grid; grid-template-columns:1fr 1fr; border:1px solid var(--rule); border-radius:.9rem; background:var(--card) }
 .workspace > section, .terminal-screen > section { min-width:0; padding:.95rem; display:flex; flex-direction:column; gap:.8rem }
