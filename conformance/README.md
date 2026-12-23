@@ -194,7 +194,7 @@ guidance at the time. Changes from the audit:
   answer in playground challenges and practice pages.
 - The owner approved three more rules on 2026-12-23: "Phones with little memory"
   (CDG-146 to CDG-150), "The lesson moves forward, never back" (CDG-151 to
-  CDG-155) and "Every sentence earns its place" (CDG-156 to CDG-159). Each of their sentences has one id. CDG-150 is answered
+  CDG-155) and "Every sentence earns its place" (CDG-156 to CDG-160). Each of their sentences has one id. CDG-150 is answered
   `needs-person` with "not measured yet" until somebody has measured it on real
   phones.
 - CDG-99 and OU-10 were reworded on 2026-12-23. On a screen too small for

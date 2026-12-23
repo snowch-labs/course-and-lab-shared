@@ -108,6 +108,8 @@ The owner approved these rules on 2026-12-23.
   because of this sentence? If the answer is nothing, delete the sentence.
 - Names, versions, settings and full forms of abbreviations wait until the
   learner needs them. Then a few words are enough.
+- The full form of an instruction or function name stays where the learner
+  first meets the name, and says how the name fits what it does.
 - Do not mention a choice in Settings inside a lesson, unless the lesson is
   about this choice or the learner is stuck without it.
 - A review of a lesson lists the sentences that fail this test. "None" is an
@@ -117,7 +119,10 @@ Source, licence and safety notes stay.
 
 **Example.** The first lesson of a C course said: "This page builds with GCC,
 short for GNU Compiler Collection, unless you choose TinyCC in Settings." The
-learner does nothing with that sentence there, so it goes.
+learner does nothing with that sentence there, so it goes. This one stays,
+where an assembly course first uses `ecall`: "`ecall` is short for environment
+call. The environment is the system around the program." It ties the short name
+to what the instruction does.
 
 ### Keep the learner tax of each lesson low
 
