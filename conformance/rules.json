@@ -108,7 +108,7 @@
   "docs/licensing/review-history.md": "Shared's review history.",
   "docs/conformance-review-brief.md": "The review procedure. Its list is generated from this file.",
   "docs/design/conformance-gate.md": "Explains the changed-lesson check and what was measured. The rules for a review are in the conformance README and the review brief.",
-  "docs/design/course-style.md": "A proposal for the owner, not in force.",
+  "docs/design/course-style.md": "Explains the shared course style and the order in which courses move to it. How to use it is in the shell README.",
   "docs/conformance-open-questions.md": "Open questions for the owner, not rules."
  },
  "retired": [

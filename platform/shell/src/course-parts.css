@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: MIT */
 /* The parts that every course has: colours, type, page frame, home page, chapter page and
-   the four lesson steps. A draft for docs/design/course-style.md. No course uses it yet.
-   A course sets its name and mark in its pages, --accent and --on-accent in its own
-   sheet, and styles only the parts that it alone has. */
+   the four lesson steps. A course does not copy or restyle them. In its own sheet, loaded
+   after this one, it sets --accent and --on-accent and styles the parts that it alone has.
+   scripts/course-style.mjs checks that. ../demo/course/ shows every part. */
 :root{
 /* Colours. The shell reads the same names. */
 --page:#faf8f2;--paper:#fffefa;--ink:#182f2e;--muted:#4b5f5e;--accent:#ad3b13;--on-accent:#fffefa;
@@ -10,6 +10,8 @@
 --line:#7d8b86;--soft:#cdd4cb;
 --done:#2f6b4f;--warn:#8a5a00;--good-bg:#eef5ef;--warn-bg:#fbf3e2;
 --code-bg:#122727;--code-ink:#e2f6d6;--code-dim:#8fae9f;
+/* The line of a program that runs next, its edge, and a line with an error. */
+--code-next:#2c5750;--code-mark:#ffd27a;--code-error:#6b2f1f;
 /* Type and space. */
 --small:.9rem;--large:1.15rem;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
 --gap-s:.6rem;--gap:1rem;--gap-l:1.75rem;--round:.75rem;--round-s:.5rem;
@@ -36,6 +38,11 @@ body{max-width:72rem;margin:auto;padding:0 clamp(.75rem,4vw,3rem);overflow-wrap:
 footer{margin:1rem 0 2rem;border-top:1px solid var(--soft);font-size:var(--small)}
 .source-details>summary{padding:.7rem 0;min-height:44px}
 .source-details h2{display:inline;font-size:1rem;margin:0}
+.source-details section{overflow-wrap:anywhere}
+.source-details code{font-size:.85rem}
+.source-links{display:flex;flex-wrap:wrap;gap:0 1rem}
+.source-links a{display:inline-flex;align-items:center;min-height:44px}
+@media(min-width:56rem){.source-files{columns:2;column-gap:2.5rem}.source-files li{break-inside:avoid}}
 
 /* Type. */
 h1{font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.15;letter-spacing:-.02em;margin:.25em 0 .5em}
@@ -46,11 +53,18 @@ ul,ol{padding-left:1.4rem;margin:.5rem 0}
 li{margin:.3rem 0}
 a,summary{color:var(--accent);font-weight:650}
 summary{cursor:pointer}
-main>p,.intro p,.pilot-lesson>p{max-width:44rem}
+main>p,.intro p{max-width:44rem}
+main:focus,section:focus{outline:none}
 .lead{font-size:var(--large);max-width:40rem}
 code,pre,textarea{font:1em/1.5 var(--mono)}
 p code,li code,label code{font-size:.94em}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.table-box{overflow-x:auto;margin:.8rem 0}
+table{border-collapse:collapse;margin:.8rem 0}
+.table-box table{margin:0}
+caption{text-align:left;font-weight:650;margin-bottom:.4rem}
+th,td{padding:.35rem min(.7rem,2vw);border:1px solid var(--soft);text-align:left;font-weight:400;vertical-align:top}
+thead th{font-weight:700}
 .notice{border-left:5px solid var(--warn);background:var(--warn-bg);border-radius:var(--round-s);padding:.7rem .9rem}
 
 /* Buttons: one main button at a time. */
@@ -74,7 +88,7 @@ a.button{display:inline-flex;align-items:center;justify-content:center;font-weig
 .home-label{font-size:var(--small);font-weight:700;color:var(--muted);margin:0}
 .home-small,.small{font-size:var(--small);color:var(--muted)}
 .home-meter{height:.5rem;border-radius:1rem;background:var(--soft);overflow:hidden;margin:.5rem 0 .2rem;max-width:22rem}
-.home-meter span{display:block;height:100%;width:0;background:var(--done)}
+.home-meter span{display:block;height:100%;width:var(--part,0);background:var(--done)}
 .home-chapters{display:grid;gap:1.25rem}
 /* Two columns: 1 and 3 on the left, 2 and 4 on the right, each card straight under the one
    above it. Floats, because no card then starts higher than the one before it. */
@@ -99,6 +113,7 @@ a.button{display:inline-flex;align-items:center;justify-content:center;font-weig
 .tick{flex:none;display:grid;place-items:center;width:1.35rem;height:1.35rem;border-radius:50%;border:1.5px solid var(--line);font-size:.85rem}
 .is-done .tick{background:var(--done);border-color:var(--done);color:var(--paper)}
 .is-done .tick::before{content:"\2713"}
+.is-next .tick{border-color:var(--accent)}
 .state{flex:none;font-size:var(--small);color:var(--accent)}
 .is-done .state{color:var(--done)}
 
@@ -119,7 +134,10 @@ a.button{display:inline-flex;align-items:center;justify-content:center;font-weig
 .code-block{background:var(--code-bg);color:var(--code-ink);border-radius:var(--round-s);padding:.7rem;margin:.6rem 0;overflow:auto}
 .output,.wanted-output pre{margin:.3rem 0 .8rem;padding:.6rem .8rem;border:1px solid var(--soft);border-radius:var(--round-s);background:var(--page);color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
 .output{min-height:3rem;max-height:18rem;overflow:auto}
-.output.is-stale{border-style:dashed;opacity:.75}
+.output.is-stale,.is-stale .output{border-style:dashed;opacity:.75}
+.output:empty::before{content:attr(data-empty);font-family:system-ui,sans-serif;color:var(--muted)}
+/* The compiler's carets stand under their columns, so its lines scroll and do not wrap. */
+.output.has-output{white-space:pre;overflow-wrap:normal}
 .wanted-output{margin:.8rem 0}
 .wanted-output p{margin:0;font-size:var(--small);font-weight:700;color:var(--muted)}
 .wanted-output pre{border-left:5px solid var(--accent)}
@@ -135,6 +153,12 @@ a.button{display:inline-flex;align-items:center;justify-content:center;font-weig
 .lesson-out{display:inline-block;max-width:100%;margin-top:.3rem;padding:.3rem .55rem;background:var(--paper);border:1px solid var(--soft);border-radius:.4rem;white-space:pre;overflow-x:auto;vertical-align:top}
 .lesson-feedback,.lesson-problem{border-left:5px solid var(--done);background:var(--good-bg);border-radius:var(--round-s);padding:.7rem .9rem;margin:.7rem 0}
 .lesson-feedback.is-wrong,.lesson-problem{border-color:var(--warn);background:var(--warn-bg)}
+.lesson-feedback>strong:first-child{display:block}
+.lesson-problem p{margin:.3rem 0}
+.lesson-problem pre{margin:.3rem 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9rem}
+/* A guess that the learner types. */
+.lesson-guess{display:block;margin:.3rem 0 0}
+.lesson-guess input{display:block;min-height:48px;width:8rem;max-width:100%;padding:.5rem .65rem;border:1.5px solid var(--line);border-radius:var(--round-s);background:var(--page);color:var(--ink);font:inherit}
 .takeaway{border-left:4px solid var(--accent);padding-left:.8rem;margin:1rem 0 0}
 .lesson-done{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between;background:var(--good-bg);border:1px solid var(--done);border-radius:var(--round);padding:.8rem 1.1rem}
 .lesson-done p{margin:0}
@@ -142,6 +166,7 @@ a.button{display:inline-flex;align-items:center;justify-content:center;font-weig
 
 /* The four steps. Without scripts and on paper all are open. */
 .lesson-form.is-steps{margin:var(--gap) 0;scroll-margin-top:.5rem}
+.is-steps button,.is-steps summary{overflow-wrap:anywhere}
 .steps{list-style:none;counter-reset:step;margin:0;padding:0;display:grid;gap:.6rem;min-width:0}
 .step{counter-increment:step;margin:0;padding:0;min-width:0;border:1px solid var(--soft);border-radius:var(--round);background:var(--paper)}
 .step-title{margin:0;font-size:1rem;line-height:1.35}
@@ -154,16 +179,21 @@ a.button{display:inline-flex;align-items:center;justify-content:center;font-weig
 .step-title [aria-current=step]::before{color:var(--on-accent);background:var(--accent);border-color:var(--accent)}
 .step.is-done .step-title button::before{content:"\2713";content:"\2713" / "";color:var(--paper);background:var(--done);border-color:var(--done)}
 .step-body{padding:0 .9rem .9rem}
-.step-body>:first-child{margin-top:.2rem}
+.step-body>:first-child,.step-body>:is(.lesson-fix,.lesson-explain)>:first-child{margin-top:.2rem}
 .step-next,.step-need{margin:1rem 0 0}
+.step-notice,.step-news,.step-wait{margin:.2rem 0 .8rem}
 .step-paper{display:none}
+.code-news{margin:0;font-weight:650}
+/* While a run of the other program holds the editor. Paper has it all. */
+@media not print{.is-waiting:not(.is-wide) .lesson-code,.is-waiting .lesson-predict,.is-waiting [data-fix-goal],.is-waiting .step-how,.is-waiting .lesson-try,.is-waiting .step-more{display:none}}
 .lesson-predict{margin-top:.8rem}
 .lesson-try{margin-top:.6rem}
 .step-more>summary,.lesson-try>summary{display:flex;align-items:center;gap:.5rem;min-height:44px;font-size:.95rem}
 .step-more>summary::before,.lesson-try>summary::before{content:"\25B8";content:"\25B8" / ""}
 .step-more[open]>summary::before,.lesson-try[open]>summary::before{content:"\25BE";content:"\25BE" / ""}
 .step-slot>.lesson-card{margin-bottom:.8rem}
-.edit-note,.position{margin:.2rem 0 0;font-size:.85rem;color:var(--muted)}
+.edit-note{margin:.2rem 0 0;font-size:.85rem;color:var(--muted)}
+.edit-note.is-problem{color:inherit;font-weight:650}
 @media(max-width:30rem){.step-body{padding:0 .6rem .8rem}.step-title button,.step-title:not(:has(button)){padding:.5rem .6rem}.lesson-code{margin-inline:-.3rem}.lesson-code .bar{padding-inline:.3rem}}
 /* From 48rem the program and its output stay on the left, and the steps change beside them. */
 .steps-bench{display:none}
@@ -174,3 +204,22 @@ a.button{display:inline-flex;align-items:center;justify-content:center;font-weig
 .is-wide .step-slot,.is-wide .step-more:has(.step-slot){display:none}
 /* One main button at a time. */
 .is-steps:not(.is-onward) .lesson-done .button,.is-steps.is-onward .controls button{background:var(--paper);color:inherit;border-color:var(--line)}
+/* A program to write: no steps. The program is on the left and its run on the right. */
+.lesson-form:not(.is-steps){display:grid;gap:var(--gap);margin:var(--gap) 0}
+.lesson-form:not(.is-steps)>*{min-width:0}
+.lesson-card{min-width:0}
+.lesson-form:not(.is-steps)>.lesson-card{border:1px solid var(--soft);background:var(--paper);border-radius:var(--round);padding:1rem 1.1rem}
+@media(min-width:48rem){.lesson-form:not(.is-steps){grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:start}
+.lesson-form:not(.is-steps)>.lesson-done{grid-column:1/-1}}
+@media(max-width:30rem){.lesson-form:not(.is-steps)>.lesson-card{padding:.8rem .6rem}}
+
+/* On paper every step is open, and what only works on a screen is left out. */
+@media print{
+.site-header,.pager,.controls,.lesson-done,.step-next,.step-need,.step-wait,.step-more,.lesson-quiet{display:none}
+.is-steps .steps-bench{position:static;max-height:none}
+.lesson-form.is-steps.is-wide{display:block;min-height:0!important}
+.is-steps .step-body[hidden],.is-steps .lesson-feedback[data-guess-feedback][hidden],.is-steps [data-explain][hidden],.is-steps .lesson-explain[hidden],.is-steps [data-fix-source][hidden]{display:block!important;content-visibility:visible}
+.is-steps .lesson-try{display:block!important}
+.is-steps .lesson-try::details-content{display:block;content-visibility:visible;block-size:auto}
+.is-fixing .step-paper{display:block}
+}

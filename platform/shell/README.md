@@ -34,15 +34,57 @@ Designs:
 | `src/retain-releases.mjs` | Build step: keep prior releases on the host |
 | `src/release-contract.mjs`, `src/release-metadata.mjs`, `src/media-range.mjs` | Shared by page, worker and build |
 | `src/manuals.mjs`, `src/manuals.css` | **New.** The Manuals control |
-| `src/*.css` | Styles for the above; a course supplies the colour tokens |
+| `src/course-parts.css` | **New.** The parts that every course has: colours, type, page frame, home page, chapter page and the four lesson steps |
+| `src/*.css` | Styles for the above. The colour names come from `course-parts.css`, or from the course until it uses that file |
 | `presets/cuda-python-lab.mjs` | The configuration that reproduces CUDA Python Lab |
 | `demo/` | A three-lesson hash-routed demo course used by the browser tests |
 | `tests/` | Unit and browser tests; `header-and-intro.test.mjs` covers the one-row header and the first-start introduction; `header-controls.cjs` is the source course's served-site check |
+| `demo/course/` | Every part of `course-parts.css`, on four pages without a build |
+| `scripts/course-style.mjs` | **New.** Checks that a course keeps the shared style |
 | `scripts/manifest.mjs` | Checks `manifest.json` and audits it against clones |
 | `licenses/NOTICES.md` | Copyright and licences |
 
 The browser modules import each other by relative path. A course copies
 `src/` beside its own modules (the demo copies the files flat).
+
+## Course style (new)
+
+`course-parts.css` styles what every course has. Load it after the shell's other
+sheets and before the course's own sheet:
+
+```html
+<link rel="stylesheet" href="shell/course-parts.css">
+<link rel="stylesheet" href="course.css">
+```
+
+The class names are the interface, and the pages in `demo/course/` show each of
+them in use. The [design page](../../docs/design/course-style.md) says why each
+part looks as it does. A course's own sheet holds two things:
+
+- its accent, `--accent` and `--on-accent`, light and dark, written as `#rrggbb`
+- the parts that it alone has, each with a class of its own, in the shared colours
+
+```css
+:root{--accent:#1f5a96;--on-accent:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--accent:#9cc8ff;--on-accent:#0b1a2b}}
+:root[data-theme=dark]{--accent:#9cc8ff;--on-accent:#0b1a2b}
+.registers{border:1px solid var(--soft);background:var(--paper)}
+```
+
+`--line` is for the edge of a control, and `--soft` for a card or a rule between
+rows. If a part needs a colour that is not there, add it to the shared sheet.
+
+Run the check on the built site, from the shared checkout that the course pins:
+
+```sh
+node .work/shared/platform/shell/scripts/course-style.mjs --own course.css .work/site
+```
+
+It fails when the own sheet styles a shared part or a plain element, or holds a
+colour other than the accent. It also fails for a page with a look of its own, a
+class that no sheet knows, a changed copy of a shared sheet, or an accent that is
+hard to read. It reads pages and sheets, not scripts, so it does not see a class
+or a style that a script sets. It cannot see whether a page looks right.
 
 ## Configuration
 

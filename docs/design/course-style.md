@@ -1,7 +1,7 @@
 # One style for every course
 
-A proposal for the owner. Nothing here is in force and no course has changed.
-The owner has decided one point: C Foundry's cards are the home page of both courses.
+The owner approved this look for both courses on 2026-12-23. The shared sheet, its
+demo pages and the check exist. No course uses them yet.
 
 Today each course has its own style sheet: 28 kB in C Foundry and 18 kB in the
 RISC-V course. Both style the same parts, with other names and other values. So
@@ -10,8 +10,9 @@ the pages drift apart, and each new course would add a third version.
 ## What is shared
 
 A new sheet, `course-parts.css` in `platform/shell/src`, holds everything that
-every course has. The first draft is
-[`platform/experiments/course-style/course-parts.css`](../../platform/experiments/course-style/course-parts.css), 14 kB:
+every course has. It is
+[`course-parts.css`](../../platform/shell/src/course-parts.css), 18 kB, and the
+[shell README](../../platform/shell/README.md#course-style-new) says how to use it:
 
 - the colours, light and dark, the type sizes and the spacing
 - the page frame, the home page and the chapter page
@@ -24,7 +25,6 @@ accent comes with the colour of the text on it. Both courses may keep today's ac
 A course's own sheet holds only the parts that it alone has. For the RISC-V course
 these are the registers, the memory table, the loop view, the marker on the next line
 and the playground. For C Foundry little is left.
-The draft does not yet cover its notes while a step waits for a run, or its tables.
 
 The colour names are the ones that the shell reads: `--page` is the background of the
 page and `--paper` is the background of a card. The RISC-V course uses these two names
@@ -35,7 +35,7 @@ control needs 3 to 1. The RISC-V line has 3.5 to 1, so it becomes `--line`.
 
 ## The markup that courses must share
 
-The class names are the interface. Each is one part, and the draft sheet lists them all.
+The class names are the interface. Each is one part, and the sheet lists them all.
 
 | Page | Shared names |
 |---|---|
@@ -122,7 +122,7 @@ a very long one. The style sheet does this alone, without a script.
 
 ## The check that keeps it so
 
-A script beside the sheet reads a course's own sheet and its built pages. It fails when:
+[`course-style.mjs`](../../platform/shell/scripts/course-style.mjs) reads a course's own sheet and its built pages. It fails when:
 
 1. the own sheet names a shared class or a plain element such as `h1` or `button`.
    A part of a course's own may stand inside a shared part, never the other way round.
@@ -134,7 +134,7 @@ A script beside the sheet reads a course's own sheet and its built pages. It fai
 
 A trial count of points 1 and 2 on today's sheets: 166 of C Foundry's 315 rules and 119 of
 the RISC-V course's 218 rules name a shared class. They hold 35 and 47 colour values.
-All of these go when the course moves. The script itself is not written.
+All of these go when the course moves.
 A check cannot see whether a page looks right, so the pictures stay part of each review.
 
 ## The order
@@ -143,7 +143,7 @@ Each step is its own pull request, with pictures before and after. Each can be u
 
 1. Shared: the sheet, a demo page with every part, and the check. No course changes.
 2. RISC-V course: colours and page frame, then home and chapter pages, then lessons. It goes
-   first because it is closest to the draft and has no copy saved for offline use.
+   first because it is closest to the shared sheet and has no copy saved for offline use.
 3. C Foundry, in the same three parts, after the chapters that are open for review are merged. Otherwise
    each of them would have to be rewritten. Test that a copy saved for offline use gets its
    pages and its style sheet from the same release.
@@ -156,7 +156,7 @@ in each course opens a record saved by the live version and finds the same progr
 
 ## Not tested
 
-The pictures come from Chrome, with today's pages rewritten to the shared markup. At
+The pictures that the owner saw come from Chrome, with today's pages rewritten to the shared markup. At
 320, 390, 820 and 1440 px no page scrolls sideways when it opens. Firefox, Safari, a
-real phone, print, a screen reader and very large text are not tested. Neither are the pages
-after a run, a wrong answer or a finished lesson.
+real phone, print, a screen reader and very large text are not tested. The demo pages
+show a wrong answer and a finished task, but no course page was tried in those states.
