@@ -105,6 +105,7 @@
   "docs/licensing/rc4-offline.md": "Shared's record of the rc.4 offline bundle.",
   "docs/licensing/review-history.md": "Shared's review history.",
   "docs/conformance-review-brief.md": "The review procedure. Its list is generated from this file.",
+  "docs/design/course-style.md": "A proposal for the owner, not in force.",
   "docs/conformance-open-questions.md": "Open questions for the owner, not rules."
  },
  "retired": [
