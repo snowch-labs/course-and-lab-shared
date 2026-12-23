@@ -20,7 +20,7 @@
 <main id="main">
 <nav class="site-links" aria-label="Site"><a href="../#guides">Guides</a><a href="../lab/">UTF-8 lab</a></nav>
 <h1>Try Linux in your browser</h1>
-<p>Change the greeting, then compile and run your C program with GCC. Linux runs on your device, in this tab.</p>
+<p>Change the greeting, then compile and run your C program with <span id="hint">GCC as C17</span>. Linux runs on your device, in this tab.</p>
 <div class="launch"><button id="start" disabled>Start Linux</button><button id="stop" disabled>Stop and reset</button></div>
 <div id="feedback">
   <div role="status" aria-atomic="true"><strong id="status">Loading the page…</strong><span id="reason">If this does not change, reload the page.</span></div>
@@ -32,7 +32,7 @@
 <noscript>Enable JavaScript to run Linux. The source files and licences below work without it.</noscript>
 <div class="workspace">
 <section>
-<h2><label for="code">hello.c</label><span id="hint">GCC · C17</span><button id="restore">Restore example</button><button id="undo" hidden>Undo restore</button></h2>
+<h2><label for="code">hello.c</label><button id="restore">Restore example</button><button id="undo" hidden>Undo restore</button></h2>
 <textarea id="code" aria-label="hello.c" maxlength="8192" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-describedby="hint edit-help">#include &lt;stdio.h&gt;
 
 int main(void) {

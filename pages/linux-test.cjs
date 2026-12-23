@@ -94,7 +94,8 @@ const demo = SITE + 'linux/';
         for (const font of ['', '"DejaVu Sans", Verdana']) {
           await page.evaluate(font => {
             const sheet = new CSSStyleSheet();
-            sheet.replaceSync(`body, body * { font-family: ${font} !important }`);
+            sheet.replaceSync(`body, body * { font-family: ${font} !important }
+              body :is(textarea, pre, .workspace h2 label) { font-family: "DejaVu Sans Mono", Verdana !important }`);
             document.adoptedStyleSheets = font ? [sheet] : [];
           }, font);
           assert.deepEqual(await page.evaluate(() => {

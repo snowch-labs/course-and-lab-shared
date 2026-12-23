@@ -35,8 +35,7 @@ button:enabled:hover { text-decoration:underline }
 #status::before { content:''; display:inline-block; width:.55rem; height:.55rem; border-radius:50%; background:#829398; margin-right:.45rem }
 #status[data-state=busy]::before { background:#cb601d }
 #status[data-state=ready]::before { background:#00856d }
-.note, #hint { font-size:.85rem }
-#hint { flex:1 1 2.6em; min-width:0; font-family:system-ui,sans-serif; font-weight:400; line-height:1.25 }
+.note { font-size:.85rem }
 /* The button and its source link share one row at 320 px, in a wide font too. */
 @media(max-width:480px) { .actions { gap:.6rem .35rem } #compile { padding-inline:.7em } }
 /* In the text under Start Linux. Its room to tap lies over the lines around it, so it moves nothing. */
