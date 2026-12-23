@@ -666,8 +666,9 @@ between the question, the code and the result.
 - **Four steps.** The steps are: read the program and guess, run it, what
   happened, and fix a program and check it. One step is open. The others
   are rows with a title and, when finished, their result. Without scripts,
-  and on paper, all four are open in this order.
-- **One main button.** Only one button stands out at a time, and it does
+  and on paper, all four are open in this order. A chapter task or an
+  optional practice page may have a form of its own.
+- **One main button.** At most one button stands out at a time, and it does
   what is needed next. The text names only what is in view.
 - **Nothing is locked.** The learner can open any step at any time. No step
   opens or closes by itself: a Next button waits for the learner. A step
@@ -689,7 +690,8 @@ between the question, the code and the result.
 - **Ask only what is in doubt.** The question asks only the part in
   doubt and names the line it is about.
 - **The prediction is optional.** It never blocks the run. With no choice
-  made, the main button says so, for example "Skip the guess, and run it".
+  made, the button that goes on says so, for example "Skip the guess, and
+  run it". It need not stand out, because the choice comes first.
 - **Code before the question.** At every width the program comes before
   the question about it. On wide screens the program stays in view
   beside the steps. The program for a prediction fits on one phone
@@ -758,7 +760,9 @@ shared shell has the field and the loop that follows the program
   visible label. Only Enter stands beside it. What the learner types
   appears in the output, on the line of the question, marked by more
   than colour. The field stays in place and keeps the focus from one
-  question to the next, so a phone's keyboard stays open.
+  question to the next, so a phone's keyboard stays open. The program is in
+  the same step, above the button that runs it, so the learner can look at
+  the line that waits.
 - **The question stays in view.** The output has room for at least five
   lines from the start. It grows with its content up to a limit, then
   scrolls inside and shows its last line. With half of a phone's screen
@@ -780,18 +784,20 @@ shared shell has the field and the loop that follows the program
 - **Values stay in the code unless typing is the point.** A prediction
   has one answer. The value is in the program, or the question says what
   is typed.
-- **The page types the inputs of a fix step.** What the learner typed
-  never decides the result. The check runs the program with several sets
-  of input: an ordinary value, each limit, and the first value outside
-  each limit that the goal mentions. It types a wrong word only if the
+- **The page types the inputs of a fix step.** The learner runs the
+  program first. When that run ends, the page types its own input. What the
+  learner typed never decides the result. The check runs the program with
+  several sets of input: an ordinary value and, for each limit that the goal
+  mentions, the last value on each side of it. For "80 marks or more" these
+  are 80 and 79. It types a wrong word only if the
   lesson has taught what to do with one. Each set has one right answer
   that the goal states, and ends the program without running out of
   input, unless the lesson teaches the end of input.
 - **Compare each answer where it is due.** The check types a line only
   when the program waits, and compares what the program shows before and
   after each line. One set that differs fails the check. The result
-  shows what was typed, what the program showed and what it should show,
-  so the learner can type the same.
+  shows what was typed and, at most one tap away, what the program showed
+  and what it should show. So the learner can type the same.
 - **Prove the check.** Test each fix step with at least three correct
   fixes written in different ways, and with wrong ones that pass some of
   the sets.

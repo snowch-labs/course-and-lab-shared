@@ -232,13 +232,22 @@ through the public API with its own default token.
 | `<runtime>` | plan | `contents: read`, `actions: read` |
 | `<runtime>` | build | `contents: read`. No `id-token`, so build code cannot attest. |
 | `<runtime>` | publish | `contents: write`, `actions: read`, `id-token: write`, `attestations: write` |
+| `<runtime>` | Pages plan | `contents: read`, `actions: read` |
+| `<runtime>` | Pages site build | `contents: read`, `actions: read`, `attestations: read` |
+| `<runtime>` | Pages deploy | `contents: read`, `actions: read`, `pages: write`, `id-token: write`, environment `github-pages` on `main` |
 | `<runtime>` | Pages check, weekly source check | `contents: read`, `attestations: read` |
-| `<runtime>` | Pages deploy | `contents: read`, `pages: write`, `id-token: write`, environment `github-pages` on `main` |
+| `<runtime>` | Weekly check, whether to run | `contents: read`, `issues: read`, `actions: read` |
+| `<runtime>` | Weekly check, report | `contents: read`, `issues: write`, `actions: write`, to open its issue and start a removal-only deploy |
 | `<course>` | check, live check | `contents: read`, `attestations: read` |
-| `<course>` | Pages deploy | as for `<runtime>` |
+| `<course>` | Pages deploy | `contents: read`, `checks: read`, `pages: write`, `id-token: write`, environment `github-pages` on `main` |
 | Platform | its own CI | `contents: read` |
 
 The verifier permissions match what C Foundry's `release.yml` uses today.
+
+The Pages jobs of a runtime read the list of workflow runs (`actions: read`).
+Each takedown names its versions there, so a later deploy does not bring one
+back while the site still serves an old `status.json`. The weekly check
+reads the list to see when the last check gave a result.
 
 ### Where the attest step lives
 
