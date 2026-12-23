@@ -725,6 +725,8 @@ introduce simulator-only imports, flags, code branches or required controls
 merely to make an example run.
 
 Make the active backend and its limitations visible where results appear.
+In a course with a choice of compiler, the result names the compiler when it
+is not the default one ([Settings](header-and-controls.md#settings-panel)).
 Distinguish functional results, model estimates and physical measurements.
 An API-compatible simulation is not proof of hardware behavior or timing;
 state unsupported APIs or unverified native execution rather than claiming

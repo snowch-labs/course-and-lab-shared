@@ -151,6 +151,18 @@ guidance at the time. Changes from the audit:
   sentence with "them", "they" or "these" names the things itself
   (CDG-128), and that the words of a link make sense when read alone
   (CDG-127). CDG-21 stays as it was.
+- The first review that answered every rule, of C Foundry on 2026-12-23,
+  found eight rules in which one part was open while the rest was met. They
+  are split. Each id stays for its first demand: HC-29 (new: HC-42 to HC-44),
+  CDG-33 (CDG-130, CDG-131), CDG-25 (CDG-132 to CDG-134), CDG-16 (CDG-135,
+  CDG-136), SE-30 (SE-32 to SE-34), SE-15 (SE-35 to SE-37), OU-17 (OU-22 to
+  OU-31) and RRC-13 (RRC-19, RRC-20).
+- The same review found gaps. The new condition `runtime-save` brings RRC-8,
+  RRC-9 and OU-12 to OU-14 to a course whose runtime can be saved while its
+  lessons cannot, and OU-20 is that course's part of OU-10. OU-21 (the
+  course's worker keeps visited pages) and CDG-129 (going back to a simpler
+  form) had no rule. SE-35 and SE-37 let a machine end the program alone.
+  CDG-36 now agrees with HC-41 on when a result names the compiler.
 
 ### Rules that still stand for several demands
 
@@ -158,27 +170,34 @@ CDG-20 stood for about twenty demands, and a review could answer it
 without looking at each. These rules have the same fault. They are listed
 here and not yet split. A new rule names one demand.
 
-**The rule points to a section, table or list of steps, and does not say
-what it asks for.** Split these first:
+**Split next: CDG-82, CDG-84 and CDG-86.** The review of C Foundry on
+2026-12-23 answered "partly" for each, which hides what is open: the box can
+be closed before the first run, there is no goal in one line, and the
+box is not a native disclosure. The pull request for lessons in steps rewords
+all three, so they wait for it.
 
-- CDG-14, CDG-22, CDG-25 and CDG-27: a whole section of the quality guide
+**The rule points to a section, table or list of steps, and does not say
+what it asks for.** Split these after that:
+
+- CDG-14, CDG-22 and CDG-27: a whole section of the quality guide
 - HC-26, HC-30, HC-31 and HC-32: a panel, a table or a list of checks
-- SE-9, SE-15 and SE-27: a table, or ten checks
+- SE-9 and SE-27: a table, or ten checks
 - OU-4, OU-5 and OU-7: whole sections, or nine checks
 - LR-2 and LR-3: a walk with four perspectives, a score for each dimension
 - LA-2, LA-3, LA-5, LA-7 and LA-8: a whole row of the acceptance table
 
 **The rule names its demands, but one answer covers several.** A page can
-meet one and break another:
+meet one and break another. The review found all parts of HC-35 to HC-37,
+HC-40, HC-41, CDG-66, CDG-72, RRC-8, RRC-10 and RRC-16 met, so those can wait
+longest:
 
-- CDG-10, CDG-16, CDG-32, CDG-33, CDG-48, CDG-52, CDG-53, CDG-58, CDG-63,
-  CDG-65, CDG-66, CDG-68, CDG-72, CDG-74, CDG-75, CDG-77, CDG-81, CDG-82,
-  CDG-84, CDG-86 and CDG-87
-- HC-1, HC-6, HC-13 to HC-17, HC-22, HC-24, HC-27, HC-29 and HC-35 to HC-41
-- SE-13, SE-17, SE-18, SE-24 to SE-26 and SE-29 to SE-31
-- OU-3, OU-9 to OU-12 and OU-14 to OU-19
+- CDG-10, CDG-32, CDG-48, CDG-52, CDG-53, CDG-58, CDG-63, CDG-65, CDG-66,
+  CDG-68, CDG-72, CDG-74, CDG-75, CDG-77, CDG-81 and CDG-87
+- HC-1, HC-6, HC-13 to HC-17, HC-22, HC-24, HC-27 and HC-35 to HC-41
+- SE-13, SE-17, SE-18, SE-24 to SE-26, SE-29 and SE-31
+- OU-3, OU-9, OU-11, OU-12, OU-14 to OU-16, OU-18 and OU-19
 - MIG-1 to MIG-3, SD-1, SD-4, LC-1, LC-3, PLT-1 and PLT-3
-- RRC-2, RRC-4, RRC-5, RRC-8, RRC-10, RRC-13, RRC-14 and RRC-16 to RRC-18
+- RRC-2, RRC-4, RRC-5, RRC-8, RRC-10, RRC-14 and RRC-16 to RRC-18
 
 ## What the check does
 

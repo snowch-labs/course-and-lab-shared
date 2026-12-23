@@ -251,7 +251,7 @@ The shell cannot enforce it.
 | Stop run or Stop startup | Terminated; needs startup again |
 | Startup failure or missing runtime files | Terminated; recovery dialog |
 | Crash | Terminated |
-| Run time limit | Terminated |
+| Run time limit | Terminated. A machine that can end the program alone may stay ready |
 
 The run limit is 90 seconds in the source course, including startup and any
 wait for a header preparation. The message names the configured limit.
