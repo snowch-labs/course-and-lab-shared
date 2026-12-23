@@ -272,7 +272,9 @@ A runtime release is a GitHub prerelease in `<runtime>`, not marked
 latest, created by `github-actions[bot]` from the release workflow on
 `main`. Its files are never changed, deleted or replaced, with two
 exceptions for the offline archive: it is withdrawn after a definite
-failure, as today, and when the version is retired (section 4). A
+failure, as today, and when the version is retired (section 4). For one
+version, `runtime-linux-v0.2.0-rc.1`, the owner set a later day
+([decisions](../licensing/decisions.md#the-offline-archive-of-runtime-linux-v020-rc1)). A
 source file has one exception: the owner's recorded decision in an
 incident, under "Contain" in the
 [incident procedure](../licence-compliance-and-remediation.md#respond-to-a-report-or-failed-check),
@@ -893,16 +895,41 @@ is transient, not definite (section 6).
 
 ### Weekly check and suspension
 
-- Every week, and after any failure every hour, the runtime repository
+- Every week, and after any failure in each hourly run, the runtime repository
   downloads every source file of every hosted or retained version and
   compares the bytes.
 - On a definite failure (section 6) of a hosted version's source, the
   workflow starts a removal-only deploy at once to suspend that
-  version's binary. On a transient failure it retries hourly and
-  suspends after 24 hours, counted from when the failure's issue opens
-  (decision 36). The incident procedure in
+  version's binary. On a transient failure it checks again in the next
+  hourly run, and suspends the version after 24 hours of failed checks of
+  that version, one after the other (decision 36). The incident procedure in
   [licence-compliance-and-remediation.md](../licence-compliance-and-remediation.md#respond-to-a-report-or-failed-check)
   then applies.
+- The 24 hours count for each hosted version by itself, from the first
+  failed check in the row, not from the opening of the issue. The first
+  failed check that comes 24 hours or more later starts the removal. A check
+  that the version passes ends the row, also while the issue stays open for
+  another version. A check that breaks off counts as failed for every hosted
+  version, but a run that somebody cancels does not count.
+- A check that cannot read the live `status.json` keeps the times that are
+  there and adds none. It removes nothing, also when it finds a definite
+  failure. The next check that can read the file starts that removal. Until
+  then only the owner can take the version down, by hand.
+- The issue's text keeps these times in a hidden last line. If that line is
+  missing or cannot be read, the hours start again. They also start again in
+  a new issue. Nobody should close the issue by hand while a version fails:
+  the hourly runs then end too, and the next check can be a week away.
+- GitHub starts hourly runs late or leaves some out, so there are fewer
+  checks than hours.
+- On 2026-12-23 the check in `runtime-riscv` does three things that the one
+  in `runtime-linux` does not do yet:
+  - It asks for the removal before it writes the issue. `runtime-linux`
+    writes the issue first. If GitHub refuses that, the run asks for no
+    removal, also after a definite failure.
+  - It starts the hours again when more than 12 hours lie between two
+    checks, because nobody knows what happened in between.
+  - It deletes the hidden line when a check closes the issue. In
+    `runtime-linux` an issue that is opened again counts from the old times.
 - A removed file may still be served from cache for roughly 10 to 15
   minutes after the removal deploy. In spike test 3 a file removed by a
   removal-only deploy still answered 200 with its old bytes on about one
@@ -914,7 +941,8 @@ is transient, not definite (section 6).
   approval either (section 1). Until then the owner must approve it at
   once.
 - A failure on a retired version's source is an incident with no binary
-  to suspend.
+  to suspend. `runtime-linux-v0.2.0-rc.1` is different while its offline
+  archive stays on its release: the owner then removes that archive.
 - A suspension is recorded in the runtime repository, for example in
   `release/suspended.json`. Every deploy leaves out a suspended version,
   and its check does not count it as missing. Only a reviewed pull
@@ -1294,7 +1322,7 @@ than the delays measured in spike test 3 (section 4, "Going live").
 | --- | --- | --- |
 | Before publication or deploy | Stop. Change nothing. | Stop. Change nothing. Try again later. |
 | After publication | Withdraw the offline archive. Keep every source file. Owner decides. | Change nothing. Re-run to verify. |
-| Weekly source check | Start the removal deploy at once to suspend the version's binary. Confirm the removal with retries. | Retry hourly. Suspend after 24 hours. |
+| Weekly source check | Start the removal deploy at once to suspend the version's binary. Confirm the removal with retries. | Check again in each hourly run. Suspend after 24 hours of failed checks of that version, one after the other. |
 | Course check | Fail. Keep the live site. A definite source failure starts the runtime's source check at once. | Retry later. |
 
 Never backwards: the runtime site drops a version only through
@@ -1738,6 +1766,12 @@ listed as open, and to three points from the runtime's release workflow:
 36. A failing weekly source check is a definite fault 24 hours after its
     issue opens. The version's binary then comes down (section 4,
     "Weekly check and suspension").
+
+    Amended on 2026-12-23. The owner decided that the 24 hours are 24
+    hours of failed checks of that version, one after the other. This
+    replaces "after its issue opens". An issue can stay open for days for
+    another reason, and a version could then come down after one short
+    fault. Section 4 says how the hours are counted.
 
 Later on 2026-12-20 the owner decided four more points:
 
