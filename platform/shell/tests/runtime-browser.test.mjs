@@ -350,17 +350,17 @@ test('opening Settings sends no request, on a first visit, with Linux saved and 
 });
 
 test('a double click or double tap on Show details changes nothing else', {skip}, async t => {
-  const browserPage = await keepPage(t);
+  const browserPage = await keepPage(t, KEEP_OFF);
   const url = browserPage.url();
   const phone = await browserPage.context().browser().newContext({viewport: {width: 390, height: 780}, hasTouch: true, isMobile: true});
   const touch = await phone.newPage();
   await touch.goto(url);
-  await touch.evaluate(() => localStorage.setItem('fake-runtime-mode', 'keep'));
+  await touch.evaluate(off => { localStorage.setItem('fake-runtime-mode', 'keep'); localStorage.setItem('fake-keep-state', off); }, KEEP_OFF['fake-keep-state']);
   const same = async (page, when) => {
     await page.waitForFunction(() => !document.querySelector('#runtime-status').hasAttribute('data-settling'));
     await page.waitForTimeout(150);
     assert.deepEqual(await page.evaluate(() => [document.querySelector('#runtime-keep').checked,
-      document.querySelector('#runtime-sources-line').open, document.querySelector('#app-status-dialog').open]), [true, false, true], when);
+      document.querySelector('#runtime-sources-line').open, document.querySelector('#app-status-dialog').open]), [false, false, true], when);
     assert.deepEqual((await frameCalls(page)).filter(({cmd}) => ['save', 'keep', 'remove'].includes(cmd)), [], when);
   };
   const middle = async page => {
@@ -399,7 +399,7 @@ test('a double click or double tap on Show details changes nothing else', {skip}
   }
   // One click on the checkbox still works, by its words too.
   await browserPage.click('.runtime-keep');
-  await browserPage.waitForFunction(() => JSON.parse(localStorage.getItem('fake-keep-state'))?.keep === false);
+  await browserPage.waitForFunction(() => JSON.parse(localStorage.getItem('fake-keep-state'))?.keep === true);
 });
 
 test('the focus stays in Settings when a save carries on while it is on Show details', {skip}, async t => {
@@ -888,16 +888,19 @@ async function keepPage(t, setup = {}) {
   await page.goto(url + '?keep');
   return page;
 }
+// A learner who turned keeping off at an earlier visit: only then is there a box for it.
+const KEEP_OFF = {'fake-keep-state': JSON.stringify({keep: false})};
+// The course saved v0.0.0 for its learner, and has moved on to v0.0.1.
+const EARLIER = {'runtime-test:runtime:saved': JSON.stringify({version: 'v0.0.0', label: 'runtime-demo v0.0.0'})};
 const frameCalls = async page => (await runtimeFrame(page)).evaluate(() => calls);
 const offerText = page => page.textContent('.runtime-offer');
 
-test('keep as you go in Settings: the keep checkbox, what is kept, core first, an add-on and other versions', {skip}, async t => {
-  const page = await keepPage(t);
+test('keep as you go in Settings: what is kept, core first, an add-on and an older version that was saved', {skip}, async t => {
+  const page = await keepPage(t, EARLIER);
   assert.match(await build(page), /ran: \.\/program/);
   await openSettings(page);
   await page.waitForSelector('#runtime-keep-rows:not([hidden])');
-  assert.equal(await page.isChecked('#runtime-keep'), true, 'on by default');
-  assert.equal(await page.textContent('#runtime-keep-rows label'), '\nKeep Linux files from my visits');
+  assert.equal(await page.isHidden('.runtime-keep'), true, 'files are kept without a question');
   assert.equal(await page.textContent('#runtime-kept'),
     'Linux files kept from your visits: 30 MB. They let Linux start without downloading again.');
   assert.equal(await page.textContent('#runtime-size'), 'About 70 MB more to save.');
@@ -938,20 +941,6 @@ test('keep as you go in Settings: the keep checkbox, what is kept, core first, a
   assert.deepEqual(await page.locator('#runtime-other-list > li > span').allTextContents(),
     ['Linux v0.0.0: 50 MB. This course does not use it. Other courses on this site may. '], 'another runtime\'s cache is not listed');
 
-  // Turning keeping off, from the click; what is kept stays.
-  const settled = () => page.waitForFunction(() => {
-    const box = document.querySelector('#runtime-keep');
-    return !box.disabled && box.getAttribute('aria-disabled') === null;
-  });
-  await page.click('#runtime-keep');
-  await settled();
-  assert.match(await page.textContent('#runtime-kept'), /Nothing more is kept/);
-  assert.equal(await page.isChecked('#runtime-keep'), false);
-  await page.click('#runtime-keep');
-  await settled();
-  assert.doesNotMatch(await page.textContent('#runtime-kept'), /Nothing more/);
-  assert.deepEqual((await frameCalls(page)).filter(call => call.cmd === 'keep').map(call => call.args), [{on: false}, {on: true}]);
-
   // The fake runtime holds each save until the test has seen what the panel says.
   await page.evaluate(() => localStorage.setItem('fake-hold', 'save-files'));
   const letGo = async () => {
@@ -984,14 +973,103 @@ test('keep as you go in Settings: the keep checkbox, what is kept, core first, a
     'the closed line still says so');
   assert.equal(await page.locator('#runtime-set-list a').count(), 1, 'a saved add-on keeps its source link');
   assert.deepEqual((await frameCalls(page)).filter(call => call.cmd === 'save').at(-1).args, {sets: ['gdb']});
+});
 
-  // Another version's files, after a question.
+test('a learner who saved an older version can still remove it by hand, after a question', {skip}, async t => {
+  const page = await keepPage(t, EARLIER);
+  await openSettings(page);
+  await page.waitForSelector('#runtime-others:not([hidden])');
   await page.click('[data-other-remove="v0.0.0"]');
   assert.match(await page.textContent('#runtime-other-list'), /Remove Linux v0\.0\.0 from this device\? Other courses/);
   await page.click('#runtime-other-list [data-confirm]');
   await page.waitForFunction(() => /v0\.0\.0 was removed/.test(document.querySelector('#runtime-offline-status').textContent));
   assert.equal(await page.isHidden('#runtime-others'), true);
   assert.deepEqual((await frameCalls(page)).filter(call => call.cmd === 'remove').map(call => call.args), [{version: 'v0.0.0'}]);
+});
+
+test('the box for keeping files shows only to a learner who turned it off, and stays until Settings closes', {skip}, async t => {
+  const page = await keepPage(t, KEEP_OFF);
+  await openSettings(page);
+  await page.waitForSelector('.runtime-keep:visible');
+  assert.equal(await page.isChecked('#runtime-keep'), false);
+  assert.match(await page.textContent('#runtime-kept'), /Nothing more is kept/);
+  await page.click('.runtime-keep');
+  await page.waitForFunction(() => !/Nothing more/.test(document.querySelector('#runtime-kept').textContent) && !document.querySelector('#runtime-keep').disabled);
+  assert.equal(await page.isChecked('#runtime-keep'), true);
+  assert.equal(await page.isVisible('.runtime-keep'), true, 'it does not go from under the finger');
+  assert.deepEqual((await frameCalls(page)).filter(call => call.cmd === 'keep').map(call => call.args), [{on: true}]);
+  await page.click('#app-status-close');
+  await openSettings(page);
+  await page.waitForSelector('#app-status-dialog section:not([data-settling]) #runtime-kept:visible');
+  assert.equal(await page.isHidden('.runtime-keep'), true);
+});
+
+test('files of an older version go by themselves once a program has run, and only those', {skip}, async t => {
+  const page = await keepPage(t);
+  const site = new URL('/', page.url()).href;
+  const names = {older: `runtime ${site}runtime-demo/v0.0.0/`, own: `runtime ${site}runtime-demo/v0.0.1/`, other: `runtime ${site}runtime-other/v1.0.0/`};
+  const fill = () => page.evaluate(async list => { for (const name of list) await (await caches.open(name)).put('/x', new Response('x')); }, Object.values(names));
+  const left = () => page.evaluate(() => caches.keys().then(list => list.sort()));
+  const tidy = () => page.evaluate(() => runtimeTest.offline.tidy());
+  await fill();
+  await openSettings(page);
+  await page.waitForSelector('#app-status-dialog section:not([data-settling]) #runtime-sources-line');
+  assert.equal(await page.isHidden('#runtime-others'), true, 'Settings does not ask the learner to tidy up');
+  assert.deepEqual(await left(), Object.values(names).sort(), 'looking removes nothing');
+  await page.click('#app-status-close');
+  assert.deepEqual(await tidy(), ['v0.0.0']);
+  assert.deepEqual(await left(), [names.own, names.other].sort(), 'not this version, nor another runtime');
+  assert.deepEqual(await tidy(), [], 'nothing more to remove');
+  // Saved by a course on this site, or being saved: it stays.
+  for (const key of ['runtime-test:runtime:saved', 'another-course:runtime:saved', 'another-course:runtime:saving']) {
+    await fill();
+    await page.evaluate(name => localStorage.setItem(name, JSON.stringify({version: 'v0.0.0'})), key);
+    assert.deepEqual(await tidy(), [], key);
+    assert.equal((await left()).includes(names.older), true, key);
+    await page.evaluate(name => localStorage.removeItem(name), key);
+  }
+  // The runtime's own mark of a save, also of a paused one, with no course's record: it stays, and Settings shows it.
+  await fill();
+  await page.evaluate(async name => { await (await caches.open(name)).put(name.slice(8) + 'offline-manifest.json?consent', new Response('{}')); }, names.older);
+  assert.deepEqual(await tidy(), []);
+  assert.equal((await left()).includes(names.older), true);
+  await page.evaluate(() => runtimeTest.offline.refresh());
+  await openSettings(page);
+  await page.waitForSelector('#runtime-others:not([hidden])');
+  await page.click('#app-status-close');
+  await page.evaluate(name => caches.delete(name), names.older);
+  await fill();
+  // A record that cannot be read: nothing goes on a guess.
+  await page.evaluate(() => localStorage.setItem('another-course:runtime:saved', '{'));
+  assert.deepEqual(await tidy(), []);
+  await page.evaluate(() => localStorage.removeItem('another-course:runtime:saved'));
+  // The course calls built() after a program has run.
+  await page.evaluate(() => runtimeTest.offline.built());
+  assert.equal((await left()).includes(names.older), false);
+});
+
+test('an older version that the learner saved goes once the new one is saved', {skip}, async t => {
+  const page = await keepPage(t, EARLIER);
+  const older = new URL('/runtime-demo/v0.0.0/', page.url()).href;
+  await page.evaluate(async name => { await (await caches.open(name)).put('/x', new Response('x'));
+    await (await caches.open(name)).put(name.slice(8) + 'offline-manifest.json?consent', new Response('{}')); }, 'runtime ' + older);
+  await openSettings(page);
+  await page.waitForSelector('#runtime-others:not([hidden])');
+  await page.waitForFunction(() => !document.querySelector('#runtime-save').disabled);
+  await page.click('#runtime-save');
+  await panelStatus(page, /every file was checked/);
+  await page.waitForFunction(async name => !await caches.has(name), 'runtime ' + older);
+  await page.waitForSelector('#runtime-others', {state: 'hidden'});
+});
+
+test('a course whose lessons need no add-on does not name them', {skip}, async t => {
+  const page = await keepPage(t, {'test-no-addons': '1'});
+  await openSettings(page);
+  await page.waitForFunction(() => !document.querySelector('#runtime-save').disabled);
+  assert.deepEqual([await page.isHidden('#runtime-sets'), await page.textContent('#runtime-sets-left')], [true, '']);
+  await page.click('#runtime-save');
+  await panelStatus(page, /every file was checked/);
+  assert.deepEqual((await frameCalls(page)).filter(call => call.cmd === 'save').map(call => call.args), [{sets: []}]);
 });
 
 test('Remove stops a running Linux first, removes the course copy too, and the next build starts again', {skip}, async t => {
@@ -1523,7 +1601,7 @@ test('a click on Save while this tab looks for a save to carry on is not taken f
 });
 
 test('an older version’s row links its own source and notices, and each add-on its button’s size', {skip}, async t => {
-  const page = await keepPage(t);
+  const page = await keepPage(t, EARLIER);
   await openSettings(page);
   await page.waitForSelector('#app-status-dialog section:not([data-settling]) #runtime-sources-line');
   const links = () => page.locator('.runtime-other-links a').evaluateAll(nodes => nodes.filter(node => node.checkVisibility())
@@ -1541,7 +1619,7 @@ test('an older version’s row links its own source and notices, and each add-on
 });
 
 test('an older copy that the runtime cannot size shows its size from its own manifest, and never a guess', {skip}, async t => {
-  const page = await keepPage(t, {'fake-keep-state': JSON.stringify({others: 'unsized'})});
+  const page = await keepPage(t, {...EARLIER, 'fake-keep-state': JSON.stringify({others: 'unsized'})});
   await openSettings(page);
   const line = async files => {
     const old = new URL('../v0.0.0/', (await runtimeFrame(page)).url()).href;
@@ -1564,7 +1642,7 @@ test('an older copy that the runtime cannot size shows its size from its own man
 });
 
 test('the focus stays in Settings through every action, and the wording follows what is here', {skip}, async t => {
-  const page = await keepPage(t);
+  const page = await keepPage(t, {...KEEP_OFF, ...EARLIER});
   await openSettings(page);
   await page.waitForFunction(() => !document.querySelector('#runtime-save').disabled);
   const focus = () => page.evaluate(() => { const node = document.activeElement;
@@ -1574,7 +1652,12 @@ test('the focus stays in Settings through every action, and the wording follows 
   await press('#runtime-keep');
   await idle();
   assert.equal(await focus(), 'runtime-keep');
-  assert.equal(await page.isChecked('#runtime-keep'), false);
+  assert.equal(await page.isChecked('#runtime-keep'), true);
+
+  await press('[data-other-remove]');
+  await page.keyboard.press('Enter');
+  await panelStatus(page, /v0\.0\.0 was removed/);
+  assert.equal(await focus(), 'runtime-offline-status');
 
   // Something may be wrong with the files: now the check is offered.
   assert.equal(await page.isHidden('#runtime-verify'), true);
@@ -1598,10 +1681,6 @@ test('the focus stays in Settings through every action, and the wording follows 
   await press('[data-set-save=gdb]');
   await page.waitForFunction(() => /: saved\./.test(document.querySelector('#runtime-set-list').textContent));
   assert.equal(await focus(), 'gdb');
-  await press('[data-other-remove]');
-  await page.keyboard.press('Enter');
-  await panelStatus(page, /v0\.0\.0 was removed/);
-  assert.equal(await focus(), 'runtime-offline-status');
   await page.evaluate(() => { runtimeTest.courseRemoveFails = true; });
   await press('#runtime-remove');
   assert.match(await page.textContent('#runtime-remove-question'), /^Remove the saved copy of .* Linux stops first if it is running\./);
@@ -1612,7 +1691,7 @@ test('the focus stays in Settings through every action, and the wording follows 
 });
 
 test('a focused control that goes away leaves the focus on the status line', {skip}, async t => {
-  const page = await keepPage(t, {'test-wait': '1'});
+  const page = await keepPage(t, {'test-wait': '1', ...KEEP_OFF});
   await openSettings(page);
   await page.waitForFunction(() => !document.querySelector('#runtime-save').disabled);
   await page.evaluate(() => localStorage.setItem('fake-hang', 'usage'));

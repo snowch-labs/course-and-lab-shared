@@ -9,6 +9,7 @@ import {mountHeaderControls} from './header-controls.mjs';
 import {mountSettingsChoice} from './settings-choice.mjs';
 import {mountSlowBuildOffer} from './slow-build-offer.mjs';
 import {mountManuals} from './manuals.mjs';
+import {mountCourseReset} from './course-reset.mjs';
 
 // Browser storage may be blocked, and then even naming it throws.
 const kept = name => { try { return localStorage.getItem(name); } catch { return null; } };
@@ -105,6 +106,7 @@ offline = runtimeTest.offline = mountRuntimeOffline({
   stop: () => runner.release(),
   offerAfter: '#build-status',
   exportsWork: Boolean(kept('test-exports')),
+  addons: !kept('test-no-addons'),
   // The course's own offline copy: 5 MB still missing.
   course: {
     missingBytes: () => runtimeTest.courseMissing,
@@ -144,11 +146,15 @@ if (location.search.includes('compiler')) {
   };
   runtimeTest.compiler = mountSettingsChoice({id: 'compiler', label: 'Compiler', value: chosen(), onChange: choose,
     options: [
-      {value: 'gcc', label: 'GCC', description: 'The usual choice. Gives more warnings.'},
-      {value: 'tinycc', label: 'TinyCC', description: 'Faster builds, fewer warnings.'},
+      {value: 'gcc', label: 'GCC', description: 'The usual choice. Points out more mistakes in your code.'},
+      {value: 'tinycc', label: 'TinyCC', description: 'Builds faster. Points out fewer mistakes.'},
     ],
     note: 'GCC 12.2 and TinyCC run on Linux in this browser. A lesson that needs GCC uses GCC.'});
   runtimeTest.slow = mountSlowBuildOffer({appId: 'runtime-test', after: () => document.querySelector('#build-output'),
     available: () => chosen() === 'gcc' && !runtimeTest.needsGcc,
     onSwitch: () => { if (choose('tinycc') === false) return false; runtimeTest.compiler.set('tinycc'); }});
 }
+
+// Start the course again. A lesson's record is work, unless it is only the mark of a restart.
+runtimeTest.reset = mountCourseReset({appId: 'runtime-test', name: 'Demo Course', home: new URL('./', location.href).href,
+  isWork: (key, value) => key.startsWith('runtime-test:lesson:') && value !== 'again', mark: key => key.endsWith(':plain') ? null : 'again'});

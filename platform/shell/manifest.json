@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "47c36ae93854167a00f101788ebbdee1854e9e3229ecaff6edd1eda82a007d2a",
+      "sha256": "63c7c7fb801e2627273551e82f822a51c1dfc59769a7f1df67a9c69566989392",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -111,7 +111,7 @@
     "package.json": {
       "kind": "new",
       "source": null,
-      "sha256": "3f1aafbc711ed64b76621f1814aa02e994e4d62182a3d191627c111b269e8d96",
+      "sha256": "2f62c828f16777c5f75da2020ce49d4b05cb352cfc0b61e4404cf8d889169c39",
       "how": "Package metadata for @lab-platform/shell 0.1.0; no dependencies."
     },
     "presets/cuda-python-lab.mjs": {
@@ -129,7 +129,7 @@
     "src/app-status.css": {
       "kind": "extracted",
       "source": "src/app-status.css",
-      "sha256": "d1672ac66f16edc846707ddcfea767ec8dbb50ec1b64db1c84300dbffd3a775d",
+      "sha256": "1d8632446fb59d9162129f9ea4ebac8c5271213ca9f34404434d5840d224ff5a",
       "sourceSha256": "f7cb1f9dc5b33bda9f4cdb48464fb3d23921838cfe9a3f79a0f03b63d2925386",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -197,6 +197,12 @@
       "source": null,
       "sha256": "4027a5598aed84980fa7fa47263224014c3e076ee19aa047f3e6ff636ce68f11",
       "how": "NEW: defineShell() builds the per-section configuration from appId and appName; storageNames() lists every storage, cache, event and global name a configuration uses."
+    },
+    "src/course-reset.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "639c93880ccd31b94b1d6d38ba849af22fa27b132d0a1723426c2849dbcef311",
+      "how": "NEW: Start the course again in the Settings panel, with a question before and Undo after."
     },
     "src/editor.css": {
       "kind": "new",
@@ -315,7 +321,7 @@
     "src/runtime-offline.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "f101eb682233b47fb04ded05ab41ebbdc417e3d4857a8c8154a9b6944dd10ba7",
+      "sha256": "02bbd6651050d7070656795b4f90128dacff5119b0e42073c63e74610bf78d23",
       "how": "NEW: the pinned runtime’s section in App status: save through the frame with header progress, check, remove after a warning, source items beside Save, status warnings."
     },
     "src/runtime-recovery.css": {
@@ -354,7 +360,7 @@
     "src/slow-build-offer.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "fe4d7c809fa94fba8e357ac9f954a6d00c1c8d18df0a14bef6290e3e154b17a9",
+      "sha256": "a5d010b0672b1af723001eaeed636e9c99aa44a851562771e6d681bc372fead0",
       "how": "NEW: after slow builds in a row, one offer to switch to a faster compiler."
     },
     "src/terminal.css": {
@@ -390,6 +396,12 @@
       "sha256": "e4e0efcefeb6b821252e16afe6d2fcfa2cb7ba9ad706966780884267ad40e91a",
       "how": "NEW: configuration-isolation tests."
     },
+    "tests/course-reset.test.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "3e224e83a01ff9c6dc848dcd91d52ab814961a1f957075d94d40f3a9087d4389",
+      "how": "NEW: browser journeys for Start the course again, on the runtime fixture."
+    },
     "tests/fixtures/runtime-real/index.html": {
       "kind": "new",
       "source": null,
@@ -423,7 +435,7 @@
     "tests/fixtures/runtime/page.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "9129d1471e2ba14f9afcfefcc158de845ed78cbb4bd10491f8623fca33d91c3f",
+      "sha256": "d2683ad55a5c138757878a01589ca9e420043ab26ba3fd66d88b667d3eab165d",
       "how": "NEW: test course wiring for the runtime frame."
     },
     "tests/fixtures/runtime/runtime-demo/v0.0.1/frame.html": {
@@ -513,7 +525,7 @@
     "tests/runtime-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "24e736d3dad82c199041e57db741f5c9f795ecb81c2fd5e0066e20a9a74e6215",
+      "sha256": "f6d75891d652d0c8e14108b4efa7f32d6806f24850b2681c0c757ed7863d3e9c",
       "how": "NEW: browser journeys for a two-lesson course on a fake runtime frame."
     },
     "tests/runtime-frame.test.mjs": {
@@ -531,7 +543,7 @@
     "tests/settings.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "6ab086d22319e7ed64e0d4a7b42282745a18b22f28fe867e4fd0daf984ff2ea5",
+      "sha256": "b66ea8738426bfbf0e49dc31f624bb44368d4bc018994679673ba9f917e81924",
       "how": "NEW: the Settings control and its panel on the runtime fixture: theme choices and what they store, badge and name, a course row, unmigrated courses, widths, and the runner panel focus."
     }
   }

@@ -308,7 +308,7 @@ test('a course adds a choice of its own: labelled, described, kept by the course
   const radio = name => group.getByRole('radio', {name, exact: true});
   assert.equal(await group.getByRole('radio').count(), 2);
   assert.equal(await radio('GCC').isChecked(), true);
-  assert.equal(await radio('TinyCC').evaluate(node => document.getElementById(node.getAttribute('aria-describedby')).textContent), 'Faster builds, fewer warnings.');
+  assert.equal(await radio('TinyCC').evaluate(node => document.getElementById(node.getAttribute('aria-describedby')).textContent), 'Builds faster. Points out fewer mistakes.');
   await radio('TinyCC').click();
   assert.equal((await stored(page, 'runtime-test:compiler'))[0], 'tinycc');
   assert.equal((await theme(page)).choice, 'device', 'the theme is another group');
@@ -361,7 +361,7 @@ test('three slow builds in a row bring one offer under Output, and the focus sta
   assert.deepEqual(await built(page, NaN, undefined, 8000, 8000), [false, false, false, true], 'a build without a time is not counted');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'source');
   assert.equal(await page.evaluate(() => document.querySelector('#build-output').nextElementSibling.matches('.slow-build-offer')), true);
-  assert.equal(await offer(page).getByRole('status').textContent(), 'Builds are slow on this device. Switch to the faster compiler? It gives fewer warnings.');
+  assert.equal(await offer(page).getByRole('status').textContent(), 'Builds are slow on this device. Switch to the faster compiler? It points out fewer mistakes in your code.');
   assert.deepEqual(await built(page, 9000, 9000), [false, false], 'one notice, not three');
   assert.equal(await offer(page).count(), 1);
   // Switch: the choice is made, Settings shows it, and the notice says where.

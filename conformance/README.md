@@ -156,6 +156,8 @@ guidance at the time. Changes from the audit:
   five lines of output and the field, the output is as tall as its text, so
   that the question stays in view. A course without Export work says that all
   work goes when the site's data is cleared, not only unexported work.
+- OU-17 was reworded on 2026-12-23. Settings show no box for keeping files and
+  no files of an older version that were only kept: those go by themselves.
 
 ## What the check does
 

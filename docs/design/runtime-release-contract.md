@@ -699,7 +699,8 @@ The save follows these rules:
 1. The runtime's worker may keep, without asking, each file that a
    start in the frame has fetched, once it passes the check in rule 2.
    This is keeping. Keeping downloads nothing else, except the files in
-   rule 9. The learner can turn keeping off. It is on until they do. Any
+   rule 9. A learner who turned keeping off keeps that choice, and can turn it
+   on again (decision 46, note of 2026-12-23). Any
    other download for offline use starts only on the learner's explicit
    request: a yes to the course's offer, or the save button in its
    settings. This is saving. Nothing saves the runtime in advance
@@ -751,8 +752,11 @@ The save follows these rules:
     learner says yes to the update. The course offers the update after a
     successful build, until the learner answers. "Not now" ends the
     offer for that version. If a yes could not be carried out, the
-    course may offer again. The old version's files stay until the
-    learner removes them, because other courses may use them.
+    course may offer again. A saved copy of the old version stays
+    until the learner saves the new one or removes the old one, and as long
+    as another course on the site counts on it. Files of the old version
+    that were only kept go once a program has run with the new version
+    (decision 46, note of 2026-12-23).
 
 A course starts the runtime through the frame. Only a start in the frame
 reaches the runtime's worker: a page that imports the runtime directly
@@ -790,8 +794,10 @@ retired version.
 The block, and every hash check before a start, are choices of the
 project's own frame and worker, which are MIT files and not part of any
 covered work. They decide only what the project's page starts. They
-never delete or alter the saved files. Removal happens only on the
-learner's request. A recipient may run, study, modify and relink the
+never delete or alter the saved files. A saved copy is removed only when
+the learner asks, or saves a newer version. A course may remove an older
+version's files that were only kept from visits (decision 46, note of
+2026-12-23). A recipient may run, study, modify and relink the
 covered works by other means, from their own origin or from the offline
 archive (section 2), as for a modified snapshot.
 
@@ -1903,6 +1909,15 @@ Later on 2026-12-21 the owner decided:
     of the new one. A course may still make the offer for a runtime that does
     not keep its files. The automated licensing review of C Foundry on the
     same day found that no licence asks for the offer.
+
+    Note, 2026-12-23: the owner changed two parts of what Settings shows.
+    Files are kept without a checkbox. The checkbox shows only to a learner
+    who turned keeping off before, so that the learner can turn it on again.
+    Files of an older version that were only kept are removed by the course
+    once a program has run with the version it pins now, or once the learner
+    has saved that version. A copy that the learner saved, whole or paused,
+    stays until the new version is saved, or the learner removes it. A copy that
+    another course on the site still counts on stays as well.
 
 47. The source block is one line, closed by default (section 5, "Its
     own HTML"). Decided by the owner on 2026-12-21. It passed its
