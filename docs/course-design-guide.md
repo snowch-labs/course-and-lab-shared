@@ -100,6 +100,25 @@ completable and that the destination teaches the material with the necessary
 context and evidence. If no destination exists, identify the curriculum gap
 rather than silently discarding the content.
 
+**Every sentence earns its place**
+
+The owner approved these rules on 2026-12-23.
+
+- Ask of each sentence: what does the learner do, notice or understand now
+  because of this sentence? If the answer is nothing, delete the sentence.
+- Names, versions, settings and full forms of abbreviations wait until the
+  learner needs them. Then a few words are enough.
+- Do not mention a choice in Settings inside a lesson, unless the lesson is
+  about this choice or the learner is stuck without it.
+- A review of a lesson lists the sentences that fail this test. "None" is an
+  answer. Silence is not.
+
+Source, licence and safety notes stay.
+
+**Example.** The first lesson of a C course said: "This page builds with GCC,
+short for GNU Compiler Collection, unless you choose TinyCC in Settings." The
+learner does nothing with that sentence there, so it goes.
+
 ### Keep the learner tax of each lesson low
 
 **Learner tax** is everything a lesson asks the learner to hold in mind

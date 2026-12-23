@@ -64,6 +64,10 @@ even when several perspectives explain it.
   focus, keyboard and touch access, small screens and error recovery.
   Follow the [rendered review checks](course-design-guide.md#review-and-verification).
 
+For each lesson, list the sentences that fail
+[Every sentence earns its place](course-design-guide.md#teach-specialist-concepts-and-tools-at-the-point-of-need),
+in the way its last point says.
+
 A reviewer predicting confusion is making a hypothesis. Label it separately
 from a learner's observed behaviour or words.
 

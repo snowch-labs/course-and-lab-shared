@@ -65,7 +65,11 @@ Then each of 373 sentences was changed on its own. Half of the sentences asked
 for 13 answers or fewer, three quarters for 14 or fewer, and the most was 25, for
 a sentence in the feedback to a question.
 
-**Seven rules are asked for every sentence:** CDG-108, CDG-110, CDG-117 to 120
+All of these numbers are from before CDG-159, "Every sentence earns its place",
+which the owner approved later that day. It asks for one answer more for each
+lesson with a changed sentence, and one more for a new lesson.
+
+**Seven rules were asked for every sentence:** CDG-108, CDG-110, CDG-117 to 120
 and CDG-122. There were nine. The owner made CDG-121 a part of CDG-120, because
 both are about evidence, and dropped CDG-109, which CDG-122 nearly covers. Each
 number above was two higher before, except for the program. A reviewer can often
