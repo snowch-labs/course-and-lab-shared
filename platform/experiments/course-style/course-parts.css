@@ -76,7 +76,11 @@ a.button{display:inline-flex;align-items:center;justify-content:center;font-weig
 .home-meter{height:.5rem;border-radius:1rem;background:var(--soft);overflow:hidden;margin:.5rem 0 .2rem;max-width:22rem}
 .home-meter span{display:block;height:100%;width:0;background:var(--done)}
 .home-chapters{display:grid;gap:1.25rem}
-@media(min-width:40rem){.home-chapters{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+/* Two columns: 1 and 3 on the left, 2 and 4 on the right, each card straight under the one
+   above it. Floats, because no card then starts higher than the one before it. */
+@media(min-width:40rem){.home-chapters{display:flow-root}
+.home-chapters>*{float:left;clear:left;width:calc(50% - .625rem);margin-bottom:1.25rem}
+.home-chapters>:nth-child(even){float:right;clear:right}}
 .home-chapter h3{font-size:1.15rem;margin:0}
 .home-chapter h3 a{display:inline-flex;align-items:center;min-height:44px}
 .home-chapter>p:not(.home-label){margin:0 0 .6rem;color:var(--muted);font-size:.95rem}

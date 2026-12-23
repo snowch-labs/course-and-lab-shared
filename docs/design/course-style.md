@@ -69,6 +69,8 @@ fault can be traced to the style or to the script, not to both.
 | Previous and next | Two lines | One line, "Next: 1.3 …" | RV | It reads as one sentence, also aloud. |
 | **Home** | | | | |
 | Contents | Cards, two columns on a tablet | Full-width rows | C (decided) | The whole course fits in fewer screens. |
+| Place of the cards | In rows, with a gap under a short card | | Each card straight under the one above | A long chapter leaves no large empty space. See below. |
+| Number of lessons | "12 short lessons so far" | None | Both: "10 short lessons and 2 tasks so far" | It says how long the course is. The build counts, so it stays right. |
 | Chapter title | Plain text | Underlined link | RV | The learner can see that it opens. |
 | Lesson descriptions | No | Yes | C | They make the list twice as long. The chapter page has them. |
 | Optional pages of a chapter | None | Under each chapter | On the chapter page | The home page shows the main way through. |
@@ -97,7 +99,7 @@ fault can be traced to the style or to the script, not to both.
 | Height of the editor | The learner can drag it | As tall as the program | RV | Nothing is hidden, and there is no small corner to drag. |
 | Output inside a choice | In a box, on its own lines | Plain | C | Line breaks are part of the answer. |
 | Choices | Text at the top | Text in the middle | C | With two or more lines the circle stays at the first. |
-| Letters A, B, C | In some lessons | Yes | Where the answer names a letter | A letter that nothing uses is noise. |
+| Letters A, B, C | In every choice but one, lesson 1.2 | Yes, in a column of their own | RV, in every choice | The row of the closed step says "Your guess: A", so the learner must find A in the list. |
 | Line asked about | Named in the question | Also shown | RV, when the question is about one line | The learner need not scroll back. |
 | Wanted result of a fix | In the sentence | A list | A block for output (CDG-137), a list for values | It can be compared with Output line by line. |
 | Answer to a guess | First words on their own line | In the text | C | "Yes" or "No" is seen first. |
@@ -105,7 +107,18 @@ fault can be traced to the style or to the script, not to both.
 | Main colour on "Skip the guess" | No | Yes | C | The guess is the main thing to do. |
 | "Source and licences" beside Run | Soon | Soon | Both | Already decided. |
 
-The pictures show C Foundry 1.2 with a wanted-output block that its live page does not have yet.
+The pictures show C Foundry 1.2 with letters and a wanted-output block, which its live page does not have.
+
+Lesson 1.2 of C Foundry saves the words Yes and No as the guess. Those saved values stay,
+so that a saved guess still fits. The page shows the letter that belongs to the value,
+also in the row of the closed step and in the answer.
+
+**The cards on a tablet.** Chapters 1 and 3 are on the left, 2 and 4 on the right, and each
+card is straight under the one above it. The page keeps the order 1, 2, 3, 4, so the Tab key
+and a screen reader go through them in that order. No card starts higher on the page than
+the chapter before it. A trial of 600 made-up courses, with 1 to 10 chapters of any length and
+three widths, found no exception. To keep that order, a gap stays when a short chapter follows
+a very long one. The style sheet does this alone, without a script.
 
 ## The check that keeps it so
 
