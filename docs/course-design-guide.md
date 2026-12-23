@@ -661,9 +661,9 @@ alternatives and accessible ways to explore meaningful relationships.
 2026-12-21 how a lesson that runs code asks its question and how it ends.
 On 2026-12-22, after using a lesson on a phone, the owner chose a form in
 four steps. One long page had made learners jump up and down between the
-question, the code and the result. The owner approved the wording of the
+question, the code and the result. On 2026-12-23 the owner approved the
 rules for the four steps, for repeating a lesson and for programs that ask
-for input with the pull request that added them.
+for input.
 
 - **Four steps.** The steps are: read the program and guess, run it, what
   happened, and fix a program and check it. One step is open. The others

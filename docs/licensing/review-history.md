@@ -2928,3 +2928,27 @@ The course check now accepts a link beside a Run button, or a header link, and
 refuses a page with neither. It cannot tell which Run button is the main one, so
 each course needs a browser test of its own. The header link stops passing when every course has
 moved it.
+
+## 2026-12-23 · When a passing fault takes a version down, and the archive of runtime-linux v0.2.0-rc.1
+
+**What changed.** The owner decided two points on 2026-12-23. No runtime
+file, source file, notice or release changes with this text.
+
+- **The 24 hours of a passing fault.** They are 24 hours of failed checks of
+  that version, one after the other, and no longer 24 hours after the issue
+  opens. Contract decision 36, sections 4 and 6, the delivery policy and the
+  [decisions](decisions.md#runtime-release-answers-of-2026-12-20) say so now. The text was written
+  from `tools/release/watch.py` on `main` of `runtime-linux` (`bc2b56c`) and
+  `runtime-riscv` (`1528b84`). They differ in one point, a long pause between
+  checks, and the contract names it. A definite failure still starts the
+  removal of a hosted version at once.
+- **The offline archive of runtime-linux v0.2.0-rc.1.** It may stay on its
+  release page after the hosted copy comes down, at the latest until
+  2027-01-20 ([decisions](decisions.md#the-offline-archive-of-runtime-linux-v020-rc1)).
+  Its source stays for good.
+
+**Licensing effect.** A passing fault can now take longer to bring a version
+down, because one passed check starts the count again. The archive is offered
+for some weeks more, with its complete source beside it on the same release.
+An independent look at this text is recorded in the pull request. It is
+careful reading, not a legal opinion.
