@@ -17,7 +17,7 @@
 // and needSet(), the add-on offer and offline guard (OU-18).
 
 import {sourceText} from './code-runner-host.mjs';
-import {blockedError, capabilities, plainError, within} from './runtime-frame.mjs';
+import {blockedError, capabilities, plainError, storageBlocked, within} from './runtime-frame.mjs';
 
 // A status note without its closing full stop, to sit inside a sentence.
 const sentence = note => String(note).trim().replace(/\.+$/, '');
@@ -32,6 +32,7 @@ export const defaultRuntimeText = {
   // Before the learner asks for this part, from what the page itself knows.
   canSave: 'You can save Linux on this device, to use it without a connection.',
   wasSaved: 'Linux was saved on this device.',
+  cannotSave: 'Your browser blocks storage for this site, so Linux cannot be saved.',
   look: 'Show details',
   lookSave: 'Show details and save',
   reading: 'Checking which Linux files are on this device…',
@@ -610,8 +611,9 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
       !(state.paused && unfinished().length);
     if (complete) state.paused = null;
     const was = !state.damaged && !state.bad && (complete || recall('saved')?.label === label);
-    write(look, was ? text.look : text.lookSave);
-    write(status, !asked ? (was ? text.wasSaved : state.damaged || state.bad ? text.saved.partial : text.canSave)
+    const closed = state.blocked || storageBlocked();
+    write(look, was || closed ? text.look : text.lookSave);
+    write(status, !asked ? (closed ? text.cannotSave : was ? text.wasSaved : state.damaged || state.bad ? text.saved.partial : text.canSave)
       : state.message ?? (state.read === 'reading' ? text.reading : !ready ? state.readError
       : state.blocked ? plainError('storage-blocked').message : state.paused ?? text.saved[state.saved]));
     if (!saving && asked) tell(status.textContent);
