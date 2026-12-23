@@ -150,6 +150,11 @@ async function newPage(browser) {
   page.on('pageerror', error => errors.push(String(error)));
   return {context, page, errors};
 }
+// Settings, and in it the part on Linux, which downloads nothing until asked.
+async function openSettings(page) {
+  await page.click('#app-status-open');
+  if (await page.isVisible('#runtime-look')) await page.click('#runtime-look');
+}
 const calls = page => page.evaluate(() => ({...realTest.calls}));
 const frames = page => page.locator('iframe.lab-runtime-frame').count();
 async function closeIntro(page) {
@@ -177,6 +182,22 @@ async function runnerButton(page, selector) {
 }
 async function waitFor(page, predicate, arg, timeout = 120_000) {
   await page.waitForFunction(predicate, arg, {timeout});
+}
+
+// How many files of this version the browser holds.
+const stored = page => page.evaluate(async version => {
+  const name = (await caches.keys()).find(key => key.startsWith('runtime http') && key.includes('/' + version + '/'));
+  return !name ? 0 : (await (await caches.open(name)).keys()).length;
+}, VERSION);
+// The worker of v0.2.0-rc.3 keeps the notices, and then the files of this visit,
+// only once Linux is quiet. Wait for that: it is no part of a save.
+async function visitKept(page) {
+  for (let last = -1; RELEASE.lateNotices;) {
+    const now = await stored(page);
+    if (now > 250 && now === last) break;
+    last = now;
+    await page.waitForTimeout(3000);
+  }
 }
 
 test(`the shell runs real runtime-linux ${VERSION} through its frame`, {skip, timeout: 3_600_000}, async t => {
@@ -271,21 +292,10 @@ test(`the shell runs real runtime-linux ${VERSION} through its frame`, {skip, ti
   report.restartAfterFree = {ms: result.ms, stopsBeforeRestart: freed.stop, starts: (await calls(page)).start};
   assert.equal(await frames(page), 1, 'still one frame');
 
-  const stored = () => page.evaluate(async () => {
-    const name = (await caches.keys()).find(key => key.startsWith('runtime http'));
-    return !name ? 0 : (await (await caches.open(name)).keys()).length;
-  });
-  // The worker of v0.2.0-rc.3 keeps the notices, and then the files of this
-  // visit, only once Linux is quiet. That is no part of the save, so it ends first.
-  for (let last = -1; RELEASE.lateNotices;) {
-    const now = await stored();
-    if (now > 250 && now === last) break;
-    last = now;
-    await page.waitForTimeout(3000);
-  }
+  await visitKept(page);
 
   // Save for offline use from Settings, with progress in the header.
-  await page.click('#app-status-open');
+  await openSettings(page);
   await waitFor(page, () => /not saved/.test(document.querySelector('#runtime-offline-status').textContent) &&
     !document.querySelector('#runtime-save').disabled, null);
   report.sizeShown = await page.textContent('#runtime-size');
@@ -309,9 +319,9 @@ test(`the shell runs real runtime-linux ${VERSION} through its frame`, {skip, ti
   await page.click('#runtime-pause');
   await waitFor(page, () => /^Saving is paused at/.test(document.querySelector('#runtime-offline-status').textContent) &&
     !document.querySelector('#runtime-save').disabled, null);
-  const atPause = await stored(), sent = state.runtimeBytes;
+  const atPause = await stored(page), sent = state.runtimeBytes;
   await page.waitForTimeout(3000);
-  assert.equal(await stored(), atPause, 'nothing more is stored');
+  assert.equal(await stored(page), atPause, 'nothing more is stored');
   assert.ok(atPause < Number(RELEASE.saveFiles.replace(',', '')), 'and the save was not over');
   // The worker's own update check may still ask for its small script.
   assert.ok(state.runtimeBytes - sent < 100_000, `${state.runtimeBytes - sent} bytes after the pause`);
@@ -365,7 +375,7 @@ test(`the shell runs real runtime-linux ${VERSION} through its frame`, {skip, ti
   assert.match(result.output, /This version of Linux was withdrawn, so it cannot start/);
   assert.doesNotMatch(result.output, /https?:|\.mjs|\.wasm/);
   assert.equal(await page.locator('#runtime-recovery-dialog[open]').count(), 0, 'no reload offer: a reload cannot help');
-  await page.click('#app-status-open');
+  await openSettings(page);
   await page.waitForSelector('#runtime-warning:not([hidden])');
   assert.match(await page.textContent('#runtime-warning'), /withdrawn: A licence problem was found\. It will not start\./);
   assert.equal(await page.isDisabled('#runtime-save'), true);
@@ -411,31 +421,33 @@ test(`the shell runs real runtime-linux ${VERSION} through its frame`, {skip, ti
 // the same sets, not with the whole version.
 // The frame's files, sizes and status: the shell asks for nothing more. On a
 // later visit the worker of v0.2.0-rc.2 fetches its notices for the first frame.
-test(`opening Settings before any start of ${VERSION} downloads no more than its list of files`,
+test(`opening Settings before any start of ${VERSION} downloads nothing, and its part on Linux no more than the list of files`,
   {skip: skip || (RELEASE.keeps ? false : 'this version does not keep files'), timeout: 120_000}, async t => {
   const {url, state} = await serve(t);
   const {page} = await newPage(await launch(t));
-  await page.goto(url);
-  await page.click('#app-status-open');
-  await waitFor(page, () => !document.querySelector('#runtime-save').disabled, null);
-  await new Promise(resolve => setTimeout(resolve, 3000));
   const visits = [];
-  const count = () => {
-    visits.push({requests: state.runtimeRequests, bytes: state.runtimeBytes, asked: state.asked.slice(0, 12)});
+  const count = when => {
+    visits.push({when, requests: state.runtimeRequests, bytes: state.runtimeBytes, asked: state.asked.slice(0, 12)});
     t.diagnostic(JSON.stringify(visits.at(-1)));
     Object.assign(state, {runtimeRequests: 0, runtimeBytes: 0, asked: []});
   };
-  count();
-  // Two later visits. The worker is there from the start now.
-  for (let visit = 0; visit < 2; visit++) {
-    await page.reload();
+  // Settings alone asks nothing. Its part on Linux does, once the learner opens
+  // it. On the two later visits the worker is there from the start.
+  for (let visit = 0; visit < 3; visit++) {
+    if (visit) await page.reload(); else await page.goto(url);
     await page.click('#app-status-open');
+    await new Promise(resolve => setTimeout(resolve, 3000));
+    count('Settings');
+    assert.equal(visits.pop().requests, 0, 'Settings alone');
+    await page.dblclick('#runtime-look', {delay: 60});
     await waitFor(page, () => !document.querySelector('#runtime-save').disabled, null);
-    await new Promise(resolve => setTimeout(resolve, 20_000));
-    count();
+    await new Promise(resolve => setTimeout(resolve, visit ? 20_000 : 3000));
+    count('details');
+    assert.equal(await page.isChecked('#runtime-keep'), true, 'a double click on the button changes nothing');
   }
+  // On some visits v0.2.0-rc.3 reads its list of files and the status twice.
   for (const {requests, bytes} of RELEASE.lateNotices ? visits : visits.slice(0, 1))
-    assert.ok(requests <= 8 && bytes < 400_000, `${requests} requests, ${bytes} bytes`);
+    assert.ok(requests <= 8 && bytes < 600_000, `${requests} requests, ${bytes} bytes`);
 });
 
 test(`an add-on of ${VERSION} downloads what its button says, also when the tab closes part way`,
@@ -446,7 +458,7 @@ test(`an add-on of ${VERSION} downloads what its button says, also when the tab 
   const browser = await launch(t);
   const device = await newPage(browser);
   await device.page.goto(url);
-  await device.page.click('#app-status-open');
+  await openSettings(device.page);
   const button = device.page.locator('[data-set-save=gdb]');
   await waitFor(device.page, () => document.querySelector('[data-set-save=gdb]')?.disabled === false, null);
   const row = await device.page.textContent('[data-set=gdb]');
@@ -463,7 +475,7 @@ test(`an add-on of ${VERSION} downloads what its button says, also when the tab 
   await waitFor(again, () => /"v0/.test(localStorage.getItem('runtime-real-test:runtime:saved')), null, 1_800_000);
   report.addon = {row, beforeClose: part, total: state.runtimeBytes - bytesBefore,
     held: await again.evaluate(async () => (await navigator.storage.estimate()).usage)};
-  await again.click('#app-status-open');
+  await openSettings(again);
   await waitFor(again, () => /: saved\./.test(document.querySelector('[data-set=gdb]')?.textContent), null);
   // A file under way when the tab closed is fetched again, so allow for it.
   assert.ok(report.addon.total / 1e6 <= shown(row) + 30, JSON.stringify(report.addon));
@@ -492,7 +504,7 @@ test(`a learner who saved ${OLD} moves to ${VERSION}`,
   });
   state.pin = OLD;
   await page.goto(url);
-  await page.click('#app-status-open');
+  await openSettings(page);
   await canSave();
   await page.click('#runtime-save');
   await waitFor(page, () => /every file was checked/.test(document.querySelector('#runtime-offline-status').textContent), null, 600_000);
@@ -502,7 +514,8 @@ test(`a learner who saved ${OLD} moves to ${VERSION}`,
   await page.reload();
   const built = await build(page);
   assert.equal(built.output.trim(), 'Hello, C!');
-  await page.click('#app-status-open');
+  await visitKept(page);
+  await openSettings(page);
   await page.waitForSelector('#runtime-others:not([hidden])');
   await canSave();
   await page.evaluate(() => { document.querySelector('#runtime-sources-line').open = true; });

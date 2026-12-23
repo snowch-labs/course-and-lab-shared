@@ -160,7 +160,9 @@ const opened = new WeakMap();
 // onEvent(listener) hears the frame's events ({event: 'crash', ...}) and the
 // shell's own {event: 'damaged'} when a reply says the saved copy is
 // damaged; it returns a function that stops listening. damaged stays true
-// from such a reply until a save completes. retry() gives ready, with a new
+// from such a reply until a save completes. entry is what the site last said
+// about this version, from a start or a status command, or null; a change
+// comes as {event: 'site'}. retry() gives ready, with a new
 // frame if the last one did not load or could not start Linux.
 export function openRuntimeFrame(runtimeUrl, options = {}) {
   const doc = options.document ?? globalThis.document;
@@ -172,6 +174,18 @@ export function openRuntimeFrame(runtimeUrl, options = {}) {
   const runtime = makeFrame(runtimeUrl, options);
   opened.set(doc, runtime);
   return runtime;
+}
+
+// That frame if the page has it already, or null. It loads nothing.
+export const openedRuntimeFrame = (doc = globalThis.document) => opened.get(doc) ?? null;
+
+// The entry of status.json that a start's verdict came from (judge() in the
+// runtime's frame.mjs), or null when the start did not learn one.
+export function entryOf(verdict) {
+  if (typeof verdict?.state !== 'string' || verdict.state === 'unknown') return null;
+  const {state, withdrawn = false, warn = false, notice = null, correction = null, source = null} = verdict;
+  return withdrawn ? {state, withdrawn, notice} : warn ? {state, reason: notice, correction, source}
+    : {state, superseded: state === 'retired'};
 }
 
 // another() opens the same runtime in a second hidden frame, only for a save,
@@ -205,6 +219,12 @@ function makeFrame(runtimeUrl, options) {
   // keeps a module that failed to load, so only a new frame can try again.
   let lost = false, stale = false;
   const emit = event => { for (const listener of [...listeners]) try { listener(event); } catch { /* A listener's own fault. */ } };
+  const withdrawn = {state: 'retired', withdrawn: true, notice: null};
+  const heard = entry => {
+    if (!entry || JSON.stringify(entry) === JSON.stringify(runtime.entry)) return;
+    runtime.entry = entry;
+    emit({event: 'site'});
+  };
   const connect = () => {
     frame?.remove();
     port?.close();
@@ -235,7 +255,12 @@ function makeFrame(runtimeUrl, options) {
         const channel = new MessageChannel();
         port = channel.port1;
         port.onmessage = ({data}) => {
-          if (data?.id === undefined && typeof data?.event === 'string') return emit(data);
+          if (data?.id === undefined && typeof data?.event === 'string') {
+            // Linux stopped by itself, unless a new start is already on its way.
+            if (data.event === 'crash' && data.code === 'withdrawn') heard(entryOf(data.detail) ?? withdrawn);
+            if (data.event === 'crash' && ![...replies.values()].some(({cmd}) => cmd === 'start')) runtime.inUse = false;
+            return emit(data);
+          }
           const waiting = replies.get(data?.id);
           if (!waiting) return;
           if (data.progress) return void waiting.progress?.(...data.progress);
@@ -260,6 +285,7 @@ function makeFrame(runtimeUrl, options) {
     get frame() { return frame; },
     get ready() { return ready; },
     damaged: false,
+    entry: null,
     isReady: false,
     // Linux was started in this frame, and since then neither stopped nor failed to start. A new frame in its
     // place (retry with force) would end that Linux.
@@ -294,10 +320,13 @@ function makeFrame(runtimeUrl, options) {
         });
         if (cmd === 'save' && result?.complete) runtime.damaged = false;
         if (cmd === 'stop' && start === starts) runtime.inUse = false;
+        if (cmd === 'start') heard(entryOf(result?.status));
+        if (cmd === 'status') heard(result?.entry);
         return result;
       } catch (error) {
         if (cmd === 'start' && start === starts) runtime.inUse = false;
         if (cmd === 'start' && ['failed', 'network'].includes(error.code)) stale = true;
+        if (error.code === 'withdrawn') heard(entryOf(error.detail) ?? withdrawn);
         if (error.code === 'damaged' && !runtime.damaged) {
           runtime.damaged = true;
           emit({event: 'damaged'});

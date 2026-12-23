@@ -393,6 +393,16 @@ Source and licences beside Run. An offer to save, where a course makes one, stay
 
 The offline copy part:
 
+- **The part on the runtime sends no request when Settings opens.** The owner
+  decided this on 2026-12-23. That part shows one line from what the page already
+  knows, the button "Show details and save", the line with the source items, and
+  what clearing the site's data removes. If a start found damaged files or a
+  withdrawn or suspended version, that part says the same as the lesson. A
+  course with its own offline copy still asks whether a newer version of its
+  pages is there, as [the offline design](offline-update-design.md) says. The
+  button loads the runtime's frame. Then the part
+  shows what is saved, the size and the save button. The frame has to be there
+  before the learner chooses Save, so the size alone would not be enough.
 - **Status:** one status line combining online freshness and offline
   availability, for example "Up to date online. Not saved for offline use."
   or "Up to date. Downloaded and ready to use offline.", with a tick only for

@@ -447,7 +447,8 @@ const createBackend = machineBackend(() => frameMachine(runtime, {
   build: (guest, request) => guest.run(buildScript(request), request.input),
 }));
 // The course supplies the release's size, report address and offline archive
-mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
+// for this version. The label names the version: a save is remembered by it.
+mountRuntimeOffline({runtime, label: 'Linux v0.2.0-rc.3', bytes, report, archive});
 ```
 
 - `readRuntimePin` accepts one runtime with a release tag, an `https` (or
@@ -473,7 +474,9 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   `frame.html` is missing, `ready` fails about 5 seconds later instead of
   waiting the full minute. `onEvent(listener)` receives the frame's events,
   which carry no `id`. `damaged` turns true when a reply reports the saved
-  copy as damaged, and turns false again once a save completes.
+  copy as damaged, and turns false again once a save completes. `entry` is
+  what the site last said about this version in a start or a `status` reply,
+  or null. A change of it comes as the event `site`.
 - A learner may stop while Linux starts and run again at once. v0.2.0-rc.1 and
   rc.2 cannot end a start, so the new run waits until the old one is over and
   stopped. The lesson and the panel say so (`stoppingText`), and the run's time
@@ -502,6 +505,17 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   offline archive (RRC-8), with the source files under "Complete corresponding
   source for exactly this version:" as the contract words it, the clearing-site-data statement (OU-10), Verify,
   and Remove with its warning that other courses will download Linux again.
+  This section sends no request when Settings opens. It then shows one line,
+  the button "Show details and save" (`#runtime-look`), or "Show details" after
+  an earlier save, the source items, and the statement on clearing site data. If
+  a start on this page found damaged files, or a version that is withdrawn or
+  suspended, the section says so before the button too. That button loads the
+  frame and shows the rest, after 0.7 seconds at the earliest, so that a double
+  tap changes nothing. A course's browser tests must press the button and wait
+  until Save is visible. A course with its own offline copy (`mountAppStatus`)
+  still asks its site for `release.json` when Settings opens. While a save
+  runs or is paused, the details show at once. The `refresh()` that the function
+  returns shows them too.
   One main button shows at a time: Save, Pause, Resume or Try again. While
   saving, one status line and the bar show the same count, and the header's
   Settings control shows busy. A visually hidden live region speaks at the
@@ -514,7 +528,7 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   The runtime has no command that stops a save. So the save runs in a second
   hidden frame of the same version (`another()` of `openRuntimeFrame`), and
   Pause closes that frame; Linux in the first one goes on. The second frame is
-  opened with the panel, before the click, because the runtime saves only just
+  opened with the details, before the click, because the runtime saves only just
   after a click that the frame has seen. With v0.2.0-rc.2 and nothing kept, the
   panel does not open it, because that version's worker then fetches 260
   files. The save then runs in the first frame, and Pause replaces that
