@@ -1200,7 +1200,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     const keptOnly = state.saved === 'none';
     await stopLinux(opened);
     await ask(opened, 'remove', {}, slowMs);
-    state.damaged = state.bad = false;
+    opened.damaged = state.damaged = state.bad = false;
     state.paused = null;
     state.again = [];
     remember('saving', null);

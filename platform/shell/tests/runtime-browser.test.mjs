@@ -691,6 +691,15 @@ test('failures reach the learner in plain words, with no addresses', {skip}, asy
       await page.waitForFunction(() => !document.querySelector('#runtime-save').hidden && !document.querySelector('[data-settling]'));
       assert.equal(await page.textContent('#runtime-offline-status'), damaged);
       assert.equal(await page.textContent('#runtime-save'), 'Save again to finish');
+      // Once they are removed, nothing is damaged any more, also when Settings opens again.
+      await page.click('#runtime-remove');
+      await page.click('#runtime-confirm-remove');
+      await panelStatus(page, /was removed/);
+      await page.click('#app-status-close');
+      await page.click('#app-status-open');
+      assert.deepEqual(await firstLook(page), ['You can save Linux on this device, to use it without a connection.', 'Show details and save', '']);
+      await page.click('#runtime-look');
+      await panelStatus(page, /^Linux is not saved on this device/);
       await page.keyboard.press('Escape');
       await page.evaluate(() => localStorage.removeItem('fake-runtime-saved'));
     }
