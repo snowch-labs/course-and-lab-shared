@@ -276,6 +276,8 @@ python3 /tmp/validate.py CONFORMANCE.json --rules /tmp/rules.json
 
 No course has an answer file yet. Adding one, and the CI step, is each
 course's own pull request.
+A [proposal](../docs/design/conformance-gate.md) says how each course's
+required check could demand the answers.
 
 ## Wording check
 
