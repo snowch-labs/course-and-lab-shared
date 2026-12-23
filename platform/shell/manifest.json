@@ -129,7 +129,7 @@
     "src/app-status.css": {
       "kind": "extracted",
       "source": "src/app-status.css",
-      "sha256": "9467985d0a7c032bb49d27ef9c98a2d122d637adb615aabcea922f0a5094c68d",
+      "sha256": "1d8632446fb59d9162129f9ea4ebac8c5271213ca9f34404434d5840d224ff5a",
       "sourceSha256": "f7cb1f9dc5b33bda9f4cdb48464fb3d23921838cfe9a3f79a0f03b63d2925386",
       "identicalToSource": false,
       "identicalAtMainHead": true,
