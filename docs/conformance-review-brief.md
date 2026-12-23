@@ -38,7 +38,7 @@ as learner validation.
 
 | Document | Follow it when | Rule ids | How each rule is checked |
 | --- | --- | --- | --- |
-| [Shared course and lab quality guide](course-design-guide.md) | Every course | CDG-1 to CDG-107 | 2 automated, 47 browser, 58 human |
+| [Shared course and lab quality guide](course-design-guide.md) | Every course | CDG-1 to CDG-107 | 2 automated, 46 browser, 59 human |
 | [Header and controls](header-and-controls.md) | Every course | HC-1 to HC-41 | 1 automated, 39 browser, 1 human |
 | [Shared execution environment](shared-environment-design.md) | The course runs learner code in an environment it manages | SE-1 to SE-18, SE-20 to SE-31 | 23 browser, 7 human |
 | [Offline copy and updates](offline-update-design.md) | Every course: offline support is required, and most rules apply once it offers an offline copy | OU-1 to OU-19 | 1 automated, 17 browser, 1 human |

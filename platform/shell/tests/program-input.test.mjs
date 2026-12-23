@@ -11,6 +11,8 @@ test('the question is the last line that the program printed', () => {
 
 test('the status line says that the program waits, and for what', () => {
   assert.deepEqual(waitingMessage('Number: ', false), {words: 'The program is waiting for you.', question: 'Number:'});
+  assert.equal(waitingMessage('Not from 1 to 10.\nNumber: ', true).question, 'Not from 1 to 10. Number:', 'with the reason');
+  assert.match(waitingMessage('again\n'.repeat(500) + 'Number: ', true).question, /^again .{200,290} Number:$/, 'the last lines only');
   assert.match(waitingMessage('', false).words, /has not said what it wants/);
   assert.match(waitingMessage('', true).words, /still waiting/);
 });

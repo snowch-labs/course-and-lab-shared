@@ -238,11 +238,15 @@ through the public API with its own default token.
 | `<runtime>` | Pages check, weekly source check | `contents: read`, `attestations: read` |
 | `<runtime>` | Weekly check, whether to run | `contents: read`, `issues: read`, `actions: read` |
 | `<runtime>` | Weekly check, report | `contents: read`, `issues: write`, `actions: write`, to open its issue and start a removal-only deploy |
-| `<course>` | check, live check | `contents: read`, `attestations: read` |
+| `<course>` | runtime pin check | `contents: read`, `attestations: read` |
+| `<course>` | course check, site build, live check | `contents: read` |
+| `<course>` | deploy plan | `contents: read`, `checks: read` |
 | `<course>` | Pages deploy | `contents: read`, `checks: read`, `pages: write`, `id-token: write`, environment `github-pages` on `main` |
+| `<course>` | tag | `contents: write`. It makes one tag after the live check and runs no course code. |
 | Platform | its own CI | `contents: read` |
 
-The verifier permissions match what C Foundry's `release.yml` uses today.
+The rows for a course are the jobs of C Foundry's `verify.yml`, `runtime.yml`
+and `deploy.yml`.
 
 The Pages jobs of a runtime read the list of workflow runs (`actions: read`).
 Each takedown names its versions there, so a later deploy does not bring one

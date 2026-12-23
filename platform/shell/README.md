@@ -726,7 +726,19 @@ input.wrote(text);                 // what it has written, as it comes
 input.running();                   // it runs, so Enter has to wait
 input.ask();                       // it waits: the field gets the focus
 input.ended(nextButton);           // it ended, or was stopped
+
+// Linux stopped while the program waits. busy: a task of this page runs.
+runner.addEventListener('change', () => {
+  if (runner.worker || busy || input.form.hidden) return;
+  input.ended(buildButton);
+  status.textContent = 'Linux stopped. Build again to run this program.';
+});
 ```
+
+- **Listen for `change`.** While a program waits no task runs, so no reply says
+  that Linux has stopped. That happens after the idle time, with Free memory
+  and when a file for Linux does not arrive. Without the listener the page
+  still says that the program waits.
 
 - `guest.console` has `open`, `type`, `more`, `end`, `close` and `check`, with
   the arguments and results of the frame's commands of the same name.
@@ -736,10 +748,14 @@ input.ended(nextButton);           // it ended, or was stopped
   `state` as `wait`, `exit`, `time`, `output`, `stop` or `gone`.
 - `ask()` returns `{words, question}` for the course's one live region, or
   nothing when a line that the learner entered early has already gone to the
-  program.
+  program. `question` is what the program has written since the last line, so
+  after a wrong answer it has the reason too. Long output is cut to its last
+  lines. Announce both, once. The field gives the question as its description
+  only to a learner who comes back to it.
 - `keyboard` in the options is `text` (the default), `number`, or `auto`:
-  numbers when the question names one. `end: true` shows an End input button. The "Letters keyboard" switch shows on touch screens
-  for a number, and the learner's choice stays until the next program.
+  numbers when the question names one. `end: true` shows an End input button.
+  The "Letters keyboard" switch shows on touch screens unless `keyboard` is
+  `text`. The learner's choice stays for later programs too, until `reset()`.
 - With an older runtime, `guest.console` fails with a plain message in the
   result's `error`, and `programError` is true, so Linux keeps running. The
   learner reads that this version of Linux cannot take typed input and that

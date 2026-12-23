@@ -52,6 +52,7 @@ async function build(page) {
   await back.click();
 }
 const field = '.program-input input', shown = page => page.textContent('#output');
+const described = page => page.textContent('.program-input [id$="-question"]');
 const answer = async (page, line) => { await page.fill(field, line); await page.press(field, 'Enter'); };
 
 test('the learner types when the program asks, and the field keeps its place and the focus', {skip}, async t => {
@@ -59,7 +60,8 @@ test('the learner types when the program asks, and the field keeps its place and
   assert.equal(await page.isVisible('.program-input'), false, 'no field before the program asks');
   assert.equal(await page.isVisible('#stop'), false);
   await build(page);
-  await says(page, 'waiting for you. Number from 1 to 10:');
+  await says(page, 'waiting for you. Welcome. Number from 1 to 10:');
+  assert.equal(await described(page), '', 'the field has the focus, so its question is said once');
   assert.equal(await shown(page), 'Welcome.\nNumber from 1 to 10: ');
   assert.equal(await page.textContent('.program-waiting'), 'The program is waiting for you.');
   assert.equal(await page.isVisible('#stop'), true);
@@ -69,6 +71,8 @@ test('the learner types when the program asks, and the field keeps its place and
 
   await answer(page, '99');
   await page.waitForFunction(() => document.querySelector('#output').textContent.split('Number from').length === 3);
+  await says(page, 'waiting for you. Not from 1 to 10. Number from 1 to 10:'); // The reason is announced too.
+  assert.equal(await described(page), '');
   assert.equal(await shown(page), 'Welcome.\nNumber from 1 to 10: 99\nNot from 1 to 10.\nNumber from 1 to 10: ');
   assert.deepEqual(await page.locator('#output .program-typed').allTextContents(), ['99\n']);
   assert.deepEqual(await page.evaluate(() => [document.activeElement === globalThis.first, globalThis.first.value,
@@ -122,6 +126,34 @@ test('a line entered early waits for the question; Ctrl+D ends the input; Stop e
   await page.tap('#stop');
   await says(page, 'The program ended: stop');
   assert.deepEqual(await page.evaluate(() => [fakeRuntime.counts.start, fakeRuntime.counts.stop]), [1, 0], 'Linux ran all the time');
+});
+
+test('Linux stops while the program waits: the page says so at once and takes the field away', {skip}, async t => {
+  const page = await open(t);
+  await build(page);
+  const frame = () => page.frames().find(item => item.url().endsWith('/frame.html'));
+  for (const stop of [() => page.evaluate(() => typingTestCodeRunner.release()), () => frame().evaluate(() => loseFile())]) {
+    await says(page, 'Number from 1 to 10:');
+    await page.locator('#output').evaluate(() => document.activeElement.blur());
+    assert.equal(await described(page), 'The program says: Number from 1 to 10:', 'for a learner who comes back to the field');
+    await page.locator(field).focus();
+    await stop();
+    await says(page, 'Linux stopped. Build again to run this program.');
+    assert.equal(await page.isVisible('.program-input'), false);
+    assert.equal(await page.isVisible('#stop'), false);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'build');
+    await page.tap('#build');
+  }
+  await says(page, 'Number from 1 to 10:');
+  assert.equal(await page.evaluate(() => fakeRuntime.counts.start), 3);
+  // Linux stops while the program runs on: the reply says it, once.
+  await answer(page, '1');
+  await says(page, 'Your name:');
+  await answer(page, 'go');
+  await page.waitForFunction(() => /is running/.test(document.querySelector('.program-waiting').textContent));
+  await page.evaluate(() => typingTestCodeRunner.release());
+  await says(page, 'Memory released');
+  assert.equal(await page.isVisible('.program-input'), false);
 });
 
 test('a click on Enter gives the focus back to the field', {skip}, async t => {

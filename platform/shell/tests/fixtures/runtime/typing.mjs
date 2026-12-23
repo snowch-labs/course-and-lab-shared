@@ -36,9 +36,17 @@ function act(action, line) {
       return;
     }
     input.ended($('build'));
-    status.textContent = reply.error ?? 'The program ended: ' + reply.turn.state + ' ' + reply.turn.status;
+    status.textContent = reply.error ?? (reply.cancelled ? reply.stage : reply.compileError ? 'It did not build.' :
+      'The program ended: ' + reply.turn.state + ' ' + reply.turn.status);
   });
 }
+// Linux can stop while the program waits: after the idle time, with Free memory
+// or when a file does not arrive. No task runs then, so no reply says it.
+runner.addEventListener('change', () => {
+  if (runner.worker || busy || input.form.hidden) return;
+  input.ended($('build'));
+  status.textContent = 'Linux stopped. Build again to run this program.';
+});
 $('build').addEventListener('click', event => {
   stopping = false;
   input.begin(event.currentTarget);

@@ -28,6 +28,11 @@ const holds = cmd => (localStorage.getItem('fake-hold') || '').split(',').includ
 const held = shared.held;
 globalThis.letGo = () => held.shift()();
 globalThis.holding = () => held.length;
+// Linux stops by itself, as v0.2.0-rc.3 does when a file does not arrive.
+globalThis.loseFile = () => {
+  running = false;
+  for (const port of ports) port.postMessage({event: 'crash', code: 'network', error: 'Not delivered: ' + location.href, detail: null});
+};
 const site = () => localStorage.getItem('fake-site');
 // fake-storage set to blocked: as v0.2.0-rc.3 where the browser blocks storage.
 // Linux starts and nothing can be saved.

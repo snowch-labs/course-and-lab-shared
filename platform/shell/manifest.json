@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "01485d14bdee7c57633515bb6a5d6969a4fa23eac8efe257bccce2a5406b23f2",
+      "sha256": "bbf1ec86d19357f4ed346ce09d5a1b563264daee9321f706a3ad027b958f3e99",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -267,7 +267,7 @@
     "src/program-input.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "255e80769eddecd650ee5b0a977051c70c4082511e7a6b8044124520c468d38b",
+      "sha256": "4930596871707b5b0d765a1379c42158191fb8ac465590c833832c88b8b2e386",
       "how": "NEW: type into a running program: transcript, field, Enter, and following the program to its next question."
     },
     "src/release-contract.mjs": {
@@ -435,7 +435,7 @@
     "tests/fixtures/runtime/runtime-demo/v0.0.1/frame.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "e99a0d41f06dd375f94480056b55b720c25195e6a45f9cc7d849ceb6321ed8e8",
+      "sha256": "df8e4eb75fdc63a98e65018c20efe661f6fbd92960cc4fe2b7fba343462abe59",
       "how": "NEW: fake runtime frame that speaks the frame protocol without a guest."
     },
     "tests/fixtures/runtime/runtime.json": {
@@ -453,7 +453,7 @@
     "tests/fixtures/runtime/typing.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "8d06cb13ceb6673b9cf90f9c7ca9bca921dc08e23a0056318a4c3815fe6439d9",
+      "sha256": "aa3f9af7e914680033e1c155bbca04f7fa2a5367e3cadfbfaae6157c9425cbd9",
       "how": "NEW: the smallest lesson that uses program-input.mjs with a runtime frame."
     },
     "tests/header-and-intro.test.mjs": {
@@ -492,13 +492,13 @@
     "tests/program-input-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "1febf6cb27b61648777887ebd534db9ae99cc6ae06446ed388baca08253a7ca5",
+      "sha256": "c361fe9278d04ea721b3fd455900347697c3deff92643f00838d6092f9a27997",
       "how": "NEW: browser journeys for typing into a running program."
     },
     "tests/program-input.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "e2dbf1ccc94ca0c2fbcdcec74d66b7479d5570b91be2304149b15f50a8ade36e",
+      "sha256": "53d712d8a1e158c120354af7040efb568a1c87629722424eac018e5bc0676fd7",
       "how": "NEW: unit tests for the words, the transcript and the turns of program-input.mjs."
     },
     "tests/release-contract.test.mjs": {

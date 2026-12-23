@@ -659,9 +659,11 @@ alternatives and accessible ways to explore meaningful relationships.
 
 **Guess, run, see why, then fix one fault.** The owner decided on
 2026-12-21 how a lesson that runs code asks its question and how it ends.
-On 2026-12-22, after using a lesson on a phone, the owner decided that it
-goes in four steps. One long page had made learners jump up and down
-between the question, the code and the result.
+On 2026-12-22, after using a lesson on a phone, the owner chose a form in
+four steps. One long page had made learners jump up and down between the
+question, the code and the result. The owner approved the wording of the
+rules for the four steps, for repeating a lesson and for programs that ask
+for input with the pull request that added them.
 
 - **Four steps.** The steps are: read the program and guess, run it, what
   happened, and fix a program and check it. One step is open. The others
@@ -746,10 +748,9 @@ try a lesson again had to clear the browser's data.
 
 ### Programs that ask for input
 
-The owner tried this on a tablet and a phone and approved it on 2026-12-22.
-The rules apply to a lesson whose program reads what the learner types. The
-shared shell has the field and the loop that follows the program
-(`program-input.mjs`; see
+The owner tried this on a tablet and a phone on 2026-12-22. The rules apply
+to a lesson whose program reads what the learner types. The shared shell has
+the field and the loop that follows the program (`program-input.mjs`; see
 [Typing into a program](../platform/shell/README.md#typing-into-a-program-new-component)).
 
 - **Type while it runs.** The learner types when the program asks, as in
@@ -770,7 +771,10 @@ shared shell has the field and the loop that follows the program
   output are all in view.
 - **Say that it is waiting.** When the program waits, a sentence directly
   above the field says so. It is larger than ordinary text. A screen
-  reader hears it once, politely, with the question. A question without a
+  reader hears it once, politely, with what the program has written since
+  the last answer: the question and, after a wrong answer, the reason. If
+  Linux stops while the program waits, the page says so at once and takes
+  the field away. A question without a
   newline appears before the program waits, and the code needs no
   `fflush` for that.
 - **Waiting is not running.** The time limit counts only the time the
@@ -801,8 +805,9 @@ shared shell has the field and the loop that follows the program
 - **Prove the check.** Test each fix step with at least three correct
   fixes written in different ways, and with wrong ones that pass some of
   the sets.
-- **Say it when the runtime cannot do it.** Typing needs `runtime-linux`
-  v0.2.0-rc.3 or later. With an older one the page says plainly that this
+- **Say it when the runtime cannot do it.** Typing needs a published
+  release of the course's runtime that supports typed input. For
+  `runtime-linux` that means v0.2.0-rc.3 or later. With an older one the page says plainly that this
   version of Linux cannot take typed input and that trying again will not
   help. Linux and the learner's code stay as they are. Move the pin
   before a lesson that needs typing goes live.
