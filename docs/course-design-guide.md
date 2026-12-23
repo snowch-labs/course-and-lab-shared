@@ -747,6 +747,26 @@ for input.
   Feedback is announced once. The title of each step is a heading with a
   button in it. Every target is at least 44 px.
 
+**The lesson moves forward, never back**
+
+The owner approved these rules on 2026-12-23.
+
+- Each step has everything the learner needs in it: the program, the button
+  and the output. On a wide screen the program stays beside the steps.
+- No step sends the learner to an earlier step to read, change or run a
+  program.
+- A step may repeat something from an earlier step, such as the example, but
+  it's folded and optional.
+- When something appears, the button or step the learner is using stays
+  where it is on the screen.
+- Each course tests this on a phone and a tablet size.
+
+**Exception:** if the learner opens a later step before running the program,
+that step's button takes the learner to the run first.
+
+A course that has no such test yet answers `partly` or `does-not-meet` for the
+last rule, says that the test is missing, and links the issue for it.
+
 ### Repeating a lesson
 
 The owner asked for this on 2026-12-22. Without it, a learner who wanted to
@@ -961,6 +981,22 @@ compares it with QEMU. These groups must be tested: integer arithmetic and
 logic, loads and stores, branches and jumps, multiplication and division,
 atomics, single and double precision, conversions, 16-bit instructions, and
 loads and stores at misaligned addresses. Paging is not compared yet.
+
+### Phones with little memory
+
+The owner approved these rules on 2026-12-23.
+
+- A course loads a large part only when the learner needs it.
+- A course saves the learner's work before it loads a large part.
+- A course doesn't warn at the start. It shows a message only after a real
+  problem, and says what the learner can do.
+- The message never tells the learner to use a computer instead.
+- Each runtime records how much memory a browser tab uses, and which phones it
+  was tried on.
+
+The figures need a real phone, so an agent cannot fill them in. Until they
+exist, a course answers `needs-person` for the last rule, with "not measured
+yet" as the evidence. No course fails because of that.
 
 ### Use real software for the concept being taught
 
