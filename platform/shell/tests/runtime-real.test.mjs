@@ -184,6 +184,22 @@ async function waitFor(page, predicate, arg, timeout = 120_000) {
   await page.waitForFunction(predicate, arg, {timeout});
 }
 
+// How many files of this version the browser holds.
+const stored = page => page.evaluate(async version => {
+  const name = (await caches.keys()).find(key => key.startsWith('runtime http') && key.includes('/' + version + '/'));
+  return !name ? 0 : (await (await caches.open(name)).keys()).length;
+}, VERSION);
+// The worker of v0.2.0-rc.3 keeps the notices, and then the files of this visit,
+// only once Linux is quiet. Wait for that: it is no part of a save.
+async function visitKept(page) {
+  for (let last = -1; RELEASE.lateNotices;) {
+    const now = await stored(page);
+    if (now > 250 && now === last) break;
+    last = now;
+    await page.waitForTimeout(3000);
+  }
+}
+
 test(`the shell runs real runtime-linux ${VERSION} through its frame`, {skip, timeout: 3_600_000}, async t => {
   const report = {release: 'runtime-linux-' + VERSION, checkedFiles: await checkRelease()};
   t.after(async () => {
@@ -276,18 +292,7 @@ test(`the shell runs real runtime-linux ${VERSION} through its frame`, {skip, ti
   report.restartAfterFree = {ms: result.ms, stopsBeforeRestart: freed.stop, starts: (await calls(page)).start};
   assert.equal(await frames(page), 1, 'still one frame');
 
-  const stored = () => page.evaluate(async () => {
-    const name = (await caches.keys()).find(key => key.startsWith('runtime http'));
-    return !name ? 0 : (await (await caches.open(name)).keys()).length;
-  });
-  // The worker of v0.2.0-rc.3 keeps the notices, and then the files of this
-  // visit, only once Linux is quiet. That is no part of the save, so it ends first.
-  for (let last = -1; RELEASE.lateNotices;) {
-    const now = await stored();
-    if (now > 250 && now === last) break;
-    last = now;
-    await page.waitForTimeout(3000);
-  }
+  await visitKept(page);
 
   // Save for offline use from Settings, with progress in the header.
   await openSettings(page);
@@ -314,9 +319,9 @@ test(`the shell runs real runtime-linux ${VERSION} through its frame`, {skip, ti
   await page.click('#runtime-pause');
   await waitFor(page, () => /^Saving is paused at/.test(document.querySelector('#runtime-offline-status').textContent) &&
     !document.querySelector('#runtime-save').disabled, null);
-  const atPause = await stored(), sent = state.runtimeBytes;
+  const atPause = await stored(page), sent = state.runtimeBytes;
   await page.waitForTimeout(3000);
-  assert.equal(await stored(), atPause, 'nothing more is stored');
+  assert.equal(await stored(page), atPause, 'nothing more is stored');
   assert.ok(atPause < Number(RELEASE.saveFiles.replace(',', '')), 'and the save was not over');
   // The worker's own update check may still ask for its small script.
   assert.ok(state.runtimeBytes - sent < 100_000, `${state.runtimeBytes - sent} bytes after the pause`);
@@ -507,6 +512,7 @@ test(`a learner who saved ${OLD} moves to ${VERSION}`,
   await page.reload();
   const built = await build(page);
   assert.equal(built.output.trim(), 'Hello, C!');
+  await visitKept(page);
   await openSettings(page);
   await page.waitForSelector('#runtime-others:not([hidden])');
   await canSave();

@@ -525,7 +525,7 @@
     "tests/runtime-real.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "b636915eb96892c4ea9bb0d6dadd4a5831e23208352a5cde16c9f428c60e20bd",
+      "sha256": "e30366f36c9d263661fe4348b577d25ca2c5fd320bda98e80fd8056a50ad9390",
       "how": "NEW: the runtime hook against the real runtime-linux v0.2.0-rc.1 release, run locally when RUNTIME_LINUX_ROOT names its extracted offline archive."
     },
     "tests/settings.test.mjs": {
