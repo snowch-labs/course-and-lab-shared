@@ -28,6 +28,9 @@ const held = shared.held;
 globalThis.letGo = () => held.shift()();
 globalThis.holding = () => held.length;
 const site = () => localStorage.getItem('fake-site');
+// fake-storage set to blocked: as v0.2.0-rc.3 where the browser blocks storage.
+// Linux starts and nothing can be saved.
+const noStorage = () => localStorage.getItem('fake-storage') === 'blocked';
 const refused = (code, message) => Object.assign(new Error(message), {code});
 const ports = new Set();
 const rc2 = ['rc2', 'crash-event', 'crash-idle', 'keep'].includes(mode);
@@ -61,7 +64,8 @@ const handlers = {
   hello: async () => ({runtime: 'runtime-demo', version: 'v0.0.1', base: new URL('./', location.href).href, saved: saved(),
     ...(rc2 ? {kept: {files: 3, bytes: 3000}, keep: true, tinycc: {command: 'tcc', libraries: ' -lc'}, sets: {core: true}} : {}),
     ...(keeping ? {kept: usage().kept, keep: usage().keep, sets: Object.fromEntries(Object.entries(usage().sets)
-      .map(([name, set]) => [name, set.saved]))} : {})}),
+      .map(([name, set]) => [name, set.saved]))} : {}),
+    ...(noStorage() ? {storage: 'blocked', keep: false} : {})}),
   ...(keeping ? {
     // fake-misread: this many answers fail, or say that nothing is here.
     async usage() {
@@ -81,6 +85,7 @@ const handlers = {
       : mode === 'withdrawn' ? {state: 'retired', withdrawn: true, notice: 'a rights claim'} : {state: 'hosted'},
     ...(rc2 ? {memory: running ? {guest: 268435456, emulator: 301989888} : null} : {})}),
   async save(args, progress) {
+    if (noStorage()) throw refused('storage-blocked', 'This browser does not let this page keep files.');
     // As rc.2: a recent click makes any save a new request, and one that names
     // no sets then asks for everything; only without a click does it resume.
     const resumed = keeping && !activated() && args.resume === true && args.sets === undefined && saved() === 'partial';

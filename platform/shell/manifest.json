@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "6fcb9fab6a9713cc604f28ab435786aa1441b2d7a4b4668bfbfb27af1a61ade1",
+      "sha256": "f8a96c8441a42be7198d43b3fecdcbfdf9560972841a0b43c8d4825a5f66995d",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -297,13 +297,13 @@
     "src/runtime-frame.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "a6527eac71e227aa01e94b9a2db01e1e11f8300c68fff0635bd4f6a2be2416ba",
+      "sha256": "07bb935a7a8d2f10c157f5c118bdbfe23fa13756640788be78f7b6d9256170ef",
       "how": "NEW: reads the runtime pin, opens one runtime frame per document, sends frame commands, plain-word failures, and frameMachine for machineBackend."
     },
     "src/runtime-offline.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "4398ebddae179f194d1a41deb9b504bf5469641197c21f7f36e8f2755435c699",
+      "sha256": "b385f512e60601666baf9f8bc3dfabbfc8e7cc34a28efd6b3a6b2b070f20a1b7",
       "how": "NEW: the pinned runtime’s section in App status: save through the frame with header progress, check, remove after a warning, source items beside Save, status warnings."
     },
     "src/runtime-recovery.css": {
@@ -423,7 +423,7 @@
     "tests/fixtures/runtime/runtime-demo/v0.0.1/frame.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "8c26d3f374cf522129aba5b7fe0cc4d36f31172425afc53873ae6fd443cada81",
+      "sha256": "020f6b2fb1fb18aea73861cca41ef0f674a090740842b1a82c4c151c3400362b",
       "how": "NEW: fake runtime frame that speaks the frame protocol without a guest."
     },
     "tests/fixtures/runtime/runtime.json": {
@@ -495,7 +495,7 @@
     "tests/settings.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "685f57aafdacc50def4f11cd19ea8fd3ae4430ee4e4425c2f1c890c99b137391",
+      "sha256": "c279584d5009973885937283c682911b5939733863a61bc0bb0cb4400d62fcbc",
       "how": "NEW: the Settings control and its panel on the runtime fixture: theme choices and what they store, badge and name, a course row, unmigrated courses, widths, and the runner panel focus."
     }
   }

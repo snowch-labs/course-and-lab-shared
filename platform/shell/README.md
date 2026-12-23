@@ -628,9 +628,12 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
 - Failures read as plain sentences and never show a module address. A
   withdrawn or damaged runtime does not open the runner's reload dialog,
   because reloading cannot fix it.
-- Where the browser blocks storage for the site, the runtime cannot start. The
-  start error and Settings then say so (`storageBlocked()`, code
-  `storage-blocked`), without a retry that cannot help.
+- Where the browser blocks storage for the site, runtime-linux v0.2.0-rc.2
+  cannot start. The start error and Settings then say so (code
+  `start-blocked`), without a retry that cannot help. From v0.2.0-rc.3 Linux
+  starts from the network and only saving is refused (code `storage-blocked`,
+  and `storage: 'blocked'` in `hello`). Settings then says that, and offers no
+  save. The shell goes by the frame's answers, not by the version's name.
 - Saving needs a click. The click reaches the same-origin frame as user
   activation, so call `save` only from a click handler.
 
