@@ -24,16 +24,17 @@ together with the course's shared revision.
 4. Write the answers into `CONFORMANCE.json`, not into prose. The format
    is in the [conformance README](../conformance/README.md#answer-file).
    Run the validator. A review is not complete while it fails.
-   Proposed, not yet approved by the owner:
-   - Before you answer a rule, read the section of the guidance that the rule
-     points to, not only its short text. If one demand there fails, the
-     answer is `partly`.
    - For a rule about lessons, read every lesson and task, and name each one
      in `lessons`, with the word `read`. Give each failing lesson its own
      line in `exceptions`. The validator with `--stamp` then replaces `read` by
      a digest of the lesson. When a lesson changes later, the validator names
      the rules to read it for again.
    - Do not answer `meets` when your evidence names a gap or an exception.
+
+   Proposed, not yet approved by the owner:
+   - Before you answer a rule, read the section of the guidance that the rule
+     points to, not only its short text. If one demand there fails, the
+     answer is `partly`.
    - A second reader, who did not write the answers, then checks some of the
      `meets` answers again. Start with the teaching rules, those with `reads`
      in the rule list. In the first such check, 12 of 20 chosen teaching and lesson
@@ -41,7 +42,7 @@ together with the course's shared revision.
 
    Answer each rule from what you saw, not from memory. For "downloads
    nothing", log the requests. For a rule about sentences, read them all.
-   Proposed, not yet approved by the owner: for each fix and each task,
+   For each fix and each task,
    try at least three likely wrong answers, as a learner who does not know
    the answer. Take one of them from the words of the goal, typed as they
    stand. Read each hint, and ask whether it tells you what to do next.
@@ -63,7 +64,7 @@ as learner validation.
 
 | Document | Follow it when | Rule ids | How each rule is checked |
 | --- | --- | --- | --- |
-| [Shared course and lab quality guide](course-design-guide.md) | Every course | CDG-1 to CDG-19, CDG-21 to CDG-139 | 2 automated, 53 browser, 83 human |
+| [Shared course and lab quality guide](course-design-guide.md) | Every course | CDG-1 to CDG-19, CDG-21 to CDG-144 | 2 automated, 58 browser, 83 human |
 | [Header and controls](header-and-controls.md) | Every course | HC-1 to HC-44 | 1 automated, 42 browser, 1 human |
 | [Shared execution environment](shared-environment-design.md) | The course runs learner code in an environment it manages | SE-1 to SE-18, SE-20 to SE-37 | 29 browser, 7 human |
 | [Offline copy and updates](offline-update-design.md) | Every course: offline support is required, and most rules apply once it offers an offline copy | OU-1 to OU-31 | 1 automated, 29 browser, 1 human |
@@ -79,9 +80,9 @@ as learner validation.
 | [Release pipeline](../platform/release/README.md) | The course is released by shared's pipeline: "Contract with C Foundry" | REL-4 to REL-6, REL-12 to REL-13 | 5 automated |
 | [Lab platform](../platform/README.md) | The course runs a browser guest: "Lab migration" | PLT-1 to PLT-4 | 2 browser, 2 human |
 
-321 rules in 15 documents.
+326 rules in 15 documents.
 
-Rules whose answer names every lesson that was read (58): CDG-1, CDG-3 to CDG-4, CDG-7 to CDG-9, CDG-11 to CDG-13, CDG-15, CDG-18, CDG-21 to CDG-22, CDG-25 to CDG-26, CDG-28, CDG-31 to CDG-32, CDG-43, CDG-76 to CDG-79, CDG-81, CDG-84, CDG-91 to CDG-92, CDG-103 to CDG-104, CDG-106, CDG-108 to CDG-129, CDG-132 to CDG-134, CDG-137 to CDG-139.
+Rules whose answer names every lesson that was read (59): CDG-1, CDG-3 to CDG-4, CDG-7 to CDG-9, CDG-11 to CDG-13, CDG-15, CDG-18, CDG-21 to CDG-22, CDG-25 to CDG-26, CDG-28, CDG-31 to CDG-32, CDG-43, CDG-76 to CDG-79, CDG-81, CDG-84, CDG-91 to CDG-92, CDG-103 to CDG-104, CDG-106, CDG-108 to CDG-129, CDG-132 to CDG-134, CDG-137 to CDG-139, CDG-141.
 
 | Condition | A rule with this condition applies when |
 | --- | --- |

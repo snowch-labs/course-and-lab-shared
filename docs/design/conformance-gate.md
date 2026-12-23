@@ -1,7 +1,8 @@
 # Conformance answers that a course cannot skip
 
-Status: a proposal, 2026-12-23. Nothing here is in force until the owner
-approves it. It would amend the [answer file](../../conformance/README.md#answer-file).
+Status, 2026-12-23: the owner approved that an answer names every lesson that
+was read, and that "meets" with a gap is refused. The rest is a proposal: the
+digests that ask again about a changed lesson, and the check in each course.
 
 **The fault.** Shared has a list of rules, a validator and a rule that every
 review answers the list (LA-10). No course runs the validator, so a review can
@@ -47,16 +48,16 @@ need a person.
 ## The size of the answer follows the change
 
 This was tried on a copy of C Foundry at `2b1bec5`, with 12 lessons and tasks.
-55 lesson rules apply there. An answer "to look at again" means one rule and one
+56 lesson rules apply there. An answer "to look at again" means one rule and one
 lesson. The other lessons in that answer stay as they are.
 
 | What changed | Answers to look at again |
 | --- | --- |
 | One sentence in lesson 1.2 | 10 |
 | One instruction in lesson 1.2 | 15 |
-| One hint in lesson 1.2 | 15 |
+| One hint in lesson 1.2 | 16 |
 | The program of lesson 1.2 | 27 |
-| A new lesson | 53 for the lesson. 17 of these also for the chapter page, which now lists it |
+| A new lesson | 54 for the lesson. 17 of these also for the chapter page, which now lists it |
 | One message in a script that all lessons share | 9, for the script |
 | Runtime version, shared shell version, styles and page structure without words | 0 |
 
@@ -71,16 +72,17 @@ list finds a claim or a needless sentence. Two ways to make the number smaller
 are to merge CDG-120 with CDG-121, which are both about evidence, and to drop
 CDG-109, which CDG-122 nearly covers. Both change rules, so the owner decides.
 
-Real changes in C Foundry give the same picture:
+Real changes in C Foundry give the same picture. They were counted before
+CDG-141 was added:
 
 - Of the 34 commits from `2b1bec5` to `839e07a`, 18 ask nothing. Among them
   are the moves to another runtime and another version of the shell.
-- The new question in lesson 1.4 (`81243d3`) asks 42 rules for that lesson and
+- The new question in lesson 1.4 (`81243d3`) asked 42 rules for that lesson and
   10 for a script.
-- `bb43440` rewords sentences in every lesson. It asks 49 rules, each for many
+- `bb43440` rewords sentences in every lesson. It asked 49 rules, each for many
   lessons, 532 looks in all. That is a lot of reading, and the change needs it.
 - Chapter 3 (pull request 31 at `2a2fd50`), with eight lessons, a task and a
-  chapter page, asks 55 rules and 609 looks. It still adds no answers: each
+  chapter page, asked 55 rules and 609 looks. It still adds no answers: each
   answer names the new lessons.
 
 ## How the validator tells the changes apart
@@ -103,13 +105,12 @@ the shared shell, and the code in scripts apart from its sentences.
 
 ## One answer names every lesson
 
-In 58 rules a single lesson can break the rule. `rules.json` marks them with
+In 59 rules a single lesson can break the rule. `rules.json` marks them with
 `reads`. Each still has one answer. The answer lists the lessons and
 tasks that were read, and each lesson where the rule fails has its own line:
 
-- **36 on teaching.** Three of them apply only to a course with programs that
-  ask for input, so C Foundry has 33 today. Three others are only proposed
-  (CDG-137 to CDG-139).
+- **37 on teaching.** Three of them apply only to a course with programs that
+  ask for input, so C Foundry has 34 today.
 - **22 on words:** CDG-21 and CDG-108 to CDG-128. All but CDG-108, which is
   about reading the whole lesson, are the 21 text rules.
 
@@ -175,6 +176,6 @@ rule whose condition is false in the course's profile needs no answer at all.
 ## Order of work
 
 1. Turn on today's validator in C Foundry with the answers of 2026-12-23. They
-   follow the rule list of that day. 55 lesson rules need `read` for each lesson
+   follow the rule list of that day. 56 lesson rules need `read` for each lesson
    that the review did read, and the new rules need answers.
 2. Ask the same of the RISC-V course.

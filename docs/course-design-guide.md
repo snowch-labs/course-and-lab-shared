@@ -328,11 +328,10 @@ existing editor and Run control. Do not make them open a section, select an
 instruction from a dropdown and press an extra button to reach the same
 editable code.
 
-Proposed on 2026-12-23, not yet approved: the buttons that open the
-[four steps of a lesson](course-design-guide.md#the-lesson-form) are the one
-exception. They keep the learner from moving up and down a long page. Inside
-a step, the actions are still a visible list, and no further button only
-shows the next instruction.
+The owner approved one exception on 2026-12-23: the buttons that open the
+[four steps of a lesson](course-design-guide.md#the-lesson-form). They keep the
+learner from moving up and down a long page. Inside a step, the actions are
+still a visible list, and no further button only shows the next instruction.
 
 For every proposed instructional control, ask whether replacing it with a
 sentence or a short list would preserve the learning outcome and necessary
@@ -710,10 +709,9 @@ for input.
 - **Ask only what is in doubt.** The question asks only the part in
   doubt and names the line it is about.
 - **The prediction is optional.** It never blocks the run. With no choice
-  made, the button that goes on says so, for example "Skip the guess, and
-  run it". It need not stand out, because the choice comes first. Proposed
-  on 2026-12-23, not yet approved: in steps the button says "Skip the guess"
-  only, because it opens the next step and does not run the program.
+  made, the button that goes on says "Skip the guess". The button opens the
+  next step and does not run the program, so it does not name the run. It
+  need not stand out, because the choice comes first.
 - **Code before the question.** At every width the program comes before
   the question about it. On wide screens the program stays in view
   beside the steps. The program for a prediction fits on one phone
@@ -722,9 +720,8 @@ for input.
   the lesson marks the choice and gives one or two sentences of why. This is
   the step called what happened. If the learner changed the program first,
   the lesson says that the question is about the program as given, and
-  offers to bring it back. Proposed on 2026-12-23, not yet approved: where
-  only one step shows at a time, the finished step's row and the result repeat
-  the choice itself, for example "Your guess: 3.5 1". A letter alone makes the
+  offers to bring it back. Where only one step shows at a time, as on a
+  phone, the finished step's row and the result repeat the whole choice, for example "Your guess: 3.5 1". A letter alone makes the
   learner remember what it stood for.
 - **No earlier output before this visit's run.** Output from an earlier
   visit stays hidden until the learner has run the program on this visit
@@ -735,7 +732,8 @@ for input.
   short statement of what it should do. The fault tests this
   lesson's idea and uses nothing a later lesson teaches. The lesson
   checks the result and says when it is fixed. A wrong attempt gets a hint,
-  not the answer.
+  not the answer. After three wrong tries the learner can
+  [ask for the answer](#the-answer-after-three-wrong-tries).
 - **The example is not the answer.** The learner can look at the example
   while fixing. So the program to fix is a different program, and copying the
   example, or any one of its lines, does not fix it. The course has a test
@@ -837,8 +835,8 @@ the field and the loop that follows the program (`program-input.mjs`; see
 
 ### The goal and hints of a fix
 
-Proposed on 2026-12-23. The owner has not approved these three rules yet. The
-owner tried a live lesson and got stuck. The goal said in a sentence that
+The owner approved these rules on 2026-12-23, after getting stuck in a live
+lesson. The goal said in a sentence that
 the program should show two words on two lines, joined by "and". The owner
 typed "and" as part of the text. The hint named what was missing, but not
 where it goes. The rules apply to the fix step and to a chapter task.
@@ -854,8 +852,32 @@ where it goes. The rules apply to the fix step and to a chapter task.
   change goes. For example: "Add the line after the first printf line." It
   still does not give the code to type.
 - **The general hint stands alone.** Some wrong tries match no other hint.
-  The general hint repeats the wanted result. "Read the goal again" is not a
+  The general hint repeats the wanted output. "Read the goal again" is not a
   hint, because the learner has read the goal and understood it differently.
+
+### The answer after three wrong tries
+
+The owner approved this on 2026-12-23. A learner who is still stuck after the
+hints must not have to leave the lesson or look for the answer elsewhere.
+
+- **The hints come first.** After the third wrong try a small link, "Show the
+  answer", stands under the hint. The hint stays. The link does not show
+  before, and nothing announces it as a failure. A wrong try is a run of a
+  program that the learner changed since the last try, which does not pass or
+  does not build. A stopped run, or a fault of the runtime, is not a try.
+- **The learner types the answer.** The link shows the changed line or lines,
+  where they go, and one sentence on why. It does not change the program in the
+  editor, and there is no button that copies the answer there.
+- **Only the right program passes.** The step passes when the learner runs the
+  right program, as without the answer. The lesson is then done like any other.
+  The page does not say, there or on the home page, that the answer was shown.
+- **The count belongs to the lesson.** The page keeps the number of wrong tries
+  with the learner's work in that lesson, so a reload or a visit to another
+  lesson does not start the count again. An answer that was shown stays
+  shown. "Start this lesson again" clears both.
+- **A chapter task does the same.** It has no faulty line to change, so the
+  answer is one whole program that passes, with one sentence on its main idea.
+  The page says that other programs can pass too.
 
 ## Execution backend portability
 

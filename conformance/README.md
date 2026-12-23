@@ -172,17 +172,24 @@ guidance at the time. Changes from the audit:
   course's worker keeps visited pages) and CDG-129 (going back to a simpler
   form) had no rule. SE-35 and SE-37 let a machine end the program alone.
   CDG-36 now agrees with HC-41 on when a result names the compiler.
-- CDG-137 to CDG-139 are proposed and wait for the owner. They ask that a fix
-  shows its wanted output as a block, that the second hint says where the
-  change goes, and that the general hint repeats the wanted result. The owner
-  got stuck in a live lesson. CDG-84 asked only for a one-line
-  goal and a hint, so the lesson could meet that rule. The review brief asks
-  for three wrong answers to each fix, also proposed.
-- Proposed on 2026-12-23, after a second reader looked again at 30 "meets"
-  answers for C Foundry and found 13 that did not hold in full. CDG-18 and
-  CDG-29 fit lessons in four steps. 58 rules have the field `reads`, so their
-  answers name the lessons that were read. It lists the parts of a lesson that
-  can change the answer, so that a changed lesson asks only those rules again.
+- CDG-137 to CDG-139 ask that a fix shows its wanted output as a block, that
+  the second hint says where the change goes, and that the general hint repeats
+  the wanted output. The owner got stuck in a live lesson. CDG-84 asked only
+  for a one-line goal and a hint, so the lesson could meet that rule. The
+  review brief asks for three wrong answers to each fix. CDG-140 to CDG-144 are
+  for the answer that a learner can ask for after three wrong tries, and CDG-84
+  now allows it.
+- A second reader looked again at 30 "meets" answers for C Foundry and found 13
+  that did not hold in full. So an answer names every lesson that was read, and
+  the validator refuses "meets" with a gap. CDG-18, CDG-29 and CDG-80 were
+  reworded for lessons in four steps.
+- The owner approved all changes above that are dated 2026-12-23, or that
+  came from the review of that day, on 2026-12-23. HC-42 stays strict: opening
+  Settings downloads nothing. A small file with the sizes is a later request to
+  the runtimes.
+- Waiting for the owner: `reads` and the digests, which ask again about a
+  changed lesson, and two steps of the review brief that it marks as proposed.
+  59 rules have the field `reads`.
 
 ### Rules that still stand for several demands
 
@@ -304,8 +311,8 @@ A course keeps `CONFORMANCE.json` at its root. The schema is
 - `partly` and `does-not-meet` need a linked GitHub issue. A `waiver`,
   linking the owner's decision and its date, is optional and only for
   those two verdicts. A waiver does not remove the need for the issue.
-- Proposed on 2026-12-23, not yet approved: a rule with `reads` still gets one
-  answer. `lessons` names every lesson and task that was read for the answer,
+- A rule with `reads` still gets one answer. The owner approved the list of
+  lessons on 2026-12-23. The digests in it are proposed. `lessons` names every lesson and task that was read for the answer,
   and every other page and script with sentences that the rule reads. Write
   `read` beside each name. `--stamp` replaces `read` by the digest of what the
   rule reads there. `exceptions` names each lesson where the rule fails, and
