@@ -328,6 +328,11 @@ existing editor and Run control. Do not make them open a section, select an
 instruction from a dropdown and press an extra button to reach the same
 editable code.
 
+The owner approved one exception on 2026-12-23: the buttons that open the
+[four steps of a lesson](course-design-guide.md#the-lesson-form). They keep the
+learner from moving up and down a long page. Inside a step, the actions are
+still a visible list, and no further button only shows the next instruction.
+
 For every proposed instructional control, ask whether replacing it with a
 sentence or a short list would preserve the learning outcome and necessary
 functionality. Prefer the simpler alternative when it does. Keep controls
@@ -389,8 +394,6 @@ Follow instructions and learner-facing content sentence by sentence as a
 learner, using the stated prerequisites. Include headings, labels, examples,
 diagram captions, notebook/export cells, feedback and error messages.
 
-- Make each sentence's purpose clear: context, explanation, learner action,
-  automatic behaviour, or result interpretation.
 - Distinguish what the page prepares automatically from what the learner must
   do. Identify the actual control or editable location, the exact change,
   when to run or act and what evidence to inspect.
@@ -404,13 +407,25 @@ diagram captions, notebook/export cells, feedback and error messages.
   models, assumptions, estimates and production claims; say which conclusions
   need further measurement or evidence.
 - Remove repetition, filler and meaningless labels without losing context.
-- Flag vague references such as "this", "it" or "the result", as well as
-  missing details about what to decide, which results to compare or what to
-  check. Name the missing detail wherever the immediate context does not.
+- Flag vague references such as "this", "it" or "the result". Name the thing
+  itself wherever the immediate context does not.
+- Do not use "them", "they" or "these" for things that only another sentence
+  names. Name the things again.
+- Say what to decide, which results to compare and what to check. Name the
+  missing detail wherever the immediate context does not.
+- Make the words of each link name what it opens, so that the link makes
+  sense when it is read alone. Screen reader users often move from link to
+  link without the text between.
 - When words such as "matters", "helps" or "better" appear, ask: for what goal,
   under what conditions, and how would it change the learner's choice?
   If the condition is only hinted at, state it directly. Use the surrounding
   text and add only the missing detail.
+
+**Example — a word that points out of its sentence.** Before: "Lesson 1.4
+shows how to read them", as a link after a sentence about the compiler's
+error messages. The learner has to look back for what "them" means, and
+somebody who hears only the link cannot. After: "Lesson 1.4 shows how to read
+the compiler's error messages".
 
 ### Inline code names things; blocks show things to run or read
 
@@ -692,8 +707,9 @@ for input.
 - **Ask only what is in doubt.** The question asks only the part in
   doubt and names the line it is about.
 - **The prediction is optional.** It never blocks the run. With no choice
-  made, the button that goes on says so, for example "Skip the guess, and
-  run it". It need not stand out, because the choice comes first.
+  made, the button that goes on says "Skip the guess". The button opens the
+  next step and does not run the program, so it does not name the run. It
+  need not stand out, because the choice comes first.
 - **Code before the question.** At every width the program comes before
   the question about it. On wide screens the program stays in view
   beside the steps. The program for a prediction fits on one phone
@@ -702,7 +718,9 @@ for input.
   the lesson marks the choice and gives one or two sentences of why. This is
   the step called what happened. If the learner changed the program first,
   the lesson says that the question is about the program as given, and
-  offers to bring it back.
+  offers to bring it back. Where only one step shows at a time, as on a
+  phone, the finished step's row and the result repeat the whole choice, for example "Your guess: 3.5 1". A letter alone makes the
+  learner remember what it stood for.
 - **No earlier output before this visit's run.** Output from an earlier
   visit stays hidden until the learner has run the program on this visit
   or has answered the prediction. The lesson still keeps that output,
@@ -712,7 +730,8 @@ for input.
   short statement of what it should do. The fault tests this
   lesson's idea and uses nothing a later lesson teaches. The lesson
   checks the result and says when it is fixed. A wrong attempt gets a hint,
-  not the answer.
+  not the answer. After three wrong tries the learner can
+  [ask for the answer](course-design-guide.md#the-answer-after-three-wrong-tries).
 - **The example is not the answer.** The learner can look at the example
   while fixing. So the program to fix is a different program, and copying the
   example, or any one of its lines, does not fix it. The course has a test
@@ -814,6 +833,61 @@ the field and the loop that follows the program (`program-input.mjs`; see
   help. Linux and the learner's code stay as they are. Move the pin
   before a lesson that needs typing goes live.
 
+### The goal and hints of a fix
+
+The owner approved these rules on 2026-12-23, after getting stuck in a live
+lesson. The goal said in a sentence that
+the program should show two words on two lines, joined by "and". The owner
+typed "and" as part of the text. The hint named what was missing, but not
+where it goes. The rules apply to the fix step and to a chapter task.
+
+- **Show the wanted output.** The goal shows the wanted output as a block,
+  exactly as Output shows it: the same lines, spaces and punctuation, and
+  nothing else. A sentence may say what the program is for. The sentence does
+  not list the output, because the learner cannot see which of its words
+  belong to the output. The block is the target to reach, so it is not the
+  repeated result that the guide warns about elsewhere.
+- **Each hint is more exact than the last.** The first hint may name what is
+  wrong. The hint after the second wrong try says where in the program the
+  change goes. For example: "Add the line after the first printf line." It
+  still does not give the code to type.
+- **The general hint stands alone.** Some wrong tries match no other hint.
+  The general hint repeats the wanted output. "Read the goal again" is not a
+  hint, because the learner has read the goal and understood it differently.
+
+### The answer after three wrong tries
+
+The owner approved this on 2026-12-23. A learner who is still stuck after the
+hints must not have to leave the lesson or look for the answer elsewhere.
+
+- **The hints come first.** After the third wrong try a small link, "Show the
+  answer", stands under the hint. The hint stays. The link does not show
+  before, and nothing announces it as a failure. A wrong try is a run of a
+  program that the learner changed since the last try, which does not pass or
+  does not build. A stopped run, or a fault of the runtime, is not a try.
+- **The learner types the answer.** The link shows the changed line or lines,
+  where they go, and one sentence on why. It does not change the program in the
+  editor, and there is no button that copies the answer there.
+- **Only the right program passes.** The step passes when the learner runs the
+  right program, as without the answer. The lesson is then done like any other.
+  The page does not say, there or on the home page, that the answer was shown.
+- **The count belongs to the lesson.** The page keeps the number of wrong tries
+  with the learner's work in that lesson, so a reload or a visit to another
+  lesson does not start the count again. An answer that was shown stays
+  shown. "Start this lesson again" clears both.
+- **A chapter task does the same.** It has no faulty line to change, so the
+  answer is one whole program that passes, with one sentence on its main idea.
+  The page says that other programs can pass too.
+
+The owner added this later on 2026-12-23:
+
+- **Playground challenges and practice pages do the same.** Where the page
+  checks the learner's program, the link comes after the same three wrong
+  tries, in the same form. Where the learner writes the whole program, the page
+  says that other programs can pass too. Where a challenge has no "Start again",
+  the count belongs to the learner's program for it, and goes when the learner
+  deletes that program.
+
 ## Execution backend portability
 
 Changing the execution backend should not require changing the learner’s
@@ -825,6 +899,8 @@ introduce simulator-only imports, flags, code branches or required controls
 merely to make an example run.
 
 Make the active backend and its limitations visible where results appear.
+In a course with a choice of compiler, the result names the compiler when it
+is not the default one ([Settings](header-and-controls.md#settings-panel)).
 Distinguish functional results, model estimates and physical measurements.
 An API-compatible simulation is not proof of hardware behavior or timing;
 state unsupported APIs or unverified native execution rather than claiming

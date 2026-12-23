@@ -18,6 +18,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from lessons import PARTS
+
 ROOT = Path(__file__).resolve().parent.parent
 RULES = "conformance/rules.json"
 BRIEF = "docs/conformance-review-brief.md"
@@ -126,7 +128,10 @@ def check(root, data):
     seen, used = set(), set()
     for rule in data["rules"]:
         rid = rule.get("id", "?")
-        keys = set(rule)
+        keys = set(rule) - {"reads"}
+        reads = rule.get("reads", ["words"])
+        if not isinstance(reads, list) or not reads or [part for part in PARTS if part in reads] != reads:
+            fail(f"{rid}: reads must list parts of a lesson, in the order of PARTS in lessons.py: {', '.join(PARTS)}")
         expected = RULE_KEYS | ({"script"} if rule.get("check") == "automated" else set())
         if keys != expected:
             fail(f"{rid}: fields must be {sorted(expected)}, found {sorted(keys)}")
@@ -221,7 +226,12 @@ def brief_block(root, data):
         counts = ", ".join(f"{sum(r['check'] == c for r in rules)} {c}" for c in CHECKS
                            if any(r["check"] == c for r in rules))
         rows.append(f"| [{title}]({link}) | {doc['follow']} | {ranges(r['id'] for r in rules)} | {counts} |")
-    rows += ["", f"{len(data['rules'])} rules in {len(data['documents'])} documents.", "",
+    rows += ["", f"{len(data['rules'])} rules in {len(data['documents'])} documents.", ""]
+    for doc in data["documents"]:
+        lessons = [r["id"] for r in data["rules"] if r["document"] == doc["path"] and "reads" in r]
+        if lessons:
+            rows += [f"Rules whose answer names every lesson that was read ({len(lessons)}): {ranges(lessons)}.", ""]
+    rows += [
              "| Condition | A rule with this condition applies when |", "| --- | --- |"]
     rows += [f"| `{name}` | {text} |" for name, text in data["conditions"].items()]
     return "\n".join([START, ""] + rows + ["", END])

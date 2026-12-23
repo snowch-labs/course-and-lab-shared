@@ -37,6 +37,17 @@
           "type": "string",
           "minLength": 1
         },
+        "lessons": {
+          "description": "For a rule with reads: every lesson, task, page and script that was read for this answer, with the digest of what the rule reads there. A reviewer writes read, and validate.py --stamp writes the digest.",
+          "type": "object",
+          "additionalProperties": {"type": "string", "pattern": "^(read|[0-9a-f]{12})$"}
+        },
+        "exceptions": {
+          "description": "For a rule with reads: each lesson where the rule fails, and what fails there. Only for partly and does-not-meet.",
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {"type": "string", "minLength": 1}
+        },
         "issue": {
           "description": "Required for partly and does-not-meet.",
           "type": "string",
@@ -60,7 +71,7 @@
         {
           "if": {"properties": {"verdict": {"enum": ["partly", "does-not-meet"]}}},
           "then": {"required": ["issue"]},
-          "else": {"not": {"required": ["waiver"]}}
+          "else": {"not": {"anyOf": [{"required": ["waiver"]}, {"required": ["exceptions"]}]}}
         }
       ]
     }

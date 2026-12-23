@@ -20,7 +20,8 @@ it ships nothing to learners.
 | [`check.py`](check.py) | Shared's check that the rules still match the guidance. Runs in CI |
 | [`validate.py`](validate.py) | The check a course runs on its `CONFORMANCE.json` |
 | [`conformance.schema.json`](conformance.schema.json) | JSON Schema for `CONFORMANCE.json` |
-| `test_check.py`, `test_validate.py` | Unit tests |
+| [`wording.py`](wording.py) | A check a course runs on its built site. It lists sentences with a word that may point outside its sentence |
+| `test_check.py`, `test_validate.py`, `test_wording.py` | Unit tests |
 
 The [reviewer brief](../docs/conformance-review-brief.md) is the standard
 instruction for any review of a course or migration. Its list of
@@ -41,6 +42,7 @@ Each rule has:
 | `text` | A short statement of the rule |
 | `applies_when` | Conditions that must all hold for the rule to apply. An empty list means every course |
 | `check` | `automated`, `browser` or `human` |
+| `reads` | Optional. The parts of a lesson that can change the answer, from the list in `lessons.py`. A single lesson can break such a rule, so its answer names every lesson that was read |
 | `script` | For `automated` only: the script in this repository that checks it, or `course` when the course's own build must check it |
 
 `documents` lists each normative document with its id prefix and when a
@@ -156,6 +158,80 @@ guidance at the time. Changes from the audit:
   five lines of output and the field, the output is as tall as its text, so
   that the question stays in view. A course without Export work says that all
   work goes when the site's data is cleared, not only unexported work.
+- CDG-108 to CDG-128 replace CDG-20, "Apply the clear wording rules". One
+  id stood for about twenty demands, and every review of a lesson missed
+  "Lesson 1.4 shows how to read them". The guide now also asks that a
+  sentence with "them", "they" or "these" names the things itself
+  (CDG-128), and that the words of a link make sense when read alone
+  (CDG-127). CDG-21 stays as it was.
+- The first review that answered every rule, of C Foundry on 2026-12-23,
+  found eight rules in which one part was open while the rest was met. They
+  are split. Each id stays for its first demand: HC-29 (new: HC-42 to HC-44),
+  CDG-33 (CDG-130, CDG-131), CDG-25 (CDG-132 to CDG-134), CDG-16 (CDG-135,
+  CDG-136), SE-30 (SE-32 to SE-34), SE-15 (SE-35 to SE-37), OU-17 (OU-22 to
+  OU-31) and RRC-13 (RRC-19, RRC-20).
+- The same review found gaps. The new condition `runtime-save` brings RRC-8,
+  RRC-9 and OU-12 to OU-14 to a course whose runtime can be saved while its
+  lessons cannot, and OU-20 is that course's part of OU-10. OU-21 (the
+  course's worker keeps visited pages) and CDG-129 (going back to a simpler
+  form) had no rule. SE-35 and SE-37 let a machine end the program alone.
+  CDG-36 now agrees with HC-41 on when a result names the compiler.
+- CDG-137 to CDG-139 ask that a fix shows its wanted output as a block, that
+  the second hint says where the change goes, and that the general hint repeats
+  the wanted output. The owner got stuck in a live lesson. CDG-84 asked only
+  for a one-line goal and a hint, so the lesson could meet that rule. The
+  review brief asks for three wrong answers to each fix. CDG-140 to CDG-144 are
+  for the answer that a learner can ask for after three wrong tries, and CDG-84
+  now allows it.
+- A second reader looked again at 30 "meets" answers for C Foundry and found 13
+  that did not hold in full. So an answer names every lesson that was read, and
+  the validator refuses "meets" with a gap. CDG-18, CDG-29 and CDG-80 were
+  reworded for lessons in four steps.
+- The owner approved all changes above that are dated 2026-12-23, or that
+  came from the review of that day, on 2026-12-23. HC-42 stays strict: opening
+  Settings downloads nothing. A small file with the sizes is a later request to
+  the runtimes.
+- Later on 2026-12-23 the owner also approved `reads` and the digests, which ask
+  again about a changed lesson, with fewer rules for each sentence: CDG-121 is
+  now part of CDG-120, and CDG-109 is dropped. 57 rules have the field `reads`.
+  Approved with them: two steps of the review brief (read the guidance behind a
+  rule, and a second reader for some "meets" answers), and CDG-145, the shown
+  answer in playground challenges and practice pages.
+
+### Rules that still stand for several demands
+
+CDG-20 stood for about twenty demands, and a review could answer it
+without looking at each. These rules have the same fault. They are listed
+here and not yet split. A new rule names one demand.
+
+**Split next: CDG-22, CDG-29, CDG-32, CDG-75, CDG-82, CDG-84 and CDG-86.**
+Two readings of C Foundry on 2026-12-23 found that one answer to each of them
+hid an open part. For the lesson rules among them, naming the exception for
+each lesson may be enough.
+
+**The rule points to a section, table or list of steps, and does not say
+what it asks for.** Split these after that:
+
+- CDG-14 and CDG-27: a whole section of the quality guide
+- HC-26, HC-30, HC-31 and HC-32: a panel, a table or a list of checks
+- SE-9 and SE-27: a table, or ten checks
+- OU-4, OU-5 and OU-7: whole sections, or nine checks
+- LR-2 and LR-3: a walk with four perspectives, a score for each dimension
+- LA-2, LA-3, LA-5, LA-7 and LA-8: a whole row of the acceptance table
+
+**The rule names its demands, but one answer covers several.** A page can
+meet one and break another. The review found all parts of HC-35 to HC-37,
+HC-40, HC-41, CDG-66, CDG-72, RRC-8, RRC-10 and RRC-16 met, so those can wait
+longest:
+
+- CDG-10, CDG-48, CDG-52, CDG-53, CDG-58, CDG-63, CDG-65, CDG-66,
+  CDG-68, CDG-72, CDG-74, CDG-77, CDG-81, CDG-87, CDG-88 to CDG-90,
+  CDG-96, CDG-98 to CDG-102, CDG-104, CDG-105 and CDG-107
+- HC-1, HC-6, HC-13 to HC-17, HC-22, HC-24, HC-27 and HC-35 to HC-41
+- SE-13, SE-17, SE-18, SE-24 to SE-26, SE-29 and SE-31
+- OU-3, OU-9, OU-11, OU-12, OU-14 to OU-16, OU-18 and OU-19
+- MIG-1 to MIG-3, SD-1, SD-4, LC-1, LC-3, PLT-1 and PLT-3
+- RRC-2, RRC-4, RRC-5, RRC-8, RRC-10, RRC-14 and RRC-16 to RRC-18
 
 ## What the check does
 
@@ -222,6 +298,10 @@ A course keeps `CONFORMANCE.json` at its root. The schema is
   "profile": {"managed-environment": true, "offline-copy": false, "...": false},
   "answers": {
     "HC-1": {"verdict": "meets", "evidence": "site/index.html:10, home link"},
+    "CDG-9": {"verdict": "partly", "evidence": "Read all words that are new in each lesson",
+              "lessons": {"values/lesson-1": "5b1c09e2f7a4", "values/lesson-2": "read"},
+              "exceptions": {"values/lesson-2": "Uses \"header\" and does not explain the word"},
+              "issue": "https://github.com/snowch-labs/<course>/issues/13"},
     "HC-3": {"verdict": "does-not-meet", "evidence": "No Code runner control",
              "issue": "https://github.com/snowch-labs/<course>/issues/12",
              "waiver": {"decision": "https://github.com/snowch-labs/<course>/issues/12#issuecomment-1",
@@ -238,21 +318,94 @@ A course keeps `CONFORMANCE.json` at its root. The schema is
 - `partly` and `does-not-meet` need a linked GitHub issue. A `waiver`,
   linking the owner's decision and its date, is optional and only for
   those two verdicts. A waiver does not remove the need for the issue.
+- A rule with `reads` still gets one answer. `lessons` names every lesson and
+  task that was read for the answer, and every other page and script with sentences that the rule reads. Write
+  `read` beside each name. `--stamp` replaces `read` by the digest of what the
+  rule reads there. `exceptions` names each lesson where the rule fails, and
+  what fails there. `partly` and `does-not-meet` need at least one.
+- `meets` has no exceptions. The validator also refuses `meets` when the
+  evidence has words such as "one weak place", "except for", "comes early" or
+  "is for a person". It cannot find a gap that the evidence says in other
+  words.
 
 The validator fails on a missing answer, an unknown or retired id, a
 condition missing from the profile, or an unmet rule without an issue.
-A course runs the copy from the shared revision it pins:
+It also fails when a lesson is new, changed or gone since it was read for a
+rule, and it lists the rules under the name of the lesson:
 
-```sh
-rev=$(cat SHARED_REVISION)
-base=https://raw.githubusercontent.com/snowch-labs/course-and-lab-shared/$rev/conformance
-curl -fsSLo /tmp/rules.json "$base/rules.json"
-curl -fsSLo /tmp/validate.py "$base/validate.py"
-python3 /tmp/validate.py CONFORMANCE.json --rules /tmp/rules.json
+```text
+error: values/lesson-2 changed. Read it again for CDG-108, CDG-110, CDG-119
 ```
 
-No course has an answer file yet. Adding one, and the CI step, is each
+Read `values/lesson-2` for those three rules, correct the answers where needed,
+write `read` beside its name in the three answers, and run `--stamp`. The other
+lessons in the answers keep their digests. The digests come from
+[`lessons.py`](lessons.py), which reads the built site. It finds the lessons
+itself, so nobody keeps a list.
+
+A course runs the scripts from the shared checkout that it pins, after its
+build:
+
+```sh
+python3 .work/shared/conformance/lessons.py --skip .work/site/shell .work/site > .work/lessons.json
+python3 .work/shared/conformance/validate.py CONFORMANCE.json --lessons .work/lessons.json
+```
+
+No course has an answer file in its repository yet. Adding one, and the CI step, is each
 course's own pull request.
+The [design page](../docs/design/conformance-gate.md) says how each course's
+required check demands the answers, and what was measured.
+
+## Wording check
+
+[`wording.py`](wording.py) lists the sentences of a built site where "them",
+"they", "their", "these" or "those" stands and the script finds nothing in
+the plural before the word. It also lists links whose words mean nothing
+alone, such as "here" or "shows how to read them". It reads pages,
+templates, labels, data blocks and the text strings in scripts, so hints and
+results count too.
+
+```sh
+python3 wording.py --accepted wording-accepted.json --skip site/shell site
+```
+
+It fails until somebody has looked at each sentence and has either reworded
+it or accepted it in a file in the course:
+
+```json
+{
+  "schema": 1,
+  "accepted": [
+    {"sentence": "Keep them.", "before": "There are two bits.", "means": "the two bits"}
+  ]
+}
+```
+
+`before` is the sentence just before, or empty. `means` says what the word
+stands for. When either sentence changes, the entry no longer matches and
+the sentence is listed again. An entry that matches nothing fails, so the
+file does not collect old sentences. `--new` prints the missing entries with
+`means` left empty, and an empty `means` fails.
+
+**It cannot judge wording.** It makes sure that somebody looked. A pass says
+nothing about the sentences it does not list, and it misses some: for
+"Lessons 1.6 and 1.7 explain them" it takes "Lessons" for the things. It
+does not list "it", "this" or "that" inside a sentence. A review still reads
+every sentence (CDG-108).
+
+Tried on 2026-12-23, without the shared shell's files:
+
+| Course | Sentences read, with repeats | Listed | Things named in the sentence after all | Hard to follow even with the sentence before |
+| --- | --- | --- | --- | --- |
+| C Foundry, `2b1bec5` | 1,862 | 8 | 0 | 3 |
+| RISC-V Assembly, `a31fb48` | 5,280 | 49 | 1 | 12 |
+
+The last two columns are one reader's judgement. The other sentences listed
+break CDG-128, though most learners would follow them. A first version also
+listed "it", "its", "this" and "that". It gave 131 and 342 sentences, and
+most were clear, such as "It has one fault" after a sentence about the
+program. A list like that would be accepted without reading, so those words
+stay with the reviewer (CDG-124).
 
 ## Browser checks a course can run today
 
