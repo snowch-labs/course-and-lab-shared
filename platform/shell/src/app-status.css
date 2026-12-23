@@ -12,11 +12,11 @@
 #app-status-dialog h3 { font-size:18px; line-height:1.3; margin:0 0 6px; }
 #app-status-dialog p { font-size:14px; line-height:1.4; margin:0 0 8px; overflow-wrap:anywhere; }
 #app-status-dialog p:empty { margin:0; }
-/* Until the learner asks for this part, its button and the source line show. */
-#app-status-dialog [data-unasked]>:not(.runtime-heading,.runtime-state,.runtime-look,#runtime-sources-line,#runtime-announcement),
-[data-unasked] :is(#runtime-size,#runtime-sets-left),#runtime-status:not([data-unasked])>.runtime-look { display:none; }
-/* Then, until the choices are known, only the heading and the state show. */
-#app-status-dialog [data-settling]:not([data-unasked])>:not(.runtime-heading,.runtime-state,#runtime-announcement) { display:none; }
+/* Until the learner asks for this part and its choices are known, only these show. */
+#app-status-dialog :is([data-unasked],[data-settling])>:not(.runtime-heading,.runtime-state,#runtime-warning,.runtime-look,#runtime-sources-line,.runtime-storage-note,#runtime-announcement),
+[data-unasked] :is(#runtime-size,#runtime-sets-left,#runtime-remove-shared),#runtime-status:not([data-unasked],[data-settling])>.runtime-look { display:none; }
+/* Between the two, the button and the source line keep their places, and cannot be tapped. */
+#app-status-dialog [data-settling]:not([data-unasked])>:is(.runtime-look,#runtime-sources-line) { visibility:hidden; }
 .runtime-heading { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 10px; }
 #app-status-dialog .runtime-heading p,#app-status-dialog .runtime-storage-note { color:var(--muted); font-size:13px; }
 #app-status-dialog .runtime-heading :is(h3,p) { margin-bottom:4px; }

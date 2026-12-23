@@ -184,11 +184,13 @@ const handlers = {
   },
   async start() {
     counts.start++;
-    if (mode === 'withdrawn') throw refused('withdrawn', 'Refused at ' + new URL('runtime.mjs', location.href).href);
+    if (mode === 'withdrawn') throw Object.assign(refused('withdrawn', 'Refused at ' + new URL('runtime.mjs', location.href).href),
+      {detail: {start: false, state: 'retired', withdrawn: true, notice: 'a rights claim', update: true}});
     if (mode === 'damaged') throw refused('damaged', 'Damaged: ' + new URL('runtime.mjs', location.href).href);
     await wait(150);
     running = true;
-    return {version: 'v0.0.1', restored: true, saved: saved(), status: null};
+    return {version: 'v0.0.1', restored: true, saved: saved(), status: mode !== 'suspended' ? null
+      : {start: true, state: 'suspended', warn: true, notice: 'a source file is missing', update: true}};
   },
   async run({script, input}) {
     if (!running) throw refused('not-started', 'Start the runtime first.');
@@ -228,7 +230,7 @@ addEventListener('message', event => {
     try {
       port.postMessage({id, ok: true, result: await handlers[cmd](args || {}, (done, total) => port.postMessage({id, progress: [done, total]}))});
     } catch (error) {
-      port.postMessage({id, ok: false, code: error.code || 'failed', error: String(error.message), detail: null});
+      port.postMessage({id, ok: false, code: error.code || 'failed', error: String(error.message), detail: error.detail ?? null});
     }
   };
   port.postMessage({id: 0, ok: true, result: {connected: true, version: 'v0.0.1'}});
