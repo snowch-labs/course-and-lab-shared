@@ -97,8 +97,9 @@ export const defaultRuntimeText = {
   // Only when space is short. fits: whether what a save still needs fits.
   storage: (free, fits) => `About ${roundMegabytes(free)} MB of space is left for this site.` +
     (fits ? '' : ' That is not enough for this save.'),
-  clearing: 'Clearing this site’s data in the browser removes every course’s offline copy, ' +
-    'saved and kept Linux files, and unexported work.',
+  // exports: whether this course has Export work. Without it, all work goes.
+  clearing: exports => 'Clearing this site’s data in the browser removes every course’s offline copy, ' +
+    `saved and kept Linux files, and ${exports ? 'work that you have not exported' : 'your work in every course'}.`,
   sources: 'Source and licences',
   // The runtime release contract's own words (section 5), above the files.
   sourceFiles: 'Complete corresponding source for exactly this version:',
@@ -382,6 +383,8 @@ function browserStorage() {
 //   save(), remove()}, each optional and each may return a promise. A save
 //   that rejects, or gives false, failed. While missingBytes() fails or gives
 //   no number, the offer is not shown, because its size would be wrong.
+// exportsWork: true when Settings has Export work, so that the line on what
+//   clearing the site's data removes speaks of work that was not exported.
 // labels: plain labels for the source files, by file name, the same as
 //   mountCodeRunner's sources.labels.
 // offerAfter: a selector, or a function returning an element, after which
@@ -393,7 +396,7 @@ function browserStorage() {
 //   the first file, when the browser may be asking about keeping data.
 export function mountRuntimeOffline({runtime, label, bytes = null, report, archive = null, sources = '.runtime-sources', labels = {},
   dialog = '#app-status-dialog', after = '#course-status', control = '#app-status-open', text: custom = {},
-  appId = 'course', stop = null, course = null, offerAfter = '[data-offline-offer-after]',
+  appId = 'course', stop = null, course = null, exportsWork = false, offerAfter = '[data-offline-offer-after]',
   storage = browserStorage(), online = () => globalThis.navigator?.onLine !== false,
   frameMs = 65_000, waitMs = 10_000, slowMs = 300_000, checkMs = 3000, stallMs = 30_000, askMs = 5000, recountMs = 10_000, document: doc = globalThis.document} = {}) {
   const text = {...defaultRuntimeText, ...custom, saved: {...defaultRuntimeText.saved, ...custom.saved},
@@ -432,7 +435,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
 <details id="runtime-sets" class="source-line" hidden><summary><span id="runtime-sets-title"></span>
 <span id="runtime-sets-state"></span></summary>
 <ul id="runtime-set-list" aria-labelledby="runtime-sets-title"></ul></details>
-<p class="runtime-storage-note"><span id="runtime-clearing">${escape(text.clearing)}</span>
+<p class="runtime-storage-note"><span id="runtime-clearing">${escape(typeof text.clearing === 'function' ? text.clearing(exportsWork) : text.clearing)}</span>
 <span id="runtime-remove-shared" hidden>${escape(text.removeShared)}</span></p>
 <div class="status-actions"><button id="runtime-verify" type="button">${escape(text.verify)}</button>
 <button id="runtime-remove" type="button" aria-describedby="runtime-remove-shared">${escape(text.remove)}</button></div>
@@ -769,6 +772,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
   // completes (openRuntimeFrame's damaged and its damaged event).
   const known = new WeakSet();
   const shown = saved => saved === 'complete' && (state.damaged || state.bad) ? 'partial' : saved;
+  let latest = null;  // the frame that frame() gave last
   async function frame() {
     const opened = await within((async () => {
       const made = await (typeof runtime === 'function' ? runtime() : runtime);
@@ -785,7 +789,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
       });
     }
     state.damaged = opened.damaged === true;
-    return opened;
+    return latest = opened;
   }
   const ask = (opened, cmd, args = {}, ms = waitMs) => within(opened.call(cmd, args), ms);
   async function storageLine(opened) {
@@ -918,13 +922,20 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
   // The frame that a save runs in, so that Pause can end it while Linux goes
   // on in the other one (runtime-frame.mjs, another()). It is opened before
   // the click, because the runtime saves only just after one, and a frame made
-  // later has not seen it. Without it a save still works, but has no Pause.
+  // later has not seen it. Without it a save runs in the first frame, and Pause
+  // puts a new frame in its place, unless Linux was started there.
   let saver = null;
   // Whether there is anything left to save, an add-on included.
   const toSave = () => !state.blocked && (state.saved !== 'complete' || Boolean(state.usage?.sets.some(set => !set.saved)));
-  async function prepare() {
+  // The worker of v0.2.0-rc.2 keeps the files of a frame that opens after the
+  // first one, and fetches every notice and licence file before it does: 7 MB
+  // in 260 files. Opening Settings downloads nothing (HC-29), so while nothing
+  // is kept the save has no frame of its own. A later version says what it can
+  // do (hello.features), and its worker does not do this.
+  const costly = () => state.capabilities.keep && !state.capabilities.features && state.usage?.keep && state.usage.kept.files === 0;
+  async function prepare({needed = false} = {}) {
     const opened = await frame().catch(() => null);
-    if (!opened?.another) return;
+    if (!opened?.another || !saver && !needed && costly()) return;
     if (!saver) {
       const made = saver = opened.another();
       made.ready.catch(() => { if (saver === made) { made.close(); saver = null; } });
@@ -951,10 +962,18 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
       return outcome;
     }
     const bar = $('runtime-progress-bar'), own = saver?.isReady ? saver : null;
+    // The first frame, when the save runs there. Known before the first render, so
+    // that Pause is there at once and takes the focus from Save.
+    let only = !own && latest?.another ? latest : null;
     // done: files that are here and checked. reported: what the frame says,
     // which also counts the files it could not fetch. lost: the difference.
     const saving = {done: 0, total: 0, reported: 0, lost: 0, paused: false, stalled: false, bytes: agreed.bytes, sets: agreed.sets,
-      stop: own && (() => { saving.paused = true; if (saver === own) saver = null; own.close(); })};
+      // What Pause does, or null while it can do nothing. Linux in the first
+      // frame must go on, also when it was started after this save.
+      get stop() {
+        if (own) return () => { saving.paused = true; if (saver === own) saver = null; own.close(); };
+        return only && !only.inUse ? () => { saving.paused = true; only.retry({force: true}).catch(() => {}); } : null;
+      }};
     state.busy = true;
     state.saving = saving;
     state.paused = null;
@@ -1000,6 +1019,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     for (const name of ['online', 'offline']) view?.addEventListener(name, connection);
     try {
       const opened = await frame();
+      if (!own && opened.another) only = opened;
       await looked;
       release = await claimSave();
       if (!release) {
@@ -1011,6 +1031,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
         // Look once more: files may have gone since the figure was shown. If
         // that cannot be read, go on only when all of it was agreed to.
         const usage = readUsage(await ask(opened, 'usage', {}, checkMs).catch(() => null));
+        if (saving.paused) throw plainError('stopped');
         if (usage) {
           state.usage = usage;
           now = price(names);
@@ -1041,6 +1062,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
         if (saving.paused) return;
         if (!online()) saving.lost += done - saving.reported;
         saving.reported = done;
+        $('runtime-pause').hidden = !saving.stop;
         const here = Math.max(saving.done, done - saving.lost), more = here > saving.done;
         Object.assign(saving, {done: here, total});
         bar.max = total;
@@ -1383,7 +1405,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     }
     if (!plan) return false;
     // It runs in the frame for saves alone, however long that takes to load.
-    await prepare();
+    await prepare({needed: true});
     await within(saver?.ready ?? Promise.reject(), frameMs).catch(() => {});
     return saver?.isReady ? (await runSave(Array.isArray(agreed.sets) ? agreed.sets : [], {agreed: plan, resume: true})).started : false;
   }

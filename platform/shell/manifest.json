@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "ec1c3ec270602699a4fa76284d8026cdbf11bdd602b2e7872997ace271ec76b2",
+      "sha256": "603a4189637c62379ad6be4adc112ece0e25fbf78a1aa1a4f9baebf4060738a2",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -81,7 +81,7 @@
     "demo/shell.config.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "c6c7af58e0ef82287c55c73ddf70b5b7cee054734fc64f2a62417841999e242d",
+      "sha256": "20bd9adc8eafd693c3aca37587e1fb46e1a264d536732cd44f239186e0bc29d8",
       "how": "NEW: demo configuration, including Manuals references."
     },
     "demo/state.mjs": {
@@ -159,7 +159,7 @@
     "src/code-runner-host.mjs": {
       "kind": "extracted",
       "source": "src/code-runner-host.mjs",
-      "sha256": "802a4dc7e830a7e3ea55bf91bdb6d1d5708486f40f2fa9a5958da3843210014f",
+      "sha256": "ad0b66cac132ef69e1ee148589c28be5c95cf8aa8961f17cb8bd6b5246bc9083",
       "sourceSha256": "794f9cf8e7fd180f0212beabe254ce3d357e024b862ad2fbeee235882b5fda14",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -168,7 +168,7 @@
     "src/code-runner-settings.mjs": {
       "kind": "extracted",
       "source": "src/code-runner-settings.mjs",
-      "sha256": "65e375bd512156a442931060c696993896c77c7ea9984a71bc6da1e958751539",
+      "sha256": "2896b82f6087befcfe8df1685956632bc8cebb04f7752ca40e2109148b9f5280",
       "sourceSha256": "78a5245ff6e31f4bce3cfa851bfaa9bcbd2d637432668eb29e1a925cdbbddebf",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -186,7 +186,7 @@
     "src/code-runner.mjs": {
       "kind": "extracted",
       "source": "src/code-runner.mjs",
-      "sha256": "74d4b20dde0bac076d277e1c23d99ca64e121219b37c47151ba4a1e7c265ab82",
+      "sha256": "6c387b2b9cd7a35ae9f24d6cb07bc4e75ece1f086f41e414679fa6ee9fa988fa",
       "sourceSha256": "7ac9f26b366a057fba43e7cfbd67c730263b494b809fc0345c027077bb556b84",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -261,13 +261,13 @@
     "src/program-input.css": {
       "kind": "new",
       "source": null,
-      "sha256": "6d52e1c55d40e325f50fbb1da752ed1274ce24962cebf06e3e74b598419b4620",
+      "sha256": "25ee80bf290ccfe7e5a3d3064e1268b528fbd907330b2cab9986ae427e9ef79f",
       "how": "NEW: the field under a running program's output."
     },
     "src/program-input.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "4930596871707b5b0d765a1379c42158191fb8ac465590c833832c88b8b2e386",
+      "sha256": "981c3175854de93e116a70636c1ef0a97e06f171fef2171f6a830e5f245c931c",
       "how": "NEW: type into a running program: transcript, field, Enter, and following the program to its next question."
     },
     "src/release-contract.mjs": {
@@ -309,13 +309,13 @@
     "src/runtime-frame.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "852558128e92757502dbcf3f93d07050292d513d28e059d8b68fdb38eab9b673",
+      "sha256": "efb7344060aec4cc886f50ac19d763cb07edd1153cdfda7ac1fb47545accd814",
       "how": "NEW: reads the runtime pin, opens one runtime frame per document, sends frame commands, plain-word failures, and frameMachine for machineBackend."
     },
     "src/runtime-offline.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "e3c5b4ba0bad5351bb5e2af832074460faf2567380b24ad0a71b3ad89cb43060",
+      "sha256": "fa0d26f749d7963d15fb82d693d0bf45a13a3db1bd017ed1dd2797488a3bb30e",
       "how": "NEW: the pinned runtime’s section in App status: save through the frame with header progress, check, remove after a warning, source items beside Save, status warnings."
     },
     "src/runtime-recovery.css": {
@@ -378,7 +378,7 @@
     "tests/code-runner.test.mjs": {
       "kind": "extracted",
       "source": "tests/code-runner.test.mjs",
-      "sha256": "bf6fdcd3e3a50f63b4b319377c694dca615f0cd5c3c898721df9f911b23e312b",
+      "sha256": "7dff9896643bb07d890d872f49d68f3300bffa21f47eefd4807720bbb3452548",
       "sourceSha256": "b1f921f314006d49f7394231bcc87f15ee665a735af2bd4e8123a357a9e11850",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -423,7 +423,7 @@
     "tests/fixtures/runtime/page.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "1bdeab7a980f5511ea0992d6b521283dfd23d789dedeae93ea5f070c57d755d8",
+      "sha256": "9129d1471e2ba14f9afcfefcc158de845ed78cbb4bd10491f8623fca33d91c3f",
       "how": "NEW: test course wiring for the runtime frame."
     },
     "tests/fixtures/runtime/runtime-demo/v0.0.1/frame.html": {
@@ -435,7 +435,7 @@
     "tests/fixtures/runtime/runtime-demo/v0.0.1/frame.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "df8e4eb75fdc63a98e65018c20efe661f6fbd92960cc4fe2b7fba343462abe59",
+      "sha256": "d816756d1e0ae03d25aace9c2ad54e1adf28258c02ec38fb13f6dd6da5582b0e",
       "how": "NEW: fake runtime frame that speaks the frame protocol without a guest."
     },
     "tests/fixtures/runtime/runtime.json": {
@@ -492,7 +492,7 @@
     "tests/program-input-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "2bbe2749bc08c820bce792a29d514d020173d97b449afa2ce153620876b7adcd",
+      "sha256": "727958b1dcac5cccd212a3a177816cce884d3facfba743e501479557da0e2ae5",
       "how": "NEW: browser journeys for typing into a running program."
     },
     "tests/program-input.test.mjs": {
@@ -513,19 +513,19 @@
     "tests/runtime-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "0d5b01859cd5edad24f202343bd4f01febf2b7906767a4434e7d368db076cc4c",
+      "sha256": "2d45245477c03e2073c048879d6613963733993c7e8be594c6ca341b65d1539b",
       "how": "NEW: browser journeys for a two-lesson course on a fake runtime frame."
     },
     "tests/runtime-frame.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "33b16e47851a873035bf75619418de98cb49c0fc8c17ed86beb86705f6f748cb",
+      "sha256": "6ad887abe429a2901c950d60ad79a81ba96a1da5f80acb7b623ff5846f3c9dce",
       "how": "NEW: runtime frame client, frameMachine and runtime panel text, with a fake frame over a MessageChannel."
     },
     "tests/runtime-real.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "a77741091cdce444674be5f1f66b8318aa7220821110142dba51014bcbbf7378",
+      "sha256": "89da2da007f49367f60693251874f9da6d3c801b4736a1e0f31da15e0156cb28",
       "how": "NEW: the runtime hook against the real runtime-linux v0.2.0-rc.1 release, run locally when RUNTIME_LINUX_ROOT names its extracted offline archive."
     },
     "tests/settings.test.mjs": {

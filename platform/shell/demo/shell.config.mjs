@@ -9,7 +9,7 @@ export const shell = defineShell({
     runLabel: 'Run',
     text: {
       memoryLabel: 'Demo runtime memory',
-      timeLabel: 'Last run',
+      timeLabel: 'Last successful run',
       measureNote: 'Memory is the demo runtime’s own allocation. Time is wall time in this browser.',
     },
   },

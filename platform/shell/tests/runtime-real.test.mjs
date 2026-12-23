@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // The shell's runtime hook against the real frame, worker and machine of a
 // published runtime-linux release, in headless Chrome: v0.2.0-rc.1, or
-// v0.2.0-rc.2, which keeps files as the learner goes. Too large for CI (a
+// v0.2.0-rc.2 or rc.3, which keep files as the learner goes. Too large for CI (a
 // version folder is about 300 MB), so it runs only when RUNTIME_LINUX_ROOT
 // names the release's extracted offline archive: the folder that holds
 // SHA256SUMS and runtime-linux/<version>/. The version is the one whose
@@ -48,6 +48,11 @@ const RELEASES = {
     bytes: null, saveFiles: '599',
     archive: [1_110_814_720, '907988ee22e72b85f597dde73ba39aed1ca4e84a6a8f08c24bb2718ba8dda84d'],
     sources: sources([206_856, '5c2c5a593969e88b32012160fe25d11448e57be7e1f43607b6b4fece44aa6dbd'])},
+  // lateNotices: a page that starts nothing keeps nothing, also at a later visit.
+  '9ecf7f8c662b3898bf092a24f8b3e9ebef479fed4881173207475d7d03904c91': {version: 'v0.2.0-rc.3', keeps: true, lateNotices: true,
+    bytes: null, saveFiles: '601',
+    archive: [1_111_214_080, '307870b9c1890aa1fd05ab2aec5427c0eeed1c390766377578b742b1c29ccdd3'],
+    sources: sources([275_353, '1711ef9ec9b5f6ab27c64259d95381f469823493aa35a2138eef5864fa97aeaf'])},
 };
 const sumsDigest = skip ? null : createHash('sha256').update(await readFile(join(root, 'SHA256SUMS'))).digest('hex');
 const RELEASE = RELEASES[sumsDigest] ?? {version: 'unknown'};
@@ -88,7 +93,7 @@ function fillPage(html, RELEASE, VERSION) {
 async function serve(t) {
   const roots = {[VERSION]: join(root, 'runtime-linux', VERSION), ...(oldRoot ? {[OLD]: join(oldRoot, 'runtime-linux', OLD)} : {})};
   const state = {runtimeOnline: true, missing: new Set(), status: {state: 'hosted'}, refused: 0, runtimeBytes: 0,
-    runtimeRequests: 0, pin: VERSION};
+    runtimeRequests: 0, asked: [], pin: VERSION};
   const server = createServer(async (request, response) => {
     const path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
     const send = (body, file, cache = 'no-cache') => response.writeHead(200, {
@@ -97,6 +102,7 @@ async function serve(t) {
     try {
       if (path.startsWith('/runtime-linux/')) {
         state.runtimeRequests++;
+        state.asked.push(path.split('/').slice(3).join('/') || path);
         if (!state.runtimeOnline) { state.refused++; return request.socket.destroy(); }
         if (state.missing.has(path)) return response.writeHead(404).end();
         if (path === '/runtime-linux/status.json') {
@@ -265,6 +271,19 @@ test(`the shell runs real runtime-linux ${VERSION} through its frame`, {skip, ti
   report.restartAfterFree = {ms: result.ms, stopsBeforeRestart: freed.stop, starts: (await calls(page)).start};
   assert.equal(await frames(page), 1, 'still one frame');
 
+  const stored = () => page.evaluate(async () => {
+    const name = (await caches.keys()).find(key => key.startsWith('runtime http'));
+    return !name ? 0 : (await (await caches.open(name)).keys()).length;
+  });
+  // The worker of v0.2.0-rc.3 keeps the notices, and then the files of this
+  // visit, only once Linux is quiet. That is no part of the save, so it ends first.
+  for (let last = -1; RELEASE.lateNotices;) {
+    const now = await stored();
+    if (now > 250 && now === last) break;
+    last = now;
+    await page.waitForTimeout(3000);
+  }
+
   // Save for offline use from Settings, with progress in the header.
   await page.click('#app-status-open');
   await waitFor(page, () => /not saved/.test(document.querySelector('#runtime-offline-status').textContent) &&
@@ -290,10 +309,6 @@ test(`the shell runs real runtime-linux ${VERSION} through its frame`, {skip, ti
   await page.click('#runtime-pause');
   await waitFor(page, () => /^Saving is paused at/.test(document.querySelector('#runtime-offline-status').textContent) &&
     !document.querySelector('#runtime-save').disabled, null);
-  const stored = () => page.evaluate(async () => {
-    const name = (await caches.keys()).find(key => key.startsWith('runtime http'));
-    return (await (await caches.open(name)).keys()).length;
-  });
   const atPause = await stored(), sent = state.runtimeBytes;
   await page.waitForTimeout(3000);
   assert.equal(await stored(), atPause, 'nothing more is stored');
@@ -372,7 +387,7 @@ test(`the shell runs real runtime-linux ${VERSION} through its frame`, {skip, ti
   await fresh.page.goto(url);
   result = await build(fresh.page);
   report.failedStart = {ms: result.ms, output: result.output};
-  assert.match(result.output, /Linux could not start\. Try again, or reload the page\./);
+  assert.match(result.output, RELEASE.lateNotices ? /Linux could not start, because a file it needs did not arrive\./ : /Linux could not start\. Try again, or reload the page\./);
   assert.doesNotMatch(result.output, /https?:|\.mjs|\.wasm/);
   // The runner offers its reload dialog, in plain words.
   const recovery = fresh.page.locator('#runtime-recovery-dialog[open]');
@@ -394,6 +409,35 @@ test(`the shell runs real runtime-linux ${VERSION} through its frame`, {skip, ti
 // An add-on from nothing: its button states the core files too, and that is
 // what it downloads. The tab closes part way; the next visit carries on with
 // the same sets, not with the whole version.
+// The frame's files, sizes and status: the shell asks for nothing more. On a
+// later visit the worker of v0.2.0-rc.2 fetches its notices for the first frame.
+test(`opening Settings before any start of ${VERSION} downloads no more than its list of files`,
+  {skip: skip || (RELEASE.keeps ? false : 'this version does not keep files'), timeout: 120_000}, async t => {
+  const {url, state} = await serve(t);
+  const {page} = await newPage(await launch(t));
+  await page.goto(url);
+  await page.click('#app-status-open');
+  await waitFor(page, () => !document.querySelector('#runtime-save').disabled, null);
+  await new Promise(resolve => setTimeout(resolve, 3000));
+  const visits = [];
+  const count = () => {
+    visits.push({requests: state.runtimeRequests, bytes: state.runtimeBytes, asked: state.asked.slice(0, 12)});
+    t.diagnostic(JSON.stringify(visits.at(-1)));
+    Object.assign(state, {runtimeRequests: 0, runtimeBytes: 0, asked: []});
+  };
+  count();
+  // Two later visits. The worker is there from the start now.
+  for (let visit = 0; visit < 2; visit++) {
+    await page.reload();
+    await page.click('#app-status-open');
+    await waitFor(page, () => !document.querySelector('#runtime-save').disabled, null);
+    await new Promise(resolve => setTimeout(resolve, 20_000));
+    count();
+  }
+  for (const {requests, bytes} of RELEASE.lateNotices ? visits : visits.slice(0, 1))
+    assert.ok(requests <= 8 && bytes < 400_000, `${requests} requests, ${bytes} bytes`);
+});
+
 test(`an add-on of ${VERSION} downloads what its button says, also when the tab closes part way`,
   {skip: skip || (RELEASE.keeps ? false : 'this version has no add-ons'), timeout: 600_000}, async t => {
   const report = {};

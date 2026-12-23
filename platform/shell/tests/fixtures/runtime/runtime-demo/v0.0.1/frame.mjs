@@ -104,7 +104,7 @@ const handlers = {
     ...(keeping ? {kept: usage().kept, keep: usage().keep, sets: Object.fromEntries(Object.entries(usage().sets)
       .map(([name, set]) => [name, set.saved]))} : {}),
     ...(noStorage() ? {storage: 'blocked', keep: false} : {}),
-    ...(mode === 'typing' ? {features: ['console', 'interrupt', 'network']} : {})}),
+    ...(mode === 'typing' || localStorage.getItem('fake-features') ? {features: ['console', 'interrupt', 'network']} : {})}),
   ...(mode === 'typing' ? typing : {}),
   ...(keeping ? {
     // fake-misread: this many answers fail, or say that nothing is here.

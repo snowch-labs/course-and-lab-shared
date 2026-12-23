@@ -63,6 +63,12 @@ export const networkText = {
   save: 'The save did not start, because the site did not answer. Check your connection, then save again. ' +
     'The files already here stay.',
 };
+// Which of the two was stopped. The rest says no more than failureText.
+const stoppedText = {
+  start: 'The start of Linux was stopped.',
+  save: 'Saving stopped. Save again to finish; the files already here stay.',
+};
+const byCommand = {network: networkText, stopped: stoppedText};
 // Codes of a frame that say no more than another one does.
 const sameAs = new Map([['crash', 'failed']]);
 // Whether the shell has words for a frame's code. The tests hold every code of
@@ -88,7 +94,7 @@ export function plainError(code, detail = null, titles = null, cmd = null) {
   const known = Object.hasOwn(failureText, code) ? code : 'failed';
   const set = known === 'offline-missing' && typeof detail?.set === 'string' && SET_NAME.test(detail.set) ? detail.set : null;
   const title = set && titles && Object.hasOwn(titles, set) && typeof titles[set] === 'string' ? titles[set] : set;
-  const message = set ? setMissingText(title) : known === 'network' && Object.hasOwn(networkText, cmd) ? networkText[cmd] : failureText[known];
+  const message = set ? setMissingText(title) : Object.hasOwn(byCommand, known) && Object.hasOwn(byCommand[known], cmd) ? byCommand[known][cmd] : failureText[known];
   return Object.assign(new Error(message), {code: known, detail, reload: !noReload.has(known)});
 }
 
@@ -194,7 +200,7 @@ function makeFrame(runtimeUrl, options) {
     return frame;
   };
   const replies = new Map(), listeners = new Set();
-  let next = 1, port = null, closed = false, giveUp = null, frame, ready;
+  let next = 1, starts = 0, port = null, closed = false, giveUp = null, frame, ready;
   // lost: the frame did not load. stale: Linux failed to start in it. A page
   // keeps a module that failed to load, so only a new frame can try again.
   let lost = false, stale = false;
@@ -255,6 +261,9 @@ function makeFrame(runtimeUrl, options) {
     get ready() { return ready; },
     damaged: false,
     isReady: false,
+    // Linux was started in this frame, and since then neither stopped nor failed to start. A new frame in its
+    // place (retry with force) would end that Linux.
+    inUse: false,
     // {set name: title}, filled in by runtime-offline.mjs from the frame's
     // usage, so a failure can name the add-on it needs.
     setTitles: null,
@@ -265,8 +274,8 @@ function makeFrame(runtimeUrl, options) {
       if (!closed && (force || lost || stale && !replies.size)) {
         const waiting = force ? [...replies.values()] : [];
         if (force) replies.clear();
-        for (const {reject} of waiting) reject(plainError('stopped'));
-        runtime.isReady = false;
+        for (const {reject, cmd} of waiting) reject(plainError('stopped', null, null, cmd));
+        runtime.isReady = runtime.inUse = false;
         connect();
       }
       return ready;
@@ -275,14 +284,19 @@ function makeFrame(runtimeUrl, options) {
       await ready;
       if (closed) throw plainError('stopped');
       const id = next++;
+      if (cmd === 'start') { starts++; runtime.inUse = true; }
+      // An answer that comes after a later start says nothing about that Linux.
+      const start = starts;
       try {
         const result = await new Promise((resolve, reject) => {
           replies.set(id, {resolve, reject, progress, cmd});
           port.postMessage({id, cmd, args});
         });
         if (cmd === 'save' && result?.complete) runtime.damaged = false;
+        if (cmd === 'stop' && start === starts) runtime.inUse = false;
         return result;
       } catch (error) {
+        if (cmd === 'start' && start === starts) runtime.inUse = false;
         if (cmd === 'start' && ['failed', 'network'].includes(error.code)) stale = true;
         if (error.code === 'damaged' && !runtime.damaged) {
           runtime.damaged = true;
@@ -321,7 +335,7 @@ function makeFrame(runtimeUrl, options) {
       frame.remove();
       const waiting = [...replies.values()];
       replies.clear();
-      for (const {reject} of waiting) reject(plainError('stopped'));
+      for (const {reject, cmd} of waiting) reject(plainError('stopped', null, null, cmd));
     },
   };
   connect();
@@ -347,6 +361,8 @@ export function capabilities(hello) {
     tinycc,
     // The versions that report keep also report memory in status.
     memory: keep,
+    // Whether the version names what it can do, as v0.2.0-rc.3 and later do.
+    features: Array.isArray(hello?.features),
     // Typing into a running program: open, type, more, end, close and check.
     // runtime-linux has it from v0.2.0-rc.3.
     console: Array.isArray(hello?.features) && hello.features.includes('console'),

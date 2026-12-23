@@ -204,6 +204,31 @@ test('an older runtime says plainly that it cannot take typed input, and Linux s
   assert.deepEqual(await page.evaluate(() => [fakeRuntime.counts.start, fakeRuntime.counts.stop]), [1, 0]);
 });
 
+for (const [width, height] of [[390, 380], [320, 330]]) {
+  test(`${width} by ${height} px: the output is as tall as its text, so the question is in view`, {skip}, async t => {
+    const page = await open(t, {width, height});
+    await build(page);
+    await says(page, 'Number from 1 to 10:');
+    await page.locator(field).focus();
+    const look = () => page.evaluate(() => {
+      const output = document.querySelector('#output'), range = document.createRange();
+      range.selectNodeContents(output);
+      const lines = [...range.getClientRects()], row = document.querySelector('.program-row').getBoundingClientRect();
+      return {last: lines.at(-1).toJSON(), row: row.toJSON(), empty: output.getBoundingClientRect().bottom - lines.at(-1).bottom, height: innerHeight};
+    });
+    for (const line of [null, '99', '99']) {
+      if (line) await answer(page, line);
+      await page.waitForFunction(() => document.querySelector('.program-input').classList.contains('is-waiting'));
+      const seen = await look();
+      assert.ok(seen.empty < 24, 'no empty lines under the question: ' + JSON.stringify(seen));
+      assert.ok(seen.last.top >= 0 && seen.last.bottom <= seen.row.top && seen.row.bottom <= seen.height, JSON.stringify(seen));
+    }
+    // With the keyboard closed there is room again.
+    await page.setViewportSize({width, height: 780});
+    await page.waitForFunction(() => !document.querySelector('#output').classList.contains('program-tight'));
+  });
+}
+
 for (const [width, height] of [[320, 330], [390, 420], [820, 600]]) {
   test(`${width} px, with the height that a keyboard leaves: the field, Enter and the last line are in view`, {skip}, async t => {
     const page = await open(t, {width, height});
@@ -227,7 +252,7 @@ for (const [width, height] of [[320, 330], [390, 420], [820, 600]]) {
         sideways: document.documentElement.scrollWidth > innerWidth, height: innerHeight};
     });
     assert.equal(seen.sideways, false);
-    assert.ok(early >= seen.five, 'room for five lines from the start, so the field does not move down');
+    if (height > 330) assert.ok(early >= seen.five, 'room for five lines from the start, so the field does not move down');
     assert.ok(seen.end < 1, 'the output shows its last line');
     assert.ok(seen.last.top >= 0 && seen.last.bottom <= seen.row.top, JSON.stringify(seen));
     assert.ok(seen.row.bottom <= seen.height, 'the field and Enter are above the keyboard: ' + JSON.stringify(seen));

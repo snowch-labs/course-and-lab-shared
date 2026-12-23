@@ -766,7 +766,9 @@ the field and the loop that follows the program (`program-input.mjs`; see
   the line that waits.
 - **The question stays in view.** The output has room for at least five
   lines from the start. It grows with its content up to a limit, then
-  scrolls inside and shows its last line. With half of a phone's screen
+  scrolls inside and shows its last line. Where the screen has no room for
+  those lines and the field together, the output is only as tall as its
+  text, because empty lines would push the question out of view. With half of a phone's screen
   covered by the keyboard, the field, Enter and the last line of the
   output are all in view.
 - **Say that it is waiting.** When the program waits, a sentence directly

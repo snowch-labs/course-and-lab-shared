@@ -142,7 +142,7 @@ const runner = mountCodeRunner({
   save: async () => sessionStorage.setItem(DRAFT, code.value),
   text: {
     memoryLabel: 'Emulator memory allocated',
-    timeLabel: 'Last command or program',
+    timeLabel: 'Last successful command or program',
     measureNote: 'Memory is what the emulator reports, without the rest of the browser. Time is measured on this device.',
     keepReady: 'Keep Linux ready between commands',
     timeoutHelp: 'Linux stops after this time without a command, and its files are cleared. Saved in this browser.',
