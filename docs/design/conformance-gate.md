@@ -1,8 +1,8 @@
 # Conformance answers that a course cannot skip
 
-Status, 2026-12-23: the owner approved that an answer names every lesson that
-was read, and that "meets" with a gap is refused. The rest is a proposal: the
-digests that ask again about a changed lesson, and the check in each course.
+Status: the owner approved this on 2026-12-23, with fewer rules for each
+sentence. The scripts are ready. No course runs them yet, and "Order of work" at
+the end says what comes next.
 
 **The fault.** Shared has a list of rules, a validator and a rule that every
 review answers the list (LA-10). No course runs the validator, so a review can
@@ -48,41 +48,40 @@ need a person.
 ## The size of the answer follows the change
 
 This was tried on a copy of C Foundry at `2b1bec5`, with 12 lessons and tasks.
-56 lesson rules apply there. An answer "to look at again" means one rule and one
+54 lesson rules apply there. An answer "to look at again" means one rule and one
 lesson. The other lessons in that answer stay as they are.
 
 | What changed | Answers to look at again |
 | --- | --- |
-| One sentence in lesson 1.2 | 10 |
-| One instruction in lesson 1.2 | 15 |
-| One hint in lesson 1.2 | 16 |
+| One sentence in lesson 1.2 | 8 |
+| One instruction in lesson 1.2 | 13 |
+| One hint in lesson 1.2 | 14 |
 | The program of lesson 1.2 | 27 |
-| A new lesson | 54 for the lesson. 17 of these also for the chapter page, which now lists it |
-| One message in a script that all lessons share | 9, for the script |
+| A new lesson | 52 for the lesson. 15 of these also for the chapter page, which now lists it |
+| One message in a script that all lessons share | 7, for the script |
 | Runtime version, shared shell version, styles and page structure without words | 0 |
 
 Then each of 373 sentences was changed on its own. Half of the sentences asked
-for 15 answers or fewer, three quarters for 16 or fewer, and the most was 27, for
+for 13 answers or fewer, three quarters for 14 or fewer, and the most was 25, for
 a sentence in the feedback to a question.
 
-**Fifteen is more than is sensible for one sentence.** Nine rules are asked for
-every sentence: CDG-108 to 110 and CDG-117 to 122. A reviewer can often answer
-six of them with "nothing of that kind here". They stay for now, because no word
-list finds a claim or a needless sentence. Two ways to make the number smaller
-are to merge CDG-120 with CDG-121, which are both about evidence, and to drop
-CDG-109, which CDG-122 nearly covers. Both change rules, so the owner decides.
+**Seven rules are asked for every sentence:** CDG-108, CDG-110, CDG-117 to 120
+and CDG-122. There were nine. The owner made CDG-121 a part of CDG-120, because
+both are about evidence, and dropped CDG-109, which CDG-122 nearly covers. Each
+number above was two higher before, except for the program. A reviewer can often
+answer four of the seven with "nothing of that kind here". They stay, because no
+word list finds a claim or a needless sentence.
 
-Real changes in C Foundry give the same picture. They were counted before
-CDG-141 was added:
+Real changes in C Foundry give the same picture:
 
 - Of the 34 commits from `2b1bec5` to `839e07a`, 18 ask nothing. Among them
   are the moves to another runtime and another version of the shell.
-- The new question in lesson 1.4 (`81243d3`) asked 42 rules for that lesson and
-  10 for a script.
-- `bb43440` rewords sentences in every lesson. It asked 49 rules, each for many
-  lessons, 532 looks in all. That is a lot of reading, and the change needs it.
+- The new question in lesson 1.4 (`81243d3`) asked 40 rules for that lesson and
+  8 for a script.
+- `bb43440` rewords sentences in every lesson. It asked 48 rules, each for many
+  lessons, 500 looks in all. That is a lot of reading, and the change needs it.
 - Chapter 3 (pull request 31 at `2a2fd50`), with eight lessons, a task and a
-  chapter page, asked 55 rules and 609 looks. It still adds no answers: each
+  chapter page, asked 54 rules and 581 looks. It still adds no answers: each
   answer names the new lessons.
 
 ## How the validator tells the changes apart
@@ -105,14 +104,14 @@ the shared shell, and the code in scripts apart from its sentences.
 
 ## One answer names every lesson
 
-In 59 rules a single lesson can break the rule. `rules.json` marks them with
+In 57 rules a single lesson can break the rule. `rules.json` marks them with
 `reads`. Each still has one answer. The answer lists the lessons and
 tasks that were read, and each lesson where the rule fails has its own line:
 
 - **37 on teaching.** Three of them apply only to a course with programs that
   ask for input, so C Foundry has 34 today.
-- **22 on words:** CDG-21 and CDG-108 to CDG-128. All but CDG-108, which is
-  about reading the whole lesson, are the 21 text rules.
+- **20 on words:** CDG-21 and those from CDG-108 to CDG-128 that are left. All
+  but CDG-108, which is about reading the whole lesson, are about the text.
 
 The validator checks the list against the lessons in the built site. For a new
 or changed lesson it names the rules. The reviewer reads the lesson for those
@@ -130,9 +129,11 @@ does not reopen them.
 
 ## A test can be the answer
 
-A rule that a test decides needs no sentence from a reviewer. The answer names
-the test, and the validator checks that the test exists and that CI runs it. A
-rule whose condition is false in the course's profile needs no answer at all.
+Not built yet. A rule that a test decides would need no sentence from a
+reviewer. The answer would name the test, and the validator would check that the
+test exists and that CI runs it.
+
+Built already: a rule whose condition is false in the course's profile needs no answer at all.
 
 ## How a review hands in its answers
 
@@ -160,7 +161,7 @@ rule whose condition is false in the course's profile needs no answer at all.
   instruction, inline code or a link, or belongs to the question or the hints.
   A sentence can make a lesson teach two ideas, and only a reader notices.
 - The kinds of sentences come from word lists. An instruction with an unusual
-  verb is not taken for one. The nine rules for every sentence are still asked.
+  verb is not taken for one. The seven rules for every sentence are still asked.
 - A sentence that stands in every lesson asks for every lesson when it changes.
 - The parts are found by the marks of the lesson form: `data-lesson`,
   `lesson-predict`, `data-fix` and `data-output`. `lessons.py` names each lesson
@@ -171,11 +172,12 @@ rule whose condition is false in the course's profile needs no answer at all.
 - Scripts and styles can make a lesson work worse without changing a part or a
   sentence. The course's browser tests have to catch that.
 - A pull request can remove the step or change which parts a rule reads.
-  The diff shows it, and shared's weekly check should look for it.
+  The diff shows it. A weekly check in shared should look for it, and does not
+  exist yet.
 
 ## Order of work
 
 1. Turn on today's validator in C Foundry with the answers of 2026-12-23. They
-   follow the rule list of that day. 56 lesson rules need `read` for each lesson
+   follow the rule list of that day. 54 lesson rules need `read` for each lesson
    that the review did read, and the new rules need answers.
 2. Ask the same of the RISC-V course.

@@ -394,8 +394,6 @@ Follow instructions and learner-facing content sentence by sentence as a
 learner, using the stated prerequisites. Include headings, labels, examples,
 diagram captions, notebook/export cells, feedback and error messages.
 
-- Make each sentence's purpose clear: context, explanation, learner action,
-  automatic behaviour, or result interpretation.
 - Distinguish what the page prepares automatically from what the learner must
   do. Identify the actual control or editable location, the exact change,
   when to run or act and what evidence to inspect.
@@ -879,7 +877,7 @@ hints must not have to leave the lesson or look for the answer elsewhere.
   answer is one whole program that passes, with one sentence on its main idea.
   The page says that other programs can pass too.
 
-Proposed, not yet approved by the owner:
+The owner added this later on 2026-12-23:
 
 - **Playground challenges and practice pages do the same.** Where the page
   checks the learner's program, the link comes after the same three wrong

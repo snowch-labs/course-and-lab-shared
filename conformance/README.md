@@ -187,10 +187,12 @@ guidance at the time. Changes from the audit:
   came from the review of that day, on 2026-12-23. HC-42 stays strict: opening
   Settings downloads nothing. A small file with the sizes is a later request to
   the runtimes.
-- Waiting for the owner: `reads` and the digests, which ask again about a
-  changed lesson, two steps of the review brief that it marks as proposed, and
-  CDG-145, the shown answer in playground challenges and practice pages.
-  59 rules have the field `reads`.
+- Later on 2026-12-23 the owner also approved `reads` and the digests, which ask
+  again about a changed lesson, with fewer rules for each sentence: CDG-121 is
+  now part of CDG-120, and CDG-109 is dropped. 57 rules have the field `reads`.
+  Approved with them: two steps of the review brief (read the guidance behind a
+  rule, and a second reader for some "meets" answers), and CDG-145, the shown
+  answer in playground challenges and practice pages.
 
 ### Rules that still stand for several demands
 
@@ -312,9 +314,8 @@ A course keeps `CONFORMANCE.json` at its root. The schema is
 - `partly` and `does-not-meet` need a linked GitHub issue. A `waiver`,
   linking the owner's decision and its date, is optional and only for
   those two verdicts. A waiver does not remove the need for the issue.
-- A rule with `reads` still gets one answer. The owner approved the list of
-  lessons on 2026-12-23. The digests in it are proposed. `lessons` names every lesson and task that was read for the answer,
-  and every other page and script with sentences that the rule reads. Write
+- A rule with `reads` still gets one answer. `lessons` names every lesson and
+  task that was read for the answer, and every other page and script with sentences that the rule reads. Write
   `read` beside each name. `--stamp` replaces `read` by the digest of what the
   rule reads there. `exceptions` names each lesson where the rule fails, and
   what fails there. `partly` and `does-not-meet` need at least one.
@@ -329,7 +330,7 @@ It also fails when a lesson is new, changed or gone since it was read for a
 rule, and it lists the rules under the name of the lesson:
 
 ```text
-error: values/lesson-2 changed. Read it again for CDG-108, CDG-109, CDG-119
+error: values/lesson-2 changed. Read it again for CDG-108, CDG-110, CDG-119
 ```
 
 Read `values/lesson-2` for those three rules, correct the answers where needed,
@@ -348,8 +349,8 @@ python3 .work/shared/conformance/validate.py CONFORMANCE.json --lessons .work/le
 
 No course has an answer file in its repository yet. Adding one, and the CI step, is each
 course's own pull request.
-A [proposal](../docs/design/conformance-gate.md) says how each course's
-required check could demand the answers.
+The [design page](../docs/design/conformance-gate.md) says how each course's
+required check demands the answers, and what was measured.
 
 ## Wording check
 

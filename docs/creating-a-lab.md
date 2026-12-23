@@ -50,6 +50,39 @@ SHARED_REVISION records which shared rules and starter were used.
    future fixes. Compare SHARED_REVISION with the next reviewed shared commit
    and port changes with tests in a PR.
 
+## Who approves a pull request
+
+The owner decided this on 2026-12-23, for the repositories of snowch-labs.
+
+**The owner's yes comes first** for a pull request with any of these:
+
+- a runtime release, or the removal of one
+- a licensing decision
+- a rule that is new, changed or dropped
+- a new look, or a new lesson form
+- a new chapter that goes live
+
+The pull request puts its question at the top, in plain words. It names the
+owner's answer with the date before it is merged. An agent's message is not the
+owner's answer.
+
+**Everything else is merged without asking,** and the owner hears about it
+afterwards. All of these must be true:
+
+- The required checks are green on the commit that is merged.
+- Somebody who did not write the change has reviewed that commit, and nothing
+  that must be fixed is open.
+- The change is within something that the owner has approved, and the pull
+  request says what that is.
+
+If it is not clear in which group a pull request belongs, ask the owner. The
+report after the merge says what changed for a learner, and links the pull request.
+
+A merge to `main` of a repository with a site also deploys that site, so these
+rules cover the deploy. They change nothing about the
+[licensing and source rules](licence-compliance-and-remediation.md), the
+settings of a repository, or who may see it.
+
 ## Set up the repository
 
 The setup script checks or sets the standard settings: squash merges only,
