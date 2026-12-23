@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "603a4189637c62379ad6be4adc112ece0e25fbf78a1aa1a4f9baebf4060738a2",
+      "sha256": "4a3e82f6f1d174d4bc069873173dac9625f51253d2daf345b1e6d0bbd9dbb0de",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -129,7 +129,7 @@
     "src/app-status.css": {
       "kind": "extracted",
       "source": "src/app-status.css",
-      "sha256": "693c0bb55bf1d1ead724d68cc67b6fc46b435b6724bd3f3d982b2db2bf433718",
+      "sha256": "f5805383c38920a270f704f60312327f362e041cc6bb289afdff5b022999a30b",
       "sourceSha256": "f7cb1f9dc5b33bda9f4cdb48464fb3d23921838cfe9a3f79a0f03b63d2925386",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -315,7 +315,7 @@
     "src/runtime-offline.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "fa0d26f749d7963d15fb82d693d0bf45a13a3db1bd017ed1dd2797488a3bb30e",
+      "sha256": "d635cf798e0694afa5b380a7c3bee8eab48de87027bbbe049dfe450cb683be8f",
       "how": "NEW: the pinned runtime’s section in App status: save through the frame with header progress, check, remove after a warning, source items beside Save, status warnings."
     },
     "src/runtime-recovery.css": {
@@ -513,7 +513,7 @@
     "tests/runtime-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "2d45245477c03e2073c048879d6613963733993c7e8be594c6ca341b65d1539b",
+      "sha256": "3dab6d1e473e8b0fb06828a8ade2ff06f1e2c01c01eb3994fb296abebdb58d2a",
       "how": "NEW: browser journeys for a two-lesson course on a fake runtime frame."
     },
     "tests/runtime-frame.test.mjs": {
@@ -525,7 +525,7 @@
     "tests/runtime-real.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "89da2da007f49367f60693251874f9da6d3c801b4736a1e0f31da15e0156cb28",
+      "sha256": "b636915eb96892c4ea9bb0d6dadd4a5831e23208352a5cde16c9f428c60e20bd",
       "how": "NEW: the runtime hook against the real runtime-linux v0.2.0-rc.1 release, run locally when RUNTIME_LINUX_ROOT names its extracted offline archive."
     },
     "tests/settings.test.mjs": {
