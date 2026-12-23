@@ -38,7 +38,7 @@ as learner validation.
 
 | Document | Follow it when | Rule ids | How each rule is checked |
 | --- | --- | --- | --- |
-| [Shared course and lab quality guide](course-design-guide.md) | Every course | CDG-1 to CDG-87 | 1 automated, 31 browser, 55 human |
+| [Shared course and lab quality guide](course-design-guide.md) | Every course | CDG-1 to CDG-107 | 2 automated, 46 browser, 59 human |
 | [Header and controls](header-and-controls.md) | Every course | HC-1 to HC-41 | 1 automated, 39 browser, 1 human |
 | [Shared execution environment](shared-environment-design.md) | The course runs learner code in an environment it manages | SE-1 to SE-18, SE-20 to SE-31 | 23 browser, 7 human |
 | [Offline copy and updates](offline-update-design.md) | Every course: offline support is required, and most rules apply once it offers an offline copy | OU-1 to OU-19 | 1 automated, 17 browser, 1 human |
@@ -54,7 +54,7 @@ as learner validation.
 | [Release pipeline](../platform/release/README.md) | The course is released by shared's pipeline: "Contract with C Foundry" | REL-4 to REL-6, REL-12 to REL-13 | 5 automated |
 | [Lab platform](../platform/README.md) | The course runs a browser guest: "Lab migration" | PLT-1 to PLT-4 | 2 browser, 2 human |
 
-247 rules in 15 documents.
+267 rules in 15 documents.
 
 | Condition | A rule with this condition applies when |
 | --- | --- |
@@ -66,6 +66,7 @@ as learner validation.
 | `tool-references` | The course offers a Manuals control that lists references for its tools. |
 | `teaches-tool` | A lesson teaches a command-line tool, service or protocol. |
 | `terminal` | The course has a terminal. |
+| `typed-input` | A program in the course reads what the learner types while it runs. |
 | `migration` | The course, or part of it, was moved from an earlier lab. |
 | `pinned-runtime` | The course pins a runtime under the runtime release contract, in runtime.json. |
 | `release-pipeline` | The course is released by shared's release pipeline in platform/release. |

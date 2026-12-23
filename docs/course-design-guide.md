@@ -130,7 +130,9 @@ idea allows, so that the learner spends their effort on that one idea.
   Make further cases, variations and diagnostics optional, or move them
   to the lesson they serve.
 - **Short reading before the first action.** Learners should reach the
-  runnable example after a few short paragraphs. Explain each part of the
+  runnable example after a few short paragraphs. In
+  [the lesson form](course-design-guide.md#the-lesson-form) that is at most
+  two. Explain each part of the
   code next to the part it describes. Do not front-load background the
   learner cannot use until later.
 - **Keep the simple form once a later idea generalises it.** When a lesson
@@ -655,15 +657,31 @@ alternatives and accessible ways to explore meaningful relationships.
 
 ### The lesson form
 
-**Predict by choosing, then fix one fault.** The owner decided on
-2026-12-21 how a lesson that runs code asks its question and how it
-ends. Typed predictions were hard to use: a one-line box for a
-multi-part answer, and the answer already on screen from an earlier
-visit. A question that is too easy teaches the learner to skip.
+**Guess, run, see why, then fix one fault.** The owner decided on
+2026-12-21 how a lesson that runs code asks its question and how it ends.
+On 2026-12-22, after using a lesson on a phone, the owner chose a form in
+four steps. One long page had made learners jump up and down between the
+question, the code and the result. On 2026-12-23 the owner approved the
+rules for the four steps, for repeating a lesson and for programs that ask
+for input.
 
+- **Four steps.** The steps are: read the program and guess, run it, what
+  happened, and fix a program and check it. One step is open. The others
+  are rows with a title and, when finished, their result. Without scripts,
+  and on paper, all four are open in this order. A chapter task or an
+  optional practice page may have a form of its own.
+- **One main button.** At most one button stands out at a time, and it does
+  what is needed next. The text names only what is in view.
+- **Nothing is locked.** The learner can open any step at any time. No step
+  opens or closes by itself: a Next button waits for the learner. A step
+  opened early says what it needs first, and its main button leads there.
 - **At most one prediction.** A lesson asks at most one prediction. Put
   it where a beginner is likely to be wrong (see "Name the surprises a
   lesson's own wording invites" above).
+- **Little to read first.** Before the choices the learner reads the
+  program, the question and at most two short things more. Two short
+  paragraphs are two things, and so are a paragraph and a note. The rest
+  comes after the run.
 - **Choose, do not type.** The learner answers by choosing one of two to
   four choices. A choice that is output is shown as output, in a small
   output block. Ask for a typed answer only when it is one word or one
@@ -673,34 +691,126 @@ visit. A question that is too easy teaches the learner to skip.
   is no such mistake, the lesson has no prediction.
 - **Ask only what is in doubt.** The question asks only the part in
   doubt and names the line it is about.
-- **The prediction is optional.** It never blocks Build and run. Say so
-  beside the choices, for example "Not sure? Build and run anyway."
+- **The prediction is optional.** It never blocks the run. With no choice
+  made, the button that goes on says so, for example "Skip the guess, and
+  run it". It need not stand out, because the choice comes first.
 - **Code before the question.** At every width the program comes before
   the question about it. On wide screens the program stays in view
-  beside the question. The program for a prediction fits on one phone
+  beside the steps. The program for a prediction fits on one phone
   screen.
-- **Mark the choice after the first run.** After the first run the
-  lesson marks the choice and gives one or two sentences of why. The
-  choices then hide. The learner may collapse the box and reopen it. It
-  closes to a short summary when the next step starts. It cannot be
-  collapsed before the first run.
+- **Mark the choice after the run.** When the run has shown the answer,
+  the lesson marks the choice and gives one or two sentences of why. This is
+  the step called what happened. If the learner changed the program first,
+  the lesson says that the question is about the program as given, and
+  offers to bring it back.
 - **No earlier output before this visit's run.** Output from an earlier
   visit stays hidden until the learner has run the program on this visit
   or has answered the prediction. The lesson still keeps that output,
   with the learner's code and choice.
-- **End with "Fix this code".** A lesson that runs code ends with a
-  checked fix step. A button loads a program with one fault into the
-  same editor, with a one-line statement of what it should do. The fault
-  tests this lesson's idea and uses nothing a later lesson teaches. The
-  lesson checks the result and says when it is fixed. A wrong attempt
-  gets a hint, not the answer.
+- **End with a program to fix.** A lesson that runs code ends with a
+  checked fix step. The editor then holds a program with one fault, with a
+  short statement of what it should do. The fault tests this
+  lesson's idea and uses nothing a later lesson teaches. The lesson
+  checks the result and says when it is fixed. A wrong attempt gets a hint,
+  not the answer.
+- **The example is not the answer.** The learner can look at the example
+  while fixing. So the program to fix is a different program, and copying the
+  example, or any one of its lines, does not fix it. The course has a test
+  for this. In every lesson it tries the whole example, and each line of the
+  example in place of each line of the program to fix.
+- **Show why a build failed.** When the program does not build, the reason
+  is in view beside the code: a hint, or the tool's first error and its line.
+  The learner does not have to look for it further down the page.
 - **The fix step marks the lesson done.** Passing it marks the lesson
   done (see "When a lesson is done" under
   [the home page](course-design-guide.md#the-home-page)).
-  The learner can load the faulty program again at any time.
 - **Accessible by default.** The choices are a labelled radio group.
-  Feedback is announced once. The collapsed box is a native disclosure.
-  Every target is at least 44 px.
+  Feedback is announced once. The title of each step is a heading with a
+  button in it. Every target is at least 44 px.
+
+### Repeating a lesson
+
+The owner asked for this on 2026-12-22. Without it, a learner who wanted to
+try a lesson again had to clear the browser's data.
+
+- **A learner can repeat any lesson.** Every lesson and chapter task that
+  keeps the learner's work has "Start this lesson again", or "Start this
+  task again", as its last control, in a quiet style. It shows only when
+  there is something to clear. It asks once, and names what goes. After that
+  the page is as on a first visit: the guess, the code, the output, the fix
+  step and the done mark. Never ask a learner to clear the browser's data.
+- **It clears that lesson only.** Other lessons, course settings and a
+  saved copy of the runtime stay. A runtime that is running is not stopped.
+- **Each part can be repeated by itself.** The learner can answer the
+  question or the quiz again, load the program to fix again and check a fix
+  again. Answering again hides what gives the answer away until the next
+  run, and keeps the done mark.
+
+### Programs that ask for input
+
+The owner tried this on a tablet and a phone on 2026-12-22. The rules apply
+to a lesson whose program reads what the learner types. The shared shell has
+the field and the loop that follows the program (`program-input.mjs`; see
+[Typing into a program](../platform/shell/README.md#typing-into-a-program-new-component)).
+
+- **Type while it runs.** The learner types when the program asks, as in
+  a terminal. A box of input filled in before the run is not a
+  substitute: it hides the question and the waiting.
+- **One field, under the question.** The field comes next after the
+  output, in a block of its own with clear space around it. It has a
+  visible label. Only Enter stands beside it. What the learner types
+  appears in the output, on the line of the question, marked by more
+  than colour. The field stays in place and keeps the focus from one
+  question to the next, so a phone's keyboard stays open. The program is in
+  the same step, above the button that runs it, so the learner can look at
+  the line that waits.
+- **The question stays in view.** The output has room for at least five
+  lines from the start. It grows with its content up to a limit, then
+  scrolls inside and shows its last line. With half of a phone's screen
+  covered by the keyboard, the field, Enter and the last line of the
+  output are all in view.
+- **Say that it is waiting.** When the program waits, a sentence directly
+  above the field says so. It is larger than ordinary text. A screen
+  reader hears it once, politely, with what the program has written since
+  the last answer: the question and, after a wrong answer, the reason. If
+  Linux stops while the program waits, the page says so at once and takes
+  the field away. A question without a
+  newline appears before the program waits, and the code needs no
+  `fflush` for that.
+- **Waiting is not running.** The time limit counts only the time the
+  program runs. Stop ends the program and leaves Linux and the last
+  build ready to run again. It stands with the controls that start the
+  program, and shows only while a program runs.
+- **Letters can always be typed.** The page may open the number keyboard
+  when the question clearly asks for a number. A switch under the field,
+  named "Letters keyboard", then changes it, and the learner's choice
+  stays. A learner must be able to type a wrong answer.
+- **Values stay in the code unless typing is the point.** A prediction
+  has one answer. The value is in the program, or the question says what
+  is typed.
+- **The page types the inputs of a fix step.** The learner runs the
+  program first. When that run ends, the page types its own input. What the
+  learner typed never decides the result. The check runs the program with
+  several sets of input: an ordinary value and, for each limit that the goal
+  mentions, the last value on each side of it. For "80 marks or more" these
+  are 80 and 79. It types a wrong word only if the
+  lesson has taught what to do with one. Each set has one right answer
+  that the goal states, and ends the program without running out of
+  input, unless the lesson teaches the end of input.
+- **Compare each answer where it is due.** The check types a line only
+  when the program waits, and compares what the program shows before and
+  after each line. One set that differs fails the check. The result
+  shows what was typed and, at most one tap away, what the program showed
+  and what it should show. So the learner can type the same.
+- **Prove the check.** Test each fix step with at least three correct
+  fixes written in different ways, and with wrong ones that pass some of
+  the sets.
+- **Say it when the runtime cannot do it.** Typing needs a published
+  release of the course's runtime that supports typed input. For
+  `runtime-linux` that means v0.2.0-rc.3 or later. With an older one the page says plainly that this
+  version of Linux cannot take typed input and that trying again will not
+  help. Linux and the learner's code stay as they are. Move the pin
+  before a lesson that needs typing goes live.
 
 ## Execution backend portability
 
@@ -928,7 +1038,7 @@ starts or continues in one step.
   as one column on a phone and may use two columns on wider screens.
 
 **When a lesson is done.** A lesson is marked done when the learner
-passes its "Fix this code" step
+passes its fix step
 ([the lesson form](course-design-guide.md#the-lesson-form)).
 A lesson with no fix step is marked done when the learner opens the
 next lesson. A chapter task is done when the learner

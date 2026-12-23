@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "6fcb9fab6a9713cc604f28ab435786aa1441b2d7a4b4668bfbfb27af1a61ade1",
+      "sha256": "ec1c3ec270602699a4fa76284d8026cdbf11bdd602b2e7872997ace271ec76b2",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -111,7 +111,7 @@
     "package.json": {
       "kind": "new",
       "source": null,
-      "sha256": "c717a46341c9cd955f3025137a133a865a81a8102406c43fc05e1caa6d39383b",
+      "sha256": "3f1aafbc711ed64b76621f1814aa02e994e4d62182a3d191627c111b269e8d96",
       "how": "Package metadata for @lab-platform/shell 0.1.0; no dependencies."
     },
     "presets/cuda-python-lab.mjs": {
@@ -258,6 +258,18 @@
       "identicalAtMainHead": true,
       "how": "Wrapped as mountAppStatus({appId, appName, baseMeta, releaseMeta, downloadParam, header, text}); cache names and download IDs derive from appId; the side-effect import of experiment-state.mjs was removed (a course imports its participant itself)."
     },
+    "src/program-input.css": {
+      "kind": "new",
+      "source": null,
+      "sha256": "6d52e1c55d40e325f50fbb1da752ed1274ce24962cebf06e3e74b598419b4620",
+      "how": "NEW: the field under a running program's output."
+    },
+    "src/program-input.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "4930596871707b5b0d765a1379c42158191fb8ac465590c833832c88b8b2e386",
+      "how": "NEW: type into a running program: transcript, field, Enter, and following the program to its next question."
+    },
     "src/release-contract.mjs": {
       "kind": "extracted",
       "source": "src/release-contract.mjs",
@@ -297,13 +309,13 @@
     "src/runtime-frame.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "a6527eac71e227aa01e94b9a2db01e1e11f8300c68fff0635bd4f6a2be2416ba",
+      "sha256": "852558128e92757502dbcf3f93d07050292d513d28e059d8b68fdb38eab9b673",
       "how": "NEW: reads the runtime pin, opens one runtime frame per document, sends frame commands, plain-word failures, and frameMachine for machineBackend."
     },
     "src/runtime-offline.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "4398ebddae179f194d1a41deb9b504bf5469641197c21f7f36e8f2755435c699",
+      "sha256": "e3c5b4ba0bad5351bb5e2af832074460faf2567380b24ad0a71b3ad89cb43060",
       "how": "NEW: the pinned runtime’s section in App status: save through the frame with header progress, check, remove after a warning, source items beside Save, status warnings."
     },
     "src/runtime-recovery.css": {
@@ -423,7 +435,7 @@
     "tests/fixtures/runtime/runtime-demo/v0.0.1/frame.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "8c26d3f374cf522129aba5b7fe0cc4d36f31172425afc53873ae6fd443cada81",
+      "sha256": "df8e4eb75fdc63a98e65018c20efe661f6fbd92960cc4fe2b7fba343462abe59",
       "how": "NEW: fake runtime frame that speaks the frame protocol without a guest."
     },
     "tests/fixtures/runtime/runtime.json": {
@@ -431,6 +443,18 @@
       "source": null,
       "sha256": "43adab44cec92d3a5539f9f145ac7d835773e52e0c033c14921b75d9db0ec8df",
       "how": "NEW: test runtime pin; the test server fills in its own address."
+    },
+    "tests/fixtures/runtime/typing.html": {
+      "kind": "new",
+      "source": null,
+      "sha256": "df36f108784193525e73d8d43eb565be769c50f7f2ac856f57f431be8069fcbd",
+      "how": "NEW: the page of the smallest lesson whose program asks for input."
+    },
+    "tests/fixtures/runtime/typing.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "5eb0d4a92d2cfb7500ffa1de8f90003af3744a189e79e8615a9afc1d64a624d2",
+      "how": "NEW: the smallest lesson that uses program-input.mjs with a runtime frame."
     },
     "tests/header-and-intro.test.mjs": {
       "kind": "new",
@@ -465,6 +489,18 @@
       "sha256": "7412fd0fdf14d5cd4e2c14601133bfbc91240e172eef97f64921b53e3c5e98a3",
       "how": "NEW: Manuals reference model and validation."
     },
+    "tests/program-input-browser.test.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "2bbe2749bc08c820bce792a29d514d020173d97b449afa2ce153620876b7adcd",
+      "how": "NEW: browser journeys for typing into a running program."
+    },
+    "tests/program-input.test.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "53d712d8a1e158c120354af7040efb568a1c87629722424eac018e5bc0676fd7",
+      "how": "NEW: unit tests for the words, the transcript and the turns of program-input.mjs."
+    },
     "tests/release-contract.test.mjs": {
       "kind": "extracted",
       "source": "tests/offline.test.mjs",
@@ -477,13 +513,13 @@
     "tests/runtime-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "7f26b13e90ed14128d6d014cc1c1a6bbdedbf9492728eae72c2c7ff4e4643246",
+      "sha256": "0d5b01859cd5edad24f202343bd4f01febf2b7906767a4434e7d368db076cc4c",
       "how": "NEW: browser journeys for a two-lesson course on a fake runtime frame."
     },
     "tests/runtime-frame.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "f2cb842b827950ce79b1cbe543bd424670abc4c8156ed0b1a7c5ccab7504a6e9",
+      "sha256": "33b16e47851a873035bf75619418de98cb49c0fc8c17ed86beb86705f6f748cb",
       "how": "NEW: runtime frame client, frameMachine and runtime panel text, with a fake frame over a MessageChannel."
     },
     "tests/runtime-real.test.mjs": {
@@ -495,7 +531,7 @@
     "tests/settings.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "685f57aafdacc50def4f11cd19ea8fd3ae4430ee4e4425c2f1c890c99b137391",
+      "sha256": "c279584d5009973885937283c682911b5939733863a61bc0bb0cb4400d62fcbc",
       "how": "NEW: the Settings control and its panel on the runtime fixture: theme choices and what they store, badge and name, a course row, unmigrated courses, widths, and the runner panel focus."
     }
   }

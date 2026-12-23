@@ -492,7 +492,7 @@ test('with browser storage blocked every part mounts and works for the visit', {
   assert.deepEqual(errors, []);
 });
 
-test('with storage blocked and Linux refused, Settings and the lesson say so, and offer no useless retry', {skip}, async t => {
+test('with storage blocked and a Linux that needs it, Settings and the lesson say so, and offer no useless retry', {skip}, async t => {
   const page = await open(t, {colorScheme: 'light', viewport: {width: 390, height: 740}});
   await page.addInitScript(() => { if (window !== top) localStorage.setItem('fake-break', 'hello,start'); });
   await blockStorage(page);
@@ -505,6 +505,38 @@ test('with storage blocked and Linux refused, Settings and the lesson say so, an
   await page.click('#build');
   await page.waitForFunction(text => document.querySelector('#build-output').textContent.includes(text), words);
   assert.equal(await page.locator('#runtime-recovery-dialog[open]').count(), 0, 'a reload alone cannot help');
+});
+
+test('with storage blocked and a Linux that starts without it, only saving is refused, and the words say so', {skip}, async t => {
+  const page = await open(t, {colorScheme: 'light', viewport: {width: 390, height: 740}});
+  await page.addInitScript(() => { if (window !== top) localStorage.setItem('fake-storage', 'blocked'); });
+  await blockStorage(page);
+  await page.goto(await serve(t));
+  await page.click('#build');
+  await page.click('[data-intro-back]');
+  await page.waitForFunction(() => /ran:/.test(document.querySelector('#build-output').textContent));
+  await page.waitForTimeout(500);
+  assert.equal(await page.locator('.runtime-offer').count(), 0, 'no offer of a save that cannot work');
+  await page.click('#app-status-open');
+  await page.waitForFunction(() => document.querySelector('#runtime-offline-status').textContent ===
+    'Your browser blocks storage for this site, so Linux cannot be saved. It still works, but needs the network each time. ' +
+    'To save it, allow cookies and site data for this site, then reload the page.');
+  await page.waitForSelector('#runtime-status:not([data-settling])');
+  for (const selector of ['#runtime-save', '#runtime-retry', '#runtime-keep-rows', '#runtime-sets', '#runtime-remove', '#runtime-save-note'])
+    assert.equal(await page.isHidden(selector), true, selector);
+  assert.equal(await page.textContent('#runtime-size'), '');
+  assert.equal(await page.isVisible('#runtime-sources-line'), true);
+  assert.equal(await page.locator('iframe.lab-runtime-save-frame').count(), 0);
+});
+
+test('with storage blocked, a start that fails for another reason is not put down to it', {skip}, async t => {
+  const page = await open(t, {colorScheme: 'light', viewport: {width: 390, height: 740}});
+  await page.addInitScript(() => { if (window !== top) { localStorage.setItem('fake-storage', 'blocked'); localStorage.setItem('fake-break', 'start'); } });
+  await blockStorage(page);
+  await page.goto(await serve(t));
+  await page.click('#build');
+  await page.waitForFunction(() => /Linux could not start\. Try again/.test(document.body.textContent));
+  assert.doesNotMatch(await page.textContent('body'), /blocks storage/);
 });
 
 test('a reading that fails without a reason does not speak of a Linux that stopped', {skip}, async t => {

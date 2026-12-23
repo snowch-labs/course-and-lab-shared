@@ -2928,3 +2928,32 @@ The course check now accepts a link beside a Run button, or a header link, and
 refuses a page with neither. It cannot tell which Run button is the main one, so
 each course needs a browser test of its own. The header link stops passing when every course has
 moved it.
+
+## 2026-12-23 · When a passing fault takes a version down, and the archive of runtime-linux v0.2.0-rc.1
+
+**What changed.** The owner decided two points on 2026-12-23. No runtime
+file, source file, notice or release changes with this text.
+
+- **The 24 hours of a passing fault.** They are 24 hours of failed checks of
+  that version, one after the other, and no longer 24 hours after the issue
+  opens. Contract decision 36, sections 4 and 6, the delivery policy and the
+  [decisions](decisions.md#runtime-release-answers-of-2026-12-20) say so now. The text was written
+  from `tools/release/watch.py` on `main` of `runtime-linux` (`bc2b56c`) and
+  `runtime-riscv` (`1528b84`). They differ in three points, and contract
+  section 4 names them. One is about a takedown: `runtime-linux` writes the
+  issue before it asks for the removal, so a refused write means no removal in
+  that run. That program needs its own fix, which is not part of this text.
+- **The offline archive of runtime-linux v0.2.0-rc.1.** It may stay on its
+  release page after the hosted copy comes down, until C Foundry works on
+  v0.2.0-rc.3, and at the latest until 2027-01-20 ([decisions](decisions.md#the-offline-archive-of-runtime-linux-v020-rc1)).
+  Its source stays for good.
+
+**Licensing effect.** A passing fault can now take longer to bring a version
+down, because one passed check starts the count again. The archive is offered
+for some weeks more, with its complete source beside it on the same release.
+An independent look at this text on 2026-12-23
+([record](https://github.com/snowch-labs/course-and-lab-shared/pull/72#issuecomment-7987848065))
+found the 24 hours described as both programs count them, and the archive
+exception no wider than the owner's answer. It asked for two corrections, the
+three differences above and the archive in section 4, and both are in this text.
+It is careful reading, not a legal opinion.
