@@ -111,7 +111,7 @@
     "package.json": {
       "kind": "new",
       "source": null,
-      "sha256": "3f1aafbc711ed64b76621f1814aa02e994e4d62182a3d191627c111b269e8d96",
+      "sha256": "2f62c828f16777c5f75da2020ce49d4b05cb352cfc0b61e4404cf8d889169c39",
       "how": "Package metadata for @lab-platform/shell 0.1.0; no dependencies."
     },
     "presets/cuda-python-lab.mjs": {
@@ -129,7 +129,7 @@
     "src/app-status.css": {
       "kind": "extracted",
       "source": "src/app-status.css",
-      "sha256": "d1672ac66f16edc846707ddcfea767ec8dbb50ec1b64db1c84300dbffd3a775d",
+      "sha256": "9467985d0a7c032bb49d27ef9c98a2d122d637adb615aabcea922f0a5094c68d",
       "sourceSha256": "f7cb1f9dc5b33bda9f4cdb48464fb3d23921838cfe9a3f79a0f03b63d2925386",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -197,6 +197,12 @@
       "source": null,
       "sha256": "4027a5598aed84980fa7fa47263224014c3e076ee19aa047f3e6ff636ce68f11",
       "how": "NEW: defineShell() builds the per-section configuration from appId and appName; storageNames() lists every storage, cache, event and global name a configuration uses."
+    },
+    "src/course-reset.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "19e3ceb6299f2dcbec72ea46236f2ec17249d698d20b0da571349b6b76801785",
+      "how": "NEW: Start the course again in the Settings panel, with a question before and Undo after."
     },
     "src/editor.css": {
       "kind": "new",
@@ -315,7 +321,7 @@
     "src/runtime-offline.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "f101eb682233b47fb04ded05ab41ebbdc417e3d4857a8c8154a9b6944dd10ba7",
+      "sha256": "00f38f660041ffb3fab58e350f12a9c8992cbce57f65ca0099560c9d0f843880",
       "how": "NEW: the pinned runtime’s section in App status: save through the frame with header progress, check, remove after a warning, source items beside Save, status warnings."
     },
     "src/runtime-recovery.css": {
@@ -390,6 +396,12 @@
       "sha256": "e4e0efcefeb6b821252e16afe6d2fcfa2cb7ba9ad706966780884267ad40e91a",
       "how": "NEW: configuration-isolation tests."
     },
+    "tests/course-reset.test.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "c923f6eced5d6f2583d6d5c669f44eac739d7969e4e05fe845945287be4f0ef9",
+      "how": "NEW: browser journeys for Start the course again, on the runtime fixture."
+    },
     "tests/fixtures/runtime-real/index.html": {
       "kind": "new",
       "source": null,
@@ -423,7 +435,7 @@
     "tests/fixtures/runtime/page.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "9129d1471e2ba14f9afcfefcc158de845ed78cbb4bd10491f8623fca33d91c3f",
+      "sha256": "1fa3ef7d77f4752a140b94020b43ac3f9de7c81fdf38b79f1e38671c06739bf4",
       "how": "NEW: test course wiring for the runtime frame."
     },
     "tests/fixtures/runtime/runtime-demo/v0.0.1/frame.html": {
@@ -513,7 +525,7 @@
     "tests/runtime-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "24e736d3dad82c199041e57db741f5c9f795ecb81c2fd5e0066e20a9a74e6215",
+      "sha256": "25bedb7b14e7e53ce4999ba10e2ec902db5592758db7c14e26280be5ea7009a8",
       "how": "NEW: browser journeys for a two-lesson course on a fake runtime frame."
     },
     "tests/runtime-frame.test.mjs": {

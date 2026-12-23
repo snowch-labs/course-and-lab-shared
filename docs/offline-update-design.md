@@ -176,8 +176,9 @@ offers to save it when online.
 
 These go in the Settings panel, under Offline copy:
 
-- A checkbox, on by default: "Keep Linux files from my visits". Turned
-  off, nothing more is kept. What is kept stays until removed.
+- Files from visits are kept without a question. The checkbox "Keep Linux files
+  from my visits" shows only to a learner who turned keeping off before, so that
+  the learner can turn it on again.
 - What is kept: "Linux files kept from your visits: 31 MB. They let
   Linux start without downloading again." The save button follows, with
   its size. With nothing kept, or only a saved copy of the same size, there
@@ -213,7 +214,8 @@ These go in the Settings panel, under Offline copy:
   core files still missing included, Save, and a "Source and licences" link. The
   button says "Save", and its full name to a screen reader. A line
   outside says that the main save does not include them. The progress, pause
-  and failures of an add-on's save show outside as well.
+  and failures of an add-on's save show outside as well. A course whose lessons
+  need no add-on does not name them.
 - If persistent storage was refused: "This browser may remove saved
   files when your device is short of space."
 - Always: "Saved files and your work are kept in this browser. Clearing
@@ -224,11 +226,15 @@ These go in the Settings panel, under Offline copy:
   kept. Other courses on this site that use the same runtime version
   will download it again." It removes the course's caches and the
   runtime version's kept and saved files. It never touches work.
-- Files of other versions of the runtime: "Linux v0.2.0-rc.1: 290 MB.
+- Files of an older version of the runtime are no task for the learner. Once a
+  program has run with the version that the course uses now, the course removes
+  them. It never removes a version that a course on the site saved for the
+  learner, or is saving, nor a newer version.
+- An older version that this course saved stays until the learner saves the new
+  one. Until then it has a row: "Linux v0.2.0-rc.1: 290 MB.
   This course does not use it. Other courses on this site may." [Remove] The
-  page cannot tell which course left them, so it does not say. Each row links
-  that version's release page, which has its source files, and its notices page
-  where the copy has one.
+  row links that version's release page, which has its source files, and its
+  notices page where the copy has one.
 - Files kept from visits are never called saved. With nothing saved, the
   buttons and questions say "kept" instead.
 
@@ -239,7 +245,9 @@ The figures above are examples. The page shows real ones.
 When the course pins a new runtime version, keeping starts again in
 that version's cache. A learner who saved is offered the update, with
 its size, until they answer. Nothing downloads for the new version until they say
-yes. The earlier version's files stay until the learner removes them.
+yes. The earlier version's saved copy stays until the new version is saved, or
+the learner removes it. Files that were only kept go once a program has run with
+the new version.
 
 ### Not yet tested
 

@@ -435,15 +435,21 @@ The offline copy part:
   fit 390 by 740 px without scrolling, while nothing is saved or kept and the
   runtime has no add-ons. The panel has no box inside its box. The runtime's
   version stands beside its heading, and its state and size are one line.
+- **Start the course again** stands below the offline part, away from Save, and
+  only when the learner has work in this course. It asks first and says in how
+  many lessons it clears code, answers and done marks. Settings, saved files,
+  other courses and programs that are the learner's own, as in a playground,
+  stay. Afterwards the learner is on the contents page, with Undo. Undo stays in
+  Settings until the learner works again or closes the tab.
 - Opening it does not download anything. Only an explicit action starts a
   save or update. The [offline and update design](offline-update-design.md)
   defines the states behind each message.
 - **Keep as you go.** For a course that pins a runtime, the panel also
   holds the settings rows of
-  [keep as you go](offline-update-design.md#settings-rows): the keep
-  checkbox, what is kept and saved, files from earlier runtime versions with
-  links to their own source, and the add-on sets behind one closed line that
-  says which are saved or saving. While the course saves in the background,
+  [keep as you go](offline-update-design.md#settings-rows): what is kept and
+  saved, a saved copy of an earlier runtime version with links to its own
+  source, and, where a lesson needs one, the add-on sets behind one closed line
+  that says which are saved or saving. While the course saves in the background,
   the Settings control shows its progress.
 
 ## Manuals

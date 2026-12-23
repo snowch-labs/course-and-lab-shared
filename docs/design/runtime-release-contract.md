@@ -699,7 +699,8 @@ The save follows these rules:
 1. The runtime's worker may keep, without asking, each file that a
    start in the frame has fetched, once it passes the check in rule 2.
    This is keeping. Keeping downloads nothing else, except the files in
-   rule 9. The learner can turn keeping off. It is on until they do. Any
+   rule 9. A learner who turned keeping off keeps that choice, and can turn it
+   on again (decision 46, note of 2026-12-23). Any
    other download for offline use starts only on the learner's explicit
    request: a yes to the course's offer, or the save button in its
    settings. This is saving. Nothing saves the runtime in advance
@@ -1903,6 +1904,14 @@ Later on 2026-12-21 the owner decided:
     of the new one. A course may still make the offer for a runtime that does
     not keep its files. The automated licensing review of C Foundry on the
     same day found that no licence asks for the offer.
+
+    Note, 2026-12-23: the owner changed two parts of what Settings shows.
+    Files are kept without a checkbox. The checkbox shows only to a learner
+    who turned keeping off before, so that the learner can turn it on again.
+    Files of an older version that were only kept are removed by the course
+    once a program has run with the version it pins now. A copy that a course
+    saved for the learner stays until the new version is saved, or the learner
+    removes it.
 
 47. The source block is one line, closed by default (section 5, "Its
     own HTML"). Decided by the owner on 2026-12-21. It passed its

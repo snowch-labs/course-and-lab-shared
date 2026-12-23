@@ -22,6 +22,7 @@ Designs:
 | `src/backends.mjs` | Worker and machine backend factories |
 | `src/code-runner.mjs` | The environment manager |
 | `src/settings-choice.mjs`, `src/slow-build-offer.mjs` | A course's own choice in Settings, and the offer to switch after slow builds |
+| `src/course-reset.mjs` | Start the course again: clears the learner's work in one course, with Undo |
 | `src/code-runner-host.mjs` | Header control, runner panel, first-start introduction, recovery wiring |
 | `src/code-runner-settings.mjs` | Idle choices, preference keys, formatting |
 | `src/runtime-recovery.mjs` | The recovery dialog |
@@ -497,6 +498,14 @@ mountRuntimeOffline({runtime, label: 'Linux v0.2.0-rc.3', bytes, report, archive
   the result for the answer, because `status` can wait on the network. From
   v0.2.0-rc.3 `features` names the newer commands. `console` is true when a
   program can take typed input.
+- `mountCourseReset({appId, name, home, isWork, count, mark})` adds "Start the
+  course again" to the Settings panel, before `#app-status-details`. `isWork(key,
+  value)` says which `localStorage` entries are the learner's work; leave out
+  settings, saved files and programs that are the learner's own. `count(keys)`
+  gives the number of lessons. `mark(key)` gives what stays in an entry's place,
+  for a course whose other open tabs know a restart by it. The copy for Undo is
+  in `sessionStorage` under `<appId>:cleared-work`; without room for it the panel
+  says so and asks once more.
 - `mountRuntimeOffline` adds a Linux section to the Settings panel: status and
   warnings with a Report link, the size, Save for offline use with progress,
   which stays off until the size is known and the site says the version may
@@ -544,8 +553,9 @@ mountRuntimeOffline({runtime, label: 'Linux v0.2.0-rc.3', bytes, report, archive
 - With a frame that keeps as you go (runtime-linux v0.2.0-rc.2 and later,
   contract decision 46), the same section also shows the settings rows of the
   [offline design](../../docs/offline-update-design.md#settings-rows):
-  - the "Keep Linux files from my visits" checkbox, on by default, which
-    sends the frame's `keep` from the click;
+  - the "Keep Linux files from my visits" checkbox, only when the learner turned
+    keeping off before, until Settings closes. It sends the frame's `keep` from
+    the click;
   - what is kept, in whole megabytes. Kept files are never called saved: with
     nothing saved, the check, Remove and its question say "kept". With nothing
     kept there is no line;
@@ -556,11 +566,14 @@ mountRuntimeOffline({runtime, label: 'Linux v0.2.0-rc.3', bytes, report, archive
     are saved or being saved. Inside, each has its short name, a link that opens the
     panel's source line, its own Save button and what that button downloads:
     the set, the core files still missing, and any add-on asked for before
-    that is not complete, because the frame saves all of these;
+    that is not complete, because the frame saves all of these. Pass
+    `addons: false` when no lesson needs an add-on; the panel then does not name
+    them;
   - "This browser may remove saved files…" when persistent storage was
     refused;
-  - other versions of the same runtime on the site, directly under the source
-    line, each with its size and Remove after a question. It removes that
+  - an older version that this course saved for the learner, until the new one is
+    saved, directly under the source
+    line, with its size and Remove after a question. It removes that
     version alone, and a running Linux goes on. The row links that version's
     release page, which has its source files, and its notices page where the
     copy has one. The address comes from the release link in the page's own
@@ -569,6 +582,14 @@ mountRuntimeOffline({runtime, label: 'Linux v0.2.0-rc.3', bytes, report, archive
     site. Another runtime's link is never used. v0.2.0-rc.2 cannot size a copy
     of v0.2.0-rc.1, so the shell adds up that copy's own manifest. If the copy
     is not whole, it shows the number of files instead.
+
+  `tidy()` removes the files that a move to a newer version left on the device.
+  Call it when a program has run; `built()` and a complete save call it too. It
+  removes older versions of the same runtime only, and none that a course on the
+  site saved or is saving (`<appId>:runtime:saved` and `:saving` in this
+  browser). It uses the browser's storage itself, because the frame removes files
+  only after a click. A course that still pins the older version downloads it
+  again.
 
   Remove stops Linux first: it calls the course's `stop`, then the frame's
   `stop`, then `remove`, then the course's `course.remove()`. A running Linux
