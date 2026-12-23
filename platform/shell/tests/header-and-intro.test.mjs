@@ -65,10 +65,12 @@ const items = page => page.evaluate(() => [...document.querySelectorAll('header 
       font: label ? parseFloat(getComputedStyle(label).fontSize) : null, title: node.title};
   }).filter(item => item.width && item.height));
 
-for (const width of [320, 360, 390, 430, 480, 640, 820, 900, 1120, 1280])
-  test(`the header is one row at ${width} px, with full targets, names and focus`, {skip}, async t => {
+// old: a course that has not moved its Source and licences link beside Run yet.
+for (const old of [false, true]) for (const width of [320, 360, 390, 430, 480, 640, 820, 900, 1120, 1280])
+  test(`the header is one row at ${width} px, with full targets, names and focus${old ? ', with a source link in it' : ''}`, {skip}, async t => {
     const page = await open(t, {viewport: {width, height: 900}});
-    await page.goto(await serve(t));
+    await page.goto(await serve(t) + (old ? '?header-link' : ''));
+    const controls = ['runner', ...(old ? ['sources'] : []), 'manuals', 'settings'];
     await page.waitForSelector('#app-status-open.lab-header-control:not(:disabled)');
     const found = await items(page), byId = Object.fromEntries(found.map(item => [item.id, item]));
     const detail = JSON.stringify(found);
@@ -78,25 +80,25 @@ for (const width of [320, 360, 390, 430, 480, 640, 820, 900, 1120, 1280])
     for (const [index, item] of found.entries()) if (index) assert.ok(item.left >= found[index - 1].right - 1, `${item.id} overlaps: ${detail}`);
     assert.ok(found.at(-1).right <= width && found[0].left >= 0, 'nothing leaves the page: ' + detail);
     assert.equal(await page.evaluate(() => document.querySelector('header').scrollWidth <= document.querySelector('header').clientWidth), true);
-    assert.deepEqual(found.map(item => item.id).filter(id => id !== 'subtitle'), ['brand', 'runner', 'sources', 'manuals', 'settings']);
+    assert.deepEqual(found.map(item => item.id).filter(id => id !== 'subtitle'), ['brand', ...controls]);
     assert.equal(Boolean(byId.subtitle), width >= 1120, 'the subtitle shows from 1120 px');
     // Size: 48 px tall, 44 px wide. Labels: all from 900 px, the source link always.
-    for (const id of ['runner', 'sources', 'manuals', 'settings']) {
+    for (const id of controls) {
       const item = byId[id];
       assert.ok(item.height >= 48 && item.width >= 44, `${id} is a full target: ${detail}`);
       assert.equal(item.labelled, id === 'sources' || width >= 900, `${id} label at ${width} px`);
       if (item.labelled) assert.ok(item.font >= 14, `${id} text is at least 14 px`);
       if (id !== 'sources') assert.ok(item.title, `${id} has a tooltip`);
     }
-    assert.ok(byId.sources.lines <= (width < 640 ? 2 : 1), `the source link takes ${byId.sources.lines} lines`);
-    assert.equal(byId.brand.labelled, width >= 360, 'the course name');
+    if (old) assert.ok(byId.sources.lines <= (width < 640 ? 2 : 1), `the source link takes ${byId.sources.lines} lines`);
+    assert.equal(byId.brand.labelled, width >= 360 || !old, 'the course name');
     // Names for a screen reader do not depend on the width.
-    for (const [role, name] of [['link', 'Runtime course'], ['button', /^Code runner: not initialised$/], ['link', 'Source and licences'],
+    for (const [role, name] of [['link', 'Runtime course'], ['button', /^Code runner: not initialised$/], ...(old ? [['link', 'Source and licences']] : []),
       ['button', 'Manuals'], ['button', 'Settings']])
       assert.equal(await page.locator('header').getByRole(role, {name, exact: true}).count(), 1, String(name));
     // Focus reaches each control in order and shows inside the page.
     await page.locator('header .brand').focus();
-    for (const id of ['runner', 'sources', 'manuals', 'settings']) {
+    for (const id of controls) {
       await page.keyboard.press('Tab');
       const focus = await page.evaluate(() => {
         const node = document.activeElement, style = getComputedStyle(node);
@@ -109,7 +111,7 @@ for (const width of [320, 360, 390, 430, 480, 640, 820, 900, 1120, 1280])
 
 test('text at twice the size moves the header down a row, never off the page', {skip}, async t => {
   const page = await open(t, {viewport: {width: 320, height: 900}});
-  await page.goto(await serve(t));
+  await page.goto(await serve(t) + '?header-link');
   await page.waitForSelector('#app-status-open.lab-header-control:not(:disabled)');
   await page.addStyleTag({content: ':root { font-size: 200%; }'});
   const found = await items(page);

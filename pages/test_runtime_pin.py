@@ -657,14 +657,52 @@ class Block(unittest.TestCase):
                               ('<script type="text/plain">', '</script>'), ('<div hidden/>', '')):
             self.refused(self.page(before + self.block + after), 'one runtime block|hidden or outside')
 
+    LINK = '<a href="#source-and-licences" data-source-link>Source and licences</a>'
+
+    def test_the_link_beside_run(self):
+        none = 'no visible "Source and licences" link'
+        run = '<button disabled>Build and run</button>'
+        bare = '<header><a href="./">C Foundry</a></header>'
+        def page(extra):
+            return self.page(self.block, header=bare, extra=extra)
+        self.check(page('<p>' + run + self.LINK + '<span>GCC</span></p>'))
+        # A page that starts Linux without a button shows the link without one.
+        self.check(page('<p>' + self.LINK + '</p>'))
+        for buttons in ('<button>Run</button><button>Step</button><button hidden>Stop</button>',
+                        '<button>Step</button> <button><svg></svg> Run</button>', '<button aria-label="Run">&#9654;</button>',
+                        '<button>Compile and run</button><button>Run last build</button>', '<button>Start Linux and run it</button>'):
+            with self.subTest(buttons=buttons):
+                self.check(page('<div>' + buttons + self.LINK + '</div><p><button>Reset</button></p>'))
+                self.refused(page('<div>' + buttons + '</div><p><button>Reset</button>' + self.LINK + '</p>'), none)
+        # Without a Run button, beside Start; with other buttons only, anywhere.
+        start = '<p><button>Start Linux</button>'
+        self.check(page(start + self.LINK + '</p>'))
+        self.refused(page(start + '</p>' + self.LINK), none)
+        self.refused(page(start + self.LINK + '</p><p>' + run + '</p>'), none)
+        self.check(page('<p><button>Check answer</button><button>Start again</button></p>' + self.LINK))
+        # Loose at the end of main, with Run directly in main, or after other text.
+        self.refused(page(run + '<p>Text</p>' + self.LINK), none)
+        self.refused(page(run + 'Text' + self.LINK), none)
+        self.refused(page(run + '<button>Stop run</button><br><button>Stop run</button>' + self.LINK), none)
+        # Never neither, and never one the reader cannot see or that is not beside Run.
+        self.refused(page(''), none)
+        self.refused(page('<p>' + run + '</p>'), none)
+        self.refused(page('<p>' + run + '</p><p>' + self.LINK + '</p>'), none)
+        self.refused(page('<p hidden>' + run + self.LINK + '</p>'), none)
+        self.refused(page('<p>' + run + self.LINK.replace('<a ', '<a hidden ') + '</p>'), none)
+        self.refused(page('<p>' + run + self.LINK.replace('#source-and-licences', '#top') + '</p>'), none)
+        self.refused(page('<p>' + run + self.LINK.replace('>Source and licences<', '>Sources<') + '</p>'), none)
+        for tag in ('details', 'dialog', 'menu'):
+            self.refused(page(f'<{tag}><p>' + run + self.LINK + f'</p></{tag}>'), none)
+        # A link inside the block leads nowhere new.
+        self.refused(self.page(self.block + '<p>' + run + self.LINK + '</p>', header=bare), none)
+
     def test_the_header_link(self):
-        self.refused(self.page(self.block, header='<header></header>'), 'header has no visible')
-        self.refused(self.page(self.block, header=self.HEADER.replace('<a class', '<a hidden class')), 'header has no visible')
-        self.refused(self.page(self.block, header=self.HEADER.replace('#source-and-licences', '#top')), 'header has no visible')
-        self.refused(self.page(self.block, header=self.HEADER.replace('>Source and licences<', '>Sources<')), 'header has no visible')
-        # A link elsewhere is not the header link.
-        self.refused(self.page(self.block, header='<header></header>',
-                               extra='<a href="#source-and-licences">Source and licences</a>'), 'header has no visible')
+        # The older place still passes, until every course has moved the link.
+        none = 'no visible "Source and licences" link'
+        self.check(self.page(self.block, extra='<p><button>Build and run</button></p>'))
+        for old, new in (('<a class', '<a hidden class'), ('#source-and-licences', '#top'), ('>Source and licences<', '>Sources<')):
+            self.refused(self.page(self.block, header=self.HEADER.replace(old, new)), none)
 
     def test_the_warnings(self):
         self.refused(self.page(self.block, warnings=''), 'Use trusted code only')

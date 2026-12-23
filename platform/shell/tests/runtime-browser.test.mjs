@@ -359,9 +359,56 @@ test('a save that fails, fills the device, stalls or has no connection says so o
   await canSave(page);
 });
 
-test('the header link opens the collapsed source block', {skip}, async t => {
+for (const colorScheme of ['light', 'dark'])
+  test(`Source and licences stands beside Build and run at every width and pushes nothing down, ${colorScheme}`, {skip}, async t => {
+    const page = await open(t);
+    await page.emulateMedia({colorScheme});
+    await page.goto(await serve(t));
+    for (const width of [320, 360, 390, 600, 820, 1280]) {
+      await page.setViewportSize({width, height: 740});
+      const seen = await page.evaluate(() => {
+        const link = document.querySelector('#run-source-link'), run = document.querySelector('#build'), output = document.querySelector('#build-status');
+        const box = link.getBoundingClientRect(), button = run.getBoundingClientRect();
+        const tops = () => [run, output].map(node => Math.round(node.getBoundingClientRect().top));
+        const range = document.createRange(), withLink = tops();
+        range.selectNodeContents(link);
+        link.hidden = true; link.style.display = 'none';
+        const without = tops();
+        link.hidden = false; link.style.display = '';
+        return {shown: link.checkVisibility(), text: link.textContent, height: box.height >= 44, wide: box.width >= 44,
+          row: Math.abs(box.top + box.height / 2 - button.top - button.height / 2) < 2 && box.left >= button.right,
+          uncut: range.getBoundingClientRect().height <= box.height && range.getBoundingClientRect().right <= box.right + 1,
+          moved: withLink.map((top, i) => top - without[i]), overflow: document.documentElement.scrollWidth > innerWidth,
+          inHeader: document.querySelectorAll('header a[data-source-link]').length};
+      });
+      assert.deepEqual(seen, {shown: true, text: 'Source and licences', height: true, wide: true, row: true, uncut: true,
+        moved: [0, 0], overflow: false, inHeader: 0}, `${width} px`);
+    }
+  });
+
+test('the link beside Build and run works while a program runs, by keyboard, and moves with the button', {skip}, async t => {
   const page = await open(t);
   await page.goto(await serve(t));
+  // As in a lesson in steps: the row goes on to the next step.
+  await page.evaluate(() => { const step = document.createElement('div'); step.id = 'step-2'; document.querySelector('#build-output').before(step); step.append(document.querySelector('.run-row')); });
+  assert.equal(await page.locator('#step-2 #build + #run-source-link').isVisible(), true);
+  await page.evaluate(() => localStorage.setItem('fake-hold', 'run'));
+  await page.click('#build');
+  await page.click('[data-intro-back]');
+  await page.waitForFunction(() => globalThis.fakeRuntime?.held.length === 1);
+  await page.focus('#build');
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'run-source-link', 'it follows the button');
+  await page.keyboard.press('Enter');
+  assert.deepEqual(await page.evaluate(() => [document.querySelector('.source-details').open, document.activeElement.id,
+    document.querySelector('h1').textContent, runtimeTestCodeRunner.job !== null]), [true, 'source-and-licences', 'Lesson one', true]);
+  await page.evaluate(() => { localStorage.removeItem('fake-hold'); fakeRuntime.held.shift()(); });
+  await page.waitForFunction(() => document.querySelector('#build-status').textContent === 'Finished.');
+});
+
+test('a header link, the older place, still opens the collapsed source block', {skip}, async t => {
+  const page = await open(t);
+  await page.goto(await serve(t) + '?header-link');
   assert.equal(await page.evaluate(() => document.querySelector('.source-details').open), false);
   // The header link wears the controls' icon and label and stays a plain link
   // whose accessible name is its visible text.
@@ -1604,10 +1651,16 @@ test('a start that never ends does not hold up the next run for ever', {skip}, a
   await page.click('#build');
   await page.locator('#code-runner-intro-dialog[open]').getByRole('button', {name: 'Back to lesson'}).click();
   await page.waitForFunction(() => fakeRuntime.held.length === 1);
-  await page.evaluate(() => { localStorage.removeItem('fake-hold'); document.querySelector('[data-runner-stop]').click(); });
+  await page.evaluate(() => {
+    globalThis.stuck = document.querySelector('iframe.lab-runtime-frame');
+    localStorage.removeItem('fake-hold');
+    document.querySelector('[data-runner-stop]').click();
+  });
   await page.click('#build');
   await page.waitForFunction(() => /ran: \.\/program/.test(document.querySelector('#build-output').textContent));
   assert.equal(await page.locator('iframe.lab-runtime-frame').count(), 1);
+  // The fake would start again in the stuck frame too, which a real one cannot do.
+  assert.equal(await page.evaluate(() => stuck.isConnected), false, 'a new frame took the place of the stuck one');
 });
 
 test('nothing in Settings moves once it can be tapped, on a phone, a tablet and a large screen', {skip}, async t => {

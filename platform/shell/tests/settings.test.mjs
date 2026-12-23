@@ -70,8 +70,8 @@ test('one gear opens one native modal: theme, then the offline copy; nothing abo
   await page.goto(await serve(t)); await ready(page);
   assert.equal(await page.locator('header [data-symbol="settings"]').count(), 1);
   assert.deepEqual(await page.locator('header .site-nav > *').evaluateAll(nodes => nodes.filter(node => node.getClientRects().length).map(node => node.dataset.headerAction)),
-    ['runner', 'sources', 'manuals', 'settings']);
-  assert.equal(await page.locator('header a[data-source-link]').isVisible(), true, 'Source and licences is in the header');
+    ['runner', 'manuals', 'settings']);
+  assert.equal(await page.locator('main a[data-source-link]').isVisible(), true, 'Source and licences is beside Build and run');
   await page.keyboard.press('Tab');
   await page.locator(gear).focus(); await page.keyboard.press('Enter');
   assert.equal(await page.locator(panel).evaluate(node => node.matches(':modal')), true);
@@ -470,8 +470,8 @@ test('with browser storage blocked every part mounts and works for the visit', {
   assert.equal(await page.isVisible('#runner-intro-warnings'), true);
   await page.click('[data-intro-back]');
   await page.waitForFunction(() => /ran:/.test(document.querySelector('#build-output').textContent));
-  // The header: runner, sources, manuals and the gear.
-  for (const selector of ['#code-runner-open', '#header-source-link', '#app-status-open', '#manuals-open'])
+  // The header: runner, manuals and the gear. The source link beside Build and run.
+  for (const selector of ['#code-runner-open', '#run-source-link', '#app-status-open', '#manuals-open'])
     assert.equal(await page.locator(selector).first().isVisible(), true, selector);
   // The offer in the lesson can be answered.
   await page.click('.runtime-offer [data-offer-later]');

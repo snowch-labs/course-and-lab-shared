@@ -116,6 +116,9 @@ guidance at the time. Changes from the audit:
   lesson is done. HC-1, HC-2, HC-13, HC-14 and HC-22 were reworded with
   it: the header is one row from 320 px, controls may show icons only
   below 900 px, and the Source and licences link keeps its text.
+- HC-13, HC-29, HC-35, HC-36, RRC-10, RRC-12, RRC-16, CDG-72, SD-1 and SD-4
+  were reworded with the owner's decision of 2026-12-22: the Source and
+  licences link stands beside the main Run button, not in the header.
 - CDG-76 to CDG-86 record the owner's lesson form decision of
   2026-12-21: at most one prediction, chosen not typed, with real
   mistakes as wrong choices, optional, after the code, marked after the
@@ -274,7 +277,8 @@ served site:
   and a run, leave and return, and assert that all three are still
   there. Evidence for CDG-33, SE-7 and SE-25.
 - **Source and licences link.** From a deep lesson link, activate the
-  header link before the guest starts and again while a program runs.
+  link beside the main Run button before the guest starts and again while a
+  program runs. A course that has not moved its link yet has it in the header.
   Assert that the lesson and route stay the same and that the block is
   open, in view and focused. In each full-screen view that can start the
   guest, assert that the short link closes the view, moves to the block

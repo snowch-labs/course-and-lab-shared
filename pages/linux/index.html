@@ -16,11 +16,11 @@
 <script src="./theme.js"></script>
 <a class="skip" href="#main">Skip to Linux</a>
 <header class="site-header"><a class="brand" href="../"><b class="mark" aria-hidden="true"></b>Snowch Labs</a>
-<div class="header-actions"><a href="#source-and-licences" data-source-link>Source and licences</a></div></header>
+<div class="header-actions"></div></header>
 <main id="main">
 <nav class="site-links" aria-label="Site"><a href="../#guides">Guides</a><a href="../lab/">UTF-8 lab</a></nav>
 <h1>Try Linux in your browser</h1>
-<p>Change the greeting, then compile and run your C program with GCC. Linux runs on your device, in this tab.</p>
+<p>Change the greeting, then compile and run your C program with <span id="hint">GCC as C17</span>. Linux runs on your device, in this tab.</p>
 <div class="launch"><button id="start" disabled>Start Linux</button><button id="stop" disabled>Stop and reset</button></div>
 <div id="feedback">
   <div role="status" aria-atomic="true"><strong id="status">Loading the page…</strong><span id="reason">If this does not change, reload the page.</span></div>
@@ -28,7 +28,7 @@
   <details id="diagnostics" hidden><summary>Technical details</summary><code id="detail"></code></details>
 </div>
 <p id="versions" hidden></p>
-<p class="note">The first start downloads about 40 MB, or about 60 MB if the fast start does not work on your device. Your browser keeps those files for next time. Settings shows them and can remove them. Linux has 256 MiB of memory and no network, and you are root in it. Stopping Linux or closing this page clears its files.</p>
+<p class="note">The first start downloads about 40 MB, or 60 MB if the fast start fails. <a href="#source-and-licences" class="start-source-link" data-source-link>Source and licences</a>. Your browser keeps those files. Settings shows them and can remove them. Linux has 256 MiB of memory and no network, and you are root in it. Stopping Linux or closing this page clears its files.</p>
 <noscript>Enable JavaScript to run Linux. The source files and licences below work without it.</noscript>
 <div class="workspace">
 <section>
@@ -42,7 +42,7 @@ int main(void) {
 </textarea>
 <div id="edit-help" class="note">Tab adds four spaces or indents selected lines. Use ⇤ or Shift+Tab to outdent. Press Escape to move from the text area to the keys. On short screens, tap More, then Next to find symbols, cursor controls and bracket tools. Back restores the first row.</div>
 <div id="draft" role="status"></div>
-<div class="actions"><button id="compile" disabled>Compile and run</button><span id="hint">GCC · C17</span></div>
+<div class="actions"><button id="compile" disabled>Compile and run</button><a href="#source-and-licences" class="run-source-link" data-source-link>Source and licences</a></div>
 </section>
 <section class="shell">
 <h2><label for="command">Bash</label></h2>

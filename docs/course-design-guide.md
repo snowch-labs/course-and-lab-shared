@@ -914,7 +914,9 @@ starts or continues in one step.
   as every page that can start the runtime does. They no longer sit near
   the start of the page: the owner changed this on 2026-12-22, because
   repeated text is not read. It keeps
-  the "Source and licences" block and the header link to it. It keeps the link that the release
+  the "Source and licences" block. The Code runner panel carries the link to
+  it. A visible link to the block stands on the page itself too, beside its Run
+  button if it has one. It keeps the link that the release
   pipeline's home page check needs
   ([release rule 5](../platform/release/README.md#contract-with-c-foundry)).
 - **No decorative images.** Use no image whose only purpose is

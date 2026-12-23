@@ -11,6 +11,8 @@
     .site-header { display:flex; align-items:center; gap:4px 8px; padding:8px 0; border-bottom:1px solid var(--line); }
     .brand { display:inline-flex; align-items:center; gap:10px; min-height:48px; color:inherit; font-weight:700; text-decoration:none; }
     .brand > span { padding:2px 8px; border-radius:6px; background:var(--accent); color:var(--on-accent); font-family:monospace; }
+    .run-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .run-row button { min-height:44px; }
     .site-nav { display:flex; align-items:center; margin-left:auto; }
   </style>
   <link rel="stylesheet" href="./code-runner.css">
@@ -24,7 +26,6 @@
     <a class="brand" href="#one"><span aria-hidden="true">R</span> Runtime course</a>
     <small data-subtitle>A course on a runtime frame</small>
     <nav class="site-nav" aria-label="Course resources">
-      <a href="#source-and-licences" id="header-source-link" data-source-link>Source and licences</a>
       <button type="button" id="app-status-open">App status <span id="app-status-summary">Online</span></button>
     </nav>
   </header>

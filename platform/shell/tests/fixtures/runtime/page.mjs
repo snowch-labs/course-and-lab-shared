@@ -35,6 +35,10 @@ const tasks = {
     return {stdout: compile.out + '\n' + run.out};
   },
 };
+// ?header-link: the older place of the link, until every course has moved it.
+if (location.search.includes('header-link')) document.querySelector('.site-nav').insertAdjacentHTML('afterbegin',
+  '<a href="#source-and-licences" id="header-source-link" data-source-link>Source and licences</a>');
+
 const runner = mountCodeRunner({
   appId: 'runtime-test',
   createBackend: machineBackend(frameMachine(runtime, tasks, {onStart: started => runtimeTest.starts.push(started),
@@ -55,7 +59,7 @@ function show(page) {
   const owner = client = {};
   main.innerHTML = `<h1 tabindex="-1">${lessons[page]}</h1>
 <textarea id="source">int main(void) { return 0; } /* ${page} */</textarea>
-<p><button type="button" id="build">Build and run</button> <button type="button" id="debug">Debug</button></p>
+<p class="run-row"><button type="button" id="build">Build and run</button> <a href="#source-and-licences" class="run-source-link" id="run-source-link" data-source-link>Source and licences</a> <button type="button" id="debug">Debug</button></p>
 <p id="build-status" role="status"></p><pre id="build-output"></pre>`;
   // A command whose files are in the gdb add-on: offline and not saved, the
   // lesson does not offer it (OU-18).
@@ -84,7 +88,7 @@ addEventListener('hashchange', event => {
 });
 route();
 
-// The header link opens the collapsed block (HC-35, RRC-16).
+// Every link to the block opens it (HC-35, RRC-16).
 document.addEventListener('click', event => {
   const link = event.target.closest?.('a[data-source-link]');
   if (!link || link.closest('#app-status-dialog') || event.button !== 0) return;

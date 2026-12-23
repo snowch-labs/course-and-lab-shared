@@ -1000,7 +1000,7 @@ that the learner must open.
 - It opens without scripts, as any `details` does. It opens by keyboard,
   and a screen reader announces it as a control that is collapsed or
   expanded.
-- It is closed by default. The header link and each full-screen view's
+- It is closed by default. The link beside Run and each full-screen view's
   short link open it, by a small script where the browser does not. It
   also opens when the page is printed, and when another link leads into
   it, where the browser or a small script can do so.
@@ -1058,19 +1058,31 @@ footer, the footer links to it.
 
 **Where the runtime starts.** A link with the visible text "Source and
 licences" sits beside the control that starts the runtime and leads to
-the block on the same page, which opens as above. With the shared
-header that control is Code runner, and the link follows it in the
-header ([header and controls](../header-and-controls.md#source-and-licences)).
-It stays visible at every width without opening a menu. Following it
-never changes the course's lesson or route, even while a program runs
-and before the runtime starts. A page with no such header control
-carries the link beside each control that can start the runtime.
+the block on the same page, which opens as above. That control is the
+page's main Run (or Build and run) button
+([header and controls](../header-and-controls.md#source-and-licences)).
+The owner decided this on 2026-12-22 (decision 37, as amended).
 
-Other controls that can start or use the runtime, such as a lesson's
-Build and run, need no block and no link of their own. A course may add
-one short "Source and licences" link there. A modal or full-screen view
+- The link is plain static HTML in the button's own row, and shows
+  whenever the button shows, at every width, without opening a menu. In a
+  lesson in steps it moves with the button.
+- Following it never changes the course's lesson or route, even while a
+  program runs and before the runtime starts.
+- With several Run buttons, only the main one has the link.
+- A page with a separate button that only starts the runtime has the link
+  near that button too, for example at the end of the sentence below it.
+- The Code runner panel in the header can start the runtime too. It
+  carries the link beside its own Start. This serves a home page that has
+  no Run button.
+- A page that starts the runtime without a button shows the link without
+  one.
+- A course that still has the link in its header after Code runner, the
+  older place, keeps it there until the release that adds the new one. No
+  page is ever without both.
+
+A modal or full-screen view
 that can start or use the runtime carries one short "Source and
-licences" link, because the header is inert behind it. The first-start
+licences" link, because the page is inert behind it. The first-start
 introduction appears at the first start in a browser, from the header
 or from a lesson's run control. It carries the block's links too, in one
 line that opens to them, so the dialog names the source the first time a
@@ -1093,8 +1105,8 @@ its launch is turned off. The runtime's binary stays up for every other
 course. It comes down only if its notices page or a source file fails
 (decision 38). The fix comes within 24 hours of the gap being found, by
 a check or a report. If the page is not fixed by then, that course's
-launch is turned off until it is (decision 41). A block that the
-header link does not open, with scripts on, counts as a missing link.
+launch is turned off until it is (decision 41). A block that the link
+beside Run does not open, with scripts on, counts as a missing link.
 
 Links name the exact pinned version, never "latest". A course that loads
 two runtimes shows both sets. Third-party code that the course site
@@ -1729,9 +1741,18 @@ Later on 2026-12-20 the owner decided four more points:
     fixes at ef8ea2d on 2026-12-20 and found nothing blocking. Decision
     47 amends it: the block becomes one line, closed by default, once
     its recheck is done.
+
+    Amended on 2026-12-22. The owner decided that the link leaves the
+    header and stands beside the main Run (or Build and run) button, at
+    every width. As a text label between icons it looked out of place in
+    the header of a phone. This replaces "A lesson's Build and run needs
+    none", and the header as the place of the link in decisions 38 and 47.
+    The conditions are in section 5, "Where the runtime starts". The
+    automated licensing review of the same day found the idea safe on
+    them. A header link stays allowed until each course has moved it.
 38. A course page that lacks its block or its link is fixed, or its
-    launch is turned off, for that course. A block that the header link
-    does not open, with scripts on, counts as a missing link. The
+    launch is turned off, for that course. A block that the link beside
+    Run does not open, with scripts on, counts as a missing link. The
     runtime's binary does not
     come down for every course. It comes down only if its notices page
     or a source file fails (section 5).
@@ -1843,7 +1864,8 @@ Later on 2026-12-21 the owner decided:
       "Source and licences". The summary line stays visible on every
       page that can start or save the runtime. It opens without
       scripts, by keyboard and by screen reader.
-    - It is closed by default. The header link and each full-screen
+    - It is closed by default. The link beside Run (until 2026-12-22 the
+      header link) and each full-screen
       view's short link open it, by a small script where the browser
       does not. It also opens when printed, and when another link leads
       into it, where the browser or a small script can do so.

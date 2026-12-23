@@ -636,13 +636,34 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
 
 Set `timeoutMs` on the runner: the default includes the start of Linux.
 
-The course keeps its header link to the block in its own HTML, as
-`<a href="#source-and-licences" data-source-link>Source and licences</a>`
-after Code runner. `mountHeaderControls` gives that link the controls' look:
-a 24 px `license` icon, the text as the label, the same height, padding,
-hover and focus outline. It stays a plain link, and its text stays its
-accessible name. Pass `sourcesSelector: null` to leave it undecorated. To
-take it out of the header, delete the link from the course's header.
+The course puts the link to the block in its own static HTML, right after the
+main Run (or Build and run) button and in the same row:
+
+```html
+<div class="actions"><button id="run">Build and run</button><a
+  href="#source-and-licences" class="run-source-link" data-source-link>Source and licences</a></div>
+```
+
+Where other buttons share the row, such as Step and Stop, the link comes after
+them, at the end. Keep other text out of the row: on a phone there is no room for it.
+
+`run-source-link` in `code-runner.css` gives it small, quiet text and 44 px to
+tap. In a row that wraps (`display:flex; flex-wrap:wrap`) it takes two lines on
+a phone before it would take a row of its own. A lesson in steps moves the whole
+row, never the button alone. The course's own click handler opens the block with
+`openSourceBlock()` and leaves the route as it is. The course also puts one in
+the Code runner panel. A page without a Run button also needs one plain link in
+`main`.
+
+`runtime_pin.py` accepts the link after any row of buttons with a Run button in it.
+It knows a button by its name only and cannot tell which Run button is the main
+one. So each course needs a browser test of its own: the link stands beside
+the main Run button at phone widths and pushes nothing down.
+
+A course that still has the link in its header keeps it until the release that
+adds the new one. `mountHeaderControls` goes on giving that link the controls'
+look: a 24 px `license` icon, the text as the label, the same height, padding,
+hover and focus outline. Pass `sourcesSelector: null` to leave it undecorated.
 
 Trust and framing:
 

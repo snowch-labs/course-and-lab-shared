@@ -393,6 +393,44 @@ moves to the block and opens it. The rest of this decision stands.
 links in one line, closed by default. See the amendment under
 [collapsed source block](#collapsed-source-block).
 
+**Amended again on 2026-12-22: the link beside Run.** The owner decided that
+the "Source and licences" link leaves the header and stands beside the main
+Run (or Build and run) button, at every width. This replaces "With the shared
+header that is Code runner" and "A lesson's Build and run needs none" in the
+decision. Where this section or the next one says "header link", read "the
+link beside Run". The basis does not change: a cross-reference stands beside
+the control that starts the runtime, and the exact links are one step away on
+the same page. The point about a header link that is scrolled out of view
+falls away, because the link is now where the learner presses Run.
+
+The automated licensing review of the same day found the idea safe on these
+conditions. It is not a legal opinion.
+
+1. The link is plain static HTML with the text "Source and licences", in the
+   same row or group as the button, and shows whenever the button shows. In a
+   lesson in steps it moves with the button.
+2. It opens the block and moves to it, and never changes the lesson, even
+   while a program runs.
+3. With several Run buttons, it is at the main one only.
+4. The Code runner panel keeps its text link beside Start. This serves home
+   pages without a Run button.
+5. The closed line at the end of every page, the first-start introduction,
+   Settings, the save offers and the full-screen views keep their links.
+6. A page that starts Linux without a button shows the link without one.
+7. A browser test checks the link at phone widths.
+
+A course keeps its header link until the release that adds the new one, so no
+page is without both. The [contract, section 5](../design/runtime-release-contract.md#its-own-html)
+(decision 37, as amended) carries the wording.
+
+An automated licensing look at the wording and at the built demo page followed
+on 2026-12-22 ([record](https://github.com/snowch-labs/course-and-lab-shared/pull/71#issuecomment-7974659148)).
+It found all seven conditions met. It also advised one more link: a page with
+a separate button that only starts the runtime has the link near that button
+too. The licences do not ask for it, because the exact links are one step away on the
+same page. But that button starts the download, and it may come long before
+the Run button. The rule and the demo page have it.
+
 ## Collapsed source block
 
 **Decided by the owner on 2026-12-21. Needs licensing recheck** before

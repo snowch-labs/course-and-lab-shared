@@ -78,7 +78,7 @@ const demo = SITE + 'linux/';
     for (const theme of ['light', 'dark']) {
       await pickTheme(theme === 'light' ? 'Light' : 'Dark');
       assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), theme);
-      for (const width of [320, 390, 820, 1280]) {
+      for (const width of [320, 360, 390, 820, 1280]) {
         await page.setViewportSize({width, height: 850});
         // Off the header: a hovered control has a translucent tint, which contrast() cannot read.
         await page.mouse.move(1, 700);
@@ -88,9 +88,32 @@ const demo = SITE + 'linux/';
         assert(await page.locator('header').evaluate(header => {
           const boxes = [...header.querySelectorAll('a, button')].filter(el => el.checkVisibility()).map(el => el.getBoundingClientRect());
           const middles = boxes.map(box => box.top + box.height / 2);
-          return boxes.length === 4 && Math.max(...middles) - Math.min(...middles) < 12;
+          return boxes.length === 3 && Math.max(...middles) - Math.min(...middles) < 12;
         }), 'The header is one row');
-        const small = await page.locator('header :is(a,button), main button, .source-links a, .source-files a').evaluateAll(nodes =>
+        // The source link stands beside Compile and run, and pushes nothing down, in a wide font too.
+        for (const font of ['', '"DejaVu Sans", Verdana']) {
+          await page.evaluate(font => {
+            const sheet = new CSSStyleSheet();
+            sheet.replaceSync(`body, body * { font-family: ${font} !important }
+              body :is(textarea, pre, .workspace h2 label) { font-family: "DejaVu Sans Mono", Verdana !important }`);
+            document.adoptedStyleSheets = font ? [sheet] : [];
+          }, font);
+          assert.deepEqual(await page.evaluate(() => {
+            const link = document.querySelector('#compile + a[data-source-link]'), run = document.getElementById('compile'), next = document.querySelector('.shell');
+            const [a, b] = [link, run].map(el => el.getBoundingClientRect()), top = () => Math.round(next.getBoundingClientRect().top + scrollY), before = top();
+            link.style.display = 'none';
+            const without = [top(), Math.round(run.getBoundingClientRect().top - b.top)];
+            link.style.display = '';
+            return [link.innerText, a.height >= 43.5, Math.abs(a.top + a.height / 2 - b.top - b.height / 2) < 2,
+              before - without[0], without[1], document.querySelector('.workspace h2').offsetHeight < 60,
+              document.querySelectorAll('header a[data-source-link]').length];
+          }), ['Source and licences', true, true, 0, 0, true, 0], 'The source link at ' + width + ' ' + font);
+          // Start Linux has one near it, in the first sentence below the buttons.
+          assert(await page.locator('.launch ~ .note a[data-source-link]').evaluate(link => link.getClientRects().length === 1 &&
+            link.getBoundingClientRect().top - document.getElementById('start').getBoundingClientRect().bottom < 200), 'The link near Start Linux at ' + width + ' ' + font);
+        }
+        await page.evaluate(() => { document.adoptedStyleSheets = []; });
+        const small = await page.locator('header :is(a,button), main button, .run-source-link, .start-source-link, .source-links a, .source-files a').evaluateAll(nodes =>
           nodes.filter(n => n.checkVisibility() && n.getBoundingClientRect().height < 43.5).map(n => n.textContent));
         assert.deepEqual(small.filter(text => text !== 'Snowch Labs'), [], 'small targets at ' + width);
         await page.evaluate(() => document.querySelectorAll('main > details').forEach(d => { d.open = false; }));
@@ -101,11 +124,11 @@ const demo = SITE + 'linux/';
     await pickTheme('Same as device');
     assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'light', 'It follows the device again');
 
-    // The source block: closed, named by the header link, opened by keyboard, hash and print.
+    // The source block: closed, named by the link beside Compile and run, opened by keyboard, hash and print.
     const box = page.locator('.source-details'), block = page.locator('#source-and-licences');
     const focused = () => block.evaluate(el => document.activeElement === el);
     assert(await block.isHidden());
-    await page.locator('header a[data-source-link]').focus();
+    await page.locator('#compile + a[data-source-link]').focus();
     await page.keyboard.press('Enter');
     assert(await block.isVisible() && await focused());
     // The two warnings start the block and are nowhere else on the page before the first start.
