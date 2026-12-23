@@ -2957,3 +2957,20 @@ found the 24 hours described as both programs count them, and the archive
 exception no wider than the owner's answer. It asked for two corrections, the
 three differences above and the archive in section 4, and both are in this text.
 It is careful reading, not a legal opinion.
+
+## 2026-12-23 · The hosting checks of both runtimes do the same
+
+**What changed.** The three differences of the entry before are gone since
+[runtime-linux pull request 20](https://github.com/snowch-labs/runtime-linux/pull/20)
+(`7557b3e`). The rest came to `runtime-riscv` with its pull requests
+[16](https://github.com/snowch-labs/runtime-riscv/pull/16) (`367681c`) and
+[17](https://github.com/snowch-labs/runtime-riscv/pull/17) (`1496937`).
+Contract sections 4 and 6 and the delivery policy now say what both programs
+do, and that GitHub starts the check every 4 to 8 hours and not every hour. No
+runtime file, source file, notice, release or decision changes with this text.
+
+**Licensing effect.** None from the text. It was compared with
+`tools/release/watch.py` on `main` of both repositories, which differs only in
+one comment line. A reviewer of pull request 20 compared the sentences with the
+code too ([record](https://github.com/snowch-labs/runtime-linux/pull/20#issuecomment-7992530113)).
+It is careful reading, not a legal opinion.
