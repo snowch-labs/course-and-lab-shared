@@ -281,8 +281,8 @@ const row = mountSettingsChoice({
   id: 'compiler',
   label: 'Compiler',
   options: [
-    {value: 'gcc', label: 'GCC', description: 'The usual choice. Gives more warnings.'},
-    {value: 'tinycc', label: 'TinyCC', description: 'Faster builds, fewer warnings.'},
+    {value: 'gcc', label: 'GCC', description: 'The usual choice. Points out more mistakes in your code.'},
+    {value: 'tinycc', label: 'TinyCC', description: 'Builds faster. Points out fewer mistakes.'},
   ],
   value: chosenCompiler(),
   onChange: value => chooseCompiler(value),

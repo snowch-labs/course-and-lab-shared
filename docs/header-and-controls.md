@@ -374,15 +374,15 @@ this order:
 here, not a checkbox on every lesson. The owner decided this on 2026-12-22.
 
 - The row names each compiler with what the learner gains and loses, for
-  example "GCC" and "TinyCC: faster builds, fewer warnings". The line that
+  example "GCC" and "TinyCC: Builds faster. Points out fewer mistakes." The line that
   says which compiler versions build the code is here too.
 - A lesson that needs one compiler uses it, whatever the setting says, and
   never fails because of the setting. The row says so.
 - The output names the compiler when it is not the default one.
 - **The offer.** After three slow builds in a row, a notice under Output says
-  "Builds are slow on this device. Switch to the faster compiler? It gives
-  fewer warnings." with Switch and Not now. A build is slow from 8 seconds,
-  unless the course sets another limit. Only the build counts, never the
+  "Builds are slow on this device. Switch to the faster compiler? It points
+  out fewer mistakes in your code." with Switch and Not now. A build is slow
+  from 8 seconds, unless the course sets another limit. Only the build counts, never the
   start of Linux. The notice does not move the focus. It goes when the learner
   picks the faster compiler in Settings. After Not now it never
   shows again. It does not show while the faster compiler is not available,

@@ -146,8 +146,8 @@ if (location.search.includes('compiler')) {
   };
   runtimeTest.compiler = mountSettingsChoice({id: 'compiler', label: 'Compiler', value: chosen(), onChange: choose,
     options: [
-      {value: 'gcc', label: 'GCC', description: 'The usual choice. Gives more warnings.'},
-      {value: 'tinycc', label: 'TinyCC', description: 'Faster builds, fewer warnings.'},
+      {value: 'gcc', label: 'GCC', description: 'The usual choice. Points out more mistakes in your code.'},
+      {value: 'tinycc', label: 'TinyCC', description: 'Builds faster. Points out fewer mistakes.'},
     ],
     note: 'GCC 12.2 and TinyCC run on Linux in this browser. A lesson that needs GCC uses GCC.'});
   runtimeTest.slow = mountSlowBuildOffer({appId: 'runtime-test', after: () => document.querySelector('#build-output'),

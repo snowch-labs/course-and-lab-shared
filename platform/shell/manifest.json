@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "af1570fe3c6b5345143493394f8db1c8deb235d7473f363905f0326315e8d73c",
+      "sha256": "734f6156ebe13dc2780c39819f74e710812278fe7b8602469018cd170560a256",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -360,7 +360,7 @@
     "src/slow-build-offer.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "fe4d7c809fa94fba8e357ac9f954a6d00c1c8d18df0a14bef6290e3e154b17a9",
+      "sha256": "a5d010b0672b1af723001eaeed636e9c99aa44a851562771e6d681bc372fead0",
       "how": "NEW: after slow builds in a row, one offer to switch to a faster compiler."
     },
     "src/terminal.css": {
@@ -435,7 +435,7 @@
     "tests/fixtures/runtime/page.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "1fa3ef7d77f4752a140b94020b43ac3f9de7c81fdf38b79f1e38671c06739bf4",
+      "sha256": "d2683ad55a5c138757878a01589ca9e420043ab26ba3fd66d88b667d3eab165d",
       "how": "NEW: test course wiring for the runtime frame."
     },
     "tests/fixtures/runtime/runtime-demo/v0.0.1/frame.html": {
@@ -543,7 +543,7 @@
     "tests/settings.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "6ab086d22319e7ed64e0d4a7b42282745a18b22f28fe867e4fd0daf984ff2ea5",
+      "sha256": "b66ea8738426bfbf0e49dc31f624bb44368d4bc018994679673ba9f917e81924",
       "how": "NEW: the Settings control and its panel on the runtime fixture: theme choices and what they store, badge and name, a course row, unmigrated courses, widths, and the runner panel focus."
     }
   }
