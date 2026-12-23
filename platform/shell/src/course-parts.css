@@ -12,6 +12,8 @@
 --code-bg:#122727;--code-ink:#e2f6d6;--code-dim:#8fae9f;
 /* The line of a program that runs next, its edge, and a line with an error. */
 --code-next:#2c5750;--code-mark:#ffd27a;--code-error:#6b2f1f;
+/* The lines that a first lesson asks the learner to read. */
+--code-look:#1e403c;
 /* Type and space. */
 --small:.9rem;--large:1.15rem;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
 --gap-s:.6rem;--gap:1rem;--gap-l:1.75rem;--round:.75rem;--round-s:.5rem;
@@ -143,7 +145,7 @@ a.button{display:inline-flex;align-items:center;justify-content:center;font-weig
    that a first lesson asks the learner to read (is-look). */
 .marker{position:absolute;left:0;right:0;height:24px;background:var(--code-next);border-left:4px solid var(--code-mark)}
 .marker.is-error{background:var(--code-error)}
-.marker.is-look{border-left-color:var(--code-dim)}
+.marker.is-look{background:var(--code-look);border-left-color:var(--code-dim)}
 .code-block{background:var(--code-bg);color:var(--code-ink);border-radius:var(--round-s);padding:.7rem;margin:.6rem 0;overflow:auto}
 .output,.wanted-output pre{margin:.3rem 0 .8rem;padding:.6rem .8rem;border:1px solid var(--soft);border-radius:var(--round-s);background:var(--page);color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
 .output{min-height:3rem;max-height:18rem;overflow:auto}
