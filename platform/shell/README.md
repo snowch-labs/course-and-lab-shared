@@ -518,7 +518,8 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   after a click that the frame has seen. With v0.2.0-rc.2 and nothing kept, the
   panel does not open it, because that version's worker then fetches 260
   files. The save then runs in the first frame, and Pause replaces that
-  frame. Pause goes away if Linux starts there meanwhile. A runtime object without `another()`
+  frame. Pause goes away while Linux runs there. It is back when Linux stops or
+  its start fails. A runtime object without `another()`
   still saves, without Pause. Pass `exportsWork: true` when Settings has Export
   work. The clearing-site-data line then speaks of work that was not exported,
   and otherwise of all the learner's work. After a start reports the copy as damaged, the panel shows

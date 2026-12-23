@@ -333,6 +333,29 @@ test('opening Settings opens no second frame while nothing is kept, and a save s
   await panelStatus(other, /every file was checked/);
   await other.waitForFunction(() => /Finished/.test(document.querySelector('#build-status').textContent));
 
+  // With the keyboard, Pause is there at once, before the first file, and has the focus.
+  const keys = await keepPage(t, {...none, 'fake-hold': 'save-files'});
+  await keys.click('#app-status-open');
+  await canSave(keys);
+  await keys.focus('#runtime-save');
+  await keys.keyboard.press('Enter');
+  await panelStatus(keys, /^Saving Linux/);
+  assert.equal(await keys.evaluate(() => document.activeElement.id), 'runtime-pause');
+  await keys.keyboard.press('Enter');
+  await panelStatus(keys, /^Saving is paused\./);
+
+  // No Linux runs after a start that failed, so Pause comes back.
+  const broken = await keepPage(t, {...none, 'fake-break': 'start'});
+  await broken.click('#app-status-open');
+  await canSave(broken);
+  await broken.click('#runtime-save');
+  await broken.waitForFunction(() => document.querySelector('#runtime-progress-bar').value > 2);
+  await broken.evaluate(() => document.querySelector('#build').click());
+  await broken.waitForFunction(() => /could not start/.test(document.querySelector('#build-output').textContent + document.querySelector('#build-status').textContent));
+  const at = await broken.evaluate(() => document.querySelector('#runtime-progress-bar').value);
+  await broken.waitForFunction(at => document.querySelector('#runtime-progress-bar').value > at, at);
+  assert.equal(await broken.evaluate(() => document.querySelector('#runtime-pause').hidden), false);
+
   // Files are kept already, or the version says what it can do: nothing to spare.
   for (const setup of [{}, {...none, 'fake-features': '1'}]) {
     const ready = await keepPage(t, setup);

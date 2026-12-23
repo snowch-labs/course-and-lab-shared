@@ -772,6 +772,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
   // completes (openRuntimeFrame's damaged and its damaged event).
   const known = new WeakSet();
   const shown = saved => saved === 'complete' && (state.damaged || state.bad) ? 'partial' : saved;
+  let latest = null;  // the frame that frame() gave last
   async function frame() {
     const opened = await within((async () => {
       const made = await (typeof runtime === 'function' ? runtime() : runtime);
@@ -788,7 +789,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
       });
     }
     state.damaged = opened.damaged === true;
-    return opened;
+    return latest = opened;
   }
   const ask = (opened, cmd, args = {}, ms = waitMs) => within(opened.call(cmd, args), ms);
   async function storageLine(opened) {
@@ -961,7 +962,9 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
       return outcome;
     }
     const bar = $('runtime-progress-bar'), own = saver?.isReady ? saver : null;
-    let only = null;  // the first frame, when the save runs there
+    // The first frame, when the save runs there. Known before the first render, so
+    // that Pause is there at once and takes the focus from Save.
+    let only = !own && latest?.another ? latest : null;
     // done: files that are here and checked. reported: what the frame says,
     // which also counts the files it could not fetch. lost: the difference.
     const saving = {done: 0, total: 0, reported: 0, lost: 0, paused: false, stalled: false, bytes: agreed.bytes, sets: agreed.sets,
@@ -1028,6 +1031,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
         // Look once more: files may have gone since the figure was shown. If
         // that cannot be read, go on only when all of it was agreed to.
         const usage = readUsage(await ask(opened, 'usage', {}, checkMs).catch(() => null));
+        if (saving.paused) throw plainError('stopped');
         if (usage) {
           state.usage = usage;
           now = price(names);
