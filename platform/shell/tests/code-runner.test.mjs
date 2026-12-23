@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {CodeRunner,replyOutcome,replyOutcomes} from '../src/code-runner.mjs';
+import {elapsedTime} from '../src/code-runner-settings.mjs';
 function fixture(options={}){
  let now=0,id=0;const jobs=new Map(),workers=[];
  const runner=new CodeRunner({makeWorker:()=>{const worker={sent:[],postMessage(data){this.sent.push(data);},terminate(){this.dead=true;},reply(data){this.onmessage({data});}};workers.push(worker);return worker;},idleMs:300_000,...options,now:()=>now,later:(fn,ms)=>{jobs.set(++id,{fn,at:now+ms});return id;},cancel:id=>jobs.delete(id)});
@@ -179,7 +180,7 @@ test('an outcome is cleared when the next run begins, and a run that never ran h
 test('a failed run keeps the last successful time',()=>{
  const {runner:r,workers:w,advance}=fixture();
  const run=(ms,reply)=>{r.execute({},'worker',{},()=>{});advance(ms);w[0].reply(reply);};
- run(10,{outcome:'program-failed'});assert.equal(r.lastRunMs,null,'no success yet');
+ run(10,{outcome:'program-failed'});assert.equal(r.lastRunMs,null,'no success yet');assert.equal(elapsedTime(r.lastRunMs),'No successful run yet');
  run(20,{outcome:'done'});assert.equal(r.lastRunMs,20);
  for(const reply of [{outcome:'program-failed',status:3},{outcome:'timed-out'},{outcome:'build-failed'},{outcome:'no-compiler'},{outcome:'stopped'},{compileError:true},{error:'x',programError:true}]){
   run(500,reply);assert.equal(r.lastRunMs,20,JSON.stringify(reply));

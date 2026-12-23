@@ -159,7 +159,7 @@
     "src/code-runner-host.mjs": {
       "kind": "extracted",
       "source": "src/code-runner-host.mjs",
-      "sha256": "802a4dc7e830a7e3ea55bf91bdb6d1d5708486f40f2fa9a5958da3843210014f",
+      "sha256": "ad0b66cac132ef69e1ee148589c28be5c95cf8aa8961f17cb8bd6b5246bc9083",
       "sourceSha256": "794f9cf8e7fd180f0212beabe254ce3d357e024b862ad2fbeee235882b5fda14",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -168,7 +168,7 @@
     "src/code-runner-settings.mjs": {
       "kind": "extracted",
       "source": "src/code-runner-settings.mjs",
-      "sha256": "65e375bd512156a442931060c696993896c77c7ea9984a71bc6da1e958751539",
+      "sha256": "2896b82f6087befcfe8df1685956632bc8cebb04f7752ca40e2109148b9f5280",
       "sourceSha256": "78a5245ff6e31f4bce3cfa851bfaa9bcbd2d637432668eb29e1a925cdbbddebf",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -378,7 +378,7 @@
     "tests/code-runner.test.mjs": {
       "kind": "extracted",
       "source": "tests/code-runner.test.mjs",
-      "sha256": "9c189f974243973e581fc5baa30836416fc216cd1b4d5653d8c9327d44e663de",
+      "sha256": "7dff9896643bb07d890d872f49d68f3300bffa21f47eefd4807720bbb3452548",
       "sourceSha256": "b1f921f314006d49f7394231bcc87f15ee665a735af2bd4e8123a357a9e11850",
       "identicalToSource": false,
       "identicalAtMainHead": true,
