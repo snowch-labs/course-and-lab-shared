@@ -216,6 +216,9 @@ addEventListener('message', event => {
     if (hangs(cmd)) return;
     // fake-break: these commands fail without a reason of their own.
     if ((localStorage.getItem('fake-break') || '').split(',').includes(cmd)) return port.postMessage({id, ok: false, code: 'failed', error: 'NotSupportedError', detail: null});
+    // fake-code: this command fails with this code, as in "run=network".
+    const [failing, failure] = (localStorage.getItem('fake-code') || '').split('=');
+    if (failing === cmd) return port.postMessage({id, ok: false, code: failure, error: 'Not delivered: ' + location.href, detail: {missing: ['usr/lib/x.so']}});
     if (holds(cmd)) await new Promise(resolve => { held.push(resolve); });
     try {
       port.postMessage({id, ok: true, result: await handlers[cmd](args || {}, (done, total) => port.postMessage({id, progress: [done, total]}))});
