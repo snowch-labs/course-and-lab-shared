@@ -1059,7 +1059,7 @@ test('an older version that the learner saved goes once the new one is saved', {
   await page.click('#runtime-save');
   await panelStatus(page, /every file was checked/);
   await page.waitForFunction(async name => !await caches.has(name), 'runtime ' + older);
-  assert.equal(await page.isHidden('#runtime-others'), true);
+  await page.waitForSelector('#runtime-others', {state: 'hidden'});
 });
 
 test('a course whose lessons need no add-on does not name them', {skip}, async t => {

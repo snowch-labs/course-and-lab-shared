@@ -17,7 +17,7 @@ export const defaultResetText = {
   cleared: name => `Your work in ${name} is cleared.`,
   undo: 'Undo',
   undoLong: 'Bring my work back',
-  undoFailed: 'Not all of your work could be brought back. Try again.',
+  undoFailed: 'Your work could not be brought back. Your browser may be out of room. The copy is still here until you close this tab. Try again.',
 };
 
 // Call it after the Settings panel is on the page. The course says what its work is:
@@ -95,9 +95,18 @@ export function mountCourseReset({appId, name, isWork, count = keys => keys.leng
       doc.querySelector('.course-reset-notice')?.remove();
       return show();
     }
+    // All of it or none: with only a part back, the panel would take that part
+    // for new work and let go of the copy.
+    const back = [];
     try {
-      for (const [key, value] of kept.entries) storage.setItem(key, value);
+      for (const [key, value] of kept.entries) {
+        back.push([key, storage.getItem(key)]);
+        storage.setItem(key, value);
+      }
     } catch {
+      for (const [key, was] of back) {
+        try { storage.removeItem(key); if (was !== null) storage.setItem(key, was); } catch { /* The entry is gone, and the copy has it. */ }
+      }
       note.textContent = text.undoFailed;
       return;
     }

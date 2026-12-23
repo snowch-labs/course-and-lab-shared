@@ -752,8 +752,11 @@ The save follows these rules:
     learner says yes to the update. The course offers the update after a
     successful build, until the learner answers. "Not now" ends the
     offer for that version. If a yes could not be carried out, the
-    course may offer again. The old version's files stay until the
-    learner removes them, because other courses may use them.
+    course may offer again. A saved copy of the old version stays
+    until the learner saves the new one or removes the old one, and as long
+    as another course on the site counts on it. Files of the old version
+    that were only kept go once a program has run with the new version
+    (decision 46, note of 2026-12-23).
 
 A course starts the runtime through the frame. Only a start in the frame
 reaches the runtime's worker: a page that imports the runtime directly

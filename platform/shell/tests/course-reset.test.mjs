@@ -165,3 +165,29 @@ for (const colorScheme of ['light', 'dark']) test(`the buttons can be tapped and
   await Promise.all([page.waitForEvent('load'), page.click('#course-reset-confirm')]);
   assert.equal(await page.evaluate(() => document.querySelector('.course-reset-notice').getBoundingClientRect().right <= innerWidth), true);
 });
+
+test('an Undo that fails brings back all or nothing, and can be tried again', {skip}, async t => {
+  const page = await open(t, {}, WORK);
+  await page.goto(await serve(t));
+  await clear(page);
+  await page.waitForSelector('.course-reset-notice');
+  const cleared = await kept(page);
+  await page.evaluate(() => {
+    const set = Storage.prototype.setItem;
+    let writes = 0;
+    window.mend = () => { Storage.prototype.setItem = set; };
+    Storage.prototype.setItem = function(key, value) {
+      if (this === localStorage && ++writes === 3) throw new DOMException('full', 'QuotaExceededError');
+      return set.call(this, key, value);
+    };
+  });
+  await page.click('.course-reset-notice button');
+  assert.match(await page.textContent('.course-reset-notice p'), /could not be brought back/);
+  assert.deepEqual(await kept(page), cleared, 'no part of it');
+  // Opening Settings keeps the copy.
+  await settings(page);
+  assert.equal(await page.textContent('#course-reset-start'), 'Bring my work back');
+  await page.evaluate(() => window.mend());
+  await Promise.all([page.waitForNavigation(), page.click('#course-reset-start')]);
+  assert.deepEqual(await kept(page), WORK);
+});

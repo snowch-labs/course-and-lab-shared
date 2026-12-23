@@ -201,7 +201,7 @@
     "src/course-reset.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "19e3ceb6299f2dcbec72ea46236f2ec17249d698d20b0da571349b6b76801785",
+      "sha256": "639c93880ccd31b94b1d6d38ba849af22fa27b132d0a1723426c2849dbcef311",
       "how": "NEW: Start the course again in the Settings panel, with a question before and Undo after."
     },
     "src/editor.css": {
@@ -399,7 +399,7 @@
     "tests/course-reset.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "c923f6eced5d6f2583d6d5c669f44eac739d7969e4e05fe845945287be4f0ef9",
+      "sha256": "3e224e83a01ff9c6dc848dcd91d52ab814961a1f957075d94d40f3a9087d4389",
       "how": "NEW: browser journeys for Start the course again, on the runtime fixture."
     },
     "tests/fixtures/runtime-real/index.html": {
@@ -525,7 +525,7 @@
     "tests/runtime-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "e39868f6f26d693e2a14b941dd9e3ad68f3936a0bcabb02fea1abeb20d2330a4",
+      "sha256": "f6d75891d652d0c8e14108b4efa7f32d6806f24850b2681c0c757ed7863d3e9c",
       "how": "NEW: browser journeys for a two-lesson course on a fake runtime frame."
     },
     "tests/runtime-frame.test.mjs": {
