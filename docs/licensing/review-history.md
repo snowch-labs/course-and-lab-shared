@@ -2974,3 +2974,16 @@ runtime file, source file, notice, release or decision changes with this text.
 one comment line. A reviewer of pull request 20 compared the sentences with the
 code too ([record](https://github.com/snowch-labs/runtime-linux/pull/20#issuecomment-7992530113)).
 It is careful reading, not a legal opinion.
+
+## 2026-12-23 · Source with files taken out
+
+**What changed.** The owner approved a rule: a source archive of a runtime may
+leave out files that the project may not pass on, or does not want to, under
+[four conditions](decisions.md#source-with-files-taken-out). Contract decision
+55, section 2 ("Source files", "Build inputs" and inventory rule 10) and
+section 6, the delivery policy and the licence checklist follow it.
+
+**Licensing effect.** No published release changes. `runtime-linux` and
+`runtime-riscv` carry no such archive. For a licence that asks for the full
+source, nothing changes: a component under such a licence may not name such an
+archive. The rule needs an independent licensing look before it is merged.

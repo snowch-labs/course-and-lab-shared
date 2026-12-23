@@ -329,6 +329,8 @@ const demo = SITE + 'linux/';
     await page.locator('#code-runner-dialog a[data-source-link]').click();
     assert(await page.locator('#code-runner-dialog').isHidden() && await focused());
     await page.locator('#app-status-open').click();
+    // The part on Linux loads when it is asked for.
+    await page.locator('#runtime-look').click();
     await page.waitForFunction(() => /kept from your visits: \d+ MB/.test(document.querySelector('#runtime-kept').textContent), null, {timeout: 30000});
     const line = page.locator('#runtime-sources-line');
     assert.equal(await line.evaluate(el => el.open), false);

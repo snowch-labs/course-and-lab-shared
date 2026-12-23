@@ -11,6 +11,9 @@ For a missing source, suspected violation or failed check, follow the
   authorship, exact revision, digest, copyright, licence text, modifications,
   scope (build, test or shipped) and obligations. Check compatibility for
   the intended use. Preserve required notices and attribution.
+- Does a source archive have files taken out? Check the four points of the
+  [rule](licensing/decisions.md#source-with-files-taken-out). Check first that
+  no licence in the archive asks for the full source.
 - Review staged diffs and the actual served tree. The starter allows only
   inventoried UTF-8 files under site with the original MIT notice. After
   rights review compare `sha256sum site/*` for the flat example with

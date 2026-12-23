@@ -80,7 +80,7 @@ a.button{display:inline-flex;align-items:center;justify-content:center;font-weig
 .home-main>h1{font-size:clamp(1.9rem,5vw,2.7rem);margin:1.5rem 0 .6rem}
 .home-facts{display:flex;flex-wrap:wrap;gap:.4rem .5rem;padding:0;margin:var(--gap) 0;list-style:none}
 .home-facts li{border:1px solid var(--soft);border-radius:1rem;padding:.15rem .7rem;margin:0;font-size:var(--small);color:var(--muted);background:var(--paper)}
-.home-next,.home-chapter{border:1px solid var(--soft);background:var(--paper);border-radius:var(--round);padding:1.1rem 1.2rem;min-width:0}
+.home-next{border:1px solid var(--soft);background:var(--paper);border-radius:var(--round);padding:1.1rem 1.2rem;min-width:0}
 .home-next{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.25rem;border-left:5px solid var(--accent);margin:1.2rem 0}
 .home-next>div{flex:1 1 14rem;min-width:0}
 .home-next p{margin:.1rem 0}
@@ -89,18 +89,26 @@ a.button{display:inline-flex;align-items:center;justify-content:center;font-weig
 .home-small,.small{font-size:var(--small);color:var(--muted)}
 .home-meter{height:.5rem;border-radius:1rem;background:var(--soft);overflow:hidden;margin:.5rem 0 .2rem;max-width:22rem}
 .home-meter span{display:block;height:100%;width:var(--part,0);background:var(--done)}
-.home-chapters{display:grid;gap:1.25rem}
-/* Two columns: 1 and 3 on the left, 2 and 4 on the right, each card straight under the one
-   above it. Floats, because no card then starts higher than the one before it. */
-@media(min-width:40rem){.home-chapters{display:flow-root}
-.home-chapters>*{float:left;clear:left;width:calc(50% - .625rem);margin-bottom:1.25rem}
-.home-chapters>:nth-child(even){float:right;clear:right}}
-.home-chapter h3{font-size:1.15rem;margin:0}
-.home-chapter h3 a{display:inline-flex;align-items:center;min-height:44px}
-.home-chapter>p:not(.home-label){margin:0 0 .6rem;color:var(--muted);font-size:.95rem}
-.home-chapter .lessons{margin:0}
-.home-chapter .lessons li:last-child{border-bottom:0}
-.home-soon{border-style:dashed;color:var(--muted)}
+.home-part{border-top:1px solid var(--soft)}
+.home-part:last-of-type{border-bottom:1px solid var(--soft)}
+.home-part>summary{display:flex;align-items:center;gap:.75rem;min-height:56px;padding:.7rem 0;cursor:pointer;list-style:none}
+.home-part>summary::-webkit-details-marker{display:none}
+.home-part>summary::after{content:"";flex:none;width:.55rem;height:.55rem;margin:0 .4rem;border:solid var(--muted);border-width:0 2px 2px 0;transform:translateY(-25%) rotate(45deg)}
+.home-part[open]>summary::after{transform:translateY(25%) rotate(225deg)}
+.home-part>summary>span{flex:1;min-width:0}
+.home-part .home-label,.home-part .home-small{display:block}
+.home-part h3{font-size:1.15rem;margin:0}
+/* One row for each chapter: number, title, how much is done. */
+.home-rows{list-style:none;margin:0;padding:0}
+.home-rows li{border-top:1px solid var(--soft);margin:0}
+.home-rows a,.home-planned{display:flex;align-items:center;gap:.6rem;min-height:56px;padding:.5rem 0;color:var(--ink);text-decoration:none}
+.home-rows .n{flex:none;width:1.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.home-rows .what{flex:1;min-width:0}
+.home-rows a .what{font-weight:700;color:var(--accent);text-decoration:underline}
+.home-rows .state{color:var(--muted)}
+.home-rows .is-done .state{color:var(--done)}
+.home-rows .is-done .state::before{content:"\2713" / "";margin-right:.3rem}
+.home-planned{color:var(--muted)}
 
 /* A list of lessons: on the home page and, with what each one is for, on the chapter page. */
 .lessons{list-style:none;margin:var(--gap) 0;padding:0;border-top:1px solid var(--soft)}

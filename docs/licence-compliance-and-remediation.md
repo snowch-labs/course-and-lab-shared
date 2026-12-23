@@ -42,7 +42,9 @@ route is listed here and reachable from the distribution.
 
 Distribute each binary release as a self-contained archive containing
 its complete corresponding source, build instructions, notices and
-required relinking materials. Publish the same complete source as a
+required relinking materials. For a component whose licences do not ask for the
+full source, a runtime release may give an archive with files taken out, under
+the [rule in the decisions](licensing/decisions.md#source-with-files-taken-out). Publish the same complete source as a
 direct download on the same versioned release page alongside the bundle.
 Verify the embedded and standalone source against the same reviewed
 SHA-256. For a release by the release pipeline, the [decisions](licensing/decisions.md#releases-by-the-release-pipeline)

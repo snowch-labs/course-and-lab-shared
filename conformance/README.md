@@ -188,10 +188,18 @@ guidance at the time. Changes from the audit:
   Settings downloads nothing.
 - Later on 2026-12-23 the owner also approved `reads` and the digests, which ask
   again about a changed lesson, with fewer rules for each sentence: CDG-121 is
-  now part of CDG-120, and CDG-109 is dropped. 57 rules have the field `reads`.
+  now part of CDG-120, and CDG-109 is dropped. 58 rules have the field `reads`.
   Approved with them: two steps of the review brief (read the guidance behind a
   rule, and a second reader for some "meets" answers), and CDG-145, the shown
   answer in playground challenges and practice pages.
+- The owner approved three more rules on 2026-12-23: "Phones with little memory"
+  (CDG-146 to CDG-150), "The lesson moves forward, never back" (CDG-151 to
+  CDG-155) and "Every sentence earns its place" (CDG-156 to CDG-160). Each of their sentences has one id. CDG-150 is answered
+  `needs-person` with "not measured yet" until somebody has measured it on real
+  phones.
+- "The home page lists chapters, not lessons" (CDG-161 and CDG-162) takes the
+  place of CDG-70, which asked for every lesson on the home page. The owner
+  decided it on 2026-12-23. CDG-69, CDG-74 and CDG-75 were reworded with it.
 - CDG-99 and OU-10 were reworded on 2026-12-23. On a screen too small for
   five lines of output and the field, the output is as tall as its text, so
   that the question stays in view. A course without Export work says that all

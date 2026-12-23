@@ -100,6 +100,30 @@ completable and that the destination teaches the material with the necessary
 context and evidence. If no destination exists, identify the curriculum gap
 rather than silently discarding the content.
 
+**Every sentence earns its place**
+
+The owner approved these rules on 2026-12-23.
+
+- Ask of each sentence: what does the learner do, notice or understand now
+  because of this sentence? If the answer is nothing, delete the sentence.
+- Names, versions, settings and full forms of abbreviations wait until the
+  learner needs them. Then a few words are enough.
+- The full form of an instruction or function name stays where the learner
+  first meets the name, and says how the name fits what it does.
+- Do not mention a choice in Settings inside a lesson, unless the lesson is
+  about this choice or the learner is stuck without it.
+- A review of a lesson lists the sentences that fail this test. "None" is an
+  answer. Silence is not.
+
+Source, licence and safety notes stay.
+
+**Example.** The first lesson of a C course said: "This page builds with GCC,
+short for GNU Compiler Collection, unless you choose TinyCC in Settings." The
+learner does nothing with that sentence there, so it goes. This one stays,
+where an assembly course first uses `ecall`: "`ecall` is short for environment
+call. The environment is the system around the program." It ties the short name
+to what the instruction does.
+
 ### Keep the learner tax of each lesson low
 
 **Learner tax** is everything a lesson asks the learner to hold in mind
@@ -747,6 +771,26 @@ for input.
   Feedback is announced once. The title of each step is a heading with a
   button in it. Every target is at least 44 px.
 
+**The lesson moves forward, never back**
+
+The owner approved these rules on 2026-12-23.
+
+- Each step has everything the learner needs in it: the program, the button
+  and the output. On a wide screen the program stays beside the steps.
+- No step sends the learner to an earlier step to read, change or run a
+  program.
+- A step may repeat something from an earlier step, such as the example, but
+  it's folded and optional.
+- When something appears, the button or step the learner is using stays
+  where it is on the screen.
+- Each course tests this on a phone and a tablet size.
+
+**Exception:** if the learner opens a later step before running the program,
+that step's button takes the learner to the run first.
+
+A course that has no such test yet answers `partly` or `does-not-meet` for the
+last rule, says that the test is missing, and links the issue for it.
+
 ### Repeating a lesson
 
 The owner asked for this on 2026-12-22. Without it, a learner who wanted to
@@ -962,6 +1006,22 @@ logic, loads and stores, branches and jumps, multiplication and division,
 atomics, single and double precision, conversions, 16-bit instructions, and
 loads and stores at misaligned addresses. Paging is not compared yet.
 
+### Phones with little memory
+
+The owner approved these rules on 2026-12-23.
+
+- A course loads a large part only when the learner needs it.
+- A course saves the learner's work before it loads a large part.
+- A course doesn't warn at the start. It shows a message only after a real
+  problem, and says what the learner can do.
+- The message never tells the learner to use a computer instead.
+- Each runtime records how much memory a browser tab uses, and which phones it
+  was tried on.
+
+The figures need a real phone, so an agent cannot fill them in. Until they
+exist, a course answers `needs-person` for the last rule, with "not measured
+yet" as the evidence. No course fails because of that.
+
 ### Use real software for the concept being taught
 
 **Where a lesson teaches a tool, service or protocol, the learner uses the
@@ -1068,7 +1128,7 @@ lesson for a new learner ([keep as you go](offline-update-design.md#keep-as-you-
 
 ### The home page
 
-**The home page orients the learner and lists the contents.** The owner
+**The home page orients the learner and lists the chapters.** The owner
 decided on 2026-12-21 how a course's home page is laid out. A learner
 arrives, sees what the course teaches and whether it suits them, and
 starts or continues in one step.
@@ -1083,10 +1143,14 @@ starts or continues in one step.
   reads "Continue: Lesson X", with the lesson's number and title, and
   leads to the first lesson in course order that is not done. It is a
   plain link.
-- **The contents are on the home page.** List every chapter with a
-  one-line summary, then its lessons and its task as plain links, each
-  with a done mark. A chapter not yet written may be named as coming
-  next, with no links.
+- **The home page lists chapters, not lessons.** The owner decided this on
+  2026-12-23. Before, the home page listed every lesson, and one course's
+  home page was seven phone screens long.
+  - One row per chapter: number, title, and how much is done. The row leads
+    to the chapter page, which lists the lessons and the task.
+  - Only the part where the learner is stands open. Other parts are one line
+    each, and parts with nothing to read yet share one folded row.
+  - Start or Continue stays at the top.
 - **Say where progress is kept.** Done marks and the Continue link come
   from the learner's browser only. Say so on the page, for example
   "Your progress is kept in this browser."
@@ -1112,16 +1176,17 @@ starts or continues in one step.
   something, such as how the chapters build on each other.
 - **Phone first.** Design the home page for a 390 px phone first, then
   widen it. The header stays one row at that width, as the
-  [header design](header-and-controls.md#phones) says. The contents read
-  as one column on a phone and may use two columns on wider screens.
+  [header design](header-and-controls.md#phones) says. The rows of
+  chapters are one column on a phone and may be two columns on wider screens.
 
 **When a lesson is done.** A lesson is marked done when the learner
 passes its fix step
 ([the lesson form](course-design-guide.md#the-lesson-form)).
 A lesson with no fix step is marked done when the learner opens the
 next lesson. A chapter task is done when the learner
-passes its check. The home page, the chapter page and the lesson's own
-place marker show the same marks. Keep them with the course's other
+passes its check. The chapter page and the lesson's own place marker show
+the same marks. The home page counts the marks: it shows how much of each
+chapter is done. Keep them with the course's other
 learner state, under the course's own storage key, so two courses never
 share marks.
 

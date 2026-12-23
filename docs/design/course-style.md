@@ -40,8 +40,8 @@ The class names are the interface. Each is one part, and the sheet lists them al
 | Page | Shared names |
 |---|---|
 | Every page | `site-header`, `brand`, `header-actions`, `place`, `pager`, `source-details`, `button`, `primary`, `notice`, `lead` |
-| Home | `home-main`, `home-facts`, `home-next`, `home-meter`, `home-chapters`, `home-chapter`, `home-soon`, `home-label` |
-| Home and chapter | `lessons` with, in each row, `tick`, `n`, `what`, `name`, `objective`, `state` |
+| Home | `home-main`, `home-facts`, `home-next`, `home-meter`, `home-part`, `home-rows` with `n`, `what` and `state` in each row, `home-planned`, `home-label`, `home-small` |
+| Chapter | `lessons` with, in each row, `tick`, `n`, `what`, `name`, `objective`, `state` |
 | Lesson | `lesson-form is-steps`, `steps`, `step`, `step-title`, `step-body` and the other step names, which both courses use already |
 | Parts of a lesson | `lesson-question`, `lesson-choices`, `lesson-choice`, `lesson-letter`, `lesson-out`, `lesson-feedback`, `lesson-problem`, `wanted-output`, `editor`, `numbers`, `code-block`, `output`, `takeaway`, `lesson-done` |
 
@@ -68,24 +68,21 @@ fault can be traced to the style or to the script, not to both.
 | Edge of a control | Pale | Dark | RV | A weak edge is hard to see. |
 | Previous and next | Two lines | One line, "Next: 1.3 …" | RV | It reads as one sentence, also aloud. |
 | **Home** | | | | |
-| Contents | Cards, two columns on a tablet | Full-width rows | C (decided) | The whole course fits in fewer screens. |
-| Place of the cards | In rows, with a gap under a short card | | Each card straight under the one above | A long chapter leaves no large empty space. See below. |
+| Contents | Cards with every lesson | Rows with every lesson | One row for each chapter, in parts that open and close | The owner decided it on 2026-12-23: the list was too long. The chapter page has the lessons. |
 | Number of lessons | "12 short lessons so far" | None | Both: "10 short lessons and 2 tasks so far" | It says how long the course is. The build counts, so it stays right. |
 | Chapter title | Plain text | Underlined link | RV | The learner can see that it opens. |
-| Lesson descriptions | No | Yes | C | They make the list twice as long. The chapter page has them. |
 | Optional pages of a chapter | None | Under each chapter | On the chapter page | The home page shows the main way through. |
 | Main heading | Up to 2.7rem | Up to 2.3rem | C | The first page needs one clear start. |
 | Space above the heading | 1.5rem | Little | C | The heading stands apart from the header. |
 | "Contents" heading | 1.02rem | 1.2rem | RV | Headings are how a learner scans a page. |
 | "START", "CHAPTER 1" | Capitals | "Start", "Chapter 1" | RV | Words in capitals are slower to read. |
 | Facts under the lead | Dark edge | Pale edge | RV | They are not buttons and must not look so. |
-| Chapter summary | Muted, small | Full ink | C, a little larger | The title comes first. |
-| Lesson number | On the first line of the title | In the middle of the row | RV | The circle, number and title line up. |
+| Chapter summary | Muted, small | Full ink | On the chapter page | A row has a number, a title and how much is done. |
 | Progress | Bar and words | Words | C | A bar shows at a glance how far the learner is. |
-| Next chapter | Dashed card | One sentence | C | It has its place in the order. |
+| Planned chapters | Dashed card | One sentence | Rows without a link, in one folded part | They have their place in the order. |
 | "What you will learn", playground | None | Yes | Where a course has them, below Contents | They are content. |
 | **Chapter page** | | | | |
-| Lessons | Linked title, paragraph below | Row with circle, number, title and description | RV | Same row as at home, and the whole row can be tapped. |
+| Lessons | Linked title, paragraph below | Row with circle, number, title and description | RV | The whole row can be tapped. |
 | Main heading | Up to 4rem | Up to 2.3rem | RV | On a phone a 4rem heading fills the screen. |
 | Link back to Contents | No | Yes | RV | There is a way up. |
 | Notice above the heading | Yes | No | RV | The page starts with what it is about. |
@@ -113,12 +110,8 @@ Lesson 1.2 of C Foundry saves the words Yes and No as the guess. Those saved val
 so that a saved guess still fits. The page shows the letter that belongs to the value,
 also in the row of the closed step and in the answer.
 
-**The cards on a tablet.** Chapters 1 and 3 are on the left, 2 and 4 on the right, and each
-card is straight under the one above it. The page keeps the order 1, 2, 3, 4, so the Tab key
-and a screen reader go through them in that order. No card starts higher on the page than
-the chapter before it. A trial of 600 made-up courses, with 1 to 10 chapters of any length and
-three widths, found no exception. To keep that order, a gap stays when a short chapter follows
-a very long one. The style sheet does this alone, without a script.
+**The parts at home.** Only the part where the learner is stands open. A course without parts
+uses the list of rows alone. The build or the course's script says how much is done.
 
 ## The check that keeps it so
 

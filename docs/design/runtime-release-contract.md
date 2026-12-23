@@ -290,7 +290,7 @@ and the binary is suspended if it no longer corresponds.
 | `inventory.json` | The inventory below. A course pins its SHA-256. |
 | `SHA256SUMS` | One row per Pages file and per source file. |
 | `<runtime>-<version>-offline.tar` | Runtime only and self-contained: the runtime files, every source file, the notices, build and relinking instructions, `inventory.json`, `SHA256SUMS` and `OFFLINE.md`. About 1.1 GB at RC.7 sizes. |
-| Every source file | Each source row of the inventory as its own download, byte for byte the same as its copy in the offline archive. |
+| Every source file | Each source row of the inventory as its own download, byte for byte the same as its copy in the offline archive. It may be an archive with files taken out (decision 55, and "Source with files taken out" below). |
 | Build and relinking instructions | Each supplement's README as a plain file, readable without unpacking. |
 
 The release page must be complete by itself. It attaches every source
@@ -312,11 +312,20 @@ LGPL code. The workflow attests every file before anything is public.
    commit, as one archive. It holds the loader, the frame, the service
    worker, and the capture scripts and settings.
 
+**Source with files taken out.** A source archive may leave out files under
+the [rule of that name](../licensing/decisions.md#source-with-files-taken-out).
+Its name ends in `-files-removed` before the extension. The archive holds
+`FILES-REMOVED.txt`, which lists each file with the reason, the address of the
+original project and its version. The same list is a source row of its own on
+the release.
+
 **Build inputs.** Every input whose code ends up in a shipped file is
 inside a source file on the release (decision 26), with the one
 exception below. Release source is never deleted, so the releases are
 the store. If an input disappears upstream, the next build takes it
-from the previous release's source file, checked by SHA-256. Tools used
+from the previous release's source file, checked by SHA-256. Where an
+archive has files taken out, the build starts from that archive and not from
+the original. Tools used
 only to build, such as the Debian GCC image, are pinned by digest, with
 the Debian snapshot archive as the fallback address. They need no
 source on the release.
@@ -414,6 +423,10 @@ Rules:
 9. Every row is a plain file. A hard link in a build input becomes a
    separate copy on Pages and in the offline archive. Two rows may share
    a SHA-256 (decision 23).
+10. The source row of an archive with files taken out has the field `removed`:
+    the file name of the source row that lists the files. A component with a
+    licence that asks for the full source, such as the GPL, LGPL, AGPL or MPL,
+    may not name such a row (decision 55).
 
 ### Snapshot
 
@@ -1305,7 +1318,7 @@ right is for the licensing review.
 
 | Who | Checks |
 | --- | --- |
-| `<runtime>` publish | Inventory rules, licence completeness, offline archive equals the standalone files, every file attested before publication, anonymous downloads byte for byte |
+| `<runtime>` publish | Inventory rules, licence completeness, offline archive equals the standalone files, every file attested before publication, anonymous downloads byte for byte. An archive with files taken out holds none of the listed files, and what is built from it has the reviewed digests |
 | `<runtime>` Pages deploy | Every source file of every hosted version anonymously, every hosted version present, served bytes after deploy |
 | `<runtime>` weekly | Every source file of every hosted or retained version |
 | `<course>` | Steps 1 to 6 in section 5 |
@@ -2101,6 +2114,15 @@ On 2026-12-22 the owner decided, for `runtime-riscv`:
     SHA-256. The release workflow makes them again from source, compares,
     and stops before anything is attested or published if one differs.
     Decisions 34, 35, 39 and 40 then have nothing to act on.
+55. **Source with files taken out.** A source archive may leave out files that
+    the project may not pass on, or does not want to. It lists every such file,
+    with the reason and a link to the original project. The shipped program
+    builds from the shortened source and gives exactly the same bytes. Every
+    licence that asks for the full source still gets the full source. Decided
+    by the owner on 2026-12-23, in the words of the
+    [decisions](../licensing/decisions.md#source-with-files-taken-out). This
+    amends "Source files", "Build inputs" and the inventory rules in section 2,
+    and the publish check in section 6.
 
 #### Open
 

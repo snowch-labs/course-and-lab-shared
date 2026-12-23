@@ -150,15 +150,12 @@ test('every part fits and can be tapped, from 320 px to a wide screen, light and
         await page.screenshot({path: join(process.env.SHELL_EVIDENCE, `course-${name.replace('.html', '')}-${width}-${colorScheme}.png`), fullPage: true});
       }
     }
-    // The cards of a column follow each other, and no chapter starts above the one before it.
+    // One part is open, and its rows lead to chapter pages, never to a lesson.
     await page.goto(`http://127.0.0.1:${server.address().port}/demo/course/index.html`);
-    const cards = await page.$$eval('.home-chapters>*', nodes => nodes.map(node => { const {top, bottom, left} = node.getBoundingClientRect(); return {top, bottom, left}; }));
-    const columns = width < 640 ? 1 : 2;
-    assert.equal(new Set(cards.map(card => Math.round(card.left))).size, columns, `${width} px`);
-    cards.forEach((card, i) => {
-      if (i) assert.ok(card.top >= cards[i - 1].top - .5, `card ${i + 1} at ${width} px`);
-      if (i >= columns) assert.ok(card.top >= cards[i - columns].bottom, `card ${i + 1} at ${width} px`);
-    });
+    assert.deepEqual(await page.$$eval('.home-part', parts => parts.map(part => part.open)), [true, false, false]);
+    assert.deepEqual(await page.$$eval('.home-rows a', links => [...new Set(links.map(link => link.getAttribute('href')))]), ['chapter.html']);
+    await page.click('.home-part:nth-of-type(2)>summary');
+    assert.equal(await page.isVisible('.home-planned'), true);
     await page.close();
   }
 });
