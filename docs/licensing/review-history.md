@@ -2822,7 +2822,7 @@ licence reason against the design and asked for changes first.
 - The panel met the conditions for the closed source line in each state it tried,
   except that the size went missing while a save stalled.
 - The add-ons may sit behind one closed line, on conditions. It said this before
-  that line was built and has not looked at the result.
+  that line was built. Its recheck, below, looked at the result.
 - runtime-linux v0.2.0-rc.2 keeps all its notices in every paused state it tried
   that held a runtime file. v0.2.0-rc.1 saves in name order: paused at about 300
   files it had 6 of its 256 notices. This shell must not go live on a course that
@@ -2848,6 +2848,13 @@ licence reason against the design and asked for changes first.
   source line, and the effect of Remove on other courses. So does the line that
   clearing the site's data also removes the learner's work. Rule OU-17 changed for
   this. No licence rule did.
+
+**The recheck.** The same review read `be8dbb1` on the same day and found nothing to
+fix first. It drove the built add-ons line through 17 states in Chrome and found
+every condition met. It built the demo page and ran its full check with the
+published runtime-linux v0.2.0-rc.2. It agreed that the change of rule OU-17 is a
+matter of layout. Afterwards an older version's link was tied to the runtime's name
+as well as its version, because a page may link two runtimes that share a version.
 
 No binary, notice, licence text or source file changes.
 

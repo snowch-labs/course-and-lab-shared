@@ -386,6 +386,7 @@ for (const [width, height] of [[320, 740], [390, 740]]) for (const colorScheme o
     await page.goto(await serve(t));
     await page.click('#app-status-open');
     await page.waitForFunction(() => /not saved/.test(document.querySelector('#runtime-offline-status').textContent));
+    await page.waitForSelector('#app-status-dialog section:not([data-settling]) #runtime-sources-line');
     // In view with Save, right under it, in no other closed or hidden element.
     assert.deepEqual(await page.evaluate(() => {
       const dialog = document.querySelector('#app-status-dialog'), line = document.querySelector('#runtime-sources-line');
@@ -680,10 +681,17 @@ test('keep as you go in Settings: the keep checkbox, what is kept, core first, a
   assert.doesNotMatch(await page.textContent('#runtime-kept'), /Nothing more/);
   assert.deepEqual((await frameCalls(page)).filter(call => call.cmd === 'keep').map(call => call.args), [{on: false}, {on: true}]);
 
+  // The fake runtime holds each save until the test has seen what the panel says.
+  await page.evaluate(() => localStorage.setItem('fake-hold', 'save-files'));
+  const letGo = async () => {
+    await page.waitForFunction(() => fakeRuntime.held.length === 1);
+    await page.evaluate(() => fakeRuntime.held.shift()());
+  };
   // Save saves the core set first (save rule 10), so no add-on says Saving.
   await page.click('#runtime-save');
   await page.waitForSelector('#runtime-progress-bar:not([hidden])');
   assert.equal((await addons())[3], '');
+  await letGo();
   await page.waitForFunction(() => /every file was checked/.test(document.querySelector('#runtime-offline-status').textContent));
   assert.deepEqual((await frameCalls(page)).filter(call => call.cmd === 'save').map(call => call.args), [{sets: []}]);
   assert.equal(await page.textContent('#runtime-size'), '100 MB.');
@@ -697,6 +705,7 @@ test('keep as you go in Settings: the keep checkbox, what is kept, core first, a
   assert.match(await page.textContent('#runtime-set-list'), /GDB and Python 3\.11: downloads about 40 MB\. Save/);
   await page.click('#runtime-set-list button');
   await page.waitForFunction(() => document.querySelector('#runtime-sets-state').textContent === 'Saving: GDB and Python 3.11.');
+  await letGo();
   await page.waitForFunction(() => /: saved\./.test(document.querySelector('#runtime-set-list').textContent));
   assert.equal(await page.textContent('#runtime-sets-left'), '');
   await page.click('#runtime-sets summary');
@@ -850,7 +859,7 @@ test('a save the learner started carries on at the next visit without a click', 
   await page.waitForTimeout(4000);
   assert.equal(await page.evaluate(() => localStorage.getItem('fake-runtime-saved')), 'complete');
   assert.deepEqual((await frameCalls(page)).filter(call => call.cmd === 'save').map(call => call.args),
-    [{sets: ['gdb']}, {resume: true}], 'the agreed sets by name first, in case of a click');
+    [{resume: true}]);
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('fake-keep-state')).chosen), ['gdb']);
   assert.equal(await page.evaluate(() => localStorage.getItem('runtime-test:runtime:saving')), null);
   assert.equal(await page.evaluate(() => runtimeTest.offline.resumed), true);
@@ -968,6 +977,9 @@ test('a status that never answers: what is here still shows, Save is off with a 
   await page.evaluate(() => localStorage.removeItem('fake-site'));
   await page.click('#runtime-retry');
   await page.waitForFunction(() => !document.querySelector('#runtime-save').disabled);
+  assert.equal(await page.textContent('#runtime-save-note'), '', 'only its room is left, so that nothing below moves');
+  await page.click('#app-status-close');
+  await page.click('#app-status-open');
   assert.equal(await page.isHidden('#runtime-save-note'), true);
 });
 
@@ -1242,7 +1254,7 @@ test('a click on Save while this tab looks for a save to carry on is not taken f
 test('an older version’s row links its own source and notices, and each add-on its button’s size', {skip}, async t => {
   const page = await keepPage(t);
   await page.click('#app-status-open');
-  await page.waitForSelector('#runtime-others:not([hidden])');
+  await page.waitForSelector('#app-status-dialog section:not([data-settling]) #runtime-sources-line');
   const links = () => page.locator('.runtime-other-links a').evaluateAll(nodes => nodes.filter(node => node.checkVisibility())
     .map(node => [node.textContent, node.href, node.getBoundingClientRect().height >= 44]));
   const release = ['Source files and release page for Linux v0.0.0', 'https://github.com/snowch-labs/runtime-demo/releases/tag/runtime-demo-v0.0.0', true];
@@ -1252,6 +1264,7 @@ test('an older version’s row links its own source and notices, and each add-on
   await page.reload();
   await page.click('#app-status-open');
   await page.waitForFunction(() => document.querySelectorAll('.runtime-other-links a').length === 2);
+  await page.waitForSelector('#app-status-dialog section:not([data-settling]) #runtime-sources-line');
   assert.deepEqual(await links(), [release, ['Notices and licences for Linux v0.0.0', old + 'index.html', true]]);
   assert.equal(await page.evaluate(() => document.querySelector('.runtime-other-links').closest('details')), null);
 });
@@ -1415,7 +1428,7 @@ test('a save that the learner paused does not start again at the next visit', {s
 });
 
 test('a cut-off save carries on after a reading of the files that fails', {skip}, async t => {
-  const page = await keepPage(t);
+  const page = await keepPage(t, {'runtime-test:runtime:offer': '"saved"'});
   await page.click('#app-status-open');
   await canSave(page);
   await page.click('#runtime-save');
@@ -1425,6 +1438,8 @@ test('a cut-off save carries on after a reading of the files that fails', {skip}
   await page.reload();
   assert.equal(await page.evaluate(() => runtimeTest.offline.resumed), true);
   await page.waitForFunction(() => localStorage.getItem('fake-runtime-saved') === 'complete');
+  // One reading alone forgets nothing: that would also bring back the offer.
+  assert.equal(await page.evaluate(() => localStorage.getItem('runtime-test:runtime:offer')), '"saved"');
 });
 
 test('without a connection the count stands still and the panel says why', {skip}, async t => {
@@ -1502,4 +1517,134 @@ test('before the first file the panel says that the browser may be asking, and n
   await canSave(page);
   await page.click('#runtime-save');
   await panelStatus(page, /No file has finished for a while\. The save carries on when the network answers\./);
+});
+
+test('a click just as a cut-off save carries on never makes it a save of everything', {skip}, async t => {
+  // The frame gets the message only after the click, which the test forces.
+  const page = await keepPage(t, {'fake-runtime-saved': 'partial', 'fake-keep-state': JSON.stringify({chosen: []}), 'fake-hold': 'save',
+    'runtime-test:runtime:saving': JSON.stringify({version: 'v0.0.1', sets: [], bytes: 70_000_000})});
+  await page.waitForFunction(() => globalThis.fakeRuntime?.held.length === 1);
+  await page.mouse.click(5, 5);
+  assert.equal(await page.evaluate(() => navigator.userActivation.isActive), true);
+  await page.evaluate(() => { localStorage.removeItem('fake-hold'); fakeRuntime.held.shift()(); });
+  await page.waitForFunction(() => localStorage.getItem('fake-runtime-saved') === 'complete');
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('fake-keep-state')).chosen), [], 'only what was agreed to');
+  assert.deepEqual(await saves(page), [{resume: true}]);
+  // Afterwards a click counts again: the add-on can be saved.
+  await page.click('#app-status-open');
+  await page.click('#runtime-sets summary');
+  await page.click('#runtime-set-list button');
+  await page.waitForFunction(() => /: saved\./.test(document.querySelector('#runtime-set-list').textContent));
+});
+
+test('a save that carries on after a reload can be paused, and is not sent where clicks would count', {skip}, async t => {
+  const settings = {'fake-runtime-saved': 'partial', 'fake-keep-state': JSON.stringify({chosen: []}), 'fake-hold': 'save-files',
+    'runtime-test:runtime:saving': JSON.stringify({version: 'v0.0.1', sets: [], bytes: 70_000_000})};
+  const page = await keepPage(t, settings);
+  await page.waitForFunction(() => globalThis.fakeRuntime?.held.length === 1);
+  await page.click('#app-status-open');
+  await page.click('#runtime-pause');
+  await panelStatus(page, /^Saving is paused/);
+  // Clicks cannot be kept out of the frame: nothing is sent, and the yes stays.
+  const other = await keepPage(t);
+  await other.addInitScript(() => { if (parent !== window) Object.preventExtensions(navigator); });
+  await other.evaluate(values => { for (const [key, value] of Object.entries(values)) localStorage.setItem(key, value); }, settings);
+  await other.reload();
+  assert.equal(await other.evaluate(() => runtimeTest.offline.resumed), false);
+  assert.deepEqual(await saves(other), []);
+  assert.notEqual(await other.evaluate(() => localStorage.getItem('runtime-test:runtime:saving')), null);
+});
+
+test('a page that pins a refused version says that the course needs an update, and offers nothing that cannot help', {skip}, async t => {
+  const page = await keepPage(t);
+  await page.route('**/runtime.json', route => route.fulfill({json: {runtimes: [{tag: 'runtime-linux-v0.2.0-rc.1',
+    runtime_url: new URL('/runtime-linux/v0.2.0-rc.1/', route.request().url()).href}]}}));
+  await page.reload();
+  await page.click('#app-status-open');
+  await panelStatus(page, /^Linux cannot start here, because this course needs an update\. Trying again now will not help\./);
+  const seen = await panel(page);
+  assert.deepEqual(seen.main, []);
+  await page.click('#app-status-close');
+  await page.click('#build');
+  await page.waitForFunction(() => /this course needs an update/.test(document.querySelector('#build-status').textContent +
+    document.querySelector('#build-output').textContent));
+  assert.equal(await page.locator('#runtime-recovery-dialog[open]').count(), 0, 'a reload cannot help');
+});
+
+test('Stop while Linux starts, then Build and run at once: the new run waits, says so, and works', {skip}, async t => {
+  const page = await keepPage(t, {'fake-hold': 'start'});
+  await page.click('#build');
+  const intro = page.locator('#code-runner-intro-dialog[open]');
+  await intro.waitFor();
+  await intro.getByRole('button', {name: 'Back to lesson'}).click();
+  await page.waitForFunction(() => fakeRuntime.held.length === 1);
+  const stopAndRun = async () => {
+    await page.click('#code-runner-open');
+    await page.click('[data-runner-stop]');
+    await page.click('[data-runner-close]');
+    await page.click('#build');
+  };
+  // Twice, so that a run that only waited is stopped too.
+  await stopAndRun();
+  const says = /^Stopping the earlier start of Linux\. Then it starts again for this run…$/;
+  await page.waitForFunction(source => new RegExp(source).test(document.querySelector('#build-status').textContent), says.source);
+  await stopAndRun();
+  await page.waitForFunction(source => new RegExp(source).test(document.querySelector('#build-status').textContent), says.source);
+  assert.match(await page.textContent('[data-runner-status]'), says);
+  assert.equal(await page.textContent('#build-output'), '');
+  const sent = async () => (await frameCalls(page)).map(call => call.cmd).filter(cmd => ['start', 'stop', 'run'].includes(cmd));
+  assert.deepEqual(await sent(), ['start', 'stop'], 'the stop goes out at once, and no second start');
+  await page.evaluate(() => { localStorage.removeItem('fake-hold'); fakeRuntime.held.shift()(); });
+  await page.waitForFunction(() => /ran: \.\/program/.test(document.querySelector('#build-output').textContent));
+  assert.deepEqual(await sent(), ['start', 'stop', 'stop', 'start', 'run', 'run']);
+});
+
+test('a start that never ends does not hold up the next run for ever', {skip}, async t => {
+  const page = await keepPage(t, {'fake-hold': 'start', 'test-wait': '1'});
+  await page.click('#build');
+  await page.locator('#code-runner-intro-dialog[open]').getByRole('button', {name: 'Back to lesson'}).click();
+  await page.waitForFunction(() => fakeRuntime.held.length === 1);
+  await page.evaluate(() => { localStorage.removeItem('fake-hold'); document.querySelector('[data-runner-stop]').click(); });
+  await page.click('#build');
+  await page.waitForFunction(() => /ran: \.\/program/.test(document.querySelector('#build-output').textContent));
+  assert.equal(await page.locator('iframe.lab-runtime-frame').count(), 1);
+});
+
+test('nothing in Settings moves once it can be tapped, on a phone, a tablet and a large screen', {skip}, async t => {
+  for (const [width, height, slow] of [[390, 740, 100], [820, 1180, 100], [1280, 800, 100], [1920, 1080, 100], [390, 740, 2600], [1280, 800, 2600]]) {
+    const page = await keepPage(t, {'fake-hold': 'usage,status'});
+    await page.setViewportSize({width, height});
+    // Each control's place, from the first moment it can be used.
+    await page.evaluate(() => {
+      const dialog = document.querySelector('#app-status-dialog'), first = new Map();
+      window.moved = [];
+      window.seen = first;
+      const look = () => {
+        if (dialog.open) for (const node of dialog.querySelectorAll('button, input, summary')) {
+          if (node.disabled || !node.checkVisibility()) { first.delete(node); continue; }
+          const {x, y} = node.getBoundingClientRect(), was = first.get(node);
+          if (!was) first.set(node, {x, y});
+          else if (Math.abs(was.x - x) > 1 || Math.abs(was.y - y) > 1) moved.push([node.id || node.value || node.textContent, Math.round(x - was.x), Math.round(y - was.y)]);
+        }
+        requestAnimationFrame(look);
+      };
+      look();
+    });
+    await page.click('#app-status-open');
+    await page.waitForTimeout(150);
+    const before = await page.evaluate(() => document.querySelector('#app-status-dialog').offsetHeight);
+    // The device's files are read, and only later the site's status: soon, or
+    // so slowly that the choices show before it.
+    for (const wait of [100, slow]) {
+      await page.waitForFunction(() => fakeRuntime.held.length === 1);
+      await page.waitForTimeout(wait);
+      await page.evaluate(() => fakeRuntime.held.shift()());
+    }
+    await canSave(page);
+    await page.waitForTimeout(200);
+    const after = await page.evaluate(() => [document.querySelector('#app-status-dialog').offsetHeight, moved, seen.size]);
+    assert.ok(after[0] > before + 60, `${width}: the panel did grow, from ${before} to ${after[0]}`);
+    assert.ok(after[2] >= 4, String(after[2]));
+    assert.deepEqual(after[1].slice(0, 4), [], `${width} by ${height}, ${slow} ms`);
+  }
 });

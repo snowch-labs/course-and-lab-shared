@@ -875,8 +875,8 @@ offline support and follows the [offline and update design](offline-update-desig
 A lessons-only copy is allowed only until the course pins a runtime that can
 save itself. A course that pins a runtime offers offline use by keeping
 as the learner goes: it starts at once, keeps the files the learner's
-visits fetch, and offers to save the rest after the first successful
-build ([keep as you go](offline-update-design.md#keep-as-you-go)).
+visits fetch, and leaves saving the rest to Settings, with no offer in the
+lesson for a new learner ([keep as you go](offline-update-design.md#keep-as-you-go)).
 
 ### The home page
 

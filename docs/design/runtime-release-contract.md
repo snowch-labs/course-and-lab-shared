@@ -1828,6 +1828,14 @@ Later on 2026-12-21 the owner decided:
     course offers the update after a successful build until the learner
     answers. Save rule 13 has the current wording.
 
+    Note, 2026-12-22: the owner changed step 3. When the runtime already
+    keeps the files it fetches (runtime-linux v0.2.0-rc.2 and later), a
+    lesson makes no offer to save the rest to a new learner. Saving stays
+    in Settings. A learner who saved an earlier version still gets an offer
+    of the new one. A course may still make the offer for a runtime that does
+    not keep its files. The automated licensing review of C Foundry on the
+    same day found that no licence asks for the offer.
+
 47. The source block is one line, closed by default (section 5, "Its
     own HTML"). Decided by the owner on 2026-12-21. It passed its
     licensing recheck the same day.
@@ -2182,14 +2190,16 @@ supplement source first (section 2, "Snapshot").
       their own. The second review found this acceptable before it was built:
       an add-on is part of the same version, covered by the same source files,
       and its button and its source link open together. Its conditions are in
-      section 5. It has not looked at the result.
+      section 5. Its recheck of the same day drove the built line through 17
+      states and found every condition met.
     - An older saved version keeps its own notices, and its release keeps its
       source. The review thought that no licence requires a link to them,
       because the course no longer offers that version. It asked for one all
       the same, and the panel has it.
     - The conditions it set are in section 5, "Its own HTML": the name and
-      exact version, the size of each save and the effect of Remove on other
-      courses stay in plain sight; the line is by the save button, above any
+      exact version, the size of the main save and the effect of Remove on other
+      courses stay in plain sight, and an add-on's size is beside its button,
+      inside the add-ons line; the line is by the save button, above any
       add-on's button and in no other closed element; the list is complete
       and works by keyboard; each short offer keeps its own link; and the
       saved copy keeps its notices and licence texts. Only the line's place

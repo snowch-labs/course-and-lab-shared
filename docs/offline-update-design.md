@@ -27,9 +27,9 @@ side.
 
 On 2026-12-21 the owner decided "keep as you go" for a course that pins
 a runtime (contract decision 46). The course starts at once with no
-prompt. The runtime keeps each file a lesson fetches. After the first
-successful build the course offers to save the rest for offline use.
-See [Keep as you go](#keep-as-you-go). It applies from the first runtime
+prompt. The runtime keeps each file a lesson fetches. On 2026-12-22 the
+owner decided that a lesson then makes no offer to save the rest: saving
+stays in Settings. See [Keep as you go](#keep-as-you-go). It applies from the first runtime
 version built for it.
 
 ## What the learner is promised
@@ -110,13 +110,24 @@ version built for it (contract decision 46).
    this needs no consent.
    A repeat visit then fetches no runtime file and does not depend on
    the browser's ordinary cache.
-3. **Offer the rest.** After the learner's first successful build, the
-   course offers the rest. An offer the learner does not answer shows
-   again after a later successful build.
-4. **Remember the answer** in the course's settings, with what is saved
-   and a way to remove it.
+3. **Saving the rest is in Settings,** with its size. A lesson does not
+   offer it to a new learner, because the files that the lessons use are
+   already kept (owner decision, 2026-12-22). [The offer](#the-offer) says
+   when a lesson still makes one.
+4. **Settings show** what is kept and saved, and a way to remove it.
 
 ### The offer
+
+A lesson offers to save the course after a successful build in two cases:
+
+- The learner saved an earlier version of the runtime, and the course now
+  pins a new one. The lesson offers the new one once, until the learner
+  answers ([a new runtime version](#a-new-runtime-version)).
+- The runtime does not keep the files it fetches. Then a course may offer the
+  rest, because nothing is on the device without a save.
+
+A runtime that keeps its files (runtime-linux v0.2.0-rc.2 and later) gets no
+other offer to save the course. Add-on sets have [their own](#add-on-sets).
 
 The offer is a notice under the lesson's status line. It takes no focus
 and does not block the page. It reads:
@@ -501,12 +512,13 @@ emulation can let a cold worker reach the server and pass falsely.
 12. For keep as you go: visit once, then refuse every runtime request
     and reload. The runtime starts and builds from kept files. Every kept
     file matches the manifest, and the notices page opens offline.
-13. The offer appears after the first successful build, and again after a
-    later one if it was not answered. Not now hides it for good. Save shows progress in the header. Remove keeps
+13. With a runtime that keeps its files, a new learner sees no offer after a
+    build, and a learner with an older version saved sees one. Any offer shows
+    again after a later build if it was not answered. Not now hides it for good. Save shows progress in the header. Remove keeps
     work.
 14. Offline, with an add-on set not saved, the lesson does not offer its
     commands.
-15. Compare what each save downloads with the size shown: the first
+15. Compare what each save downloads with the size shown: Settings, an
     offer, an add-on with and without the core set, and a save resumed
     after the tab closed.
 

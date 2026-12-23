@@ -80,6 +80,8 @@ const demo = SITE + 'linux/';
       assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), theme);
       for (const width of [320, 390, 820, 1280]) {
         await page.setViewportSize({width, height: 850});
+        // Off the header: a hovered control has a translucent tint, which contrast() cannot read.
+        await page.mouse.move(1, 700);
         await page.evaluate(() => document.querySelectorAll('main > details').forEach(d => { d.open = true; }));
         assert(await wide(), width + ' overflow');
         assert.deepEqual(await contrast(), [], theme + ' ' + width);

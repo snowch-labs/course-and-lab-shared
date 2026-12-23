@@ -426,14 +426,16 @@ const seenBefore = page => page.evaluate(() => Object.entries(localStorage).filt
 for (const [name, start, breakIt, mend] of [
   ['the runtime’s page does not load', 'run', page => page.route('**/frame.html', route => route.abort()), page => page.unroute('**/frame.html')],
   ['the runtime’s page does not load, from Start in the header', 'header', page => page.route('**/frame.html', route => route.abort()), page => page.unroute('**/frame.html')],
-  ['the worker stops while it starts', 'worker', async () => {}, async () => {}],
-  ['the course opens the recovery dialog itself', 'course', async () => {}, async () => {}],
+  ['the worker stops while it starts', 'worker', async () => {}, letGo],
+  ['the course opens the recovery dialog itself', 'course', async () => {}, letGo],
 ]) test(`the introduction shows again after a failed start: ${name}`, {skip}, async t => {
   const page = await open(t, {viewport: {width: 390, height: 844}}, ['worker', 'course'].includes(start) ? {'fake-hold': 'start'} : {});
   await page.goto(await serve(t));
   await page.fill('#source', 'int main(void) { return 7; }');
   await breakIt(page);
   if (start === 'header') { await page.click('#code-runner-open'); await page.click('[data-runner-start]'); } else await page.click('#build');
+  // The start has reached the frame, and is held there.
+  if (['worker', 'course'].includes(start)) await (await runtimeFrame(page)).waitForFunction(() => holding() > 0);
   if (start === 'worker') await page.evaluate(() => runtimeTestCodeRunner.worker.onerror({message: 'gone'}));
   if (start === 'course') await page.evaluate(() => runtimeTestCodeRunner.showRuntimeRecovery());
   await page.waitForSelector(stay);

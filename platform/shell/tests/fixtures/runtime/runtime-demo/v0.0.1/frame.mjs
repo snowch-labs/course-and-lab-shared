@@ -10,7 +10,8 @@
 // the event), keep (rc2 with keep as you go: usage, keep, sets and other
 // versions, kept in localStorage "fake-keep-state"). Two more settings, read
 // at each command: "fake-hold" names commands that wait until the test calls
-// letGo() in this frame, once for each; "fake-hang" names commands, joined by commas, that never
+// letGo() in this frame, once for each. Its word save-files holds a save that
+// has begun, before its first file; "fake-hang" names commands, joined by commas, that never
 // answer; "fake-site" set to unreachable, unlisted or
 // suspended changes the status reply.
 const mode = localStorage.getItem('fake-runtime-mode') || '';
@@ -100,6 +101,7 @@ const handlers = {
     // stall-later (a pause of 1.5 seconds after 12 files).
     const total = 30, fault = localStorage.getItem('fake-save'), before = Number(localStorage.getItem('fake-files') || 0);
     if (!lateChoice || saved() !== 'complete') localStorage.setItem('fake-runtime-saved', 'partial');
+    if (holds('save-files')) await new Promise(resolve => { held.push(resolve); });
     if (fault === 'ask') await wait(1200);
     if (fault === 'stall') await new Promise(() => {});
     for (let done = 1; done <= total; done++) {
@@ -172,6 +174,8 @@ addEventListener('message', event => {
     if (!Object.hasOwn(handlers, cmd)) return port.postMessage({id, ok: false, code: 'unknown', error: 'Unknown command'});
     calls.push({cmd, args: args ?? null, running});
     if (hangs(cmd)) return;
+    // fake-break: these commands fail without a reason of their own.
+    if ((localStorage.getItem('fake-break') || '').split(',').includes(cmd)) return port.postMessage({id, ok: false, code: 'failed', error: 'NotSupportedError', detail: null});
     if (holds(cmd)) await new Promise(resolve => { held.push(resolve); });
     try {
       port.postMessage({id, ok: true, result: await handlers[cmd](args || {}, (done, total) => port.postMessage({id, progress: [done, total]}))});

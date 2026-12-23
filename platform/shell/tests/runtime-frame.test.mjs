@@ -98,7 +98,8 @@ test('readRuntimePin reports failures in plain words', async () => {
   console.error = message => said.push(message);
   try {
     await assert.rejects(readRuntimePin('/runtime.json', pinned('v0.2.0-rc.1')),
-      failure => failure.message === failureText['frame-load'] && failure.detail.reason === 'pin-refused');
+      failure => failure.message === failureText.outdated && !/connection/.test(failure.message) &&
+        failure.reload === false && failure.detail.reason === 'pin-refused');
   } finally { console.error = error; }
   assert.match(said[0], /does not run runtime-linux-v0\.2\.0-rc\.1: its paused save keeps runtime files without their notices/);
   const ok = await readRuntimePin('/runtime.json', {...pinned('v0.2.0-rc.1'), allowRefused: true});
@@ -208,6 +209,7 @@ test('an rc.2 frame: events without an id reach listeners, and a damaged reply i
 // A fake runtime object, recording the commands it receives.
 function fakeRuntime({start = async () => ({restored: true, saved: 'none'}), hello = RC1_HELLO, status = null} = {}) {
   const calls = [], listeners = new Set();
+  let running = false;
   return {
     calls,
     emit: event => listeners.forEach(listener => listener(event)),
@@ -215,11 +217,12 @@ function fakeRuntime({start = async () => ({restored: true, saved: 'none'}), hel
     ready: Promise.resolve(),
     async call(cmd, args) {
       calls.push(cmd);
-      if (cmd === 'start') return start();
+      if (cmd === 'start') { const started = await start(); running = true; return started; }
       if (cmd === 'hello') return hello;
       if (cmd === 'status') return typeof status === 'function' ? status() : status;
       if (cmd === 'run') return {status: 0, out: 'ran ' + args.script, err: ''};
-      if (cmd === 'stop') return {stopped: true};
+      // As rc.1 and rc.2: nothing to stop while it starts.
+      if (cmd === 'stop') { const stopped = running; running = false; return {stopped}; }
       throw Object.assign(new Error('?'), {code: 'unknown'});
     },
   };
@@ -383,10 +386,10 @@ test('Stop startup during a start stops the runtime once the start returns', asy
   await new Promise(resolve => setImmediate(resolve));
   controller.abort();
   await machine.destroy();
-  assert.deepEqual(runtime.calls, ['start'], 'nothing to stop before the start returns');
+  assert.deepEqual(runtime.calls, ['start', 'stop'], 'at once, for a runtime that can end a start');
   finish({restored: true});
   await assert.rejects(booting);
-  assert.deepEqual(runtime.calls, ['start', 'stop']);
+  assert.deepEqual(runtime.calls, ['start', 'stop', 'stop'], 'and again for one that has started Linux all the same');
 });
 
 test('a failed start is reported in plain words, with the frame code kept', async () => {
@@ -416,6 +419,27 @@ test('machineBackend on a frame: prepare starts once, Free memory stops it, the 
   const second = factory();
   assert.equal((await run(second)).stdout, 'ran make');
   assert.deepEqual(runtime.calls, ['start', 'hello', 'run', 'stop', 'start', 'hello', 'run']);
+});
+
+test('a start that a runtime can end lets the next run start as soon as it has ended', async () => {
+  let end = null, starts = 0;
+  const runtime = fakeRuntime({start: () => ++starts > 1 ? Promise.resolve({restored: true})
+    : new Promise((resolve, reject) => { end = () => reject(plainError('stopped')); })});
+  const call = runtime.call;
+  runtime.call = async (cmd, args) => { const reply = await call(cmd, args); if (cmd === 'stop') end(); return reply; };
+  const first = frameMachine(runtime, tasks)(), second = frameMachine(runtime, tasks)(), stages = [];
+  const controller = new AbortController();
+  const booting = first.boot(context(controller));
+  await new Promise(resolve => setImmediate(resolve));
+  controller.abort();
+  await first.destroy();
+  await second.boot({...context(), stage: (...args) => stages.push(args)});
+  await assert.rejects(booting);
+  assert.deepEqual(runtime.calls, ['start', 'stop', 'start', 'hello']);
+  assert.deepEqual(stages.map(([text, , options]) => [text.split(' ')[0], options?.waiting === true]),
+    [['Starting', false], ['Stopping', true], ['Starting', false]]);
+  await second.destroy();
+  assert.equal(runtime.calls.at(-1), 'stop');
 });
 
 test('a start failure reaches the runner in plain words; only one a reload can fix offers the reload', async () => {
@@ -655,9 +679,16 @@ test('megabytes: whole megabytes for what is kept', () => {
 test('an older version’s release page comes from the page’s own release link', () => {
   const release = 'https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.2';
   const page = ['https://example.org/index.html', release.replace('/tag/', '/download/') + '/a.tar', release];
-  assert.equal(otherRelease(page, 'v0.2.0-rc.2', 'v0.2.0-rc.1'), release.replace('rc.2', 'rc.1'));
-  assert.equal(otherRelease(page, 'v0.2.0-rc.3', 'v0.2.0-rc.1'), null, 'a link to another release is not used');
-  assert.equal(otherRelease([], 'v0.2.0-rc.2', 'v0.2.0-rc.1'), null);
+  const base = 'https://example.org/runtime-linux/v0.2.0-rc.2/';
+  assert.equal(otherRelease(page, base, 'v0.2.0-rc.1'), release.replace('rc.2', 'rc.1'));
+  assert.equal(otherRelease(page, base.replace('rc.2', 'rc.3'), 'v0.2.0-rc.1'), null, 'a link to another release is not used');
+  // Two runtimes on one page may share a version number, and one name may end in the other.
+  for (const name of ['runtime-riscv', 'my-runtime-linux']) {
+    const both = [release.replaceAll('runtime-linux', name), ...page];
+    assert.equal(otherRelease(both, base, 'v0.2.0-rc.1'), release.replace('rc.2', 'rc.1'), name);
+    assert.equal(otherRelease(both.slice(0, 1), base, 'v0.2.0-rc.1'), null, 'another runtime’s release is never linked');
+  }
+  assert.equal(otherRelease([], base, 'v0.2.0-rc.1'), null);
   assert.equal(otherRelease(page, null, 'v0.2.0-rc.1'), null);
 });
 

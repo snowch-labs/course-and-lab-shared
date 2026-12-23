@@ -451,7 +451,9 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
 - `readRuntimePin` accepts one runtime with a release tag, an `https` (or
   local test) address on the page's origin whose path ends in the tag's
   version, such as `/v0.2.0-rc.2/`, with no query. It refuses anything else.
-  It also refuses `runtime-linux-v0.2.0-rc.1`, and says so in the console.
+  It also refuses `runtime-linux-v0.2.0-rc.1`, and says so in the console. The
+  learner reads that the course needs an update, with no Try again and no reload
+  dialog, because neither can help.
   That version saves its files in name order, so a paused save holds runtime
   files with few of their notices. **Do not release this shell on a course that
   pins v0.2.0-rc.1:** Linux would not start there. Move the pin to v0.2.0-rc.2
@@ -470,6 +472,11 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   waiting the full minute. `onEvent(listener)` receives the frame's events,
   which carry no `id`. `damaged` turns true when a reply reports the saved
   copy as damaged, and turns false again once a save completes.
+- A learner may stop while Linux starts and run again at once. v0.2.0-rc.1 and
+  rc.2 cannot end a start, so the new run waits until the old one is over and
+  stopped. The lesson and the panel say so (`stoppingText`), and the run's time
+  limit begins after the wait. If the old one has not ended after `stopWaitMs`
+  (60 s), a new frame takes its place. A runtime that can end a start gets `stop` at once.
 - `frameMachine` turns the frame into a machine for `machineBackend`, so Stop,
   Stop startup, Free memory and the idle release all stop Linux in the frame.
   The next build starts it again in the same frame. `exec` runs
@@ -533,7 +540,9 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
     version alone, and a running Linux goes on. The row links that version's
     release page, which has its source files, and its notices page where the
     copy has one. The address comes from the release link in the page's own
-    source block, so that link must end in `/releases/tag/<tag>`. v0.2.0-rc.2 cannot size a copy
+    source block, so that link must end in
+    `/releases/tag/<runtime>-<version>`, with the names of the runtime's folders on the
+    site. Another runtime's link is never used. v0.2.0-rc.2 cannot size a copy
     of v0.2.0-rc.1, so the shell adds up that copy's own manifest. If the copy
     is not whole, it shows the number of files instead.
 
@@ -552,9 +561,10 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   the size again and sends nothing if it has grown. An interrupted save
   resumes at the next visit for the sets and size remembered in localStorage
   under `<appId>:runtime:saving`, and not at all without them. An offer whose
-  save cannot resume may show again; Not now still hides one for good. It names the
-  sets first, because the frame takes any recent click for a new request to
-  save everything. Where the browser has locks, two tabs do not save the
+  save cannot resume may show again; Not now still hides one for good. It runs in
+  the hidden frame for saves, where clicks do not count while it lasts: rc.2 would
+  take a click at the wrong moment for a request to save everything. If that frame
+  does not load, the save waits for the next visit. Where the browser has locks, two tabs do not save the
   same version at once, and a tab never forgets a yes while another tab's save
   runs. It is forgotten only after two readings of the device agree that it no
   longer fits.
@@ -572,7 +582,10 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   shell guards each read. Every part still mounts, and what it would remember
   lasts for the visit.
 - The mount returns two calls for the lesson:
-  - `built()`, after a successful build. It puts the offer
+  - `built()`, after a successful build, in the cases where a lesson offers to
+    save: the learner saved an earlier runtime version, or the runtime does not
+    keep the files it fetches. For any other learner do not call it: saving is in
+    Settings ([the offer](../../docs/offline-update-design.md#the-offer)). It puts the offer
     "Save this course for offline use? About N MB more." after the lesson's
     status line (`offerAfter`), with Save for offline use, Not now and a
     Source and licences link, and one sentence naming an add-on. N is the core
@@ -599,7 +612,7 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
   const offline = mountRuntimeOffline({runtime, label, report, archive, appId: 'c-foundry',
     stop: () => runner.release(), offerAfter: () => document.querySelector('main [role="status"]'),
     course: {missingBytes, save: saveCourse, remove: removeCourse}});
-  // after a build whose program ran:
+  // after a build whose program ran, in the cases above:
   offline.built();
   // before offering a debugger command:
   if (!(await offline.needSet('gdb')).ready) hideDebugCommand();
@@ -615,6 +628,9 @@ mountRuntimeOffline({runtime, label: 'Linux', bytes, report, archive});
 - Failures read as plain sentences and never show a module address. A
   withdrawn or damaged runtime does not open the runner's reload dialog,
   because reloading cannot fix it.
+- Where the browser blocks storage for the site, the runtime cannot start. The
+  start error and Settings then say so (`storageBlocked()`, code
+  `storage-blocked`), without a retry that cannot help.
 - Saving needs a click. The click reaches the same-origin frame as user
   activation, so call `save` only from a click handler.
 
