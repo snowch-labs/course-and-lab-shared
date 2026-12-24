@@ -743,7 +743,7 @@ for input.
   program, the question and at most two short things more. Two short
   paragraphs are two things, and so are a paragraph and a note. A small
   still picture may stand with them (see [When a lesson has a
-  picture](#when-a-lesson-has-a-picture)). The rest comes after the run.
+  picture](course-design-guide.md#when-a-lesson-has-a-picture)). The rest comes after the run.
 - **Choose, do not type.** The learner answers by choosing one of two to
   four choices. A choice that is output is shown as output, in a small
   output block. Ask for a typed answer only when it is one word or one
