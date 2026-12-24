@@ -243,7 +243,7 @@
     "src/course-parts.css": {
       "kind": "new",
       "source": null,
-      "sha256": "061e9a956ddc4e36adaeb1f1f76fd542982285bf0e829a6cd11420df7559e716",
+      "sha256": "7c5e32f5bc69cc553344af2e6e1214abd1ddb768017d3d4eeea0fd54707007f7",
       "how": "NEW: the parts that every course has: colours, type, page frame, home page, chapter page and the four lesson steps. First written from the style sheets of the C and RISC-V courses."
     },
     "src/course-reset.mjs": {

@@ -54,7 +54,7 @@ p{margin:var(--gap-s) 0}
 ul,ol{padding-left:1.4rem;margin:.5rem 0}
 li{margin:.3rem 0}
 a,summary{color:var(--accent);font-weight:650}
-summary{cursor:pointer}
+summary{cursor:pointer;min-height:44px;align-content:center}
 main>p,.intro p{max-width:44rem}
 main:focus,section:focus{outline:none}
 .lead{font-size:var(--large);max-width:40rem}
