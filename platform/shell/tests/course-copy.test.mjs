@@ -275,6 +275,7 @@ for (const name of (process.env.BROWSERS ?? 'chromium').split(',')) {
     const context = await start(t);
     if (!context) return;
     const site = await serve(t);
+    site.cache = 'no-cache';
     site.files = (await course(1)).files;
     const page = await context.newPage();
     await page.goto(site.url);
@@ -289,7 +290,6 @@ for (const name of (process.env.BROWSERS ?? 'chromium').split(',')) {
     await page.evaluate(() => copy.save());
     site.files = (await course(2, 'v2')).files;
     site.slow = new Map([['part.mjs', 6000]]);
-    await (await context.newCDPSession(page)).send('Network.clearBrowserCache');
     const other = await context.newPage();
     await other.goto(site.url + 'chapters/one/lesson-3/');
     await ready(other);
