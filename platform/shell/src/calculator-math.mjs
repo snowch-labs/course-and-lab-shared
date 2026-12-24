@@ -41,13 +41,15 @@ export function carries(op, a, b, size) {
 
 // The calculator between two keys.
 //   bits: the number shown.              left, op: what waits for the second number.
-//   last: the last sum, {op, a, b, bits, notes}. fresh: the next digit starts a new number.
+//   last: the last sum, {op, a, b, bits}. fresh: the next digit starts a new number.
+//   turned: the sign key made the second number out of the first.
+//   notes: of the last answer, as work gives them, for as long as that answer shows.
 //   low: the byte whose bits show.       note: what the last key did, if it did not do what it says.
-export const start = (size = 32, reading = 'unsigned') => ({size, reading, bits: 0n, left: null, op: null, last: null, fresh: true, low: 0, note: ''});
+export const start = (size = 32, reading = 'unsigned') => ({size, reading, bits: 0n, left: null, op: null, last: null, fresh: true, turned: false, low: 0, note: '', notes: null});
 const value = state => state.reading === 'signed' ? signed(state.bits, state.size) : state.bits;
 const base = state => state.reading === 'hex' ? 16n : 10n;
 // A changed number is no longer the answer of the last sum.
-const changed = (state, bits) => ({...state, bits: bits & mask(state.size), fresh: false, last: state.op ? state.last : null, note: ''});
+const changed = (state, bits) => ({...state, bits: bits & mask(state.size), fresh: false, turned: false, last: state.op ? state.last : null, note: '', notes: null});
 
 function digit(state, key) {
   const add = BigInt('0x' + key);
@@ -61,7 +63,7 @@ function equals(state) {
   if (!state.op) return state;
   const {op, left: a, bits: b, size} = state, answer = work(op, a, b, size);
   if (answer.error) return {...state, note: answer.error, fresh: true};
-  return {...state, bits: answer.bits, left: null, op: null, last: {op, a, b, ...answer}, fresh: true};
+  return {...state, bits: answer.bits, left: null, op: null, last: {op, a, b, bits: answer.bits}, notes: answer.notes, fresh: true, turned: false};
 }
 // Keys: 0 to F, the names in OPERATIONS, equals, clear, sign and back.
 export function press(state, key) {
@@ -69,17 +71,18 @@ export function press(state, key) {
   if (/^[0-9A-F]$/.test(key)) return digit(state, key);
   if (Object.hasOwn(OPERATIONS, key)) {
     // Another operation in place of the one just chosen.
-    if (state.op && state.fresh) return {...state, op: key};
+    if (state.op && state.fresh && !state.turned) return {...state, op: key};
     const done = equals(state);
-    return done.op ? done : {...done, left: done.bits, op: key, last: null, fresh: true};
+    return done.op ? done : {...done, left: done.bits, op: key, last: null, fresh: true, turned: false};
   }
   if (key === 'equals') return equals(state);
   if (key === 'clear') return start(state.size, state.reading);
   // A minus sign shows only in the signed reading and leaves hex as it is.
   // After an operation the next digit still starts the second number.
   if (key === 'sign') {
-    if (state.reading === 'hex') return {...changed(state, -state.bits), fresh: state.fresh};
-    const next = {...changed({...state, reading: 'signed'}, -state.bits), fresh: state.fresh};
+    const own = {fresh: state.fresh, turned: state.fresh && Boolean(state.op)};
+    if (state.reading === 'hex') return {...changed(state, -state.bits), ...own};
+    const next = {...changed({...state, reading: 'signed'}, -state.bits), ...own};
     return {...next, note: misread(-value(state), next.bits, state.size)};
   }
   if (key === 'back') return changed(state, state.fresh ? 0n : value(state) / base(state));
@@ -92,12 +95,12 @@ export function resize(state, size) {
   const fit = bits => (state.reading === 'signed' ? signed(bits, state.size) : bits) & mask(size);
   const same = bits => state.reading === 'signed' ? signed(fit(bits), size) === signed(bits, state.size) : fit(bits) === bits;
   const lost = !same(state.bits) || state.left !== null && !same(state.left);
-  return {...state, size, bits: fit(state.bits), left: state.left === null ? null : fit(state.left), last: null, low: Math.min(state.low, size / 8 - 1),
+  return {...state, size, bits: fit(state.bits), left: state.left === null ? null : fit(state.left), last: null, notes: null, low: Math.min(state.low, size / 8 - 1),
     note: lost ? `Only the lowest ${size} bits are kept.` : ''};
 }
 
 // What the learner should know now. Hexadecimal shows the same number as unsigned.
-export const noteOf = state => state.note || (state.last?.notes[state.reading === 'signed' ? 'signed' : 'unsigned'] ?? '');
+export const noteOf = state => state.note || (state.notes?.[state.reading === 'signed' ? 'signed' : 'unsigned'] ?? '');
 
 // The line above the numbers: 240 + 16 =
 export function sum(state) {

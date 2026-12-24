@@ -89,10 +89,20 @@ test('notes: only what the chosen reading has to know, and never a silent wrong 
   assert.equal(noteOf(type(start(8), '1 2 8 sign sign')), '128 does not fit in 8 bits, so the bits read as −128.');
   assert.match(noteOf(type(start(64, 'signed'), '9 sign shl 6 3 equals')), /^−?[\d,]+ does not fit|^The answer does not fit/);
 });
+test('notes: a sum that goes on says it too, until the next number', () => {
+  const wrapped = type(start(8), '2 0 0 add 1 0 0 add');
+  assert.equal(noteOf(wrapped), '300 does not fit in 8 bits, so it wraps to 44.');
+  assert.equal(noteOf(press(wrapped, 'sub')), noteOf(wrapped));
+  assert.equal(noteOf(press(wrapped, '1')), '');
+  assert.match(noteOf(type(start(8, 'hex'), 'F F add 1 add')), /^256 does/);
+  assert.match(noteOf(type(start(8, 'signed'), '1 0 0 add 1 0 0 sub')), /^200 does/);
+  assert.match(noteOf(type(start(8), '2 0 0 add 1 0 0 equals add')), /^300 does/);
+});
 test('the sign key after an operation does not join the second number to the first', () => {
   const state = type(start(8), '5 add sign 3');
   assert.equal(state.bits, 3n);
   assert.equal(press(type(start(8), '5 add sign'), 'equals').bits, 0n);
+  assert.equal(signed(type(start(8), '5 add sign sub 3 equals').bits, 8), -3n);
   assert.equal(sum(type(start(8, 'hex'), 'F shr 3 equals')), '0F >> 3 =');
 });
 test('sizes: a signed number keeps its value, and a cut number says so', () => {

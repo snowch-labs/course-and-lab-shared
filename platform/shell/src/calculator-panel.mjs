@@ -78,7 +78,7 @@ export function createCalculator({button, document: doc = globalThis.document} =
     $('work').replaceChildren(...sheet ? paper(sheet) : []);
     if (tell) $('heard').textContent = `${NAMES[reading]} ${READINGS[reading](bits, size)}. ${noteOf(state)}`.trim();
     // A part that went away does not take the focus with it.
-    if (held && !held.checkVisibility()) number();
+    if (held && !held.getClientRects().length) number();
   }
   function paper({columns, rows, why}) {
     const make = (tag, text, props = {}) => Object.assign(doc.createElement(tag), {textContent: text}, props);
@@ -100,8 +100,9 @@ export function createCalculator({button, document: doc = globalThis.document} =
     const node = event.target.closest('button');
     if (!node || node.getAttribute('aria-disabled') === 'true') return;
     const {key, size, reading, bit, move} = node.dataset;
-    // After a tap on a key the learner may go on by typing, so Enter must not press that key again.
-    if (key) { act(press(state, key)); if (event.detail) number(); }
+    // After a click on a key the learner may go on by typing, so Enter must not press that key
+    // again. A finger has no Enter, and a screen reader on a phone keeps its place on the keys.
+    if (key) { act(press(state, key)); if (event.pointerType === 'mouse') number(); }
     else if (size) act(resize(state, Number(size)));
     else if (reading) { state = read(state, reading); show(true); }
     else if (bit) act(flip(state, bit));
