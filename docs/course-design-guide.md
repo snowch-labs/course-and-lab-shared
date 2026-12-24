@@ -509,6 +509,26 @@ hold off-screen code or instructions in memory.
 
 ## Concept diagrams
 
+### When a lesson has a picture
+
+A lesson has a picture when its idea is something that the learner cannot see
+in the code or in Output:
+
+- where something is, or what leads to what, such as a pointer or the places of an array
+- what is copied and what is shared, such as a value that a function receives
+- what happens at the same time, or in which part of the machine, such as the cores of a GPU
+
+A lesson has no picture when the code or Output already shows the idea, as with
+`printf` or a single `if`.
+
+- Use a still picture first. Add Next and Back only when the change from one line
+  to the next is the idea, as when two values change places.
+- Let the picture replace words. Take out the table or the sentences that say the same.
+- In the plan of a chapter, write for every lesson "picture" or "no picture", and why.
+  The reviewer checks each answer against the finished lesson.
+
+### How to plan a picture
+
 For example, the [Linux lab](https://snowch-labs.github.io/course-and-lab-shared/linux/)
 uses nesting to show where a program runs. Each indentation means “runs inside”.
 

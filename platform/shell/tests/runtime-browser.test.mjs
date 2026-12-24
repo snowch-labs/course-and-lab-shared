@@ -1403,6 +1403,67 @@ test('the course\'s own save failing is said, and the course is offered again wi
   assert.equal(await page.evaluate(() => runtimeTest.courseSaves), 2);
 });
 
+test('one copy in Settings: one button saves the runtime and then the lessons, and saved is said only of both', {skip}, async t => {
+  const page = await keepPage(t, {'test-whole': '1'});
+  await page.click('#app-status-open');
+  assert.deepEqual((await firstLook(page)).slice(0, 2), ['You can save this course on this device, to use every lesson without a connection.', 'Save this course']);
+  await page.keyboard.press('Escape');
+  await openSettings(page);
+  await panelStatus(page, /^This course is not saved on this device\./);
+  // 70 MB of the runtime and 5 MB of lessons, to the nearest 10 MB.
+  await page.waitForFunction(() => /About 80 MB/.test(document.querySelector('#runtime-size').textContent));
+  assert.equal(await page.textContent('#runtime-save'), 'Save now');
+  await page.evaluate(() => { runtimeTest.courseSaveFails = true; });
+  await page.click('#runtime-save');
+  await panelStatus(page, /^The lessons could not be saved, so this course does not work without a connection yet\./);
+  assert.equal(await page.evaluate(() => runtimeTest.savedAfter), 'complete', 'the lessons come after the runtime');
+  assert.equal(await page.isHidden('#runtime-saved-icon'), true, 'no tick');
+  assert.notEqual(await page.getAttribute('#app-status-open', 'data-runtime-state'), 'saved');
+  assert.deepEqual([await page.textContent('#runtime-save'), await page.textContent('#runtime-size')], ['Save the lessons', 'About 5 MB.']);
+  await page.evaluate(() => { runtimeTest.courseSaveFails = false; });
+  await page.click('#runtime-save');
+  await panelStatus(page, /^Every lesson and Linux are saved on this device, and every file was checked\.$/);
+  assert.equal(await page.isVisible('#runtime-saved-icon'), true);
+  assert.equal(await page.isHidden('#runtime-save'), true);
+  assert.equal((await saves(page)).length, 1, 'the runtime was saved once');
+  await page.keyboard.press('Escape');
+  await page.click('#app-status-open');
+  await page.waitForFunction(() => /^This course is saved on this device\.$/.test(document.querySelector('#runtime-offline-status').textContent));
+  await page.click('#runtime-look');
+  await panelStatus(page, /^Every lesson and Linux are saved on this device\. You can use this course without a connection\.$/);
+  await page.waitForTimeout(800);
+  await page.click('#runtime-remove');
+  assert.match(await page.textContent('#runtime-remove-question'), /^Remove the saved lessons and runtime-demo v0\.0\.1 from this device\?.*download it again\.$/);
+  await page.evaluate(() => { runtimeTest.courseMissing = 5_000_000; });
+  await page.click('#runtime-confirm-remove');
+  await panelStatus(page, /^The saved course was removed\.$/);
+  assert.equal(await page.evaluate(() => runtimeTest.courseRemoves), 1);
+});
+
+test('one copy in Settings: a runtime saved before is said, and saving is off while the size of the lessons is not known', {skip}, async t => {
+  const page = await keepPage(t, {'test-whole': '1', 'fake-runtime-saved': 'complete', 'fake-keep-state': JSON.stringify({chosen: []})});
+  await openSettings(page);
+  await panelStatus(page, /^Linux is saved on this device, but the lessons are not\.$/);
+  assert.equal(await page.textContent('#runtime-save'), 'Save the lessons');
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => { runtimeTest.courseMissing = undefined; });
+  await openSettings(page);
+  await page.waitForFunction(() => document.querySelector('#runtime-retry').checkVisibility());
+  assert.equal(await page.isHidden('#runtime-save'), true);
+  assert.equal(await page.isHidden('#runtime-saved-icon'), true);
+});
+
+test('one copy in Settings: lessons can be saved with a runtime that another course saved', {skip}, async t => {
+  const page = await keepPage(t, {'test-whole': '1', 'fake-runtime-saved': 'complete', 'fake-keep-state': JSON.stringify({chosen: []})});
+  await openSettings(page);
+  await panelStatus(page, /^Linux is saved on this device, but the lessons are not\.$/);
+  await page.click('#runtime-save');
+  await panelStatus(page, /^Every lesson and Linux are saved on this device, and every file was checked\.$/);
+  // course-copy.mjs saves lessons only with this note.
+  assert.match(await page.evaluate(() => runtimeTest.savedNote), /"version":"v0\.0\.1"/);
+  assert.equal((await saves(page)).length, 0);
+});
+
 test('no offer when offline, under a warning, when everything is here, or when the course\'s size is unknown', {skip}, async t => {
   const offered = async (page, prepare = () => {}) => {
     await page.evaluate(prepare);

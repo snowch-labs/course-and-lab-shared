@@ -261,6 +261,67 @@ of a runtime release. These are not tested yet:
 - an add-on set downloaded over a real network, and real transfer sizes
   from Pages.
 
+## A course of small pages
+
+On 2026-12-24 the owner decided on a smaller way for a course whose lessons
+each have a page of their own. The lessons of such a course are about 1 MB in
+all. A background download, version folders on the site and a restart of every
+window are made for one large page with recordings, and would only give the
+learner questions about updates. A course uses either this section, or the
+sections from [Four identities](#four-identities) to
+[Worker upgrades and cleanup](#worker-upgrades-and-cleanup). What the learner is
+promised, [Keep as you go](#keep-as-you-go) and
+[One origin holds every course](#one-origin-holds-every-course) hold for both.
+
+The code is `course-files.mjs`, `course-copy.mjs` and `course-worker.js`, with
+`runtime-offline.mjs` for Settings.
+
+**The list.** The build writes `course-files.json` beside the first page: every
+file of the course with its size and SHA-256, and the runtime version that the
+course pins. The site keeps no older versions of the course.
+
+**Saving.** One button in Settings saves the lessons and the runtime together,
+with one size. The runtime is saved first, then the lessons. The page checks the size and
+SHA-256 of every file. It says that the course is saved only when the lessons
+and the runtime are both here in full. A save that stops keeps its files for
+the next try.
+
+**Reading.** The network comes first. A page on this device is used when the site
+does not answer within 8 seconds, or answers that it is down. A page that is not
+on this device has no such limit, so a slow connection still opens the course.
+After a silence the copy comes first for 30 seconds. A page that came from the
+saved copy gets its files from there. A page from the site gets its files from
+the site, until it has checked that its own files are those of the copy. So two
+versions never mix in one page. A file that the copy does not have, and a page
+that the site does not have, get the site's own answer. An address that ends in
+`/` is the page of that folder. When the browser's storage fails, the site
+answers as it would without a worker.
+
+**Keeping.** Without a saved copy, the pages and files that a visit loads are
+kept without a question. Only a file with the size and SHA-256 of the list is
+kept, so the sign-in page of a network never takes the place of a lesson. When the course changes, kept files that are no longer
+the course's own go at the next visit. A lesson that is not here gives a page
+that says so, says how to save the course, and links to the first page if that
+is here.
+
+**Updates.** A saved copy comes up to date by itself at a visit with a
+connection. There is no question and no restart. Only files that changed are
+fetched, into a new copy beside the old one. The old copy goes when the new one
+is complete and checked, and no open page reads it any more. An open lesson is never replaced. When the new
+version of the course pins a runtime that the learner has not saved, the saved
+lessons wait. A page that was opened before that change does not save the new
+lessons either, and asks for a reload. That runtime is large, so the learner is asked
+([A new runtime version](#a-new-runtime-version)), and until then the older lessons
+work with the runtime that is here. The older runtime goes only after both the
+new runtime and the new lessons are saved.
+
+**The worker.** It only reads the copy, and does the same for every version of
+the course, so a new worker takes over at once. The page writes the copy, one
+window at a time.
+
+**Names.** Each cache name starts with the app id and the course's path.
+Remove deletes those caches and the runtime's files, and no work.
+
 ## Four identities
 
 These can legitimately differ, and the interface must not conflate them

@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "874129ba4ecb91be49260b4feb8c24d57140bee6a049c0683f99b395b26539af",
+      "sha256": "c7ee5be2a5096738c3a89022c80e1951d2df575144664e7b642a33a045dda2e6",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -147,7 +147,7 @@
     "package.json": {
       "kind": "new",
       "source": null,
-      "sha256": "2f62c828f16777c5f75da2020ce49d4b05cb352cfc0b61e4404cf8d889169c39",
+      "sha256": "26fbde4273cb3ca74e272b8c1179453d088451835dfb7a650e6eacef57f8d966",
       "how": "Package metadata for @lab-platform/shell 0.1.0; no dependencies."
     },
     "presets/cuda-python-lab.mjs": {
@@ -240,6 +240,18 @@
       "sha256": "4027a5598aed84980fa7fa47263224014c3e076ee19aa047f3e6ff636ce68f11",
       "how": "NEW: defineShell() builds the per-section configuration from appId and appName; storageNames() lists every storage, cache, event and global name a configuration uses."
     },
+    "src/course-copy.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "70ff4bb48b2c1ae67aa616b46fdf13f2cee3fa6d1f12b050755224070b14b5ea",
+      "how": "NEW: saves, checks, updates and removes the lessons of a course of small pages."
+    },
+    "src/course-files.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "1dfcd117d3ddb4f386939fe73f56d974ce325d7d8b2243352946de101a4e849d",
+      "how": "NEW: the list of a course’s files with their SHA-256, for a course of small pages."
+    },
     "src/course-parts.css": {
       "kind": "new",
       "source": null,
@@ -251,6 +263,12 @@
       "source": null,
       "sha256": "639c93880ccd31b94b1d6d38ba849af22fa27b132d0a1723426c2849dbcef311",
       "how": "NEW: Start the course again in the Settings panel, with a question before and Undo after."
+    },
+    "src/course-worker.js": {
+      "kind": "new",
+      "source": null,
+      "sha256": "cfd3f0c5566880b45c1930c36e448f120006b3ec1f7537bdff3f421ec825d67e",
+      "how": "NEW: the service worker of a course of small pages; it only reads the saved copy."
     },
     "src/editor.css": {
       "kind": "new",
@@ -369,7 +387,7 @@
     "src/runtime-offline.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "02bbd6651050d7070656795b4f90128dacff5119b0e42073c63e74610bf78d23",
+      "sha256": "f92571d93092bb65981c7fb4402dc350d5689ef983eada33826dbe5142f13240",
       "how": "NEW: the pinned runtime’s section in App status: save through the frame with header progress, check, remove after a warning, source items beside Save, status warnings."
     },
     "src/runtime-recovery.css": {
@@ -444,6 +462,12 @@
       "sha256": "e4e0efcefeb6b821252e16afe6d2fcfa2cb7ba9ad706966780884267ad40e91a",
       "how": "NEW: configuration-isolation tests."
     },
+    "tests/course-copy.test.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "53424b1de603d0d93beb53cbc671f23b8ababf63eeb676043c4187468d4c0306",
+      "how": "NEW: a course of small pages with a real service worker and a server that refuses connections."
+    },
     "tests/course-reset.test.mjs": {
       "kind": "new",
       "source": null,
@@ -489,7 +513,7 @@
     "tests/fixtures/runtime/page.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "d2683ad55a5c138757878a01589ca9e420043ab26ba3fd66d88b667d3eab165d",
+      "sha256": "4202ad342358097a0a605dc2f673479ae06e4f412f64fe20ba8750343f18113f",
       "how": "NEW: test course wiring for the runtime frame."
     },
     "tests/fixtures/runtime/runtime-demo/v0.0.1/frame.html": {
@@ -579,7 +603,7 @@
     "tests/runtime-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "f6d75891d652d0c8e14108b4efa7f32d6806f24850b2681c0c757ed7863d3e9c",
+      "sha256": "b5b50573e61de392f8682cd78712d07c8794c206b3bb3011e0f6e1cf66366c13",
       "how": "NEW: browser journeys for a two-lesson course on a fake runtime frame."
     },
     "tests/runtime-frame.test.mjs": {
