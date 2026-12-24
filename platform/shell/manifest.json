@@ -147,7 +147,7 @@
     "package.json": {
       "kind": "new",
       "source": null,
-      "sha256": "2f62c828f16777c5f75da2020ce49d4b05cb352cfc0b61e4404cf8d889169c39",
+      "sha256": "26fbde4273cb3ca74e272b8c1179453d088451835dfb7a650e6eacef57f8d966",
       "how": "Package metadata for @lab-platform/shell 0.1.0; no dependencies."
     },
     "presets/cuda-python-lab.mjs": {
@@ -240,6 +240,18 @@
       "sha256": "4027a5598aed84980fa7fa47263224014c3e076ee19aa047f3e6ff636ce68f11",
       "how": "NEW: defineShell() builds the per-section configuration from appId and appName; storageNames() lists every storage, cache, event and global name a configuration uses."
     },
+    "src/course-copy.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "95c0438382de8b60ad951e79750a9afba3364b69ceb8cc6c0eb34322099dd1de",
+      "how": "NEW: saves, checks, updates and removes the lessons of a course of small pages."
+    },
+    "src/course-files.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "f0a0dae11d9732cd77512047b5f370cb4bd15f9489833bda05673c86fb4f5101",
+      "how": "NEW: the list of a course’s files with their SHA-256, for a course of small pages."
+    },
     "src/course-parts.css": {
       "kind": "new",
       "source": null,
@@ -251,6 +263,12 @@
       "source": null,
       "sha256": "639c93880ccd31b94b1d6d38ba849af22fa27b132d0a1723426c2849dbcef311",
       "how": "NEW: Start the course again in the Settings panel, with a question before and Undo after."
+    },
+    "src/course-worker.js": {
+      "kind": "new",
+      "source": null,
+      "sha256": "5bd8e97c83e1a4966c581892b3aea827b90f1e15c20ba46a8610ebab00d05205",
+      "how": "NEW: the service worker of a course of small pages; it only reads the saved copy."
     },
     "src/editor.css": {
       "kind": "new",
@@ -369,7 +387,7 @@
     "src/runtime-offline.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "02bbd6651050d7070656795b4f90128dacff5119b0e42073c63e74610bf78d23",
+      "sha256": "00080ab85934fc2581b9ae81554f228952c1efb420c7cb4fff931f74e29e39c1",
       "how": "NEW: the pinned runtime’s section in App status: save through the frame with header progress, check, remove after a warning, source items beside Save, status warnings."
     },
     "src/runtime-recovery.css": {
@@ -443,6 +461,12 @@
       "source": null,
       "sha256": "e4e0efcefeb6b821252e16afe6d2fcfa2cb7ba9ad706966780884267ad40e91a",
       "how": "NEW: configuration-isolation tests."
+    },
+    "tests/course-copy.test.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "12e9a5b88e7f248d8ad9486e42fef2aceeee3cdeaa57f89a6b7a219983173982",
+      "how": "NEW: a course of small pages with a real service worker and a server that refuses connections."
     },
     "tests/course-reset.test.mjs": {
       "kind": "new",
