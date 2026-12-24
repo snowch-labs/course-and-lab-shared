@@ -429,6 +429,17 @@ test('Manuals as a short reference: the calls of the lesson, all calls, a call w
     for (const control of await panel.locator('button, a, summary').all()) if (await control.isVisible()) assert.ok((await control.boundingBox()).height >= 44, 'targets are at least 44 px high');
     const box = await panel.boundingBox();
     assert.ok(box.x >= 0 && box.x + box.width <= width && await panel.evaluate(node => node.scrollWidth <= node.clientWidth), 'the panel fits');
+    await page.goto(server.url + '?manuals=calls&count=25#home');await page.waitForFunction(() => !document.querySelector('#app-status-open').disabled);await open.click();await panel.locator('[data-manuals-all]').click();
+    const inside = async () => { const box = await panel.boundingBox(), {height} = page.viewportSize(); return box.y >= 0 && box.y + box.height <= height; };
+    const long = await panel.boundingBox(), above = await open.boundingBox();
+    assert.ok(long.y >= above.y + above.height && long.y + long.height <= 780, 'a long reference stays below the header and inside the window');
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => { document.body.style.minHeight = '3000px'; scrollTo(0, 1500); document.querySelector('#manuals-open').click(); });
+    assert.ok(await inside(), 'it is in view when the header is not');
+    await page.keyboard.press('Escape');
+    await page.setViewportSize({width: 740, height: 300}); await page.evaluate(() => scrollTo(0, 0)); await open.click();
+    assert.ok(await inside(), 'it fits a phone on its side');
+    await page.keyboard.press('Escape'); await page.setViewportSize({width, height: 780});
     await page.screenshot({path: join(evidence, `manuals-calls-${width}-${theme}.png`)});
     // Another lesson starts with its own calls again. One without calls says so.
     await page.evaluate(() => { location.hash = '#three'; });

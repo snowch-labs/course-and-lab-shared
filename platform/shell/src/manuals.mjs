@@ -225,7 +225,11 @@ ${entry.docs ? `<p><a href="${escape(entry.docs)}" target="_blank" rel="noopener
   const fit = () => {
     if (!opened()) return;
     const anchor = button.getBoundingClientRect(), height = window.visualViewport?.height ?? innerHeight;
-    panel.style.top = Math.min(anchor.bottom + 8, Math.max(8, height - panel.offsetHeight - 8)) + 'px';
+    // The reference is long. It stays below the header where there is room, and scrolls inside.
+    // A lesson can open it from a button far down the page, where the header is out of view.
+    const below = book ? Math.max(0, anchor.bottom) : anchor.bottom;
+    if (book) panel.style.maxHeight = Math.min(height - 16, Math.max(320, height - below - 16)) + 'px';
+    panel.style.top = Math.min(below + 8, Math.max(8, height - panel.offsetHeight - 8)) + 'px';
     panel.style.left = Math.max(8, Math.min(anchor.right - panel.offsetWidth, innerWidth - panel.offsetWidth - 8)) + 'px';
   };
   const close = (restore = false) => {

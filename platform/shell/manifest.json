@@ -303,13 +303,13 @@
     "src/manuals.css": {
       "kind": "new",
       "source": null,
-      "sha256": "a89c2dcc6499c86ef2876afabba86d9cd73c65f3d516c15dd9ed07d982469e1c",
+      "sha256": "9ef35fc256e9dafe0eeef266ba05823c7429d58a4696680978c0e3cd9b16e79f",
       "how": "NEW COMPONENT (not an extraction): Manuals panel list styles."
     },
     "src/manuals.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "a32356624731b2beaafb55cd63ef86e70b2c3f44c7c5b5f23a8ed6f493098fcc",
+      "sha256": "d53d68de6560791da42405ced39f015578d405ab4f50e2253abf7705263c6462",
       "how": "NEW COMPONENT (not an extraction): the optional Manuals header control and nonmodal panel with the reference-entry model and validation."
     },
     "src/media-range.mjs": {
@@ -450,7 +450,7 @@
     "tests/browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "6aea261321621034721db056ea0a0fbfb261296be926b811cff64c80457b7304",
+      "sha256": "d8ce4b646bd04d4bceb66177edc7732f1f0e61afb3b41270ccff1088a62594ab",
       "how": "NEW: browser journeys on the demo with the preinstalled Playwright. Exercise preparation progress and an edited submission during installation."
     },
     "tests/code-runner.test.mjs": {
