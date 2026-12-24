@@ -289,7 +289,7 @@ and the binary is suspended if it no longer corresponds.
 | `inventory.json` | The inventory below. A course pins its SHA-256. |
 | `SHA256SUMS` | One row per Pages file and per source file. |
 | `<runtime>-<version>-offline.tar` | Runtime only and self-contained: the runtime files, every source file, the notices, build and relinking instructions, `inventory.json`, `SHA256SUMS` and `OFFLINE.md`. About 1.1 GB at RC.7 sizes. |
-| Every source file | Each source row of the inventory as its own download, byte for byte the same as its copy in the offline archive. |
+| Every source file | Each source row of the inventory as its own download, byte for byte the same as its copy in the offline archive. An archive may have files taken out (decision 55). |
 | Build and relinking instructions | Each supplement's README as a plain file, readable without unpacking. |
 
 The release page must be complete by itself. It attaches every source
@@ -310,6 +310,19 @@ LGPL code. The workflow attests every file before anything is public.
 3. The runtime repository source: the runtime repository at the release
    commit, as one archive. It holds the loader, the frame, the service
    worker, and the capture scripts and settings.
+
+**Source with files taken out.** A source archive may leave out files
+under the owner's rule
+[Source with files taken out](../licensing/decisions.md#source-with-files-taken-out)
+(decision 55). The name of such an archive ends in `-files-removed`
+before the extension. The archive holds `FILES-REMOVED.txt`, which names
+the original project's address and version, and each file that was taken
+out with the reason. The build of the release starts from this archive,
+not from the original, and gives the shipped bytes. A component whose
+licence asks for the full source, such as the GPL, LGPL, AGPL or MPL,
+never has such an archive as its source. `runtime-gpu` takes files out of
+two archives, GPGPU-Sim and Numba. Both have BSD licences, which do not
+ask for source.
 
 **Build inputs.** Every input whose code ends up in a shipped file is
 inside a source file on the release (decision 26), with the one
@@ -413,6 +426,10 @@ Rules:
 9. Every row is a plain file. A hard link in a build input becomes a
    separate copy on Pages and in the offline archive. Two rows may share
    a SHA-256 (decision 23).
+10. The source row of an archive with files taken out has the field
+    `removed`: the file name of the list. The list is on the release as a
+    source row of its own, too. No component with a licence that asks for
+    the full source names such a row (decision 55).
 
 ### Snapshot
 
@@ -1311,7 +1328,7 @@ right is for the licensing review.
 
 | Who | Checks |
 | --- | --- |
-| `<runtime>` publish | Inventory rules, licence completeness, offline archive equals the standalone files, every file attested before publication, anonymous downloads byte for byte |
+| `<runtime>` publish | Inventory rules, licence completeness, no listed file in an archive with files taken out, offline archive equals the standalone files, every file attested before publication, anonymous downloads byte for byte |
 | `<runtime>` Pages deploy | Every source file of every hosted version anonymously, every hosted version present, served bytes after deploy |
 | `<runtime>` weekly | Every source file of every hosted or retained version |
 | `<course>` | Steps 1 to 6 in section 5 |
@@ -2116,6 +2133,12 @@ On 2026-12-22 the owner decided, for `runtime-riscv`:
     SHA-256. The release workflow makes them again from source, compares,
     and stops before anything is attested or published if one differs.
     Decisions 34, 35, 39 and 40 then have nothing to act on.
+
+On 2026-12-23 the owner decided:
+
+55. A source archive may have files taken out, under the rule
+    [Source with files taken out](../licensing/decisions.md#source-with-files-taken-out).
+    The first use is `runtime-gpu`. In the other runtimes nothing changes.
 
 #### Open
 

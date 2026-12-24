@@ -265,6 +265,16 @@ licensing:
 The next independent licensing review of the runtime checks each of
 these. No review of them has happened yet.
 
+## Source with files taken out
+
+Decided by the owner on 2026-12-23. First use: `runtime-gpu`.
+
+> **Source with files taken out**
+> - A source archive may leave out files that we may not pass on, or don't want to.
+> - The archive lists every file that was taken out, with the reason and a link to the original project.
+> - The program we ship builds from the shortened source and gives exactly the same bytes.
+> - Every licence that asks for the full source still gets the full source.
+
 ## Source link placement
 
 **Decided by the owner on 2026-12-20,** after an independent licensing
