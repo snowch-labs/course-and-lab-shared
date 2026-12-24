@@ -934,6 +934,38 @@ Each reference entry has these fields:
 - `referenceEntry` and `referencesFor` validate entries; `defineShell` checks
   a reference map early.
 
+### A short reference of calls
+
+A course that teaches a language or a library explains single calls. Pass
+`reference` in place of `references`:
+
+```js
+mountManuals({appId, reference: {
+  calls: [{id: 'grid', group: 'Write and start a kernel', name: 'cuda.grid(1)',
+    what: 'Gives a thread its own number.', example: 'i = cuda.grid(1)', note: 'The first thread gets 0.',
+    first: 'lesson 1.2', manual: 'Numba', docs: 'https://…', words: 'index'}],
+  manuals: [{name: 'Numba', version: '0.68.1', docs: 'https://…'}],
+  lessons: {'own-place': ['grid']},                     // route: ids of its calls
+  limits: {title: 'What does not work here', items: ['…']},   // optional
+}});
+```
+
+- `group` is the heading that the call stands under. `first` comes after
+  "First used in". `manual` is the name of one of `manuals`.
+- `note`, `words` and `limits` are optional. `words` are more words that the
+  search should find. The other fields are required, and `callReference`
+  checks them.
+- A route in `lessons` opens with its own calls, and **All** shows every call.
+  A route that is not in `lessons`, such as the home page, always shows every
+  call.
+- Within a lesson the panel opens again as the learner left it.
+- From 21 calls on (`SEARCH_FROM`) the panel has a search. It looks through
+  all calls, whichever button was pressed. The search does not take the focus
+  when the panel opens, so a phone opens no keyboard.
+- A lesson that has a button of its own for the panel can click `#manuals-open`.
+  The panel stays in view, also when the header is not.
+- When nothing is found, the panel links to the official manuals.
+
 Verification list for Manuals (all automated, see below): absent without
 references; book icon, label, accessible name and header order; keyboard open
 with Enter, Escape and Close return focus to the control; nonmodal; lab marker
@@ -941,7 +973,9 @@ with the exact unimplemented options; documentation link opens in a new tab;
 the terminal receives the exact command; content changes with the route; empty
 state; an open panel closes on a route change; copyable text and clipboard
 without a terminal; 360 px and desktop in light and dark themes with the panel
-inside the viewport and 44 px targets.
+inside the viewport and 44 px targets; the short reference with the calls of the
+lesson, all calls, an example, the search and its empty result, inside windows
+from 256 to 780 px high, and the focus in view going backwards.
 
 ## Tests
 

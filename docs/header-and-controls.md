@@ -505,6 +505,11 @@ lspci --help
 - **Short reference.** The panel may also explain single calls or commands in
   the course's own words, each with a link to its page in the official manual
   ([the four steps](course-design-guide.md#teach-learners-to-use-the-manual)).
+  It opens with the calls of the lesson, and **All** shows every
+  call. Each
+  call has an example, and says where the course uses it first. A list of more
+  than 20 calls has a search through all of them. When the search finds
+  nothing, the panel links to the official manuals.
 - **Lab implementation.** When the lab supplies its own version of a tool
   rather than the real one, the entry must say so and list every option it
   does not implement. An empty list is allowed and is shown as "Every option

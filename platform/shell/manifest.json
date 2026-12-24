@@ -45,13 +45,13 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "8fbbaee6b0d072ea9e4e6bd6659533d3f0d5ebf1cd287d6465cfeef237f175c9",
+      "sha256": "cbc177bff7b9637e12fae8e4817e1e3be1dec0262228722aaf836946afeb4071",
       "how": "Component README."
     },
     "demo/app.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "c164562b66ebcf03869e077fd98a9052822101a954b2397de1a569066368cfdb",
+      "sha256": "73ff788d2a106e4609eda6270de9e9860881c393ee1ccbb72ab762ff7092eddc",
       "how": "NEW: demo course: three hash-routed lessons sharing one environment, and the Manuals control."
     },
     "demo/build.mjs": {
@@ -237,7 +237,7 @@
     "src/config.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "4027a5598aed84980fa7fa47263224014c3e076ee19aa047f3e6ff636ce68f11",
+      "sha256": "587a43985c704721c02bd82e1a5040051584c6e69fb99fadef51389f96b4e75c",
       "how": "NEW: defineShell() builds the per-section configuration from appId and appName; storageNames() lists every storage, cache, event and global name a configuration uses."
     },
     "src/course-copy.mjs": {
@@ -303,13 +303,13 @@
     "src/manuals.css": {
       "kind": "new",
       "source": null,
-      "sha256": "f8435224b6a99b179470ae56c09a5c1845adede49349ef31d7c0b95ea9a729a1",
+      "sha256": "6b291271b391fa0e010001a205c32120cf792111740f19702cc5bbf6aaaa5424",
       "how": "NEW COMPONENT (not an extraction): Manuals panel list styles."
     },
     "src/manuals.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "475c2bb2958bc497361049f9751c6748b3a45139bdc337e14aea02163fba4a88",
+      "sha256": "4b5e9786dd989b9bc8b7383e9957b600f6bc0dbb9e1ca8ae9abdd8e55a9b0021",
       "how": "NEW COMPONENT (not an extraction): the optional Manuals header control and nonmodal panel with the reference-entry model and validation."
     },
     "src/media-range.mjs": {
@@ -450,7 +450,7 @@
     "tests/browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "273060c2eaec5e7d514399d4c16d8b5d39c7b4483cb78a1ce1e21d935ed55737",
+      "sha256": "e6161dd39f3232f253c2eb6341c5e1125afa48986fd4752e26b69a37227165e4",
       "how": "NEW: browser journeys on the demo with the preinstalled Playwright. Exercise preparation progress and an edited submission during installation."
     },
     "tests/code-runner.test.mjs": {
@@ -582,7 +582,7 @@
     "tests/manuals.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "7412fd0fdf14d5cd4e2c14601133bfbc91240e172eef97f64921b53e3c5e98a3",
+      "sha256": "545ea566cc41710af07e4c092467ace7b7da9b0393fee526d692186d6ab374fb",
       "how": "NEW: Manuals reference model and validation."
     },
     "tests/program-input-browser.test.mjs": {
