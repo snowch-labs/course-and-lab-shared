@@ -120,11 +120,19 @@ idea allows, so that the learner spends their effort on that one idea.
   without "and". If the sentence needs "and" to join two ideas that the
   learner could understand separately, split the lesson. Do not split an
   idea whose parts only make sense together.
-- **Begin from the gap the previous lesson left.** Open by naming the
-  limitation or question the learner has just met, then introduce the one
-  new idea that resolves it. For example: "The previous lesson left
-  `out[2]` unwritten when the launch ran out of threads. A loop removes
-  that limit." Use the next lesson for the next gap.
+- **Begin from one question.** Order the lessons so that each one answers
+  a question that the lessons before it left open. Open by stating the
+  question itself, then introduce the one new idea that answers it. For
+  example: "This launch has fewer threads than the array has places, so
+  some places stay empty. A loop fills them." Use the next lesson for the
+  next question.
+- **A lesson explains what it needs in its own words.** It does not send
+  the learner back to an earlier lesson to understand the page they are
+  on, as in "In Lesson 4.5 a function changed only its own copy". Leave
+  out what the page does not need, and say again in a few plain words what
+  it does need. Three things may name another lesson: a hint for a learner
+  who is stuck, a chapter task that says where to look, and a line that
+  says which later lesson explains more.
 - **Bring in vocabulary when the current task needs it.** Define a term in
   the lesson whose experiment needs it, not earlier in case it is useful
   later. For example, introduce blocks when a thread has to locate its
@@ -207,9 +215,9 @@ lessons in `src/course.mjs` each add one idea to the same small program.
 4. *Grid-stride loops*: one loop lets a single launch cover any array
    length.
 
-Each lesson opens from the gap the previous one left. For example, the
-grid-stride lesson begins with the element the previous lesson left
-unwritten. It also says that later lessons return to the simpler
+Each lesson answers a question that the one before left open. For example,
+the grid-stride lesson begins with an array that has more places than the
+launch has threads. It also says that later lessons return to the simpler
 one-element form "so each new idea stands alone". Terms arrive with the
 task that needs them: blocks when a thread must locate its element, and
 warps only in later lessons that compare memory accesses. Each lesson's
