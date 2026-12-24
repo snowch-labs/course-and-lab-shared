@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Later steps and other parts · Style demo</title>
+<link rel="stylesheet" href="../../src/course-parts.css">
+<link rel="stylesheet" href="course.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="index.html"><span aria-hidden="true">SD</span> <span>Style demo</span></a>
+</header>
+<main id="main" tabindex="-1">
+<h1>Later steps and other parts</h1>
+<p>Each block shows one moment of a lesson. The buttons do nothing here.</p>
+<h2>After the run, with both answers</h2>
+<div class="lesson-form is-steps" data-form>
+<div class="steps-bench"></div>
+<ol class="steps">
+<li class="step is-done"><h2 class="step-title"><button type="button" aria-expanded="false"><span class="visually-hidden">Step 1 of 4: </span><span class="step-name">Read the program and guess</span><span class="step-result">Your guess: B</span></button></h2>
+</li>
+<li class="step is-done"><h2 class="step-title"><button type="button" aria-expanded="false"><span class="visually-hidden">Step 2 of 4: </span><span class="step-name">Run the program</span><span class="step-result">It ended with: Second</span></button></h2>
+</li>
+<li class="step"><h2 class="step-title"><button type="button" aria-expanded="true" aria-current="step"><span class="visually-hidden">Step 3 of 4: </span><span class="step-name">What happened</span><span class="step-result"></span></button></h2>
+<div class="step-body">
+<div class="lesson-explain"><div class="lesson-feedback is-wrong"><strong>You chose B.</strong> Each <code>\n</code> ends a line, so Output has two lines.</div>
+<div class="lesson-feedback"><strong>You chose A.</strong> Yes. Each <code>\n</code> ends a line.</div>
+<pre class="code-block"><code>printf("First\n");</code></pre>
+<p>Line 5 prints the text between the quotation marks. The <code>\n</code> at its end starts a new line.</p>
+<p class="takeaway"><strong>Remember:</strong> a line of output ends only where the text has <code>\n</code>.</p></div>
+<details class="lesson-try"><summary>Try a change (optional)</summary><p>Take the first <code>\n</code> out, and run the program again.</p></details>
+<details class="step-more" open><summary>Show the program and Output again</summary><p class="small">On a wide screen both stay on the left.</p></details>
+<p class="step-next"><button type="button" class="primary">Next: fix a program</button></p>
+</div></li>
+<li class="step"><h2 class="step-title"><button type="button" aria-expanded="false"><span class="visually-hidden">Step 4 of 4: </span><span class="step-name">Fix a program and check it</span><span class="step-result"></span></button></h2>
+</li>
+</ol>
+</div>
+<h2>A wrong try at the fix</h2>
+<div class="lesson-form is-steps" data-form>
+<div class="steps-bench"></div>
+<ol class="steps">
+<li class="step is-done"><h2 class="step-title"><button type="button" aria-expanded="false"><span class="visually-hidden">Step 1 of 4: </span><span class="step-name">Read the program and guess</span><span class="step-result">Your guess: B</span></button></h2>
+</li>
+<li class="step is-done"><h2 class="step-title"><button type="button" aria-expanded="false"><span class="visually-hidden">Step 2 of 4: </span><span class="step-name">Run the program</span><span class="step-result">It ended with: Second</span></button></h2>
+</li>
+<li class="step is-done"><h2 class="step-title"><button type="button" aria-expanded="false"><span class="visually-hidden">Step 3 of 4: </span><span class="step-name">What happened</span><span class="step-result">The answer was A</span></button></h2>
+</li>
+<li class="step"><h2 class="step-title"><button type="button" aria-expanded="true" aria-current="step"><span class="visually-hidden">Step 4 of 4: </span><span class="step-name">Fix a program and check it</span><span class="step-result"></span></button></h2>
+<div class="step-body">
+<div class="lesson-fix"><p>This program builds, but two of its words stand on one line. It has one fault. Make it print the wanted output.</p>
+<div class="wanted-output"><p>Wanted output</p><pre>Ready
+Set
+Go</pre></div>
+<p>Change <code>main.c</code> and then choose Build and check.</p></div>
+<div class="step-slot" data-bench><div class="lesson-card lesson-code">
+<div class="bar"><label for="code-c">main.c</label></div>
+<div class="editor"><pre class="numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</pre><textarea id="code-c" rows="8" spellcheck="false" autocapitalize="off" autocomplete="off">#include &lt;stdio.h&gt;
+
+int main(void) {
+    printf(&quot;Ready\n&quot;);
+    printf(&quot;Set&quot;);
+    printf(&quot;Go\n&quot;);
+    return 0;
+}</textarea></div>
+<p class="edit-note">Your changes are kept in this browser.</p>
+</div>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary">Build and check</button><a class="source-link" href="#source-and-licences">Source and licences</a></div>
+<h3>Output</h3>
+<pre class="output" tabindex="0" data-empty="Output appears here after a run.">Ready
+SetGo</pre>
+</div></div>
+<div class="lesson-feedback is-wrong"><strong>Not yet.</strong> <code>Set</code> and <code>Go</code> are on one line. Which line should end after <code>Set</code>?</div>
+<p><button type="button" class="lesson-quiet">Start this step again</button></p>
+</div></li>
+</ol>
+</div>
+<h2>A program that does not build</h2>
+<div class="lesson-problem"><p><strong>The program does not build.</strong> Line 5 has no semicolon at its end.</p>
+<pre>main.c:5:22: error: expected ';' before 'printf'</pre></div>
+<h2>A guess that the learner types</h2>
+<label class="lesson-guess">What number will the program print? <input type="text" inputmode="numeric" autocomplete="off"></label>
+<h2>A task, without steps</h2>
+<div class="lesson-form">
+<div class="lesson-card lesson-code">
+<div class="bar"><label for="code-d">main.c</label></div>
+<div class="editor"><div class="marker is-look"></div><div class="marker"></div><div class="marker is-error"></div><pre class="numbers" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</pre><textarea id="code-d" rows="8" spellcheck="false" autocapitalize="off" autocomplete="off">#include &lt;stdio.h&gt;
+
+int main(void) {
+    // Print two messages, in order.
+    printf(&quot;First\n&quot;);
+    printf(&quot;Second\n&quot;);
+    return 0;
+}</textarea></div>
+<p class="edit-note">Your changes are kept in this browser.</p>
+</div>
+<div class="lesson-card lesson-run">
+<div class="controls"><button type="button" class="primary">Build and check</button><a class="source-link" href="#source-and-licences">Source and licences</a></div>
+<h3>Output</h3>
+<pre class="output is-stale" tabindex="0" data-empty="Output appears here after a run.">First
+Second</pre>
+</div>
+<div class="lesson-done"><p><strong>Done.</strong> Output matches the task.</p><a class="button primary" href="lesson.html">Next: 2.1</a></div>
+</div>
+<h2>A table</h2>
+<div class="table-box"><table><caption>What each mark prints</caption><thead><tr><th scope="col">In the text</th><th scope="col">In Output</th></tr></thead><tbody><tr><th scope="row"><code>\n</code></th><td>The end of a line</td></tr><tr><th scope="row"><code>%%</code></th><td>One percent sign</td></tr></tbody></table></div>
+<h2>A part that only this course has</h2>
+<ul class="tally"><li>First <strong>1</strong></li><li>Second <strong>1</strong></li></ul>
+</main>
+<footer>
+<details class="source-details" id="source-and-licences"><summary><h2>Source and licences</h2></summary>
+<section tabindex="-1" aria-label="Source and licences">
+<p>This page is a demo of the shared style. It runs no program, so nothing here needs a source link.</p>
+<div class="source-links"><a href="../../README.md">About the shell</a> <a href="../../../../LICENSE">MIT licence</a></div>
+<ul class="source-files"><li><code>course-parts.css</code> has the shared parts</li><li><code>course.css</code> has the accent and one part of this course</li></ul>
+</section></details>
+</footer>
+<script type="module" src="demo.mjs"></script>
+</body>
+</html>

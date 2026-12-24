@@ -1,0 +1,7 @@
+/* What a course's own sheet holds: its accent, and the parts that it alone has. */
+:root{--accent:#1f5a96;--on-accent:#ffffff}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--accent:#9cc8ff;--on-accent:#0b1a2b}}
+:root[data-theme=dark]{--accent:#9cc8ff;--on-accent:#0b1a2b}
+.tally{display:flex;flex-wrap:wrap;gap:var(--gap-s);list-style:none;padding:0}
+.tally li{border:1px solid var(--soft);border-radius:var(--round-s);background:var(--paper);padding:.4rem .8rem}
+.tally strong{font-family:var(--mono);color:var(--accent)}

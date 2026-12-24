@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "63c7c7fb801e2627273551e82f822a51c1dfc59769a7f1df67a9c69566989392",
+      "sha256": "8981eee20bf59256564e8b84fcacd910b569a710120a132acdf00e10ba9e1bfa",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -59,6 +59,42 @@
       "source": null,
       "sha256": "6bf6b89bb98c47dad035ecc8a1cdac11be28c4b7145d70108c2b80ceebd45bca",
       "how": "NEW: builds the demo as a release."
+    },
+    "demo/course/chapter.html": {
+      "kind": "new",
+      "source": null,
+      "sha256": "5878119d498ccd00e8ad2475e6974b88ae83c2b28382fcf8a2288eea6959be40",
+      "how": "NEW: demo of a chapter page."
+    },
+    "demo/course/course.css": {
+      "kind": "new",
+      "source": null,
+      "sha256": "294a14b035af3d21e44b8c9edfa7551921f23356aa54bf05484ba9cd9c6d4063",
+      "how": "NEW: an example of a course's own sheet."
+    },
+    "demo/course/demo.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "7e22d49b8cd9f92ce87ab948225dd739af57daf9537bf783ec23a27db45e09c6",
+      "how": "NEW: puts the program beside the steps on a wide screen."
+    },
+    "demo/course/index.html": {
+      "kind": "new",
+      "source": null,
+      "sha256": "0ad9d08452ecc0fbd8226a35779df68f3467ec7373ec03aceb49f7338bc5556d",
+      "how": "NEW: demo of the home page."
+    },
+    "demo/course/lesson.html": {
+      "kind": "new",
+      "source": null,
+      "sha256": "67004f1886ebbde13452808005c515af92ce55d39093f03a0efc51bc63292d4e",
+      "how": "NEW: demo of a lesson at its first step."
+    },
+    "demo/course/parts.html": {
+      "kind": "new",
+      "source": null,
+      "sha256": "901a8e6d7c994455a30edd0bb64c58a9b81f323e5b172ad154f61316588b4a65",
+      "how": "NEW: demo of the later steps and the other parts."
     },
     "demo/demo-runtime.json": {
       "kind": "new",
@@ -119,6 +155,12 @@
       "source": null,
       "sha256": "70269d18404518b6f012258cd8729461f1983d67c63a8ec508da609894e4c64a",
       "how": "NEW: the configuration that reproduces cuda-python-lab: its names, keys, global, introduction version, embedded test, CUDA text and snapshot exclusions."
+    },
+    "scripts/course-style.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "b4bcf49a8cb20c7281499d8ef34e57cb33446cd3102fe04ea1ebac7ce2f5edc1",
+      "how": "NEW: checks that a course keeps the shared style."
     },
     "scripts/manifest.mjs": {
       "kind": "new",
@@ -197,6 +239,12 @@
       "source": null,
       "sha256": "4027a5598aed84980fa7fa47263224014c3e076ee19aa047f3e6ff636ce68f11",
       "how": "NEW: defineShell() builds the per-section configuration from appId and appName; storageNames() lists every storage, cache, event and global name a configuration uses."
+    },
+    "src/course-parts.css": {
+      "kind": "new",
+      "source": null,
+      "sha256": "a063b4b21c2242e5a84a3ccade90ef0a9874681dbfd97d4dce64fbc63ff0b6c1",
+      "how": "NEW: the parts that every course has: colours, type, page frame, home page, chapter page and the four lesson steps. First written from the style sheets of the C and RISC-V courses."
     },
     "src/course-reset.mjs": {
       "kind": "new",
@@ -401,6 +449,12 @@
       "source": null,
       "sha256": "3e224e83a01ff9c6dc848dcd91d52ab814961a1f957075d94d40f3a9087d4389",
       "how": "NEW: browser journeys for Start the course again, on the runtime fixture."
+    },
+    "tests/course-style.test.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "4bddc4d7bf7dfd97cb6eb0ff31ee9374655a301b92eb8f74a8be934e13f5ac8c",
+      "how": "NEW: tests of the shared style, its demo pages and its check."
     },
     "tests/fixtures/runtime-real/index.html": {
       "kind": "new",
