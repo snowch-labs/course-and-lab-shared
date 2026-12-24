@@ -144,6 +144,8 @@ test('every part fits and can be tapped, from 320 px to a wide screen, light and
         }).map(node => node.textContent.trim().slice(0, 30));
         return {wide, small};
       });
+      // No button stands against the box above or below it.
+      assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.bar')].filter(bar => bar.checkVisibility() && bar.nextElementSibling).map(bar => Math.round(bar.nextElementSibling.getBoundingClientRect().top - bar.getBoundingClientRect().bottom)).filter(gap => gap < 6)), [], `${name} at ${width} px: a button touches the editor`);
       assert.deepEqual({...found, problems}, {wide: found.wide > 0 ? 0 : found.wide, small: [], problems: []}, `${name} at ${width} px, ${colorScheme}`);
       if (process.env.SHELL_EVIDENCE) {
         mkdirSync(process.env.SHELL_EVIDENCE, {recursive: true});

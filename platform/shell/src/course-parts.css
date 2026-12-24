@@ -137,7 +137,7 @@ a.button{display:inline-flex;align-items:center;justify-content:center;font-weig
 /* A program, its line numbers and the result. The code shrinks from 16px so that 36
    characters fit a narrow screen. A course with shorter lines sets --code-fit in
    its own sheet, to (its longest line + 3) x 0.605. 33 characters give 21.7. */
-.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;min-height:44px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;min-height:44px;margin-bottom:.5rem}
 .bar :where(button){max-width:100%}
 .bar label{font:.95rem var(--mono);color:var(--muted)}
 .lesson-code{container-type:inline-size;position:relative;scroll-margin-top:.5rem}
