@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "8981eee20bf59256564e8b84fcacd910b569a710120a132acdf00e10ba9e1bfa",
+      "sha256": "03dfa505a7e25342d11b62d26f6725faceb4f8aafb38bea886c47dfc617d7e44",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -243,7 +243,7 @@
     "src/course-parts.css": {
       "kind": "new",
       "source": null,
-      "sha256": "a063b4b21c2242e5a84a3ccade90ef0a9874681dbfd97d4dce64fbc63ff0b6c1",
+      "sha256": "9f32702579e2d2415b69393032c60144a27701f2c4a44fac67dc12aa64c32662",
       "how": "NEW: the parts that every course has: colours, type, page frame, home page, chapter page and the four lesson steps. First written from the style sheets of the C and RISC-V courses."
     },
     "src/course-reset.mjs": {

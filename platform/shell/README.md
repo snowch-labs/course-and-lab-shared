@@ -72,6 +72,10 @@ part looks as it does. A course's own sheet holds two things:
 .registers{border:1px solid var(--soft);background:var(--paper)}
 ```
 
+The code shrinks so that a line of 36 characters fits a narrow phone. A course with
+shorter lines sets `--code-fit` on `:root` in its own sheet, so that its code stays
+larger. The value is (its longest line + 3) x 0.605.
+
 `--line` is for the edge of a control, and `--soft` for a card or a rule between
 rows. If a part needs a colour that is not there, add it to the shared sheet.
 
