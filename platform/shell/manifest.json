@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "c7ee5be2a5096738c3a89022c80e1951d2df575144664e7b642a33a045dda2e6",
+      "sha256": "8fbbaee6b0d072ea9e4e6bd6659533d3f0d5ebf1cd287d6465cfeef237f175c9",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -147,7 +147,7 @@
     "package.json": {
       "kind": "new",
       "source": null,
-      "sha256": "26fbde4273cb3ca74e272b8c1179453d088451835dfb7a650e6eacef57f8d966",
+      "sha256": "ca6a521fe0d410a349d188dc5aa71f7567ba5994309983c9277747387b4fd92f",
       "how": "Package metadata for @lab-platform/shell 0.1.0; no dependencies."
     },
     "presets/cuda-python-lab.mjs": {
@@ -171,7 +171,7 @@
     "src/app-status.css": {
       "kind": "extracted",
       "source": "src/app-status.css",
-      "sha256": "0ee5b41cf19ca8245f74d9e8eb1354b770695551e92c7fd5c9c7bb857bc230c3",
+      "sha256": "35c4db36257cd2f9cb58b9da6f05cf4acfec974f70f8b8549d12edaa6039e644",
       "sourceSha256": "f7cb1f9dc5b33bda9f4cdb48464fb3d23921838cfe9a3f79a0f03b63d2925386",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -441,6 +441,12 @@
       "sha256": "cf6973d6af68a3415575bb6c8c6ec33a039184a902806f213850f2506933b3bf",
       "how": "Shared command history, editing, completion UI and expanded terminal."
     },
+    "src/work-file.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "51b2762ca7064c27a3a4b79161cb37e55f048b444ea513547dd8923e444a17d4",
+      "how": "NEW: Export work and Import work in the Settings panel, with a question before other work is replaced."
+    },
     "tests/browser.test.mjs": {
       "kind": "new",
       "source": null,
@@ -623,6 +629,12 @@
       "source": null,
       "sha256": "b66ea8738426bfbf0e49dc31f624bb44368d4bc018994679673ba9f917e81924",
       "how": "NEW: the Settings control and its panel on the runtime fixture: theme choices and what they store, badge and name, a course row, unmigrated courses, widths, and the runner panel focus."
+    },
+    "tests/work-file.test.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "9865636e11ec4c1dc8003cceb01dd347a6adebd02cffcc0f7bb4b939e00ebeac",
+      "how": "NEW: browser journeys for Export work and Import work, on the runtime fixture."
     }
   }
 }

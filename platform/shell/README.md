@@ -23,6 +23,7 @@ Designs:
 | `src/code-runner.mjs` | The environment manager |
 | `src/settings-choice.mjs`, `src/slow-build-offer.mjs` | A course's own choice in Settings, and the offer to switch after slow builds |
 | `src/course-reset.mjs` | Start the course again: clears the learner's work in one course, with Undo |
+| `src/work-file.mjs` | Export work and Import work: the learner's work in one course to a file, and back |
 | `src/code-runner-host.mjs` | Header control, runner panel, first-start introduction, recovery wiring |
 | `src/code-runner-settings.mjs` | Idle choices, preference keys, formatting |
 | `src/runtime-recovery.mjs` | The recovery dialog |
