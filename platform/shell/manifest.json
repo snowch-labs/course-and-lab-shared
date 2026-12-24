@@ -213,7 +213,7 @@
     "src/calculator.css": {
       "kind": "new",
       "source": null,
-      "sha256": "00319b7ac52de3aaaee2954b6571818c039222574161e1e7b6401fa64e212865",
+      "sha256": "07771622df9c626e591bdfdfc03a71c099d60c48a66b4bd0e117ac32c292f8a5",
       "how": "NEW: the calculator's look, on the colours of course-parts.css."
     },
     "src/calculator.mjs": {
