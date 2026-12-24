@@ -144,6 +144,8 @@ test('every part fits and can be tapped, from 320 px to a wide screen, light and
         }).map(node => node.textContent.trim().slice(0, 30));
         return {wide, small};
       });
+      // No button stands against the box above or below it.
+      assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.bar')].filter(bar => bar.checkVisibility() && bar.nextElementSibling).map(bar => Math.round(bar.nextElementSibling.getBoundingClientRect().top - bar.getBoundingClientRect().bottom)).filter(gap => gap < 6)), [], `${name} at ${width} px: a button touches the editor`);
       assert.deepEqual({...found, problems}, {wide: found.wide > 0 ? 0 : found.wide, small: [], problems: []}, `${name} at ${width} px, ${colorScheme}`);
       if (process.env.SHELL_EVIDENCE) {
         mkdirSync(process.env.SHELL_EVIDENCE, {recursive: true});
@@ -160,6 +162,14 @@ test('every part fits and can be tapped, from 320 px to a wide screen, light and
       });
       assert.deepEqual(found, {wide: 0, narrow: []}, `${name} at ${width} px, text at 200%`);
     }
+    // A phone can make text larger, and then a line is not 24px high. A mark stays at its line.
+    await page.goto(`http://127.0.0.1:${server.address().port}/demo/course/parts.html`);
+    for (const line of ['24px', '27.5px', '40px']) assert.deepEqual(await page.evaluate(line => {
+      const editor = document.querySelector('.editor:has(.marks)'), numbers = editor.querySelector('.numbers');
+      editor.style.lineHeight = line;
+      const {top, height} = numbers.getBoundingClientRect(), each = parseFloat(line);
+      return {lines: Math.round(height / each), marks: [...editor.querySelectorAll('.marker')].map(mark => { const box = mark.getBoundingClientRect(); return [(box.top - top) / each + 1, box.height / each].map(n => Math.round(n * 100) / 100); })};
+    }, line), {lines: 8, marks: [[4, 1], [5, 1], [6, 1]]}, `marks with lines of ${line} at ${width} px`);
     // One part is open, and its rows lead to chapter pages, never to a lesson.
     await page.goto(`http://127.0.0.1:${server.address().port}/demo/course/index.html`);
     assert.deepEqual(await page.$$eval('.home-part', parts => parts.map(part => part.open)), [true, false, false]);
