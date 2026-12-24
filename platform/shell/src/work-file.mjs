@@ -153,12 +153,12 @@ export function mountWorkFile({appId, name, isWork, count = keys => keys.length,
     let here;
     try { here = new Map(work()); } catch { return say(text.importFailed); }
     const both = [], more = [], joined = [];
-    for (const [key, value] of entries) {
+    try { for (const [key, value] of entries) {
       const mine = here.get(key);
       if (mine === undefined) { more.push([key, value]); continue; }
       const all = mine === value ? mine : merge(key, mine, value);
       if (typeof all !== 'string') both.push([key, value]); else if (all !== mine) joined.push([key, all]);
-    }
+    } } catch { return say(text.importFailed); }
     if (!both.length && !more.length && !joined.length) return say(text.same);
     if (!both.length) return write([...more, ...joined], here);
     const keys = list => count(list.map(([key]) => key));

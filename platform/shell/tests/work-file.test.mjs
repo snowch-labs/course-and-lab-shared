@@ -62,7 +62,7 @@ const mount = page => page.evaluate(async () => {
   const {mountWorkFile} = await import('./work-file.mjs');
   mountWorkFile({appId: 'runtime-test', name: 'Runtime test', isWork: (key, value) => key.startsWith('runtime-test:lesson:') && value !== 'again',
     count: keys => new Set(keys.map(key => key.replace(/:plain$/, ''))).size, workKept: () => window.kept,
-    merge: (key, here, inFile) => key.endsWith(':own') ? [...new Set([...here.split(' '), ...inFile.split(' ')])].join(' ') : null});
+    merge: (key, here, inFile) => inFile === 'throw' ? null.x : key.endsWith(':own') ? [...new Set([...here.split(' '), ...inFile.split(' ')])].join(' ') : null});
 });
 const start = async (t, options, storage = WORK) => {
   const page = await open(t, options, storage), url = await serve(t);
@@ -123,8 +123,10 @@ test('an entry that can hold both keeps both, without a question', {skip, timeou
   await saysNote(page, 'already here');
   await Promise.all([page.waitForEvent('load'), give(page, file({[own]: 'two three'}))]);
   assert.equal(await stored(page, own), 'one two three');
-  // Beside a question it comes in with either answer.
   await mount(page); await settings(page);
+  await give(page, file({[own]: 'throw'}));
+  await saysNote(page, 'could not be imported');
+  // Beside a question it comes in with either answer.
   await give(page, file({[own]: 'four', 'runtime-test:lesson:1.2': '{"code":"z"}'}));
   await page.waitForSelector('#work-file-here:visible');
   await Promise.all([page.waitForEvent('load'), page.click('#work-file-here')]);
