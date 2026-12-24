@@ -98,7 +98,7 @@ test('work that is here already is replaced only when the learner says so', {ski
   await give(page, other);
   await page.waitForSelector('#work-file-question:visible');
   assert.equal(await page.textContent('#work-file-question'),
-    'You have other work here in 1 lesson of this file. Which work do you want to keep there? The file’s work in 1 lesson more comes in either way.');
+    'Your work here and in the file is different in 1 lesson. Which do you want to keep? The file also has work in 1 lesson that you have not started here. It comes in either way.');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'work-file-here', 'the answer that loses nothing here has the focus');
   await page.click('#work-file-cancel');
   assert.equal(await stored(page, 'runtime-test:lesson:2.1'), null, 'Cancel changes nothing');

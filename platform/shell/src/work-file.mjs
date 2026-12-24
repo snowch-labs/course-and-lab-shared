@@ -20,10 +20,10 @@ export const defaultWorkFileText = {
   otherCourse: (name, other) => `This file has work from ${other}, not from ${name}. Nothing changed.`,
   same: 'The work in this file is already here. Nothing changed.',
   // both: lessons that have different work here and in the file; more: lessons that have work only in the file.
-  question: (both, more) => `You have other work here in ${lessons(both)} of this file. Which work do you want to keep there?` +
-    (more ? ` The file’s work in ${lessons(more)} more comes in either way.` : ''),
-  useFile: 'Work from the file',
-  keepHere: 'Work that is here',
+  question: (both, more) => `Your work here and in the file is different in ${lessons(both)}. Which do you want to keep?` +
+    (more ? ` The file also has work in ${lessons(more)} that you have not started here. It comes in either way.` : ''),
+  useFile: 'Work in the file',
+  keepHere: 'Work here',
   cancel: 'Cancel',
   importFailed: 'The work could not be imported. Your browser may be out of room. Nothing changed.',
   imported: count => `The work in ${lessons(count)} came in from the file.`,

@@ -49,7 +49,8 @@
 #runtime-set-list li,#runtime-other-list li { overflow-wrap:anywhere; margin-bottom:8px; }
 /* Start the course again, and what it did, where the learner lands. */
 #course-reset-note:empty,#course-reset .status-actions[hidden] { display:none; }
-#work-file { margin:0 0 12px; }
+/* It belongs to the words above it, so no line stands between them. */
+#app-status-dialog #work-file { margin:0; padding:0; border:0; }
 /* The focus frame of the line above does not touch it. */
 #runtime-name { padding-top:6px; }
 #work-file-note:empty,#work-file-actions[hidden],#work-file-confirmation[hidden] { display:none; }

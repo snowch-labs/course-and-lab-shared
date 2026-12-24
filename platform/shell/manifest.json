@@ -171,7 +171,7 @@
     "src/app-status.css": {
       "kind": "extracted",
       "source": "src/app-status.css",
-      "sha256": "35c4db36257cd2f9cb58b9da6f05cf4acfec974f70f8b8549d12edaa6039e644",
+      "sha256": "329f1f88be99d75822fbd18b725a23ada04ccc5922572b788ed4f1dbe6004de0",
       "sourceSha256": "f7cb1f9dc5b33bda9f4cdb48464fb3d23921838cfe9a3f79a0f03b63d2925386",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -444,7 +444,7 @@
     "src/work-file.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "51b2762ca7064c27a3a4b79161cb37e55f048b444ea513547dd8923e444a17d4",
+      "sha256": "70a034d3f073816d750c0d8f970e930e97776f869b5ad45319e2ab1f25a31834",
       "how": "NEW: Export work and Import work in the Settings panel, with a question before other work is replaced."
     },
     "tests/browser.test.mjs": {
@@ -633,7 +633,7 @@
     "tests/work-file.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "9865636e11ec4c1dc8003cceb01dd347a6adebd02cffcc0f7bb4b939e00ebeac",
+      "sha256": "0ff09cb30f0af4dd78e7cd262d2fe1a598e6fe8ff9c0deefb2efba2096570ca3",
       "how": "NEW: browser journeys for Export work and Import work, on the runtime fixture."
     }
   }
