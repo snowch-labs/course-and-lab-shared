@@ -43,7 +43,7 @@ The class names are the interface. Each is one part, and the sheet lists them al
 | Home | `home-main`, `home-facts`, `home-next`, `home-meter`, `home-part`, `home-rows` with `n`, `what` and `state` in each row, `home-planned`, `home-label`, `home-small` |
 | Chapter | `lessons` with, in each row, `tick`, `n`, `what`, `name`, `objective`, `state` |
 | Lesson | `lesson-form is-steps`, `steps`, `step`, `step-title`, `step-body` and the other step names, which both courses use already |
-| Parts of a lesson | `lesson-question`, `lesson-choices`, `lesson-choice`, `lesson-letter`, `lesson-out`, `lesson-feedback`, `lesson-problem`, `wanted-output`, `editor`, `numbers`, `code-block`, `output`, `takeaway`, `lesson-done` |
+| Parts of a lesson | `lesson-question`, `lesson-choices`, `lesson-choice`, `lesson-letter`, `lesson-out`, `lesson-feedback`, `lesson-problem`, `wanted-output`, `editor`, `numbers`, `code-block`, `output`, `takeaway`, `whole-program` with `whole-label`, `lesson-done` |
 
 C Foundry's `pilot-` names go. Its scripts find some parts by class, so a name and
 the script that uses it change together.
