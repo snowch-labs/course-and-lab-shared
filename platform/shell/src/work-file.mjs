@@ -23,7 +23,7 @@ export const defaultWorkFileText = {
   same: 'The work in this file is already here. Nothing changed.',
   // both: lessons that have different work here and in the file; more: lessons that have work only in the file.
   question: (both, more) => `Your work here and in the file is different in ${lessons(both)}. Which do you want to keep?` +
-    ' The other version is then lost.' + (more ? ` The file also has work in ${lessons(more)} that you have not started here. It comes in either way.` : ''),
+    ` If you use the work in the file, your work here in ${both === 1 ? 'that lesson' : 'those lessons'} is lost.` + (more ? ` The file also has work in ${lessons(more)} that you have not started here. It comes in either way.` : ''),
   useFile: 'Use the work in the file',
   keepHere: 'Keep the work here',
   // Another tab saved work while the question was open.

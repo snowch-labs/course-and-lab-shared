@@ -154,6 +154,8 @@ for (const name of (process.env.BROWSERS ?? 'chromium').split(',')) {
     if (!context) return;
     const site = await serve(t);
     site.files = (await course(1)).files;
+    // The list does not load at first. A visit is kept all the same.
+    site.fail.set('course-files.json', 2);
     const page = await context.newPage();
     await page.goto(site.url + 'chapters/one/lesson-1/');
     await ready(page);
