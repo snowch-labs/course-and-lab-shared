@@ -58,9 +58,10 @@ const settings = async page => { await page.click('#app-status-open'); await pag
 const stored = (page, key) => page.evaluate(key => localStorage.getItem(key), key);
 const note = page => page.textContent('#work-file-note');
 const mount = page => page.evaluate(async () => {
+  window.kept = true;
   const {mountWorkFile} = await import('./work-file.mjs');
   mountWorkFile({appId: 'runtime-test', name: 'Runtime test', isWork: (key, value) => key.startsWith('runtime-test:lesson:') && value !== 'again',
-    count: keys => new Set(keys.map(key => key.replace(/:plain$/, ''))).size});
+    count: keys => new Set(keys.map(key => key.replace(/:plain$/, ''))).size, workKept: () => window.kept});
 });
 const start = async (t, options, storage = WORK) => {
   const page = await open(t, options, storage), url = await serve(t);
@@ -80,7 +81,7 @@ test('Export writes this course\'s work and nothing else, and the same file brin
   assert.match(download.suggestedFilename(), /^runtime-test-work-\d{4}-\d\d-\d\d\.json$/);
   const text = await readFile(await download.path(), 'utf8'), data = JSON.parse(text);
   assert.deepEqual(Object.keys(data.work), Object.keys(WORK).filter(key => key.startsWith('runtime-test:lesson:')));
-  assert.equal(await note(page), `Your work in 3 lessons is in the file ${download.suggestedFilename()}. Look in your downloads.`);
+  assert.equal(await note(page), `Look in your downloads for the file ${download.suggestedFilename()}. It has your work in 3 lessons.`);
   await give(page, text);
   await saysNote(page, 'already here');
   // The learner clears the browser's data for the site.
@@ -98,7 +99,7 @@ test('work that is here already is replaced only when the learner says so', {ski
   await give(page, other);
   await page.waitForSelector('#work-file-question:visible');
   assert.equal(await page.textContent('#work-file-question'),
-    'Your work here and in the file is different in 1 lesson. Which do you want to keep? The file also has work in 1 lesson that you have not started here. It comes in either way.');
+    'Your work here and in the file is different in 1 lesson. Which do you want to keep? The other version is then lost. The file also has work in 1 lesson that you have not started here. It comes in either way.');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'work-file-here', 'the answer that loses nothing here has the focus');
   await page.click('#work-file-cancel');
   assert.equal(await stored(page, 'runtime-test:lesson:2.1'), null, 'Cancel changes nothing');
@@ -139,6 +140,48 @@ test('without room for all of the file nothing changes, and without work there i
   const empty = await start(t, {}, {});
   await empty.click('#work-file-export');
   assert.equal(await note(empty), 'There is no work to export yet.');
+});
+
+test('an import without room gives back every earlier lesson, however large', {skip, timeout: 60_000}, async t => {
+  const long = 'x'.repeat(4000), page = await start(t, {}, {'runtime-test:lesson:1': long, 'runtime-test:lesson:2': 'short'});
+  // Fill the storage up to its real end, with room for a little more.
+  await page.evaluate(() => { let size = 1_000_000, at = 0;
+    while (size >= 1) { try { localStorage.setItem('fill' + at, 'f'.repeat(size)); at++; } catch { size = Math.floor(size / 2); } }
+    localStorage.removeItem('fill' + (at - 1)); });
+  await give(page, file({'runtime-test:lesson:1': 'little', 'runtime-test:lesson:2': 'y'.repeat(3500), 'runtime-test:lesson:3': 'z'.repeat(9000)}));
+  await page.waitForSelector('#work-file-question:visible');
+  await page.click('#work-file-use');
+  await saysNote(page, 'could not be imported');
+  assert.equal(await stored(page, 'runtime-test:lesson:1'), long);
+  assert.equal(await stored(page, 'runtime-test:lesson:2'), 'short');
+  assert.equal(await stored(page, 'runtime-test:lesson:3'), null);
+});
+
+test('work that another tab saves while the question is open stays', {skip, timeout: 60_000}, async t => {
+  const page = await start(t), both = file({'runtime-test:lesson:1.2': 'file', 'runtime-test:lesson:2.1': 'file'});
+  for (const [button, key] of [['here', 'runtime-test:lesson:2.1'], ['use', 'runtime-test:lesson:1.2']]) {
+    await give(page, both);
+    await page.waitForSelector('#work-file-question:visible');
+    await page.evaluate(key => localStorage.setItem(key, 'the other tab'), key);
+    await page.click('#work-file-' + button);
+    await saysNote(page, 'has changed since the question');
+    assert.equal(await stored(page, key), 'the other tab');
+  }
+});
+
+test('typing that the browser could not save stops both buttons', {skip, timeout: 60_000}, async t => {
+  const page = await start(t);
+  await give(page, file({'runtime-test:lesson:1.2': 'file'}));
+  await page.waitForSelector('#work-file-question:visible');
+  await page.evaluate(() => { window.kept = false; });
+  await page.click('#work-file-use');
+  await saysNote(page, 'is not saved in this browser');
+  assert.equal(await stored(page, 'runtime-test:lesson:1.2'), WORK['runtime-test:lesson:1.2']);
+  for (const id of ['export', 'import']) {
+    await page.evaluate(() => { document.querySelector('#work-file-note').textContent = ''; });
+    await page.click('#work-file-' + id);
+    await saysNote(page, 'Copy your code first');
+  }
 });
 
 test('the row fits a small phone with large text, and works by keyboard', {skip, timeout: 60_000}, async t => {

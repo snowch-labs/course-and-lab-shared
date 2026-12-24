@@ -439,7 +439,8 @@ The offline copy part:
   data. Export writes one file with the learner's work in this course, and no
   settings. Import takes only work of this course from a file. Where a lesson
   has other work here, the panel asks which work to keep. Cancel changes
-  nothing, and when the browser has no room for all of the file, nothing
+  nothing. Work that another tab saves meanwhile stays. While the page holds
+  typing that the browser could not save, neither button goes on, and when the browser has no room for all of the file, nothing
   changes. Afterwards the page opens again and says in how many lessons work
   came in. Programs that are the learner's own, as in a playground, are in the
   file too. `platform/shell/src/work-file.mjs` does this.

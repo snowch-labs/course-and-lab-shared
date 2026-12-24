@@ -444,7 +444,7 @@
     "src/work-file.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "70a034d3f073816d750c0d8f970e930e97776f869b5ad45319e2ab1f25a31834",
+      "sha256": "6250090f6bba29a3a1da2b5ab4391773a91b00900222b1da2cac92c1b40e6b51",
       "how": "NEW: Export work and Import work in the Settings panel, with a question before other work is replaced."
     },
     "tests/browser.test.mjs": {
@@ -633,7 +633,7 @@
     "tests/work-file.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "0ff09cb30f0af4dd78e7cd262d2fe1a598e6fe8ff9c0deefb2efba2096570ca3",
+      "sha256": "6363380b60297d18f9ec7d91052217ab441a2e1e80c0cdb4b483cc22f8f1a70f",
       "how": "NEW: browser journeys for Export work and Import work, on the runtime fixture."
     }
   }
