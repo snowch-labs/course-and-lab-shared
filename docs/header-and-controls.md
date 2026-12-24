@@ -490,6 +490,9 @@ man lscpu
 lspci --help
 ```
 
+- **Short reference.** The panel may also explain single calls or commands in
+  the course's own words, each with a link to its page in the official manual
+  ([the four steps](course-design-guide.md#teach-learners-to-use-the-manual)).
 - **Lab implementation.** When the lab supplies its own version of a tool
   rather than the real one, the entry must say so and list every option it
   does not implement. An empty list is allowed and is shown as "Every option
