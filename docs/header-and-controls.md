@@ -444,6 +444,7 @@ The offline copy part:
   changes. Afterwards the page opens again and says in how many lessons work
   came in. Programs that are the learner's own, as in a playground, are in the
   file too. `platform/shell/src/work-file.mjs` does this.
+  Programs in a playground are the learner's own, so the ones in the file join the ones that are here.
 - **Start the course again** stands below the offline part, away from Save, and
   only when the learner has work in this course. It asks first and says in how
   many lessons it clears code, answers and done marks. Settings, saved files,
