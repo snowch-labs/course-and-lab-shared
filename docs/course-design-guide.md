@@ -32,6 +32,13 @@ understanding the subject, not operating the application.
 - Keep required explanations and actions visible. Reinforce the essential
   concept at the end; do not reteach it with duplicate prose or diagrams.
 
+### A goal of every course: the learner can use the manuals
+
+**A learner who finishes a course can use the manuals of its tools without the
+course.** After the course, the manuals are where most answers are. The course
+builds this skill step by step, and says so on its home page. The steps are in
+[teach learners to use the manual](course-design-guide.md#teach-learners-to-use-the-manual).
+
 ### Teach specialist concepts and tools at the point of need
 
 **Expose information, controls and measurements only when they serve the
@@ -962,6 +969,24 @@ implementation of this standard for all labs.
 tool's own reference.** On a real system the manual is what they will have.
 A course that answers every question in its own text leaves them dependent
 on the course.
+
+The skill grows with the course, so that nobody meets a hard manual too early:
+
+1. **First chapters: a short reference.** The course explains each call or
+   command in plain words. Each entry links to its page in the official manual.
+2. **When a manual is first needed: one short lesson on reading a manual page.**
+   It shows what each part is for, what to skip and how to search the page.
+3. **From then on: each chapter has at least one task whose answer is in the
+   official manual** and not in the lesson.
+4. **Last chapter: a task that needs something the course never taught.** The
+   learner finds it in the manual.
+
+A task that sends the learner to a manual says which manual to open. The skill
+is to find and read the answer, not to guess where it is. The task also works
+without a connection: the course saves the manual page with its lessons where
+the licence allows, or has a short version in its own words.
+
+In detail:
 
 - When a lesson introduces a tool, say where its authoritative reference is:
   the manual page, the built-in help, or the official documentation. Name the
