@@ -541,6 +541,11 @@ A lesson has no picture when the code or Output already shows the idea, as with
 
 - Use a still picture first. Add Next and Back only when the change from one line
   to the next is the idea, as when two values change places.
+- Put a small still picture before the program and the guess when the question speaks of
+  parts that the learner cannot see yet, such as two memories, or groups of threads and the
+  cores that run them. Show the parts, and leave out what gives the answer away. If one
+  sentence explains the parts well enough, write the sentence: on a phone, a picture moves
+  the program down. The picture that explains why something happened comes after the run.
 - While a learner steps through a picture, the text below it shows only what belongs
   to the current step, and it changes with each step. Text that stays the same looks as
   if it needs reading again, so it appears after the last step. The picture, its buttons
