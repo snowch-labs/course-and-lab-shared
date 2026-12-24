@@ -291,8 +291,14 @@ does not answer within 8 seconds, or answers that it is down. A page that is not
 on this device has no such limit, so a slow connection still opens the course.
 After a silence the copy comes first for 30 seconds. A page that came from the
 saved copy gets its files from there. A page from the site gets its files from
-the site, until it has checked that its own files are those of the copy. So two
-versions never mix in one page. A file that the copy does not have, and a page
+the site, until it has checked that its own files are those of the copy. The
+worker asks the site about each file, also when the browser could still use an
+earlier one: GitHub Pages lets a browser do that for ten minutes. Some browsers
+use an earlier style sheet without asking the worker, and a first visit has no
+worker. So each page also names its own styles and its first script with the
+version of the course, as in `course.css?v=1a2b3c`. A course that changes
+lessons without a full page load compares that version, and loads the page in
+full when the versions differ. So two versions never mix in one page. A file that the copy does not have, and a page
 that the site does not have, get the site's own answer. An address that ends in
 `/` is the page of that folder. When the browser's storage fails, the site
 answers as it would without a worker.
