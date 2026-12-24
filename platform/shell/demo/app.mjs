@@ -71,10 +71,22 @@ addEventListener('hashchange', () => { route(); main.querySelector('h1').focus()
 
 // Manuals. ?manuals=0 shows a course without references; ?terminal=0 shows a
 // course without a terminal, where commands are copyable text. The demo's
-// "terminal" is a log that records each command it is sent.
+// "terminal" is a log that records each command it is sent. ?manuals=calls shows a
+// short reference of calls in place of the references, and &count= how many it has.
 const options = new URLSearchParams(location.search);
 const terminal = document.querySelector('#terminal-log');
-mountManuals({
+const calls = [
+  {id: 'ls', group: 'Look at files', name: 'ls', what: 'Lists the files in a folder.', example: 'ls -l', note: 'The option -l shows the size of each file.', first: 'lesson one', manual: 'GNU coreutils', docs: 'https://www.gnu.org/software/coreutils/manual/html_node/ls-invocation.html', words: 'directory'},
+  {id: 'sleep', group: 'Wait', name: 'sleep seconds', what: 'Waits for some seconds.', example: 'sleep 2', first: 'lesson two', manual: 'GNU coreutils', docs: 'https://www.gnu.org/software/coreutils/manual/html_node/sleep-invocation.html'},
+  {id: 'wc', group: 'Look at files', name: 'wc', what: 'Counts lines, words and bytes.', example: 'wc -l notes.txt', first: 'lesson two', manual: 'GNU coreutils', docs: 'https://www.gnu.org/software/coreutils/manual/html_node/wc-invocation.html'},
+];
+for (let i = 1; calls.length < Number(options.get('count') || 0); i++) calls.push({...calls[1], id: `more-${i}`, group: 'More', name: `demo-${i}`, what: 'One more entry, so that the list is long.'});
+if (options.get('manuals') === 'calls') mountManuals({
+  appId: shell.appId, getRoute: routeName,
+  reference: {calls, manuals: [{name: 'GNU coreutils', version: '9.4', docs: 'https://www.gnu.org/software/coreutils/manual/'}], lessons: {one: ['ls'], two: ['ls', 'sleep', 'wc'], three: []},
+    limits: {title: 'What does not work in this demo', items: ['Nothing runs here.']}},
+});
+else mountManuals({
   ...shell.manuals,
   references: options.get('manuals') === '0' ? undefined : shell.manuals.references,
   getRoute: routeName,

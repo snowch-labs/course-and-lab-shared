@@ -46,6 +46,44 @@ export function referencesFor(references, route) {
   return list.map(referenceEntry);
 }
 
+// A short reference of single calls or commands, in the course's own words:
+//   {calls: [{id, group, name, what, example, note?, first, manual, docs, words?}, ...],
+//    manuals: [{name, version, docs}, ...], lessons: {route: [id, ...]}, limits?: {title, items: [...]}}
+// `first` says where the course uses the call first. `manual` names one of `manuals`, and `docs` is
+// the call's page there. `words` are more words that a search should find.
+const callFields = {id: true, group: true, name: true, what: true, example: true, note: false, first: true, manual: true, docs: true, words: false};
+export function callReference(raw) {
+  const text = value => typeof value === 'string' && value.trim() !== '';
+  const link = (value, where) => { let url; try { url = new URL(value); } catch {} if (!url || !['https:', 'http:'].includes(url.protocol)) throw new Error(`${where}: docs must be an http or https URL.`); };
+  if (!raw || !Array.isArray(raw.calls) || !raw.calls.length || !Array.isArray(raw.manuals) || !raw.manuals.length) throw new Error('A reference of calls needs calls and manuals.');
+  for (const manual of raw.manuals) {
+    if (!text(manual?.name) || !text(manual.version)) throw new Error('Each manual needs a name and the version the lessons were checked against.');
+    link(manual.docs, `Manual ${manual.name}`);
+  }
+  const ids = new Set();
+  for (const call of raw.calls) {
+    const where = `Call ${JSON.stringify(call?.id ?? null)}`;
+    for (const key of Object.keys(call ?? {})) if (!Object.hasOwn(callFields, key)) throw new Error(`${where}: unknown field "${key}".`);
+    for (const [key, needed] of Object.entries(callFields)) if (needed ? !text(call?.[key]) : call[key] !== undefined && !text(call[key])) throw new Error(`${where}: needs ${key} as text.`);
+    if (ids.has(call.id)) throw new Error(`${where}: is there twice.`);
+    if (!raw.manuals.some(({name}) => name === call.manual)) throw new Error(`${where}: "${call.manual}" is not one of the manuals.`);
+    link(call.docs, where);
+    ids.add(call.id);
+  }
+  for (const [route, list] of Object.entries(raw.lessons ?? {})) for (const id of list) if (!ids.has(id)) throw new Error(`Lesson ${route}: there is no call "${id}".`);
+  if (raw.limits !== undefined && (!text(raw.limits?.title) || !Array.isArray(raw.limits.items) || !raw.limits.items.every(text))) throw new Error('limits needs a title and a list of items.');
+  // Calls of one group stand together, in the order of the first one.
+  const groups = [...new Set(raw.calls.map(({group}) => group))];
+  return {calls: groups.flatMap(group => raw.calls.filter(call => call.group === group)), manuals: raw.manuals, lessons: raw.lessons ?? {}, limits: raw.limits ?? null};
+}
+// Every word of the query has to be in the call's name, its description or its other words.
+export function findCalls(calls, query) {
+  const parts = query.toLowerCase().split(/\s+/).filter(Boolean);
+  return calls.filter(({name, what, words = ''}) => { const all = `${name} ${what} ${words}`.toLowerCase(); return parts.every(part => all.includes(part)); });
+}
+// A short list needs no search.
+export const SEARCH_FROM = 21;
+
 export const defaultText = {
   label: 'Manuals',
   title: 'Manuals',
@@ -63,6 +101,16 @@ export const defaultText = {
   lab: 'Lab implementation.',
   unimplemented: 'Options not implemented:',
   allImplemented: 'Every option is implemented.',
+  which: 'Which calls',
+  here: 'In this lesson',
+  all: 'All',
+  search: 'Search all calls',
+  found: count => count === 1 ? '1 call found.' : `${count} calls found.`,
+  none: 'No call found. The course may not have used it yet. Look in the official manuals:',
+  noneHere: 'This lesson uses no new calls. Choose All to see the calls of the course.',
+  first: where => `First used in ${where}`,
+  manual: name => `${name} manual`,
+  offline: list => `Checked against ${list}. The links to the official manuals need a connection.`,
 };
 const escape = value => String(value).replace(/[&<>"]/g, char => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[char]));
 
@@ -70,10 +118,14 @@ const escape = value => String(value).replace(/[&<>"]/g, char => ({'&': '&amp;',
 // getRoute() names the current lesson (default: the hash without "#"). The
 // panel follows hash changes and `${appId}:lesson-changed`. With runInTerminal,
 // each command gets a button that calls runInTerminal(command); without it the
-// command is copyable text.
-export function mountManuals({appId, references, runInTerminal, getRoute = () => location.hash.slice(1),
+// command is copyable text. With `reference` in place of references, the panel
+// is a short reference of calls: those of the lesson or all, with a search once
+// the list is long.
+export function mountManuals({appId, references, reference, runInTerminal, getRoute = () => location.hash.slice(1),
   headerTargets = ['.site-nav', 'main>header'], text: custom = {}} = {}) {
-  if (!references) return null;
+  if (!references && !reference) return null;
+  if (references && reference) throw new Error('mountManuals takes references or a reference, not both.');
+  const book = reference ? callReference(reference) : null;
   if (typeof appId !== 'string' || !/^[a-z0-9][a-z0-9-]*$/.test(appId)) throw new Error('mountManuals needs an appId.');
   if (runInTerminal !== undefined && typeof runInTerminal !== 'function') throw new Error('runInTerminal must be a function.');
   const text = {...defaultText, ...custom};
@@ -95,13 +147,54 @@ export function mountManuals({appId, references, runInTerminal, getRoute = () =>
   panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-labelledby', 'manuals-title'); panel.setAttribute('popover', 'auto');
   const native = 'showPopover' in panel; if (!native) panel.hidden = true;
   panel.innerHTML = `<div class="runner-heading"><h2 id="manuals-title">${escape(text.title)}</h2><button type="button" class="button" data-manuals-close>${escape(text.close)}</button></div>
-<p class="runner-setting-note" data-manuals-intro>${escape(text.intro)}</p><div data-manuals-list></div><p class="runner-setting-note" data-manuals-status role="status"></p>`;
+${book ? '<div data-manuals-top></div>' : `<p class="runner-setting-note" data-manuals-intro>${escape(text.intro)}</p>`}<div data-manuals-list></div><p class="runner-setting-note" data-manuals-status role="status"></p>`;
   document.body.append(panel);
   const list = panel.querySelector('[data-manuals-list]'), status = panel.querySelector('[data-manuals-status]');
   let returnFocus = button, shownRoute;
 
+  // The short reference. A lesson opens with its own calls. A search looks through all of them.
+  let every = false, query = '', drawCalls = () => {};
+  if (book) {
+    panel.classList.add('is-reference');
+    const top = panel.querySelector('[data-manuals-top]'), search = book.calls.length >= SEARCH_FROM;
+    top.innerHTML = `<div class="manuals-which" role="group" aria-label="${escape(text.which)}"><button type="button" data-manuals-here>${escape(text.here)}</button><button type="button" data-manuals-all>${escape(text.all)}</button></div>
+${search ? `<label class="manuals-search">${escape(text.search)}<input type="search" data-manuals-search autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></label>` : ''}`;
+    panel.querySelector('.runner-heading').after(top);
+    const sticky = document.createElement('div');
+    sticky.className = 'manuals-top';
+    panel.prepend(sticky);
+    sticky.append(panel.querySelector('.runner-heading'), top, status);
+    const which = top.querySelector('.manuals-which'), here = top.querySelector('[data-manuals-here]'), all = top.querySelector('[data-manuals-all]'), box = top.querySelector('[data-manuals-search]');
+    const outside = ({name, docs}) => `<a href="${escape(docs)}" target="_blank" rel="noopener">${escape(text.manual(name))}<span class="manuals-hidden">${escape(text.newTab)}</span></a>`;
+    const item = call => `<li><details class="manuals-call" data-call="${escape(call.id)}"><summary><code>${escape(call.name)}</code><span>${escape(call.what)}</span><i class="manuals-turn" aria-hidden="true"></i></summary>
+<pre tabindex="0"><code>${escape(call.example)}</code></pre>${call.note ? `<p>${escape(call.note)}</p>` : ''}<p class="manuals-foot"><span>${escape(text.first(call.first))}</span>${outside({name: call.manual, docs: call.docs})}</p></details></li>`;
+    drawCalls = () => {
+      const route = getRoute(), own = Object.hasOwn(book.lessons, route) ? book.lessons[route] : null;
+      which.hidden = !own;
+      const show = query.trim() ? findCalls(book.calls, query) : own && !every ? book.calls.filter(({id}) => own.includes(id)) : book.calls;
+      here.setAttribute('aria-pressed', String(!query.trim() && Boolean(own) && !every));
+      all.setAttribute('aria-pressed', String(!query.trim() && (!own || every)));
+      const groups = [...new Set(show.map(({group}) => group))];
+      list.innerHTML = groups.map(group => `<h3>${escape(group)}</h3><ul class="manuals-calls">${show.filter(call => call.group === group).map(item).join('')}</ul>`).join('')
+        || (query.trim() ? `<p data-manuals-empty>${escape(text.none)}</p><p class="manuals-foot">${book.manuals.map(outside).join('')}</p>` : `<p data-manuals-empty>${escape(text.noneHere)}</p>`);
+      list.insertAdjacentHTML('beforeend', `${book.limits ? `<details class="manuals-limits"><summary><span>${escape(book.limits.title)}</span><i class="manuals-turn" aria-hidden="true"></i></summary><ul>${book.limits.items.map(line => `<li>${escape(line)}</li>`).join('')}</ul></details>` : ''}
+<p class="manuals-fine">${escape(text.offline(book.manuals.map(({name, version}) => `${name} ${version}`).join(' and ')))}</p>`);
+      status.textContent = query.trim() && show.length ? text.found(show.length) : '';
+    };
+    const choose = value => { every = value; query = ''; if (box) box.value = ''; drawCalls(); panel.scrollTop = 0; };
+    here.addEventListener('click', () => choose(false));
+    all.addEventListener('click', () => choose(true));
+    box?.addEventListener('input', () => { query = box.value; drawCalls(); panel.scrollTop = 0; });
+  }
+
   function render() {
     const route = getRoute();
+    if (book) {
+      if (shownRoute !== route) { every = false; query = ''; const box = panel.querySelector('[data-manuals-search]'); if (box) box.value = ''; }
+      shownRoute = route;
+      drawCalls();
+      return;
+    }
     let entries, problem = '';
     try { entries = referencesFor(references, route); } catch (error) { entries = []; problem = error.message; }
     shownRoute = route; status.textContent = problem;

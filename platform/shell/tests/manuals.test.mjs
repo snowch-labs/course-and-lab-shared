@@ -1,7 +1,7 @@
 // Tests for the NEW Manuals component's reference model and validation.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {referenceEntry, referencesFor} from '../src/manuals.mjs';
+import {callReference, findCalls, referenceEntry, referencesFor} from '../src/manuals.mjs';
 import {defineShell} from '../src/config.mjs';
 
 const real = {tool: 'lscpu', command: 'man lscpu', docs: 'https://man7.org/linux/man-pages/man1/lscpu.1.html', version: 'util-linux 2.39'};
@@ -63,4 +63,31 @@ test('defineShell carries an optional manuals section and validates a map early'
   assert.throws(() => defineShell({appId: 'a', appName: 'A', manuals: {}}), /needs references/);
   const lazy = defineShell({appId: 'a', appName: 'A', manuals: {references: () => [{tool: 'x', version: '1'}]}});
   assert.equal(typeof lazy.manuals.references, 'function');
+});
+
+const call = {id: 'grid', group: 'Kernels', name: 'cuda.grid(1)', what: 'Gives a thread its own number.', example: 'i = cuda.grid(1)', first: 'lesson 1.2', manual: 'Numba', docs: 'https://example.org/grid'};
+const book = {calls: [call], manuals: [{name: 'Numba', version: '1.0', docs: 'https://example.org/'}], lessons: {two: ['grid']}};
+test('a short reference checks its calls, its manuals and its lessons', () => {
+  assert.equal(callReference(book).calls.length, 1);
+  const wrong = (change, message) => assert.throws(() => callReference({...book, ...change}), message);
+  wrong({calls: []}, /needs calls and manuals/);
+  wrong({manuals: [{name: 'Numba', docs: 'https://example.org/'}]}, /needs a name and the version/);
+  wrong({calls: [{...call, what: ''}]}, /needs what as text/);
+  wrong({calls: [{...call, url: 'x'}]}, /unknown field "url"/);
+  wrong({calls: [{...call, docs: 'javascript:alert(1)'}]}, /http or https/);
+  wrong({calls: [{...call, manual: 'NumPy'}]}, /not one of the manuals/);
+  wrong({calls: [call, call]}, /is there twice/);
+  wrong({lessons: {two: ['gird']}}, /Lesson two: there is no call "gird"/);
+  wrong({limits: {title: 'Limits'}}, /title and a list/);
+  assert.doesNotThrow(() => defineShell({appId: 'a', appName: 'A', manuals: {reference: book}}));
+  assert.throws(() => defineShell({appId: 'a', appName: 'A', manuals: {reference: {...book, calls: []}}}), /needs calls/);
+});
+test('calls of one group stand together', () => {
+  const calls = [call, {...call, id: 'zeros', group: 'Arrays'}, {...call, id: 'jit'}];
+  assert.deepEqual(callReference({...book, calls}).calls.map(({id}) => id), ['grid', 'jit', 'zeros']);
+});
+test('a search looks at the name, the description and the other words, and needs every word', () => {
+  const calls = [call, {...call, id: 'copy', name: 'copy_to_host()', what: 'Copies an array back.', words: 'print result'}];
+  const found = query => findCalls(calls, query).map(({id}) => id);
+  assert.deepEqual([found('GRID'), found('number thread'), found('print'), found('copy grid'), found(' ')], [['grid'], ['grid'], ['copy'], [], ['grid', 'copy']]);
 });

@@ -404,6 +404,62 @@ test('Manuals: absent without references; follows the hash route; keyboard open 
   assert.deepEqual(errors, []);
 });
 
+test('Manuals as a short reference: the calls of the lesson, all calls, a call with its example, and a search in a long list', {skip, timeout: 120000}, async t => {
+  const {directory} = await demo(t), server = await serve(t);server.use(join(directory, 'a'));
+  await mkdir(evidence, {recursive: true});
+  const browser = await launch(t);
+  for (const [width, theme] of [[360, 'light'], [1280, 'dark']]) {
+    const context = await browser.newContext({viewport: {width, height: 780}, colorScheme: theme, reducedMotion: 'reduce'});
+    await context.addInitScript(() => localStorage.setItem('shell-demo:code-runner-intro:1', '1'));
+    const page = await context.newPage(), errors = [];page.on('pageerror', error => errors.push(error.message));
+    const open = page.locator('#manuals-open'), panel = page.locator('#manuals-dialog'), names = () => panel.locator('.manuals-call > summary code').allTextContents();
+    const pressed = () => panel.locator('.manuals-which button').evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-pressed') === 'true'));
+    await page.goto(server.url + '?manuals=calls#one');
+    await page.waitForFunction(() => !document.querySelector('#app-status-open').disabled);
+    await open.click();
+    assert.deepEqual([await names(), await pressed()], [['ls'], [true, false]]);
+    assert.equal(await panel.locator('[data-manuals-search]').count(), 0, 'a short list has no search');
+    await panel.locator('[data-manuals-all]').click();
+    assert.deepEqual([await names(), await pressed()], [['ls', 'wc', 'sleep seconds'], [false, true]]);
+    assert.deepEqual(await panel.locator('[data-manuals-list] > h3').allTextContents(), ['Look at files', 'Wait']);
+    await panel.locator('[data-call=ls] summary').click();
+    assert.equal(await panel.locator('[data-call=ls] pre').innerText(), 'ls -l');
+    assert.equal(await panel.locator('[data-call=ls] a').getAttribute('target'), '_blank');
+    assert.match(await panel.locator('[data-call=ls]').innerText(), /First used in lesson one/);
+    for (const control of await panel.locator('button, a, summary').all()) if (await control.isVisible()) assert.ok((await control.boundingBox()).height >= 44, 'targets are at least 44 px high');
+    const box = await panel.boundingBox();
+    assert.ok(box.x >= 0 && box.x + box.width <= width && await panel.evaluate(node => node.scrollWidth <= node.clientWidth), 'the panel fits');
+    await page.screenshot({path: join(evidence, `manuals-calls-${width}-${theme}.png`)});
+    // Another lesson starts with its own calls again. One without calls says so.
+    await page.evaluate(() => { location.hash = '#three'; });
+    await page.locator('h1', {hasText: 'Lesson three'}).waitFor();
+    await open.click();
+    assert.deepEqual([await names(), await pressed()], [[], [true, false]]);
+    assert.match(await panel.locator('[data-manuals-empty]').textContent(), /uses no new calls/);
+
+    await page.goto(server.url + '?manuals=calls&count=25#one');
+    await page.waitForFunction(() => !document.querySelector('#app-status-open').disabled);
+    await open.focus(); await page.keyboard.press('Enter');
+    assert.equal(await page.evaluate(() => document.activeElement.matches('[data-manuals-close]')), true, 'the search does not take the focus, so a phone opens no keyboard');
+    const search = panel.getByLabel('Search all calls');
+    await search.fill('Counts LINES');
+    assert.deepEqual([await names(), await pressed()], [['wc'], [false, false]]);
+    assert.equal(await panel.locator('[data-manuals-status]').textContent(), '1 call found.');
+    await search.fill('directory');
+    assert.deepEqual(await names(), ['ls'], 'the other words of a call count too');
+    await search.fill('scanf');
+    assert.deepEqual(await names(), []);
+    assert.match(await panel.locator('[data-manuals-list]').innerText(), /No call found\.[^]*GNU coreutils manual/);
+    await page.screenshot({path: join(evidence, `manuals-search-${width}-${theme}.png`)});
+    await panel.locator('[data-manuals-here]').click();
+    assert.deepEqual([await names(), await pressed(), await search.inputValue()], [['ls'], [true, false], '']);
+    await page.keyboard.press('Escape');
+    assert.equal(await panel.evaluate(node => node.matches(':popover-open')), false);
+    assert.deepEqual(errors, []);
+    await context.close();
+  }
+});
+
 test('Manuals at 360 px and desktop, light and dark: panel fits; screenshots', {skip, timeout: 120000}, async t => {
   const {directory} = await demo(t), server = await serve(t);server.use(join(directory, 'a'));
   await mkdir(evidence, {recursive: true});
