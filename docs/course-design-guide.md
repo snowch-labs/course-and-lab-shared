@@ -529,7 +529,7 @@ A lesson has no picture when the code or Output already shows the idea, as with
 
 ### How to plan a picture
 
-For example, the [Linux lab](https://snowch-labs.github.io/course-and-lab-shared/linux/)
+A picture can show what runs inside what. For example, the [Linux lab](https://snowch-labs.github.io/course-and-lab-shared/linux/)
 uses nesting to show where a program runs. Each indentation means “runs inside”.
 
 ```text
