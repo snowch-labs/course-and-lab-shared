@@ -89,8 +89,10 @@ break for each line that it marks.
 </div></div>
 ```
 
-This marks line 3. The line numbers and the program must not get a height in pixels
-either: give the program one row, and it is as high as the line numbers beside it.
+This marks line 4. The program must not get a height in pixels either. Give it one
+row, and it is as high as the line numbers beside it. After the last number, add an
+empty line if the program ends with a line break, and 16px of padding if a line is
+wider than the editor, for the scrollbar.
 
 `--line` is for the edge of a control, and `--soft` for a card or a rule between
 rows. If a part needs a colour that is not there, add it to the shared sheet.
