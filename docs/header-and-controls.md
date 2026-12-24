@@ -440,11 +440,13 @@ The offline copy part:
   settings. Import takes only work of this course from a file. Where a lesson
   has other work here, the panel asks which work to keep. Cancel changes
   nothing. Work that another tab saves meanwhile stays. While the page holds
-  typing that the browser could not save, neither button goes on, and when the browser has no room for all of the file, nothing
-  changes. Afterwards the page opens again and says in how many lessons work
-  came in. Programs that are the learner's own, as in a playground, are in the
-  file too. `platform/shell/src/work-file.mjs` does this.
-  Programs in a playground are the learner's own, so the ones in the file join the ones that are here.
+  typing that the browser could not save, Export and Import stop and say why.
+  When the browser has no room for all of the file, nothing changes.
+  Afterwards the page opens again and says in how many lessons work came in.
+  The programs in a playground are the learner's own. They are in the file
+  too, and at import they join the programs that are here. A course that joins
+  programs in this way writes the sentence that says so in the question.
+  `platform/shell/src/work-file.mjs` does this.
 - **Start the course again** stands below the offline part, away from Save, and
   only when the learner has work in this course. It asks first and says in how
   many lessons it clears code, answers and done marks. Settings, saved files,

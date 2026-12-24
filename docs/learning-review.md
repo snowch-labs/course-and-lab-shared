@@ -58,7 +58,8 @@ even when several perspectives explain it.
   withdrawn before the learner must transfer the skill?
 - **Cognitive psychologist.** What must be held in mind together? Which
   analogy or omission encourages a false rule? Where could a learner
-  retrieve a prior idea after a gap instead of rereading the answer?
+  retrieve a prior idea after a gap, such as in a chapter task, instead of
+  rereading the answer?
 - **UX specialist.** Trace attention between instructions, controls and
   results. Check visual competition, unfamiliar interactions, navigation,
   focus, keyboard and touch access, small screens and error recovery.

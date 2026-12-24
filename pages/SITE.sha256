@@ -1,4 +1,4 @@
-263bd159b06ca3b398541491b4be743533131e596d0edb54a5fcdb609fc61704  ./course-design-guide.html
+96cd5d57476fc0436cde64161e4340471d327c27854363a6b295989695224f1f  ./course-design-guide.html
 4b7e2b61de0a8e5beae8450f9c2a568f0fccbae56fc075924cfcaca0a66ce251  ./creating-a-lab.html
 60ee4aa58ddb76a4e93a51841e89c49b288d36f3edc6a471397a0850c9b1d3f6  ./index.html
 0cdd6bf0dfa7fb0a9805677aff1daf85a36b914d24cd5d84c8dc0b26cba024b5  ./lab-acceptance.html
@@ -6,7 +6,7 @@
 4717597de3bdaf9270548f6feba5641ef04a33b060b8ad858ebd1981cbf0df01  ./lab/app.mjs
 fc681da210d930ca7bbbcfdfeffae8d172a4ab8fd8943c6c1ef344dd0ce84976  ./lab/index.html
 ff4582ef031a14fbffd740153d115fbe4063d282286628ddbbbd8d89ffe916bf  ./lab/style.css
-d48192bad1df7006d0a4fead75b110c44ec0d9c242401f2774cdf4d95d4daa75  ./learning-review.html
+2dfd308c6f084e8c6ac269a1d1f12a1b0541c4348abe3bff2e2f3151ebf17646  ./learning-review.html
 149be474fd50a55c1f6ec464dc59ff59ec87bca08a7309a5a09d2c97e33baece  ./licence-compliance-and-remediation.html
 89b9a52a43577e6aa215eeea3abf69008130d744bee3040ef6bf7e401072969b  ./licence.txt
 5b42d958819843c995faab531f21084615b18db62556ee8234a7fb945f32896c  ./licensing-checklist.html
