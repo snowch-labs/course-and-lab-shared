@@ -545,7 +545,10 @@ A lesson has no picture when the code or Output already shows the idea, as with
   parts that the learner cannot see yet, such as two memories, or groups of threads and the
   cores that run them. Show the parts, and leave out what gives the answer away. If one
   sentence explains the parts well enough, write the sentence: on a phone, a picture moves
-  the program down. The picture that explains why something happened comes after the run.
+  the program down. The picture and its caption of one or two short sentences may stand
+  beside the two short things that a learner reads first. In return, take out the words
+  that the picture now says. The picture that explains why something happened comes after
+  the run.
 - While a learner steps through a picture, the text below it shows only what belongs
   to the current step, and it changes with each step. Text that stays the same looks as
   if it needs reading again, so it appears after the last step. The picture, its buttons
@@ -738,8 +741,9 @@ for input.
   lesson's own wording invites" above).
 - **Little to read first.** Before the choices the learner reads the
   program, the question and at most two short things more. Two short
-  paragraphs are two things, and so are a paragraph and a note. The rest
-  comes after the run.
+  paragraphs are two things, and so are a paragraph and a note. A small
+  still picture may stand with them (see [When a lesson has a
+  picture](#when-a-lesson-has-a-picture)). The rest comes after the run.
 - **Choose, do not type.** The learner answers by choosing one of two to
   four choices. A choice that is output is shown as output, in a small
   output block. Ask for a typed answer only when it is one word or one
