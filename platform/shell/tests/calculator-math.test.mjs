@@ -2,7 +2,7 @@
 // What the calculator works out (calculator-math.mjs), against JavaScript's own integers.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {bitsIn, carries, flip, mask, press, read, resize, signed, SIZES, start, sum, work, working} from '../src/calculator-math.mjs';
+import {bitsIn, carries, flip, mask, noteOf, press, read, resize, signed, SIZES, start, sum, work, working} from '../src/calculator-math.mjs';
 
 const OPS = ['add', 'sub', 'and', 'or', 'xor', 'shl', 'shr', 'sar'];
 const type = (state, keys) => keys.split(' ').reduce(press, state);
@@ -16,8 +16,8 @@ test('every pair of numbers at 8 bits, with each operation', () => {
       if (!(op in want)) { if (!got.error) assert.fail(`${op} ${x} ${y}`); continue; }
       if (got.bits !== want[op]) assert.fail(`${x} ${op} ${y}: ${got.bits}`);
       const sx = int(x), sy = int(y);
-      const notes = op === 'add' ? (x + y > 255) + (sx + sy > 127 || sx + sy < -128) : op === 'sub' ? (x < y) + (sx - sy > 127 || sx - sy < -128) : op === 'shl' ? Number(x << y > 255) : 0;
-      if (got.notes.length !== notes) assert.fail(`${x} ${op} ${y}: ${got.notes}`);
+      const plainly = {add: x + y, sub: x - y, shl: x << y}[op] ?? Number(got.bits), wholly = {add: sx + sy, sub: sx - sy, shl: sx << y}[op] ?? int(Number(got.bits));
+      if (Boolean(got.notes.unsigned) !== (plainly < 0 || plainly > 255) || Boolean(got.notes.signed) !== (wholly < -128 || wholly > 127)) assert.fail(`${x} ${op} ${y}: ${JSON.stringify(got.notes)}`);
     }
     // Carries and borrows, column by column as on paper.
     for (const op of ['add', 'sub']) {
@@ -50,7 +50,9 @@ test('keys: a sum, a sum that goes on, and another operation in place of the fir
   state = press(state, 'equals');
   assert.equal(state.bits, 0n);
   assert.equal(sum(state), '240 + 16 =');
-  assert.equal(state.note, 'Unsigned: 256 does not fit in 8 bits, so it wraps to 0.');
+  assert.equal(noteOf(state), '256 does not fit in 8 bits, so it wraps to 0.');
+  assert.equal(noteOf(press(state, 'equals')), noteOf(state), 'a second equals changes nothing');
+  assert.equal(noteOf(read(state, 'signed')), '', '-16 + 16 is 0');
   assert.equal(press(state, '7').bits, 7n, 'a digit after equals starts a new number');
   assert.equal(sum(press(state, '7')), '');
   assert.equal(type(start(), '2 add 3 add 4 equals').bits, 9n);
@@ -79,6 +81,20 @@ test('typing: hex letters only in hex, signed numbers, and numbers that do not f
   }
   assert.equal(type(start(8), '2 5 6').note, 'One more digit does not fit in 8 bits.');
 });
+test('notes: only what the chosen reading has to know, and never a silent wrong answer', () => {
+  assert.equal(noteOf(type(start(8, 'signed'), '3 sub 5 equals')), '');
+  assert.equal(noteOf(type(start(8, 'signed'), '6 4 shl 1 equals')), '128 does not fit in 8 bits, so the bits read as −128.');
+  assert.equal(noteOf(type(start(8), '2 0 0 sign')), '−200 does not fit in 8 bits, so the bits read as 56.');
+  assert.equal(noteOf(type(start(8), '1 2 8 sign')), '');
+  assert.equal(noteOf(type(start(8), '1 2 8 sign sign')), '128 does not fit in 8 bits, so the bits read as −128.');
+  assert.match(noteOf(type(start(64, 'signed'), '9 sign shl 6 3 equals')), /^−?[\d,]+ does not fit|^The answer does not fit/);
+});
+test('the sign key after an operation does not join the second number to the first', () => {
+  const state = type(start(8), '5 add sign 3');
+  assert.equal(state.bits, 3n);
+  assert.equal(press(type(start(8), '5 add sign'), 'equals').bits, 0n);
+  assert.equal(sum(type(start(8, 'hex'), 'F shr 3 equals')), '0F >> 3 =');
+});
 test('sizes: a signed number keeps its value, and a cut number says so', () => {
   const minus = type(start(8), '5 sign');
   assert.equal(signed(resize(minus, 64).bits, 64), -5n);
@@ -101,7 +117,7 @@ test('the working shows each sum on paper', () => {
   assert.deepEqual(columns, [7, 6, 5, 4, 3, 2, 1, 0]);
   assert.deepEqual(rows.map(({name, cells}) => [name, cells.join('')]), [['Carry', '111'], ['240', '11110000'], ['+ 16', '00010000'], ['Result', '00000000']]);
   assert.match(why, /The carry out of bit 7 has no place, so it is lost\.$/);
-  assert.match(working(type(start(8), '0 sub 1 equals')).why, /Bit 7 borrows too/);
+  assert.match(working(type(start(8), '0 sub 1 equals')).why, /Bit 7 has to borrow too/);
   assert.match(working(type(start(8), '1 shl 1 equals')).why, /^Each bit moves 1 place to the left\. Zeros fill/);
   assert.match(working(type(start(8), '1 shl 0 equals')).why, /nothing changes/);
   assert.equal(working(type(start(8), '1 shl 2 equals')).rows.length, 2);

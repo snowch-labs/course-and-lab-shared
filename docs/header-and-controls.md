@@ -535,7 +535,7 @@ their place.
 - It shows one number as unsigned, signed and hexadecimal at the same time, and
   as bits that the learner can turn on and off, at 8, 16, 32 or 64 bits.
 - It adds, subtracts, shifts, and works with AND, OR and XOR. When an answer does
-  not fit in the size, the calculator says so. **Show working** gives the last sum
+  not fit in the size, the calculator says so, for the reading that the learner chose. **Show working** gives the last sum
   on paper, with its carries or borrows.
 - On a phone it covers the lower part of the page. From 48rem it stands in a
   corner, and the lesson beside it still scrolls and works.

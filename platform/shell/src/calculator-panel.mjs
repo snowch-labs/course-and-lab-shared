@@ -3,7 +3,7 @@
 // file when the learner first opens the calculator, and calculator-math.mjs works out
 // every answer. On a phone the calculator covers the lower part of the page. From 48rem it
 // stands in a corner, and the lesson beside it still scrolls and works.
-import {flip, press, read, READINGS, resize, SIZES, start, sum, working} from './calculator-math.mjs';
+import {flip, noteOf, press, read, READINGS, resize, SIZES, start, sum, working} from './calculator-math.mjs';
 
 const NAMES = {unsigned: 'Unsigned', signed: 'Signed', hex: 'Hex'};
 const BACK = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h11v14H9l-6-7zM12 9.5l5 5M17 9.5l-5 5"/></svg>';
@@ -38,7 +38,9 @@ export function createCalculator({button, document: doc = globalThis.document} =
   const $ = name => panel.querySelector(`[data-${name}]`), all = name => [...panel.querySelectorAll(`[data-${name}]`)];
 
   let state = start(), how = false;
+  const number = () => panel.querySelector('.calc-read[aria-pressed=true]').focus({preventScroll: true});
   function show(tell = false) {
+    const held = panel.contains(doc.activeElement) ? doc.activeElement : null;
     const {size, reading, bits, low} = state, sheet = how ? working(state) : null, columns = [7, 6, 5, 4, 3, 2, 1, 0].map(bit => low * 8 + bit);
     for (const node of all('size')) node.setAttribute('aria-pressed', String(Number(node.dataset.size) === size));
     $('sum').textContent = sum(state);
@@ -49,7 +51,7 @@ export function createCalculator({button, document: doc = globalThis.document} =
       // A long number may break after a comma.
       node.lastElementChild.replaceChildren(...text.split(/(?<=,)/).flatMap((part, at) => at ? [doc.createElement('wbr'), part] : [part]));
     }
-    $('note').textContent = state.note;
+    $('note').textContent = noteOf(state);
     $('range').textContent = `Bits ${columns[0]} to ${columns[7]}`;
     for (const node of all('move')) {
       node.hidden = size === 8;
@@ -74,7 +76,9 @@ export function createCalculator({button, document: doc = globalThis.document} =
     $('keys').classList.toggle('is-away', Boolean(sheet));
     $('keys').inert = Boolean(sheet);
     $('work').replaceChildren(...sheet ? paper(sheet) : []);
-    if (tell) $('heard').textContent = `${NAMES[reading]} ${READINGS[reading](bits, size)}. ${state.note}`.trim();
+    if (tell) $('heard').textContent = `${NAMES[reading]} ${READINGS[reading](bits, size)}. ${noteOf(state)}`.trim();
+    // A part that went away does not take the focus with it.
+    if (held && !held.checkVisibility()) number();
   }
   function paper({columns, rows, why}) {
     const make = (tag, text, props = {}) => Object.assign(doc.createElement(tag), {textContent: text}, props);
@@ -96,7 +100,8 @@ export function createCalculator({button, document: doc = globalThis.document} =
     const node = event.target.closest('button');
     if (!node || node.getAttribute('aria-disabled') === 'true') return;
     const {key, size, reading, bit, move} = node.dataset;
-    if (key) act(press(state, key));
+    // After a tap on a key the learner may go on by typing, so Enter must not press that key again.
+    if (key) { act(press(state, key)); if (event.detail) number(); }
     else if (size) act(resize(state, Number(size)));
     else if (reading) { state = read(state, reading); show(true); }
     else if (bit) act(flip(state, bit));
@@ -107,14 +112,15 @@ export function createCalculator({button, document: doc = globalThis.document} =
   panel.addEventListener('keydown', event => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.key === 'Escape') { event.preventDefault(); return close(); }
-    // Enter presses the button that has the focus. On the number and the keys it means equals.
-    if (event.key === 'Enter' && !event.target.closest('.calc-read, .calc-keys, .calc-work')) return;
+    // Enter presses the button that has the focus. On the number and on the working it means equals.
+    if (event.key === 'Enter' && !event.target.matches('.calc-read[aria-pressed=true], .calc-work')) return;
     const key = Object.hasOwn(TYPED, event.key) ? TYPED[event.key] : /^[0-9a-f]$/i.test(event.key) ? event.key.toUpperCase() : null;
     if (!key) return;
     event.preventDefault();
     act(press(state, key));
+    number();
   });
-  panel.addEventListener('close', () => button?.setAttribute('aria-expanded', 'false'));
+  panel.addEventListener('close', () => button?.setAttribute('aria-expanded', String(panel.open)));
 
   const wide = globalThis.matchMedia('(min-width:48rem)');
   function open() {
@@ -122,8 +128,16 @@ export function createCalculator({button, document: doc = globalThis.document} =
     show();
     if (wide.matches) panel.show(); else panel.showModal();
     button?.setAttribute('aria-expanded', 'true');
-    panel.querySelector('.calc-read[aria-pressed=true]').focus({preventScroll: true});
+    number();
   }
+  // A phone that is turned, or a window that changes its width.
+  wide.addEventListener('change', () => {
+    if (!panel.open) return;
+    const held = doc.activeElement;
+    panel.close();
+    open();
+    held?.focus({preventScroll: true});
+  });
   function close() {
     if (!panel.open) return;
     panel.close();

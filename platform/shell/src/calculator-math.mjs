@@ -14,18 +14,21 @@ export const READINGS = {unsigned: bits => number(bits), signed: (bits, size) =>
 export const SHIFTS = ['shl', 'shr', 'sar'];
 export const OPERATIONS = {add: '+', sub: '−', and: 'AND', or: 'OR', xor: 'XOR', shl: '<<', shr: '>>', sar: '>> sign'};
 
-// {bits, notes}, or {error}. A note says what the size did to the answer.
+// What the size did to an answer. A very long one is not written out.
+const cut = (answer, size, then) => `${number(answer).length > 30 ? 'The answer' : number(answer)} does not fit in ${size} bits, so ${then}.`;
+const misread = (whole, bits, size) => whole === signed(bits, size) ? '' : cut(whole, size, `the bits read as ${number(signed(bits, size))}`);
+// {bits, notes}, or {error}. The notes are {unsigned, signed}, because an answer can be
+// right in one reading and not in the other. An empty note says that the answer is right.
 export function work(op, a, b, size) {
   const all = mask(size);
   if (SHIFTS.includes(op) && b >= BigInt(size)) return {error: `Shift by 0 to ${size - 1} places.`};
   if (op === 'add' || op === 'sub') {
-    const sign = op === 'add' ? 1n : -1n, plain = a + sign * b, whole = signed(a, size) + sign * signed(b, size), bits = plain & all, notes = [];
-    if (plain !== bits) notes.push(`Unsigned: ${number(plain)} does not fit in ${size} bits, so it wraps to ${number(bits)}.`);
-    if (whole !== signed(bits, size)) notes.push(`Signed: ${number(whole)} does not fit in ${size} bits, so the bits read as ${number(signed(bits, size))}.`);
-    return {bits, notes};
+    const sign = op === 'add' ? 1n : -1n, plain = a + sign * b, whole = signed(a, size) + sign * signed(b, size), bits = plain & all;
+    return {bits, notes: {unsigned: plain === bits ? '' : cut(plain, size, `it wraps to ${number(bits)}`), signed: misread(whole, bits, size)}};
   }
   const bits = {and: () => a & b, or: () => a | b, xor: () => a ^ b, shl: () => a << b & all, shr: () => a >> b, sar: () => signed(a, size) >> b & all}[op]();
-  return {bits, notes: op === 'shl' && a << b !== bits ? ['Some 1 bits went out at the left and are lost.'] : []};
+  if (op !== 'shl') return {bits, notes: {unsigned: '', signed: ''}};
+  return {bits, notes: {unsigned: a << b === bits ? '' : 'Some 1 bits went out at the left and are lost.', signed: misread(signed(a, size) << b, bits, size)}};
 }
 
 // The carries of an addition, or the borrows of a subtraction. Bit n is the one that enters
@@ -38,8 +41,8 @@ export function carries(op, a, b, size) {
 
 // The calculator between two keys.
 //   bits: the number shown.              left, op: what waits for the second number.
-//   last: the last sum, {op, a, b, bits}. fresh: the next digit starts a new number.
-//   low: the byte whose bits show.       note: what the learner should know now.
+//   last: the last sum, {op, a, b, bits, notes}. fresh: the next digit starts a new number.
+//   low: the byte whose bits show.       note: what the last key did, if it did not do what it says.
 export const start = (size = 32, reading = 'unsigned') => ({size, reading, bits: 0n, left: null, op: null, last: null, fresh: true, low: 0, note: ''});
 const value = state => state.reading === 'signed' ? signed(state.bits, state.size) : state.bits;
 const base = state => state.reading === 'hex' ? 16n : 10n;
@@ -58,7 +61,7 @@ function equals(state) {
   if (!state.op) return state;
   const {op, left: a, bits: b, size} = state, answer = work(op, a, b, size);
   if (answer.error) return {...state, note: answer.error, fresh: true};
-  return {...state, bits: answer.bits, left: null, op: null, last: {op, a, b, bits: answer.bits}, fresh: true, note: answer.notes.join(' ')};
+  return {...state, bits: answer.bits, left: null, op: null, last: {op, a, b, ...answer}, fresh: true};
 }
 // Keys: 0 to F, the names in OPERATIONS, equals, clear, sign and back.
 export function press(state, key) {
@@ -73,7 +76,12 @@ export function press(state, key) {
   if (key === 'equals') return equals(state);
   if (key === 'clear') return start(state.size, state.reading);
   // A minus sign shows only in the signed reading and leaves hex as it is.
-  if (key === 'sign') return changed({...state, reading: state.reading === 'hex' ? 'hex' : 'signed'}, -state.bits);
+  // After an operation the next digit still starts the second number.
+  if (key === 'sign') {
+    if (state.reading === 'hex') return {...changed(state, -state.bits), fresh: state.fresh};
+    const next = {...changed({...state, reading: 'signed'}, -state.bits), fresh: state.fresh};
+    return {...next, note: misread(-value(state), next.bits, state.size)};
+  }
   if (key === 'back') return changed(state, state.fresh ? 0n : value(state) / base(state));
   return state;
 }
@@ -88,10 +96,13 @@ export function resize(state, size) {
     note: lost ? `Only the lowest ${size} bits are kept.` : ''};
 }
 
+// What the learner should know now. Hexadecimal shows the same number as unsigned.
+export const noteOf = state => state.note || (state.last?.notes[state.reading === 'signed' ? 'signed' : 'unsigned'] ?? '');
+
 // The line above the numbers: 240 + 16 =
 export function sum(state) {
   const {last, op, left, size, reading} = state, tell = bits => READINGS[reading](bits, size);
-  if (last) return `${tell(last.a)} ${OPERATIONS[last.op]} ${SHIFTS.includes(last.op) ? number(last.b) : tell(last.b)} =`;
+  if (last) return `${tell(last.a)} ${OPERATIONS[last.op]} ${SHIFTS.includes(last.op) ? reading === 'hex' ? last.b.toString(16).toUpperCase() : number(last.b) : tell(last.b)} =`;
   return op ? `${tell(left)} ${OPERATIONS[op]}` : '';
 }
 
@@ -103,8 +114,8 @@ export function working(state) {
   const tell = part => READINGS[reading](part, size), short = part => tell(part).length <= 9;
   const cells = from => columns.map(bit => String(from >> BigInt(bit) & 1n)), rows = [], adds = op === 'add', sums = adds || op === 'sub';
   let why = {
-    add: 'A carry comes from the column on its right, where the sum was 2 or 3.',
-    sub: 'A borrow comes from the column on its right, where the upper bit was too small.',
+    add: 'A 1 in the Carry row comes from the column on its right, where the sum was 2 or 3.',
+    sub: 'A 1 in the Borrow row means that the column on its right took 1 from this column.',
     and: 'A result bit is 1 where both bits are 1.',
     or: 'A result bit is 1 where at least one bit is 1.',
     xor: 'A result bit is 1 where the two bits differ.',
@@ -113,7 +124,7 @@ export function working(state) {
   if (sums) {
     const over = carries(op, a, b, size);
     rows.push({name: adds ? 'Carry' : 'Borrow', kind: 'carry', cells: cells(over).map(cell => cell === '1' ? cell : '')});
-    if (over >> BigInt(size) & 1n) why += adds ? ` The carry out of bit ${size - 1} has no place, so it is lost.` : ` Bit ${size - 1} borrows too, but no column is left to borrow from.`;
+    if (over >> BigInt(size) & 1n) why += adds ? ` The carry out of bit ${size - 1} has no place, so it is lost.` : ` Bit ${size - 1} has to borrow too, but there is no column on its left.`;
   }
   rows.push({name: short(a) ? tell(a) : 'First', kind: '', cells: cells(a)});
   if (!SHIFTS.includes(op)) rows.push({name: `${OPERATIONS[op]} ${short(b) ? tell(b) : 'second'}`, kind: '', cells: cells(b)});

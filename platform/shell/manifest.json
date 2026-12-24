@@ -201,13 +201,13 @@
     "src/calculator-math.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "61957687ddd2ceb1bb7a13f615ff7a0b40f05e2fcc25ddbddaa84aca8f4e8e54",
+      "sha256": "52e20c53495d0a5fc0976a39b8486ea543132bac23427122acc874fa56620021",
       "how": "NEW: what the calculator works out, and its state between two keys, without a page."
     },
     "src/calculator-panel.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "64f67fa8a25263d3e65ab14d6c02ad0b308e5e1daddcc15e4abfe09578c7b996",
+      "sha256": "656da8d99e2aeb653f5fdfe34038977622eae199c7ef848a837261e95feafd57",
       "how": "NEW: the calculator as a dialog: sizes, three readings of one number, bits, keys, and the working of the last sum."
     },
     "src/calculator.css": {
@@ -486,13 +486,13 @@
     "tests/calculator-math.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "1b74e379582e95a5c762cc8e29b997759f96b3935898e31378fcf4de3f1c5fe4",
+      "sha256": "4ef7cb10539ca5ab7e4af306811bd5baf312ea00b1b142bc75cee39a3ca93656",
       "how": "NEW: every pair of numbers at 8 bits against JavaScript's own integers, the edges of the larger sizes, and the keys."
     },
     "tests/calculator.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "6c9348efc562184c11b4ff4381af49967b2714bbc8f56239280ea7fd8d0e8bcf",
+      "sha256": "b269380490be19bb1151f2b58a376185e7cb2baee7330419150cb0c63b664bc5",
       "how": "NEW: the calculator in a browser: loading, touch, keyboard, the lesson beside it, and sizes from 320 px, also with large text."
     },
     "tests/chapter-end.test.mjs": {

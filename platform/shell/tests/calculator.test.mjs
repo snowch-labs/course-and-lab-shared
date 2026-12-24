@@ -66,8 +66,8 @@ test('A sum by touch: three readings, the bits, the note and the working', {skip
   await page.click('[data-size="8"]');
   await tap('2', '4', '0', 'add', '1', '6', 'equals');
   assert.deepEqual([await read('unsigned'), await read('signed'), await read('hex')], ['0', '0', '00']);
-  assert.equal(await page.textContent('[data-note]'), 'Unsigned: 256 does not fit in 8 bits, so it wraps to 0.');
-  assert.match(await page.textContent('[data-heard]'), /^Unsigned 0\. Unsigned: 256 does not fit/);
+  assert.equal(await page.textContent('[data-note]'), '256 does not fit in 8 bits, so it wraps to 0.');
+  assert.match(await page.textContent('[data-heard]'), /^Unsigned 0\. 256 does not fit/);
   const height = await page.evaluate(() => document.querySelector('#calculator').offsetHeight);
   await page.click('[data-how]');
   assert.equal(await page.textContent('.calc-work .is-carry'), 'Carry111');
@@ -102,6 +102,52 @@ test('The keyboard alone: type, choose a reading, look at the higher bits, close
   assert.equal(await focus(), 'calculator-open');
   await start();
   assert.equal(await read('unsigned'), '255', 'the number is still there');
+});
+
+test('Enter presses the button with the focus, and typing always goes on', {skip}, async t => {
+  const {page, read, start, tap, focus, shown} = await open(t, {viewport: {width: 820, height: 1180}});
+  await start();
+  await page.focus('[data-reading=hex]');
+  await page.keyboard.press('Enter');
+  assert.equal(await page.getAttribute('[data-reading=hex]', 'aria-pressed'), 'true');
+  await page.focus('[data-key="9"]');
+  await page.keyboard.press('Enter');
+  assert.equal(await read('unsigned'), '9');
+  await page.focus('[data-key=clear]');
+  await page.keyboard.press('Enter');
+  assert.equal(await read('unsigned'), '0');
+  await page.click('[data-reading=unsigned]');
+  await tap('7');
+  await page.keyboard.type('+1');
+  await page.keyboard.press('Enter');
+  assert.equal(await read('unsigned'), '8', 'a tap, and then the keyboard');
+  for (const times of [1, 2]) {
+    for (let i = 0; i < times; i++) await page.click('[data-how]');
+    await page.keyboard.type('42');
+    assert.equal(await read('unsigned'), '42');
+    assert.equal(await focus(), 'unsigned');
+    await page.keyboard.type('+1');
+    await page.keyboard.press('Enter');
+  }
+  await page.click('[data-how]');
+  await page.click('[data-bit="0"]');
+  await page.keyboard.press('Escape');
+  assert.equal(await shown(), false);
+});
+
+test('It stays in view when a phone is turned, with its number and the focus', {skip}, async t => {
+  const {page, read, start, shown} = await open(t, {viewport: {width: 844, height: 390}, reducedMotion: 'reduce'});
+  await start();
+  await page.keyboard.type('12');
+  for (const viewport of [{width: 390, height: 844}, {width: 844, height: 390}, {width: 390, height: 844}]) {
+    await page.setViewportSize(viewport);
+    await page.waitForFunction(wide => document.querySelector('#calculator').matches(':modal') !== wide, viewport.width > 768);
+    const box = await page.evaluate(() => { const {top, bottom} = document.querySelector('#calculator').getBoundingClientRect(); return [top >= 0, bottom <= innerHeight + 1, document.querySelector('#calculator').contains(document.activeElement), document.querySelector('#calculator-open').getAttribute('aria-expanded')]; });
+    assert.deepEqual(box, [true, true, true, 'true'], JSON.stringify(viewport));
+  }
+  assert.equal(await read('unsigned'), '12');
+  await page.keyboard.press('Escape');
+  assert.equal(await shown(), false);
 });
 
 test('From 48rem the lesson beside it still works, and nothing in the lesson changes', {skip}, async t => {
