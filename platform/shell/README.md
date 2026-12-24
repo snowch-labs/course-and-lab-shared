@@ -23,6 +23,7 @@ Designs:
 | `src/code-runner.mjs` | The environment manager |
 | `src/settings-choice.mjs`, `src/slow-build-offer.mjs` | A course's own choice in Settings, and the offer to switch after slow builds |
 | `src/course-reset.mjs` | Start the course again: clears the learner's work in one course, with Undo |
+| `src/chapter-end.mjs` | **New.** [The end of a chapter](#the-end-of-a-chapter-new): the way to tell what was unclear, and the question about a star |
 | `src/work-file.mjs` | Export work and Import work: the learner's work in one course to a file, and back |
 | `src/code-runner-host.mjs` | Header control, runner panel, first-start introduction, recovery wiring |
 | `src/code-runner-settings.mjs` | Idle choices, preference keys, formatting |
@@ -976,6 +977,45 @@ without a terminal; 360 px and desktop in light and dark themes with the panel
 inside the viewport and 44 px targets; the short reference with the calls of the
 lesson, all calls, an example, the search and its empty result, inside windows
 from 256 to 780 px high, and the focus in view going backwards.
+
+## The end of a chapter (new)
+
+`chapter-end.mjs` puts two things on the last page of a chapter: a line that leads to
+the course's feedback form on GitHub, and a box that asks for a star. The rule is in
+the [course design guide](../../docs/course-design-guide.md#the-end-of-a-chapter).
+
+```js
+const end = mountChapterEnd({
+  appId: 'example', repository: 'https://github.com/example-org/example',
+  chapter: 'Chapter 1: Your first program',
+  after: document.querySelector('[data-progress]'),
+  finished: () => lessons.every(isDone),
+});
+end.show(); // again, when a part of the chapter becomes done
+```
+
+The box appears when `finished()` is true. After either button it does not come back
+in that course. A learner who does not answer sees it at the end of two chapters, and
+then no more. The browser keeps this under `APPID:star`, which is not work: leave the
+key out of `isWork`. The box stays away without a connection, and in a browser that
+keeps nothing, because a "no" would be lost there.
+
+The course's repository needs the form at `.github/ISSUE_TEMPLATE/unclear.yml`, with a
+field whose `id` is `chapter`. The link fills that field in.
+
+```yaml
+name: Something was unclear
+description: Tell us which part of a chapter was unclear.
+body:
+  - type: input
+    id: chapter
+    attributes: {label: Chapter}
+    validations: {required: true}
+  - type: textarea
+    id: unclear
+    attributes: {label: What was unclear?, description: "The lesson's number helps us to find the place. Everybody can read what you write here."}
+    validations: {required: true}
+```
 
 ## Tests
 
