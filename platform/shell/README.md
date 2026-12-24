@@ -960,6 +960,8 @@ mountManuals({appId, reference: {
 - A route in `lessons` opens with its own calls, and **All** shows every call.
   A route that is not in `lessons`, such as the home page, always shows every
   call.
+- `text.here` can be a function of the route. A task whose program is almost empty can list the
+  calls of its chapter, and then the button says so: `here: route => isTask(route) ? 'In this chapter' : 'In this lesson'`.
 - Within a lesson the panel opens again as the learner left it.
 - From 21 calls on (`SEARCH_FROM`) the panel has a search. It looks through
   all calls, whichever button was pressed. The search does not take the focus

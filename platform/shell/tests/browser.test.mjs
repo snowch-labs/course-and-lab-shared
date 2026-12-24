@@ -465,6 +465,13 @@ test('Manuals as a short reference: the calls of the lesson, all calls, a call w
     await open.click();
     assert.deepEqual([await names(), await pressed()], [[], [true, false]]);
     assert.match(await panel.locator('[data-manuals-empty]').textContent(), /uses no calls from this list/);
+    assert.equal(await panel.locator('[data-manuals-here]').innerText(), 'In this chapter', 'the words can follow the page');
+    // Text at twice the size on a narrow phone: Close stays inside the panel.
+    if (width === 360) {
+      await page.setViewportSize({width: 320, height: 640}); await page.addStyleTag({content: 'html{font-size:200%}'});
+      assert.ok(await panel.evaluate(node => node.querySelector('[data-manuals-close]').getBoundingClientRect().right <= node.getBoundingClientRect().right), 'Close is inside the panel');
+      await page.setViewportSize({width, height: 780});
+    }
 
     await page.goto(server.url + '?manuals=calls&count=25#one');
     await page.waitForFunction(() => !document.querySelector('#app-status-open').disabled);
