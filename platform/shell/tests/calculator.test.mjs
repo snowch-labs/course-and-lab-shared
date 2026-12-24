@@ -165,6 +165,21 @@ test('From 48rem the lesson beside it still works, and nothing in the lesson cha
   assert.equal(await page.inputValue('#program'), 'li t0, 2');
 });
 
+test('On a wide screen a button moves it to the other side', {skip}, async t => {
+  const {page, start} = await open(t, {viewport: {width: 1280, height: 800}, reducedMotion: 'reduce'});
+  await start();
+  const sides = () => page.evaluate(() => { const {left, right} = document.querySelector('#calculator').getBoundingClientRect(); return [left < 40, innerWidth - right < 40]; });
+  assert.deepEqual(await sides(), [false, true]);
+  await page.focus('[data-other]');
+  await page.keyboard.press('Enter');
+  assert.deepEqual(await sides(), [true, false]);
+  await page.click('[data-other]');
+  assert.deepEqual(await sides(), [false, true]);
+  const phone = await open(t);
+  await phone.start();
+  assert.equal(await phone.page.isVisible('[data-other]'), false);
+});
+
 test('On a phone a tap beside it closes it', {skip}, async t => {
   const {page, start, shown} = await open(t);
   await start();

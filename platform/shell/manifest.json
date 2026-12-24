@@ -207,19 +207,19 @@
     "src/calculator-panel.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "e409577aecbb3c294f05f6769f45528e61ab725bfb1a0a7f85a50a0119ce7899",
+      "sha256": "338cfa32630bd6d979b7e2cf2f283941078e0379e65b11908912228d57490653",
       "how": "NEW: the calculator as a dialog: sizes, three readings of one number, bits, keys, and the working of the last sum."
     },
     "src/calculator.css": {
       "kind": "new",
       "source": null,
-      "sha256": "8dcb8da4f11c94e961a0017a43984dd7d4d815ff1a5d8ea69164816ede7f2115",
+      "sha256": "00319b7ac52de3aaaee2954b6571818c039222574161e1e7b6401fa64e212865",
       "how": "NEW: the calculator's look, on the colours of course-parts.css."
     },
     "src/calculator.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "7cd64b42181897edc4e6e3581b5b15032bbfce4903d8bab87bafe839407e3c2d",
+      "sha256": "10a67a1603cae702ca32f7dad824de0bee336713199cdb55fdda585e08934fea",
       "how": "NEW: the Calculator control in the header. It loads the panel when the learner first opens it."
     },
     "src/chapter-end.mjs": {
@@ -492,7 +492,7 @@
     "tests/calculator.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "b269380490be19bb1151f2b58a376185e7cb2baee7330419150cb0c63b664bc5",
+      "sha256": "a3f5eaacd6b1e827817998f19dd7bbb8b7bb3ca7ae601c2611fd47bedaf42916",
       "how": "NEW: the calculator in a browser: loading, touch, keyboard, the lesson beside it, and sizes from 320 px, also with large text."
     },
     "tests/chapter-end.test.mjs": {

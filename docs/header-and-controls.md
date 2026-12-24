@@ -538,7 +538,8 @@ their place.
   not fit in the size, the calculator says so, for the reading that the learner chose. **Show working** gives the last sum
   on paper, with its carries or borrows.
 - On a phone it covers the lower part of the page. From 48rem it stands in a
-  corner, and the lesson beside it still scrolls and works.
+  corner, and the lesson beside it still scrolls and works. A course can choose
+  the corner for a page, and a button moves it to the other side.
 - It is a tool and not a part of a lesson. It does not read or change the learner's
   program or its registers, does not know a lesson's answer, and no lesson needs
   it.
