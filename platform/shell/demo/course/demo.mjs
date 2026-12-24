@@ -11,5 +11,3 @@ for (const form of document.querySelectorAll('[data-form]')) {
   wide.addEventListener('change', place);
   place();
 }
-// A course's script puts a mark at its line: 24 pixels for each line above it.
-[4, 5, 6].forEach((line, i) => { const mark = document.querySelectorAll('.marker')[i]; if (mark) mark.style.top = `calc(.6rem + ${(line - 1) * 24}px)`; });

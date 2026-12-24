@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "03dfa505a7e25342d11b62d26f6725faceb4f8aafb38bea886c47dfc617d7e44",
+      "sha256": "76f0ee78a62a93a91782931d68601e33b5da6b9a42e07a3c098359fd34ec082f",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -75,7 +75,7 @@
     "demo/course/demo.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "7e22d49b8cd9f92ce87ab948225dd739af57daf9537bf783ec23a27db45e09c6",
+      "sha256": "3a687df86e8efe70b5bc562912d27ad8e0b6c0e70cc4145023f38ed44fe2c9ad",
       "how": "NEW: puts the program beside the steps on a wide screen."
     },
     "demo/course/index.html": {
@@ -93,7 +93,7 @@
     "demo/course/parts.html": {
       "kind": "new",
       "source": null,
-      "sha256": "901a8e6d7c994455a30edd0bb64c58a9b81f323e5b172ad154f61316588b4a65",
+      "sha256": "1fdf1822dca0905a41e6d0c2dd9b6f6f1eb91a948ad5c8669b5dc4798cb4a018",
       "how": "NEW: demo of the later steps and the other parts."
     },
     "demo/demo-runtime.json": {
@@ -243,7 +243,7 @@
     "src/course-parts.css": {
       "kind": "new",
       "source": null,
-      "sha256": "3be198903e8d0b6cd3c03fe611ed3975393ad9db6c910ab57cb540ac45f91faf",
+      "sha256": "1cc5b4a9c33b46a7c640348d96f16384c71d23a4217c188a3afc6a21f09f8efb",
       "how": "NEW: the parts that every course has: colours, type, page frame, home page, chapter page and the four lesson steps. First written from the style sheets of the C and RISC-V courses."
     },
     "src/course-reset.mjs": {
@@ -453,7 +453,7 @@
     "tests/course-style.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "fd542b195d11ceda57cc8e1b247591a09f294d6b7e419a4e32f70bf3f42a7331",
+      "sha256": "d90212ab648162953753980fc26b0fa9dec0cff5fc4927b6d58b4b3ddb790d9c",
       "how": "NEW: tests of the shared style, its demo pages and its check."
     },
     "tests/fixtures/runtime-real/index.html": {

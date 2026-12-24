@@ -76,6 +76,22 @@ The code shrinks so that a line of 36 characters fits a narrow phone. A course w
 shorter lines sets `--code-fit` on `:root` in its own sheet, so that its code stays
 larger. The value is (its longest line + 3) x 0.605.
 
+A phone or a browser can make text larger, and then a line of code is not 24px high.
+So a mark behind a line gets no height or place in pixels. Put it in `.marks`, first
+in `.editor`: one line break for each line above it, then the `.marker` with one line
+break for each line that it marks.
+
+```html
+<div class="editor"><div class="marks" aria-hidden="true">
+
+
+<div class="marker is-look">
+</div></div>
+```
+
+This marks line 3. The line numbers and the program must not get a height in pixels
+either: give the program one row, and it is as high as the line numbers beside it.
+
 `--line` is for the edge of a control, and `--soft` for a card or a rule between
 rows. If a part needs a colour that is not there, add it to the shared sheet.
 
