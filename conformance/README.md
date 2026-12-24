@@ -161,6 +161,8 @@ guidance at the time. Changes from the audit:
 - OU-1, OU-3, OU-4 and OU-5 were reworded on 2026-12-24 for the owner's
   decision on a course of small pages: a smaller way to save the lessons, with
   one button, no version folders and no restart. The larger way stays.
+- RRC-8 was reworded on 2026-12-24 for the owner's decision: the runtime's
+  name and exact version are the first line inside the save panel's closed line.
 
 ## What the check does
 

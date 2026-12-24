@@ -2957,3 +2957,22 @@ found the 24 hours described as both programs count them, and the archive
 exception no wider than the owner's answer. It asked for two corrections, the
 three differences above and the archive in section 4, and both are in this text.
 It is careful reading, not a legal opinion.
+
+## 2026-12-24 · The runtime's version in the save panel moves inside the closed line
+
+**What changed.** The owner decided on 2026-12-24 that the runtime's name and
+exact version no longer stand in plain sight in the panel that saves the
+runtime. They are the first line inside "Source and licences", next to the
+source files that they belong to. The questions before Remove and the offer of
+an update say "Linux" without a version. The row of an older saved version
+still names its version. This replaces one condition of the automated review of
+2026-12-22 (contract, question 10). The other conditions stay.
+
+**Licensing effect.** None found. An independent automated look read the change
+at `fc4320f`. No licence term that it read asks for a version number in view
+outside the closed line. The line stays directly under the save button, and its
+links, sizes and SHA-256 values do not change. The saved copy's own notices page
+names its version, also without a connection. The condition was a rule of the
+project and not of a licence. It is careful reading, not a legal opinion.
+
+No runtime file, source file, notice or licence changes.

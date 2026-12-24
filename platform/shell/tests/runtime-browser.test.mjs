@@ -173,7 +173,7 @@ test('Settings saves the runtime on a click, with progress in the header, and re
 
   await page.click('#runtime-remove');
   assert.match(await page.textContent('#runtime-remove-confirmation'),
-    /Your code and progress are kept\. Other courses on this site that use runtime-demo v0\.0\.1 will download it again\./);
+    /Your code and progress are kept\. Other courses on this site that use the same version of Linux will download it again\./);
   await page.click('#runtime-confirm-remove');
   await page.waitForFunction(() => /was removed/.test(document.querySelector('#runtime-offline-status').textContent));
   assert.equal(await page.evaluate(() => localStorage.getItem('fake-runtime-saved')), null);
@@ -906,17 +906,21 @@ test('keep as you go in Settings: what is kept, core first, an add-on and an old
   assert.equal(await page.textContent('#runtime-size'), 'About 70 MB more to save.');
   assert.match(await page.textContent('#runtime-offline-status'), /not saved/, 'kept files are never called saved');
   // The source line, by Save and above the add-ons' buttons, covers both. The
-  // exact version shows without opening anything.
+  // exact version is inside it and nowhere else in the panel.
   assert.equal(await page.evaluate(() => { const at = id => document.getElementById(id).getBoundingClientRect().top;
     return at('runtime-save') < at('runtime-sources-line') && at('runtime-sources-line') < at('runtime-sets'); }), true);
+  assert.equal(await page.isVisible('#runtime-name'), false);
+  assert.doesNotMatch(await page.innerText('#app-status-dialog'), /v0\.0\.1/);
+  await page.click('#runtime-sources-line>summary');
   assert.equal(await page.isVisible('#runtime-name'), true);
   assert.match(await page.textContent('#runtime-name'), /v0\.0\.1/);
+  await page.click('#runtime-sources-line>summary');
   assert.equal(await page.textContent('#runtime-sets-left'), 'Add-on tools are not included.');
   // The fold holds the add-ons and no more: what a save does, Remove and older
   // versions stay outside every closed line, and the source line is above it.
   assert.deepEqual(await page.evaluate(() => {
     const fold = document.querySelector('#runtime-sets'), after = id => Boolean(document.getElementById(id).compareDocumentPosition(fold) & Node.DOCUMENT_POSITION_FOLLOWING);
-    return {inside: ['runtime-name', 'runtime-offline-status', 'runtime-size', 'runtime-progress-bar', 'runtime-save', 'runtime-pause', 'runtime-sources-line',
+    return {inside: ['runtime-offline-status', 'runtime-size', 'runtime-progress-bar', 'runtime-save', 'runtime-pause', 'runtime-sources-line',
       'runtime-others', 'runtime-remove', 'runtime-remove-shared', 'runtime-kept'].filter(id => document.getElementById(id).parentElement.closest('details')),
       folds: [fold.querySelectorAll('details').length, Boolean(fold.parentElement.closest('details'))], above: after('runtime-sources-line')};
   }), {inside: [], folds: [0, false], above: true});
@@ -1080,9 +1084,9 @@ test('Remove stops a running Linux first, removes the course copy too, and the n
   // Nothing was saved, so nothing is called saved.
   assert.equal(await page.textContent('#runtime-remove'), 'Remove kept Linux files');
   await page.click('#runtime-remove');
-  assert.equal(await page.textContent('#runtime-remove-question'), 'Remove the kept files of runtime-demo v0.0.1 from this ' +
+  assert.equal(await page.textContent('#runtime-remove-question'), 'Remove the kept Linux files from this ' +
     'device? Linux stops first if it is running. Your code and progress are kept. Other courses on this site that use ' +
-    'runtime-demo v0.0.1 will download it again. This course’s own offline copy goes too.');
+    'the same version of Linux will download it again. This course’s own offline copy goes too.');
   assert.equal(await page.textContent('#runtime-cancel-remove'), 'Keep the files');
   await page.click('#runtime-confirm-remove');
   await page.waitForFunction(() => /^The kept Linux files were removed\.$/.test(document.querySelector('#runtime-offline-status').textContent));
@@ -1161,7 +1165,7 @@ test('a new pinned version: a learner who saved an earlier one is offered the up
   const page = await keepPage(t, {'runtime-test:runtime:saved': JSON.stringify({version: 'v0.0.0'})});
   assert.match(await build(page), /ran: \.\/program/);
   await page.waitForSelector('.runtime-offer');
-  assert.equal(await offerText(page), 'This course now uses runtime-demo v0.0.1. Update your offline copy? About 80 MB.' +
+  assert.equal(await offerText(page), 'This course now uses another version of Linux. Update your offline copy? About 80 MB.' +
     'Update offline copyNot nowSource and licences');
   await page.click('.runtime-offer [data-offer-later]');
   await page.click('a[href="#two"]');
@@ -1433,7 +1437,7 @@ test('one copy in Settings: one button saves the runtime and then the lessons, a
   await panelStatus(page, /^Every lesson and Linux are saved on this device\. You can use this course without a connection\.$/);
   await page.waitForTimeout(800);
   await page.click('#runtime-remove');
-  assert.match(await page.textContent('#runtime-remove-question'), /^Remove the saved lessons and runtime-demo v0\.0\.1 from this device\?.*download it again\.$/);
+  assert.match(await page.textContent('#runtime-remove-question'), /^Remove the saved lessons and Linux from this device\?.*download it again\.$/);
   await page.evaluate(() => { runtimeTest.courseMissing = 5_000_000; });
   await page.click('#runtime-confirm-remove');
   await panelStatus(page, /^The saved course was removed\.$/);

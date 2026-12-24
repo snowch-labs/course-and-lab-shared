@@ -298,7 +298,9 @@ use an earlier style sheet without asking the worker, and a first visit has no
 worker. So each page also names its own styles and its first script with the
 version of the course, as in `course.css?v=1a2b3c`. A course that changes
 lessons without a full page load compares that version, and loads the page in
-full when the versions differ. So two versions never mix in one page. A file that the copy does not have, and a page
+full when the versions differ. So a page never has the styles or the first
+script of another version. In a browser without a worker, the scripts that the
+first script loads can still be up to ten minutes old. A file that the copy does not have, and a page
 that the site does not have, get the site's own answer. An address that ends in
 `/` is the page of that folder. When the browser's storage fails, the site
 answers as it would without a worker.

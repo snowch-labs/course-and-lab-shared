@@ -18,8 +18,8 @@
 /* Between the two, the button and the source line keep their places, and cannot be tapped. */
 #app-status-dialog [data-settling]:not([data-unasked])>:is(.runtime-look,#runtime-sources-line) { visibility:hidden; }
 .runtime-heading { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 10px; }
-#app-status-dialog .runtime-heading p,#app-status-dialog .runtime-storage-note { color:var(--muted); font-size:13px; }
-#app-status-dialog .runtime-heading :is(h3,p) { margin-bottom:4px; }
+#app-status-dialog .runtime-storage-note { color:var(--muted); font-size:13px; }
+#app-status-dialog .runtime-heading h3 { margin-bottom:4px; }
 #app-status-dialog .runtime-keep { line-height:1.3; }
 #runtime-keep { flex:none; width:18px; height:18px; margin:0; }
 #app-status-dialog #runtime-keep-rows p:first-child { margin:0; }
