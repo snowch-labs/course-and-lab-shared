@@ -541,6 +541,12 @@ A lesson has no picture when the code or Output already shows the idea, as with
 
 - Use a still picture first. Add Next and Back only when the change from one line
   to the next is the idea, as when two values change places.
+- While a learner steps through a picture, the text below it shows only what belongs
+  to the current step, and it changes with each step. Text that stays the same looks as
+  if it needs reading again, so it appears after the last step. Explain a new word in
+  the step that uses it.
+- A learner who skips the steps, or has no scripts, can still read everything. So can a
+  learner who comes back later, and a printed page has every step.
 - Let the picture replace words. Take out the table or the sentences that say the same.
 - In the plan of a chapter, write for every lesson "picture" or "no picture", and why.
   The reviewer checks each answer against the finished lesson.
