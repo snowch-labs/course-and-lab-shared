@@ -74,6 +74,8 @@ button,.button{min-height:48px;border:1px solid var(--line);color:inherit;backgr
 button:hover,.button:hover{text-decoration:underline}
 button[aria-disabled=true]{opacity:.55;cursor:default;text-decoration:none}
 .primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+/* An offer in a lesson has plain buttons, so that the lesson keeps its one main button. */
+.runtime-offer .primary{background:var(--paper);color:inherit;border-color:var(--line)}
 a.button{display:inline-flex;align-items:center;justify-content:center;font-weight:700;text-decoration:none;text-align:center}
 .controls{display:flex;flex-wrap:wrap;gap:var(--gap-s);align-items:center;margin:.6rem 0}
 .lesson-quiet{border:0;background:none;color:var(--accent);padding:0;min-height:44px;text-decoration:underline}
