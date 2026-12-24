@@ -109,10 +109,14 @@ offline = runtimeTest.offline = mountRuntimeOffline({
   addons: !kept('test-no-addons'),
   // The course's own offline copy: 5 MB still missing.
   course: {
+    // test-whole: the lessons and the runtime are one copy in Settings.
+    whole: Boolean(kept('test-whole')),
     missingBytes: () => runtimeTest.courseMissing,
     save: async () => {
       runtimeTest.courseSaves++;
+      runtimeTest.savedAfter = kept('fake-runtime-saved');
       if (runtimeTest.courseSaveFails) throw new Error('No room');
+      if (kept('test-whole')) runtimeTest.courseMissing = 0;
     },
     remove: async () => {
       runtimeTest.courseRemoves++;

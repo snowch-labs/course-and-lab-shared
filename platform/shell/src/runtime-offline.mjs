@@ -196,6 +196,10 @@ export const wholeCourseText = {
   lessonsFailed: 'The lessons could not be saved, so this course does not work without a connection yet. Save again to finish.',
   savedAll: 'Every lesson and Linux are saved on this device, and every file was checked.',
   remove: 'Remove the saved course',
+  removeQuestion: label => `Remove the saved lessons and ${label} from this device? Linux stops first if it is running. ` +
+    `Your code and progress are kept. Other courses on this site that use ${label} will download it again.`,
+  removeCourse: '',
+  removed: 'The saved course was removed.',
 };
 
 function savingCount(done, total, bytes) {
@@ -750,7 +754,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     write($('runtime-verify'), keptOnly ? text.verifyKept : text.verify);
     write($('runtime-remove'), keptOnly ? text.removeKept : text.remove);
     write($('runtime-remove-question'), (keptOnly ? text.removeKeptQuestion : text.removeQuestion)(label) +
-      (course?.remove ? ' ' + text.removeCourse : ''));
+      (course?.remove && text.removeCourse ? ' ' + text.removeCourse : ''));
     setOff($('runtime-verify'), state.busy);
     setOff($('runtime-remove'), state.busy);
     // Files are kept without a question. The box shows only to a learner who

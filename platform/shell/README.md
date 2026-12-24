@@ -33,6 +33,7 @@ Designs:
 | `src/service-worker.js` | Service worker source; the build prepends its configuration |
 | `src/build-offline.mjs` | Build step: release manifest, immutable copies, Settings markup, `sw.js` |
 | `src/retain-releases.mjs` | Build step: keep prior releases on the host |
+| `src/course-files.mjs`, `src/course-copy.mjs`, `src/course-worker.js` | **New.** The list, the saved copy and the service worker of [a course of small pages](#save-a-course-of-small-pages) |
 | `src/release-contract.mjs`, `src/release-metadata.mjs`, `src/media-range.mjs` | Shared by page, worker and build |
 | `src/manuals.mjs`, `src/manuals.css` | **New.** The Manuals control |
 | `src/course-parts.css` | **New.** The parts that every course has: colours, type, page frame, home page, chapter page and the four lesson steps |
@@ -799,10 +800,41 @@ Deferred, waiting for a later runtime-linux version, the course or tracker #67:
   The shell does not depend on one; this is a runtime follow-up.
 - Pausing or cancelling a running save, and removing one add-on set: rc.2's
   frame has no command for either. Remove removes the whole version.
-- The course's own offline copy: its worker keeping the pages a learner
-  visits and saving the rest. The course gives `course.missingBytes()`,
-  `course.save()` and `course.remove()` to the offer and to Remove.
 - Moving the router into shared and the machine adapter into runtime-linux.
+
+## Save a course of small pages
+
+For a course whose lessons each have a page of their own
+([design](../../docs/offline-update-design.md#a-course-of-small-pages)).
+
+1. Copy `course-files.mjs`, `course-copy.mjs` and `course-worker.js` with the
+   other shell files.
+2. Beside the first page, add `sw.js` with the course's id and the path of the copy:
+
+   ```js
+   self.COURSE_ID = 'c-foundry';
+   importScripts('shell/course-worker.js');
+   ```
+
+3. After every change of a course file, run
+   `node site/shell/course-files.mjs site --add runtime.json=runtime.json`. It
+   writes `site/course-files.json`. Use `--add` for each file that the build adds to
+   the site. In the checks, run the same with `--check`.
+4. In the page's script, give the copy to Settings. `root` is the address of the
+   course's first page, and `appId` is the same as `COURSE_ID`.
+
+   ```js
+   const copy = mountCourseCopy({appId: 'c-foundry', root});
+   mountRuntimeOffline({runtime, label, appId: 'c-foundry', course: copy, …});
+   ```
+
+Settings then shows the lessons and the runtime as one copy with one button.
+The words are `wholeCourseText`; a course whose runtime is not Linux gives its
+own in `text`. A page of a course must not need a file that the list does not
+have.
+
+`tests/course-copy.test.mjs` runs in Chromium. Set
+`BROWSERS=chromium,firefox,webkit` to run it in the others too.
 
 ## Typing into a program (new component)
 

@@ -158,6 +158,9 @@ guidance at the time. Changes from the audit:
   work goes when the site's data is cleared, not only unexported work.
 - OU-17 was reworded on 2026-12-23. Settings show no box for keeping files and
   no files of an older version that were only kept: those go by themselves.
+- OU-1, OU-3, OU-4 and OU-5 were reworded on 2026-12-24 for the owner's
+  decision on a course of small pages: a smaller way to save the lessons, with
+  one button, no version folders and no restart. The larger way stays.
 
 ## What the check does
 

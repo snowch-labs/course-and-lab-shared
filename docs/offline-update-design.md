@@ -261,6 +261,61 @@ of a runtime release. These are not tested yet:
 - an add-on set downloaded over a real network, and real transfer sizes
   from Pages.
 
+## A course of small pages
+
+On 2026-12-24 the owner decided on a smaller way for a course whose lessons
+each have a page of their own. The lessons of such a course are about 1 MB in
+all. A background download, version folders on the site and a restart of every
+window are made for one large page with recordings, and would only give the
+learner questions about updates. A course uses either this section, or the
+sections from [Four identities](#four-identities) to
+[Worker upgrades and cleanup](#worker-upgrades-and-cleanup). What the learner is
+promised, [Keep as you go](#keep-as-you-go) and
+[One origin holds every course](#one-origin-holds-every-course) hold for both.
+
+The code is `course-files.mjs`, `course-copy.mjs` and `course-worker.js`, with
+`runtime-offline.mjs` for Settings.
+
+**The list.** The build writes `course-files.json` beside the first page: every
+file of the course with its size and SHA-256, and the runtime version that the
+course pins. The site keeps no older versions of the course.
+
+**Saving.** One button in Settings saves the lessons and the runtime together,
+with one size. The runtime is saved first, then the lessons. The page checks the size and
+SHA-256 of every file. It says that the course is saved only when the lessons
+and the runtime are both here in full. A save that stops keeps its files for
+the next try.
+
+**Reading.** The network comes first. The saved copy is used when the site
+does not answer within 8 seconds for a page or 5 seconds for a file, or answers
+that it is down. After such a silence the copy comes first for 30 seconds. A page
+that came from the saved copy gets all of its files from there, so two versions
+never mix in one page. A page that the site does not have stays a 404. An
+address that ends in `/` is the page of that folder.
+
+**Keeping.** Without a saved copy, the pages and files that a visit loads are
+kept without a question. When the course changes, kept files that are no longer
+the course's own go at the next visit. A lesson that is not here gives a page
+that says so, says how to save the course, and links to the first page if that
+is here.
+
+**Updates.** A saved copy comes up to date by itself at a visit with a
+connection. There is no question and no restart. Only files that changed are
+fetched, into a new copy beside the old one. The old copy goes when the new one
+is complete and checked. An open lesson is never replaced. When the new
+version of the course pins a runtime that the learner has not saved, the saved
+lessons wait. That runtime is large, so the learner is asked
+([A new runtime version](#a-new-runtime-version)), and until then the older lessons
+work with the runtime that is here. The older runtime goes only after both the
+new runtime and the new lessons are saved.
+
+**The worker.** It only reads the copy, and does the same for every version of
+the course, so a new worker takes over at once. The page writes the copy, one
+window at a time.
+
+**Names.** Each cache name starts with the app id and the course's path.
+Remove deletes those caches and the runtime's files, and no work.
+
 ## Four identities
 
 These can legitimately differ, and the interface must not conflate them
