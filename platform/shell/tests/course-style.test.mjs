@@ -49,7 +49,7 @@ test('the demo shows every shared part', () => {
   const html = pages.map(name => readFileSync(join(demo, name), 'utf8')).join('\n');
   const shown = new Set([...html.matchAll(/class="([^"]*)"/g)].flatMap(match => match[1].split(/\s+/)));
   // The shell or a course's script makes these, or they show for a moment only.
-  const elsewhere = ['header-actions', 'is-wide', 'is-waiting', 'is-onward', 'is-fixing', 'is-problem', 'has-output',
+  const elsewhere = ['header-actions', 'runtime-offer', 'is-wide', 'is-waiting', 'is-onward', 'is-fixing', 'is-problem', 'has-output',
     'step-need', 'step-notice', 'step-news', 'step-wait', 'step-paper', 'step-how', 'code-news'];
   const missing = [...classesOf(shared)].filter(name => !shown.has(name) && !elsewhere.includes(name));
   assert.deepEqual(missing, []);
