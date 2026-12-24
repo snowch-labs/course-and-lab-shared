@@ -46,8 +46,8 @@ globalThis.copy = mountCourseCopy({appId: 'small', root: new URL('./', import.me
 }
 
 async function serve(t) {
-  const site = {files: {}, mode: 'up', asked: [], fail: new Map(), hold: null};
-  const server = createServer((request, response) => {
+  const site = {files: {}, mode: 'up', asked: [], fail: new Map(), slow: new Map(), cache: 'max-age=600'};
+  const server = createServer(async (request, response) => {
     const url = new URL(request.url, 'http://localhost');
     if (site.mode === 'refuse') return request.socket.destroy();
     if (site.mode === 'silent') return undefined;
@@ -60,8 +60,9 @@ async function serve(t) {
       site.fail.set(path, site.fail.get(path) - 1);
       return response.writeHead(503).end('busy');
     }
+    if (site.slow.has(path)) await new Promise(resolve => setTimeout(resolve, site.slow.get(path)));
     const body = site.files[path];
-    if (body) return response.writeHead(200, {'Content-Type': types[path.split('.').pop()], 'Cache-Control': 'max-age=600'}).end(body);
+    if (body) return response.writeHead(200, {'Content-Type': types[path.split('.').pop()], 'Cache-Control': site.cache}).end(body);
     if (site.files[path + '/index.html']) return response.writeHead(301, {Location: url.pathname + '/'}).end();
     return response.writeHead(404, {'Content-Type': 'text/html'}).end('<h1>Not found</h1>');
   });
@@ -71,6 +72,8 @@ async function serve(t) {
   site.go = mode => { site.mode = mode; if (mode === 'refuse') server.closeAllConnections(); };
   return site;
 }
+// The learner's saved runtime, as runtime-offline.mjs remembers it.
+const hasRuntime = (page, version = 'v1') => page.evaluate(version => localStorage.setItem('small:runtime:saved', JSON.stringify({version})), version);
 const heading = page => page.textContent('h1');
 const ready = page => page.waitForFunction(() => globalThis.copy);
 const caches = page => page.evaluate(async () => (await globalThis.caches.keys()).map(name => name.replace(/lessons-.*/, 'lessons')).sort());
@@ -117,12 +120,13 @@ for (const name of (process.env.BROWSERS ?? 'chromium').split(',')) {
     await page.goto(site.url + 'chapters/one/lesson-1/');
     await ready(page);
     assert.equal(await page.evaluate(() => copy.missingBytes()) > 0, true);
+    await hasRuntime(page);
     // Two busy answers on the way do not end the save.
     site.fail.set('chapters/one/lesson-3/index.html', 2);
     const counts = await page.evaluate(async () => { const seen = []; await copy.save({progress: (done, total) => seen.push([done, total])}); return seen.at(-1); });
     assert.deepEqual(counts, [one.list.files.length, one.list.files.length]);
     assert.equal(await page.evaluate(() => copy.missingBytes()), 0);
-    assert.deepEqual(await caches(page), ['small:/course/:lessons']);
+    assert.deepEqual(await caches(page), ['small:/course/:lessons', 'small:/course/:readers']);
     site.go('refuse');
     const other = await context.newPage();
     for (const [path, title] of [['', 'Contents'], ['chapters/one/lesson-2/', 'Lesson 2'], ['chapters/one/lesson-3/', 'Lesson 3']]) {
@@ -182,6 +186,7 @@ for (const name of (process.env.BROWSERS ?? 'chromium').split(',')) {
     const context = await start(t);
     if (!context) return;
     const site = await serve(t);
+    site.cache = 'no-cache';
     site.files = (await course(1)).files;
     const page = await context.newPage();
     await page.goto(site.url + 'chapters/one/lesson-1/');
@@ -192,7 +197,14 @@ for (const name of (process.env.BROWSERS ?? 'chromium').split(',')) {
     assert.equal(await page.evaluate(() => copy.update()), true);
     assert.equal(await heading(page), 'Lesson 1, version 1', 'the open lesson is not replaced');
     assert.ok(!site.asked.some(path => path.startsWith('shell/')), 'files that did not change are not fetched again');
-    assert.deepEqual(await caches(page), ['small:/course/:lessons'], 'one copy, the new one');
+    const lessons = async () => (await caches(page)).filter(name => name.endsWith('lessons')).length;
+    assert.equal(await lessons(), 2, 'the open page keeps its own copy');
+    assert.equal(await page.evaluate(async () => (await import(new URL('../../../part.mjs?later', location))).version), 1, 'and reads its files from there');
+    await page.goto(site.url + 'chapters/one/lesson-1/');
+    await ready(page);
+    await page.evaluate(() => copy.updated);
+    assert.equal(await heading(page), 'Lesson 1, version 2');
+    assert.equal(await lessons(), 1, 'the old copy goes once no page reads it');
     site.go('refuse');
     await page.goto(site.url + 'chapters/one/lesson-3/');
     await ready(page);
@@ -236,6 +248,7 @@ for (const name of (process.env.BROWSERS ?? 'chromium').split(',')) {
     const page = await context.newPage();
     await page.goto(site.url);
     await ready(page);
+    await hasRuntime(page);
     await page.evaluate(() => copy.save());
     await page.goto(site.url + 'nothing/');
     assert.equal(await heading(page), 'Not found', 'the site’s own answer');
@@ -249,5 +262,91 @@ for (const name of (process.env.BROWSERS ?? 'chromium').split(',')) {
     await ready(page);
     assert.equal(await heading(page), 'Lesson 3, version 1');
     assert.ok(Date.now() - began < 12_000, 'one wait, not one for each file');
+  });
+
+  test(`${name}: a slow site still opens a course that is not saved, and an older copy never mixes in`, {skip, timeout: 90_000}, async t => {
+    const context = await start(t);
+    if (!context) return;
+    const site = await serve(t);
+    site.files = (await course(1)).files;
+    const page = await context.newPage();
+    await page.goto(site.url);
+    await ready(page);
+    await page.evaluate(() => copy.updated);
+    site.slow.set('chapters/one/lesson-1/index.html', 9000);
+    await page.goto(site.url + 'chapters/one/lesson-1/');
+    assert.equal(await heading(page), 'Lesson 1, version 1', 'there is no limit when nothing here can take its place');
+    // The saved copy has version 1, and the site gives version 2 with one slow file.
+    await ready(page);
+    await hasRuntime(page);
+    await page.evaluate(() => copy.save());
+    site.files = (await course(2, 'v2')).files;
+    site.slow = new Map([['part.mjs', 6000]]);
+    await (await context.newCDPSession(page)).send('Network.clearBrowserCache');
+    const other = await context.newPage();
+    await other.goto(site.url + 'chapters/one/lesson-3/');
+    await ready(other);
+    assert.equal(await heading(other), 'Lesson 3, version 2');
+    assert.equal(await other.evaluate(() => document.documentElement.dataset.version), '2', 'the page of the site has the script of the site');
+  });
+
+  test(`${name}: a page opened before a new runtime does not replace the lessons that work`, {skip, timeout: 90_000}, async t => {
+    const context = await start(t);
+    if (!context) return;
+    const site = await serve(t);
+    site.files = (await course(1, 'v1')).files;
+    const page = await context.newPage();
+    await page.goto(site.url);
+    await ready(page);
+    await hasRuntime(page);
+    await page.evaluate(() => copy.save());
+    site.files = (await course(2, 'v2')).files;
+    assert.equal(await page.evaluate(() => copy.save().then(() => 'saved', error => error.code)), 'changed');
+    assert.equal((await page.evaluate(() => copy.saved())).runtime, 'v1');
+    // Remove while an update waits for the list: nothing comes back.
+    site.files = (await course(3, 'v1')).files;
+    site.slow.set('course-files.json', 800);
+    await page.evaluate(async () => { const late = copy.update(); await copy.remove(); await late; });
+    assert.equal(await page.evaluate(() => copy.saved()), null);
+  });
+
+  test(`${name}: a fault of the worker or of the browser's storage leaves the site as it is`, {skip: skip || name !== 'chromium' && 'only Chromium lets a test reach the worker', timeout: 90_000}, async t => {
+    const context = await start(t);
+    if (!context) return;
+    const site = await serve(t);
+    site.files = (await course(1)).files;
+    const page = await context.newPage();
+    await page.goto(site.url);
+    await ready(page);
+    await page.evaluate(() => copy.updated);
+    const answer = await page.goto(site.url + 'a%E0');
+    assert.equal(answer.status(), 404, 'an address that is no text gets the site’s answer');
+    const worker = context.serviceWorkers()[0] ?? await context.waitForEvent('serviceworker');
+    await worker.evaluate(() => { for (const name of ['keys', 'match', 'open']) CacheStorage.prototype[name] = () => Promise.reject(new Error('refused')); });
+    await page.goto(site.url + 'chapters/one/lesson-2/');
+    await ready(page);
+    assert.equal(await heading(page), 'Lesson 2, version 1');
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.version), '1');
+  });
+
+  test(`${name}: a page from the saved copy keeps it when the browser stops the worker`, {skip: skip || name !== 'chromium' && 'only Chromium lets a test stop the worker', timeout: 90_000}, async t => {
+    const context = await start(t);
+    if (!context) return;
+    const site = await serve(t);
+    site.files = (await course(1)).files;
+    const page = await context.newPage();
+    await page.goto(site.url);
+    await ready(page);
+    await hasRuntime(page);
+    await page.evaluate(() => copy.save());
+    site.go('refuse');
+    await page.goto(site.url + 'chapters/one/lesson-3/');
+    await ready(page);
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('ServiceWorker.enable');
+    await cdp.send('ServiceWorker.stopAllWorkers');
+    site.go('up');
+    site.files = (await course(2)).files;
+    assert.equal(await page.evaluate(async () => (await import(new URL('../../../part.mjs?later', location))).version), 1);
   });
 }

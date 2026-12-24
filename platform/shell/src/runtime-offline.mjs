@@ -194,6 +194,7 @@ export const wholeCourseText = {
   lessonsSize: bytes => `About ${megabytes(bytes)}.`,
   lessonsSaving: 'Saving the lessons…',
   lessonsFailed: 'The lessons could not be saved, so this course does not work without a connection yet. Save again to finish.',
+  lessonsChanged: 'The course has changed since you opened this page. Reload the page, then save the course again.',
   savedAll: 'Every lesson and Linux are saved on this device, and every file was checked.',
   remove: 'Remove the saved course',
   removeQuestion: label => `Remove the saved lessons and ${label} from this device? Linux stops first if it is running. ` +
@@ -1110,10 +1111,11 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
       state.message = together ? text.lessonsSaving : text.courseSaving;
       options.onStall?.(state.message);
       render();
-      outcome.lessons = await Promise.resolve().then(() => course.save()).then(value => value !== false, () => false);
+      let moved = false;  // whether the course changed after this page was opened
+      outcome.lessons = await Promise.resolve().then(() => course.save()).then(value => value !== false, error => { moved = error?.code === 'changed'; return false; });
       if (outcome.lessons && together) state.own = 0;
       state.busy = false;
-      if (together) outcome.message = outcome.lessons ? text.savedAll : text.lessonsFailed;
+      if (together) outcome.message = outcome.lessons ? text.savedAll : moved ? text.lessonsChanged : text.lessonsFailed;
       else outcome.message = outcome.lessons ? text.courseSaved : outcome.message + ' ' + text.courseFailed;
       state.message = outcome.message;
       renderUsage();

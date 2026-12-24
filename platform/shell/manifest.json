@@ -243,7 +243,7 @@
     "src/course-copy.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "df131cdd7627992e9968b637e08c4ceb0ece250933e2505b65befb37874b18a7",
+      "sha256": "d5400b3bc9cbfbe8e70566156b0703b665e9896c210f74ddf7bcc10322e421e7",
       "how": "NEW: saves, checks, updates and removes the lessons of a course of small pages."
     },
     "src/course-files.mjs": {
@@ -267,7 +267,7 @@
     "src/course-worker.js": {
       "kind": "new",
       "source": null,
-      "sha256": "5bd8e97c83e1a4966c581892b3aea827b90f1e15c20ba46a8610ebab00d05205",
+      "sha256": "6416a39055106d13e1f54d37cb49481012a0938d6243425191aef3550ac3e8af",
       "how": "NEW: the service worker of a course of small pages; it only reads the saved copy."
     },
     "src/editor.css": {
@@ -387,7 +387,7 @@
     "src/runtime-offline.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "ff2977de4a8629d179c37e6b9977904d70063226f9a4f4401bbf2d37e1e89d78",
+      "sha256": "4d8a2fc6c8e81a94d393b14dbf528ca025933e832ba7c34b4337105c4ff66815",
       "how": "NEW: the pinned runtime’s section in App status: save through the frame with header progress, check, remove after a warning, source items beside Save, status warnings."
     },
     "src/runtime-recovery.css": {
@@ -465,7 +465,7 @@
     "tests/course-copy.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "e3f3ab83f9a693708ffa757f9365efad36d8d095fb570f7fcb577ff5c3d3595f",
+      "sha256": "0aa22a7db81684b24d0c336329d18daef3018583f1988bcb70dce6fe81ebfc07",
       "how": "NEW: a course of small pages with a real service worker and a server that refuses connections."
     },
     "tests/course-reset.test.mjs": {

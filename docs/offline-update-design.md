@@ -286,12 +286,16 @@ SHA-256 of every file. It says that the course is saved only when the lessons
 and the runtime are both here in full. A save that stops keeps its files for
 the next try.
 
-**Reading.** The network comes first. The saved copy is used when the site
-does not answer within 8 seconds for a page or 5 seconds for a file, or answers
-that it is down. After such a silence the copy comes first for 30 seconds. A page
-that came from the saved copy gets all of its files from there, so two versions
-never mix in one page. A page that the site does not have stays a 404. An
-address that ends in `/` is the page of that folder.
+**Reading.** The network comes first. A page on this device is used when the site
+does not answer within 8 seconds, or answers that it is down. A page that is not
+on this device has no such limit, so a slow connection still opens the course.
+After a silence the copy comes first for 30 seconds. A page that came from the
+saved copy gets its files from there. A page from the site gets its files from
+the site, until it has checked that its own files are those of the copy. So two
+versions never mix in one page. A file that the copy does not have, and a page
+that the site does not have, get the site's own answer. An address that ends in
+`/` is the page of that folder. When the browser's storage fails, the site
+answers as it would without a worker.
 
 **Keeping.** Without a saved copy, the pages and files that a visit loads are
 kept without a question. When the course changes, kept files that are no longer
@@ -302,9 +306,10 @@ is here.
 **Updates.** A saved copy comes up to date by itself at a visit with a
 connection. There is no question and no restart. Only files that changed are
 fetched, into a new copy beside the old one. The old copy goes when the new one
-is complete and checked. An open lesson is never replaced. When the new
+is complete and checked, and no open page reads it any more. An open lesson is never replaced. When the new
 version of the course pins a runtime that the learner has not saved, the saved
-lessons wait. That runtime is large, so the learner is asked
+lessons wait. A page that was opened before that change does not save the new
+lessons either, and asks for a reload. That runtime is large, so the learner is asked
 ([A new runtime version](#a-new-runtime-version)), and until then the older lessons
 work with the runtime that is here. The older runtime goes only after both the
 new runtime and the new lessons are saved.
