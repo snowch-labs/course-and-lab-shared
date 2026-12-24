@@ -96,7 +96,7 @@ test('the shared colours can be read, light and dark', () => {
   assert.deepEqual(device, chosen, 'both ways to dark have the same colours');
   for (const theme of [light, {...light, ...device}]) {
     for (const [text, ground, least] of [['ink', 'page', 7], ['ink', 'paper', 7], ['muted', 'page', 4.5], ['muted', 'paper', 4.5], ['ink', 'good-bg', 7], ['ink', 'warn-bg', 7],
-      ['code-ink', 'code-bg', 7], ['code-ink', 'code-next', 4.5], ['code-ink', 'code-error', 4.5], ['code-dim', 'code-bg', 4.5], ['done', 'paper', 4.5], ['paper', 'done', 4.5], ['line', 'page', 3], ['line', 'paper', 3]]) {
+      ['code-ink', 'code-bg', 7], ['code-ink', 'code-next', 4.5], ['code-ink', 'code-error', 4.5], ['code-dim', 'code-bg', 4.5], ['code-dim', 'code-next', 4.5], ['code-dim', 'code-error', 4.5], ['code-dim', 'code-look', 4.5], ['done', 'paper', 4.5], ['paper', 'done', 4.5], ['line', 'page', 3], ['line', 'paper', 3]]) {
       const ratio = contrast(theme['--' + text], theme['--' + ground]);
       assert.ok(ratio >= least, `${text} on ${ground}: ${ratio.toFixed(2)}`);
     }
@@ -149,6 +149,16 @@ test('every part fits and can be tapped, from 320 px to a wide screen, light and
         mkdirSync(process.env.SHELL_EVIDENCE, {recursive: true});
         await page.screenshot({path: join(process.env.SHELL_EVIDENCE, `course-${name.replace('.html', '')}-${width}-${colorScheme}.png`), fullPage: true});
       }
+    }
+    // Text at 200%: nothing scrolls sideways, and a title keeps room for its words.
+    if (width < 1000 && colorScheme === 'light') for (const name of pages) {
+      await page.goto(`http://127.0.0.1:${server.address().port}/demo/course/${name}`);
+      const found = await page.evaluate(() => {
+        const root = document.documentElement;
+        root.style.fontSize = 2 * parseFloat(getComputedStyle(root).fontSize) + 'px';
+        return {wide: Math.max(0, root.scrollWidth - innerWidth), narrow: [...document.querySelectorAll('.what')].filter(node => node.checkVisibility() && node.getBoundingClientRect().width < 200).map(node => node.textContent.trim().slice(0, 30))};
+      });
+      assert.deepEqual(found, {wide: 0, narrow: []}, `${name} at ${width} px, text at 200%`);
     }
     // One part is open, and its rows lead to chapter pages, never to a lesson.
     await page.goto(`http://127.0.0.1:${server.address().port}/demo/course/index.html`);
