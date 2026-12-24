@@ -465,7 +465,7 @@
     "tests/course-copy.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "439f0392dfa757365ff88c57c5ee033e7d52089879bbd8b073e47b03fd9fe22a",
+      "sha256": "bb1e6f4091cc22387dfd3d2b57fe0d3b73f76b6e9c302f4f3004147f4d306dbb",
       "how": "NEW: a course of small pages with a real service worker and a server that refuses connections."
     },
     "tests/course-reset.test.mjs": {
