@@ -147,15 +147,19 @@ export function mountCourseCopy({appId, root, worker = 'sw.js', runtimeSaved = s
   async function update() {
     if (!await registered || !online()) return false;
     const here = await copies(), copy = here.find(one => one.id);
-    if (!here.length && !alreadyRead) await keepThis().catch(() => {});
+    if (!here.length && !alreadyRead) await alone(async () => { if (!await saved()) await keepThis(); }).catch(() => {});
     if (!here.length && !await storage.has(KEPT)) return false;
     const files = await list();
     if (!here.length) {
-      const cache = await storage.open(KEPT), now = new Map(files.files.map(file => [at(file.path), file]));
-      for (const request of await cache.keys()) {
-        const file = now.get(request.url);
-        if (!file || !await good(await cache.match(request), file)) await cache.delete(request);
-      }
+      await alone(async () => {
+        // A save may have finished while this waited for its turn.
+        if (await saved() || !await storage.has(KEPT)) return;
+        const cache = await storage.open(KEPT), now = new Map(files.files.map(file => [at(file.path), file]));
+        for (const request of await cache.keys()) {
+          const file = now.get(request.url), answer = await cache.match(request);
+          if (answer && !(file && await good(answer, file))) await cache.delete(request);
+        }
+      });
       return false;
     }
     if (copy?.id === files.id || wish) return false;

@@ -243,7 +243,7 @@
     "src/course-copy.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "95c0438382de8b60ad951e79750a9afba3364b69ceb8cc6c0eb34322099dd1de",
+      "sha256": "df131cdd7627992e9968b637e08c4ceb0ece250933e2505b65befb37874b18a7",
       "how": "NEW: saves, checks, updates and removes the lessons of a course of small pages."
     },
     "src/course-files.mjs": {
