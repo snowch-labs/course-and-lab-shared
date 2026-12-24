@@ -4,8 +4,10 @@
 // It needs no runtime, and it never reads or changes the learner's program.
 import {icon} from './header-controls.mjs';
 
+// side: the corner where the panel opens on a wide screen, 'right' or 'left'. Choose the one
+// where it covers less of what the learner needs beside it. A button moves it to the other.
 // Call it after mountManuals where a page has both.
-export function mountCalculator({headerTargets = ['.header-actions', '.site-nav', 'main>header'], label = 'Calculator', failed = 'The calculator could not be loaded. Check your connection and try again.',
+export function mountCalculator({headerTargets = ['.header-actions', '.site-nav', 'main>header'], label = 'Calculator', side = 'right', failed = 'The calculator could not be loaded. Check your connection and try again.',
   load = () => import('./calculator-panel.mjs')} = {}) {
   const actions = headerTargets.map(selector => document.querySelector(selector)).find(Boolean);
   if (!actions) return null;
@@ -25,7 +27,7 @@ export function mountCalculator({headerTargets = ['.header-actions', '.site-nav'
     if (loading) return;
     loading = true;
     try {
-      panel = (await load()).createCalculator({button});
+      panel = (await load()).createCalculator({button, side});
       panel.toggle();
     } catch (error) {
       console.warn(error);

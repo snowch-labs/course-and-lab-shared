@@ -7,6 +7,7 @@ import {flip, noteOf, press, read, READINGS, resize, SIZES, start, sum, working}
 
 const NAMES = {unsigned: 'Unsigned', signed: 'Signed', hex: 'Hex'};
 const BACK = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h11v14H9l-6-7zM12 9.5l5 5M17 9.5l-5 5"/></svg>';
+const MOVE = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/></svg>';
 const CLOSE = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>';
 // [key, name for a screen reader, what stands on the key, classes], in rows of six columns.
 const digit = key => [key, key, key, ''];
@@ -19,13 +20,14 @@ const KEYS = [
 ];
 const TYPED = {'+': 'add', '-': 'sub', '&': 'and', '|': 'or', '^': 'xor', '<': 'shl', '>': 'shr', '=': 'equals', Enter: 'equals', Backspace: 'back', Delete: 'clear'};
 
-export function createCalculator({button, document: doc = globalThis.document} = {}) {
+export function createCalculator({button, side = 'right', document: doc = globalThis.document} = {}) {
   const panel = doc.createElement('dialog');
   panel.id = 'calculator'; panel.className = 'calc';
+  panel.dataset.side = side;
   panel.setAttribute('aria-labelledby', 'calc-title');
   panel.innerHTML = `<div class="calc-top"><h2 id="calc-title" class="calc-hidden">Calculator</h2>
 <div class="calc-sizes" role="group" aria-label="Size">${SIZES.map(size => `<button type="button" data-size="${size}" aria-label="${size} bits">${size}${size === 8 ? ' <small>bits</small>' : ''}</button>`).join('')}</div>
-<button type="button" class="calc-close" data-close aria-label="Close">${CLOSE}</button></div>
+<button type="button" class="calc-close calc-other" data-other aria-label="Move to the other side" title="Move to the other side">${MOVE}</button><button type="button" class="calc-close" data-close aria-label="Close">${CLOSE}</button></div>
 <div class="calc-two"><div class="calc-face"><p class="calc-sum" data-sum></p>
 <div role="group" aria-label="Type the number as">${Object.entries(NAMES).map(([reading, name]) => `<button type="button" class="calc-read" data-reading="${reading}"><span>${name}</span> <b></b></button>`).join('')}</div>
 <p class="calc-note" data-note></p>
@@ -94,6 +96,8 @@ export function createCalculator({button, document: doc = globalThis.document} =
   }
   const act = next => { state = next; how = false; show(true); };
 
+  let pointer = '';
+  panel.addEventListener('pointerdown', event => { pointer = event.pointerType; });
   panel.addEventListener('click', event => {
     // A tap beside the calculator, on the page behind it.
     if (event.target === panel) return close();
@@ -102,12 +106,13 @@ export function createCalculator({button, document: doc = globalThis.document} =
     const {key, size, reading, bit, move} = node.dataset;
     // After a click on a key the learner may go on by typing, so Enter must not press that key
     // again. A finger has no Enter, and a screen reader on a phone keeps its place on the keys.
-    if (key) { act(press(state, key)); if (event.pointerType === 'mouse') number(); }
+    if (key) { act(press(state, key)); if (event.detail && pointer === 'mouse') number(); }
     else if (size) act(resize(state, Number(size)));
     else if (reading) { state = read(state, reading); show(true); }
     else if (bit) act(flip(state, bit));
     else if (move) { state = {...state, low: state.low + Number(move)}; show(); }
     else if ('how' in node.dataset) { how = !how; show(); if (how) $('work').focus({preventScroll: true}); }
+    else if ('other' in node.dataset) panel.dataset.side = panel.dataset.side === 'left' ? 'right' : 'left';
     else if ('close' in node.dataset) close();
   });
   panel.addEventListener('keydown', event => {
