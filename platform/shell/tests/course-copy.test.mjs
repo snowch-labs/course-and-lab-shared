@@ -209,6 +209,13 @@ for (const name of (process.env.BROWSERS ?? 'chromium').split(',')) {
     await page.goto(site.url + 'chapters/one/lesson-3/');
     await ready(page);
     assert.equal(await heading(page), 'Lesson 3, version 2');
+    // A page left open over a change of the course does not count as the new version.
+    site.go('up');
+    site.files = (await course(4)).files;
+    await page.evaluate(() => copy.save());
+    assert.equal(await page.evaluate(async () => (await import(new URL('../../../part.mjs?open', location))).version), 2);
+    site.files = (await course(2)).files;
+    await page.evaluate(() => copy.save());
     // A page from the saved copy gets its files from there, also when the site answers again with a newer course.
     site.go('up');
     site.files = (await course(3)).files;

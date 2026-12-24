@@ -114,6 +114,7 @@ offline = runtimeTest.offline = mountRuntimeOffline({
     missingBytes: () => runtimeTest.courseMissing,
     save: async () => {
       runtimeTest.courseSaves++;
+      runtimeTest.savedNote = localStorage.getItem('runtime-test:runtime:saved');
       runtimeTest.savedAfter = kept('fake-runtime-saved');
       if (runtimeTest.courseSaveFails) throw new Error('No room');
       if (kept('test-whole')) runtimeTest.courseMissing = 0;

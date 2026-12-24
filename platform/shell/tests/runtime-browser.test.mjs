@@ -1453,6 +1453,17 @@ test('one copy in Settings: a runtime saved before is said, and saving is off wh
   assert.equal(await page.isHidden('#runtime-saved-icon'), true);
 });
 
+test('one copy in Settings: lessons can be saved with a runtime that another course saved', {skip}, async t => {
+  const page = await keepPage(t, {'test-whole': '1', 'fake-runtime-saved': 'complete', 'fake-keep-state': JSON.stringify({chosen: []})});
+  await openSettings(page);
+  await panelStatus(page, /^Linux is saved on this device, but the lessons are not\.$/);
+  await page.click('#runtime-save');
+  await panelStatus(page, /^Every lesson and Linux are saved on this device, and every file was checked\.$/);
+  // course-copy.mjs saves lessons only with this note.
+  assert.match(await page.evaluate(() => runtimeTest.savedNote), /"version":"v0\.0\.1"/);
+  assert.equal((await saves(page)).length, 0);
+});
+
 test('no offer when offline, under a warning, when everything is here, or when the course\'s size is unknown', {skip}, async t => {
   const offered = async (page, prepare = () => {}) => {
     await page.evaluate(prepare);
