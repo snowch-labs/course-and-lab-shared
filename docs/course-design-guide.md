@@ -543,8 +543,11 @@ A lesson has no picture when the code or Output already shows the idea, as with
   to the next is the idea, as when two values change places.
 - While a learner steps through a picture, the text below it shows only what belongs
   to the current step, and it changes with each step. Text that stays the same looks as
-  if it needs reading again, so it appears after the last step. Explain a new word in
-  the step that uses it.
+  if it needs reading again, so it appears after the last step. The picture, its buttons
+  and the text of the step stand in one box. The text after the last step stands in a box
+  of its own, with a label such as "The program as a whole". Straight below the text of
+  the last step, it would look like the text of steps that the learner missed. Explain a
+  new word in the step that uses it.
 - A learner who skips the steps, or has no scripts, can still read everything. So can a
   learner who comes back later, and a printed page has every step.
 - Let the picture replace words. Take out the table or the sentences that say the same.
