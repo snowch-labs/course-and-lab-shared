@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "c7ee5be2a5096738c3a89022c80e1951d2df575144664e7b642a33a045dda2e6",
+      "sha256": "8fbbaee6b0d072ea9e4e6bd6659533d3f0d5ebf1cd287d6465cfeef237f175c9",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -147,7 +147,7 @@
     "package.json": {
       "kind": "new",
       "source": null,
-      "sha256": "26fbde4273cb3ca74e272b8c1179453d088451835dfb7a650e6eacef57f8d966",
+      "sha256": "ca6a521fe0d410a349d188dc5aa71f7567ba5994309983c9277747387b4fd92f",
       "how": "Package metadata for @lab-platform/shell 0.1.0; no dependencies."
     },
     "presets/cuda-python-lab.mjs": {
@@ -171,7 +171,7 @@
     "src/app-status.css": {
       "kind": "extracted",
       "source": "src/app-status.css",
-      "sha256": "0ee5b41cf19ca8245f74d9e8eb1354b770695551e92c7fd5c9c7bb857bc230c3",
+      "sha256": "ca76df8b261d8afd13dc0c4688402ffca971cce4f6176ca08dff5541ad1d6544",
       "sourceSha256": "f7cb1f9dc5b33bda9f4cdb48464fb3d23921838cfe9a3f79a0f03b63d2925386",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -243,7 +243,7 @@
     "src/course-copy.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "9fa2035bb22925cf5650485333662b881aa3049689276156ad3ff52437f7deaa",
+      "sha256": "7dab3623811ab178db3695f1d366ef75fb70af32930c5e90bb9b6b1da0463a4d",
       "how": "NEW: saves, checks, updates and removes the lessons of a course of small pages."
     },
     "src/course-files.mjs": {
@@ -441,6 +441,12 @@
       "sha256": "cf6973d6af68a3415575bb6c8c6ec33a039184a902806f213850f2506933b3bf",
       "how": "Shared command history, editing, completion UI and expanded terminal."
     },
+    "src/work-file.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "c605dc765452e48117675a24cb95c0b42ee382d137c855b354bc72fc6b8264fb",
+      "how": "NEW: Export work and Import work in the Settings panel, with a question before other work is replaced."
+    },
     "tests/browser.test.mjs": {
       "kind": "new",
       "source": null,
@@ -465,7 +471,7 @@
     "tests/course-copy.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "a08eade0e51419227891f8207ae1b82a434530ae14ef4eba5de665f859680a12",
+      "sha256": "47b77571042a56fa2181725b47c09d6e42c1827987cdccb2494f0427227190ae",
       "how": "NEW: a course of small pages with a real service worker and a server that refuses connections."
     },
     "tests/course-reset.test.mjs": {
@@ -623,6 +629,12 @@
       "source": null,
       "sha256": "b66ea8738426bfbf0e49dc31f624bb44368d4bc018994679673ba9f917e81924",
       "how": "NEW: the Settings control and its panel on the runtime fixture: theme choices and what they store, badge and name, a course row, unmigrated courses, widths, and the runner panel focus."
+    },
+    "tests/work-file.test.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "01e0936492c4c47f71446b5763148b37f77bca43f27284a8f279a06a0c2e5662",
+      "how": "NEW: browser journeys for Export work and Import work, on the runtime fixture."
     }
   }
 }
