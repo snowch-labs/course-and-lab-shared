@@ -243,7 +243,7 @@
     "src/course-copy.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "70ff4bb48b2c1ae67aa616b46fdf13f2cee3fa6d1f12b050755224070b14b5ea",
+      "sha256": "9fa2035bb22925cf5650485333662b881aa3049689276156ad3ff52437f7deaa",
       "how": "NEW: saves, checks, updates and removes the lessons of a course of small pages."
     },
     "src/course-files.mjs": {
@@ -465,7 +465,7 @@
     "tests/course-copy.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "25a4f2c94cb0cdaaa6d2d455af06400093b9a2955b28eba023dfbb684e050d38",
+      "sha256": "98f5c7afbb462dd37f658cd0a338e1b06a5b383db51b57a8f4da11c4f93196c0",
       "how": "NEW: a course of small pages with a real service worker and a server that refuses connections."
     },
     "tests/course-reset.test.mjs": {

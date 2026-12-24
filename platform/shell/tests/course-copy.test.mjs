@@ -24,8 +24,8 @@ const shell = Object.fromEntries(await Promise.all(['course-files.mjs', 'course-
 // One version of a course: a first page and three lessons, each with the
 // course's script and style by relative addresses, as our courses have them.
 async function course(version, runtime = 'v1') {
-  const page = (title, up) => `<!doctype html><html lang="en"><meta charset="utf-8"><title>${title}</title><link rel="stylesheet" href="${up}course.css">
-<h1>${title}, version ${version}</h1><a href="${up}chapters/one/lesson-2/">Lesson 2</a><script type="module" src="${up}app.mjs"></script></html>`;
+  const page = (title, up) => `<!doctype html><html lang="en"><meta charset="utf-8"><title>${title}</title><link rel="stylesheet" href="${up}course.css?v=${version}">
+<h1>${title}, version ${version}</h1><a href="${up}chapters/one/lesson-2/">Lesson 2</a><script type="module" src="${up}app.mjs?v=${version}"></script></html>`;
   const text = {
     'index.html': page('Contents', './'),
     'chapters/one/lesson-1/index.html': page('Lesson 1', '../../../'),
@@ -209,9 +209,13 @@ for (const name of (process.env.BROWSERS ?? 'chromium').split(',')) {
     await ready(page);
     assert.equal(await versions(), '1 1 1');
     site.files = (await course(2)).files;
+    site.asked = [];
     await page.goto(site.url + 'chapters/one/lesson-1/');
     await ready(page);
     assert.equal(await versions(), '2 2 2');
+    await page.evaluate(() => copy.updated);
+    const files = site.asked.filter(path => /\.(css|mjs)$/.test(path));
+    assert.equal(files.length, new Set(files).size, 'the site is asked once for each file: ' + files);
   });
 
   test(`${name}: a saved course comes up to date by itself, an open lesson stays, and versions never mix`, {skip, timeout: 90_000}, async t => {
