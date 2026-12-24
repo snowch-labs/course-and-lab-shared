@@ -1217,9 +1217,14 @@ in the panel that is closed by default, as in the first-start introduction:
 - It opens in place, by keyboard and by screen reader.
 - All the items are in the page while the line is closed, with sizes and
   SHA-256 values. The file links use the same labels as the introduction.
-- These stay in plain sight, outside every closed element: the runtime's name
-  and exact version, what saving it downloads, and, wherever Remove is
-  offered, that it affects other courses on the same site. While a save runs
+- The runtime's name and exact version are the first line inside the box, next
+  to the source files that they belong to. The rest of the panel does not name
+  them, because a learner cannot do anything with them (the owner decided this
+  on 2026-12-24). Only the row of an older saved version names a version, so
+  that the learner can tell the two apart.
+- These stay in plain sight, outside every closed element: what saving the
+  runtime downloads, and, wherever Remove is offered, that it affects other
+  courses on the same site. While a save runs
   or stalls, its size and its file count stay too. Where the runtime has
   add-ons, the panel says that the main save does not include them.
 - The line stands above any add-on's own save button, so that it covers those
@@ -2311,3 +2316,6 @@ supplement source first (section 2, "Snapshot").
       and works by keyboard; each short offer keeps its own link; and the
       saved copy keeps its notices and licence texts. Only the line's place
       and the list are licence matters. The rest are the project's rules.
+    - On 2026-12-24 the owner moved the name and exact version from plain sight
+      to the first line inside "Source and licences", because a learner
+      cannot do anything with them. The other conditions stay.

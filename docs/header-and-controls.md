@@ -428,8 +428,8 @@ The offline copy part:
   page's source block (runtime release contract, section 5), and the
   runtime's offline archive, as ordinary download links. They are behind one
   closed line under the save button, with the introduction's words and labels.
-  The runtime's version, the size of the main save, and the effect of Remove
-  on other courses stay in plain sight. What an add-on's save downloads stands
+  The runtime's name and version are the first line inside. The size of the
+  main save and the effect of Remove on other courses stay in plain sight. What an add-on's save downloads stands
   beside its button, inside the add-ons line.
 - **One screen on a phone.** The theme, a course's choice and the offline part
   fit 390 by 740 px without scrolling, while nothing is saved or kept and the

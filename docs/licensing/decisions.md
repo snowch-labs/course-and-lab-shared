@@ -499,6 +499,12 @@ what must stay in plain sight (contract, question 10). Later that day the
 owner put the add-ons behind a closed line of their own, below it. An add-on's
 size and source link stand beside its button, inside that line.
 
+**Note, 2026-12-24: the runtime's version in the save panel.** The owner
+decided that the runtime's name and exact version are the first line inside
+"Source and licences", and no longer stand in plain sight above it. A learner
+cannot do anything with them, and inside the line they stand next to the source
+files that they belong to. What else must stay in plain sight stays.
+
 The [contract, section 5](../design/runtime-release-contract.md#its-own-html)
 (decision 47), the [header design](../header-and-controls.md#source-and-licences)
 and the [rc.4 source rules](source-distribution.md#downstream-rc4-source-access)
