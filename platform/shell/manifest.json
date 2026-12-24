@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "b81cda262e94de39c8b87b4904e21fb73bc0fa580512554e336c2f40545beee6",
+      "sha256": "a5be56bbe3d713207ab83b6036dbf22ba26886533cbdbb50071a2663d6ff394b",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -141,13 +141,13 @@
     "licenses/NOTICES.md": {
       "kind": "new",
       "source": null,
-      "sha256": "b9def533e23caa2b5ba5e86a386269c8a9fd39c74298499afc2aea9fda04a14f",
+      "sha256": "d137253a5a4b44d673126040545556b0c43b39b45d4c47685fb8c98aaaab7d23",
       "how": "Copyright and licence situation of the component and its icons."
     },
     "package.json": {
       "kind": "new",
       "source": null,
-      "sha256": "07021cc3a6d37aaf160afc2b2ea369212a956533b30a2936bc6c0ec3e1acc2fe",
+      "sha256": "3f6d963b1416423087d78f9cbdc82c44206d0a7abf21d856d25fe62293148894",
       "how": "Package metadata for @lab-platform/shell 0.1.0; no dependencies."
     },
     "presets/cuda-python-lab.mjs": {
@@ -198,10 +198,34 @@
       "identicalAtMainHead": true,
       "how": "offlineConfig(): app id, app name, entry module, insertion anchor, meta names, URL parameters, recovery-page language, theme key and subtitle, and the panel text become configuration; SHELL_CONFIG is prepended to the generated service worker; panel text is escaped. Imports the shell copy of release-contract.mjs."
     },
+    "src/calculator-math.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "61957687ddd2ceb1bb7a13f615ff7a0b40f05e2fcc25ddbddaa84aca8f4e8e54",
+      "how": "NEW: what the calculator works out, and its state between two keys, without a page."
+    },
+    "src/calculator-panel.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "64f67fa8a25263d3e65ab14d6c02ad0b308e5e1daddcc15e4abfe09578c7b996",
+      "how": "NEW: the calculator as a dialog: sizes, three readings of one number, bits, keys, and the working of the last sum."
+    },
+    "src/calculator.css": {
+      "kind": "new",
+      "source": null,
+      "sha256": "8dcb8da4f11c94e961a0017a43984dd7d4d815ff1a5d8ea69164816ede7f2115",
+      "how": "NEW: the calculator's look, on the colours of course-parts.css."
+    },
+    "src/calculator.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "7cd64b42181897edc4e6e3581b5b15032bbfce4903d8bab87bafe839407e3c2d",
+      "how": "NEW: the Calculator control in the header. It loads the panel when the learner first opens it."
+    },
     "src/chapter-end.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "fc9d9c38ed8bc0e9acd6a4a2a795b24d356849ced1f26c953bb3fce69a53821e",
+      "sha256": "f5a808c0f70b7a5a95a722acbe4d6added2b4ab5b870eed78449960eb6533e3c",
       "how": "NEW: the end of a chapter: a link to the feedback form, and a question about a star that goes away for good."
     },
     "src/code-runner-host.mjs": {
@@ -300,7 +324,7 @@
     "src/header-controls.mjs": {
       "kind": "extracted",
       "source": "src/header-controls.mjs",
-      "sha256": "6da655a3e56ed054a89c33a861ff504f22ef4a4f2048ba4c2bd50a2d812fd91f",
+      "sha256": "2f0e10abf2bdc22aa09919ab6886c4de3383957d7574c4d13b82efc5ddb4cf44",
       "sourceSha256": "dc5ee90140da14e6fed3b02ed92b9d8ad43fb808732339f4a2c8a6959a034ead",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -459,10 +483,22 @@
       "sha256": "e6161dd39f3232f253c2eb6341c5e1125afa48986fd4752e26b69a37227165e4",
       "how": "NEW: browser journeys on the demo with the preinstalled Playwright. Exercise preparation progress and an edited submission during installation."
     },
+    "tests/calculator-math.test.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "1b74e379582e95a5c762cc8e29b997759f96b3935898e31378fcf4de3f1c5fe4",
+      "how": "NEW: every pair of numbers at 8 bits against JavaScript's own integers, the edges of the larger sizes, and the keys."
+    },
+    "tests/calculator.test.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "6c9348efc562184c11b4ff4381af49967b2714bbc8f56239280ea7fd8d0e8bcf",
+      "how": "NEW: the calculator in a browser: loading, touch, keyboard, the lesson beside it, and sizes from 320 px, also with large text."
+    },
     "tests/chapter-end.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "a108d13738a78c22a12ddda453e7dbbbcf1063cefed093a33ae4c2575a914093",
+      "sha256": "d3eef7a4ce91b61dec77be8ed24fcf32f1d18a0fb8a8056e5bc42430a66afe17",
       "how": "NEW: browser journeys for the end of a chapter."
     },
     "tests/code-runner.test.mjs": {

@@ -1192,7 +1192,7 @@ interrupts nothing.
   chapter is done. It never covers the page, moves what the learner reads, or
   takes the place of the way to the next lesson.
 - After either answer the question does not come back in that course. A learner who
-  does not answer sees it once more, at the end of another chapter.
+  does not answer sees it at the end of two chapters at the most.
 - The course sends nothing about the learner by itself, and does not say or guess
   whether somebody gave a star.
 
