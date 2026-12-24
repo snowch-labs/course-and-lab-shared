@@ -45,13 +45,13 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "a5be56bbe3d713207ab83b6036dbf22ba26886533cbdbb50071a2663d6ff394b",
+      "sha256": "f9ab2a4dc91fe0506c1387f40ee7a9427d16a5995c5d03371185599f3cc817d1",
       "how": "Component README."
     },
     "demo/app.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "73ff788d2a106e4609eda6270de9e9860881c393ee1ccbb72ab762ff7092eddc",
+      "sha256": "e8d36be70feb153c1f2fa219c1b7f394bbe3c8692dde2603b3a2a13dfe072a45",
       "how": "NEW: demo course: three hash-routed lessons sharing one environment, and the Manuals control."
     },
     "demo/build.mjs": {
@@ -333,13 +333,13 @@
     "src/manuals.css": {
       "kind": "new",
       "source": null,
-      "sha256": "6b291271b391fa0e010001a205c32120cf792111740f19702cc5bbf6aaaa5424",
+      "sha256": "a6016e3fde543525d25637875e3ae3eaf397b78cfb058598edd14c26c443e1e6",
       "how": "NEW COMPONENT (not an extraction): Manuals panel list styles."
     },
     "src/manuals.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "4b5e9786dd989b9bc8b7383e9957b600f6bc0dbb9e1ca8ae9abdd8e55a9b0021",
+      "sha256": "8439a41296dae69395250da335f60f2e1cb5046c0e1eeb1c01f3dd789674fee1",
       "how": "NEW COMPONENT (not an extraction): the optional Manuals header control and nonmodal panel with the reference-entry model and validation."
     },
     "src/media-range.mjs": {
@@ -480,7 +480,7 @@
     "tests/browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "e6161dd39f3232f253c2eb6341c5e1125afa48986fd4752e26b69a37227165e4",
+      "sha256": "224d06912b29354b3760866cbadbbc469816e6769350ec3fdba864b3f2da73a5",
       "how": "NEW: browser journeys on the demo with the preinstalled Playwright. Exercise preparation progress and an edited submission during installation."
     },
     "tests/calculator-math.test.mjs": {

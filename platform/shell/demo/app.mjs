@@ -82,6 +82,7 @@ const calls = [
 ];
 for (let i = 1; calls.length < Number(options.get('count') || 0); i++) calls.push({...calls[1], id: `more-${i}`, group: 'More', name: `demo-${i}`, what: 'One more entry, so that the list is long.'});
 if (options.get('manuals') === 'calls') mountManuals({
+  text: {here: route => route === 'three' ? 'In this chapter' : 'In this lesson'},
   appId: shell.appId, getRoute: routeName,
   reference: {calls, manuals: [{name: 'GNU coreutils', version: '9.4', docs: 'https://www.gnu.org/software/coreutils/manual/'}], lessons: {one: ['ls'], two: ['ls', 'sleep', 'wc'], three: []},
     limits: {title: 'What does not work in this demo', items: ['Nothing runs here.']}},
