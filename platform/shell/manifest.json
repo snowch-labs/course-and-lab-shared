@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "cbc177bff7b9637e12fae8e4817e1e3be1dec0262228722aaf836946afeb4071",
+      "sha256": "b81cda262e94de39c8b87b4904e21fb73bc0fa580512554e336c2f40545beee6",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -93,7 +93,7 @@
     "demo/course/parts.html": {
       "kind": "new",
       "source": null,
-      "sha256": "1fdf1822dca0905a41e6d0c2dd9b6f6f1eb91a948ad5c8669b5dc4798cb4a018",
+      "sha256": "6b3cb7f470016b7c67613f25b8674774e36da15a15d68ba122bfc4b520aaac95",
       "how": "NEW: demo of the later steps and the other parts."
     },
     "demo/demo-runtime.json": {
@@ -147,7 +147,7 @@
     "package.json": {
       "kind": "new",
       "source": null,
-      "sha256": "ca6a521fe0d410a349d188dc5aa71f7567ba5994309983c9277747387b4fd92f",
+      "sha256": "07021cc3a6d37aaf160afc2b2ea369212a956533b30a2936bc6c0ec3e1acc2fe",
       "how": "Package metadata for @lab-platform/shell 0.1.0; no dependencies."
     },
     "presets/cuda-python-lab.mjs": {
@@ -197,6 +197,12 @@
       "identicalToSource": false,
       "identicalAtMainHead": true,
       "how": "offlineConfig(): app id, app name, entry module, insertion anchor, meta names, URL parameters, recovery-page language, theme key and subtitle, and the panel text become configuration; SHELL_CONFIG is prepended to the generated service worker; panel text is escaped. Imports the shell copy of release-contract.mjs."
+    },
+    "src/chapter-end.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "fc9d9c38ed8bc0e9acd6a4a2a795b24d356849ced1f26c953bb3fce69a53821e",
+      "how": "NEW: the end of a chapter: a link to the feedback form, and a question about a star that goes away for good."
     },
     "src/code-runner-host.mjs": {
       "kind": "extracted",
@@ -255,7 +261,7 @@
     "src/course-parts.css": {
       "kind": "new",
       "source": null,
-      "sha256": "092e7569ec60876d8b63561329bd88e73c30d412202099565deef272071e158e",
+      "sha256": "ebcd212c947bc7c2ff8e347b289ff6e5b0b47b01a3a0a416f0e281f9e5e5e039",
       "how": "NEW: the parts that every course has: colours, type, page frame, home page, chapter page and the four lesson steps. First written from the style sheets of the C and RISC-V courses."
     },
     "src/course-reset.mjs": {
@@ -452,6 +458,12 @@
       "source": null,
       "sha256": "e6161dd39f3232f253c2eb6341c5e1125afa48986fd4752e26b69a37227165e4",
       "how": "NEW: browser journeys on the demo with the preinstalled Playwright. Exercise preparation progress and an edited submission during installation."
+    },
+    "tests/chapter-end.test.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "a108d13738a78c22a12ddda453e7dbbbcf1063cefed093a33ae4c2575a914093",
+      "how": "NEW: browser journeys for the end of a chapter."
     },
     "tests/code-runner.test.mjs": {
       "kind": "extracted",

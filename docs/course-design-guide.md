@@ -1180,6 +1180,24 @@ explanation, not read the page aloud. Give clear titles, duration, captions
 and transcripts where applicable. Ensure they fit the lesson's prerequisite
 order; avoid making optional media necessary to complete a task.
 
+### The end of a chapter
+
+**A course asks for feedback and for a star only at the end of a chapter, and takes a
+"no" for good.** The learner has just finished something there, so the question
+interrupts nothing.
+
+- The last page of every chapter has one quiet line that asks whether something was
+  unclear, with a link to a short public form that already names the chapter.
+- The question about a star is a box in the page, and appears when every part of the
+  chapter is done. It never covers the page, moves what the learner reads, or
+  takes the place of the way to the next lesson.
+- After either answer the question does not come back in that course. A learner who
+  does not answer sees it once more, at the end of another chapter.
+- The course sends nothing about the learner by itself, and does not say or guess
+  whether somebody gave a star.
+
+The shell's `chapter-end.mjs` does all of this.
+
 ## Humanisation review
 
 Before publication, run the `humanizer` skill from `blader/humanizer` on all
