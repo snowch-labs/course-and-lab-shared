@@ -1,10 +1,11 @@
 # Header and controls
 
 The header carries the controls that belong to the whole course rather than to
-one lesson: the code runner, the manuals, and Settings, which holds the theme
+one lesson: the code runner, the manuals, a calculator where the course needs one, and Settings, which holds the theme
 and the offline copy. This document defines the header pattern, the icon and label
 contract, and the forms those controls open: the runner panel, the first-start
-introduction, the recovery dialog, the Settings panel and the Manuals panel.
+introduction, the recovery dialog, the Settings panel, the Manuals panel and
+the calculator.
 
 The source is the course design guide of CUDA Python Lab ("Header and course
 row" and "Header icons and labels") and its modules, at commit `3ced65a` in
@@ -25,7 +26,9 @@ accessible name:
    execution environment.
 2. **Manuals**, with a book icon, if the course offers it. It is optional.
    A lesson still names its tool references in its text.
-3. **Settings**, with a gear icon. It opens one panel with the theme and the
+3. **Calculator**, if the course works with bits, hexadecimal or signed
+   numbers. It is optional.
+4. **Settings**, with a gear icon. It opens one panel with the theme and the
    offline copy. It carries the status badge of the offline copy.
 
 The owner decided on 2026-12-22 that Settings replaces the separate Offline
@@ -46,7 +49,7 @@ course's own files and the runtime's saved copy, both verified (see the
 Do not add a control for a capability the course does not provide. A course
 without a complete offline copy says so in the Settings panel; never show a
 control that implies an unavailable download. Keep
-subject-specific links such as Calculator or Reference where a course has them.
+subject-specific links such as Reference where a course has them.
 
 The course navigation (contents, progress and breadcrumbs) sits in its own row
 below the header. Lesson-level output, progress and errors stay beside the
@@ -55,10 +58,10 @@ editor, not in the header.
 ## Icons and labels
 
 - Use bundled official Material Symbols Rounded at 24 px, followed by a short
-  visible label with an 8 px gap. Labels are Code runner, Manuals and
-  Settings.
+  visible label with an 8 px gap. Labels are Code runner, Manuals,
+  Calculator and Settings.
 - At 900 CSS px and wider, keep every label visible, on one line. Below
-  900 px, Code runner, Manuals and Settings may show their icons only. The label then stays as the control's accessible name
+  900 px, Code runner, Manuals, Calculator and Settings may show their icons only. The label then stays as the control's accessible name
   and its tooltip. Do not shrink text or clip a label that is shown.
   From 900 to 1119 px the gaps are smaller, so that the labels and the
   course name fit.
@@ -78,7 +81,7 @@ editor, not in the header.
 ### Status badge
 
 Code runner and Settings carry a status badge over their icon. Manuals
-carries none. The badge on Settings is that of the offline copy.
+and Calculator carry none. The badge on Settings is that of the offline copy.
 
 - A 15 × 15 px circle, 5 px beyond the right edge and 3 px below the 24 px
   icon, with a 2 px border in the page surface colour and an 11 px white
@@ -523,12 +526,33 @@ lspci --help
   is a lab implementation without an explicit list of unimplemented options.
   A course's reference map is checked when the configuration is defined.
 
+## Calculator
+
+**Calculator** is an optional header control for a course that works with bits,
+hexadecimal or signed numbers. It opens over the lesson, so the learner keeps
+their place.
+
+- It shows one number as unsigned, signed and hexadecimal at the same time, and
+  as bits that the learner can turn on and off, at 8, 16, 32 or 64 bits.
+- It adds, subtracts, shifts, and works with AND, OR and XOR. When an answer does
+  not fit in the size, the calculator says so, for the reading that the learner chose. **Show working** gives the last sum
+  on paper, with its carries or borrows.
+- On a phone it covers the lower part of the page. From 48rem it stands in a
+  corner, and the lesson beside it still scrolls and works.
+- It is a tool and not a part of a lesson. It does not read or change the learner's
+  program or its registers, does not know a lesson's answer, and no lesson needs
+  it.
+- It works without a runtime and without a connection. It loads when the
+  learner first opens it, so it costs other learners nothing.
+- The number stays when the calculator closes, until the page is left.
+
 ## Keyboard and focus summary
 
 | Form | Kind | Opens with focus on | Escape | Focus after closing |
 | --- | --- | --- | --- | --- |
 | Runner panel | Nonmodal popover | Close | Closes | The opening control |
 | Manuals panel | Nonmodal popover | Close | Closes | The Manuals control |
+| Calculator | Modal below 48rem, nonmodal from there | The number | Closes | The Calculator control |
 | First-start introduction | Native modal | Heading | Acknowledges and closes | The control that started the environment |
 | Recovery dialog | Native modal alert | Heading | Stays on the lesson | The control that started the run |
 | Settings | Native modal | Close | Closes | The Settings control |
@@ -578,6 +602,9 @@ lspci --help
   interrupted download, a newer release, a restart and a removal.
 - Manuals: absent without references; content changes with the lesson; the
   terminal receives the exact command; copyable text without a terminal.
+- Calculator: a sum by keyboard alone and by touch; every answer at each size;
+  the lesson still works beside the calculator from 48rem; the number is still
+  there after closing; nothing in the lesson changes.
 - Source and licences: from a deep lesson link, activate the
   link beside Run before Linux starts and again while a program runs. Each
   time the lesson and route stay the same, and the block is open, in

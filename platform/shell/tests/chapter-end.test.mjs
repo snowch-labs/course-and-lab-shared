@@ -102,15 +102,20 @@ test('An answer in one tab closes the box in the other', {skip}, async t => {
   await go('done');
   const other = await context.newPage();
   await other.goto(page.url());
+  await page.focus('.chapter-star button');
   await other.click('.chapter-star button');
   await page.waitForSelector('.chapter-star', {state: 'hidden'});
   assert.equal(await box(), false);
+  assert.equal(await page.evaluate(() => document.activeElement.textContent.startsWith('Tell us')), true, 'the learner keeps the place');
 });
 
 test('The box stays away without a connection, and where the browser keeps nothing', {skip}, async t => {
   const none = await open(t, {}, () => { Storage.prototype.setItem = () => { throw new Error('full'); }; });
   await none.go('done');
   assert.equal(await none.box(), false);
+  const silent = await open(t, {}, () => { Storage.prototype.setItem = () => {}; });
+  await silent.go('done');
+  assert.equal(await silent.box(), false);
   const offline = await open(t, {}, () => Object.defineProperty(Navigator.prototype, 'onLine', {get: () => false}));
   await offline.go('done');
   assert.equal(await offline.box(), false);

@@ -23,6 +23,7 @@ Designs:
 | `src/code-runner.mjs` | The environment manager |
 | `src/settings-choice.mjs`, `src/slow-build-offer.mjs` | A course's own choice in Settings, and the offer to switch after slow builds |
 | `src/course-reset.mjs` | Start the course again: clears the learner's work in one course, with Undo |
+| `src/calculator.mjs`, `src/calculator-panel.mjs`, `src/calculator-math.mjs`, `src/calculator.css` | **New.** [The Calculator control](#calculator-new) |
 | `src/chapter-end.mjs` | **New.** [The end of a chapter](#the-end-of-a-chapter-new): the way to tell what was unclear, and the question about a star |
 | `src/work-file.mjs` | Export work and Import work: the learner's work in one course to a file, and back |
 | `src/code-runner-host.mjs` | Header control, runner panel, first-start introduction, recovery wiring |
@@ -977,6 +978,26 @@ without a terminal; 360 px and desktop in light and dark themes with the panel
 inside the viewport and 44 px targets; the short reference with the calls of the
 lesson, all calls, an example, the search and its empty result, inside windows
 from 256 to 780 px high, and the focus in view going backwards.
+
+## Calculator (new)
+
+A calculator for numbers of 8, 16, 32 or 64 bits, for a course that works with them.
+[Header and controls](../../docs/header-and-controls.md#calculator) says what it does
+and when a course offers it.
+
+```html
+<link rel="stylesheet" href="shell/course-parts.css">
+<link rel="stylesheet" href="shell/calculator.css">
+```
+
+```js
+import {mountCalculator} from './shell/calculator.mjs';
+mountCalculator();
+```
+
+Only the control loads with the page. `calculator-panel.mjs` and
+`calculator-math.mjs` load when the learner first opens the calculator, so a course that
+saves itself for use offline has to save these files too.
 
 ## The end of a chapter (new)
 
