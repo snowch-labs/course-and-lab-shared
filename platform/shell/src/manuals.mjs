@@ -55,11 +55,15 @@ const callFields = {id: true, group: true, name: true, what: true, example: true
 export function callReference(raw) {
   const text = value => typeof value === 'string' && value.trim() !== '';
   const link = (value, where) => { let url; try { url = new URL(value); } catch {} if (!url || !['https:', 'http:'].includes(url.protocol)) throw new Error(`${where}: docs must be an http or https URL.`); };
+  const only = (value, names, where) => { for (const key of Object.keys(value ?? {})) if (!names.includes(key)) throw new Error(`${where}: unknown field "${key}".`); };
+  only(raw, ['calls', 'manuals', 'lessons', 'limits'], 'The reference');
   if (!raw || !Array.isArray(raw.calls) || !raw.calls.length || !Array.isArray(raw.manuals) || !raw.manuals.length) throw new Error('A reference of calls needs calls and manuals.');
   for (const manual of raw.manuals) {
     if (!text(manual?.name) || !text(manual.version)) throw new Error('Each manual needs a name and the version the lessons were checked against.');
+    only(manual, ['name', 'version', 'docs'], `Manual ${manual.name}`);
     link(manual.docs, `Manual ${manual.name}`);
   }
+  if (new Set(raw.manuals.map(({name}) => name)).size < raw.manuals.length) throw new Error('Two manuals have the same name.');
   const ids = new Set();
   for (const call of raw.calls) {
     const where = `Call ${JSON.stringify(call?.id ?? null)}`;
@@ -70,8 +74,10 @@ export function callReference(raw) {
     link(call.docs, where);
     ids.add(call.id);
   }
-  for (const [route, list] of Object.entries(raw.lessons ?? {})) for (const id of list) if (!ids.has(id)) throw new Error(`Lesson ${route}: there is no call "${id}".`);
-  if (raw.limits !== undefined && (!text(raw.limits?.title) || !Array.isArray(raw.limits.items) || !raw.limits.items.every(text))) throw new Error('limits needs a title and a list of items.');
+  for (const [route, list] of Object.entries(raw.lessons ?? {})) if (!Array.isArray(list)) throw new Error(`Lesson ${route}: needs a list of calls.`);
+  else for (const id of list) if (!ids.has(id)) throw new Error(`Lesson ${route}: there is no call "${id}".`);
+  if (raw.limits !== undefined && (!text(raw.limits?.title) || !Array.isArray(raw.limits.items) || !raw.limits.items.length || !raw.limits.items.every(text))) throw new Error('limits needs a title and a list of items.');
+  only(raw.limits, ['title', 'items'], 'limits');
   // Calls of one group stand together, in the order of the first one.
   const groups = [...new Set(raw.calls.map(({group}) => group))];
   return {calls: groups.flatMap(group => raw.calls.filter(call => call.group === group)), manuals: raw.manuals, lessons: raw.lessons ?? {}, limits: raw.limits ?? null};
@@ -106,8 +112,9 @@ export const defaultText = {
   all: 'All',
   search: 'Search all calls',
   found: count => count === 1 ? '1 call found.' : `${count} calls found.`,
-  none: 'No call found. The course may not have used it yet. Look in the official manuals:',
-  noneHere: 'This lesson uses no new calls. Choose All to see the calls of the course.',
+  none: 'No call found.',
+  noneWhere: 'The course may not have used it yet. Look in the official manuals:',
+  noneHere: 'This lesson uses no calls from this list. Choose All to see the calls of the course.',
   first: where => `First used in ${where}`,
   manual: name => `${name} manual`,
   offline: list => `Checked against ${list}. The links to the official manuals need a connection.`,
@@ -176,11 +183,14 @@ ${search ? `<label class="manuals-search">${escape(text.search)}<input type="sea
       all.setAttribute('aria-pressed', String(!query.trim() && (!own || every)));
       const groups = [...new Set(show.map(({group}) => group))];
       list.innerHTML = groups.map(group => `<h3>${escape(group)}</h3><ul class="manuals-calls">${show.filter(call => call.group === group).map(item).join('')}</ul>`).join('')
-        || (query.trim() ? `<p data-manuals-empty>${escape(text.none)}</p><p class="manuals-foot">${book.manuals.map(outside).join('')}</p>` : `<p data-manuals-empty>${escape(text.noneHere)}</p>`);
+        || (query.trim() ? `<p data-manuals-empty>${escape(text.noneWhere)}</p><p class="manuals-foot">${book.manuals.map(outside).join('')}</p>` : `<p data-manuals-empty>${escape(text.noneHere)}</p>`);
       list.insertAdjacentHTML('beforeend', `${book.limits ? `<details class="manuals-limits"><summary><span>${escape(book.limits.title)}</span><i class="manuals-turn" aria-hidden="true"></i></summary><ul>${book.limits.items.map(line => `<li>${escape(line)}</li>`).join('')}</ul></details>` : ''}
 <p class="manuals-fine">${escape(text.offline(book.manuals.map(({name, version}) => `${name} ${version}`).join(' and ')))}</p>`);
-      status.textContent = query.trim() && show.length ? text.found(show.length) : '';
+      status.textContent = !query.trim() ? '' : show.length ? text.found(show.length) : text.none;
+      fit();
     };
+    // An opened call makes the panel longer.
+    list.addEventListener('toggle', () => fit(), true);
     const choose = value => { every = value; query = ''; if (box) box.value = ''; drawCalls(); panel.scrollTop = 0; };
     here.addEventListener('click', () => choose(false));
     all.addEventListener('click', () => choose(true));
@@ -221,17 +231,23 @@ ${entry.docs ? `<p><a href="${escape(entry.docs)}" target="_blank" rel="noopener
   }
 
   // The same popover behaviour as the runner settings panel.
-  const opened = () => native ? panel.matches(':popover-open') : !panel.hidden;
-  const fit = () => {
+  function opened() { return native ? panel.matches(':popover-open') : !panel.hidden; }
+  function fit() {
     if (!opened()) return;
     const anchor = button.getBoundingClientRect(), height = window.visualViewport?.height ?? innerHeight;
     // The reference is long. It stays below the header where there is room, and scrolls inside.
     // A lesson can open it from a button far down the page, where the header is out of view.
     const below = book ? Math.max(0, anchor.bottom) : anchor.bottom;
+    // The part that stays at the top must not hide what has the focus, nor take a low window.
+    const top = panel.querySelector('.manuals-top');
+    if (top) {
+      top.classList.toggle('is-low', top.offsetHeight > height * .4);
+      panel.style.scrollPaddingTop = top.classList.contains('is-low') ? '8px' : top.offsetHeight + 8 + 'px';
+    }
     if (book) panel.style.maxHeight = Math.min(height - 16, Math.max(320, height - below - 16)) + 'px';
     panel.style.top = Math.min(below + 8, Math.max(8, height - panel.offsetHeight - 8)) + 'px';
     panel.style.left = Math.max(8, Math.min(anchor.right - panel.offsetWidth, innerWidth - panel.offsetWidth - 8)) + 'px';
-  };
+  }
   const close = (restore = false) => {
     if (opened()) { if (native) panel.hidePopover(); else panel.hidden = true; }
     button.setAttribute('aria-expanded', 'false');

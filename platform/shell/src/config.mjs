@@ -14,6 +14,7 @@ export function defineShell({appId, appName, runner = {}, appStatus = {}, restar
   // the build rather than a lesson. A function is validated when it is called.
   if (manuals != null) {
     if (typeof manuals !== 'object' || !manuals.references && !manuals.reference) throw new Error('manuals needs references (a map or a function) or a reference of calls.');
+    if (manuals.reference && manuals.references) throw new Error('manuals takes references or a reference, not both.');
     if (manuals.reference) callReference(manuals.reference);
     else if (typeof manuals.references !== 'function') for (const route of Object.keys(manuals.references)) referencesFor(manuals.references, route);
   }

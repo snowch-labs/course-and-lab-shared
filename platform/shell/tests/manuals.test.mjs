@@ -79,6 +79,11 @@ test('a short reference checks its calls, its manuals and its lessons', () => {
   wrong({calls: [call, call]}, /is there twice/);
   wrong({lessons: {two: ['gird']}}, /Lesson two: there is no call "gird"/);
   wrong({limits: {title: 'Limits'}}, /title and a list/);
+  wrong({limits: {title: 'Limits', items: []}}, /title and a list/);
+  wrong({lesson: {two: ['grid']}}, /unknown field "lesson"/);
+  wrong({lessons: {two: 'grid'}}, /Lesson two: needs a list/);
+  wrong({manuals: [book.manuals[0], book.manuals[0]]}, /same name/);
+  assert.throws(() => defineShell({appId: 'a', appName: 'A', manuals: {reference: book, references: {}}}), /not both/);
   assert.doesNotThrow(() => defineShell({appId: 'a', appName: 'A', manuals: {reference: book}}));
   assert.throws(() => defineShell({appId: 'a', appName: 'A', manuals: {reference: {...book, calls: []}}}), /needs calls/);
 });

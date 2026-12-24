@@ -950,13 +950,20 @@ mountManuals({appId, reference: {
 }});
 ```
 
+- `group` is the heading that the call stands under. `first` comes after
+  "First used in". `manual` is the name of one of `manuals`.
 - `note`, `words` and `limits` are optional. `words` are more words that the
-  search should find. The rest is required, and `callReference` checks it.
-- A route in `lessons` opens with its own calls, and **All** shows the rest.
-  A route that is not in `lessons`, such as the home page, shows all calls.
+  search should find. The other fields are required, and `callReference`
+  checks them.
+- A route in `lessons` opens with its own calls, and **All** shows every call.
+  A route that is not in `lessons`, such as the home page, always shows every
+  call.
+- Within a lesson the panel opens again as the learner left it.
 - From 21 calls on (`SEARCH_FROM`) the panel has a search. It looks through
   all calls, whichever button was pressed. The search does not take the focus
   when the panel opens, so a phone opens no keyboard.
+- A lesson that has a button of its own for the panel can click `#manuals-open`.
+  The panel stays in view, also when the header is not.
 - When nothing is found, the panel links to the official manuals.
 
 Verification list for Manuals (all automated, see below): absent without
@@ -967,7 +974,8 @@ the terminal receives the exact command; content changes with the route; empty
 state; an open panel closes on a route change; copyable text and clipboard
 without a terminal; 360 px and desktop in light and dark themes with the panel
 inside the viewport and 44 px targets; the short reference with the calls of the
-lesson, all calls, an example, the search and its empty result.
+lesson, all calls, an example, the search and its empty result, inside windows
+from 256 to 780 px high, and the focus in view going backwards.
 
 ## Tests
 

@@ -434,6 +434,24 @@ test('Manuals as a short reference: the calls of the lesson, all calls, a call w
     const long = await panel.boundingBox(), above = await open.boundingBox();
     assert.ok(long.y >= above.y + above.height && long.y + long.height <= 780, 'a long reference stays below the header and inside the window');
     await page.keyboard.press('Escape');
+    // From the lesson's short list to all calls, and with calls opened, the panel stays inside the window.
+    await page.goto(server.url + '?manuals=calls&count=25#one');await page.waitForFunction(() => !document.querySelector('#app-status-open').disabled);
+    for (const height of [780, 600, 375, 256]) {
+      await page.setViewportSize({width, height}); await open.click(); await panel.locator('[data-manuals-here]').click(); await panel.locator('[data-manuals-all]').click();
+      for (const id of ['ls', 'sleep']) await panel.locator(`[data-call=${id}] summary`).click();
+      assert.ok(await inside(), `inside a window ${height} px high`);
+      const room = await panel.evaluate(node => { const top = node.querySelector('.manuals-top'); return node.clientHeight - (getComputedStyle(top).position === 'sticky' ? top.offsetHeight : 0); });
+      assert.ok(room >= Math.min(200, height * .5), `room for the calls at ${height} px: ${room}`);
+      // Backwards by keyboard, no call is behind the part that stays.
+      await panel.locator('.manuals-limits summary').focus();
+      for (let i = 0; i < 12; i++) {
+        await page.keyboard.press('Shift+Tab');
+        const hidden = await panel.evaluate(node => { const top = node.querySelector('.manuals-top'), now = document.activeElement; if (top.contains(now) || getComputedStyle(top).position !== 'sticky') return false; return now.getBoundingClientRect().bottom <= top.getBoundingClientRect().bottom + 20; });
+        assert.equal(hidden, false, `the focus shows at ${height} px`);
+      }
+      await page.keyboard.press('Escape');
+    }
+    await page.setViewportSize({width, height: 780});
     await page.evaluate(() => { document.body.style.minHeight = '3000px'; scrollTo(0, 1500); document.querySelector('#manuals-open').click(); });
     assert.ok(await inside(), 'it is in view when the header is not');
     await page.keyboard.press('Escape');
@@ -446,7 +464,7 @@ test('Manuals as a short reference: the calls of the lesson, all calls, a call w
     await page.locator('h1', {hasText: 'Lesson three'}).waitFor();
     await open.click();
     assert.deepEqual([await names(), await pressed()], [[], [true, false]]);
-    assert.match(await panel.locator('[data-manuals-empty]').textContent(), /uses no new calls/);
+    assert.match(await panel.locator('[data-manuals-empty]').textContent(), /uses no calls from this list/);
 
     await page.goto(server.url + '?manuals=calls&count=25#one');
     await page.waitForFunction(() => !document.querySelector('#app-status-open').disabled);
@@ -460,7 +478,8 @@ test('Manuals as a short reference: the calls of the lesson, all calls, a call w
     assert.deepEqual(await names(), ['ls'], 'the other words of a call count too');
     await search.fill('scanf');
     assert.deepEqual(await names(), []);
-    assert.match(await panel.locator('[data-manuals-list]').innerText(), /No call found\.[^]*GNU coreutils manual/);
+    assert.match(await panel.locator('[data-manuals-list]').innerText(), /official manuals:[^]*GNU coreutils manual/);
+    assert.equal(await panel.locator('[data-manuals-status]').textContent(), 'No call found.', 'a screen reader hears it');
     await page.screenshot({path: join(evidence, `manuals-search-${width}-${theme}.png`)});
     await panel.locator('[data-manuals-here]').click();
     assert.deepEqual([await names(), await pressed(), await search.inputValue()], [['ls'], [true, false], '']);

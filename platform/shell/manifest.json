@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "233809f5b3d3766bf344bfd14651710f663e80db522a2d7e7a4f994949404f8b",
+      "sha256": "cbc177bff7b9637e12fae8e4817e1e3be1dec0262228722aaf836946afeb4071",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -237,7 +237,7 @@
     "src/config.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "e15e3564641620a2f5a5673b18595715196175993092c0e08c395823265f7019",
+      "sha256": "587a43985c704721c02bd82e1a5040051584c6e69fb99fadef51389f96b4e75c",
       "how": "NEW: defineShell() builds the per-section configuration from appId and appName; storageNames() lists every storage, cache, event and global name a configuration uses."
     },
     "src/course-copy.mjs": {
@@ -303,13 +303,13 @@
     "src/manuals.css": {
       "kind": "new",
       "source": null,
-      "sha256": "9ef35fc256e9dafe0eeef266ba05823c7429d58a4696680978c0e3cd9b16e79f",
+      "sha256": "6b291271b391fa0e010001a205c32120cf792111740f19702cc5bbf6aaaa5424",
       "how": "NEW COMPONENT (not an extraction): Manuals panel list styles."
     },
     "src/manuals.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "d53d68de6560791da42405ced39f015578d405ab4f50e2253abf7705263c6462",
+      "sha256": "4b5e9786dd989b9bc8b7383e9957b600f6bc0dbb9e1ca8ae9abdd8e55a9b0021",
       "how": "NEW COMPONENT (not an extraction): the optional Manuals header control and nonmodal panel with the reference-entry model and validation."
     },
     "src/media-range.mjs": {
@@ -450,7 +450,7 @@
     "tests/browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "d8ce4b646bd04d4bceb66177edc7732f1f0e61afb3b41270ccff1088a62594ab",
+      "sha256": "e6161dd39f3232f253c2eb6341c5e1125afa48986fd4752e26b69a37227165e4",
       "how": "NEW: browser journeys on the demo with the preinstalled Playwright. Exercise preparation progress and an edited submission during installation."
     },
     "tests/code-runner.test.mjs": {
@@ -582,7 +582,7 @@
     "tests/manuals.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "a7e51812fed64c2044b4d852b4f99a33e3ecac43500268b8706f5322f5455b79",
+      "sha256": "545ea566cc41710af07e4c092467ace7b7da9b0393fee526d692186d6ab374fb",
       "how": "NEW: Manuals reference model and validation."
     },
     "tests/program-input-browser.test.mjs": {

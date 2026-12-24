@@ -19,7 +19,10 @@
 .code-runner-panel .manuals-which button { min-height:44px; margin:0; padding:4px 8px; border:0; border-radius:7px; background:none; color:var(--ink); font:inherit; font-weight:600; cursor:pointer; }
 .code-runner-panel .manuals-which button[aria-pressed=true] { background:var(--accent); color:var(--on-accent,var(--paper)); }
 .manuals-search { display:grid; gap:4px; margin-top:10px; font-weight:600; }
-.manuals-top [data-manuals-status]:empty { display:none; }
+.manuals-top.is-low { position:static; }
+.manuals-top [data-manuals-status] { margin:0; }
+/* Its place is there before the first letter, so the list does not move. */
+.manuals-top:has(.manuals-search) [data-manuals-status] { min-height:1.6em; margin-top:8px; }
 .manuals-search input { box-sizing:border-box; width:100%; min-height:44px; padding:0 10px; border:1px solid var(--line); border-radius:8px; background:var(--paper); color:var(--ink); font:inherit; font-size:max(16px,1em); font-weight:400; }
 .manuals-panel.is-reference h3 { margin:18px 0 2px; font-size:1rem; }
 .manuals-calls { list-style:none; margin:0; padding:0; }
@@ -36,3 +39,4 @@
 .manuals-limits { margin-top:18px; padding:4px 14px; border:1px solid var(--line); border-radius:10px; }
 .manuals-panel .manuals-limits summary { color:var(--ink); min-height:44px; display:flex; align-items:center; justify-content:space-between; gap:10px; font-weight:600; cursor:pointer; }
 .manuals-fine { font-size:.9rem; }
+@media (forced-colors:active) { .code-runner-panel .manuals-which button[aria-pressed=true] { outline:2px solid Highlight; outline-offset:-4px; } }
