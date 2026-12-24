@@ -171,7 +171,7 @@
     "src/app-status.css": {
       "kind": "extracted",
       "source": "src/app-status.css",
-      "sha256": "1d8632446fb59d9162129f9ea4ebac8c5271213ca9f34404434d5840d224ff5a",
+      "sha256": "0ee5b41cf19ca8245f74d9e8eb1354b770695551e92c7fd5c9c7bb857bc230c3",
       "sourceSha256": "f7cb1f9dc5b33bda9f4cdb48464fb3d23921838cfe9a3f79a0f03b63d2925386",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -387,7 +387,7 @@
     "src/runtime-offline.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "f7e39343ecf49f88ecb4b33680a530a4526200c1c8df0a9b366b898aecc31284",
+      "sha256": "ea38bc09f7ffdf0a2ba06d09c85d6ea94f4aee229ec4e1aac358efb1f39f5bc8",
       "how": "NEW: the pinned runtime’s section in App status: save through the frame with header progress, check, remove after a warning, source items beside Save, status warnings."
     },
     "src/runtime-recovery.css": {
@@ -603,7 +603,7 @@
     "tests/runtime-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "bcc8885cec2c73be3753de48344f84fb289269c96c42d1c66d0dbfb5657c8273",
+      "sha256": "68f1d889baddd636ca7c97e48dad595e9724d1e7bcc52c4c2938fa1268f189ac",
       "how": "NEW: browser journeys for a two-lesson course on a fake runtime frame."
     },
     "tests/runtime-frame.test.mjs": {

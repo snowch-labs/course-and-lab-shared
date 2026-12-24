@@ -1165,7 +1165,7 @@ test('a new pinned version: a learner who saved an earlier one is offered the up
   const page = await keepPage(t, {'runtime-test:runtime:saved': JSON.stringify({version: 'v0.0.0'})});
   assert.match(await build(page), /ran: \.\/program/);
   await page.waitForSelector('.runtime-offer');
-  assert.equal(await offerText(page), 'This course now uses a newer version of Linux. Update your offline copy? About 80 MB.' +
+  assert.equal(await offerText(page), 'This course now uses another version of Linux. Update your offline copy? About 80 MB.' +
     'Update offline copyNot nowSource and licences');
   await page.click('.runtime-offer [data-offer-later]');
   await page.click('a[href="#two"]');

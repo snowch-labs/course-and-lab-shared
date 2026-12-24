@@ -434,7 +434,7 @@ The offline copy part:
 - **One screen on a phone.** The theme, a course's choice and the offline part
   fit 390 by 740 px without scrolling, while nothing is saved or kept and the
   runtime has no add-ons. The panel has no box inside its box. The runtime's
-  version stands beside its heading, and its state and size are one line.
+  state and size are one line.
 - **Start the course again** stands below the offline part, away from Save, and
   only when the learner has work in this course. It asks first and says in how
   many lessons it clears code, answers and done marks. Settings, saved files,

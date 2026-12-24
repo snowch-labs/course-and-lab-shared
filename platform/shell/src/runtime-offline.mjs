@@ -163,7 +163,7 @@ export const defaultRuntimeText = {
   setMissing: title => `This needs ${title}, which is not saved on this device. Connect to the internet to save it for offline use.`,
   setUnread: name => `This needs the add-on “${name}”. Whether it is on this device could not be read. ` +
     'Connect to the internet, then reload the page.',
-  updateOffer: (label, missing) => `This course now uses a newer version of Linux. Update your offline copy? About ${roundMegabytes(missing)} MB.`,
+  updateOffer: (label, missing) => `This course now uses another version of Linux. Update your offline copy? About ${roundMegabytes(missing)} MB.`,
   updateSave: 'Update offline copy',
   status: {
     withdrawn: notice => `This version of Linux was withdrawn${notice ? ': ' + sentence(notice) : ''}. It will not start. ` +
