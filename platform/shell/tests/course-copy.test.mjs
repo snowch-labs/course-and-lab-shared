@@ -37,7 +37,7 @@ async function course(version, runtime = 'v1') {
 import {mountCourseCopy} from './shell/course-copy.mjs';
 document.documentElement.dataset.version = version;
 globalThis.copy = mountCourseCopy({appId: 'small', root: new URL('./', import.meta.url), pauseMs: 10});`,
-    'runtime.json': JSON.stringify({runtime_url: `https://example.org/runtime/${runtime}/`}),
+    'runtime.json': JSON.stringify({runtimes: [{tag: 'runtime-' + runtime, runtime_url: `https://example.org/runtime/${runtime}/`}]}),
   };
   const files = {...Object.fromEntries(Object.entries(text).map(([name, body]) => [name, Buffer.from(body)])), ...shell};
   const list = await listCourseFiles(files);
@@ -85,8 +85,11 @@ test('the list names every file but itself and the worker, and refuses a list th
     {files: [...list.files, list.files[0]]}, {files: [{...list.files[0], path: '../other/index.html'}]}]) {
     assert.throws(() => readCourseFiles({...list, ...change}), /course-files\.json/, JSON.stringify(change).slice(0, 60));
   }
-  assert.equal(pinnedVersion({runtime_url: 'https://example.org/runtime-linux/v0.2.0-rc.3/'}), 'v0.2.0-rc.3');
-  assert.equal(pinnedVersion(null), null);
+  const pin = {tag: 'runtime-linux-v0.2.0-rc.3', runtime_url: 'https://example.org/runtime-linux/v0.2.0-rc.3/'};
+  assert.equal(pinnedVersion({runtimes: [pin]}), 'v0.2.0-rc.3');
+  for (const wrong of [null, pin, {runtimes: []}, {runtimes: [pin, pin]}, {runtimes: [{...pin, tag: 'runtime-linux-v0.2.0-rc.2'}]}]) {
+    assert.throws(() => pinnedVersion(wrong), /does not pin one runtime version/);
+  }
 });
 
 for (const name of (process.env.BROWSERS ?? 'chromium').split(',')) {

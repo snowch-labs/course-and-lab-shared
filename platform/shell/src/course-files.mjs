@@ -17,9 +17,14 @@ const LEFT_OUT = new Set([LIST, 'sw.js']);
 const hex = buffer => Array.from(new Uint8Array(buffer), n => n.toString(16).padStart(2, '0')).join('');
 export const digest = async bytes => hex(await crypto.subtle.digest('SHA-256', bytes));
 
-// The version folder that a runtime pin names (runtime.json), or null.
+// The version that runtime.json pins, as runtime-frame.mjs reads it. A pin
+// that cannot be read is an error: saved lessons wait for a new version of the
+// runtime only when the list names it.
 export function pinnedVersion(pin) {
-  return /\/([^/]+)\/$/.exec(pin?.runtime_url ?? '')?.[1] ?? null;
+  const found = pin?.runtimes?.length === 1 ? pin.runtimes[0] : null;
+  const version = /-(v\d[\w.-]*)$/.exec(found?.tag ?? '')?.[1];
+  if (!version || !String(found.runtime_url).endsWith(`/${version}/`)) throw new Error('runtime.json does not pin one runtime version.');
+  return version;
 }
 
 // The list as an object, checked, or an error. Paths are relative to the course.
