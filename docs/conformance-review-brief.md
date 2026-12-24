@@ -64,7 +64,7 @@ as learner validation.
 | `multi-document` | Lessons live on more than one HTML page, so moving between some lessons loads a new document. |
 | `offline-copy` | The course offers learners a saved offline copy. |
 | `tool-references` | The course offers a Manuals control that lists references for its tools. |
-| `teaches-tool` | A lesson teaches a command-line tool, service or protocol. |
+| `teaches-tool` | A lesson teaches a command-line tool, service, protocol, language or library. |
 | `terminal` | The course has a terminal. |
 | `typed-input` | A program in the course reads what the learner types while it runs. |
 | `migration` | The course, or part of it, was moved from an earlier lab. |

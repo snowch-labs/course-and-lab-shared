@@ -973,7 +973,7 @@ on the course.
 The skill grows with the course, so that nobody meets a hard manual too early:
 
 1. **First chapters: a short reference.** The course explains each call or
-   command in plain words. Each entry links to its page in the official manual.
+   command in plain words, in the Manuals panel. Each entry links to its page in the official manual.
 2. **When a manual is first needed: one short lesson on reading a manual page.**
    It shows what each part is for, what to skip and how to search the page.
 3. **From then on: each chapter has at least one task whose answer is in the
@@ -982,9 +982,11 @@ The skill grows with the course, so that nobody meets a hard manual too early:
    learner finds it in the manual.
 
 A task that sends the learner to a manual says which manual to open. The skill
-is to find and read the answer, not to guess where it is. The task also works
-without a connection: the course saves the manual page with its lessons where
-the licence allows, or has a short version in its own words.
+is to find the answer in that manual, not to guess which manual has it. The
+task also works without a connection: the course saves the manual page with its
+lessons where the licence allows. Otherwise the course has a short version in
+its own words. The short version contains the answer, and the task still names
+the official page.
 
 In detail:
 
@@ -996,7 +998,7 @@ In detail:
   option that prints numeric identifiers. State how to open the manual, then
   let them search it.
 - Teach how to read a manual page once, at the point of first need: the
-  synopsis, the options list, the examples, and how to search within the page.
+  synopsis, the options list, the examples, and how to search within the page. This is the lesson of step 2.
 - Where the lab has a terminal, the manual and the built-in help must work in
   that terminal for every tool the lesson teaches. Ship the manual pages for
   the tools taught, even in a small image, where their licences allow.
