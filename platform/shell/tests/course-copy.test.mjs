@@ -162,7 +162,6 @@ for (const name of (process.env.BROWSERS ?? 'chromium').split(',')) {
     await ready(page);
     await page.evaluate(() => copy.updated);
     // A network that wants a sign-in answers with its own page. That page is not kept.
-    site.cache = 'no-cache';
     const third = 'chapters/one/lesson-3/index.html', lesson3 = site.files[third];
     site.files[third] = Buffer.from('<h1>Sign in</h1>');
     const read = () => page.evaluate(async () => (await fetch(new URL('../lesson-3/', location), {cache: 'reload'})).text());
@@ -193,11 +192,32 @@ for (const name of (process.env.BROWSERS ?? 'chromium').split(',')) {
     assert.equal(old, undefined, 'no page of the old version stays beside new files');
   });
 
+  test(`${name}: a new page never gets the old styles and scripts that the browser still has`, {skip, timeout: 60_000}, async t => {
+    const context = await start(t);
+    if (!context) return;
+    const site = await serve(t);
+    assert.equal(site.cache, 'max-age=600', 'as the live site answers');
+    site.files = (await course(1)).files;
+    const page = await context.newPage();
+    // What the page has: its own text, its styles, and a script that a script loads.
+    const versions = () => page.evaluate(() => [document.querySelector('h1').textContent.at(-1),
+      getComputedStyle(document.querySelector('h1')).getPropertyValue('--version').trim(), document.documentElement.dataset.version].join(' '));
+    await page.goto(site.url + 'chapters/one/lesson-1/');
+    await ready(page);
+    await page.evaluate(() => navigator.serviceWorker.ready.then(() => copy.updated));
+    await page.goto(site.url + 'chapters/one/lesson-2/');
+    await ready(page);
+    assert.equal(await versions(), '1 1 1');
+    site.files = (await course(2)).files;
+    await page.goto(site.url + 'chapters/one/lesson-1/');
+    await ready(page);
+    assert.equal(await versions(), '2 2 2');
+  });
+
   test(`${name}: a saved course comes up to date by itself, an open lesson stays, and versions never mix`, {skip, timeout: 90_000}, async t => {
     const context = await start(t);
     if (!context) return;
     const site = await serve(t);
-    site.cache = 'no-cache';
     site.files = (await course(1)).files;
     const page = await context.newPage();
     await page.goto(site.url + 'chapters/one/lesson-1/');
@@ -286,7 +306,6 @@ for (const name of (process.env.BROWSERS ?? 'chromium').split(',')) {
     const context = await start(t);
     if (!context) return;
     const site = await serve(t);
-    site.cache = 'no-cache';
     site.files = (await course(1)).files;
     const page = await context.newPage();
     await page.goto(site.url);

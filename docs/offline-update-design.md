@@ -291,7 +291,9 @@ does not answer within 8 seconds, or answers that it is down. A page that is not
 on this device has no such limit, so a slow connection still opens the course.
 After a silence the copy comes first for 30 seconds. A page that came from the
 saved copy gets its files from there. A page from the site gets its files from
-the site, until it has checked that its own files are those of the copy. So two
+the site, until it has checked that its own files are those of the copy. The
+worker asks the site about each file, also when the browser could still use an
+earlier one: GitHub Pages lets a browser do that for ten minutes. So two
 versions never mix in one page. A file that the copy does not have, and a page
 that the site does not have, get the site's own answer. An address that ends in
 `/` is the page of that folder. When the browser's storage fails, the site
