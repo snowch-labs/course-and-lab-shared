@@ -122,15 +122,17 @@ idea allows, so that the learner spends their effort on that one idea.
   idea whose parts only make sense together.
 - **Begin from one question.** Order the lessons so that each one answers
   a question that the lessons before it left open. Open by stating the
-  question itself, then introduce the one new idea that answers it. For
+  question or the problem itself, then introduce the one new idea that
+  answers it. For
   example: "This launch has fewer threads than the array has places, so
   some places stay empty. A loop fills them." Use the next lesson for the
   next question.
 - **A lesson explains what it needs in its own words.** It does not send
   the learner back to an earlier lesson to understand the page they are
-  on, as in "In Lesson 4.5 a function changed only its own copy". Leave
-  out what the page does not need, and say again in a few plain words what
-  it does need. Three things may name another lesson: a hint for a learner
+  on. So do not write "In Lesson 4.5 a function changed only its own copy".
+  A look-back without a lesson number counts too, such as "Line 6 has not
+  changed". Leave out what the page does not need, and say again in a few
+  plain words what it does need. Three things may name another lesson: a hint for a learner
   who is stuck, a chapter task that says where to look, and a line that
   says which later lesson explains more.
 - **Bring in vocabulary when the current task needs it.** Define a term in
@@ -152,8 +154,9 @@ idea allows, so that the learner spends their effort on that one idea.
   learner cannot use until later.
 - **Keep the simple form once a later idea generalises it.** When a lesson
   introduces a more general technique, later lessons may return to the
-  simpler form so that each new idea stands alone. Say so explicitly, so
-  the learner knows the general technique has not been abandoned.
+  simpler form so that each new idea stands alone. Say so in the
+  lesson that introduces the general technique, so the learner knows that
+  the technique has not been abandoned.
 - **Review lessons that are much longer than their neighbours.** If a
   lesson is much longer, has more steps, or introduces more new terms than
   the lessons around it, review it for a second idea to split out. This is
