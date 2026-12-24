@@ -243,7 +243,7 @@
     "src/course-copy.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "b299d541435327c8ef21226ea3dcd3b1d0480479c474f700eb6be245e65ee5e0",
+      "sha256": "70ff4bb48b2c1ae67aa616b46fdf13f2cee3fa6d1f12b050755224070b14b5ea",
       "how": "NEW: saves, checks, updates and removes the lessons of a course of small pages."
     },
     "src/course-files.mjs": {
@@ -267,7 +267,7 @@
     "src/course-worker.js": {
       "kind": "new",
       "source": null,
-      "sha256": "00e4e784ab3e70f3715a556d588e0a568b9dea0c5c1a5cdd279c91cefa3cea91",
+      "sha256": "cfd3f0c5566880b45c1930c36e448f120006b3ec1f7537bdff3f421ec825d67e",
       "how": "NEW: the service worker of a course of small pages; it only reads the saved copy."
     },
     "src/editor.css": {
@@ -465,7 +465,7 @@
     "tests/course-copy.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "bb1e6f4091cc22387dfd3d2b57fe0d3b73f76b6e9c302f4f3004147f4d306dbb",
+      "sha256": "53424b1de603d0d93beb53cbc671f23b8ababf63eeb676043c4187468d4c0306",
       "how": "NEW: a course of small pages with a real service worker and a server that refuses connections."
     },
     "tests/course-reset.test.mjs": {

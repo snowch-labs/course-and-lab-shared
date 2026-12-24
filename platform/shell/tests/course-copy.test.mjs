@@ -161,6 +161,17 @@ for (const name of (process.env.BROWSERS ?? 'chromium').split(',')) {
     await page.goto(site.url + 'chapters/one/lesson-2/');
     await ready(page);
     await page.evaluate(() => copy.updated);
+    // A network that wants a sign-in answers with its own page. That page is not kept.
+    site.cache = 'no-cache';
+    const third = 'chapters/one/lesson-3/index.html', lesson3 = site.files[third];
+    site.files[third] = Buffer.from('<h1>Sign in</h1>');
+    const read = () => page.evaluate(async () => (await fetch(new URL('../lesson-3/', location), {cache: 'reload'})).text());
+    assert.match(await read(), /Sign in/);
+    site.files[third] = lesson3;
+    assert.match(await read(), /Lesson 3, version 1/);
+    await page.waitForFunction(async address => Boolean(await caches.match(address)), site.url + third);
+    assert.match(await page.evaluate(async address => (await caches.match(address)).text(), site.url + third), /Lesson 3, version 1/);
+    await page.evaluate(async address => (await caches.open('small:/course/:visited')).delete(address), site.url + third);
     site.go('refuse');
     for (const lesson of [1, 2]) {
       await page.goto(site.url + `chapters/one/lesson-${lesson}/`);

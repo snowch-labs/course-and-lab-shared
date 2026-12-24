@@ -298,7 +298,8 @@ that the site does not have, get the site's own answer. An address that ends in
 answers as it would without a worker.
 
 **Keeping.** Without a saved copy, the pages and files that a visit loads are
-kept without a question. When the course changes, kept files that are no longer
+kept without a question. Only a file with the size and SHA-256 of the list is
+kept, so the sign-in page of a network never takes the place of a lesson. When the course changes, kept files that are no longer
 the course's own go at the next visit. A lesson that is not here gives a page
 that says so, says how to save the course, and links to the first page if that
 is here.
