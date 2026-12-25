@@ -81,7 +81,7 @@
     "demo/course/how.html": {
       "kind": "new",
       "source": null,
-      "sha256": "df5e7e4a5037e2884f4f3924107b0d21d0941cad3165035e58d26d8ec1645160",
+      "sha256": "c81febc174f94b807074af5a7a3ce161158f3adec305b5d58010aa342a202742",
       "how": "NEW: demo of the page that says how the course runs programs."
     },
     "demo/course/index.html": {
@@ -291,7 +291,7 @@
     "src/course-parts.css": {
       "kind": "new",
       "source": null,
-      "sha256": "4b3e51641ac058c27f7d939d90ada4080b80aae24e3260c9ac2345d16c722187",
+      "sha256": "f8a41cdf0ef16c1625d7dca3465c9104ff67b5e04eeb16085a6dd87de4452e8d",
       "how": "NEW: the parts that every course has: colours, type, page frame, home page, chapter page and the four lesson steps. First written from the style sheets of the C and RISC-V courses."
     },
     "src/course-reset.mjs": {

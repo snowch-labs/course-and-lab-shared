@@ -1111,8 +1111,8 @@ starts or continues in one step.
   picture of what happens after Run, what is real beside what is
   different, and where the learner's work is kept. The page names the
   simulator or compiler behind the course, says what it cannot do, and
-  does not suggest that its makers endorse the course. (The owner decided
-  this on 2026-12-25.)
+  does not suggest that its makers endorse the course. A course that runs
+  no programs needs no such page. (The owner decided this on 2026-12-25.)
 - **One Start or Continue link near the top.** Before any lesson is
   done it reads "Start" and leads to the first lesson. After that it
   reads "Continue: Lesson X", with the lesson's number and title, and

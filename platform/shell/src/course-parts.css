@@ -129,6 +129,7 @@ a.button{display:inline-flex;align-items:center;justify-content:center;font-weig
 .how-browser::before{top:-1.6rem}
 .how-browser::after{bottom:-1.6rem}
 .how-browser li+li::before{top:-1.5rem}
+@media(max-width:24rem){.how-browser,.how-browser li{padding-inline:.5rem}}
 .how-two{display:grid;gap:var(--gap);margin:var(--gap-l) 0}
 .how-two section{border:1px solid var(--soft);border-radius:var(--round);background:var(--paper);padding:.2rem 1rem .6rem;min-width:0}
 .how-two h2{font-size:1.05rem;margin:var(--gap) 0 .35rem}
