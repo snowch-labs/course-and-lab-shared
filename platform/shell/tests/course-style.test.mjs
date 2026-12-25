@@ -158,9 +158,10 @@ test('every part fits and can be tapped, from 320 px to a wide screen, light and
       const found = await page.evaluate(() => {
         const root = document.documentElement;
         root.style.fontSize = 2 * parseFloat(getComputedStyle(root).fontSize) + 'px';
-        return {wide: Math.max(0, root.scrollWidth - innerWidth), narrow: [...document.querySelectorAll('.what')].filter(node => node.checkVisibility() && node.getBoundingClientRect().width < 200).map(node => node.textContent.trim().slice(0, 30))};
+        const cut = [...document.querySelectorAll('.lesson-verdict')].filter(node => { const words = document.createElement('span'); words.style.cssText = 'position:absolute;width:min-content;overflow-wrap:normal'; words.textContent = node.textContent; node.append(words); const wide = words.offsetWidth; words.remove(); return wide > node.clientWidth - parseFloat(getComputedStyle(node).paddingLeft); }).map(node => node.textContent);
+        return {cut, wide: Math.max(0, root.scrollWidth - innerWidth), narrow: [...document.querySelectorAll('.what')].filter(node => node.checkVisibility() && node.getBoundingClientRect().width < 200).map(node => node.textContent.trim().slice(0, 30))};
       });
-      assert.deepEqual(found, {wide: 0, narrow: []}, `${name} at ${width} px, text at 200%`);
+      assert.deepEqual(found, {cut: [], wide: 0, narrow: []}, `${name} at ${width} px, text at 200%`);
     }
     // A phone can make text larger, and then a line is not 24px high. A mark stays at its line.
     await page.goto(`http://127.0.0.1:${server.address().port}/demo/course/parts.html`);
@@ -170,6 +171,12 @@ test('every part fits and can be tapped, from 320 px to a wide screen, light and
       const {top, height} = numbers.getBoundingClientRect(), each = parseFloat(line);
       return {lines: Math.round(height / each), marks: [...editor.querySelectorAll('.marker')].map(mark => { const box = mark.getBoundingClientRect(); return [(box.top - top) / each + 1, box.height / each].map(n => Math.round(n * 100) / 100); })};
     }, line), {lines: 8, marks: [[4, 1], [5, 1], [6, 1]]}, `marks with lines of ${line} at ${width} px`);
+    // After the run a choice says in words what it is, on a line of its own that starts after the button.
+    assert.deepEqual(await page.$$eval('.lesson-verdict', marks => marks.map(mark => {
+      const text = mark.previousElementSibling.getBoundingClientRect(), range = new Range(), box = mark.getBoundingClientRect();
+      range.selectNodeContents(mark);
+      return [mark.textContent, Math.abs(box.left + parseFloat(getComputedStyle(mark).paddingLeft) - mark.parentNode.children[1].getBoundingClientRect().left) < 2 && range.getClientRects().length === 1, box.top >= text.bottom, getComputedStyle(mark, '::before').content.includes('\u2713')];
+    })), [['The answer', true, true, true], ['Your guess', true, true, false], ['Your guess was right', true, true, true]], `marked choices at ${width} px`);
     // One part is open, and its rows lead to chapter pages, never to a lesson.
     await page.goto(`http://127.0.0.1:${server.address().port}/demo/course/index.html`);
     assert.deepEqual(await page.$$eval('.home-part', parts => parts.map(part => part.open)), [true, false, false]);
