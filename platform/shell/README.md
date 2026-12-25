@@ -44,7 +44,7 @@ Designs:
 | `presets/cuda-python-lab.mjs` | The configuration that reproduces CUDA Python Lab |
 | `demo/` | A three-lesson hash-routed demo course used by the browser tests |
 | `tests/` | Unit and browser tests; `header-and-intro.test.mjs` covers the one-row header and the first-start introduction; `header-controls.cjs` is the source course's served-site check |
-| `demo/course/` | Every part of `course-parts.css`, on four pages without a build |
+| `demo/course/` | Every part of `course-parts.css`, on five pages without a build |
 | `scripts/course-style.mjs` | **New.** Checks that a course keeps the shared style |
 | `scripts/manifest.mjs` | Checks `manifest.json` and audits it against clones |
 | `licenses/NOTICES.md` | Copyright and licences |

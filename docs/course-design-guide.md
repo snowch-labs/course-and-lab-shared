@@ -1104,6 +1104,15 @@ starts or continues in one step.
   needs installing, when no sign-up is needed and when the course works
   offline once saved. Keep it to a heading, a sentence or two and a few
   short facts.
+- **Answer the first doubt of a new learner.** Right under the
+  description stands one link, and its words are the question that a new
+  learner has, such as "How can I learn GPU programming without a GPU?"
+  The link leads to one short page: a sentence or two that answer, a
+  picture of what happens after Run, what is real beside what is
+  different, and where the learner's work is kept. The page names the
+  simulator or compiler behind the course, says what it cannot do, and
+  does not suggest that its makers endorse the course. (The owner decided
+  this on 2026-12-25.)
 - **One Start or Continue link near the top.** Before any lesson is
   done it reads "Start" and leads to the first lesson. After that it
   reads "Continue: Lesson X", with the lesson's number and title, and
