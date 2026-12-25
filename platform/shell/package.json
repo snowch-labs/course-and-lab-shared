@@ -19,6 +19,7 @@
     "./slow-build-offer": "./src/slow-build-offer.mjs",
     "./course-reset": "./src/course-reset.mjs",
     "./chapter-end": "./src/chapter-end.mjs",
+    "./lesson-start": "./src/lesson-start.mjs",
     "./calculator": "./src/calculator.mjs",
     "./work-file": "./src/work-file.mjs",
     "./manuals": "./src/manuals.mjs",
