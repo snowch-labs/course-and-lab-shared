@@ -170,6 +170,11 @@ test('every part fits and can be tapped, from 320 px to a wide screen, light and
       const {top, height} = numbers.getBoundingClientRect(), each = parseFloat(line);
       return {lines: Math.round(height / each), marks: [...editor.querySelectorAll('.marker')].map(mark => { const box = mark.getBoundingClientRect(); return [(box.top - top) / each + 1, box.height / each].map(n => Math.round(n * 100) / 100); })};
     }, line), {lines: 8, marks: [[4, 1], [5, 1], [6, 1]]}, `marks with lines of ${line} at ${width} px`);
+    // After the run a choice says in words what it is, on a line of its own that starts where the choice's text does.
+    assert.deepEqual(await page.$$eval('.lesson-verdict', marks => marks.map(mark => {
+      const text = mark.previousElementSibling.getBoundingClientRect(), box = mark.getBoundingClientRect();
+      return [mark.textContent, Math.round(box.left - text.left), box.top >= text.bottom, getComputedStyle(mark, '::before').content.includes('\u2713')];
+    })), [['The answer', 0, true, true], ['Your guess', 0, true, false], ['Your guess was right', 0, true, true]], `marked choices at ${width} px`);
     // One part is open, and its rows lead to chapter pages, never to a lesson.
     await page.goto(`http://127.0.0.1:${server.address().port}/demo/course/index.html`);
     assert.deepEqual(await page.$$eval('.home-part', parts => parts.map(part => part.open)), [true, false, false]);
