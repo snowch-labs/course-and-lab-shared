@@ -93,7 +93,7 @@
     "demo/course/parts.html": {
       "kind": "new",
       "source": null,
-      "sha256": "a495ade21dfd6b90ecf6b27910e9c1eea0dd14330fc3cbc00103d0ed985accc7",
+      "sha256": "580af5127c4085ed181b503b22c509e8634257b20f148e9ad8b7d99e2e807628",
       "how": "NEW: demo of the later steps and the other parts."
     },
     "demo/demo-runtime.json": {
@@ -285,7 +285,7 @@
     "src/course-parts.css": {
       "kind": "new",
       "source": null,
-      "sha256": "8d885c36157551a0178556527b5023076071296515a891028ab2d4cc0d1fc497",
+      "sha256": "cb3e62612af0997059cea0ee41fb801c5faec11d39bb2f536b71df8f9b263921",
       "how": "NEW: the parts that every course has: colours, type, page frame, home page, chapter page and the four lesson steps. First written from the style sheets of the C and RISC-V courses."
     },
     "src/course-reset.mjs": {
@@ -531,7 +531,7 @@
     "tests/course-style.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "2ce7f0f91658103232075be3d8dad3e5691b6212ae32cd5282f87d545f9c9b83",
+      "sha256": "1324f62c9c0f589d64b6e115ec735e0ff6fbe05995cfc87bf07f73d68f57543c",
       "how": "NEW: tests of the shared style, its demo pages and its check."
     },
     "tests/fixtures/runtime-real/index.html": {
