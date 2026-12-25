@@ -769,7 +769,8 @@ for input.
   a tick only when the guess was right, and only after the learner has seen what
   happened. After a wrong guess, or none, the step keeps its number. The right
   choice then says that it is the answer, and the learner's own choice says
-  "Your guess", in words and not only by colour. A wrong guess gets no cross,
+  "Your guess", in words and not only by colour. After a right guess, that
+  choice says "Your guess was right". A wrong guess gets no cross,
   because it is a normal part of learning, and it does not keep the lesson from
   being done. The choices take no other guess until the learner
   presses Try again. A step with nothing to get wrong, such as the run, gets a
