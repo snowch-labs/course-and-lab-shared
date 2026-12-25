@@ -765,18 +765,19 @@ for input.
   the step called what happened. If the learner changed the program first,
   the lesson says that the question is about the program as given, and
   offers to bring it back.
-- **The run says whether the guess was right.** As soon as the program has run,
-  the step with the question shows the result. A right guess gets a tick, and
-  its line says that it was right. A wrong guess gets a cross in the colour of a
-  notice, and its line says that it was not right. With no guess, the step keeps
-  its number. A tick never stands beside a wrong answer. The right choice says
-  that it is the answer, and the learner's own choice says "Your guess". After a
-  right guess, that choice says "Your guess was right". All of this stands in
-  words, and not only in colour. The reason why comes in the step called what
-  happened. A wrong guess is a normal part of learning, so it does not keep the
-  lesson from being done. The choices take no other guess until the learner
-  presses Try again. A step with nothing to get wrong, such as the run, gets a
-  tick when it is done.
+- **The run says whether the guess was right.** As soon as the program as given
+  has run to its end, the step with the question shows the result. A right
+  guess gets a tick, and its line says that it was right. A wrong guess gets a
+  cross in the colour of a notice, and its line says that it was not right.
+  With no guess, the step keeps its number, and so it does after a run of a
+  changed program. A tick never stands beside a wrong answer. From that run on,
+  the right choice says that it is the answer, and the learner's own choice
+  says "Your guess". After a right guess, that choice says "Your guess was
+  right". All of this stands in words, and not only in colour. The reason why
+  comes in the step called what happened. A wrong guess is a normal part of
+  learning, so it does not keep the lesson from being done. The choices take no
+  other guess until the learner presses Try again. A step with nothing to get
+  wrong, such as the run, gets a tick when it is done.
 - **No earlier output before this visit's run.** Output from an earlier
   visit stays hidden until the learner has run the program on this visit
   or has answered the prediction. The lesson still keeps that output,
