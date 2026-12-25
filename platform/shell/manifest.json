@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "8a13f8287e193e77dc5404a7543d8aeb8235e461077cce78994ffaa25181f995",
+      "sha256": "d67565e66332142e87cc4df4cb799ed644b938813b62fc66cf071acbc2e18e47",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -75,7 +75,7 @@
     "demo/course/demo.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "3a687df86e8efe70b5bc562912d27ad8e0b6c0e70cc4145023f38ed44fe2c9ad",
+      "sha256": "3fcead7186b950bb36e032412a41a5bd697bc3080d75ff597fa0d978602d93fb",
       "how": "NEW: puts the program beside the steps on a wide screen."
     },
     "demo/course/how.html": {
@@ -99,7 +99,7 @@
     "demo/course/parts.html": {
       "kind": "new",
       "source": null,
-      "sha256": "7e793d148d6e42c0b7546ef6b30e1519f3a1f3db2d222c91caeca8379f10640f",
+      "sha256": "25f81f1edc4e74bc65e83721ba6a5cfb663db0f526b759e2f5ed13da05e8d139",
       "how": "NEW: demo of the later steps and the other parts."
     },
     "demo/demo-runtime.json": {
@@ -153,7 +153,7 @@
     "package.json": {
       "kind": "new",
       "source": null,
-      "sha256": "3f6d963b1416423087d78f9cbdc82c44206d0a7abf21d856d25fe62293148894",
+      "sha256": "d80dc7a778cee1caf4436d8ff5a7f578c0b233deb95436a247750d0da3e41698",
       "how": "Package metadata for @lab-platform/shell 0.1.0; no dependencies."
     },
     "presets/cuda-python-lab.mjs": {
@@ -291,7 +291,7 @@
     "src/course-parts.css": {
       "kind": "new",
       "source": null,
-      "sha256": "f8a41cdf0ef16c1625d7dca3465c9104ff67b5e04eeb16085a6dd87de4452e8d",
+      "sha256": "0accf01b64b7fdad5abe73b67fd3a69405555b664ccd18c8aa260c53fa59faba",
       "how": "NEW: the parts that every course has: colours, type, page frame, home page, chapter page and the four lesson steps. First written from the style sheets of the C and RISC-V courses."
     },
     "src/course-reset.mjs": {
@@ -335,6 +335,12 @@
       "identicalToSource": false,
       "identicalAtMainHead": true,
       "how": "Wrapped as mountHeaderControls({statusOnly, baseMeta, runnerSelector, text}); visible text became configuration; the icon helper is exported; the menu_book symbol (official path from the course src/icons/material/menu_book.svg) was added for the Manuals control. The Offline control also shows a pinned runtime’s save (data-runtime-state) as busy and reads its status text. The license symbol (official Material Symbols Rounded path, revision in NOTICES.md) decorates a course's header Source and licences link (sourcesSelector), which stays a link named by its text. Added since: the home link's mark and name (brandSelector). Settings (the official settings path at the same revision) replaces the Offline and Theme controls: one gear with the badge, the panel's theme group (themeKey), a place for a course's rows, and a course's own theme control driven from the panel. The light_mode, dark_mode, cloud_download and info symbols are gone."
+    },
+    "src/lesson-start.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "90b881f27f8476fe19aac3f5a28e35d62c0854bcef367d7d59b1a41f136ac4b0",
+      "how": "NEW: folds the text above the steps of a lesson into one line in the step with a program of its own."
     },
     "src/manuals.css": {
       "kind": "new",
@@ -537,7 +543,7 @@
     "tests/course-style.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "3e9f7bc486d0810fa303ce82c173533ade88f5dcd109d9b1c02927def3ca817a",
+      "sha256": "d49254fe661fa3fc0ed8a7ad915a84296f2e32904efd7ba970b205a9271bebca",
       "how": "NEW: tests of the shared style, its demo pages and its check."
     },
     "tests/fixtures/runtime-real/index.html": {

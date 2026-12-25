@@ -50,7 +50,7 @@ test('the demo shows every shared part', () => {
   const shown = new Set([...html.matchAll(/class="([^"]*)"/g)].flatMap(match => match[1].split(/\s+/)));
   // The shell or a course's script makes these, or they show for a moment only.
   const elsewhere = ['header-actions', 'runtime-offer', 'is-wide', 'is-waiting', 'is-onward', 'is-fixing', 'is-problem', 'has-output',
-    'step-need', 'step-notice', 'step-news', 'step-wait', 'step-paper', 'step-how', 'code-news'];
+    'step-need', 'step-notice', 'step-news', 'step-wait', 'step-paper', 'step-how', 'code-news', 'lesson-start'];
   const missing = [...classesOf(shared)].filter(name => !shown.has(name) && !elsewhere.includes(name));
   assert.deepEqual(missing, []);
 });
@@ -177,6 +177,26 @@ test('every part fits and can be tapped, from 320 px to a wide screen, light and
       range.selectNodeContents(mark);
       return [mark.textContent, Math.abs(box.left + parseFloat(getComputedStyle(mark).paddingLeft) - mark.parentNode.children[1].getBoundingClientRect().left) < 2 && range.getClientRects().length === 1, box.top >= text.bottom, getComputedStyle(mark, '::before').content.includes('\u2713')];
     })), [['The answer', true, true, true], ['Your guess', true, true, false], ['Your guess was right', true, true, true]], `marked choices at ${width} px`);
+    // In the step to fix, the text above the steps is one closed line that opens and closes. On paper the text shows.
+    const start = page.locator('.lesson-start'), text = page.locator('[data-first-steps]');
+    const state = async () => [await start.getAttribute('aria-expanded'), await text.isVisible()];
+    assert.deepEqual(await state(), ['false', false]);
+    await start.focus(); await page.keyboard.press('Enter');
+    assert.deepEqual(await state(), ['true', true]);
+    await start.click();
+    assert.deepEqual(await state(), ['false', false]);
+    await page.emulateMedia({media: 'print'});
+    assert.deepEqual([await start.isVisible(), await text.isVisible()], [false, true]);
+    await page.emulateMedia({media: null});
+    // Another step opens the text and takes the line away. The same step again changes nothing.
+    assert.deepEqual(await page.evaluate(async () => {
+      const {mountLessonStart} = await import('../../src/lesson-start.mjs'), node = document.createElement('p'), seen = [];
+      document.querySelector('main').append(node);
+      const start = mountLessonStart(node), line = node.previousElementSibling, look = () => seen.push([line.hidden, node.hidden]);
+      look(); start.fold(true); look(); line.click(); start.fold(true); look(); start.fold(false); look();
+      mountLessonStart(null).fold(true);
+      return seen;
+    }), [[true, false], [false, true], [false, false], [true, false]]);
     // One part is open, and its rows lead to chapter pages, never to a lesson.
     await page.goto(`http://127.0.0.1:${server.address().port}/demo/course/index.html`);
     assert.deepEqual(await page.$$eval('.home-part', parts => parts.map(part => part.open)), [true, false, false]);

@@ -39,6 +39,7 @@ Designs:
 | `src/course-files.mjs`, `src/course-copy.mjs`, `src/course-worker.js` | **New.** The list, the saved copy and the service worker of [a course of small pages](#save-a-course-of-small-pages) |
 | `src/release-contract.mjs`, `src/release-metadata.mjs`, `src/media-range.mjs` | Shared by page, worker and build |
 | `src/manuals.mjs`, `src/manuals.css` | **New.** The Manuals control |
+| `src/lesson-start.mjs` | **New.** Folds the text above the steps into one line in the step with a program of its own |
 | `src/course-parts.css` | **New.** The parts that every course has: colours, type, page frame, home page, chapter page and the four lesson steps |
 | `src/*.css` | Styles for the above. The colour names come from `course-parts.css`, or from the course until it uses that file |
 | `presets/cuda-python-lab.mjs` | The configuration that reproduces CUDA Python Lab |

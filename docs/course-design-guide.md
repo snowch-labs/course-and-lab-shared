@@ -780,6 +780,14 @@ for input.
   a normal part of learning, so it does not keep the lesson from being done.
   The choices take no other guess until the learner presses Try again. A step
   with nothing to get wrong, such as the run, gets a tick when it is done.
+- **The text above the steps is about the first program.** The step in which
+  the learner mends a program has another program, with other lines. In the step
+  with a program of its own, that text folds into one closed line, "From the
+  start of this lesson". The learner can open the line, because the text often
+  explains a word that the mended program needs. In the other steps the text is
+  open again. While the text shows, everything it speaks of is there: a mark in
+  the program goes when the program has run, so the text names the line, and not
+  the mark. (The owner decided this on 2026-12-25.)
 - **No earlier output before this visit's run.** Output from an earlier
   visit stays hidden until the learner has run the program on this visit
   or has answered the prediction. The lesson still keeps that output,
