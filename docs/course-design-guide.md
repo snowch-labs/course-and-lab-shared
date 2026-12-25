@@ -762,11 +762,12 @@ for input.
   screen.
 - **Mark the choice after the run.** When the run has shown the answer, the
   lesson marks the choice and gives one or two sentences of why. This result
-  stands in the step of the run, right below Output, together with Try again.
-  The next step, called what happened, holds only the longer explanation. If
-  the program ran while another step was open, the way on from that step leads
-  to the result. If the learner changed the program first, the lesson says that
-  the question is about the program as given, and offers to bring it back.
+  stands in the step of the run, together with Try again. On a phone that is
+  right below Output, and on a wide screen beside it. The next step, called
+  what happened, holds only the longer explanation. If the program ran while
+  another step was open, the way on from that step leads to the result. If the
+  learner changed the program first, the lesson says that the question is about
+  the program as given, and offers to bring it back.
 - **The run says whether the guess was right.** As soon as the program as given
   has run to its end, the step with the question shows the result. A right
   guess gets a tick, and its line says that it was right. A wrong guess gets a
