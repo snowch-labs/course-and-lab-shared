@@ -140,7 +140,7 @@ a.button{display:inline-flex;align-items:center;justify-content:center;font-weig
 .how-part.is-yours{border:2px solid var(--accent);font-weight:700}
 .how-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.4rem}
 :is(.how-part,.how-row)+:is(.how-part,.how-row),.how-part>:is(.how-part,.how-row){margin-top:.4rem}
-.how-row>.how-part{margin-top:0}
+.how-row>.how-part{margin-top:0;padding-inline:.2rem}
 .how-link-between{margin:.3rem 0 0;text-align:center;font-size:var(--small);color:var(--muted)}
 .how-desk{border:2px solid var(--line);border-radius:var(--round);background:var(--paper);padding:.8rem 1rem 1rem;margin:0 0 1.6rem}
 .how-map:has(.how-desk) .how-browser{margin-bottom:0}
