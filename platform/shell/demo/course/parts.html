@@ -19,11 +19,9 @@
 <div class="lesson-form is-steps" data-form>
 <div class="steps-bench"></div>
 <ol class="steps">
-<li class="step"><h2 class="step-title"><button type="button" aria-expanded="false"><span class="visually-hidden">Step 1 of 4: </span><span class="step-name">Read the program and guess</span><span class="step-result">Your guess: B</span></button></h2>
+<li class="step is-missed"><h2 class="step-title"><button type="button" aria-expanded="false"><span class="visually-hidden">Step 1 of 4: </span><span class="step-name">Read the program and guess</span><span class="step-result">Your guess: B. It was not right.</span></button></h2>
 </li>
-<li class="step is-done"><h2 class="step-title"><button type="button" aria-expanded="false"><span class="visually-hidden">Step 2 of 4: </span><span class="step-name">Run the program</span><span class="step-result">It ended with: Second</span></button></h2>
-</li>
-<li class="step"><h2 class="step-title"><button type="button" aria-expanded="true" aria-current="step"><span class="visually-hidden">Step 3 of 4: </span><span class="step-name">What happened</span><span class="step-result"></span></button></h2>
+<li class="step is-done"><h2 class="step-title"><button type="button" aria-expanded="true" aria-current="step"><span class="visually-hidden">Step 2 of 4: </span><span class="step-name">Run the program</span><span class="step-result">It ended with: Second</span></button></h2>
 <div class="step-body">
 <p class="lesson-question" id="q-b">What will Output show? After the run, with a wrong guess</p>
 <fieldset class="lesson-choices" aria-labelledby="q-b">
@@ -36,8 +34,14 @@ Second</code></span><span class="lesson-verdict">The answer</span></label>
 <label class="lesson-choice"><input type="radio" name="c" value="Yes" disabled><span>Yes</span></label>
 <label class="lesson-choice is-answer"><input type="radio" name="c" value="No" checked disabled><span>No</span><span class="lesson-verdict">Your guess was right</span></label>
 </fieldset>
-<div class="lesson-explain"><div class="lesson-feedback is-wrong"><strong>You chose B.</strong> Each <code>\n</code> ends a line, so Output has two lines.</div>
+<div class="lesson-feedback is-wrong"><strong>You chose B.</strong> Each <code>\n</code> ends a line, so Output has two lines.</div>
 <div class="lesson-feedback"><strong>You chose A.</strong> Yes. Each <code>\n</code> ends a line.</div>
+<p><button type="button">Try again</button></p>
+<p class="step-next"><button type="button" class="primary">Next: what happened</button></p>
+</div></li>
+<li class="step"><h2 class="step-title"><button type="button" aria-expanded="true"><span class="visually-hidden">Step 3 of 4: </span><span class="step-name">What happened</span><span class="step-result"></span></button></h2>
+<div class="step-body">
+<div class="lesson-explain">
 <pre class="code-block"><code>printf("First\n");</code></pre>
 <p>Line 5 prints the text between the quotation marks. The <code>\n</code> at its end starts a new line.</p>
 <div class="whole-program">
@@ -56,7 +60,7 @@ Second</code></span><span class="lesson-verdict">The answer</span></label>
 <div class="lesson-form is-steps" data-form>
 <div class="steps-bench"></div>
 <ol class="steps">
-<li class="step is-done"><h2 class="step-title"><button type="button" aria-expanded="false"><span class="visually-hidden">Step 1 of 4: </span><span class="step-name">Read the program and guess</span><span class="step-result">Your guess: B</span></button></h2>
+<li class="step is-missed"><h2 class="step-title"><button type="button" aria-expanded="false"><span class="visually-hidden">Step 1 of 4: </span><span class="step-name">Read the program and guess</span><span class="step-result">Your guess: B. It was not right.</span></button></h2>
 </li>
 <li class="step is-done"><h2 class="step-title"><button type="button" aria-expanded="false"><span class="visually-hidden">Step 2 of 4: </span><span class="step-name">Run the program</span><span class="step-result">It ended with: Second</span></button></h2>
 </li>

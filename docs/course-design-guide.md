@@ -760,21 +760,26 @@ for input.
   the question about it. On wide screens the program stays in view
   beside the steps. The program for a prediction fits on one phone
   screen.
-- **Mark the choice after the run.** When the run has shown the answer,
-  the lesson marks the choice and gives one or two sentences of why. This is
-  the step called what happened. If the learner changed the program first,
-  the lesson says that the question is about the program as given, and
-  offers to bring it back.
-- **A tick never stands beside a wrong answer.** The step with the question gets
-  a tick only when the guess was right, and only after the learner has seen what
-  happened. After a wrong guess, or none, the step keeps its number. The right
-  choice then says that it is the answer, and the learner's own choice says
-  "Your guess", in words and not only by colour. After a right guess, that
-  choice says "Your guess was right". A wrong guess gets no cross,
-  because it is a normal part of learning, and it does not keep the lesson from
-  being done. The choices take no other guess until the learner
-  presses Try again. A step with nothing to get wrong, such as the run, gets a
-  tick when it is done.
+- **Mark the choice after the run.** When the run has shown the answer, the
+  lesson marks the choice and gives one or two sentences of why. This result
+  stands in the step of the run, together with Try again. On a phone that is
+  right below Output, and on a wide screen beside it. The next step, called
+  what happened, holds only the longer explanation. If the program ran while
+  another step was open, the way on from that step leads to the result. If the
+  learner changed the program first, the lesson says that the question is about
+  the program as given, and offers to bring it back.
+- **The run says whether the guess was right.** As soon as the program as given
+  has run to its end, the step with the question shows the result. A right
+  guess gets a tick, and its line says that it was right. A wrong guess gets a
+  cross in the colour of a notice, and its line says that it was not right.
+  With no guess, the step keeps its number, and so it does after a run of a
+  changed program. A tick never stands beside a wrong answer. From that run on,
+  the right choice says that it is the answer, and the learner's own choice
+  says "Your guess". After a right guess, that choice says "Your guess was
+  right". All of this stands in words, and not only in colour. A wrong guess is
+  a normal part of learning, so it does not keep the lesson from being done.
+  The choices take no other guess until the learner presses Try again. A step
+  with nothing to get wrong, such as the run, gets a tick when it is done.
 - **No earlier output before this visit's run.** Output from an earlier
   visit stays hidden until the learner has run the program on this visit
   or has answered the prediction. The lesson still keeps that output,
