@@ -793,6 +793,11 @@ for input.
 - **Show why a build failed.** When the program does not build, the reason
   is in view beside the code: a hint, or the tool's first error and its line.
   The learner does not have to look for it further down the page.
+- **The result of a check says whether the learner succeeded.** The result of
+  a check stands in its own box, says plainly whether the program is right, and
+  a passed task still says so when the learner comes back. Two right lines in
+  Output are not such a result, because the learner cannot tell from them
+  whether the task is done.
 - **The fix step marks the lesson done.** Passing it marks the lesson
   done (see "When a lesson is done" under
   [the home page](course-design-guide.md#the-home-page)).
