@@ -152,6 +152,13 @@ test('every part fits and can be tapped, from 320 px to a wide screen, light and
         await page.screenshot({path: join(process.env.SHELL_EVIDENCE, `course-${name.replace('.html', '')}-${width}-${colorScheme}.png`), fullPage: true});
       }
     }
+    // The picture in the text above the steps: below the text on a phone, and on a wide screen beside it, as wide as the steps.
+    await page.goto(`http://127.0.0.1:${server.address().port}/demo/course/lesson.html`);
+    assert.deepEqual(await page.evaluate(() => {
+      const box = selector => document.querySelector(selector).getBoundingClientRect(), near = (a, b) => Math.abs(a - b) < 1.5;
+      const picture = box('.intro-picture'), text = box('.intro p'), form = box('.lesson-form'), wide = document.querySelector('.is-wide'), right = wide ? box('.steps') : form;
+      return {left: near(picture.left, right.left), right: near(picture.right, right.right), place: wide ? picture.left >= text.right && Math.abs(picture.top - text.top) < 12 : picture.top >= text.bottom, clear: form.top - picture.bottom >= 8};
+    }), {left: true, right: true, place: true, clear: true}, `picture at ${width} px, ${colorScheme}`);
     // Text at 200%: nothing scrolls sideways, and a title keeps room for its words.
     if (width < 1000 && colorScheme === 'light') for (const name of pages) {
       await page.goto(`http://127.0.0.1:${server.address().port}/demo/course/${name}`);
