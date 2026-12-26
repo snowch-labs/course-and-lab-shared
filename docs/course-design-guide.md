@@ -764,7 +764,8 @@ for input.
   lesson marks the choice and gives one or two sentences of why. This result
   stands in the step of the run, together with Try again. On a phone that is
   right below Output, and on a wide screen beside it. The next step, called
-  what happened, holds only the longer explanation. If the program ran while
+  what happened, holds only the longer explanation and the steps through the
+  program. If the program ran while
   another step was open, the way on from that step leads to the result. If the
   learner changed the program first, the lesson says that the question is about
   the program as given, and offers to bring it back.
@@ -819,7 +820,8 @@ for input.
   whether the task is done.
 - **The result of a check comes last.** In the step with the program to fix, the
   order is the program, the button, Output, and then the result of the check. The
-  learner reads what the program did before the page says what that means.
+  learner reads what the program did before the page says what that means. When the
+  program does not build, the reason still stands beside the code.
 - **The fix step marks the lesson done.** Passing it marks the lesson
   done (see "When a lesson is done" under
   [the home page](course-design-guide.md#the-home-page)).
@@ -833,30 +835,33 @@ The owner decided this on 2026-12-26. A fix step changes one line, and most
 chapter tasks fill in a part of a given program. A learner also needs to
 choose which ideas to use, and to put them together.
 
-- **Each part of the course has one project.** The project is optional and has a row
-  of its own at the end of the part. The next part is open without it. It has four
-  or five steps, and the page checks each step. Hints and an outline come when the
-  learner asks for them, and the answer comes after three wrong tries.
-- **A whole program from an empty file.** In a course that teaches people to write
-  whole programs, each chapter ends with an optional page, "Write it yourself". Its
-  purpose is to use again what the earlier chapters taught, so its program needs
-  this chapter and two or three earlier ideas. The page lists the ideas and the
-  library functions that the learner can use, with a link to the lesson of each.
-  How to combine them stays in closed hints. A course about a machine or a tool, and
-  not about writing whole programs, does not need this page.
-- **Optional pages do not count.** A chapter is done without its optional page, and a
-  part without its project. The row says that the page is optional, and the course
-  never offers it as the next lesson.
-- **Use only what was shown.** An example, a program to fix, a task, a project and its
-  answer use nothing that the course has not shown before that point. If one of them
-  needs something small and new, the page explains it there. The course has a test
-  that finds commands and language features used before their first lesson.
-- **A hint says only what is true.** When the page chooses a hint by what the program
-  printed, a hint for one mistake appears only when the whole output fits that
-  mistake, and not when a piece of it does. For every other
-  output the learner gets the general hint, which is true for each of them. Before
-  release, break the answer in many small ways, one line at a time, and read the
-  hint that each broken program gets.
+- **Each part of the course has one project.** A part is a group of chapters
+  under one heading on the home page. In a course without parts, the whole
+  course is one part. The project is optional and has a row of its own at the
+  end of the part. The next part is open without it. It has four or five steps,
+  and the page checks each step. Hints and an outline come when the learner asks
+  for them, and the answer comes after three wrong tries.
+- **A whole program from an empty file.** In a course that teaches people to
+  write whole programs, each chapter ends with an optional page, "Write it
+  yourself". Its purpose is to use again what the earlier chapters taught, so
+  its program needs this chapter and two or three earlier ideas, or fewer in the
+  first chapters. The page lists the ideas and the library functions that the
+  learner can use, with a link to the lesson of each. How to combine them stays
+  in closed hints. A course about a machine or a tool, and not about writing
+  whole programs, does not need this page.
+- **Optional pages do not count.** A chapter is done without its optional page,
+  and a part without its project. The row says that the page is optional, and
+  the course never offers it as the next lesson.
+- **Use only what was shown.** A program to fix, a task, a project and their
+  answers use nothing that the course has not shown before that point. If one of
+  them needs something small and new, the page explains it there. A task whose
+  answer is in the manual is the exception: it tells the learner to look there.
+  The course has a test that finds commands and language features used before
+  their first lesson.
+- **A hint says only what is true.** When the page chooses a hint by what the
+  program printed, a hint for one mistake appears only when the whole output
+  fits that mistake, and not when a piece of it does. For every other output the
+  learner gets the general hint, which is true for each of them.
 
 ### Repeating a lesson
 
