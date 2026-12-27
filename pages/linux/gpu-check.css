@@ -1,0 +1,9 @@
+/* The test page for a real phone or tablet. The rest is linux.css. */
+#start { font-size:1.15rem; padding:.8em 1.4em }
+#steps { padding-left:1.6rem }
+#steps li { margin:.45rem 0 }
+#steps li[data-state=ready]::marker { color:var(--sea) }
+#steps li[data-state=error] { color:var(--bad); font-weight:600 }
+#report { width:100%; height:20rem; font-size:16px }
+#feedback:has([data-state=error]) { border-color:var(--bad); background:var(--bad-bg); color:var(--bad-ink) }
+#feedback:has([data-state=ready]) { border-color:var(--sea); background:var(--good-bg) }

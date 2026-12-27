@@ -32,8 +32,8 @@ Usage, from the repository root:
                                       release's offline archive into DIR and
                                       check every file (for the browser test)
   runtime_pin.py site DIR SITE        check 6 on a built site
-  runtime_pin.py fill DIR             write the block into the demo page
-  runtime_pin.py html DIR             check 5 on the demo page
+  runtime_pin.py fill DIR             write the block into the demo's pages
+  runtime_pin.py html DIR             check 5 on the demo's pages
 """
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
@@ -53,7 +53,8 @@ import urllib.parse
 import urllib.request
 
 PIN = Path('runtime.json')
-PAGE = Path('pages/linux/index.html')
+# Every page that can start the runtime.
+PAGES = [Path('pages/linux/index.html'), Path('pages/linux/gpu-check.html')]
 SCRIPT = Path('pages/linux/linux.mjs')
 # Runtimes the demo may pin, and where each says to report a concern.
 # The release check compares the address with the runtime's own
@@ -368,8 +369,9 @@ def check_site(rows, root):
     """Check 6: the built site holds no runtime file, by name, by content signature or by
     digest. One exception: a file named in COURSE_LICENCES may have the same
     bytes as the runtime `licence` row named there, because the course and the
-    runtime are both MIT. Each such match is printed for a person to confirm.
-    Any other match fails, including every match on a `notice` row."""
+    runtime are both MIT. The runtime may serve that text again as a `notice`
+    row (contract decision 63). Each such match is printed for a person to
+    confirm. Any other match fails, including one on a `notice` row alone."""
     digests = {}
     for path, size, digest, kind in rows['pages']:
         digests.setdefault(digest, []).append((path, kind))
@@ -389,8 +391,10 @@ def check_site(rows, root):
         if kind:
             failures.append(relative + ': ' + kind + ' content')
         matches = digests.get(sha256(data).hexdigest(), [])
-        if matches and matches == [(COURSE_LICENCES.get(relative), 'licence')]:
-            notes.append(f'{relative} has the same bytes as the runtime\'s licence row {matches[0][0]}')
+        named = (COURSE_LICENCES.get(relative), 'licence')
+        if named in matches and all(match == named or match[1] == 'notice' for match in matches):
+            notes.append(f'{relative} has the same bytes as the runtime\'s ' +
+                         ', '.join(f'{kind} row {name}' for name, kind in matches))
         elif matches:
             failures.append(f'{relative}: same bytes as the runtime\'s ' +
                             ', '.join(f'{name} ({kind} row)' for name, kind in matches))
@@ -511,7 +515,7 @@ def fill(pin, rows, pages):
         old = page.read_text()
         require(len(BLOCK.findall(old)) == 1, f'{page}: expected one runtime block to replace')
         page.write_text(BLOCK.sub(lambda match: text, old))
-    print('Wrote the', pin['tag'], 'block into the demo page')
+    print('Wrote the', pin['tag'], 'block into the demo\'s pages')
 
 
 class Visible(html.parser.HTMLParser):
@@ -723,7 +727,7 @@ def check_html(pin, rows, pages):
                 f'{page}: the Source and licences section must start with the two warnings')
         wrong = [href for href, ok in runtime_links(pin, reader.all_links) if not ok]
         require(not wrong, f'{page}: links that do not name the pinned runtime: ' + ', '.join(wrong))
-    print('The demo page passes the static HTML rules')
+    print('The demo\'s pages pass the static HTML rules')
 
 
 def main(argv):
@@ -748,9 +752,9 @@ def main(argv):
     elif command == 'block' and len(args) == 1:
         sys.stdout.write(block(pin, rows_from(pin, args[0])))
     elif command == 'fill' and len(args) == 1:
-        fill(pin, rows_from(pin, args[0]), [PAGE])
+        fill(pin, rows_from(pin, args[0]), PAGES)
     elif command == 'html' and args:
-        check_html(pin, rows_from(pin, args[0]), args[1:] or [PAGE])
+        check_html(pin, rows_from(pin, args[0]), args[1:] or PAGES)
     else:
         raise SystemExit(__doc__)
 

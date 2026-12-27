@@ -826,7 +826,12 @@ while the demo and the course pin different ones, a third cannot be hosted.
 The demo moves to v0.2.0-rc.3, the version that C Foundry pins, by the merge
 of the change that adds this paragraph. Then v0.2.0-rc.2 has no known page
 that uses it, and can make room for v0.2.0-rc.4. v0.2.0-rc.4 is a security
-update, so the demo moves on to it once it is published.
+update, so the demo moves on to it once it is published. The demo then moves to
+v0.2.0-rc.5, the first version with the simulated GPU add-on, by the merge of the
+change that adds this sentence. A second page of the demo,
+`linux/gpu-check.html`, tries that add-on on a reader's own phone, tablet or
+computer. It is not a lesson, and no lesson says yet that the add-on works on a
+phone.
 
 **If a deploy is urgent.** Each deploy waits for the check of the pinned
 runtime. If the runtime's source or site is down, that check also blocks a

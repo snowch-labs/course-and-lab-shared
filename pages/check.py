@@ -29,9 +29,9 @@ PAGE_NAMES = (r"""(?:src|href)="(\./[^"#?]+\.(?:m?js|css))""",)
 
 
 def check_demo_files(site, folder):
-    """The built page finds every script and style it names, and what those name
+    """Each built page finds every script and style it names, and what those name
     in turn. A file that is copied but never named is refused as well."""
-    found, waiting = set(), [site / "linux/index.html"]
+    found, waiting = set(), [site / "linux/index.html", site / "linux/gpu-check.html"]
     while waiting:
         file = waiting.pop()
         if file in found:
@@ -61,7 +61,7 @@ def verify(site, installed=False):
     if len(demo) != 1:
         raise ValueError("Expected one folder of demo files")
     demo = f"linux/{demo[0].name}/"
-    allowed = {"linux/index.html", demo + "linux.css", demo + "linux.mjs", demo + "status.mjs",
+    allowed = {"linux/index.html", "linux/gpu-check.html", demo + "gpu-check.css", demo + "gpu-check.mjs", demo + "linux.css", demo + "linux.mjs", demo + "status.mjs",
                demo + "theme.js", "runtime.json", "style.css", "licence.txt", "lab/LICENSE", "lab/app.mjs",
                "lab/index.html", "lab/style.css"} | {demo + "shell/" + name for name in SHELL}
     for name in files:
@@ -103,11 +103,12 @@ if __name__ == "__main__":
     if len(sys.argv) > 3:
         runtime.symlink_to(Path(sys.argv[3]).resolve())
     rows = runtime_pin.fetch_runtime(pin, runtime)
-    runtime_pin.check_html(pin, rows, [site / "linux/index.html"])
+    runtime_pin.check_html(pin, rows, [site / "linux/index.html", site / "linux/gpu-check.html"])
     runtime_pin.check_site(rows, site)
     with tempfile.TemporaryDirectory() as tmp:
         rc4.install(site, Path(sys.argv[2] if len(sys.argv) > 2 else tmp))
     subprocess.run(["node", "pages/linux-test.cjs", site, runtime], check=True, timeout=720)
+    subprocess.run(["node", "pages/gpu-check-test.cjs", site, runtime], check=True, timeout=720)
     handler = partial(SimpleHTTPRequestHandler, directory=str(root))
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()

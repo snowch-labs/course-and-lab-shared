@@ -1326,7 +1326,8 @@ On every pull request, before every deploy and weekly:
   check allows the match only on a `licence` row, and prints the course
   path and the row. A person confirms that the course serves the file
   as a licence text. A match on any other row fails,
-  `notice` rows included. The licensing recheck of 2026-12-21 found this
+  `notice` rows included, unless the runtime serves the same text a second
+  time as a notice of an add-on (decision 63). The licensing recheck of 2026-12-21 found this
   exception safe, and the owner confirmed it on 2026-12-22 (decision 48).
 
 These rules also cover the course's Cache Storage and every file its
@@ -2209,6 +2210,19 @@ the pull request that added this point:
     `runtime-gpu`, from the whole archive. A build from the shortened archive
     must give the same bytes, and this is checked before a release first carries
     that archive.
+
+For the Linux demo on v0.2.0-rc.5, decided by the merge of the pull request that
+added this point:
+
+63. The licence text of decision 48 may also match a `notice` row, if the
+    runtime serves the same bytes a second time there.
+    - Why: v0.2.0-rc.5 serves our MIT licence as its `licence` row
+      `LICENSE`, and again beside the add-on's notices, as
+      `licences/gpu/MIT.txt`, kind `notice`. A course's own MIT licence
+      then matches both, and the check refused it.
+    - The match on the `licence` row that the check names is still needed. A
+      file that matches only a `notice` row fails, and so does a match on
+      a `runtime` or `source` row. The check prints every matching row.
 
 #### Open
 

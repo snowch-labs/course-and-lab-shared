@@ -81,6 +81,20 @@ python3 pages/runtime_pin.py archive
 
 After a deploy run `node pages/linux-test.cjs --live`.
 
+### Test page for the simulated GPU
+
+`linux/gpu-check.html` answers one question: does the simulated GPU of the pinned runtime work on this
+phone, tablet or computer? One button starts Linux, adds the `gpu` files, then builds and runs three small
+programs. The reader can copy the result. The page sends nothing. No other page links to it, and it asks
+search engines to leave it out.
+
+It has no introduction, so its script shows the two warnings beside the button. Its source block is
+filled and checked with the demo's, by the commands above. If the browser ends the tab for lack of memory,
+the page says at which step when it opens again.
+
+`node pages/gpu-check-test.cjs "$work/site" "$work/runtime"` runs it in a phone-sized Chrome. That shows
+that the page works. Only a real device shows whether the device can do it.
+
 ### Linux rc.4
 
 The demo no longer loads shared v0.1.0-rc.4. The site still serves that runtime, its notices and its
