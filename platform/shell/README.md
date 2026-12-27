@@ -1190,6 +1190,11 @@ body:
 No dependencies are installed. The browser tests use the Playwright package
 already on the machine and skip if it is missing.
 
+The required `preflight` check runs the manifest check and every test here for a pull request
+that changes `platform/shell/`, and on main (see [release-checks.yml](../../.github/workflows/release-checks.yml)).
+It installs Chromium and fails if a browser test skips for want of Playwright. The tests that
+need a downloaded runtime-linux release still skip there.
+
 ```sh
 npm test                       # all tests, one file at a time
 npm run test:unit              # unit tests only

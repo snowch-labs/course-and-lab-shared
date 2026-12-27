@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "562cf5f0db73bd8d35b21783c73cfa5c982bfbdae410465665196bbd0f55508b",
+      "sha256": "b8c0d5cb1b16ef4d18891bdaf2e5c1bbb01820dfff0bb14c419e87d9e2e281a7",
       "how": "Component README."
     },
     "demo/app.mjs": {
