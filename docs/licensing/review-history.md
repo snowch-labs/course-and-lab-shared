@@ -3107,3 +3107,14 @@ No runtime file, source file, notice or licence changes.
   the pull request.
 - **Pending:** the test on a real phone and tablet. The merge deploys the page,
   and the owner decides on it.
+
+## 2026-12-27 · The inventory rules say what the releases do
+
+- **What:** contract decisions 61 and 62. Rule 1 now gives the paths that every
+  published inventory has. Rule 7 compares the programs inside a snapshot, not
+  the snapshot. No release, notice or source file changes.
+- **Checked:** rule 7 in the new form, on the published runtime-linux
+  v0.2.0-rc.4 and the reviewed trial of v0.2.0-rc.5: the TinyCC source is kept,
+  and its programs are the pinned ones. This is technical evidence, not a legal
+  opinion.
+- **Pending:** the owner's decision, by the merge.
