@@ -949,6 +949,32 @@ the field and the loop that follows the program (`program-input.mjs`; see
   help. Linux and the learner's code stay as they are. Move the pin
   before a lesson that needs typing goes live.
 
+### Programs of several files
+
+The owner approved this on 2026-12-27, from RISC-V Assembly Lab's
+Chapter 10. The rules apply to a lesson whose program is made of more
+than one file. The shared shell keeps such a program as one text and has
+the tabs above the editor (`program-files.mjs` and `file-tabs.mjs`; see
+[A program of several files](../platform/shell/README.md#a-program-of-several-files-new-component)).
+
+- **Only when the files are the idea.** Use several files when the
+  lesson is about splitting a program, or a later lesson needs it: a
+  header, a second source file, a linker script. One file is still the
+  default. One new idea per lesson still holds: the lesson that brings in
+  a second file teaches only that, and keeps the code in the files
+  familiar.
+- **Begin with two files.** The first lesson with several files has
+  two, and one of them is short. Add a third file only in a later
+  lesson, when the learner already knows the first two.
+- **One tab for each file.** The editor shows one file at a time, in a
+  tab with its name, and a short note under it says how many files make
+  the program. The tabs work with the arrow keys, Home and End. A file
+  with a fault has a mark on its tab that does not rest on colour, and a
+  screen reader hears it.
+- **A message names its file.** A build message or a hint says which file
+  and which line, as in "line 4 of `count.c`", and the lesson can open
+  that file's tab.
+
 ## Execution backend portability
 
 Changing the execution backend should not require changing the learner’s

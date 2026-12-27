@@ -30,6 +30,7 @@ Designs:
 | `src/code-runner-settings.mjs` | Idle choices, preference keys, formatting |
 | `src/runtime-recovery.mjs` | The recovery dialog |
 | `src/program-input.mjs`, `src/program-input.css` | **New.** The field for typing into a running program, and the loop that follows the program |
+| `src/program-files.mjs`, `src/file-tabs.mjs`, `src/file-tabs.css` | **New.** [A program of several files](#a-program-of-several-files-new-component): the one text with a `#file` line before each file, and the tabs above the editor |
 | `src/header-controls.mjs` | Icons, labels and badges for header controls; the Settings control, its panel and the theme choice |
 | `src/offline.mjs` | Offline copy part of the Settings panel, and the offline client |
 | `src/restart-participant.mjs` | The page side of the coordinated restart |
@@ -911,6 +912,96 @@ runner.addEventListener('change', () => {
   needed, which inputs a fix step types, and how the answers are judged.
 
 `tests/fixtures/runtime/typing.mjs` is the smallest page that uses all of it.
+
+## A program of several files (new component)
+
+From RISC-V Assembly Lab's Chapter 10. A lesson's program, saved work, hints and
+checks keep a program as one text. A program of several files is that text with a
+line `#file NAME` before each file. The rules for lessons are in
+[Programs of several files](../../docs/course-design-guide.md#programs-of-several-files).
+
+```
+#file main.c
+#include "count.h"
+int main(void) { return count("hi"); }
+#file count.h
+int count(const char *text);
+```
+
+A text whose first line is not a `#file` line is one plain program, as before, so a
+course of single files changes nothing.
+
+**The `#file` line never reaches a compiler.** In assembly with `#` comments it is a
+comment, but in C it is an unknown directive, and two `.c` files cannot be joined
+into one translation unit anyway. So the build always gets the files one by one,
+without their `#file` lines, and the course writes each to its own file. The one
+text is only for keeping and reading the program. A hint or check that looks for
+words can name a file, as in `/#file count\.h[^]*int count/`.
+
+The names a file may have are the course's setting:
+
+```js
+import {programFiles, C_FILES, ASSEMBLY_FILES, where} from './program-files.mjs';
+
+const files = programFiles(C_FILES);   // .c and .h; ASSEMBLY_FILES: .s and at most one .ld
+// or programFiles({extensions: ['c', 'h'], once: [], most: 6})
+
+files.split(source);         // [{name, text}], or null for one plain program
+files.join(list);            // the one text; split(join(list)) gives list back
+files.program(source);       // {files: [{name, text}]} or {source}: what the build gets
+files.problems(sourceOrList);// words for the learner: a wrong name, a name twice, a
+                             // second .ld, too many files, a line in a file that starts
+                             // with #file; [] when all is well. Check before a build.
+files.place(source, line);   // a line of the one text -> {file, line}; line 0 stays 0
+files.lineOf(source, file, line); // and back; a file that is not there gives 0
+files.isName('count.h');     // true
+where(4, 'count.c');         // "line 4 of `count.c`"; where(4) is "line 4"
+```
+
+A name starts with a letter or `_`, has up to 41 letters, digits, `_` or `-`, and one
+of the endings. `most` is 6 unless the course sets it.
+
+The tabs stand above the course's own editor. `file-tabs.mjs` knows nothing about
+the editor: the course keeps the texts and puts the chosen file into the editor.
+Load `file-tabs.css` after `course-parts.css`.
+
+```js
+import {mountFileTabs} from './file-tabs.mjs';
+
+let list = files.split(source);
+const tabs = mountFileTabs(editorBox, {
+  onChoose({name, previous}) {          // the learner chose another file, or select() did
+    list.find(file => file.name === previous).text = editor.value;
+    editor.value = list.find(file => file.name === name).text;
+  },
+});
+tabs.show(list?.map(file => file.name)); // null or [] hides the tabs: one plain program
+editor.value = list ? list[tabs.index].text : source;
+
+tabs.mark(['count.c']);   // files with a fault: a mark, and ", has a fault" for a screen reader
+tabs.select('count.c', {focus: true}); // open the file that a message names
+tabs.name; tabs.index; tabs.names;      // the chosen file, and all of them
+```
+
+- `mountFileTabs(panel, {label, place, onChoose, text})`. `panel` is the box that
+  holds the editor; it becomes the `tabpanel` while there are tabs. `label` names the
+  tablist (default "Files"). By default the tabs stand just above `panel` and the
+  note just below it; `place(strip, note)` puts them elsewhere, such as into the bar
+  above the editor. `text.note(count)` and `text.fault` change the words.
+- `show(names, selected)` draws the tabs of a new program, also of one file. The
+  file in view stays chosen if the new program has it, else `selected` (an index or
+  a name). It does not call `onChoose`.
+- The tabs follow the ARIA tabs pattern: one tab in the Tab order, the arrow keys,
+  Home and End move and choose, and the choice follows the focus. The chosen tab is
+  bold with a bar on top, not only another colour. Tabs are at least 44 px and wrap
+  onto more rows on a narrow screen or with large text; a long name breaks.
+- A message about a file names it with `where(line, file)`. Turn a compiler's
+  `count.c:4:` into a line of the one text with `lineOf` if the page marks lines
+  there.
+
+`tests/fixtures/program-files/tabs.html` is the smallest page that uses both, and
+`tests/file-tabs.test.mjs` checks it at 320, 390 and 1024 px, light and dark, with
+text at 200%.
 
 ## Manuals (new component)
 
