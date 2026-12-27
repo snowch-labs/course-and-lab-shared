@@ -3051,6 +3051,18 @@ No runtime file, source file, notice or licence changes.
   release, and the page in Chrome with the published runtime files, faults
   included. This is technical evidence, not a legal opinion.
 
+## 2026-12-27 · Files taken out of zlib's source for the simulated GPU
+
+- **What:** contract decision 60, for the draft of the first runtime-linux version
+  with the simulated GPU. The release would carry the files at the top of zlib's
+  archive and a list of the others. No version has it yet.
+- **Checked:** the library built from the shortened archive has the same bytes
+  as the published one. An independent automated review compared the 44 kept files
+  with the original, and the list with the 209 files taken out, in a trial
+  release. This is technical evidence, not a legal opinion.
+- **Pending:** the owner's decision, by the merge, and the review of the exact
+  release.
+
 ## 2026-12-27 · Rules for reference material a course ships
 
 - **What:** a new section of the [licensing checklist](../licensing-checklist.md#reference-material-shipped-with-a-course),
