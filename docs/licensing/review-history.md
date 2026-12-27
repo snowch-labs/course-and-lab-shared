@@ -2976,3 +2976,31 @@ names its version, also without a connection. The condition was a rule of the
 project and not of a licence. It is careful reading, not a legal opinion.
 
 No runtime file, source file, notice or licence changes.
+
+## 2026-12-27 · Simulated GPU as an add-on of runtime-linux (decisions only)
+
+- **Scope.** Contract decisions 56 to 58 and the section "Simulated GPU for C
+  programs" in the decisions. No runtime, source file, binary or site changes
+  here.
+- **Evidence.** Two automated reviewers with no part in the work read the
+  library, its program files and the draft notices on 2026-12-27. Commits are those of
+  `runtime-gpu`, branch `native/x86-64`.
+
+  | Reviewer | Commit | Library, SHA-256 | Verdict |
+  |---|---|---|---|
+  | first | `8a9f95b` | `39d08fae…` | hold |
+  | first | `d661af2` | `b9a73a84…` | hold |
+  | first | `a705d57` | `b9a73a84…` | pass |
+  | first | `911fd17` | `b9a73a84…` | pass |
+  | first | `09fcd68` | `29553c95…` | pass |
+  | second | `55d2ba2` | `29553c95…` | library, program files and texts pass as drafts; hold for wording and a missing comparison |
+  | second | `45ab464` | `29553c95…` | the same, wording corrected; hold until the comparison is recorded |
+
+  Both tested each condition of the GCC exception against the link map, the
+  objects and the headers. The second also read this change and the draft change
+  of `runtime-linux`, and its findings led to corrections in both. This is
+  technical evidence, not a legal opinion.
+- **Gaps.** The reviewers rebuilt nothing. GitHub's own machine built the library
+  with the same bytes. They read licences and origin, and no other legal question.
+- **Pending.** A review of the exact files of any release, the owner's yes to it,
+  and the reviewed change in `runtime-linux`.

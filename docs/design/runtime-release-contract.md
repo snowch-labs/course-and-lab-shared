@@ -298,7 +298,9 @@ an earlier version, and the relinking materials for statically linked
 LGPL code. The workflow attests every file before anything is public.
 
 **Source files.** Each `runtime-linux` release carries three source files
-(decision 25). Another runtime may have a different set (decision 53):
+(decision 25). A release with an add-on that is built elsewhere carries that
+add-on's source files as well (decision 56). Another runtime may have a
+different set (decision 53):
 
 1. The base source, `complete-corresponding-source.tar.gz`, with the
    RC.4 bytes (decision 11).
@@ -2144,6 +2146,33 @@ On 2026-12-23 the owner decided:
 55. A source archive may have files taken out, under the rule
     [Source with files taken out](../licensing/decisions.md#source-with-files-taken-out).
     The first use is `runtime-gpu`. In the other runtimes nothing changes.
+
+On 2026-12-27 the owner decided, for a simulated GPU in `runtime-linux`:
+
+56. An add-on set may hold files beside the runtime, not only blocks of the
+    disk. The frame copies them into Linux when a course asks. The release
+    then carries the add-on's source files besides the three of decision 25:
+    for the simulated GPU, the archive of GPGPU-Sim with files taken out and
+    its list, zlib, and the source of `runtime-gpu` at the commit of the
+    build, with the generated parsers and the lists of the link. The same
+    files are also served beside the add-on. Its notices are in the core set,
+    and its rows are in the inventory. One setting turns the add-on off in a
+    deploy, for a fault in it. Then Linux and the other sets stay. The switch
+    does not end distribution, because the offline archive still holds the
+    files: for a rights problem or missing source, the version is suspended and
+    its archive withdrawn, as the
+    [incident procedure](../licence-compliance-and-remediation.md#respond-to-a-report-or-failed-check)
+    says.
+57. The project relies on the GCC Runtime Library Exception for this add-on,
+    under the conditions in the
+    [decisions](../licensing/decisions.md#simulated-gpu-for-c-programs). This
+    is wider than decision 44. It does not leave the source of GCC or glibc
+    out: the base source holds both. A release of `runtime-gpu` that carries the
+    same library carries both too.
+58. The four fixed points of 2026-12-20 for a qualified opinion no longer
+    apply
+    ([decisions](../licensing/decisions.md#runtime-releases)). The questions
+    below stay on record.
 
 #### Open
 
