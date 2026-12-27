@@ -163,6 +163,17 @@ guidance at the time. Changes from the audit:
   one button, no version folders and no restart. The larger way stays.
 - RRC-8 was reworded on 2026-12-24 for the owner's decision: the runtime's
   name and exact version are the first line inside the save panel's closed line.
+- CDG-178 to CDG-184 were added on 2026-12-26 for the owner's decision on
+  practice after the lessons, stepping and hints: stepping through a picture
+  after the run, the result of a check after Output, a project for each part,
+  a Write it yourself page for each chapter, optional pages that do not count,
+  using only what was shown, and hints that match the whole output.
+- CDG-185 to CDG-188 were added on 2026-12-27 for programs of several files,
+  under the new condition `several-files`.
+- CDG-180 and CDG-181 apply only under the new conditions `part-projects` and
+  `write-it-yourself` since 2026-12-27, for the owner's decision that a course
+  chooses whether it has part projects and Write it yourself pages. Both were
+  reworded with it; the form of a project and a page is unchanged.
 
 ## What the check does
 
