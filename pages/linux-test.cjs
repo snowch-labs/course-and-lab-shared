@@ -134,6 +134,8 @@ const demo = SITE + 'linux/';
     // The two warnings start the block and are nowhere else on the page before the first start.
     const WARNINGS = 'Use trusted code only. Keep secrets out of the guest.';
     assert((await block.innerText()).startsWith(WARNINGS));
+    // Settings offers the simulated GPU, so the page says this in plain sight.
+    assert(await page.getByText('This project is independent of NVIDIA').isVisible());
     assert.equal((await page.innerText('main')).split('Use trusted code only').length, 2);
     assert.match(await block.innerText(), /Complete corresponding source for exactly this version:/);
     assert.equal(await block.locator('.source-files a').count(), 11);

@@ -1326,8 +1326,8 @@ On every pull request, before every deploy and weekly:
   check allows the match only on a `licence` row, and prints the course
   path and the row. A person confirms that the course serves the file
   as a licence text. A match on any other row fails,
-  `notice` rows included, unless the runtime serves the same text a second
-  time as a notice of an add-on (decision 63). The licensing recheck of 2026-12-21 found this
+  `notice` rows included. One exception: a file that matches the named `licence`
+  row may also match `notice` rows with the same bytes (decision 63). The licensing recheck of 2026-12-21 found this
   exception safe, and the owner confirmed it on 2026-12-22 (decision 48).
 
 These rules also cover the course's Cache Storage and every file its
