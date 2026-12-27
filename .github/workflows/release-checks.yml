@@ -66,7 +66,7 @@ jobs:
                   production=true ;;
               esac
               case "$path" in
-                platform/shell/*|templates/minimal-lab/tests/package*.json|.github/workflows/release-checks.yml)
+                platform/shell/*|templates/minimal-lab/tests/package*.json|.github/workflows/release-checks.yml|.github/fonts/*)
                   shell=true ;;
               esac
             done < "$RUNNER_TEMP/changed"
@@ -187,6 +187,11 @@ jobs:
         run: |
           set -euo pipefail
           npx --prefix ../../templates/minimal-lab/tests playwright-core install --with-deps chromium
+          # The tests measure text, and were written with Inter as the sans-serif font.
+          sudo apt-get install -y --no-install-recommends fonts-inter
+          sudo cp ../../.github/fonts/56-prefer-inter.conf /etc/fonts/conf.d/
+          fc-cache -f >/dev/null
+          test "$(fc-match -f '%{family[0]}' sans-serif)" = Inter
           npm run -s manifest:check
           node --test --test-concurrency=1 --test-reporter=tap tests/*.test.mjs | tee "$RUNNER_TEMP/shell.tap"
           # A browser test skips itself without Playwright. Here every one must run; only
