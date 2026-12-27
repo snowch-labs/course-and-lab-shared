@@ -153,7 +153,7 @@
     "package.json": {
       "kind": "new",
       "source": null,
-      "sha256": "d80dc7a778cee1caf4436d8ff5a7f578c0b233deb95436a247750d0da3e41698",
+      "sha256": "82c10000975394238a09289700cb8f691ef6cd31d1be6e981d96c54239e3e326",
       "how": "Package metadata for @lab-platform/shell 0.1.0; no dependencies."
     },
     "presets/cuda-python-lab.mjs": {
@@ -318,6 +318,18 @@
       "sha256": "0e06ceb0915989030d39e311bf3373a5c95dde2df53b25e2b32468a8386b5326",
       "how": "Text editing, selection, history and bracket navigation."
     },
+    "src/file-tabs.css": {
+      "kind": "new",
+      "source": null,
+      "sha256": "64723bdd335e0dcb004f2ef97943afc7a5e43b789303ac440559aeb6992c3f1a",
+      "how": "NEW: styles of the file tabs."
+    },
+    "src/file-tabs.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "d2bfc162b8065b4f11bc62d3ab55a1a782c3accab9e8979d92312476319ad57f",
+      "how": "NEW: the tabs above a course's editor for a program of several files: ARIA tabs, arrow keys, Home and End, fault marks, the note under the editor. Behaviour of RISC-V Assembly Lab's workbench tabs, apart from its editor."
+    },
     "src/header-controls.LICENSE.txt": {
       "kind": "extracted",
       "source": "src/header-controls.LICENSE.txt",
@@ -371,6 +383,12 @@
       "identicalToSource": false,
       "identicalAtMainHead": true,
       "how": "Wrapped as mountAppStatus({appId, appName, baseMeta, releaseMeta, downloadParam, header, text}); cache names and download IDs derive from appId; the side-effect import of experiment-state.mjs was removed (a course imports its participant itself)."
+    },
+    "src/program-files.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "a84fec30af724382c9e1559d4092f3acf209e3d3caeca44ec7f913f8043fcf83",
+      "how": "NEW: a program of several files kept as one text with a #file line before each file; names per language, places of lines, problems in words. From RISC-V Assembly Lab's src/files.mjs (same owner, MIT), generalised."
     },
     "src/program-input.css": {
       "kind": "new",
@@ -644,6 +662,12 @@
       "source": null,
       "sha256": "545ea566cc41710af07e4c092467ace7b7da9b0393fee526d692186d6ab374fb",
       "how": "NEW: Manuals reference model and validation."
+    },
+    "tests/program-files.test.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "84cf5daa81e2f673a22473de1eb752270fb71b7af2bdf8c3bbffdbb138306f44",
+      "how": "NEW: unit tests of program-files.mjs."
     },
     "tests/program-input-browser.test.mjs": {
       "kind": "new",
