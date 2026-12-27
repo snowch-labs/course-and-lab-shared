@@ -3018,8 +3018,11 @@ No runtime file, source file, notice or licence changes.
   Decision 59 of the contract gives it its name.
 - **Checked:** Debian's signature on its package lists, the package and source
   against those lists, and that the same steps on unchanged files give the
-  released disk byte for byte. A separate automated reviewer read the change and
-  asked for the contract point. This is not a legal opinion.
+  released disk byte for byte. Two automated reviewers with no part in the work
+  read it. The first read `runtime-linux` at `2217a78` and asked for the
+  contract point. The second read this change at `39ad0ac`, with
+  `runtime-linux` at `1ec8d9c`, and found it safe to merge. Its suggestions on
+  the wording are in. This is technical evidence, not a legal opinion.
 - **Pending:** the snapshot captured on `main` needs its own independent
   licensing review, and the release needs the owner's yes. Nothing is
   distributed by this entry.
