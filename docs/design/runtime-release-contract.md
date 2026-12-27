@@ -302,8 +302,11 @@ LGPL code. The workflow attests every file before anything is public.
 add-on's source files as well (decision 56). Another runtime may have a
 different set (decision 53):
 
-1. The base source, `complete-corresponding-source.tar.gz`, with the
-   RC.4 bytes (decision 11).
+1. The base source. While every guest disk is the RC.4 one, this is
+   `complete-corresponding-source.tar.gz`, with the RC.4 bytes (decision 11).
+   Once a package on a disk is newer, it is `linux-base-source.tar`: that
+   file unchanged, the source of each newer package, and a README
+   (decision 59).
 2. The supplement source: the pinned TinyCC source as fetched, including
    its headers and the helper library's source, the musl source,
    `session.c`, the build scripts and pin lists, the licence texts and
@@ -2173,6 +2176,19 @@ On 2026-12-27 the owner decided, for a simulated GPU in `runtime-linux`:
     apply
     ([decisions](../licensing/decisions.md#runtime-releases)). The questions
     below stay on record.
+
+For a security update of one guest package, decided by the merge of the
+pull request that added this point:
+
+59. A guest disk may take a security update of a Debian package without a
+    rebuild of the whole guest. The base source file then changes, so rule 7
+    does not let the old one stand for the new disk, and it has a new name:
+    `linux-base-source.tar`. It holds the RC.4 base source byte for byte, the
+    source of each newer package, and a README. The first is expat in
+    `runtime-linux-v0.2.0-rc.4`. Only the rebuilt disk gets the in-guest
+    `SOURCE.txt` of decision 9. It names the first version that has that disk,
+    and a later version that keeps the disk keeps the file. Its release page
+    link stays good after that version leaves Pages.
 
 #### Open
 
