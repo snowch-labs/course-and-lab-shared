@@ -3026,3 +3026,14 @@ No runtime file, source file, notice or licence changes.
 - **Pending:** the snapshot captured on `main` needs its own independent
   licensing review, and the release needs the owner's yes. Nothing is
   distributed by this entry.
+
+## 2026-12-27 · The Linux demo moves to runtime-linux v0.2.0-rc.3
+
+- **What:** `runtime.json`, the demo page's source block and the offline archive
+  that Settings names go from v0.2.0-rc.2 to v0.2.0-rc.3, a published version that
+  had its own licensing review. No runtime file is on this site.
+- **Source:** the block lists the four source files of exactly that release, with
+  the sizes and SHA-256 of its attested inventory. `pages/runtime_pin.py` wrote it.
+- **Checked:** the tag, commit, inventory and archive against the published
+  release, and the page in Chrome with the published runtime files, faults
+  included. This is technical evidence, not a legal opinion.
