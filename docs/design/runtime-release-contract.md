@@ -2157,14 +2157,18 @@ On 2026-12-27 the owner decided, for a simulated GPU in `runtime-linux`:
     build, with the generated parsers and the lists of the link. The same
     files are also served beside the add-on. Its notices are in the core set,
     and its rows are in the inventory. One setting turns the add-on off in a
-    deploy. Then Linux and the other sets stay.
+    deploy, for a fault in it. Then Linux and the other sets stay. The switch
+    does not end distribution, because the offline archive still holds the
+    files: for a rights problem or missing source, the version is suspended and
+    its archive withdrawn, as section 4 ("Coming down") says.
 57. The project relies on the GCC Runtime Library Exception for this add-on,
     under the conditions in the
     [decisions](../licensing/decisions.md#simulated-gpu-for-c-programs). This
-    is wider than decision 44. It does not leave GCC's source out: the base
-    source holds it.
-58. The points of 2026-12-20 at which the owner would seek a qualified
-    opinion are withdrawn
+    is wider than decision 44. It does not leave the source of GCC or glibc
+    out: the base source holds both. A release of `runtime-gpu` that carries the
+    same library carries both too.
+58. The four fixed points of 2026-12-20 for a qualified opinion no longer
+    apply
     ([decisions](../licensing/decisions.md#runtime-releases)). The questions
     below stay on record.
 

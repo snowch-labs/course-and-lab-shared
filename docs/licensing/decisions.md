@@ -80,9 +80,8 @@ by someone else, before a custom domain or any move off
 `snowch-labs.github.io`, before the first release that is not a
 prerelease, and on any report that disputes the source route. Not
 before then.
-Note added on 2026-12-27. The owner withdrew these four points: the project
-goes on with its own reading and the automated reviews. A report that disputes the
-source route still follows the incident procedure.
+Note added on 2026-12-27. These four fixed points no longer apply. A report that
+disputes the source route still follows the incident procedure.
 The contract's position on who distributes the runtime files is also the
 project's own. No lawyer reviewed that either. The source route and that
 position rest on the same unreviewed reading, so one opinion should
@@ -278,10 +277,12 @@ its exact files and the owner's yes.
 - **GCC's exception, wider than decision 44.** For the add-on the project relies
   on the GCC Runtime Library Exception, version 3.1, for GCC 12's start-up
   objects `crtbeginS.o` and `crtendS.o` and for code from the headers of its C++
-  library. An independent automated review found that its conditions hold for
-  this build. The project relies on it only while a review of the exact files
-  finds the same. GCC's source is on the release all the same, in the base
-  source, because the C set has the same GCC (contract decision 57).
+  library. For the library with SHA-256
+  `29553c95142142440a4ab4e861be008438e49c09ecb6d7d8827a20958fce9c1e` two independent
+  automated reviewers found its conditions met. The review of each release checks
+  them again. glibc's start-up objects `crti.o` and `crtn.o` are inside too, under
+  their own permission to link. The source of both is on the release all the same, in the base
+  source, because the C set has the same versions (contract decision 57).
 - **Source.** Every release that carries the add-on carries its source files too.
   The add-on's own source, without GCC and glibc, is also served beside it on
   the same site (contract decision 56).
@@ -290,8 +291,8 @@ its exact files and the owner's yes.
   notice.
 - **Words.** The header uses the public words of CUDA C++, such as `cudaMalloc`,
   because the lessons teach them. "CUDA" and "NVIDIA" only describe. They are in no
-  name of a product, package, repository or address. The pages say that the
-  project is independent of NVIDIA.
+  name of a product, package, repository or address. The pages that offer the
+  add-on must say that the project is independent of NVIDIA.
 - **Scope of the reviews.** They read the licences of what is distributed, and
   how the files were written. They are technical evidence, not a legal opinion.
 
