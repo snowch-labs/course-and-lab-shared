@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "d67565e66332142e87cc4df4cb799ed644b938813b62fc66cf071acbc2e18e47",
+      "sha256": "562cf5f0db73bd8d35b21783c73cfa5c982bfbdae410465665196bbd0f55508b",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -153,7 +153,7 @@
     "package.json": {
       "kind": "new",
       "source": null,
-      "sha256": "d80dc7a778cee1caf4436d8ff5a7f578c0b233deb95436a247750d0da3e41698",
+      "sha256": "82c10000975394238a09289700cb8f691ef6cd31d1be6e981d96c54239e3e326",
       "how": "Package metadata for @lab-platform/shell 0.1.0; no dependencies."
     },
     "presets/cuda-python-lab.mjs": {
@@ -318,6 +318,18 @@
       "sha256": "0e06ceb0915989030d39e311bf3373a5c95dde2df53b25e2b32468a8386b5326",
       "how": "Text editing, selection, history and bracket navigation."
     },
+    "src/file-tabs.css": {
+      "kind": "new",
+      "source": null,
+      "sha256": "64723bdd335e0dcb004f2ef97943afc7a5e43b789303ac440559aeb6992c3f1a",
+      "how": "NEW: styles of the file tabs."
+    },
+    "src/file-tabs.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "8398a270b485b342144ab83d0d152542a3d948b1dfc31926cd8e3003fc27e56e",
+      "how": "NEW: the tabs above a course's editor for a program of several files: ARIA tabs, arrow keys, Home and End, fault marks, the note under the editor. Behaviour of RISC-V Assembly Lab's workbench tabs, apart from its editor."
+    },
     "src/header-controls.LICENSE.txt": {
       "kind": "extracted",
       "source": "src/header-controls.LICENSE.txt",
@@ -371,6 +383,12 @@
       "identicalToSource": false,
       "identicalAtMainHead": true,
       "how": "Wrapped as mountAppStatus({appId, appName, baseMeta, releaseMeta, downloadParam, header, text}); cache names and download IDs derive from appId; the side-effect import of experiment-state.mjs was removed (a course imports its participant itself)."
+    },
+    "src/program-files.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "143bef0bfa2ba84488b1e1209fca415856f684d647594e503111301f3c57c754",
+      "how": "NEW: a program of several files kept as one text with a #file line before each file; names per language, places of lines, problems in words. From RISC-V Assembly Lab's src/files.mjs (same owner, MIT), generalised."
     },
     "src/program-input.css": {
       "kind": "new",
@@ -546,6 +564,24 @@
       "sha256": "7c0c261a11a528c6af7972ce2113f752cfd55f75c8306e22cfbc59e8a2049c84",
       "how": "NEW: tests of the shared style, its demo pages and its check."
     },
+    "tests/file-tabs.test.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "77112171566d1aa77808d26f5322822dffdc24f371cb9c20c97b59dc6c8e29a6",
+      "how": "NEW: browser tests of the file tabs: roles, keys, fault marks, layout at 320 to 1024 px, light and dark, text at 200%."
+    },
+    "tests/fixtures/program-files/tabs.html": {
+      "kind": "new",
+      "source": null,
+      "sha256": "8c0b48a6b5f8f00ae96006c9bfa8f22f55ef0776e1e2cce918bab24d80ba5955",
+      "how": "NEW: the smallest page with a program of several files, for the browser tests."
+    },
+    "tests/fixtures/program-files/tabs.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "4fe5fe3ea42441f5a8c6b93f6cf7af79a635d2367e3a6869ac6fb368884e12b8",
+      "how": "NEW: the script of that page: a textarea as the editor, the tabs, and the one text."
+    },
     "tests/fixtures/runtime-real/index.html": {
       "kind": "new",
       "source": null,
@@ -644,6 +680,12 @@
       "source": null,
       "sha256": "545ea566cc41710af07e4c092467ace7b7da9b0393fee526d692186d6ab374fb",
       "how": "NEW: Manuals reference model and validation."
+    },
+    "tests/program-files.test.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "abb977f711414a1e2c42b4044e4e42d3671d1ae65aae09ae2e8ff786f5fc6f11",
+      "how": "NEW: unit tests of program-files.mjs."
     },
     "tests/program-input-browser.test.mjs": {
       "kind": "new",

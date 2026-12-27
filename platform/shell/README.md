@@ -30,6 +30,7 @@ Designs:
 | `src/code-runner-settings.mjs` | Idle choices, preference keys, formatting |
 | `src/runtime-recovery.mjs` | The recovery dialog |
 | `src/program-input.mjs`, `src/program-input.css` | **New.** The field for typing into a running program, and the loop that follows the program |
+| `src/program-files.mjs`, `src/file-tabs.mjs`, `src/file-tabs.css` | **New.** [A program of several files](#a-program-of-several-files-new-component): the one text with a `#file` line before each file, and the tabs above the editor |
 | `src/header-controls.mjs` | Icons, labels and badges for header controls; the Settings control, its panel and the theme choice |
 | `src/offline.mjs` | Offline copy part of the Settings panel, and the offline client |
 | `src/restart-participant.mjs` | The page side of the coordinated restart |
@@ -911,6 +912,149 @@ runner.addEventListener('change', () => {
   needed, which inputs a fix step types, and how the answers are judged.
 
 `tests/fixtures/runtime/typing.mjs` is the smallest page that uses all of it.
+
+## A program of several files (new component)
+
+From RISC-V Assembly Lab's Chapter 10. A lesson's program, saved work, hints and
+checks keep a program as one text. A program of several files is that text with a
+line `#file NAME` before each file. The rules for lessons are in
+[Programs of several files](../../docs/course-design-guide.md#programs-of-several-files).
+
+```
+#file main.c
+#include "count.h"
+int main(void) { return count("hi"); }
+#file count.h
+int count(const char *text);
+```
+
+A text whose first line is not a `#file` line is one plain program, as before, so a
+course of single files changes nothing.
+
+**The `#file` line never reaches a compiler.** In assembly with `#` comments it is a
+comment, but in C it is an unknown directive, and two `.c` files cannot be joined
+into one translation unit anyway. So the build always gets the files one by one,
+without their `#file` lines, and the course writes each to its own file. The one
+text is only for keeping and reading the program. A hint or check that looks for
+words can name a file, as in `/#file count\.h[^]*int count/`.
+
+**Any line that starts with `#file ` starts a file**, also one with a wrong name, so
+that `problems()` can say what is wrong. RISC-V Assembly Lab's own `files.mjs` took
+only lines with a right name, so an assembly comment such as `#file names below`
+now starts a file, which `problems()` reports.
+
+The names a file may have are the course's setting:
+
+```js
+import {programFiles, C_FILES, ASSEMBLY_FILES, where} from './program-files.mjs';
+
+const files = programFiles(C_FILES);   // .c and .h; ASSEMBLY_FILES: .s and at most one .ld
+// or programFiles({extensions: ['c', 'h'], once: [], most: 6})
+
+files.split(source);         // [{name, text, lines}], or null for one plain program
+files.join(list);            // the one text
+files.problems(list);        // words for the learner, [] when all is well (see below)
+files.program(source);       // {files: [{name, text}]} or {source}: what the build gets
+files.place(source, line);   // a line of the one text -> {file, line}
+files.lineOf(source, file, line); // and back
+files.isName('count.h');     // true
+where(4, 'count.c');         // "line 4 of `count.c`"; where(4) is "line 4"
+```
+
+- **Round trip.** `join(split(text))` is `text`. `split(join(list))` gives the same
+  names and texts, as long as no text has a line that starts with `#file `: such a
+  line starts a new file. `lines` is a file's number of lines, 0 for a file whose
+  `#file` line comes straight before the next one. A text has no final line break
+  unless the file ends in an empty line.
+- **`problems(list)`** finds a wrong name, a name used twice, a second `.ld`, more
+  than `most` files (6 unless the course sets it), and a line inside a file that
+  starts with `#file`. Call it on the editor's list of files **before** `join`: on
+  the joined text that last fault has already made a new file, and cannot be seen.
+  Never refuse to save: keep the work as it is, and show the words.
+- **`program()`** refuses a program with problems. It throws an `Error` whose
+  `problems` are the words, so no file with a name such as `../x.c` is ever written.
+  Each text it gives ends in a line break.
+- **`place` and `lineOf`.** Line 0 means no line and stays 0. A `#file` line is
+  line 0 of its file, and so is a line past the end of the text. `lineOf` gives 0
+  for a file that is not there, or a line past the end of its file.
+- A name starts with a letter or `_`, has up to 41 letters, digits, `_` or `-`, and
+  one of the endings.
+
+### The tabs
+
+The tabs stand above the course's own editor. `file-tabs.mjs` knows nothing about
+the editor: the course keeps the texts and puts the chosen file into the editor.
+Load `file-tabs.css` after `course-parts.css`.
+
+```js
+import {mountFileTabs} from './file-tabs.mjs';
+
+const tabs = mountFileTabs(panel, {label, place, onChoose, text});
+tabs.show(names, selected);   // a new program: the tabs, with no marks
+tabs.mark(['count.c']);       // files with a fault: a mark, and ", has a fault" for a screen reader
+tabs.select('count.c', {focus: true}); // choose a file, as a message about it does
+tabs.name; tabs.index; tabs.names;      // the chosen file, and all of them
+```
+
+- `panel` is a box around the editor. While there are tabs it gets
+  `role="tabpanel"` and `aria-labelledby`, and both go again when the tabs go. So
+  pass a wrapper, never the textarea itself. `label` names the tablist (default
+  "Files"). By default the tabs stand just above `panel` and the note just below
+  it. `place(strip, note)` puts them elsewhere, such as into the bar above the
+  editor. `text.note(count)` and `text.fault` change the words.
+- `onChoose({index, name, previous})` comes after each change of file: from a tab,
+  a key, or `select()`.
+- `show(names, selected)` draws the tabs of a new program, and takes away all
+  marks. A program of one file, or `null`, has no tabs: the course's own label names
+  the file. The file in view stays chosen if the new program has it, else
+  `selected`, a place or a name. `show()` does not call `onChoose`.
+- `select(name, {focus: true})` also moves the focus to the tab. To show a line
+  of that file, the course then moves its editor there.
+- The tabs follow the ARIA tabs pattern: one tab in the Tab order, the arrow keys,
+  Home and End move and choose, and the choice follows the focus. The note
+  describes the tablist. A choice or a mark changes the tabs in place, so the
+  focus and a screen reader keep their place. The chosen tab is bold with a bar on
+  top, not only another colour. Tabs are at least 44 px and wrap onto more rows
+  on a narrow screen or with large text. A long name breaks.
+
+### An editor such as C Foundry's
+
+A lesson card there has a `.bar` with `<label for="code-…">main.c</label>` and
+Reset, then an `.editor` with `pre.numbers` and the textarea:
+
+```js
+const card = textarea.closest('.lesson-card'), name = card.querySelector('.bar label');
+let list = files.split(lessonProgram);
+const store = () => { if (list) list[tabs.index].text = textarea.value; };
+function load(text) {
+  textarea.value = text;
+  redraw();   // the page's own line numbers and marks: setting .value fires no input event
+}
+const tabs = mountFileTabs(card.querySelector('.editor'), {   // the wrapper, not the textarea
+  place: (strip, note) => { card.querySelector('.bar').after(strip); card.querySelector('.editor').after(note); },
+  onChoose({name: file, previous}) {
+    list.find(one => one.name === previous).text = textarea.value;   // keep the edit
+    name.firstChild.data = file;                                     // the label names the file
+    load(list.find(one => one.name === file).text);
+  },
+});
+function start(program) {   // the first visit, saved work, and Reset
+  list = files.split(program);
+  tabs.show(list?.map(one => one.name));
+  if (list) name.firstChild.data = tabs.name;
+  load(list ? list[tabs.index].text : program);
+}
+function save() {           // and before a check or a build
+  store();
+  const said = list ? files.problems(list) : [];
+  keep(list ? files.join(list) : textarea.value);   // always saved
+  return said;              // show these words, and build only when there are none
+}
+```
+
+`tests/fixtures/program-files/tabs.html` is the smallest page that uses both, and
+`tests/file-tabs.test.mjs` checks it at 320, 390 and 1024 px, light and dark, with
+text at 200%.
 
 ## Manuals (new component)
 
