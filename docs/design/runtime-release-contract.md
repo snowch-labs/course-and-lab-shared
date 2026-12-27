@@ -328,7 +328,8 @@ not from the original, and gives the shipped bytes. A component whose
 licence asks for the full source, such as the GPL, LGPL, AGPL or MPL,
 never has such an archive as its source. `runtime-gpu` takes files out of
 two archives, GPGPU-Sim and Numba. Both have BSD licences, which do not
-ask for source.
+ask for source. `runtime-linux` takes files out of one, zlib, for the
+simulated GPU (decision 60). The zlib licence does not ask for source either.
 
 **Build inputs.** Every input whose code ends up in a shipped file is
 inside a source file on the release (decision 26), with the one
@@ -2153,6 +2154,7 @@ On 2026-12-23 the owner decided:
 55. A source archive may have files taken out, under the rule
     [Source with files taken out](../licensing/decisions.md#source-with-files-taken-out).
     The first use is `runtime-gpu`. In the other runtimes nothing changes.
+    Decision 60 adds one archive in `runtime-linux`.
 
 On 2026-12-27 the owner decided, for a simulated GPU in `runtime-linux`:
 
@@ -2160,7 +2162,7 @@ On 2026-12-27 the owner decided, for a simulated GPU in `runtime-linux`:
     disk. The frame copies them into Linux when a course asks. The release
     then carries the add-on's source files besides the three of decision 25:
     for the simulated GPU, the archive of GPGPU-Sim with files taken out and
-    its list, zlib, and the source of `runtime-gpu` at the commit of the
+    its list, zlib (decision 60), and the source of `runtime-gpu` at the commit of the
     build, with the generated parsers and the lists of the link. The same
     files are also served beside the add-on. Its notices are in the core set,
     and its rows are in the inventory. One setting turns the add-on off in a
@@ -2196,6 +2198,17 @@ pull request that added this point:
     `SOURCE.txt` of decision 9. It names the first version that has that disk,
     and a later version that keeps the disk keeps the file. Its release page
     link stays good after that version leaves Pages.
+
+For the source of the simulated GPU in `runtime-linux`, decided by the merge of
+the pull request that added this point:
+
+60. The zlib source of decision 56 may have files taken out, under decision 55.
+    `runtime-linux` makes the archive itself, from the one on the release of
+    `runtime-gpu`. It keeps the files at the top of zlib's folder, which are all
+    that the build uses, and the list names the others. The library is built in
+    `runtime-gpu`, from the whole archive. A build from the shortened archive
+    must give the same bytes, and this is checked before a release first carries
+    that archive.
 
 #### Open
 
