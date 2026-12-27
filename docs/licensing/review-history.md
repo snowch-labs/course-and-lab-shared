@@ -3004,3 +3004,25 @@ No runtime file, source file, notice or licence changes.
   with the same bytes. They read licences and origin, and no other legal question.
 - **Pending.** A review of the exact files of any release, the owner's yes to it,
   and the reviewed change in `runtime-linux`.
+
+## 2026-12-27 · A newer expat on the runtime-linux C disk
+
+- **What:** the next `runtime-linux` version takes Debian's security update of
+  expat, `libexpat1` 2.5.0-1+deb12u6, on the C development disk. The change is
+  [runtime-linux pull request 23](https://github.com/snowch-labs/runtime-linux/pull/23).
+- **Terms:** expat stays under the MIT licence. The package's copyright file is
+  byte for byte the same as before.
+- **Source:** the disk changed, so its old source file may not be carried
+  forward (rule 7 of the release contract). A new file, `linux-base-source.tar`,
+  holds the old one unchanged, Debian's source of the new expat and a README.
+  Decision 59 of the contract gives it its name.
+- **Checked:** Debian's signature on its package lists, the package and source
+  against those lists, and that the same steps on unchanged files give the
+  released disk byte for byte. Two automated reviewers with no part in the work
+  read it. The first read `runtime-linux` at `2217a78` and asked for the
+  contract point. The second read this change at `39ad0ac`, with
+  `runtime-linux` at `1ec8d9c`, and found it safe to merge. Its suggestions on
+  the wording are in. This is technical evidence, not a legal opinion.
+- **Pending:** the snapshot captured on `main` needs its own independent
+  licensing review, and the release needs the owner's yes. Nothing is
+  distributed by this entry.

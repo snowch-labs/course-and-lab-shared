@@ -302,8 +302,12 @@ LGPL code. The workflow attests every file before anything is public.
 add-on's source files as well (decision 56). Another runtime may have a
 different set (decision 53):
 
-1. The base source, `complete-corresponding-source.tar.gz`, with the
-   RC.4 bytes (decision 11).
+1. The base source. While every guest disk is the RC.4 one, this is
+   `complete-corresponding-source.tar.gz`, with the RC.4 bytes (decision 11).
+   Once a package on a disk is newer, it is `linux-base-source.tar`: that
+   file unchanged, the source of each newer package, and a README with the
+   steps to build that package and to put a changed one on the disk
+   (decision 59).
 2. The supplement source: the pinned TinyCC source as fetched, including
    its headers and the helper library's source, the musl source,
    `session.c`, the build scripts and pin lists, the licence texts and
@@ -475,7 +479,9 @@ SHA-256, or links to them. The list is in the capture report,
 source file first, checked against its pin, and the snapshot only if
 every later step passes. The list links that artifact, the rc.4 base
 source asset and the runtime repository archive at the capture commit,
-and the run checks that each link answers (decision 39). A release made
+and the run checks that each link answers (decision 39). The source of a
+guest package that is newer than the rc.4 base source is in the supplement
+artifact and in the list too (decision 59). A release made
 after the snapshot artifact expires needs a new capture and a new review
 (decision 35). A release should follow its
 review within weeks.
@@ -1679,7 +1685,8 @@ build, in `runtime-linux` pull request #2:
     with their sources in its CI, rather than calling reusable checks
     from shared.
 11. The base source file keeps the RC.7 name,
-    `complete-corresponding-source.tar.gz`. Same bytes, same name.
+    `complete-corresponding-source.tar.gz`. Same bytes, same name. Decision
+    59 says what happens when a guest package is newer.
 
 On 2026-12-20 the owner decided five of the six points in `runtime-linux`
 pull request #3, in a comment there. The sixth is decision 21, below. The five:
@@ -2173,6 +2180,22 @@ On 2026-12-27 the owner decided, for a simulated GPU in `runtime-linux`:
     apply
     ([decisions](../licensing/decisions.md#runtime-releases)). The questions
     below stay on record.
+
+For a security update of one guest package, decided by the merge of the
+pull request that added this point:
+
+59. A guest disk may take a security update of a Debian package without a
+    rebuild of the whole guest. The disk then changes, so rule 7 does not let
+    the old base source file stand for it. The release carries a new file
+    instead, `linux-base-source.tar`. It holds the RC.4 base source byte for
+    byte, the full source of each newer package, and a README with the steps
+    to build that package and to put a changed one on the disk. If a package's
+    notices or licence texts changed, the version's notices change with them.
+    A capture keeps the new package's source beside its snapshot. The first
+    is expat in `runtime-linux-v0.2.0-rc.4`. Only the rebuilt disk gets the in-guest
+    `SOURCE.txt` of decision 9. It names the first version that has that disk,
+    and a later version that keeps the disk keeps the file. Its release page
+    link stays good after that version leaves Pages.
 
 #### Open
 

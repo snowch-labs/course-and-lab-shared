@@ -258,7 +258,9 @@ licensing:
   the repository archive at the capture commit (decision 39). As built,
   a run on `main` keeps the snapshot 89 days and the supplement source
   90, GitHub's maximum, so the source outlives the snapshot. The list is
-  `digest.sources` in the capture report, `capture.json`.
+  `digest.sources` in the capture report, `capture.json`. The source of a
+  guest package newer than the rc.4 base source is kept and listed there too
+  (decision 59).
 - The capture on `main` is warm while GCC is the default, taken after
   one throwaway GCC build. Its source rows are the same as a normal
   capture's (decision 40). The throwaway build compiles a file from the
