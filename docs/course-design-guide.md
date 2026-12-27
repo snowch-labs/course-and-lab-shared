@@ -833,22 +833,25 @@ for input.
 
 The owner decided this on 2026-12-26. A fix step changes one line, and most
 chapter tasks fill in a part of a given program. A learner also needs to
-choose which ideas to use, and to put them together.
+choose which ideas to use, and to put them together. A course can give that
+practice in two ways, and on 2026-12-27 the owner decided that each course
+chooses whether it has them.
 
-- **Each part of the course has one project.** A part is a group of chapters
+- **Part projects, where a course has them.** A part is a group of chapters
   under one heading on the home page. In a course without parts, the whole
-  course is one part. The project is optional and has a row of its own at the
-  end of the part. The next part is open without it. It has four or five steps,
-  and the page checks each step. Hints and an outline come when the learner asks
-  for them, and the answer comes after three wrong tries.
-- **A whole program from an empty file.** In a course that teaches people to
-  write whole programs, each chapter ends with an optional page, "Write it
+  course is one part. A course with part projects has one for each part. The
+  project is optional and has a row of its own at the end of the part. The
+  next part is open without it. It has four or five steps, and the page checks
+  each step. Hints and an outline come when the learner asks for them, and the
+  answer comes after three wrong tries.
+- **A whole program from an empty file, where a course has them.** In a course
+  that has them, each chapter ends with an optional page, "Write it
   yourself". Its purpose is to use again what the earlier chapters taught, so
   its program needs this chapter and two or three earlier ideas, or fewer in the
   first chapters. The page lists the ideas and the library functions that the
   learner can use, with a link to the lesson of each. How to combine them stays
-  in closed hints. A course about a machine or a tool, and not about writing
-  whole programs, does not need this page.
+  in closed hints. These pages suit a course that teaches people to write whole
+  programs; a course about a machine or a tool usually leaves them out.
 - **Optional pages do not count.** A chapter is done without its optional page,
   and a part without its project. The row says that the page is optional, and
   the course never offers it as the next lesson.

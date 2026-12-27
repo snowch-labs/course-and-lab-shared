@@ -72,6 +72,8 @@ as learner validation.
 | `release-pipeline` | The course is released by shared's release pipeline in platform/release. |
 | `rc4-guest` | The course launches Browser Linux v0.1.0-rc.4, or a later shared release built on its base, and links the rc.4 source. |
 | `several-files` | A lesson's program is made of more than one file. |
+| `part-projects` | The course ends each part with an optional project. |
+| `write-it-yourself` | Each chapter ends with an optional page for a whole program written from an empty file. |
 
 <!-- End of generated list. -->
 
