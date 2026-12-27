@@ -951,8 +951,8 @@ the field and the loop that follows the program (`program-input.mjs`; see
 
 ### Programs of several files
 
-The owner approved this on 2026-12-27, from RISC-V Assembly Lab's
-Chapter 10. The rules apply to a lesson whose program is made of more
+On 2026-12-27 the owner chose to share the form that RISC-V Assembly
+Lab built for its Chapter 10. The rules apply to a lesson whose program is made of more
 than one file. The shared shell keeps such a program as one text and has
 the tabs above the editor (`program-files.mjs` and `file-tabs.mjs`; see
 [A program of several files](../platform/shell/README.md#a-program-of-several-files-new-component)).
