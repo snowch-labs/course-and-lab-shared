@@ -39,6 +39,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       production: ${{ steps.scope.outputs.production }}
+      shell: ${{ steps.scope.outputs.shell }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -50,7 +51,10 @@ jobs:
         run: |
           set -euo pipefail
           production=false
+          # The shell's tests run for every event but a pull request that leaves the shell alone.
+          shell=true
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            shell=false
             test "$(git rev-parse HEAD^1)" = "$BASE"
             git diff --no-renames --name-only -z "$BASE" HEAD > "$RUNNER_TEMP/changed"
             while IFS= read -r -d '' path; do
@@ -61,9 +65,14 @@ jobs:
                 .github/workflows/*|pages/*|platform/rc4-publish/*|platform/rc6-publish/*|platform/rc6-build/*|platform/release/*|platform/fast-ci/*|platform/fast-release/*|platform/experiments/*|platform/distribution/*|platform/corrections/*|platform/source-release/*|platform/binary-release/*|platform/correspondence/*|platform/profiles/*|platform/c-dev/*|templates/browser-linux/*|templates/minimal-lab/tests/package*.json|LICENSE)
                   production=true ;;
               esac
+              case "$path" in
+                platform/shell/*|templates/minimal-lab/tests/package*.json|.github/workflows/release-checks.yml|.github/fonts/*)
+                  shell=true ;;
+              esac
             done < "$RUNNER_TEMP/changed"
           fi
           echo "production=$production" >> "$GITHUB_OUTPUT"
+          echo "shell=$shell" >> "$GITHUB_OUTPUT"
   production:
     needs: scope
     if: needs.scope.outputs.production == 'true' && github.event.pull_request.head.repo.full_name == github.repository
@@ -76,7 +85,7 @@ jobs:
     needs: [scope, production, fast]
     if: always()
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 40
     outputs:
       staged: ${{ steps.stage.outcome }}
     steps:
@@ -162,6 +171,34 @@ jobs:
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: ${{ runner.temp }}/web/course-and-lab-shared
+      # Last, so the Node 24 the shell needs does not change the Node that builds and
+      # stages the Pages site. The shell's browser tests use the Playwright that the
+      # standalone lab step installed, and the Chromium that Playwright installs here.
+      # The pages job needs preflight, so a failure here still stops a deploy.
+      - if: needs.scope.outputs.shell == 'true'
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '24'
+      - name: Test the shared shell, in Chromium too
+        if: needs.scope.outputs.shell == 'true'
+        working-directory: platform/shell
+        env:
+          NODE_PATH: ${{ github.workspace }}/templates/minimal-lab/tests/node_modules
+        run: |
+          set -euo pipefail
+          npx --prefix ../../templates/minimal-lab/tests playwright-core install --with-deps chromium
+          # The tests measure text, and were written with Inter as the sans-serif font.
+          sudo apt-get install -y --no-install-recommends fonts-inter
+          sudo cp ../../.github/fonts/56-prefer-inter.conf /etc/fonts/conf.d/
+          fc-cache -f >/dev/null
+          test "$(fc-match -f '%{family[0]}' sans-serif)" = Inter
+          npm run -s manifest:check
+          node --test --test-concurrency=1 --test-reporter=tap tests/*.test.mjs | tee "$RUNNER_TEMP/shell.tap"
+          # A browser test skips itself without Playwright. Here every one must run; only
+          # the tests that need a downloaded runtime-linux release may skip.
+          if grep -q 'the playwright package is not installed' "$RUNNER_TEMP/shell.tap"; then
+            echo "::error::The shell's browser tests could not start a browser"; exit 1
+          fi
   demo-runtime:
     # Before a deploy, the full checks of the runtime the Linux demo pins.
     if: >-
