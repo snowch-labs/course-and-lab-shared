@@ -59,15 +59,15 @@ jobs:
             git diff --no-renames --name-only -z "$BASE" HEAD > "$RUNNER_TEMP/changed"
             while IFS= read -r -d '' path; do
               case "$path" in
-                platform/shell/*|templates/minimal-lab/tests/package*.json|.github/workflows/release-checks.yml)
-                  shell=true ;;
-              esac
-              case "$path" in
                 # Only the digests of the website's files. preflight compares them with a
                 # fresh build of the site, and RC.4 does not contain or read them.
                 pages/SITE.sha256) ;;
                 .github/workflows/*|pages/*|platform/rc4-publish/*|platform/rc6-publish/*|platform/rc6-build/*|platform/release/*|platform/fast-ci/*|platform/fast-release/*|platform/experiments/*|platform/distribution/*|platform/corrections/*|platform/source-release/*|platform/binary-release/*|platform/correspondence/*|platform/profiles/*|platform/c-dev/*|templates/browser-linux/*|templates/minimal-lab/tests/package*.json|LICENSE)
                   production=true ;;
+              esac
+              case "$path" in
+                platform/shell/*|templates/minimal-lab/tests/package*.json|.github/workflows/release-checks.yml)
+                  shell=true ;;
               esac
             done < "$RUNNER_TEMP/changed"
           fi
@@ -158,8 +158,23 @@ jobs:
           cmp tests/package-lock.json ../../platform/distribution/ci/package-lock.json
           npm ci --prefix tests --ignore-scripts --no-audit --no-fund
           python3 check.py
-      # The shell needs Node 22 or later. Its browser tests use the Playwright that the
+      - name: Verify Pages inventory, navigation and exported lab
+        run: |
+          npm ci --prefix pages --ignore-scripts --no-audit --no-fund
+          python3 pages/check.py "$RUNNER_TEMP/web"
+      - name: Stage verified Pages site
+        id: stage
+        if: >-
+          github.repository == 'snowch-labs/course-and-lab-shared' &&
+          github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+          vars.PAGES_ENABLED == 'true'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: ${{ runner.temp }}/web/course-and-lab-shared
+      # Last, so the Node 24 the shell needs does not change the Node that builds and
+      # stages the Pages site. The shell's browser tests use the Playwright that the
       # standalone lab step installed, and the Chromium that Playwright installs here.
+      # The pages job needs preflight, so a failure here still stops a deploy.
       - if: needs.scope.outputs.shell == 'true'
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
@@ -179,19 +194,6 @@ jobs:
           if grep -q 'the playwright package is not installed' "$RUNNER_TEMP/shell.tap"; then
             echo "::error::The shell's browser tests could not start a browser"; exit 1
           fi
-      - name: Verify Pages inventory, navigation and exported lab
-        run: |
-          npm ci --prefix pages --ignore-scripts --no-audit --no-fund
-          python3 pages/check.py "$RUNNER_TEMP/web"
-      - name: Stage verified Pages site
-        id: stage
-        if: >-
-          github.repository == 'snowch-labs/course-and-lab-shared' &&
-          github.event_name == 'push' && github.ref == 'refs/heads/main' &&
-          vars.PAGES_ENABLED == 'true'
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        with:
-          path: ${{ runner.temp }}/web/course-and-lab-shared
   demo-runtime:
     # Before a deploy, the full checks of the runtime the Linux demo pins.
     if: >-
