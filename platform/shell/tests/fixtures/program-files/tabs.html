@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Program of several files</title>
+<link rel="stylesheet" href="course-parts.css">
+<link rel="stylesheet" href="file-tabs.css">
+<style>
+  .editor textarea { display:block; width:100%; min-height:10rem; padding:.6rem; font:max(15px,.9rem)/1.4 var(--mono); color:var(--code-ink); background:var(--code-bg); border:0; border-radius:0 0 var(--round-s) var(--round-s) }
+</style>
+</head>
+<body>
+<main>
+  <h1>Two files</h1>
+  <p><a href="#before" id="before">Before the tabs</a></p>
+  <div class="editor" id="editor">
+    <label class="visually-hidden" for="code">Program</label>
+    <textarea id="code" spellcheck="false"></textarea>
+  </div>
+  <button type="button" id="build">Build and run</button>
+</main>
+<script type="module" src="tabs.mjs"></script>
+</body>
+</html>

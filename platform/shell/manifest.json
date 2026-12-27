@@ -327,7 +327,7 @@
     "src/file-tabs.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "d2bfc162b8065b4f11bc62d3ab55a1a782c3accab9e8979d92312476319ad57f",
+      "sha256": "46d0f11e6d10789f3a36d4bffe220a67218ffd1c1d21d57f8a0004989430ce88",
       "how": "NEW: the tabs above a course's editor for a program of several files: ARIA tabs, arrow keys, Home and End, fault marks, the note under the editor. Behaviour of RISC-V Assembly Lab's workbench tabs, apart from its editor."
     },
     "src/header-controls.LICENSE.txt": {
@@ -563,6 +563,24 @@
       "source": null,
       "sha256": "7c0c261a11a528c6af7972ce2113f752cfd55f75c8306e22cfbc59e8a2049c84",
       "how": "NEW: tests of the shared style, its demo pages and its check."
+    },
+    "tests/file-tabs.test.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "727ada65bc50bb9b0f7cdd8bfbc3fea79eef9a2d25d8fd3db5b1845b09085d92",
+      "how": "NEW: browser tests of the file tabs: roles, keys, fault marks, layout at 320 to 1024 px, light and dark, text at 200%."
+    },
+    "tests/fixtures/program-files/tabs.html": {
+      "kind": "new",
+      "source": null,
+      "sha256": "8c0b48a6b5f8f00ae96006c9bfa8f22f55ef0776e1e2cce918bab24d80ba5955",
+      "how": "NEW: the smallest page with a program of several files, for the browser tests."
+    },
+    "tests/fixtures/program-files/tabs.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "22ee73cc9b94aa36ddbb7125f38cc791ca362eb414e1e81dca5e23cc01dc8fa0",
+      "how": "NEW: the script of that page: a textarea as the editor, the tabs, and the one text."
     },
     "tests/fixtures/runtime-real/index.html": {
       "kind": "new",

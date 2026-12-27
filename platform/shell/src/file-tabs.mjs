@@ -44,7 +44,8 @@ export function mountFileTabs(panel, {label = 'Files', place, onChoose = () => {
   let names = [], at = 0, faults = new Set();
   const tab = i => strip.children[i];
 
-  function draw() {
+  // keep: the tab with the focus keeps it, as when the marks change. Else the chosen tab gets it.
+  function draw(keep = false) {
     const several = names.length > 0;
     strip.hidden = note.hidden = !several;
     if (!several) {
@@ -53,7 +54,7 @@ export function mountFileTabs(panel, {label = 'Files', place, onChoose = () => {
       panel.removeAttribute('aria-labelledby');
       return;
     }
-    const focused = strip.contains(document.activeElement);
+    const focused = [...strip.children].findIndex(node => node.contains(document.activeElement));
     panel.id ||= `${id}-panel`;
     strip.replaceChildren(...names.map((name, i) => {
       const button = make('button', 'file-tab');
@@ -61,11 +62,15 @@ export function mountFileTabs(panel, {label = 'Files', place, onChoose = () => {
       button.setAttribute('role', 'tab');
       button.setAttribute('aria-selected', String(i === at));
       button.setAttribute('aria-controls', panel.id);
-      button.append(make('span', 'file-name', name));
+      // The words for a screen reader follow the name. The tab's name reads "count.h, has a fault"
+      // (a browser may put a space before the comma; it is not spoken).
+      const label = make('span', 'file-name', name);
+      button.append(label);
       if (faults.has(name)) {
         const mark = make('span', 'file-fault');
         mark.setAttribute('aria-hidden', 'true');
-        button.append(mark, make('span', 'visually-hidden', words.fault));
+        label.append(make('span', 'visually-hidden', words.fault));
+        button.append(mark);
       }
       button.addEventListener('click', () => select(i));
       return button;
@@ -73,7 +78,7 @@ export function mountFileTabs(panel, {label = 'Files', place, onChoose = () => {
     panel.setAttribute('role', 'tabpanel');
     panel.setAttribute('aria-labelledby', `${id}-${at}`);
     note.textContent = words.note(names.length);
-    if (focused) tab(at).focus({preventScroll: true});
+    if (focused >= 0) tab(keep ? focused : at).focus({preventScroll: true});
   }
 
   strip.addEventListener('keydown', event => {
@@ -113,7 +118,7 @@ export function mountFileTabs(panel, {label = 'Files', place, onChoose = () => {
     const next = new Set(list);
     if (next.size === faults.size && [...next].every(name => faults.has(name))) return;
     faults = next;
-    draw();
+    draw(true);
   }
 
   return {
