@@ -3005,7 +3005,7 @@ No runtime file, source file, notice or licence changes.
 - **Pending.** A review of the exact files of any release, the owner's yes to it,
   and the reviewed change in `runtime-linux`.
 
-## 2026-12-27: a newer expat on the runtime-linux C disk
+## 2026-12-27 · A newer expat on the runtime-linux C disk
 
 - **What:** the next `runtime-linux` version takes Debian's security update of
   expat, `libexpat1` 2.5.0-1+deb12u6, on the C development disk. The change is
