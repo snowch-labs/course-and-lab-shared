@@ -1,6 +1,8 @@
 # Working in course-and-lab-shared
 
 Read the [quality guide](docs/course-design-guide.md) and [acceptance criteria](docs/lab-acceptance.md).
+[Automate the owner's steps](docs/course-design-guide.md#automate-the-owners-steps): a check, a generated page or an issue
+instead of a manual step the owner must remember; ask decisions as questions and do the steps.
 For any review of a course or migration, follow the [conformance review brief](docs/conformance-review-brief.md).
 When a change adds, rewords or removes guidance that a course must follow, update
 [conformance/rules.json](conformance/README.md) in the same change.
