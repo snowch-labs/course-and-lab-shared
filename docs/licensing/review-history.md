@@ -2976,3 +2976,19 @@ names its version, also without a connection. The condition was a rule of the
 project and not of a licence. It is careful reading, not a legal opinion.
 
 No runtime file, source file, notice or licence changes.
+
+## 2026-12-27 · Simulated GPU as an add-on of runtime-linux (decisions only)
+
+- **Scope.** Contract decisions 56 to 58 and the section "Simulated GPU for C
+  programs" in the decisions. No runtime, source file, binary or site changes
+  here.
+- **Evidence.** A fresh automated reviewer with no part in the work read the
+  library, its program files and the draft notices in five rounds on
+  2026-12-27. It held the first two versions and passed the last one, at commit
+  `09fcd68` of `runtime-gpu`, branch `native/x86-64`. It recomputed the hashes of
+  two builds, read the link map and the dependency files, and tested each
+  condition of the GCC exception against them. It is technical evidence, not a legal opinion.
+- **Gaps.** The checks on GitHub did not build the library when it was reviewed.
+  The reviewer rebuilt nothing. It read licences and origin, and no other legal question.
+- **Pending.** A review of the exact files of any release, the owner's yes to it,
+  and the reviewed change in `runtime-linux`.
