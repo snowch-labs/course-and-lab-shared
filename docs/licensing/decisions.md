@@ -300,7 +300,8 @@ its exact files and the owner's yes.
 
 ## Source with files taken out
 
-Decided by the owner on 2026-12-23. First use: `runtime-gpu`.
+Decided by the owner on 2026-12-23. First use: `runtime-gpu`. `runtime-linux` uses it
+for zlib in the simulated GPU (contract decision 60).
 
 > **Source with files taken out**
 > - A source archive may leave out files that we may not pass on, or don't want to.
