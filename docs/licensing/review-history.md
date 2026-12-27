@@ -3037,3 +3037,16 @@ No runtime file, source file, notice or licence changes.
 - **Checked:** the tag, commit, inventory and archive against the published
   release, and the page in Chrome with the published runtime files, faults
   included. This is technical evidence, not a legal opinion.
+
+## 2026-12-27 · The Linux demo moves to runtime-linux v0.2.0-rc.4
+
+- **What:** `runtime.json`, the demo page's source block and the offline archive
+  that Settings names go from v0.2.0-rc.3 to v0.2.0-rc.4. That version brings
+  Debian's security update of expat. An independent automated review passed its
+  capture and a trial release on 2026-12-27. No runtime file is on this site.
+- **Source:** the block lists the four source files of exactly that release, with
+  `linux-base-source.tar` as the base source (contract decision 59).
+  `pages/runtime_pin.py` wrote it from the published inventory.
+- **Checked:** the tag, commit, inventory and archive against the published
+  release, and the page in Chrome with the published runtime files, faults
+  included. This is technical evidence, not a legal opinion.

@@ -352,7 +352,7 @@ const demo = SITE + 'linux/';
     await line.locator('summary').click();
     const panel = await page.innerText('#app-status-dialog');
     assert.match(panel, /Complete corresponding source for exactly this version:/);
-    assert.match(panel, /307870b9c1890aa1fd05ab2aec5427c0eeed1c390766377578b742b1c29ccdd3/);
+    assert.match(panel, /72d78cff08a714a92d7e680ca7efee3962346d18749ecde8ac5456b3cf0b8e09/);
     await page.locator('#runtime-save:enabled').waitFor({timeout: 30000});
     for (const width of [320, 820]) {
       await page.setViewportSize({width, height: 740});
