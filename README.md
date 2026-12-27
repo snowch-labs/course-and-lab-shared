@@ -100,7 +100,7 @@ you can use without access to the course.
 [Try Linux](https://snowch-labs.github.io/course-and-lab-shared/linux/)
 to run Bash and compile C with GCC in a WebAssembly guest. The demo starts
 the runtime-linux release that [runtime.json](runtime.json) pins. Get its
-[offline archive and matching source](https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.2)
+[offline archive and matching source](https://github.com/snowch-labs/runtime-linux/releases/tag/runtime-linux-v0.2.0-rc.3)
 or review the [Pages delivery checks](pages/README.md). The older runtime,
 shared [v0.1.0-rc.4](https://github.com/snowch-labs/course-and-lab-shared/releases/tag/v0.1.0-rc.4),
 stays available with its source. Earlier binary

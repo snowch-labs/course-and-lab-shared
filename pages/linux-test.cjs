@@ -328,6 +328,18 @@ const demo = SITE + 'linux/';
     await page.locator('#code-runner-open').click();
     await page.locator('#code-runner-dialog a[data-source-link]').click();
     assert(await page.locator('#code-runner-dialog').isHidden() && await focused());
+    // From v0.2.0-rc.3 the frame keeps its files once nothing has run for 3 seconds. Settings looks once, so wait for that.
+    const frame = page.frames().find(f => f.url().includes('/runtime-linux/'));
+    const keptFiles = () => frame.evaluate(async () => {
+      let files = 0;
+      for (const name of await caches.keys()) files += (await (await caches.open(name)).keys()).length;
+      return files;
+    });
+    // The notices come first, then the files of the start.
+    for (let tries = 0; await keptFiles() < 270; tries++) {
+      assert(tries < 60, 'Linux files are kept after a quiet moment');
+      await page.waitForTimeout(500);
+    }
     await page.locator('#app-status-open').click();
     // The part on Linux loads when it is asked for.
     await page.locator('#runtime-look').click();
@@ -340,7 +352,7 @@ const demo = SITE + 'linux/';
     await line.locator('summary').click();
     const panel = await page.innerText('#app-status-dialog');
     assert.match(panel, /Complete corresponding source for exactly this version:/);
-    assert.match(panel, /907988ee22e72b85f597dde73ba39aed1ca4e84a6a8f08c24bb2718ba8dda84d/);
+    assert.match(panel, /307870b9c1890aa1fd05ab2aec5427c0eeed1c390766377578b742b1c29ccdd3/);
     await page.locator('#runtime-save:enabled').waitFor({timeout: 30000});
     for (const width of [320, 820]) {
       await page.setViewportSize({width, height: 740});

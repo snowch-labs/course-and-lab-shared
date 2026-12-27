@@ -74,8 +74,8 @@ class Pin(unittest.TestCase):
 
     def test_repository_pin_is_valid(self):
         loaded = runtime_pin.load_pin(Path(__file__).resolve().parent.parent / 'runtime.json')
-        self.assertEqual(loaded['version'], 'v0.2.0-rc.2')
-        self.assertEqual(loaded['runtime_url'], 'https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.2/')
+        self.assertEqual(loaded['version'], 'v0.2.0-rc.3')
+        self.assertEqual(loaded['runtime_url'], 'https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.3/')
 
     def test_accepts_a_good_pin(self):
         self.assertEqual(self.load(self.entry())['name'], 'runtime-linux')
@@ -106,7 +106,7 @@ class Pin(unittest.TestCase):
         self.assertGreater(runtime_pin.load_archive(loaded, script)[1], 1_000_000_000)
         with tempfile.TemporaryDirectory() as temp:
             other = Path(temp) / 'linux.mjs'
-            other.write_text(script.read_text().replace('v0.2.0-rc.2-offline', 'v0.2.0-rc.1-offline'))
+            other.write_text(script.read_text().replace('v0.2.0-rc.3-offline', 'v0.2.0-rc.1-offline'))
             with self.assertRaisesRegex(ValueError, 'not the pinned'):
                 runtime_pin.load_archive(loaded, other)
 

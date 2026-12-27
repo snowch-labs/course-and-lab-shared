@@ -822,6 +822,10 @@ which the shared shell shows and can remove. The demo is a low-risk first
 place to use rc.2. The cost: runtime-linux hosts two versions at most, so
 while the demo and the course pin different ones, a third cannot be hosted.
 
+The demo moves to v0.2.0-rc.3, the version that C Foundry pins, by the merge
+of the change that adds this paragraph. Then v0.2.0-rc.2 has no known page
+that uses it, and can make room for v0.2.0-rc.4.
+
 **If a deploy is urgent.** Each deploy waits for the check of the pinned
 runtime. If the runtime's source or site is down, that check also blocks a
 deploy that turns the demo off. The owner then unpublishes the site, as in
