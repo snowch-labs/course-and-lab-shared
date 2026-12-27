@@ -23,8 +23,10 @@ int count(const char *text) {
   while (text[n]) n++;
   return n;
 }`);
+const chosen = [];
 const tabs = mountFileTabs(document.querySelector('#editor'), {
-  onChoose({name, previous}) {
+  onChoose({index, name, previous}) {
+    chosen.push({index, name, previous});
     files.find(file => file.name === previous).text = code.value;
     code.value = files.find(file => file.name === name).text;
   },
@@ -35,6 +37,6 @@ code.value = files[0].text;
 
 // For the tests.
 globalThis.lesson = {
-  tabs, whole,
+  tabs, whole, chosen,
   load(source) { files = c.split(source); tabs.show(files?.map(({name}) => name)); code.value = files ? files[tabs.index].text : source; },
 };

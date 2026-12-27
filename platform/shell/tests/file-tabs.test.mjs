@@ -64,6 +64,8 @@ test('the tabs are a tablist, the editor its tabpanel, and a note says how many 
   });
   assert.deepEqual(panel, ['tabpanel', true, true]);
   assert.equal(await page.textContent('.file-note'), 'Three files make one program. Choose a file to see it and change it.');
+  assert.equal(await page.evaluate(() => document.getElementById(document.querySelector('[role=tablist]').getAttribute('aria-describedby'))?.className), 'file-note',
+    'the note describes the tablist');
   assert.match(await editor(page), /^#include <stdio.h>/);
   // The tabs stand just above the editor, and the note just below it.
   assert.deepEqual(await page.evaluate(() => {
@@ -114,8 +116,52 @@ test('a tab whose file has a fault has a mark and says so to a screen reader', {
   // The mark is not only colour: it is a shape that the other tabs do not have.
   const box = await page.locator('.file-fault').boundingBox();
   assert.ok(box.width >= 8 && box.height >= 8, JSON.stringify(box));
+  // The tabs are changed in place, not drawn again.
+  assert.equal(await page.evaluate(() => { const before = document.querySelector('[role=tab]'); lesson.tabs.mark(['main.c']); return before === document.querySelector('[role=tab]'); }), true);
   await page.evaluate(() => lesson.tabs.mark([]));
   assert.equal(await page.locator('.file-fault').count(), 0);
+  assert.equal(await page.locator('.file-tab .visually-hidden').count(), 0);
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), 'count.c');
+  // A new program, such as the lesson's program again after Reset, has no marks.
+  await page.evaluate(() => lesson.tabs.mark(['count.h']));
+  await page.evaluate(() => lesson.load(lesson.whole()));
+  assert.equal(await page.locator('.file-fault').count(), 0, 'show() takes the old marks away');
+});
+
+test('select() calls onChoose and can give the tab the focus; show() can choose by name', {skip}, async t => {
+  const page = await open(t, {width: 1024});
+  assert.equal(await page.evaluate(() => lesson.tabs.select('count.c')), true);
+  assert.deepEqual(await page.evaluate(() => lesson.chosen), [{index: 2, name: 'count.c', previous: 'main.c'}]);
+  assert.equal(await page.evaluate(() => document.activeElement.localName), 'body', 'no focus without {focus}');
+  assert.match(await editor(page), /int count\(const char \*text\) \{/);
+  assert.equal(await page.evaluate(() => lesson.tabs.select('count.c')), false, 'the same file again');
+  assert.equal(await page.evaluate(() => lesson.tabs.select('nothing.c')), false);
+  assert.equal(await page.evaluate(() => lesson.chosen.length), 1);
+  await page.evaluate(() => lesson.tabs.select(1, {focus: true}));
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), 'count.h');
+  // A program without the file in view starts at the file named.
+  await page.evaluate(() => { lesson.tabs.show(['a.c', 'b.h', 'c.c'], 'c.c'); });
+  assert.equal(await page.evaluate(() => lesson.tabs.name), 'c.c');
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), 'c.c', 'the focus stays in the tabs');
+});
+
+test('place() puts the tabs into a bar, and text changes the words', {skip}, async t => {
+  const page = await open(t, {width: 1024});
+  const result = await page.evaluate(async () => {
+    const {mountFileTabs} = await import('./file-tabs.mjs');
+    const card = document.createElement('div');
+    card.innerHTML = '<div class="bar"><label for="other">main.c</label></div><div class="editor" id="other-box"><textarea id="other"></textarea></div><p id="after"></p>';
+    document.body.append(card);
+    const box = card.querySelector('.editor');
+    const tabs = mountFileTabs(box, {label: 'Files of the task', place: (strip, note) => { card.querySelector('.bar').prepend(strip); card.querySelector('#after').before(note); },
+      text: {note: n => `${n} files here.`, fault: ' (fault)'}});
+    tabs.show(['x.c', 'y.h']);
+    tabs.mark(['y.h']);
+    const strip = card.querySelector('[role=tablist]');
+    return {inBar: strip.parentElement.className, label: strip.getAttribute('aria-label'), note: card.querySelector('.file-note').textContent,
+      noteBefore: card.querySelector('.file-note').nextElementSibling.id, fault: strip.children[1].textContent, role: box.getAttribute('role')};
+  });
+  assert.deepEqual(result, {inBar: 'bar', label: 'Files of the task', note: '2 files here.', noteBefore: 'after', fault: 'y.h (fault)', role: 'tabpanel'});
 });
 
 test('a new program keeps the file in view if it has it, and a plain program has no tabs', {skip}, async t => {
@@ -124,6 +170,9 @@ test('a new program keeps the file in view if it has it, and a plain program has
   await page.evaluate(() => lesson.load('#file main.c\nint main(void) { return 0; }\n#file count.h\nint count(void);'));
   assert.deepEqual(await chosen(page), [['count.h', 0]]);
   assert.equal(await page.textContent('.file-note'), 'Two files make one program. Choose a file to see it and change it.');
+  await page.evaluate(() => lesson.load('#file main.c\nint main(void) { return 0; }'));
+  assert.equal(await page.isVisible('[role=tablist]'), false, 'one file has no tabs');
+  assert.equal(await page.getAttribute('#editor', 'role'), null);
   await page.evaluate(() => lesson.load('int main(void) { return 0; }'));
   assert.equal(await page.isVisible('[role=tablist]'), false);
   assert.equal(await page.isVisible('.file-note'), false);

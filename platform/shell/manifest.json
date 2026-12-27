@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "105cbccbdbf448639f7e57b182d3b4f8b0e4925ae2733c0ae58dc359e936ba9c",
+      "sha256": "562cf5f0db73bd8d35b21783c73cfa5c982bfbdae410465665196bbd0f55508b",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -327,7 +327,7 @@
     "src/file-tabs.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "46d0f11e6d10789f3a36d4bffe220a67218ffd1c1d21d57f8a0004989430ce88",
+      "sha256": "8398a270b485b342144ab83d0d152542a3d948b1dfc31926cd8e3003fc27e56e",
       "how": "NEW: the tabs above a course's editor for a program of several files: ARIA tabs, arrow keys, Home and End, fault marks, the note under the editor. Behaviour of RISC-V Assembly Lab's workbench tabs, apart from its editor."
     },
     "src/header-controls.LICENSE.txt": {
@@ -387,7 +387,7 @@
     "src/program-files.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "a84fec30af724382c9e1559d4092f3acf209e3d3caeca44ec7f913f8043fcf83",
+      "sha256": "143bef0bfa2ba84488b1e1209fca415856f684d647594e503111301f3c57c754",
       "how": "NEW: a program of several files kept as one text with a #file line before each file; names per language, places of lines, problems in words. From RISC-V Assembly Lab's src/files.mjs (same owner, MIT), generalised."
     },
     "src/program-input.css": {
@@ -567,7 +567,7 @@
     "tests/file-tabs.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "727ada65bc50bb9b0f7cdd8bfbc3fea79eef9a2d25d8fd3db5b1845b09085d92",
+      "sha256": "77112171566d1aa77808d26f5322822dffdc24f371cb9c20c97b59dc6c8e29a6",
       "how": "NEW: browser tests of the file tabs: roles, keys, fault marks, layout at 320 to 1024 px, light and dark, text at 200%."
     },
     "tests/fixtures/program-files/tabs.html": {
@@ -579,7 +579,7 @@
     "tests/fixtures/program-files/tabs.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "22ee73cc9b94aa36ddbb7125f38cc791ca362eb414e1e81dca5e23cc01dc8fa0",
+      "sha256": "4fe5fe3ea42441f5a8c6b93f6cf7af79a635d2367e3a6869ac6fb368884e12b8",
       "how": "NEW: the script of that page: a textarea as the editor, the tabs, and the one text."
     },
     "tests/fixtures/runtime-real/index.html": {
@@ -684,7 +684,7 @@
     "tests/program-files.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "84cf5daa81e2f673a22473de1eb752270fb71b7af2bdf8c3bbffdbb138306f44",
+      "sha256": "abb977f711414a1e2c42b4044e4e42d3671d1ae65aae09ae2e8ff786f5fc6f11",
       "how": "NEW: unit tests of program-files.mjs."
     },
     "tests/program-input-browser.test.mjs": {
