@@ -39,3 +39,51 @@ record pending until the comparison passes and the notice is present.
 A digest detects changed bytes. It cannot establish authorship or licence
 compatibility. Review changes to inventories, test dependencies and the checks
 themselves independently. Re-run [acceptance](lab-acceptance.md) after changes.
+
+## Reference material shipped with a course
+
+These rules apply when a course ships other people's reference material with its
+pages: manual pages, a project's manual, kernel documentation or a standard. Network
+Lab's manual set (`manuals/` in network-lab, reviewed on 2026-12-27) is a worked
+example. A Manuals control that only links to a reference online ships nothing, and
+these rules do not apply to it.
+
+- **The document's own licence governs.** Read it in the document's source first,
+  and record the package's licence file beside it. The two can differ: in Debian 12,
+  nft(8) is CC BY-SA 4.0 and the Linux man-pages project licenses page by page.
+  Where they differ, follow the document.
+- **Every shipped page shows its notice.** At the end of each page: the copyright
+  and author lines from the source (or the whole original header, where the licence
+  asks for it), the licence linked to its full text, the package and exact version,
+  a link to the unmodified source, and a dated note of what the course changed, with
+  who changed it.
+- **Keep the text.** Convert the format, add anchors and links, but do not shorten,
+  reword or drop any part, including the authors, copyright and see-also sections.
+  If the converter cannot keep something, list it in the page's note of changes. A
+  build check should fail when the visible text changes.
+- **The source travels with the course.** Commit the unmodified source of every
+  shipped page, in the form the package installs it and, where it is generated, the
+  upstream file it is made from. Link to it from the page. Do not rely on an archive
+  keeping old versions online.
+- **Ship every licence text.** Keep the full text of each licence used, each
+  package's copyright file, and a list of every page with its licence. Put any
+  advertising acknowledgement a licence asks for in that list.
+- **When the licence is unclear, leave the page out.** List it with the reason. Do
+  not guess, and do not ship it while the question is open.
+- **Check it on every build.** A course check fails when a page lacks its notice,
+  its licence text, its committed source or its line in the list.
+
+Different kinds of reference carry different terms:
+
+| Reference | Usual licence | What it adds |
+| --- | --- | --- |
+| Linux tool manual pages | GPL, BSD or MIT, varying by package | Nothing beyond the rules above |
+| Linux man-pages project (sections 2, 3, 5, 7) | A per-page licence, such as VERBATIM_ONE_PARA | Include the header verbatim, and add the author and date of a nontrivial change |
+| GNU manuals | GNU Free Documentation Licence | Ship the licence, keep the invariant sections, cover texts and title-page rules, and list the changes as the licence asks |
+| Linux kernel documentation | GPL-2.0 (read the SPDX header) | Nothing beyond the rules above |
+| Protocol standards (RFCs) | IETF Trust Legal Provisions | Ship them whole and unchanged; quote, do not adapt. Code in them is under a BSD licence |
+| Other projects' manuals, such as BIRD's | The project's own licence | Read each one |
+| Vendor manuals, such as NVIDIA's | Usually no redistribution | Link to them only, and write any summary in the course's own words |
+
+A shared manual reader, if one is built, must keep these rules for every course
+that uses it.

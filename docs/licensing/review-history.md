@@ -3062,3 +3062,22 @@ No runtime file, source file, notice or licence changes.
   release. This is technical evidence, not a legal opinion.
 - **Pending:** the owner's decision, by the merge, and the review of the exact
   release.
+
+## 2026-12-27 · Rules for reference material a course ships
+
+- **What:** a new section of the [licensing checklist](../licensing-checklist.md#reference-material-shipped-with-a-course),
+  rules LC-4 to LC-10, and a conformance condition, `ships-references`. They say
+  how a course ships manual pages, project manuals, kernel documentation or
+  standards: the document's own licence governs, each page shows its notice and a
+  dated note of changes, the text is kept, the unmodified source and every licence
+  text ship with it, an unclear page is left out, and a build check enforces this.
+- **Evidence:** Network Lab's manual set (network-lab pull request 4), 35 manual
+  pages and the kernel's ip-sysctl document from Debian 12. The lead session checked
+  its notice blocks and licence texts against the committed sources: nft(8) under
+  CC BY-SA 4.0, the man-pages project's VERBATIM_ONE_PARA header kept verbatim with
+  the author and date of the change, sysctl(8) under its header's GPL-2.0-or-later,
+  and the advertising acknowledgement for tcpdump(8) and pcap-filter(7). This is
+  technical evidence, not a legal opinion.
+- **Pending:** the owner's approval of the rules. A course that moves to a shared
+  revision with this change must give `ships-references` a value in its
+  `CONFORMANCE.json`. Nothing is distributed by this entry.
