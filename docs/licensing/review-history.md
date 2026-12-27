@@ -2994,6 +2994,7 @@ No runtime file, source file, notice or licence changes.
   | first | `911fd17` | `b9a73a84…` | pass |
   | first | `09fcd68` | `29553c95…` | pass |
   | second | `55d2ba2` | `29553c95…` | library, program files and texts pass as drafts; hold for wording and a missing comparison |
+  | second | `45ab464` | `29553c95…` | the same, wording corrected; hold until the comparison is recorded |
 
   Both tested each condition of the GCC exception against the link map, the
   objects and the headers. The second also read this change and the draft change

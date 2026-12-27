@@ -2160,7 +2160,9 @@ On 2026-12-27 the owner decided, for a simulated GPU in `runtime-linux`:
     deploy, for a fault in it. Then Linux and the other sets stay. The switch
     does not end distribution, because the offline archive still holds the
     files: for a rights problem or missing source, the version is suspended and
-    its archive withdrawn, as section 4 ("Coming down") says.
+    its archive withdrawn, as the
+    [incident procedure](../licence-compliance-and-remediation.md#respond-to-a-report-or-failed-check)
+    says.
 57. The project relies on the GCC Runtime Library Exception for this add-on,
     under the conditions in the
     [decisions](../licensing/decisions.md#simulated-gpu-for-c-programs). This
