@@ -3143,7 +3143,8 @@ No runtime file, source file, notice or licence changes.
   A scratch build of write(2) from `manpages-dev` 6.03-2, the RISC-V assembly
   manual and two xv6-riscv files ran end to end in Docker and passed the check; it
   was not committed. A scratch build of the Sphinx fixture, with `UPDATE_LOCK=1`
-  pinning Sphinx 7.4.7 and its 21 dependencies, also ran end to end.
+  pinning Sphinx 7.4.7 and its 21 dependencies, rendered both
+  pages; the check's only problems were the fixture's local `file://` URL.
 - **Finding:** in Debian 12, most section 2 and 3 pages of the Linux man-pages
   project carry only an SPDX line, not their licence text. The text is in the
   `manpages` source package's `LICENSES/` directory, so the tool ships it from
