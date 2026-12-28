@@ -866,6 +866,39 @@ chooses whether it has them.
   fits that mistake, and not when a piece of it does. For every other output the
   learner gets the general hint, which is true for each of them.
 
+### Checks and hints that stay true
+
+The owner asked for this on 2026-12-28. The reviews of the third chapter of the
+xv6 course took seven rounds. Most findings were checks or hints that were false
+for a program that nobody had tried. Each point below comes from one of them.
+
+- **A hint without a condition fits every case.** A hint that names no pattern
+  of output or source is chosen for every program that ends its way. It then
+  replaces the page's own words, which may be truer for some of those programs.
+  Give such a hint a condition that holds only where its words are true. In the
+  xv6 course, a hint for a crash hid the page's own words for a program that
+  ran past the end of `main`.
+- **A rule that refuses a program by its text refuses no right answer.** Before
+  adding a pattern that refuses programs, try it on right answers written in
+  other ways: with comments, with a brace on the other line, with other spaces
+  and with other names. A pattern also matches text in comments, unless the
+  check removes them first.
+- **A line that never runs does not meet a rule.** A rule that asks for a line,
+  such as one that gives memory back, is also met when that line stands after
+  the program's `exit` or `return`, where it never runs. Add such a program to
+  the breaks, and refuse it.
+- **The sentence to remember holds for the whole course.** Check it against the
+  later lessons and against the cases that the lesson itself names, not only
+  against its own program. "A new page holds zeros" is true for memory that a
+  program asks for, and false for the copy that a new process gets.
+- **One run tells one story.** The status of a run, its error message and the
+  result of the check describe the same run. When the words of one of them
+  change, check the others for the same case.
+- **Break the older lessons too.** A change to the runtime or to the checks
+  reruns the break reports of every lesson and compares them with the committed
+  ones. A report that stays the same shows only the cases that its breaks try,
+  so add breaks for what the change does to the older lessons.
+
 ### Repeating a lesson
 
 The owner asked for this on 2026-12-22. Without it, a learner who wanted to
@@ -1395,6 +1428,16 @@ functional test from demonstrated learning effectiveness.
 
 Keep one canonical generic standard in this repository. A course's own
 review instructions should link here and add its domain-specific guidance.
+
+### Before a review
+
+- **Read the approved plan first.** Before writing a chapter, read the plan
+  that the owner approved for it, and give each of its lessons a place in the
+  new chapter. Ask the owner before departing from it. The xv6 course once
+  wrote a chapter from a one-line summary and had to write it again.
+- **Review your own work first.** Before asking for an independent review, go
+  through [Checks and hints that stay true](#checks-and-hints-that-stay-true)
+  yourself. After fixes, the reviewer looks again, until it approves.
 
 ### Automate the owner's steps
 
