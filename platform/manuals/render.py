@@ -72,6 +72,8 @@ BUILTIN_LICENCES = {
                                "file": "Linux-man-pages-1-para.txt", "header_marker": "VERBATIM_ONE_PARA"},
     "Linux-man-pages-copyleft": {"name": "Linux man-pages copyleft licence",
                                  "file": "Linux-man-pages-copyleft.txt",
+                                 "adaptation": "This HTML version is a processed version of the page. It is distributed with "
+                                               "its source, under the same permission notice as the original.",
                                  "from": "src:manpages:LICENSES/Linux-man-pages-copyleft.txt"},
     "BSD-4-Clause-UC": {"name": "BSD 4-Clause \"Original\" licence (University of California)",
                         "file": "BSD-4-Clause-UC.txt", "from": "src:manpages:LICENSES/BSD-4-Clause-UC.txt"},
@@ -651,6 +653,8 @@ def licence_paragraphs(page, e):
              f'(SPDX: <code>{e(spdx)}</code>), as stated in {e(lic["read_from"])}.'
              + (f' Licence URL: <a href="{lic["url"]}">{lic["url"]}</a>.' if lic.get("url") else "")
              + "</p>"]
+    if licence_entry(page).get("adaptation"):
+        parts.append(f"<p>{e(licence_entry(page)['adaptation'])}</p>")
     return parts
 
 
@@ -704,7 +708,7 @@ def inline_licence(page, e):
     return ["<p>The licence, reproduced verbatim:</p>", f'<pre class="notice-licence">{e(text.rstrip())}</pre>']
 
 
-def git_notice(page, kind_words, header, extra_changes, used, what_added):
+def git_notice(page, kind_words, header, extra_changes, used, what_added, tool=None):
     """The notice for a page from a Git repository: a document or a source file."""
     lic = page["licence"]
     e = html.escape
@@ -739,9 +743,9 @@ def git_notice(page, kind_words, header, extra_changes, used, what_added):
     url, shown = git_online(repo, page["path"])
     parts.append("<p>Source of this page, unmodified: " + "; ".join(links) + f" (from {e(git_url(repo))} at commit "
                  f'<code>{commit}</code>). Online: <a href="{url}">{e(shown)}</a>.</p>')
-    mod = f"Converted from the original {kind_words} to HTML on {DATE}: {what_added} added; text unchanged."
+    mod = f"Converted from the original {kind_words} to HTML{' with ' + tool if tool else ''} on {DATE}: {what_added} added; text unchanged."
     if page.get("taken"):
-        mod += f" Taken: {page['taken']}. The rest of the work is not included."
+        mod += f" Taken: {page['taken'].rstrip('.')}."
     parts.append(f'<p class="notice-modified">{e(mod)}{course_line()}</p>')
     if extra_changes:
         parts.append("<p>Rendering notes (formatting only; no text was removed):</p><ul class=\"notice-changes\">"
@@ -1053,9 +1057,11 @@ def finish_document(p, targets, doc_anchor_pages):
     if text_of(frag) != p["_raw_text"]:
         die(p["id"] + ": post-processing changed the text")
     res = p["_res"]
-    extra = [f"asciidoctor: {w}" for w in res["warnings"]] + unsupported_adoc(p["_text"]) + notes
+    counts = collections.Counter(res["warnings"])
+    extra = [f"asciidoctor: {w}" + (f" ({n} times)" if n > 1 else "") for w, n in counts.items()]
+    extra += unsupported_adoc(p["_text"]) + notes
     used_rel = [copy_git_source(p["repository"], f) for f in p["_used"]]
-    notice = git_notice(p, f"AsciiDoc document with Asciidoctor {res['version']}", "", extra, p["_used"], "anchors and links")
+    notice = git_notice(p, "AsciiDoc document", "", extra, p["_used"], "anchors and links", f"Asciidoctor {res['version']}")
     open(os.path.join(O, "pages", p["id"] + ".html"), "w").write(
         f'<article class="man-page doc-page" data-page="{p["id"]}" lang="en">\n{frag}\n{notice}\n</article>\n')
     return git_entry(p, "document", p["title"], used_rel, links, p["_anchors"]), frag

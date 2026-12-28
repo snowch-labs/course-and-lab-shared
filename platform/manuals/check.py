@@ -35,7 +35,7 @@ import subprocess
 import sys
 
 LIMITS = {"page": 400_000, "pages_total": 3_000_000, "search": 400_000, "index": 300_000}
-NOTE_RE = re.compile(r"Converted from the original .+? to HTML on \d{4}-\d{2}-\d{2}: [^.]*? added; text unchanged\.")
+NOTE_RE = re.compile(r"Converted from the original .+? to HTML(?: with [^:]+?)? on \d{4}-\d{2}-\d{2}: [^.]*? added; text unchanged\.")
 TOOL = os.path.dirname(os.path.abspath(__file__))
 
 

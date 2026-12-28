@@ -87,3 +87,8 @@ Different kinds of reference carry different terms:
 
 A shared manual reader, if one is built, must keep these rules for every course
 that uses it.
+Shared's [manual-set tool](../platform/manuals/README.md) builds a set from a
+course's list of pages and pinned inputs: Debian manual pages, chapters of project
+manuals and source files. Its check fails on a missing notice, licence text,
+committed source or list entry, and on a source page whose code differs from its
+pinned file.

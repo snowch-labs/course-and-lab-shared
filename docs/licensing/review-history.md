@@ -3118,3 +3118,36 @@ No runtime file, source file, notice or licence changes.
   and its programs are the pinned ones. This is technical evidence, not a legal
   opinion.
 - **Pending:** the owner's decision, by the merge.
+
+## 2026-12-28 · A shared tool for the manual sets courses ship
+
+- **What:** `platform/manuals/`, Network Lab's manual-set build made general, so
+  that C Foundry, the RISC-V lab and others can ship reference material under rules
+  LC-4 to LC-10. A course keeps its `pages.json` and `packages.lock` and calls the
+  tool. It handles Debian 12 manual pages, chapters of project manuals in AsciiDoc
+  from a pinned Git commit (converted with Debian's Asciidoctor 2.0.18, pinned by
+  version and SHA-256), and source files shown as code. Nothing is distributed by
+  this entry: no course's set is built or changed here.
+- **Inputs it adds:** the CC BY 4.0 and CC BY-SA 4.0 texts, from the npm package
+  `spdx-license-list` 6.12.0 (SPDX License List data, CC0; tarball SHA-256
+  `54cc8d13086187333ca1457c8edaa06d9a412144f076aa7f7c1b59c4f3b0a1ef`). The CC BY-SA
+  file has the same bytes as Network Lab's. The test fixtures were written for this
+  repository and are under its MIT licence.
+- **Checked:** Network Lab's set, rebuilt with the shared tool from its own pinned
+  inputs at network-lab `ec7d5b8`, is byte for byte the committed set (all 36 pages,
+  `index.json`, `search.json`, `licences/`, `source/`, `NOTICE.md`, `LICENCES.md`).
+  The shared check, which converts each committed source again, passes on that set.
+  A scratch build of write(2) from `manpages-dev` 6.03-2, the RISC-V assembly
+  manual and two xv6-riscv files ran end to end in Docker and passed the check; it
+  was not committed.
+- **Finding:** in Debian 12, most section 2 and 3 pages of the Linux man-pages
+  project carry only an SPDX line, not their licence text. The text is in the
+  `manpages` source package's `LICENSES/` directory, so the tool ships it from
+  there. libc pages are under several licences (`Linux-man-pages-copyleft`,
+  `GPL-2.0-or-later`, `BSD-4-Clause-UC` and others): each page's header must be read.
+- **Limits:** Asciidoctor runs without the projects' own extensions, so diagrams,
+  formulas and citations show as their source text, and each page's notes say so.
+  The text check compares the converter's output with the page after ids and links
+  are added; it trusts the converter. This is technical evidence, not a legal opinion.
+- **Pending:** each course's own page list and licence evidence, reviewed in its
+  repository, and the owner's decision by the merge.

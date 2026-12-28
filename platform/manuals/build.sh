@@ -7,6 +7,7 @@
 #   UPDATE_LOCK=1 build.sh <manuals dir>   re-pin packages.lock first (Debian versions, and the
 #                                          SHA-256 of files at the commits already pinned)
 #
+# A CA bundle at /root/.ccr/ca-bundle.crt (an HTTPS proxy's) is given to the container.
 # Needs Docker. Runs everything inside a debian:bookworm container (see stage.sh), on the
 # platform pages.json names (default linux/amd64). MANUALS_IMAGE overrides the image.
 set -eu
@@ -23,7 +24,7 @@ docker info >/dev/null 2>&1 || { echo "build.sh: Docker is not running" >&2; exi
 docker run --rm --platform "$PLATFORM" --network host \
   -e HTTPS_PROXY="${HTTPS_PROXY:-}" -e https_proxy="${HTTPS_PROXY:-}" -e http_proxy="${HTTPS_PROXY:-}" \
   -e UPDATE_LOCK="${UPDATE_LOCK:-0}" -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
-  $( [ -f /root/.ccr/ca-bundle.crt ] && echo "-v /root/.ccr/ca-bundle.crt:/etc/ssl/certs/ca-certificates.crt:ro" ) \
+  $( [ -f /root/.ccr/ca-bundle.crt ] && echo "-v /root/.ccr/ca-bundle.crt:/etc/manuals-ca.crt:ro" ) \
   -v "$TOOL":/t:ro -v "$COURSE":/m$RO -v "$WORK":/o "${MANUALS_IMAGE:-debian:bookworm}" sh /t/stage.sh
 python3 "$TOOL/check.py" "$WORK" --course "$COURSE"
 [ -n "$OUT" ] && exit 0

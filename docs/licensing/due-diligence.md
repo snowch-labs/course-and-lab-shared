@@ -15,6 +15,7 @@ does not cover downstream deployments.
 | How were kernel and JIT changes tested? | [Private emulator rebuild and obligations](review-history.md#2026-12-17--private-kernel-timing-and-page-compilation-study) |
 | Where should source be offered? | [Licence provisions, distribution examples and tests](source-distribution.md) |
 | What happens if we make a mistake? | [Enforcement and reinstatement](enforcement.md) |
+| How does a course ship manual pages and project manuals? | [Rules for reference material](../licensing-checklist.md#reference-material-shipped-with-a-course) · [Shared manual-set tool](../../platform/manuals/README.md) |
 | Who still needs to decide what? | [Decisions and open risks](decisions.md) |
 
 ## Verified technical findings

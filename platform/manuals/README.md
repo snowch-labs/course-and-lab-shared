@@ -195,7 +195,8 @@ Built in, by SPDX id. A course adds others in `licences`:
 | `BSD-4-Clause-Shortened` | `BSD-4-Clause-Shortened-<source package>.txt` | The page's whole header |
 | `MIT`, `BSD-3-Clause`, anything else | the page's `licence.file` | Required: the project's own file, through `licence_files` |
 
-A licence entry is `{"name", "file", "from", "header_marker", "title", "per_page", "share_alike", "url"}`:
+A licence entry is `{"name", "file", "from", "header_marker", "title", "per_page", "share_alike", "adaptation", "url"}`:
+`adaptation` is a sentence the notice adds about the HTML version's terms;
 `file` may contain `{source}` or `{id}`; `header_marker` takes one text from the
 pages' headers (`title` heads the file); `"per_page": "header"` takes each page's
 whole header.
@@ -245,7 +246,7 @@ and the notice block links to `../licences/` and `../source/`. Pages have no
 The notice block always ends the article. It holds the copyright and authors, the
 licence linked to its text, the package or repository and exact version, links to
 the unmodified source and to the same file online, and a dated note:
-"Converted from the original … to HTML on YYYY-MM-DD: … added; text unchanged."
+"Converted from the original … to HTML [with <converter and version>] on YYYY-MM-DD: … added; text unchanged."
 naming the course that converted it. A `document` adds what was taken and the
 attribution its licence asks for.
 

@@ -4,7 +4,13 @@
 set -eu
 T=/t; M=/m; O=/o; W=$O/work; C=$O/cache
 export DEBIAN_FRONTEND=noninteractive MANUALS=$M MANUALS_OUT=$O
-if [ ! -s /etc/ssl/certs/ca-certificates.crt ]; then
+if [ -s /etc/manuals-ca.crt ]; then
+  # build.sh gave a CA bundle (an HTTPS proxy's). Keep it where apt and git read it, and where
+  # update-ca-certificates finds it again if a package installs ca-certificates.
+  mkdir -p /etc/ssl/certs /usr/local/share/ca-certificates
+  cp /etc/manuals-ca.crt /etc/ssl/certs/ca-certificates.crt
+  cp /etc/manuals-ca.crt /usr/local/share/ca-certificates/manuals-proxy.crt
+else
   # No CA bundle mounted (build.sh mounts the proxy's): install Debian's over plain HTTP first.
   # apt checks every index against the archive's signed Release file either way.
   apt-get update -qq && apt-get install -y -qq --no-install-recommends ca-certificates >/dev/null
