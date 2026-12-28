@@ -3126,7 +3126,10 @@ No runtime file, source file, notice or licence changes.
   LC-4 to LC-10. A course keeps its `pages.json` and `packages.lock` and calls the
   tool. It handles Debian 12 manual pages, chapters of project manuals in AsciiDoc
   from a pinned Git commit (converted with Debian's Asciidoctor 2.0.18, pinned by
-  version and SHA-256), and source files shown as code. Nothing is distributed by
+  version and SHA-256), and source files shown as code. Pages of Sphinx projects (for
+  the GPU Python lab: Numba, NumPy and Python documentation) are built with Sphinx,
+  every Python package of the build pinned by SHA-256; the module files that autodoc
+  reads docstrings from are committed and must match the pinned commit. Nothing is distributed by
   this entry: no course's set is built or changed here.
 - **Inputs it adds:** the CC BY 4.0 and CC BY-SA 4.0 texts, from the npm package
   `spdx-license-list` 6.12.0 (SPDX License List data, CC0; tarball SHA-256
@@ -3139,7 +3142,8 @@ No runtime file, source file, notice or licence changes.
   The shared check, which converts each committed source again, passes on that set.
   A scratch build of write(2) from `manpages-dev` 6.03-2, the RISC-V assembly
   manual and two xv6-riscv files ran end to end in Docker and passed the check; it
-  was not committed.
+  was not committed. A scratch build of the Sphinx fixture, with `UPDATE_LOCK=1`
+  pinning Sphinx 7.4.7 and its 21 dependencies, also ran end to end.
 - **Finding:** in Debian 12, most section 2 and 3 pages of the Linux man-pages
   project carry only an SPDX line, not their licence text. The text is in the
   `manpages` source package's `LICENSES/` directory, so the tool ships it from

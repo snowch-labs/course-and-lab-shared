@@ -110,7 +110,7 @@ def read_lock(text):
         if len(parts) != 4:
             die(f"packages.lock line {n}: four fields expected")
         kind, pkg, ver, sha = parts
-        if kind not in ("bin", "src", "tool", "git", "file"):
+        if kind not in ("bin", "src", "tool", "git", "file", "pip"):
             die(f"packages.lock line {n}: unknown kind {kind}")
         if kind == "git" and not re.match(r"^[0-9a-f]{40}$", ver):
             die(f"packages.lock line {n}: a git line needs the full 40-character commit")
@@ -435,7 +435,8 @@ def doc_ids(frag):
             label = text_of(m.group("hc"))
             if not label:
                 return m.group(0)
-            have = re.search(r'\sid="([^"]+)"', m.group("ha"))
+            have = re.search(r'\sid="([^"]+)"', m.group("ha")) or re.search(
+                r'<section id="([^"]+)">(?:\s|<span id="[^"]*"></span>)*$', frag[:m.start()])
             if have:
                 A.list.append({"id": have.group(1), "label": label if len(label) <= 80 else label[:79] + "…", "kind": "section"})
                 current[0] = have.group(1)
@@ -444,7 +445,11 @@ def doc_ids(frag):
             current[0] = aid
             return f'<{m.group("ht")}{m.group("ha")} id="{aid}">{m.group("hc")}</{m.group("ht")}>'
         label = text_of(m.group("dc"))
-        if not label or ' id="' in m.group("da"):
+        if not label:
+            return m.group(0)
+        have = re.search(r'\sid="([^"]+)"', m.group("da"))
+        if have:
+            A.list.append({"id": have.group(1), "label": label if len(label) <= 80 else label[:79] + "…", "kind": "term"})
             return m.group(0)
         tok = option_token(label) or slug(label)
         aid = A.add(tok, label, "term", current[0])
@@ -983,8 +988,12 @@ def unsupported_adoc(text):
 
 
 def render_document(p, targets):
-    if p.get("format", "asciidoc") == "rst":
+    if p.get("format", "asciidoc") == "rst" and not p.get("repository"):
         return render_rst_debian(p, targets)
+    if p.get("converter") == "sphinx":
+        return render_sphinx(p, targets)
+    if p.get("converter", "asciidoctor") != "asciidoctor":
+        die(f"{p['id']}: unknown converter {p['converter']}")
     if p.get("format") not in (None, "asciidoc"):
         die(f"{p['id']}: unknown format {p['format']}")
     repo = p["repository"]
@@ -1065,6 +1074,179 @@ def finish_document(p, targets, doc_anchor_pages):
     open(os.path.join(O, "pages", p["id"] + ".html"), "w").write(
         f'<article class="man-page doc-page" data-page="{p["id"]}" lang="en">\n{frag}\n{notice}\n</article>\n')
     return git_entry(p, "document", p["title"], used_rel, links, p["_anchors"]), frag
+
+
+
+# ---------------------------------------------------------------- Sphinx
+
+SPHINX_RUNS = {}
+
+
+def sphinx_cfg(repo):
+    c = CFG.get("sphinx", {}).get(repo)
+    if not c or not c.get("docs_dir"):
+        die(f"repository {repo} has Sphinx pages but no sphinx.{repo}.docs_dir in pages.json")
+    return c
+
+
+def sphinx_python(repo):
+    return os.environ.get("MANUALS_SPHINX_PYTHON") or os.path.join(W, "venv", repo, "bin", "python")
+
+
+def sphinx_pages(repo):
+    return [p for p in normalise_pages() if p["kind"] == "document" and p.get("converter") == "sphinx"
+            and p["repository"] == repo]
+
+
+def sphinx_run(repo):
+    """Build every listed page of one Sphinx project, once."""
+    if repo in SPHINX_RUNS:
+        return SPHINX_RUNS[repo]
+    c = sphinx_cfg(repo)
+    root = git_dir(repo)
+    for p in sphinx_pages(repo):
+        git_read(repo, p["path"])
+    git_read(repo, os.path.join(c["docs_dir"], "conf.py"))
+    work = os.path.join(W, "sphinx", repo)
+    shutil.rmtree(work, ignore_errors=True)
+    args = {"srcdir": os.path.join(root, c["docs_dir"]), "outdir": os.path.join(work, "html"),
+            "doctreedir": os.path.join(work, "doctrees"),
+            "docs": [os.path.join(root, p["path"]) for p in sphinx_pages(repo)],
+            "overrides": c.get("overrides", {}),
+            "python_path": [os.path.join(root, d) for d in c.get("python_path", [])]}
+    r = subprocess.run([sphinx_python(repo), os.path.join(TOOL, "sphinx_build.py")], input=json.dumps(args).encode(),
+                       capture_output=True, cwd=args["srcdir"])
+    if r.returncode:
+        die(f"{repo}: sphinx failed: {r.stderr.decode()[-800:]}")
+    res = json.loads(r.stdout.decode())
+    pin = LOCK.get(("pip", f"{repo}/sphinx"))
+    if not UPDATING and not os.environ.get("MANUALS_UNPINNED_TOOLS"):
+        if not pin:
+            die(f"{repo}: Sphinx pages need a pinned Sphinx: add pip {repo}/... lines to packages.lock (UPDATE_LOCK=1 does)")
+        if pin[0] != res["version"]:
+            die(f"{repo}: Sphinx {res['version']} ran, but packages.lock pins {pin[0]}")
+    SPHINX_RUNS[repo] = res
+    return res
+
+
+def sphinx_body(page_html):
+    """The page's body in Sphinx's basic theme: <div class="body" role="main">…</div>."""
+    mark = '<div class="body" role="main">'
+    start = page_html.index(mark) + len(mark)
+    depth, i = 1, start
+    for m in re.finditer(r"<div\b|</div>", page_html[start:]):
+        depth += 1 if m.group(0) == "<div" else -1
+        if depth == 0:
+            i = start + m.start()
+            break
+    body = page_html[start:i].strip()
+    return re.sub(r'\s*<div class="clearer"></div>$', "", body)
+
+
+def repo_path_for(repo, path):
+    """A file Sphinx read, as a path in the repository: a file of the checkout, or a module of
+    an installed package whose bytes are the same as the repository's file (autodoc)."""
+    root = os.path.realpath(git_dir(repo))
+    real = os.path.realpath(path)
+    if real.startswith(root + os.sep):
+        return os.path.relpath(real, root)
+    m = re.search(r"[/\\]site-packages[/\\](.+)$", path)
+    if m:
+        rel = os.path.normpath(os.path.join(sphinx_cfg(repo).get("package_root", ""), m.group(1)))
+        cand = os.path.join(git_dir(repo), rel)
+        if os.path.isfile(cand) and open(cand, "rb").read() == open(path, "rb").read():
+            return rel
+        die(f"{repo}: autodoc read {m.group(1)} from the installed package, and it is not the same file as "
+            f"{rel} at the pinned commit. Pin the package version that matches the commit.")
+    die(f"{repo}: a page was made from {path}, which is not in the repository")
+
+
+def sphinx_link_target(repo, docname, href):
+    """(docname, fragment) of an internal link from docname, or None."""
+    target, _, frag = href.partition("#")
+    if not target:
+        return docname, frag
+    if not target.endswith(".html"):
+        return None
+    full = os.path.normpath(os.path.join(os.path.dirname(docname), target))[:-5]
+    return full.replace(os.sep, "/"), frag
+
+
+def render_sphinx(p, targets):
+    repo = p["repository"]
+    c = sphinx_cfg(repo)
+    text = git_read(repo, p["path"])
+    check_evidence(p, text)
+    for f in ("title", "taken", "attribution"):
+        if not p.get(f):
+            die(f"{p['id']}: a document needs {f}")
+    res = sphinx_run(repo)
+    doc = res["docs"][os.path.join(git_dir(repo), p["path"])]
+    docname = doc["docname"]
+    body = sphinx_body(doc["html"])
+    # The "¶" links Sphinx adds after each heading are its own, not the document's.
+    body = re.sub(r'<a class="headerlink" href="[^"]*"[^>]*>.*?</a>', "", body, flags=re.S)
+    raw_text = text_of(body)
+    by_doc = {}
+    for q in sphinx_pages(repo):
+        by_doc[res["docs"][os.path.join(git_dir(repo), q["path"])]["docname"]] = q["id"]
+    notes, unlinked, links = [], [0], set()
+
+    def link(m):
+        href = html.unescape(m.group(2))
+        if re.match(r"^(https?:|mailto:|#)", href):
+            return m.group(0)
+        t = sphinx_link_target(repo, docname, href)
+        if t and t[0] == docname:
+            return f'{m.group(1)}#{t[1]}"{m.group(3)}{m.group(4)}</a>' if t[1] else m.group(4)
+        if t and t[0] in by_doc:
+            links.add(by_doc[t[0]])
+            return f'{m.group(1)}{by_doc[t[0]]}.html{"#" + t[1] if t[1] else ""}"{m.group(3)}{m.group(4)}</a>'
+        unlinked[0] += 1
+        return m.group(4)
+    body = re.sub(r'(<a\b[^>]*?\shref=")([^"]*)"([^>]*>)(.*?)</a>', link, body, flags=re.S)
+    if unlinked[0]:
+        notes.append(f"{unlinked[0]} link(s) to pages of the manual that are not in this set are shown as text, without a link")
+    used = [p["path"]]
+    for dep in doc["deps"]:
+        rel = repo_path_for(repo, dep)
+        git_read(repo, rel)
+        if rel not in used:
+            used.append(rel)
+    dropped = [0]
+
+    def img(m):
+        name = os.path.basename(html.unescape(m.group(2)))
+        src = res["images"].get(name)
+        if not src:
+            dropped[0] += 1
+            return ""
+        rel = repo_path_for(repo, src)
+        git_read(repo, rel, binary=True)
+        if rel not in used:
+            used.append(rel)
+        return f'{m.group(1)}../source/{git_source_dir(repo)}/{html.escape(rel)}"{m.group(3)}'
+    body = re.sub(r'(<img\b[^>]*?\ssrc=")([^"]+)"([^>]*>)', img, body)
+    if dropped[0]:
+        notes.append(f"{dropped[0]} image(s) that the build generated (not files in the repository) are not included")
+    frag, anchors = doc_ids(body)
+    frag, xlinks = link_xrefs(frag, targets, p["id"])
+    links |= set(xlinks)
+    frag = nested_wrap(frag)
+    if " style=" in frag:
+        frag = re.sub(r'\sstyle="[^"]*"', "", frag)
+        notes.append("inline style attributes were removed; the reader styles the page")
+    frag = re.sub(r"<script\b.*?</script>", "", frag, flags=re.S)
+    if text_of(frag) != raw_text:
+        die(p["id"] + ": post-processing changed the text")
+    counts = collections.Counter(w.replace(git_dir(repo) + "/", "") for w in res["warnings"])
+    extra = [f"sphinx: {w}" + (f" ({n} times)" if n > 1 else "") for w, n in counts.items()] + notes
+    used_rel = [copy_git_source(repo, f) for f in used]
+    kind_words = {".md": "Markdown document", ".ipynb": "notebook"}.get(os.path.splitext(p["path"])[1], "reStructuredText document")
+    notice = git_notice(p, kind_words, "", extra, used, "anchors and links", f"Sphinx {res['version']}")
+    open(os.path.join(O, "pages", p["id"] + ".html"), "w").write(
+        f'<article class="man-page doc-page" data-page="{p["id"]}" lang="en">\n{frag}\n{notice}\n</article>\n')
+    return git_entry(p, "document", p["title"], used_rel, sorted(links), anchors), frag
 
 
 C_KEYWORDS = {"if", "for", "while", "switch", "return", "sizeof", "else", "do"}
@@ -1330,6 +1512,8 @@ def git_files_read():
             for where, _ in p["licence"].get("evidence", []):
                 if where != "page":
                     out.add(f"{r}/{where.split(':', 1)[1] if where.startswith('upstream:') else where}")
+    for repo in sphinx_repositories():
+        out.add(f"{repo}/{os.path.join(sphinx_cfg(repo)['docs_dir'], 'conf.py')}")
     for spec in CFG.get("licence_files", {}).values():
         if spec.startswith("git:"):
             _, repo, path = spec.split(":", 2)
@@ -1345,8 +1529,16 @@ def partial_sources():
     return CFG.get("partial_sources", ["linux"])
 
 
+def is_asciidoc(p):
+    return p["kind"] == "document" and p.get("repository") and p.get("converter", "asciidoctor") == "asciidoctor"
+
+
 def needs_asciidoctor():
-    return any(p["kind"] == "document" and p.get("format", "asciidoc") == "asciidoc" for p in normalise_pages())
+    return any(is_asciidoc(p) for p in normalise_pages())
+
+
+def sphinx_repositories():
+    return sorted({p["repository"] for p in normalise_pages() if p["kind"] == "document" and p.get("converter") == "sphinx"})
 
 
 def apt(*args):
@@ -1420,7 +1612,42 @@ def update_lock_debian():
         v = candidate(t)
         lines.append(f"tool {t} {v} {deb_sha(t, v)}")
     lines += [f"git {pk} {v} {s}" for (kd, pk), (v, s) in LOCK.items() if kd == "git"]
+    lines += [f"pip {pk} {v} {s}" for (kd, pk), (v, s) in LOCK.items() if kd == "pip"]
     lines += [f"file {pk} {v} {s}" for (kd, pk), (v, s) in sorted(LOCK.items()) if kd == "file"]
+    write_lock(lines)
+
+
+def pip_name(name):
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def pip_requirements(repo):
+    out = []
+    for (kd, pk), (v, s) in sorted(LOCK.items()):
+        if kd == "pip" and pk.startswith(repo + "/"):
+            out.append(f"{pk.split('/', 1)[1]}=={v} --hash=sha256:{s}")
+    if not out:
+        die(f"{repo}: no pip lines in packages.lock: run UPDATE_LOCK=1 with sphinx.{repo}.requirements set")
+    return out
+
+
+def update_lock_pip():
+    """Pin every Python package each Sphinx project's build needs: its requirements in
+    pages.json and everything they depend on, one file each, with its SHA-256."""
+    lines = [f"{kd} {pk} {v} {s}" for (kd, pk), (v, s) in LOCK.items() if kd != "pip"]
+    venv = os.path.join(W, "venv-download")
+    if not os.path.exists(venv):
+        subprocess.run([sys.executable, "-m", "venv", venv], check=True)
+    for repo in sphinx_repositories():
+        reqs = sphinx_cfg(repo).get("requirements") or die(f"sphinx.{repo}.requirements is empty")
+        d = os.path.join(W, "pip-download", repo)
+        shutil.rmtree(d, ignore_errors=True)
+        subprocess.run([os.path.join(venv, "bin", "pip"), "download", "-q", "--dest", d, *reqs], check=True)
+        for f in sorted(os.listdir(d)):
+            m = re.match(r"^(.+?)-(\d[^-]*?)(?:-.*\.whl|\.tar\.gz|\.zip)$", f)
+            if not m:
+                die(f"cannot read the name and version of {f}")
+            lines.append(f"pip {repo}/{pip_name(m.group(1))} {m.group(2)} {sha256(os.path.join(d, f))}")
     write_lock(lines)
 
 
@@ -1435,14 +1662,22 @@ def update_lock_git():
     UPDATING = True
     want = set(git_files_read())
     for p in normalise_pages():
-        if p["kind"] == "document" and p.get("format", "asciidoc") == "asciidoc":
+        if is_asciidoc(p):
             res = asciidoctor(p)
             for inc in res["includes"]:
                 want.add(f"{p['repository']}/{inc}")
             for src in re.findall(r'<img\b[^>]*?\ssrc="([^"]+)"', res["html"]):
                 rel = os.path.normpath(os.path.join(p.get("images_base") or os.path.dirname(p["path"]), html.unescape(src)))
                 want.add(f"{p['repository']}/{rel}")
-    lines = [f"{kd} {pk} {v} {s}" for (kd, pk), (v, s) in LOCK.items() if kd != "file"]
+    for repo in sphinx_repositories():
+        res = sphinx_run(repo)
+        for doc in res["docs"].values():
+            for dep in doc["deps"]:
+                want.add(f"{repo}/{repo_path_for(repo, dep)}")
+            for name, src in res["images"].items():
+                if "_images/" + name in doc["html"]:
+                    want.add(f"{repo}/{repo_path_for(repo, src)}")
+        lines = [f"{kd} {pk} {v} {s}" for (kd, pk), (v, s) in LOCK.items() if kd != "file"]
     for f in sorted(want):
         repo, path = f.split("/", 1)
         data = open(os.path.join(git_dir(repo), path), "rb").read()
@@ -1465,6 +1700,12 @@ if __name__ == "__main__":
         print("\n".join(partial_sources()))
     elif cmd == "needs-asciidoctor":
         sys.exit(0 if needs_asciidoctor() else 1)
+    elif cmd == "sphinx-repositories":
+        print("\n".join(sphinx_repositories()))
+    elif cmd == "pip-requirements":
+        print("\n".join(pip_requirements(sys.argv[2])))
+    elif cmd == "update-lock-pip":
+        update_lock_pip()
     elif cmd == "update-lock-debian":
         update_lock_debian()
     elif cmd == "update-lock-git":

@@ -14,7 +14,7 @@ A set can hold three kinds of document:
 | Kind | What it is | Pinned by | Converted with |
 | --- | --- | --- | --- |
 | `man` (default) | A Debian 12 manual page | `bin` and `src` lines: package version and SHA-256 | mandoc |
-| `document` | A chapter or section of a project's manual, in AsciiDoc from a Git repository, or reStructuredText from a Debian source package | `git` and `file` lines: commit and the SHA-256 of each file used | Asciidoctor (pinned Debian package), or docutils |
+| `document` | A chapter or section of a project's manual: AsciiDoc or a Sphinx project from a Git repository, or reStructuredText from a Debian source package | `git` and `file` lines: commit and the SHA-256 of each file used; `pip` lines for Sphinx | Asciidoctor (pinned Debian package), Sphinx (pinned Python packages), or docutils |
 | `source` | A source file, shown as code with an anchor on every line | `git` and `file` lines | Nothing: it is escaped, line by line |
 
 ## How a course uses it
@@ -65,10 +65,12 @@ One pin per line, four fields, `#` for comments:
 | `src <package> <version> <sha256>` | A Debian source package and the SHA-256 of its `.dsc` | The `.dsc`; apt checks the rest against the signed index |
 | `tool <package> <version> <sha256>` | A converter installed in the container: `ruby-asciidoctor` (required for AsciiDoc), `mandoc`, `python3-docutils` | Installed at exactly that version; the `.deb`'s SHA-256. Asciidoctor's own version must match |
 | `git <name> <commit> <url>` | A Git repository at a full 40-character commit | The fetched commit id |
+| `pip <name>/<package> <version> <sha256>` | One Python package file (wheel or sdist) of a Sphinx project's build environment, for repository `<name>` | pip installs exactly these files, `--no-deps --require-hashes`; Sphinx's own version must match |
 | `file <name>/<path> <commit> <sha256>` | One file used from that repository | Its SHA-256 at that commit |
 
 `UPDATE_LOCK=1` rewrites `bin`, `src` and `tool` lines to the archive's current
-versions, and `file` lines for the `git` commits already in the lock. It never
+versions, `pip` lines from each Sphinx project's `requirements` (with everything they
+depend on), and `file` lines for the `git` commits already in the lock. It never
 changes a commit: choose the commit by hand and review what changed. Never
 refresh a hash to make a check pass.
 
@@ -87,6 +89,7 @@ Top level:
 | `licences` | no | `{SPDX id: {...}}`, added to the [built-in licences](#licences) or replacing one |
 | `licence_files` | no | `{file name: from}`: more files to copy into `licences/` |
 | `repositories` | for `git` | `{name: {"title", "version"}}`: the project's name and the version label to show, such as a release tag |
+| `sphinx` | for Sphinx pages | `{name: {"docs_dir", "requirements", "overrides", "python_path", "package_root"}}`, one per repository: see [Sphinx](#sphinx) |
 | `guest_packages` | no | A `packages.txt` of the course's guest, relative to `manuals/`. Every page with `command` and without `not_in_guest` must come from the guest's version |
 | `limits` | no | Size limits in bytes: `page`, `pages_total`, `search`, `index` |
 | `notice_md`, `licences_md` | no | Course wording for `NOTICE.md` and `LICENCES.md`: `{"intro", "footer"}` and `{"requirements"}`. `{converted_on}` is replaced by the date |
@@ -166,6 +169,53 @@ and citations show as their source text, and the page's rendering notes say so.
 A cross-reference to a part of the work that is not in the set becomes plain text.
 A `document` from a Debian source package has `source`, `binary` and `path` in
 place of `repository` and `path`, and `"format": "rst"`.
+
+### Sphinx
+
+A `document` with `"converter": "sphinx"` is one page of a Sphinx project, such as
+Numba's, NumPy's or Python's documentation (`"converter": "asciidoctor"` is the
+default for a document from Git). Its `path` is the page's source file (`.rst`, or
+`.md` or `.ipynb` when the project's extensions read them), under the project's
+`docs_dir`:
+
+```json
+{"kind": "document", "converter": "sphinx", "id": "numba-cuda-kernels", "repository": "numba",
+ "path": "docs/source/cuda/kernels.rst", "title": "Writing CUDA kernels", "description": "…",
+ "taken": "the page \"Writing CUDA Kernels\", whole", "attribution": {"title": "Numba documentation", "copyright": "…"},
+ "licence": {…}, "copyright": {…}}
+```
+
+and the repository has an entry in the top-level `sphinx`:
+
+| Field | Meaning |
+| --- | --- |
+| `docs_dir` | The directory with `conf.py` |
+| `requirements` | What the build installs, as pip requirements: Sphinx, the theme and every extension `conf.py` loads, at exact versions (`sphinx==7.4.7`). `UPDATE_LOCK=1` pins them and their dependencies as `pip` lines |
+| `overrides` | `-D` settings for the build, for example `{"nbsphinx_execute": "never"}` so that no notebook runs |
+| `python_path` | Repository directories put on `sys.path` before `conf.py` runs |
+| `package_root` | Where an installed package's modules are in the repository (default the top) |
+
+The build runs once per repository, in a virtual environment with only the pinned
+files, on the container's Python (Debian 12: Python 3.11). It uses Sphinx's plain
+`basic` theme, so the page body is found the same way in every project, and writes
+only the listed pages; Sphinx still reads the whole project for its
+cross-references. Then, as for AsciiDoc: the heading links Sphinx adds (`¶`) are
+removed; links to listed pages point to them, and other links into the manual become
+plain text; images are shown from the committed source; and the page's text must
+not change after that. Every file a page was made from is committed and pinned: its
+source, the files it includes, the images it shows, and, for `autodoc`, the module
+files its docstrings came from. Autodoc imports the documented package, so its
+wheel goes in `requirements`. The build checks that each module file it read has
+the same bytes as the repository's file at the pinned commit, and stops if not: pin
+the package version that the commit is. An image that the build generates (a plot,
+a diagram) is left out and listed in the notes.
+
+What a project's build needs is the course's to find and pin. Numba's and NumPy's
+documentation import the package (autodoc and their own extensions), and may need
+`numpydoc`, `matplotlib` or `nbsphinx`; NumPy's also reads files that its own build
+generates. Python's documentation uses its own extensions in `Doc/tools/extensions`,
+which its `conf.py` puts on the path. A build that needs a program outside Python,
+such as Graphviz or LaTeX, needs it added to `stage.sh`.
 
 `source` page:
 
@@ -328,5 +378,7 @@ rebuilds a checkout of network-lab into a temporary folder and compares it.
 | `stage.sh` | Runs in the container: downloads and checks the pinned inputs, then `render.py` |
 | `render.py` | Converts the pages and writes the set |
 | `check.py` | Checks a built or committed set |
+| `adoc.rb` | Runs Asciidoctor for `render.py` and lists the files a chapter includes |
+| `sphinx_build.py` | Runs Sphinx for `render.py`, in the project's environment, and lists the files each page was made from |
 | `licence-texts/` | Licence texts the tool ships: CC BY 4.0 and CC BY-SA 4.0 |
 | `tests/` | Unit tests with small fixtures, and the Network Lab rebuild |

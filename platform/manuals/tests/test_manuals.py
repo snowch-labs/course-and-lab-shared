@@ -30,6 +30,7 @@ import render  # noqa: E402
 
 BOOK = "b" * 40
 PROJ = "c" * 40
+PYDOC = "d" * 40
 REQUIRE = os.environ.get("MANUALS_REQUIRE_TOOLS") == "1"
 
 
@@ -48,6 +49,16 @@ try:
 except ImportError:
     DOCUTILS = False
 TOOLS = bool(shutil.which("mandoc") and RUBY and DOCUTILS)
+
+
+def find_sphinx_python():
+    for py in [os.environ.get("MANUALS_SPHINX_PYTHON"), sys.executable]:
+        if py and subprocess.run([py, "-c", "import sphinx"], capture_output=True).returncode == 0:
+            return py
+    return None
+
+
+SPHINX_PY = find_sphinx_python()
 
 
 def needs_tools(test):
@@ -126,7 +137,7 @@ def make_inputs(tmp, pages=None, drop_file=None):
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             with open(os.path.join(FIX, "debian", binary, frm), "rb") as f, gzip.GzipFile(dst, "wb", mtime=0) as g:
                 g.write(f.read())
-    for repo in ("book", "proj"):
+    for repo in ("book", "proj", "pydoc"):
         shutil.copytree(os.path.join(FIX, "git", repo), os.path.join(w, "git", repo))
     lock = ["# test lock",
             "bin demo-tools 1.0-1 " + "1" * 64, "bin demo-docs 2.0-1 " + "2" * 64,
@@ -134,7 +145,11 @@ def make_inputs(tmp, pages=None, drop_file=None):
             f"git book {BOOK} https://github.com/example/book", f"git proj {PROJ} https://github.com/example/proj"]
     if RUBY:
         lock.append(f"tool ruby-asciidoctor {asciidoctor_version()}-1 " + "5" * 64)
-    for repo, commit in (("book", BOOK), ("proj", PROJ)):
+    lock.append(f"git pydoc {PYDOC} https://github.com/example/pydoc")
+    if SPHINX_PY:
+        v = subprocess.run([SPHINX_PY, "-c", "import sphinx; print(sphinx.__version__)"], capture_output=True).stdout.decode().strip()
+        lock.append(f"pip pydoc/sphinx {v} " + "6" * 64)
+    for repo, commit in (("book", BOOK), ("proj", PROJ), ("pydoc", PYDOC)):
         root = os.path.join(w, "git", repo)
         for dirpath, _, files in os.walk(root):
             for f in files:
@@ -481,6 +496,94 @@ class RenderStops(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err), self.assertRaises(SystemExit):
             render.main()
         self.assertIn("needs a pinned Asciidoctor", err.getvalue())
+
+
+SPHINX_PAGES = {
+    "converted_on": "2026-12-28",
+    "course": {"name": "Test", "url": "https://example.org/test-course"},
+    "licence_files": {"pydoc-LICENSE.txt": "git:pydoc:LICENSE"},
+    "sphinx": {"pydoc": {"docs_dir": "docs/source", "python_path": ["."], "requirements": ["sphinx"]}},
+    "pages": [
+        {"kind": "document", "converter": "sphinx", "id": "pydoc-start", "repository": "pydoc",
+         "path": "docs/source/guide/start.rst", "title": "Getting started", "description": "Start",
+         "taken": "the page \"Getting started\", whole",
+         "attribution": {"title": "Fixture Docs", "copyright": "Copyright 2026 Christopher Snow."},
+         "licence": {"spdx": "BSD-2-Clause", "read_from": "LICENSE", "file": "pydoc-LICENSE.txt",
+                     "evidence": [["LICENSE", "BSD 2-Clause License"]]},
+         "copyright": {"inline_licence": True}},
+        {"kind": "document", "converter": "sphinx", "id": "pydoc-api", "repository": "pydoc",
+         "path": "docs/source/api.rst", "title": "API", "description": "The API",
+         "taken": "the page \"API\", whole, with the docstring autodoc reads from fixpkg/__init__.py",
+         "attribution": {"title": "Fixture Docs", "copyright": "Copyright 2026 Christopher Snow."},
+         "licence": {"spdx": "BSD-2-Clause", "read_from": "LICENSE", "file": "pydoc-LICENSE.txt",
+                     "evidence": [["LICENSE", "BSD 2-Clause License"]]},
+         "copyright": {"inline_licence": True}},
+    ],
+}
+
+
+def needs_sphinx(test):
+    if SPHINX_PY or REQUIRE:
+        return test
+    return unittest.skip("Sphinx is needed (MANUALS_SPHINX_PYTHON; MANUALS_REQUIRE_TOOLS=1 fails instead)")(test)
+
+
+@needs_sphinx
+class SphinxDocument(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        os.environ["MANUALS_SPHINX_PYTHON"] = SPHINX_PY or "python3"
+        render.SPHINX_RUNS.clear()
+        cls.tmp = tempfile.mkdtemp()
+        cls.m, cls.o = render_set(cls.tmp, SPHINX_PAGES)
+        cls.index = json.load(open(os.path.join(cls.o, "index.json")))
+        cls.by_id = {p["id"]: p for p in cls.index["pages"]}
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp)
+        render.SPHINX_RUNS.clear()
+
+    def page(self, pid):
+        return open(os.path.join(self.o, "pages", pid + ".html"), encoding="utf-8").read()
+
+    def test_check_passes(self):
+        self.assertEqual(check.check(self.o, self.m)[0], [])
+
+    def test_page(self):
+        h = self.page("pydoc-start")
+        self.assertNotIn("¶", h)                                   # Sphinx's own heading links are gone
+        self.assertIn('href="pydoc-api.html#api"', h)              # a link to a page in the set
+        self.assertNotIn("index.html", h)                          # one to a page not in the set is text
+        self.assertIn("1 link(s) to pages of the manual that are not in this set", h)
+        self.assertIn('src="../source/pydoc-dddddddddddd/docs/source/_static/dot.svg"', h)
+        self.assertIn("An included note, from note.txt.", h)
+        self.assertRegex(h, r"to HTML with Sphinx [0-9.]+ on 2026-12-28: anchors and links added; text unchanged\.")
+        self.assertIn('<pre class="notice-licence">', h)
+        for f in ("docs/source/guide/start.rst", "docs/source/guide/note.txt", "docs/source/_static/dot.svg"):
+            self.assertTrue(os.path.exists(os.path.join(self.o, "source", "pydoc-dddddddddddd", f)), f)
+        ids = [a["id"] for a in self.by_id["pydoc-start"]["anchors"]]
+        self.assertEqual(ids[:2], ["getting-started", "options"])
+
+    def test_autodoc(self):
+        h = self.page("pydoc-api")
+        self.assertIn("Return a greeting for", h)
+        self.assertIn('href="pydoc-start.html#start"', h)
+        self.assertIn({"id": "fixpkg.greet", "label": "fixpkg.greet(name, times=1)", "kind": "term"},
+                      self.by_id["pydoc-api"]["anchors"])
+        self.assertIn("source/pydoc-dddddddddddd/fixpkg/__init__.py", self.by_id["pydoc-api"]["source_files"])
+        self.assertEqual(self.by_id["pydoc-api"]["links_to"], ["pydoc-start"])
+
+    def test_installed_module_must_match(self):
+        site = os.path.join(self.tmp, "venv", "lib", "site-packages", "fixpkg")
+        os.makedirs(site, exist_ok=True)
+        src = os.path.join(self.o, "work", "git", "pydoc", "fixpkg", "__init__.py")
+        shutil.copy(src, site)
+        self.assertEqual(render.repo_path_for("pydoc", os.path.join(site, "__init__.py")), "fixpkg/__init__.py")
+        with open(os.path.join(site, "__init__.py"), "a") as f:
+            f.write("# changed\n")
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            render.repo_path_for("pydoc", os.path.join(site, "__init__.py"))
 
 
 if __name__ == "__main__":

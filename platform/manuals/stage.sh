@@ -33,6 +33,7 @@ if ls ./*.deb >/dev/null 2>&1; then apt-get install -y -qq --no-install-recommen
 need="mandoc python3-docutils"
 python3 $T/render.py needs-asciidoctor >/dev/null && need="$need ruby-asciidoctor"
 [ -n "$(lock git)" ] && need="$need git"
+[ -n "$(python3 $T/render.py sphinx-repositories)" ] && need="$need python3-venv"
 for p in $need; do dpkg -s $p >/dev/null 2>&1 || apt-get install -y -qq --no-install-recommends $p >/dev/null; done
 
 if [ "${UPDATE_LOCK:-0}" = 1 ]; then
@@ -80,6 +81,17 @@ lock git | while read k name commit url; do
   git -C "$name" fetch -q --depth 1 "$url" "$commit"
   git -C "$name" -c advice.detachedHead=false checkout -q FETCH_HEAD
   [ "$(git -C "$name" rev-parse HEAD)" = "$commit" ] || { echo "$name: fetched $(git -C "$name" rev-parse HEAD), not $commit" >&2; exit 1; }
+done
+# Sphinx projects: one virtual environment each, with exactly the pinned files (pip checks each
+# SHA-256 and installs nothing else).
+export PIP_CERT=/etc/ssl/certs/ca-certificates.crt PIP_DISABLE_PIP_VERSION_CHECK=1
+if [ "${UPDATE_LOCK:-0}" = 1 ] && [ -n "$(python3 $T/render.py sphinx-repositories)" ]; then
+  python3 $T/render.py update-lock-pip
+fi
+for repo in $(python3 $T/render.py sphinx-repositories); do
+  python3 -m venv "$W/venv/$repo"
+  python3 $T/render.py pip-requirements "$repo" > "$W/venv/$repo.txt"
+  "$W/venv/$repo/bin/pip" install -q --no-deps --require-hashes -r "$W/venv/$repo.txt"
 done
 if [ "${UPDATE_LOCK:-0}" = 1 ]; then
   python3 $T/render.py update-lock-git
