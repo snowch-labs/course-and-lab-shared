@@ -3188,8 +3188,10 @@ No runtime file, source file, notice or licence changes.
   GFDL's invariant-section and cover-text rules. PSF-2.0 pages carry their licence and
   copyright line. Markup is read with an HTML parser, docutils reads no files,
   symbolic links cannot leave a repository, paths and URLs are validated, and the
-  image is pinned by digest. Network Lab's set still rebuilds byte for byte. No rule
-  in `conformance/rules.json` changed.
+  image is pinned by digest. Network Lab's set still rebuilds byte for byte, except
+  for `search.json`: C Foundry's adoption showed that search excerpts could end in a
+  scrap of markup. Network Lab's committed file has 984 of them, and the tool no longer
+  makes them. No rule in `conformance/rules.json` changed.
 - **Pages:** the checklist's new paragraph changes the published guide
   `licensing-checklist.html`; `pages/SITE.sha256` changes for that file only (checked by
   building the site and comparing every other digest).

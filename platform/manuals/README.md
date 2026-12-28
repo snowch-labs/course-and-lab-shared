@@ -475,13 +475,17 @@ again and compares the text, when mandoc or Asciidoctor is installed.
 
 ## Network Lab
 
-Network Lab's set rebuilds byte for byte with this tool. Its `pages.json` needs
+Network Lab's set rebuilds with this tool. Its `pages.json` needs
 these fields added, which hold its own wording; nothing else changes:
 `platform`, `course`, `licences` (for `BSD-3-Clause` and `BSD-3-Clause-LBNL`),
 `licence_files`, `guest_packages`, `notice_md`, `licences_md`, and the kernel
 document's `description`. [`tests/network-lab.json`](tests/network-lab.json)
 has them, and [`tests/network_lab_rebuild.sh`](tests/network_lab_rebuild.sh)
-rebuilds a checkout of network-lab into a temporary folder and compares it.
+rebuilds a checkout of network-lab into a temporary folder and compares it. Every
+file is the same, byte for byte, except `search.json`: Network Lab's own build ended
+984 excerpts in a scrap of markup (such as `<h1 class="Sh"`), which this tool does
+not. The script checks that each changed excerpt is the committed one without its
+scrap, and that nothing else in `search.json` differs.
 
 ## Files here
 
