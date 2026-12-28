@@ -3119,6 +3119,23 @@ No runtime file, source file, notice or licence changes.
   opinion.
 - **Pending:** the owner's decision, by the merge.
 
+## 2026-12-28 · A start while the learner reads
+
+- **What:** the shared environment design now lets a course start the environment
+  without being asked ("Start while the learner reads", rule SE-32). No release,
+  notice, source file or hosting changes.
+- **Licensing:** such a start comes only after the learner has closed the
+  first-start introduction, which carries both warnings and the source links. It
+  downloads nothing new for a slow runtime: it reads files that an earlier start
+  kept for the same version, which contract decision 46 allows without a question
+  ("No extra download, so no consent needed"). Every page keeps its Source and
+  licences block, as before.
+- **Checked:** in C Foundry, against the published runtime-linux v0.2.0-rc.5 in
+  Chromium: a first visit started nothing; after one start, the frame's `usage`
+  reported 281 kept files (38 MB), and a later visit started from them. This is
+  technical evidence, not a legal opinion.
+- **Pending:** the owner's decision, by the merge.
+
 ## 2026-12-28 · A shared tool for the manual sets courses ship
 
 - **What:** `platform/manuals/`, Network Lab's manual-set build made general, so
