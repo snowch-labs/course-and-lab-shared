@@ -1183,7 +1183,8 @@ if (reply !== null) terminal.print(reply);
   click on such a link anywhere in the document opens the panel at that page and
   anchor, with the link as the place Escape returns to. A click with a modifier
   key, or a middle click, follows the `href`, which opens the panel by the
-  `?manual=` address. A page that the set does not have leaves the link as it is.
+  `?manual=` address. A page that the set does not have leaves the link as it is,
+  and so does a link with a `target` other than `_self` or a `download` attribute.
 - Search results come from `search.json`. Each is a short excerpt, and the
   results say so; each links to its page and to the page's licence.
 - Every page needs its notice, an element with the id `licence-notice` that ends

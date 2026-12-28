@@ -39,7 +39,7 @@ const index = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="
 <title>Reader course</title>${style}
 <header class="site-header"><a class="brand" href="./">Reader course</a><div class="site-nav header-actions"><button type="button" id="app-status-open" class="lab-header-control">Settings</button></div></header>
 <main class="page"><h1 tabindex="-1">A lesson</h1><p>A lesson with a terminal. <a href="#two" id="to-two">Lesson two</a></p>
-<p>See <a id="lesson-link" href="?manual=ping.8&amp;manual-at=c" data-manual-page="ping.8" data-manual-anchor="c">the count option of ping</a> and <a id="lesson-missing" href="#three" data-manual-page="nope.1">a page the set lacks</a>.</p>
+<p>See <a id="lesson-link" href="?manual=ping.8&amp;manual-at=c" data-manual-page="ping.8" data-manual-anchor="c">the count option of ping</a> and <a id="lesson-missing" href="#three" data-manual-page="nope.1">a page the set lacks</a>. <a id="lesson-blank" href="?manual=ip.8" target="_blank" data-manual-page="ip.8">ip(8) in a new tab</a>.</p>
 <form id="term"><label for="term-input">Command</label> <input id="term-input" autocomplete="off"> <button type="submit">Run</button></form>
 <pre id="term-out"></pre></main>
 <script type="module" src="app.mjs"></script></html>`;
@@ -581,4 +581,57 @@ test('a link in lesson text opens the panel at its page and anchor; with a key h
   await page.click('#lesson-missing');
   await page.waitForFunction(() => location.hash === '#three');
   assert.equal(await isOpen(page), false);
+});
+
+test('when the worker claims the page while the reader loads index.json, the lesson still keeps index.json, and the panel works offline', {skip, timeout: 90_000}, async t => {
+  const site = await serve(t), context = await open(t), page = await context.newPage();
+  site.delay = {'manuals/index.json': 3000};
+  await page.addInitScript(() => {
+    const fetch = globalThis.fetch;
+    globalThis.indexLoads = [];
+    globalThis.fetch = (...args) => {
+      const asked = fetch(...args);
+      if (String(args[0]).endsWith('/manuals/index.json')) {
+        const load = {before: Boolean(navigator.serviceWorker.controller)};
+        globalThis.indexLoads.push(load);
+        asked.then(() => { load.after = Boolean(navigator.serviceWorker.controller); }, () => {});
+      }
+      return asked;
+    };
+  });
+  await page.goto(site.url + '#one');
+  await ready(page);
+  await page.waitForFunction(() => globalThis.indexLoads[0]?.after !== undefined, null, {timeout: 20_000});
+  assert.deepEqual(await page.evaluate(() => globalThis.indexLoads[0]), {before: false, after: true}, 'the worker took the page during the reader\'s fetch');
+  const kept = () => page.evaluate(async () => {
+    const name = (await caches.keys()).find(one => one.endsWith(':visited'));
+    return name ? (await (await caches.open(name)).keys()).map(request => new URL(request.url).pathname) : [];
+  });
+  let now = [];
+  for (let turn = 0; turn < 150 && !['/manuals/index.json', '/manuals/pages/ping.8.html'].every(end => now.some(path => path.endsWith(end))); turn++) { await page.waitForTimeout(200); now = await kept(); }
+  assert.ok(now.some(path => path.endsWith('/manuals/index.json')), 'index.json is kept');
+
+  site.go('refuse');
+  site.delay = {};
+  await page.reload();
+  await ready(page);
+  await page.evaluate(() => globalThis.manuals.open('ping.8'));
+  await page.waitForFunction(() => document.querySelector('#manuals-dialog [data-manual-body]') || /did not load/.test(document.querySelector('#manuals-dialog')?.textContent ?? ''));
+  assert.equal(await page.locator('#manuals-dialog [data-manual-body]').count(), 1, 'the page shows without a connection');
+});
+
+test('a lesson link with a target opens where it says, before and after the set has loaded', {skip, timeout: 60_000}, async t => {
+  const site = await serve(t), context = await open(t), page = await context.newPage();
+  site.delay = {'manuals/index.json': 2000};
+  await page.goto(site.url + '#one');
+  await ready(page);
+  for (const when of ['before', 'after']) {
+    if (when === 'after') await page.waitForFunction(() => document.querySelector('#manuals-dialog [data-read-page]'), null, {timeout: 10_000});
+    const [tab] = await Promise.all([context.waitForEvent('page'), page.click('#lesson-blank')]);
+    await tab.waitForLoadState();
+    assert.equal(new URL(tab.url()).searchParams.get('manual'), 'ip.8', when);
+    assert.equal(await isOpen(page), false, `${when}: the lesson's own page did not open the panel`);
+    assert.equal(new URL(page.url()).search, '', `${when}: the lesson stayed where it was`);
+    await tab.close();
+  }
 });

@@ -554,7 +554,8 @@ The code is `manual-reader.mjs` (see the [shell README](../platform/shell/README
   data-manual-anchor="conversion-specifiers">`. A plain click opens the panel at
   that page and part, and Escape returns the focus to the link. A click with a key
   held, or a middle click, follows the address, which opens the panel there in the
-  new tab. A link to a page that the set does not have works as an ordinary link.
+  new tab. A link to a page that the set does not have, or one with a target such
+  as a new tab, works as an ordinary link.
 - **Back to the list** shows the lesson's entries again, with the focus on the
   button that opened the page. Close and Escape close the panel as before.
 - **In the terminal.** Where the guest has no `man`, `man NAME` typed in the
