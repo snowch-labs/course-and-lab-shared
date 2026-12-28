@@ -1,8 +1,10 @@
 /* SPDX-License-Identifier: MIT
    NEW in @lab-platform/shell: the manual reader (manual-reader.mjs), in the
    Manuals panel and on a page of its own. Generalised from Network Lab's
-   network-lab.css (network-lab at ec7d5b8). The colour names come from
-   course-parts.css. */
+   network-lab.css (network-lab at ec7d5b8). Portions are Copyright (c) 2026
+   Snowch Labs, under network-lab's MIT licence, kept in
+   licenses/network-lab.LICENSE.txt; see licenses/NOTICES.md. The colour names
+   come from course-parts.css. */
 .manual-reader { min-width:0; font-size:1rem; }
 .manual-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .manual-search, .manual-find { margin:.9rem 0 .3rem; }

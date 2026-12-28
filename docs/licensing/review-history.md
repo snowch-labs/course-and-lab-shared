@@ -3133,8 +3133,13 @@ No runtime file, source file, notice or licence changes.
   end, and changes no text (see "Reference material shipped with a course" in the
   [licensing checklist](../licensing-checklist.md#reference-material-shipped-with-a-course)).
   Its browser test checks both on the fixture.
+- **Reader code:** the parts generalised from network-lab carry network-lab's
+  copyright line, "Copyright (c) 2026 Snowch Labs", and its MIT licence is kept
+  unchanged in `platform/shell/licenses/network-lab.LICENSE.txt`, as the MIT
+  licence asks (after the independent review of #120).
 - **Hosting:** none. The fixture is a test input in this public repository, served
   only by the tests on localhost.
-- **Checked:** the copied files are byte-identical to network-lab `ec7d5b8` (the
-  manifest records their SHA-256). This is technical evidence, not a legal opinion.
+- **Checked:** the copied files are byte-identical to network-lab `ec7d5b8`. The
+  manifest records them as `third-party`, with their source, SHA-256 and licence.
+  This is technical evidence, not a legal opinion.
 - **Pending:** the owner's decision, by the merge.

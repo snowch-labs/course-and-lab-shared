@@ -47,7 +47,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "83ab09c0a16d2201d2a9c77179a7b5322dca6b62b39268f94b56717dbf2b905b",
+      "sha256": "e923d93a16186ca5943da30228120f95425d2cb068adc00c259ceb419fa3317f",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -149,8 +149,17 @@
     "licenses/NOTICES.md": {
       "kind": "new",
       "source": null,
-      "sha256": "28b2f241a494399a177bae23823529e3875418b35d227bef5a2102c9c5659369",
+      "sha256": "2495d44a6d7157f4873e35a404310e9ecb3e8be8731cdec786ef8068b79a6aa2",
       "how": "Copyright and licence situation of the component and its icons."
+    },
+    "licenses/network-lab.LICENSE.txt": {
+      "kind": "third-party",
+      "source": "snowch-labs/network-lab@ec7d5b8:LICENSE",
+      "sha256": "24700d5c103e920b70d5bf742bbc8df53cb9cb519b5fb6c41807ab7387370e63",
+      "sourceSha256": "24700d5c103e920b70d5bf742bbc8df53cb9cb519b5fb6c41807ab7387370e63",
+      "identicalToSource": true,
+      "licence": "MIT",
+      "how": "Network Lab's MIT licence, copied unchanged, kept with the manual reader's portions derived from network-lab (see licenses/NOTICES.md)."
     },
     "package.json": {
       "kind": "new",
@@ -173,7 +182,7 @@
     "scripts/manifest.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "338d6e68a98400fce3bf6c9a8adc6969188cfe248c5fb191046601e1800f465d",
+      "sha256": "e04e84ca6d9b2a55e1026a9ffd036598c68ed8a1c9481916f237b7b9d561db24",
       "how": "Generates and checks manifest.json; audits it against clones. Modelled on platform/devices/gpu/scripts/manifest.mjs, with a second clone allowed for main."
     },
     "src/app-status.css": {
@@ -359,14 +368,14 @@
     "src/manual-reader.css": {
       "kind": "new",
       "source": null,
-      "sha256": "75666f52354c21da45642959a074af1b23c346832f3e8e5cc5b35363f09934d1",
+      "sha256": "5d5d51d2d29550d8f4b563b393455daba979dc5476087a36a89aae8a45d02735",
       "how": "NEW COMPONENT (not an extraction): styles of the manual reader and of the pages it shows, generalised from network-lab site/network-lab.css at ec7d5b8."
     },
     "src/manual-reader.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "c0b319d52c3a84209bb5f1bad8e410c0888e3d6d8313b5d52803582201955706",
-      "how": "NEW COMPONENT (not an extraction): the manual reader, generalised from network-lab site/manuals.mjs at ec7d5b8 (the same author's MIT code): whole pages of a course's manual set inline with their notices, section list, find in page, search of every page, links between pages, man NAME helpers."
+      "sha256": "62b9ca94296c0cf19622a00fd8737b8f02e30927cbcda20dabc5627c677a30cc",
+      "how": "NEW COMPONENT (not an extraction): the manual reader, generalised from network-lab site/manuals.mjs at ec7d5b8 (MIT, Copyright (c) 2026 Snowch Labs; its licence is kept in licenses/network-lab.LICENSE.txt): whole pages of a course's manual set inline with their notices, section list, find in page, search of every page, links between pages, man NAME helpers."
     },
     "src/manuals.css": {
       "kind": "new",
@@ -584,10 +593,16 @@
       "sha256": "77112171566d1aa77808d26f5322822dffdc24f371cb9c20c97b59dc6c8e29a6",
       "how": "NEW: browser tests of the file tabs: roles, keys, fault marks, layout at 320 to 1024 px, light and dark, text at 200%."
     },
+    "tests/fixtures/manual-set/LICENCES.md": {
+      "kind": "new",
+      "source": null,
+      "sha256": "f793c9cd9284ed6f8b6e47fb69bfda15f25b8eaaa266092ee160e5c1af87e932",
+      "how": "Test fixture of the manual reader. Written here, with the three rows of network-lab manuals/LICENCES.md at ec7d5b8 for the copied pages, unchanged."
+    },
     "tests/fixtures/manual-set/NOTICE.md": {
       "kind": "new",
       "source": null,
-      "sha256": "c13fe574a66840fc74a6f04bcf44424938ff688da052f7e76765a0ec726d88c6",
+      "sha256": "2023f1c3d0f9c57ec5c564102d520e74ecae1217cce2dd4fa7d49bd2ae9690c8",
       "how": "Test fixture of the manual reader. Written for the shell tests (MIT); index.json and search.json keep network-lab's entries for the three copied pages unchanged."
     },
     "tests/fixtures/manual-set/index.json": {
@@ -597,27 +612,39 @@
       "how": "Test fixture of the manual reader. Written for the shell tests (MIT); index.json and search.json keep network-lab's entries for the three copied pages unchanged."
     },
     "tests/fixtures/manual-set/licences/GPL-2.0.txt": {
-      "kind": "new",
-      "source": null,
+      "kind": "third-party",
+      "source": "snowch-labs/network-lab@ec7d5b8:manuals/licences/GPL-2.0.txt",
       "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+      "sourceSha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+      "identicalToSource": true,
+      "licence": "GPL-2.0-only",
       "how": "Test fixture of the manual reader. Copied unchanged from network-lab manuals/ at ec7d5b8; third-party text under its own licence, listed in tests/fixtures/manual-set/NOTICE.md and licenses/NOTICES.md."
     },
     "tests/fixtures/manual-set/licences/debian/iproute2_6.1.0-3.copyright.txt": {
-      "kind": "new",
-      "source": null,
+      "kind": "third-party",
+      "source": "snowch-labs/network-lab@ec7d5b8:manuals/licences/debian/iproute2_6.1.0-3.copyright.txt",
       "sha256": "64dd431de658b1c6b7f32e4e8ad63270adb3b2b325e45db48f6f313ee6a0fe1b",
+      "sourceSha256": "64dd431de658b1c6b7f32e4e8ad63270adb3b2b325e45db48f6f313ee6a0fe1b",
+      "identicalToSource": true,
+      "licence": "LicenseRef-Debian-copyright-file",
       "how": "Test fixture of the manual reader. Copied unchanged from network-lab manuals/ at ec7d5b8; third-party text under its own licence, listed in tests/fixtures/manual-set/NOTICE.md and licenses/NOTICES.md."
     },
     "tests/fixtures/manual-set/licences/debian/iputils_20221126-1+deb12u1.copyright.txt": {
-      "kind": "new",
-      "source": null,
+      "kind": "third-party",
+      "source": "snowch-labs/network-lab@ec7d5b8:manuals/licences/debian/iputils_20221126-1+deb12u1.copyright.txt",
       "sha256": "98d9db67583be21fcd3695b30fde55d9334e83ac07921ee0efc47efffa4e49a1",
+      "sourceSha256": "98d9db67583be21fcd3695b30fde55d9334e83ac07921ee0efc47efffa4e49a1",
+      "identicalToSource": true,
+      "licence": "LicenseRef-Debian-copyright-file",
       "how": "Test fixture of the manual reader. Copied unchanged from network-lab manuals/ at ec7d5b8; third-party text under its own licence, listed in tests/fixtures/manual-set/NOTICE.md and licenses/NOTICES.md."
     },
     "tests/fixtures/manual-set/licences/iputils-LICENSE.BSD3.txt": {
-      "kind": "new",
-      "source": null,
+      "kind": "third-party",
+      "source": "snowch-labs/network-lab@ec7d5b8:manuals/licences/iputils-LICENSE.BSD3.txt",
       "sha256": "9acc4bc871a4742550158e3696dcb381953172ef808d04ca248184f9f6322712",
+      "sourceSha256": "9acc4bc871a4742550158e3696dcb381953172ef808d04ca248184f9f6322712",
+      "identicalToSource": true,
+      "licence": "BSD-3-Clause",
       "how": "Test fixture of the manual reader. Copied unchanged from network-lab manuals/ at ec7d5b8; third-party text under its own licence, listed in tests/fixtures/manual-set/NOTICE.md and licenses/NOTICES.md."
     },
     "tests/fixtures/manual-set/pages/demo-guide.html": {
@@ -645,15 +672,21 @@
       "how": "Test fixture of the manual reader. Written for the shell tests (MIT): a page that the reader must refuse or clean."
     },
     "tests/fixtures/manual-set/pages/ip-route.8.html": {
-      "kind": "new",
-      "source": null,
+      "kind": "third-party",
+      "source": "snowch-labs/network-lab@ec7d5b8:manuals/pages/ip-route.8.html",
       "sha256": "5fcc76b9582dc1e5d4be96767bb139e93cb97908ab5a8506a459e241cdae71de",
+      "sourceSha256": "5fcc76b9582dc1e5d4be96767bb139e93cb97908ab5a8506a459e241cdae71de",
+      "identicalToSource": true,
+      "licence": "GPL-2.0-only",
       "how": "Test fixture of the manual reader. Copied unchanged from network-lab manuals/ at ec7d5b8; third-party text under its own licence, listed in tests/fixtures/manual-set/NOTICE.md and licenses/NOTICES.md."
     },
     "tests/fixtures/manual-set/pages/ip.8.html": {
-      "kind": "new",
-      "source": null,
+      "kind": "third-party",
+      "source": "snowch-labs/network-lab@ec7d5b8:manuals/pages/ip.8.html",
       "sha256": "9d8988ed91f67448d41ecec18697c13b2496adfb04d9c4865dc577754323a3b0",
+      "sourceSha256": "9d8988ed91f67448d41ecec18697c13b2496adfb04d9c4865dc577754323a3b0",
+      "identicalToSource": true,
+      "licence": "GPL-2.0-only",
       "how": "Test fixture of the manual reader. Copied unchanged from network-lab manuals/ at ec7d5b8; third-party text under its own licence, listed in tests/fixtures/manual-set/NOTICE.md and licenses/NOTICES.md."
     },
     "tests/fixtures/manual-set/pages/lost.1.html": {
@@ -663,9 +696,12 @@
       "how": "Test fixture of the manual reader. Written for the shell tests (MIT); index.json and search.json keep network-lab's entries for the three copied pages unchanged."
     },
     "tests/fixtures/manual-set/pages/ping.8.html": {
-      "kind": "new",
-      "source": null,
+      "kind": "third-party",
+      "source": "snowch-labs/network-lab@ec7d5b8:manuals/pages/ping.8.html",
       "sha256": "30203e76cf590e3c76c928813b3a0d8d4bc579d499778e9a93788a700ccde529",
+      "sourceSha256": "30203e76cf590e3c76c928813b3a0d8d4bc579d499778e9a93788a700ccde529",
+      "identicalToSource": true,
+      "licence": "BSD-3-Clause",
       "how": "Test fixture of the manual reader. Copied unchanged from network-lab manuals/ at ec7d5b8; third-party text under its own licence, listed in tests/fixtures/manual-set/NOTICE.md and licenses/NOTICES.md."
     },
     "tests/fixtures/manual-set/pages/scripted.1.html": {
@@ -717,33 +753,48 @@
       "how": "Test fixture of the manual reader. Written for the shell tests (MIT): the figure of pages/figures.html."
     },
     "tests/fixtures/manual-set/source/iproute2-6.1.0-3/installed/usr/share/man/man8/ip-route.8": {
-      "kind": "new",
-      "source": null,
+      "kind": "third-party",
+      "source": "snowch-labs/network-lab@ec7d5b8:manuals/source/iproute2-6.1.0-3/installed/usr/share/man/man8/ip-route.8",
       "sha256": "0274ee4b2198ccb32cc49ac1964255153e775233cd8e472283e8e915d419ef85",
+      "sourceSha256": "0274ee4b2198ccb32cc49ac1964255153e775233cd8e472283e8e915d419ef85",
+      "identicalToSource": true,
+      "licence": "GPL-2.0-only",
       "how": "Test fixture of the manual reader. Copied unchanged from network-lab manuals/ at ec7d5b8; third-party text under its own licence, listed in tests/fixtures/manual-set/NOTICE.md and licenses/NOTICES.md."
     },
     "tests/fixtures/manual-set/source/iproute2-6.1.0-3/installed/usr/share/man/man8/ip.8": {
-      "kind": "new",
-      "source": null,
+      "kind": "third-party",
+      "source": "snowch-labs/network-lab@ec7d5b8:manuals/source/iproute2-6.1.0-3/installed/usr/share/man/man8/ip.8",
       "sha256": "bb74c573f51e8fb9ddd84dd00b86ee7589cbb94038b96aab62400c77502c8818",
+      "sourceSha256": "bb74c573f51e8fb9ddd84dd00b86ee7589cbb94038b96aab62400c77502c8818",
+      "identicalToSource": true,
+      "licence": "GPL-2.0-only",
       "how": "Test fixture of the manual reader. Copied unchanged from network-lab manuals/ at ec7d5b8; third-party text under its own licence, listed in tests/fixtures/manual-set/NOTICE.md and licenses/NOTICES.md."
     },
     "tests/fixtures/manual-set/source/iproute2-6.1.0-3/upstream/man/man8/ip-route.8.in": {
-      "kind": "new",
-      "source": null,
+      "kind": "third-party",
+      "source": "snowch-labs/network-lab@ec7d5b8:manuals/source/iproute2-6.1.0-3/upstream/man/man8/ip-route.8.in",
       "sha256": "6ce62e95e4a28c2cc66c6fe6a8301697ddb2bf93aa3e714b5b5037a466587bfd",
+      "sourceSha256": "6ce62e95e4a28c2cc66c6fe6a8301697ddb2bf93aa3e714b5b5037a466587bfd",
+      "identicalToSource": true,
+      "licence": "GPL-2.0-only",
       "how": "Test fixture of the manual reader. Copied unchanged from network-lab manuals/ at ec7d5b8; third-party text under its own licence, listed in tests/fixtures/manual-set/NOTICE.md and licenses/NOTICES.md."
     },
     "tests/fixtures/manual-set/source/iputils-20221126-1+deb12u1/installed/usr/share/man/man8/ping.8": {
-      "kind": "new",
-      "source": null,
+      "kind": "third-party",
+      "source": "snowch-labs/network-lab@ec7d5b8:manuals/source/iputils-20221126-1+deb12u1/installed/usr/share/man/man8/ping.8",
       "sha256": "7c0c44c2b644f3a60fd9c244e215e279053cc79bffd11c4a991724c2d22b50c7",
+      "sourceSha256": "7c0c44c2b644f3a60fd9c244e215e279053cc79bffd11c4a991724c2d22b50c7",
+      "identicalToSource": true,
+      "licence": "BSD-3-Clause",
       "how": "Test fixture of the manual reader. Copied unchanged from network-lab manuals/ at ec7d5b8; third-party text under its own licence, listed in tests/fixtures/manual-set/NOTICE.md and licenses/NOTICES.md."
     },
     "tests/fixtures/manual-set/source/iputils-20221126-1+deb12u1/upstream/doc/ping.xml": {
-      "kind": "new",
-      "source": null,
+      "kind": "third-party",
+      "source": "snowch-labs/network-lab@ec7d5b8:manuals/source/iputils-20221126-1+deb12u1/upstream/doc/ping.xml",
       "sha256": "4cac9e5cd398db34dd380cc7552fd991779d9ca688aed8d3e7ce095473515aaf",
+      "sourceSha256": "4cac9e5cd398db34dd380cc7552fd991779d9ca688aed8d3e7ce095473515aaf",
+      "identicalToSource": true,
+      "licence": "BSD-3-Clause",
       "how": "Test fixture of the manual reader. Copied unchanged from network-lab manuals/ at ec7d5b8; third-party text under its own licence, listed in tests/fixtures/manual-set/NOTICE.md and licenses/NOTICES.md."
     },
     "tests/fixtures/program-files/tabs.html": {
@@ -848,7 +899,7 @@
     "tests/manifest.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "15db11e97c0f3baa8709969e50032bd93ab3b2f2a6a05e08d361fb923140da6f",
+      "sha256": "0c159414add4b5cb82e9a358395d0b4303c04fe98f7107806934ae636018005c",
       "how": "NEW: manifest.json is current."
     },
     "tests/manual-reader-browser.test.mjs": {

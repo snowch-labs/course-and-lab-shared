@@ -2,7 +2,9 @@
 // NEW in @lab-platform/shell: the manual reader. It shows whole pages of a
 // course's manual set inline: manual pages, chapters of a project's manual and
 // source files. Generalised from Network Lab's site/manuals.mjs (network-lab at
-// ec7d5b8), with no course's names, paths or cache names in it.
+// ec7d5b8), with no course's names, paths or cache names in it. Portions are
+// Copyright (c) 2026 Snowch Labs, under network-lab's MIT licence, which is kept in
+// licenses/network-lab.LICENSE.txt; see licenses/NOTICES.md.
 //
 // A manual set is a folder that the course ships (the format of network-lab's
 // manuals/, built by platform/manuals):

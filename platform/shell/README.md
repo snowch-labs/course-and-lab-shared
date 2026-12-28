@@ -6,7 +6,11 @@ and its service worker, and the optional Manuals control.
 
 Version 0.1.0. Extracted from CUDA Python Lab at `3ced65a` (identical at main,
 `445a594`, for every extracted file); see [the extraction report](../docs/extraction-shell.md)
-and `manifest.json`. The Manuals control is **new**, not extracted.
+and `manifest.json`. The Manuals control is **new**, not extracted. In
+`manifest.json` a file is `extracted`, `new` (written here, MIT), or
+`third-party`: someone else's work copied in unchanged, such as the manual
+pages of the reader's test fixture, with its source (`owner/repo@commit:path`),
+that file's sha256 and its licence.
 
 Designs:
 
@@ -1336,6 +1340,9 @@ extraction commit is on a branch, so a clone of main may not contain it):
 ```sh
 node scripts/manifest.mjs --audit-sources CLONE_WITH_3CED65A CLONE_WITH_MAIN
 ```
+
+Third-party records are not part of the extraction and are left out of the
+audit. Their `sourceSha256` is the file at the commit their source names.
 
 To run the source course's header check against the demo, build it, serve the
 build directory over HTTP, and pass the served address:

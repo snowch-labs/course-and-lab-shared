@@ -12,6 +12,10 @@ block gives its copyright lines, its licence and links to its unmodified source.
 | ip-route(8) | iproute2 6.1.0-3 | `GPL-2.0-only` | [GPL-2.0.txt](licences/GPL-2.0.txt) | [iproute2-6.1.0-3/installed/usr/share/man/man8/ip-route.8](source/iproute2-6.1.0-3/installed/usr/share/man/man8/ip-route.8), [iproute2-6.1.0-3/upstream/man/man8/ip-route.8.in](source/iproute2-6.1.0-3/upstream/man/man8/ip-route.8.in) |
 | ping(8) | iputils-ping 3:20221126-1+deb12u1 | `BSD-3-Clause` | [iputils-LICENSE.BSD3.txt](licences/iputils-LICENSE.BSD3.txt) | [iputils-20221126-1+deb12u1/installed/usr/share/man/man8/ping.8](source/iputils-20221126-1+deb12u1/installed/usr/share/man/man8/ping.8), [iputils-20221126-1+deb12u1/upstream/doc/ping.xml](source/iputils-20221126-1+deb12u1/upstream/doc/ping.xml) |
 
+[`LICENCES.md`](LICENCES.md) has network-lab's licence review rows for these three pages: where each licence was
+read. The pages link to some pages that the fixture does not have (`ip-address.8`, `ip-link.8`, `ip-rule.8`,
+`ip-neighbour.8`, `ip-netns.8`, `ss.8`); those links are left as they are, unchanged, and lead nowhere in the tests.
+
 The other pages were written for the shell's tests and are under the MIT licence of this repository:
 `demo-guide.html` (a chapter of a project's manual), `figures.html` (a chapter with a figure, whose two images are
 `source/demo-figures/figure.svg` and `figure-2x.svg`), `src-count.c.html` (a source file), and pages that the reader
