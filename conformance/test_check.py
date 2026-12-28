@@ -216,6 +216,14 @@ class CheckTest(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertTrue(check.skipped_section_problems("d.md", text, ("Skip",)))
 
+    def test_check_refuses_a_repeated_skipped_title(self):
+        # check() itself must apply the rule: a second section of a skipped title hides its items
+        def repeat(r):
+            (r / "docs/guide.md").write_text(GUIDE + "\n## Other\n\n- A new obligation without a rule.\n")
+        with mock.patch.object(check, "COVERED", {"docs/guide.md": ("Other",)}):
+            errors = self.errors(root_change=repeat)
+        self.assertTrue(any('skipped section "Other" must be exactly one' in e for e in errors), errors)
+
     def test_checklist_item_without_rule_fails(self):
         # LC-12: a rule written in the checklist without an entry in rules.json fails
         def add(text):
