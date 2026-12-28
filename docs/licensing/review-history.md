@@ -3136,6 +3136,23 @@ No runtime file, source file, notice or licence changes.
   technical evidence, not a legal opinion.
 - **Pending:** the owner's decision, by the merge.
 
+## 2026-12-28 · A lesson starts its environment for every learner
+
+- **What:** the owner changed "Start while the learner reads" (rule SE-32) the
+  same day: a course whose learners run code starts its environment quietly when
+  a lesson with a Run control opens, on a first visit too. The shell gains a
+  quiet start, which keeps the first-start introduction for the learner's first
+  Run or header Start. No release, notice, source file or hosting changes.
+- **Licensing:** the start fetches only what a Run would fetch, and keeps it as
+  contract decision 46 says ("Start at once, as now. No prompt."). Every page keeps
+  its Source and licences block, so the sources are one link away before anything
+  downloads. The introduction, with both warnings and the source links, still
+  shows before the first program the learner runs.
+- **Checked:** the shell's browser tests: a quiet start opens no dialog, and the
+  first Run opens it, while the start is under way and after it is ready. This is
+  technical evidence, not a legal opinion.
+- **Pending:** the owner's decision, by the merge.
+
 ## 2026-12-28 · A shared tool for the manual sets courses ship
 
 - **What:** `platform/manuals/`, Network Lab's manual-set build made general, so

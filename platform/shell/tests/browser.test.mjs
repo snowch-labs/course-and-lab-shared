@@ -525,6 +525,47 @@ test('Manuals at 360 px and desktop, light and dark: panel fits; screenshots', {
   }
 });
 
+test('a lesson change during and after a quiet start opens no introduction', {skip, timeout: 60000}, async t => {
+  const {directory} = await demo(t), server = await serve(t);
+  server.use(join(directory, 'a'));
+  const browser = await launch(t), page = await browser.newPage();
+  await page.goto(server.url + '#one');
+  await page.waitForFunction(() => window.shellDemoCodeRunner);
+  await page.evaluate(async () => {
+    const {machineBackend} = await import('./backends.mjs');
+    const runner = window.shellDemoCodeRunner;
+    window.built = [];
+    runner.makeWorker = machineBackend(() => ({
+      async boot() { await new Promise(resolve => { window.finishBoot = resolve; }); },
+      preparation: {
+        fingerprint: () => '0'.repeat(64),
+        async build(id) { window.built.push(id); return id; },
+        verify: (id, receipt) => id === receipt,
+      },
+      async exec({source}) { return {stdout: source}; },
+      destroy() {},
+    }));
+    runner.prepareLesson('one');
+    runner.start({quiet: true});
+  });
+  const intro = () => page.locator('#code-runner-intro-dialog[open]').count();
+  const settled = () => page.waitForFunction(() => window.shellDemoCodeRunner.state === 'ready' && !window.shellDemoCodeRunner.busy);
+  // During the start, the learner moves to another lesson; its preparation follows the start.
+  await page.waitForFunction(() => window.finishBoot);
+  await page.evaluate(() => window.shellDemoCodeRunner.prepareLesson('two'));
+  await page.evaluate(() => window.finishBoot());
+  await page.waitForFunction(() => window.built.includes('two'));
+  await settled();
+  assert.equal(await intro(), 0, 'not after a lesson change during the start');
+  // After it, a new lesson prepares at once.
+  await page.evaluate(() => window.shellDemoCodeRunner.prepareLesson('three'));
+  await page.waitForFunction(() => window.built.includes('three'));
+  await settled();
+  assert.equal(await intro(), 0, 'not after a lesson change once ready');
+  await page.locator('#run').click();
+  await page.locator('#code-runner-intro-dialog').waitFor({state: 'visible'});
+});
+
 test('a lesson reports preparation in the header and queues the edited source on one machine', {skip, timeout: 60000}, async t => {
   const {directory} = await demo(t), server = await serve(t);
   server.use(join(directory, 'a'));
