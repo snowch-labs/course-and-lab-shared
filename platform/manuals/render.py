@@ -1386,11 +1386,7 @@ def sphinx_used_files(p, res, doc):
         if rel and rel not in found:
             found.append(rel)
     declared = sphinx_uses(p)
-    objects = {repo_path_for(res, f): o for f, o in doc.get("docstring_objects", {}).items()}
-    for rel in objects:
-        if rel and rel not in declared and rel != p["path"]:
-            why = f" (the docstring of {objects[rel]})" if rel in objects else ""
-            die(f"{p['id']}: docstrings come from {rel}{why}: add it to sphinx.autodoc_files")
+    docstring_files(p, res, doc, declared)
     for rel in declared:
         if rel.endswith(".py") and rel in (p.get("sphinx") or {}).get("autodoc_files", []):
             inst = installed_copy(res, rel, c.get("package_root", ""))
@@ -1408,6 +1404,46 @@ def sphinx_used_files(p, res, doc):
             git_read(repo, rel, binary=True)
             used.append(rel)
     return used
+
+
+def docstring_lines(text):
+    """The lines of a docstring that name its source: those long enough to be its own words."""
+    lines = [l.strip() for l in text.splitlines()]
+    long = [l for l in lines if len(l) >= 16]
+    return long or [l for l in lines if len(l) >= 4]
+
+
+def docstring_files(p, res, doc, declared):
+    """Each object the page documents must have its docstring's text in a file the page lists
+    (sphinx.autodoc_files or sphinx.uses), so the text is pinned and committed. That is the file
+    that defines the object, or the file that sets its docstring (NumPy's add_newdoc), or, for a
+    compiled object, the file its docstring is written in."""
+    texts = {}
+
+    def text(rel):
+        if rel not in texts:
+            try:
+                texts[rel] = git_read(res["repo"], rel)
+            except SystemExit:
+                raise
+            except Exception:
+                texts[rel] = ""
+        return texts[rel]
+    candidates = [d for d in declared if d.endswith(".py")]
+    if p["path"].endswith(".py") and p["path"] not in candidates:
+        candidates.append(p["path"])
+    for name, o in sorted(doc.get("objects", {}).items()):
+        lines = docstring_lines(o["doc"])
+        if not lines:
+            continue
+        defining = repo_path_for(res, o["file"]) if o.get("file") else None
+        if any(l in text(f) for f in candidates for l in lines):
+            continue
+        if defining and any(l in text(defining) for l in lines):
+            die(f"{p['id']}: the docstring of {o['what']} {name} is in {defining}: add it to sphinx.autodoc_files")
+        die(f"{p['id']}: the docstring of {o['what']} {name} is in none of the files the page lists"
+            + (f" (it is defined in {defining}, but its text is not there)" if defining else "")
+            + ": add the file that sets it (for NumPy, often _add_newdocs.py) to sphinx.autodoc_files")
 
 
 def render_sphinx(p, targets):

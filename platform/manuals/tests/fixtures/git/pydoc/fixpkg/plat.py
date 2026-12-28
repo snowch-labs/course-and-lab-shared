@@ -6,4 +6,6 @@ def alias():
     pass
 
 
-alias.__doc__ = "Alias on this platform (%s %s)." % (platform.system(), platform.machine())
+alias.__doc__ = """A function for the platform tests.
+
+Alias on this platform (%s %s).""" % (platform.system(), platform.machine())

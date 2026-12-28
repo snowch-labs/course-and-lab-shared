@@ -92,7 +92,7 @@ def plain_title(t):
 
 LABELS, DOCTITLES = rst_titles(args["titles_from"])
 STATE = collections.defaultdict(lambda: {"docstring_files": {}, "title_files": set(), "titled_refs": 0,
-                                             "explicit_refs": 0})
+                                             "explicit_refs": 0, "objects": {}})
 
 
 def missing_reference(app, env, node, contnode):
@@ -139,6 +139,16 @@ def docstring_source(app, what, name, obj, options, lines):
             f = None
     if f:
         STATE[app.env.docname]["docstring_files"].setdefault(os.path.abspath(f), f"{what} {name}")
+    # Every object a page documents, with its docstring as autodoc reads it (inherited too), so
+    # that render.py can find the file the text is in: it may be set from another file
+    # (NumPy's add_newdoc) or belong to a compiled object, where Python cannot name a file.
+    try:
+        doc = inspect.getdoc(obj) or ""
+    except Exception:
+        doc = ""
+    if app.env.docname and doc.strip():
+        STATE[app.env.docname]["objects"].setdefault(name, {"what": what, "file": os.path.abspath(f) if f else None,
+                                                           "doc": doc})
 
 
 status, warning = io.StringIO(), io.StringIO()
@@ -176,7 +186,7 @@ for docname in args["docs"]:
     page = open(os.path.join(args["outdir"], docname + ".html"), encoding="utf-8").read()
     srcname = os.path.relpath(str(src), args["srcdir"])
     out["docs"][docname] = {"html": page, "deps": sorted(deps), "docstring_files": sorted(st["docstring_files"]),
-                            "docstring_objects": st["docstring_files"],
+                            "docstring_objects": st["docstring_files"], "objects": st["objects"],
                             "title_files": sorted(st["title_files"]), "titled_refs": st["titled_refs"],
                             "explicit_refs": st["explicit_refs"],
                             "warnings": [w for w in warnings if srcname in w

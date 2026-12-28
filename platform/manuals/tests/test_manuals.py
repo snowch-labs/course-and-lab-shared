@@ -716,6 +716,33 @@ class SphinxDocument(unittest.TestCase):
         self.assertIn("undefined label: 'ext-label'", out)
         self.assertNotIn("Third Party Section Title", out)
 
+    def test_docstring_set_from_another_file(self):
+        # review finding 2: text that another file sets as an object's docstring (NumPy's
+        # add_newdoc) must come from a file the page lists, which is then pinned and committed
+        def edit(git):
+            pkg = os.path.join(git, "pydoc", "fixpkg")
+            with open(os.path.join(pkg, "__init__.py"), "a") as f:
+                f.write("\n\ndef compiled_like():\n    pass\n\n\nfrom fixpkg import _docs  # noqa: E402,F401\n")
+            with open(os.path.join(pkg, "_docs.py"), "w") as f:
+                f.write('import fixpkg\n\nfixpkg.compiled_like.__doc__ = "TEXT SET FROM _docs.py, which no page lists."\n')
+            with open(os.path.join(git, "pydoc", "docs", "source", "api.rst"), "a") as f:
+                f.write("\n.. autofunction:: fixpkg.compiled_like\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            out = render_fails(tmp, SPHINX_PAGES, edit=edit)
+        self.assertIn("pydoc-api: the docstring of function fixpkg.compiled_like is in none of the files the page lists "
+                      "(it is defined in fixpkg/__init__.py, but its text is not there)", out)
+        # listed, it is committed with the page
+        pages = sphinx_variant(lambda p: p["pages"][1]["sphinx"]["autodoc_files"].append("fixpkg/_docs.py"))
+        with tempfile.TemporaryDirectory() as tmp:
+            render.SPHINX_RUNS.clear()
+            m, o = make_inputs(tmp, pages, edit=edit)
+            render.init(m, o)
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                render.main()
+            entry = next(e for e in json.load(open(os.path.join(o, "index.json")))["pages"] if e["id"] == "pydoc-api")
+            self.assertIn("source/pydoc-dddddddddddd/fixpkg/_docs.py", entry["source_files"])
+            self.assertIn("TEXT SET FROM _docs.py", open(os.path.join(o, "pages", "pydoc-api.html")).read())
+
     def test_format_sphinx_is_refused(self):
         def change(p):
             p["pages"][0]["format"] = "sphinx"

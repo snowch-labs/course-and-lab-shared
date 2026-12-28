@@ -249,10 +249,11 @@ What the build changes, and what it checks:
   Sphinx's heading links (`¶`) are removed. Images are shown from the committed source;
   an image the build generates (a plot) is left out and noted.
 - Every file a page was made from is pinned and committed: its source, the files it
-  includes, its images, the template, `autodoc_files` and `uses`. A docstring that
-  comes from a Python file not in `autodoc_files` stops the build. (Python cannot name
-  the file of a docstring set on a compiled object, such as NumPy's `add_newdoc`; list
-  those files by hand.)
+  includes, its images, the template, `autodoc_files` and `uses`. Every object the page
+  documents (autodoc and autosummary) must have its docstring's text in one of the files
+  the page lists. That is the file that defines it, or the file that sets its docstring
+  (NumPy's `add_newdoc`), or, for a compiled object, the file its docstring is written
+  in. If the text is in none of them, the build stops.
 - After the build, the page's text must not change.
 - `check.py --reconvert` cannot run Sphinx outside the build's pinned environment, so it
   skips Sphinx pages and says so. To check them again, build into another folder with
