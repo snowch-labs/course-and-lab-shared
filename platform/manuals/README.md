@@ -245,6 +245,9 @@ What the build changes, and what it checks:
   the file of a docstring set on a compiled object, such as NumPy's `add_newdoc`; list
   those files by hand.)
 - After the build, the page's text must not change.
+- `check.py --reconvert` cannot run Sphinx outside the build's pinned environment, so it
+  skips Sphinx pages and says so. To check them again, build into another folder with
+  `build.sh manuals --out <dir>` and compare it with the committed set.
 
 What a project's build needs is the course's to find and pin. Numba's and NumPy's
 documentation import the package (autodoc and their own extensions): its wheel goes in

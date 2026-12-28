@@ -571,6 +571,12 @@ class SphinxDocument(unittest.TestCase):
     def test_check_passes(self):
         self.assertEqual(check.check(self.o, self.m)[0], [])
 
+    def test_reconvert_skips_sphinx(self):
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            self.assertEqual(check.check(self.o, self.m, reconvert=True)[0], [])
+        self.assertIn("--reconvert skips pydoc-start (Sphinx)", err.getvalue())
+
     def test_page(self):
         h = self.page("pydoc-start")
         self.assertNotIn("¶", h)                                   # Sphinx's own heading links are gone

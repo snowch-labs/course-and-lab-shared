@@ -302,6 +302,12 @@ def reconvert_text(root, pages, texts, cfg):
                 "warning_stream": io.StringIO(), "initial_header_level": 2, "doctitle_xform": True})
             if text_of(parts["html_title"] + parts["body"]) != text_of(frag):
                 errors.append(f"{p['id']}: the page's text is not what docutils makes of {p['source_files'][0]}")
+        elif kind == "document" and next((c for c in cfg.get("pages", []) if c.get("id") == p["id"]),
+                                         {}).get("converter") == "sphinx":
+            # A Sphinx page needs its pinned build environment: rebuild with build.sh --out
+            # and compare the two sets instead.
+            print(f"check.py: --reconvert skips {p['id']} (Sphinx): rebuild it with build.sh --out and compare",
+                  file=sys.stderr)
         elif kind == "document":
             ruby = os.environ.get("RUBY", "ruby")
             if not shutil.which(ruby):
