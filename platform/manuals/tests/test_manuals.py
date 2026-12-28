@@ -361,6 +361,19 @@ class MarkupDetails(unittest.TestCase):
         self.assertNotIn(" style=", out)
         self.assertIsNone(render.unsafe_markup(out))
 
+    def test_search_excerpts_are_text(self):
+        # an excerpt ends where the tag of the next anchor starts, not inside it
+        frag = ('<h1 class="Sh" id="name">NAME</h1>\n<p>printf - formatted output</p>\n'
+                '<dl>\n<dt id="percent">%</dt>\n<dd>A literal percent sign.</dd>\n'
+                '<dt id="d">d, i</dt>\n<dd>An int.</dd>\n</dl>\n<h1 class="Sh" id="see">SEE ALSO</h1>\n<p>puts(3)</p>\n')
+        anchors = [{"id": "name", "kind": "section", "label": "NAME"}, {"id": "percent", "kind": "term", "label": "%"},
+                   {"id": "d", "kind": "term", "label": "d, i"}, {"id": "see", "kind": "section", "label": "SEE ALSO"}]
+        chunks = dict(render.search_entry("printf.3", "printf", "", frag, anchors)["c"])
+        self.assertEqual(chunks, {"name": "NAME printf - formatted output", "percent": "% A literal percent sign.",
+                                  "d": "d, i An int.", "see": "SEE ALSO puts(3)"})
+        for text in chunks.values():
+            self.assertNotIn("<", text)
+
 
 class DocstringSources(unittest.TestCase):
     """Where a docstring's text is looked up (review finding 2)."""

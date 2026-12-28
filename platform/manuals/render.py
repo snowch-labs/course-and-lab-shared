@@ -2006,8 +2006,10 @@ def search_entry(pid, title, desc, frag, anchors):
     ids = [a["id"] for a in anchors]
     pos = [(m.start(), m.group(1)) for m in re.finditer(r' id="([^"]+)"', frag) if m.group(1) in ids]
     for i, (start, aid) in enumerate(pos):
-        end = pos[i + 1][0] if i + 1 < len(pos) else len(frag)
-        seg = frag[start:end]
+        # The text between this anchor's tag and the tag that holds the next anchor: cut at
+        # whole tags, so that no scrap of markup (such as '<h1 class="Sh"') ends an excerpt.
+        end = frag.rfind("<", start, pos[i + 1][0]) if i + 1 < len(pos) else len(frag)
+        seg = frag[start:max(end, start)]
         seg = re.sub(r"^[^>]*>", "", seg)
         t = text_of(seg)
         if len(t) > 120:
