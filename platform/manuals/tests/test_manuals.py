@@ -500,6 +500,41 @@ class CheckFailures(unittest.TestCase):
         out = self.broken(change)
         self.assertIn("book-basics: GFDL-1.3-or-later without licence.gfdl_approved in pages.json", out)
 
+    def gfdl_set(self, approval=None, marker=False):
+        def change(o, m):
+            path = os.path.join(o, "index.json")
+            index = json.load(open(path))
+            page = next(p for p in index["pages"] if p["id"] == "book-basics")
+            if marker:
+                with open(os.path.join(o, page["source_files"][0]), "a", encoding="utf-8") as f:
+                    f.write("\nPermission is granted under the GNU Free Documentation License.\n")
+            else:
+                page["licence"] = "GFDL-1.3-or-later"
+            json.dump(index, open(path, "w"))
+            if approval is not None:
+                conf_path = os.path.join(m, "pages.json")
+                conf = json.load(open(conf_path))
+                next(p for p in conf["pages"] if p.get("id") == "book-basics")["licence"]["gfdl_approved"] = approval
+                json.dump(conf, open(conf_path, "w"))
+        return self.broken(change)
+
+    def test_gfdl_approval_needs_who_when_and_where(self):
+        # LC-11: true, "x" or a partial record is not the owner's recorded approval
+        for bad in (True, "x", {}, {"by": "the owner", "date": "2026-12-28"},
+                    {"by": "x", "date": "2026-12-28", "kept": "notes/gfdl.md for this page"},
+                    {"by": "the owner", "date": "28/12/2026", "kept": "notes/gfdl.md for this page"},
+                    {"by": "the owner", "date": "2026-12-28", "kept": "x"}):
+            with self.subTest(approval=bad):
+                self.assertIn("book-basics: licence.gfdl_approved", self.gfdl_set(bad))
+        good = {"by": "the owner", "date": "2026-12-28", "kept": "notes/gfdl.md, which lists its invariant sections"}
+        self.assertNotIn("gfdl_approved", self.gfdl_set(good))
+
+    def test_gfdl_marker_in_committed_source(self):
+        # LC-11: the check finds the GFDL in a committed source, not only in the index's licence
+        out = self.gfdl_set(marker=True)
+        self.assertIn('book-basics: source/book-bbbbbbbbbbbb/src/chapter.adoc mentions "GNU Free Documentation License" '
+                      "(the GFDL), and there is no licence.gfdl_approved in pages.json", out)
+
     def test_psf_without_copyright_line(self):
         # a PSF-2.0 page (Python's documentation) must keep its copyright line in the notice (LC-13)
         def change(o, m):
@@ -748,6 +783,18 @@ class RenderStops(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = render_fails(tmp, self.pages(gfdl))
         self.assertIn("book-basics: GFDL-1.3-or-later: the tool does not keep the GFDL's rules", out)
+
+    def test_gfdl_approval_record(self):
+        # LC-11: the build refuses an approval that does not say who, when and where
+        for bad in (True, "x", {"by": "the owner", "date": "2026-13-01", "kept": "notes/gfdl.md for it"}):
+            def gfdl(p, bad=bad):
+                p.setdefault("licences", {})["GFDL-1.3-or-later"] = {"name": "GNU Free Documentation License v1.3"}
+                self.page(p, "book-basics")["licence"].update(spdx="GFDL-1.3-or-later", file="book-LICENSE.txt",
+                                                              gfdl_approved=bad)
+            with self.subTest(approval=bad), tempfile.TemporaryDirectory() as tmp:
+                self.assertIn("book-basics: licence.gfdl_approved", render_fails(tmp, self.pages(gfdl)))
+        self.assertIsNone(render.gfdl_approval_problem(
+            {"by": "the owner", "date": "2026-12-28", "kept": "notes/gfdl.md for this page"}))
 
     def test_gfdl_marker_in_source(self):
         def edit(git):

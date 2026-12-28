@@ -20,6 +20,10 @@ What it enforces (docs/licensing-checklist.md, "Reference material shipped with 
 - LC-8: every licence text and Debian copyright file a page uses is shipped and not empty, and
   every page is listed in NOTICE.md and LICENCES.md.
 - LC-9: every document left out is listed with its reason in LICENCES.md and is not in the set.
+- LC-11: a page under GFDL-*, or whose committed source mentions the GFDL, has the owner's approval
+  in pages.json: licence.gfdl_approved with who approved it, the date and where its rules are kept.
+- LC-13: a PSF-2.0 page (Python's documentation) has its licence verbatim and a copyright line in
+  its notice, outside the licence text.
 - And: links and anchors resolve, ids are unique, nothing the manual reader refuses (scripts, style
   sheets and attributes, embedded documents, SVG animation, event handlers, script addresses), sizes are
   under the limits, and pages marked in_guest come from the guest's package versions.
@@ -230,8 +234,18 @@ def check(root, course=None, reconvert=False, guest=True):
                 err(f"{p['id']}: attribution needs authors or copyright")
         needs_inline = conf.get("copyright", {}).get("inline_licence") or (
             not debian and re.match(r"^(MIT|BSD-[23]-Clause|PSF-2\.0)", p["licence"]))
-        if p["licence"].startswith("GFDL") and not (conf.get("licence") or {}).get("gfdl_approved"):
-            err(f"{p['id']}: {p['licence']} without licence.gfdl_approved in pages.json")
+        approval = (conf.get("licence") or {}).get("gfdl_approved")
+        gfdl = f"{p['licence']} without" if p["licence"].startswith("GFDL") else None
+        for s in [] if gfdl else p["source_files"]:
+            if os.path.exists(os.path.join(root, s)):
+                marker = render_rules().gfdl_marker(open(os.path.join(root, s), encoding="utf-8", errors="replace").read())
+                if marker:
+                    gfdl = f"{s} mentions \"{marker}\" (the GFDL), and there is no"
+                    break
+        if gfdl and approval is None:
+            err(f"{p['id']}: {gfdl} licence.gfdl_approved in pages.json (LC-11)")
+        elif approval is not None and render_rules().gfdl_approval_problem(approval):
+            err(f"{p['id']}: {render_rules().gfdl_approval_problem(approval)} (LC-11)")
         if p["licence"] == "PSF-2.0" and not re.search(r"Copyright", n):
             err(f"{p['id']}: PSF-2.0 asks that its copyright notice be kept, and the notice block has none")
         if needs_inline:

@@ -81,11 +81,12 @@ these rules do not apply to it.
   Documentation Licence has rules the shared tool does not keep: invariant
   sections, cover texts and the history section. A page under it ships only
   when the owner has approved that page. Record the approval in the course's
-  `pages.json`, as the page's `licence.gfdl_approved`: who approved it and
-  when, and where the course keeps those rules for it. The
-  [manual-set tool](../platform/manuals/README.md) enforces this on every
-  build. It stops on a page under `GFDL-*`, or whose source names the licence,
-  that has no approval, and its check fails on a built set with such a page.
+  `pages.json`, as the page's `licence.gfdl_approved`, with who approved it
+  (`by`), the date (`date`) and where the course keeps those rules for it
+  (`kept`). The [manual-set tool](../platform/manuals/README.md) enforces this
+  on every build. It stops on a page under `GFDL-*`, or whose source names the
+  licence, that has no such record, and its check fails on a built set with
+  such a page.
 - **Check it on every build.** A course check fails when a page lacks its notice,
   its licence text, its committed source or its line in the list.
 - **Build it with the shared tool.** A course that ships reference material
