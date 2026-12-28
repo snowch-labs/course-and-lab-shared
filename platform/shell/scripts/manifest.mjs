@@ -12,6 +12,12 @@
 // stops on a file without a record, a record without a file, a source without
 // a sourceSha256, and a NEW file (kind "new") that claims a source.
 //
+// A THIRD-PARTY file (kind "third-party") is someone else's work copied in
+// unchanged, such as a manual page in a test fixture. Its source names the
+// repository, commit and path it was copied from ("owner/repo@commit:path"), its
+// sourceSha256 is that file's, and licence is its SPDX expression. It is not part
+// of the extraction, so --audit-sources leaves it out.
+//
 // --audit-sources rereads each source with git show, at extractedFrom.commit
 // in COMMIT_CLONE and at extractedFrom.main in MAIN_CLONE (default: the same
 // clone), and reports any recorded sourceSha256 or identicalAtMainHead that
@@ -26,7 +32,8 @@ import { fileURLToPath } from "node:url";
 export const root = fileURLToPath(new URL("..", import.meta.url));
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const skipped = new Set(["manifest.json", "node_modules", ".git"]);
-const kinds = new Set(["extracted", "new"]);
+const kinds = new Set(["extracted", "new", "third-party"]);
+const copiedFrom = /^[\w.-]+\/[\w.-]+@[0-9a-f]{7,40}:[^\s]+$/;
 
 async function componentFiles(dir = root) {
   const found = [];
@@ -37,6 +44,17 @@ async function componentFiles(dir = root) {
     else found.push(relative(root, path).split("\\").join("/"));
   }
   return found.sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)));
+}
+
+// What is wrong with one file's record, as messages.
+export function recordProblems(path, record) {
+  const problems = [];
+  if (!kinds.has(record.kind)) problems.push(`${path}: kind must be "extracted", "new" or "third-party"`);
+  if (record.kind === "third-party" && !copiedFrom.test(record.source ?? "")) problems.push(`${path}: a third-party file needs its source as owner/repo@commit:path`);
+  if (record.kind === "third-party" && (typeof record.licence !== "string" || !record.licence)) problems.push(`${path}: a third-party file needs its licence`);
+  if (record.kind === "new" && record.source) problems.push(`${path}: a NEW file cannot have a source`);
+  if (record.kind === "extracted" && !record.source) problems.push(`${path}: an extracted file needs a source`);
+  return problems;
 }
 
 // Returns {text, current, problems}: the manifest as it should be, the
@@ -52,15 +70,16 @@ export async function generate() {
       problems.push(`${path}: no record in manifest.json files (add {"kind": ..., "source": ..., "how": ...})`);
       continue;
     }
-    if (!kinds.has(record.kind)) problems.push(`${path}: kind must be "extracted" or "new"`);
-    if (record.kind === "new" && record.source) problems.push(`${path}: a NEW file cannot have a source`);
-    if (record.kind === "extracted" && !record.source) problems.push(`${path}: an extracted file needs a source`);
+    problems.push(...recordProblems(path, record));
     const entry = { kind: record.kind, source: record.source ?? null, sha256: sha256(await readFile(join(root, path))) };
     if (entry.source) {
       if (!record.sourceSha256) problems.push(`${path}: has a source but no sourceSha256`);
       entry.sourceSha256 = record.sourceSha256;
       entry.identicalToSource = entry.sha256 === record.sourceSha256;
-      entry.identicalAtMainHead = record.identicalAtMainHead;
+      if (record.kind === "third-party") {
+        entry.licence = record.licence;
+        if (!entry.identicalToSource) problems.push(`${path}: a third-party file must be copied unchanged`);
+      } else entry.identicalAtMainHead = record.identicalAtMainHead;
     }
     entry.how = record.how;
     if (typeof entry.how !== "string" || !entry.how) problems.push(`${path}: no "how"`);
@@ -89,7 +108,7 @@ async function auditSources(commitClone, mainClone = commitClone) {
   }
   let failed = false, count = 0;
   for (const [path, record] of Object.entries(manifest.files)) {
-    if (!record.source) continue;
+    if (!record.source || record.kind === "third-party") continue;
     count++;
     const atCommit = show(commitClone, commit, record.source), atMain = show(mainClone, main, record.source);
     const sourceSha256 = atCommit && sha256(atCommit);
