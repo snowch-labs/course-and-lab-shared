@@ -872,8 +872,14 @@ The owner asked for this on 2026-12-28. The reviews of the third chapter of the
 xv6 course took seven rounds. Most findings were checks or hints that were false
 for a program that nobody had tried. Each point below comes from one of them.
 
-- **A hint without a condition fits every case.** A hint that names no pattern
-  of output or source is chosen for every program that ends its way. It then
+The points speak of break reports. A course that checks programs can keep a script
+that breaks the answer of each check in many small ways, runs each broken program,
+and records what the page says about it: its hint and its verdict. The record is
+committed, and a person reads every hint beside its program.
+
+- **A hint without a condition is chosen for every case.** A hint that names no
+  pattern of output or source is chosen for every program that ends in the same
+  way, such as every crash. It then
   replaces the page's own words, which may be truer for some of those programs.
   Give such a hint a condition that holds only where its words are true. In the
   xv6 course, a hint for a crash hid the page's own words for a program that
@@ -886,8 +892,8 @@ for a program that nobody had tried. Each point below comes from one of them.
 - **A line that never runs does not meet a rule.** A rule that asks for a line,
   such as one that gives memory back, is also met when that line stands after
   the program's `exit` or `return`, where it never runs. Add such a program to
-  the breaks, and refuse it.
-- **The sentence to remember holds for the whole course.** Check it against the
+  the break report, and refuse it.
+- **The takeaway holds for the whole course.** Check it against the
   later lessons and against the cases that the lesson itself names, not only
   against its own program. "A new page holds zeros" is true for memory that a
   program asks for, and false for the copy that a new process gets.
@@ -895,9 +901,9 @@ for a program that nobody had tried. Each point below comes from one of them.
   result of the check describe the same run. When the words of one of them
   change, check the others for the same case.
 - **Break the older lessons too.** A change to the runtime or to the checks
-  reruns the break reports of every lesson and compares them with the committed
-  ones. A report that stays the same shows only the cases that its breaks try,
-  so add breaks for what the change does to the older lessons.
+  runs the break reports of every lesson again and compares them with the
+  committed reports. A report that stays the same shows only the cases that it
+  tries, so add broken programs for what the change does to the older lessons.
 
 ### Repeating a lesson
 
@@ -1431,13 +1437,17 @@ review instructions should link here and add its domain-specific guidance.
 
 ### Before a review
 
+The owner asked for this on 2026-12-28.
+
 - **Read the approved plan first.** Before writing a chapter, read the plan
   that the owner approved for it, and give each of its lessons a place in the
   new chapter. Ask the owner before departing from it. The xv6 course once
   wrote a chapter from a one-line summary and had to write it again.
 - **Review your own work first.** Before asking for an independent review, go
   through [Checks and hints that stay true](#checks-and-hints-that-stay-true)
-  yourself. After fixes, the reviewer looks again, until it approves.
+  yourself.
+- **Review again until the reviewer approves.** After fixes, the reviewer looks
+  again, and the change waits until it approves.
 
 ### Automate the owner's steps
 
