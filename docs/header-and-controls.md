@@ -186,7 +186,8 @@ states, measurements and idle rules the panel shows.
 ## First-start introduction
 
 A native modal dialog shown at the first startup in the browser, from the
-header or from Run. It counts as seen only when the learner closes it. If a
+header or from Run. A quiet start, which a course makes while the learner
+reads, waits for the learner's first Run or header Start. It counts as seen only when the learner closes it. If a
 start fails and the recovery dialog takes its place, it shows again at the
 next start.
 

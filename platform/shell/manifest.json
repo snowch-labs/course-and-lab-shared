@@ -47,7 +47,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "74d80d8e68bcc13b1ddf7c8aafb56bd83d203edfe8fc11fcc8876a9db464a014",
+      "sha256": "2294688b5ae7b00d84bb848f73b6bc7fe1bf65a4e0ae351f7af5db10db33dc23",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -248,7 +248,7 @@
     "src/code-runner-host.mjs": {
       "kind": "extracted",
       "source": "src/code-runner-host.mjs",
-      "sha256": "ad0b66cac132ef69e1ee148589c28be5c95cf8aa8961f17cb8bd6b5246bc9083",
+      "sha256": "d35f77121205f56c65ed944208fbdd1ccd24ddcd699952fe050aece934f3aaf7",
       "sourceSha256": "794f9cf8e7fd180f0212beabe254ce3d357e024b862ad2fbeee235882b5fda14",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -275,7 +275,7 @@
     "src/code-runner.mjs": {
       "kind": "extracted",
       "source": "src/code-runner.mjs",
-      "sha256": "6c387b2b9cd7a35ae9f24d6cb07bc4e75ece1f086f41e414679fa6ee9fa988fa",
+      "sha256": "1c732f5f298e8c0fb3b6a06c980abfa82d2c4b636b75f372e4e42dcb67d017f9",
       "sourceSha256": "7ac9f26b366a057fba43e7cfbd67c730263b494b809fc0345c027077bb556b84",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -533,7 +533,7 @@
     "tests/browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "224d06912b29354b3760866cbadbbc469816e6769350ec3fdba864b3f2da73a5",
+      "sha256": "33a280afad076fcbfffdaf763c19b202cdeb213f9d571e2bbd7deb7da038b239",
       "how": "NEW: browser journeys on the demo with the preinstalled Playwright. Exercise preparation progress and an edited submission during installation."
     },
     "tests/calculator-math.test.mjs": {
@@ -884,7 +884,7 @@
     "tests/header-and-intro.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "4ee939ba6cebef13787172f993af4dc6fb318c94e46da76a068ec6c1c4bb9553",
+      "sha256": "13185b02b875209b2e161a0bf739d28f4e1ab7923a54c744d3dc88ed558db922",
       "how": "NEW: browser tests of the one-row header and the first-start introduction (phases, failure, source links) on the runtime fixture."
     },
     "tests/header-controls.cjs": {
