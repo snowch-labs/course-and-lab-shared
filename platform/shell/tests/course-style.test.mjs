@@ -213,3 +213,35 @@ test('every part fits and can be tapped, from 320 px to a wide screen, light and
     await page.close();
   }
 });
+
+test('a manual set\'s pages may have classes no sheet knows, and keep every other rule; a page that only looks like one is a course page', t => {
+  const notice = '<footer id="licence-notice"><p>Licence</p></footer>';
+  const errors = built(t, ({site}) => {
+    mkdirSync(join(site, 'manuals/pages'), {recursive: true});
+    writeFileSync(join(site, 'manuals/index.json'), JSON.stringify({pages: ['ip.8', 'styled.1', 'odd.1', 'up.1'].map(id => ({id, file: id === 'up.1' ? '../lesson.html' : `pages/${id}.html`, name: id}))}));
+    // mandoc's classes, which no style sheet of the course names, and the notice at the end.
+    writeFileSync(join(site, 'manuals/pages/ip.8.html'), `<article class="man-page"><h1 class="Sh" id="name">NAME</h1><table class="tbl"><tr class="tr-rule"><td class="td-rule">x</td></tr></table>${notice}</article>`);
+    // A set's page with a look of its own still fails.
+    writeFileSync(join(site, 'manuals/pages/styled.1.html'), `<article class="man-page"><p class="Pp" style="color:red">x</p>${notice}</article>`);
+    // Listed, but without the notice element: only the string, in a comment and in its text.
+    writeFileSync(join(site, 'manuals/pages/odd.1.html'), '<p class="odd-class">see id=licence-notice</p><!-- id="licence-notice" -->');
+    // Not listed: a course page, even with a notice.
+    writeFileSync(join(site, 'manuals/pages/extra.html'), `<p class="extra-class">x</p>${notice}`);
+    // A whole course page that a root index.json lists, with the notice in a comment,
+    // and the same page named from another folder with ../.
+    writeFileSync(join(site, 'lesson.html'), '<!doctype html><html><body><p class="lesson-class">x</p><!-- id="licence-notice" --></body></html>');
+    writeFileSync(join(site, 'index.json'), JSON.stringify({pages: [{id: 'lesson', file: 'lesson.html'}]}));
+    // A whole document is not a fragment, even with a real notice at its end.
+    writeFileSync(join(site, 'whole.html'), `<!doctype html><html><body><p class="whole-class">x</p>${notice}</body></html>`);
+    mkdirSync(join(site, 'deep'));
+    writeFileSync(join(site, 'deep/index.json'), JSON.stringify({pages: [{id: 'whole', file: '../whole.html'}, {id: 'w2', file: 'w.html'}]}));
+    writeFileSync(join(site, 'deep/w.html'), `<html><p class="w-class">x</p>${notice}</html>`);
+  });
+  assert.deepEqual(errors, [
+    'deep/w.html: has the class "w-class", which no style sheet knows',
+    'lesson.html: has the class "lesson-class", which no style sheet knows',
+    'manuals/pages/extra.html: has the class "extra-class", which no style sheet knows',
+    'manuals/pages/odd.1.html: has the class "odd-class", which no style sheet knows',
+    'manuals/pages/styled.1.html: <p style="color:red"> sets a look',
+    'whole.html: has the class "whole-class", which no style sheet knows']);
+});

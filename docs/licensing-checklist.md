@@ -92,3 +92,17 @@ course's list of pages and pinned inputs: Debian manual pages, chapters of proje
 manuals and source files. Its check fails on a missing notice, licence text,
 committed source or list entry, and on a source page whose code differs from its
 pinned file.
+The shell's reader (`manual-reader.mjs` in
+[platform/shell](../platform/shell/README.md#a-manual-set)) keeps them in these ways.
+It shows each page as the set has it and changes none of its text: it changes only
+link addresses, and the marks of Find in this page go again before the next search.
+It refuses a page whose notice is missing or does not end the page: text after the
+notice, a notice that is hidden or has no size, and a page with a style sheet, a
+style attribute or a script are all refused. It shows the
+notice where the page has it, at the end, with its links to the licence text and the
+unmodified source, and it says above each page that they are there. Its list of all
+pages links to the set's `NOTICE.md`, and a course cannot remove that link or the
+line about the licence, though it can translate them. Search results are short
+excerpts, marked as such, each with a link to its page's licence, and a link to a
+page opened in a new tab goes through the reader, not to the bare page. The rest
+stays with the course's build and its check (`platform/manuals`).
