@@ -21,9 +21,11 @@
     "manuals": {
       "files": [
         "src/manuals.mjs",
-        "src/manuals.css"
+        "src/manuals.css",
+        "src/manual-reader.mjs",
+        "src/manual-reader.css"
       ],
-      "note": "Not an extraction: written for the shell, following the runner panel popover and the header icon/label contract."
+      "note": "Not an extraction: written for the shell, following the runner panel popover and the header icon/label contract. The manual reader (manual-reader.*) is generalised from network-lab's own reader at ec7d5b8."
     },
     "terminal": {
       "files": [
@@ -153,7 +155,7 @@
     "package.json": {
       "kind": "new",
       "source": null,
-      "sha256": "82c10000975394238a09289700cb8f691ef6cd31d1be6e981d96c54239e3e326",
+      "sha256": "8f9851ab3a65e8e70050aefa432e38746ccaf39b6e803e2bb33d1fac4d19502d",
       "how": "Package metadata for @lab-platform/shell 0.1.0; no dependencies."
     },
     "presets/cuda-python-lab.mjs": {
@@ -273,7 +275,7 @@
     "src/config.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "587a43985c704721c02bd82e1a5040051584c6e69fb99fadef51389f96b4e75c",
+      "sha256": "22c419cae1c2ef34e40609e180d723778316e4723b59e6ed253e35f4de84009a",
       "how": "NEW: defineShell() builds the per-section configuration from appId and appName; storageNames() lists every storage, cache, event and global name a configuration uses."
     },
     "src/course-copy.mjs": {
@@ -285,7 +287,7 @@
     "src/course-files.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "1dfcd117d3ddb4f386939fe73f56d974ce325d7d8b2243352946de101a4e849d",
+      "sha256": "28161ef7d0031d330e0e5fea39651c9b610508ab29c143965d2a0ce0d9d1ad66",
       "how": "NEW: the list of a course’s files with their SHA-256, for a course of small pages."
     },
     "src/course-parts.css": {
@@ -354,16 +356,28 @@
       "sha256": "90b881f27f8476fe19aac3f5a28e35d62c0854bcef367d7d59b1a41f136ac4b0",
       "how": "NEW: folds the text above the steps of a lesson into one line in the step with a program of its own."
     },
+    "src/manual-reader.css": {
+      "kind": "new",
+      "source": null,
+      "sha256": "60457af1a8e0c395e97bf87b9bc6405a4640797cbad14c6b3ffe226ab65c519f",
+      "how": "NEW COMPONENT (not an extraction): styles of the manual reader and of the pages it shows, generalised from network-lab site/network-lab.css at ec7d5b8."
+    },
+    "src/manual-reader.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "9a9ff35060010b0f5d8dec02b18d9482753241bb163e9b671338557d7fdbe6b4",
+      "how": "NEW COMPONENT (not an extraction): the manual reader, generalised from network-lab site/manuals.mjs at ec7d5b8 (the same author's MIT code): whole pages of a course's manual set inline with their notices, section list, find in page, search of every page, links between pages, man NAME helpers."
+    },
     "src/manuals.css": {
       "kind": "new",
       "source": null,
-      "sha256": "a6016e3fde543525d25637875e3ae3eaf397b78cfb058598edd14c26c443e1e6",
+      "sha256": "21824a8ac5115bd15120ecd65df832dc25ea0316b7acacf7a3801cd74a387753",
       "how": "NEW COMPONENT (not an extraction): Manuals panel list styles."
     },
     "src/manuals.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "8439a41296dae69395250da335f60f2e1cb5046c0e1eeb1c01f3dd789674fee1",
+      "sha256": "54a11492474ca9ef89da26ff4f4941a58a2361e7151e5a9f1cbe1b8b4af5aea4",
       "how": "NEW COMPONENT (not an extraction): the optional Manuals header control and nonmodal panel with the reference-entry model and validation."
     },
     "src/media-range.mjs": {
@@ -570,6 +584,114 @@
       "sha256": "77112171566d1aa77808d26f5322822dffdc24f371cb9c20c97b59dc6c8e29a6",
       "how": "NEW: browser tests of the file tabs: roles, keys, fault marks, layout at 320 to 1024 px, light and dark, text at 200%."
     },
+    "tests/fixtures/manual-set/NOTICE.md": {
+      "kind": "new",
+      "source": null,
+      "sha256": "10fcfb42d01f5592561849ae2b41808b6d51cc3ba61a0c887ea39de7dfa684ed",
+      "how": "Test fixture of the manual reader. Written for the shell tests (MIT); index.json and search.json keep network-lab's entries for the three copied pages unchanged."
+    },
+    "tests/fixtures/manual-set/index.json": {
+      "kind": "new",
+      "source": null,
+      "sha256": "44477e2bdd9ab7b92a9e84864decb3892a978aac69826a52913b79df701617c9",
+      "how": "Test fixture of the manual reader. Written for the shell tests (MIT); index.json and search.json keep network-lab's entries for the three copied pages unchanged."
+    },
+    "tests/fixtures/manual-set/licences/GPL-2.0.txt": {
+      "kind": "new",
+      "source": null,
+      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+      "how": "Test fixture of the manual reader. Copied unchanged from network-lab manuals/ at ec7d5b8; third-party text under its own licence, listed in tests/fixtures/manual-set/NOTICE.md and licenses/NOTICES.md."
+    },
+    "tests/fixtures/manual-set/licences/debian/iproute2_6.1.0-3.copyright.txt": {
+      "kind": "new",
+      "source": null,
+      "sha256": "64dd431de658b1c6b7f32e4e8ad63270adb3b2b325e45db48f6f313ee6a0fe1b",
+      "how": "Test fixture of the manual reader. Copied unchanged from network-lab manuals/ at ec7d5b8; third-party text under its own licence, listed in tests/fixtures/manual-set/NOTICE.md and licenses/NOTICES.md."
+    },
+    "tests/fixtures/manual-set/licences/debian/iputils_20221126-1+deb12u1.copyright.txt": {
+      "kind": "new",
+      "source": null,
+      "sha256": "98d9db67583be21fcd3695b30fde55d9334e83ac07921ee0efc47efffa4e49a1",
+      "how": "Test fixture of the manual reader. Copied unchanged from network-lab manuals/ at ec7d5b8; third-party text under its own licence, listed in tests/fixtures/manual-set/NOTICE.md and licenses/NOTICES.md."
+    },
+    "tests/fixtures/manual-set/licences/iputils-LICENSE.BSD3.txt": {
+      "kind": "new",
+      "source": null,
+      "sha256": "9acc4bc871a4742550158e3696dcb381953172ef808d04ca248184f9f6322712",
+      "how": "Test fixture of the manual reader. Copied unchanged from network-lab manuals/ at ec7d5b8; third-party text under its own licence, listed in tests/fixtures/manual-set/NOTICE.md and licenses/NOTICES.md."
+    },
+    "tests/fixtures/manual-set/pages/demo-guide.html": {
+      "kind": "new",
+      "source": null,
+      "sha256": "5fbd4bb3f9afea09c6842e8831831c88b10b595b26251b5b88b172516ce76d69",
+      "how": "Test fixture of the manual reader. Written for the shell tests (MIT); index.json and search.json keep network-lab's entries for the three copied pages unchanged."
+    },
+    "tests/fixtures/manual-set/pages/ip-route.8.html": {
+      "kind": "new",
+      "source": null,
+      "sha256": "5fcc76b9582dc1e5d4be96767bb139e93cb97908ab5a8506a459e241cdae71de",
+      "how": "Test fixture of the manual reader. Copied unchanged from network-lab manuals/ at ec7d5b8; third-party text under its own licence, listed in tests/fixtures/manual-set/NOTICE.md and licenses/NOTICES.md."
+    },
+    "tests/fixtures/manual-set/pages/ip.8.html": {
+      "kind": "new",
+      "source": null,
+      "sha256": "9d8988ed91f67448d41ecec18697c13b2496adfb04d9c4865dc577754323a3b0",
+      "how": "Test fixture of the manual reader. Copied unchanged from network-lab manuals/ at ec7d5b8; third-party text under its own licence, listed in tests/fixtures/manual-set/NOTICE.md and licenses/NOTICES.md."
+    },
+    "tests/fixtures/manual-set/pages/lost.1.html": {
+      "kind": "new",
+      "source": null,
+      "sha256": "bdc75ca4a43fa7f8739f813860fa13de9ca6b8da68427682467990aa51ef7aae",
+      "how": "Test fixture of the manual reader. Written for the shell tests (MIT); index.json and search.json keep network-lab's entries for the three copied pages unchanged."
+    },
+    "tests/fixtures/manual-set/pages/ping.8.html": {
+      "kind": "new",
+      "source": null,
+      "sha256": "30203e76cf590e3c76c928813b3a0d8d4bc579d499778e9a93788a700ccde529",
+      "how": "Test fixture of the manual reader. Copied unchanged from network-lab manuals/ at ec7d5b8; third-party text under its own licence, listed in tests/fixtures/manual-set/NOTICE.md and licenses/NOTICES.md."
+    },
+    "tests/fixtures/manual-set/pages/src-count.c.html": {
+      "kind": "new",
+      "source": null,
+      "sha256": "3684a62162601a6bfa0f924760f21355b0661ed34e39ef1a136334f1b98ca32a",
+      "how": "Test fixture of the manual reader. Written for the shell tests (MIT); index.json and search.json keep network-lab's entries for the three copied pages unchanged."
+    },
+    "tests/fixtures/manual-set/search.json": {
+      "kind": "new",
+      "source": null,
+      "sha256": "4798b3abd7216f4b951e775d83c896b4a64a4b04d732c7896171969c38b66750",
+      "how": "Test fixture of the manual reader. Written for the shell tests (MIT); index.json and search.json keep network-lab's entries for the three copied pages unchanged."
+    },
+    "tests/fixtures/manual-set/source/iproute2-6.1.0-3/installed/usr/share/man/man8/ip-route.8": {
+      "kind": "new",
+      "source": null,
+      "sha256": "0274ee4b2198ccb32cc49ac1964255153e775233cd8e472283e8e915d419ef85",
+      "how": "Test fixture of the manual reader. Copied unchanged from network-lab manuals/ at ec7d5b8; third-party text under its own licence, listed in tests/fixtures/manual-set/NOTICE.md and licenses/NOTICES.md."
+    },
+    "tests/fixtures/manual-set/source/iproute2-6.1.0-3/installed/usr/share/man/man8/ip.8": {
+      "kind": "new",
+      "source": null,
+      "sha256": "bb74c573f51e8fb9ddd84dd00b86ee7589cbb94038b96aab62400c77502c8818",
+      "how": "Test fixture of the manual reader. Copied unchanged from network-lab manuals/ at ec7d5b8; third-party text under its own licence, listed in tests/fixtures/manual-set/NOTICE.md and licenses/NOTICES.md."
+    },
+    "tests/fixtures/manual-set/source/iproute2-6.1.0-3/upstream/man/man8/ip-route.8.in": {
+      "kind": "new",
+      "source": null,
+      "sha256": "6ce62e95e4a28c2cc66c6fe6a8301697ddb2bf93aa3e714b5b5037a466587bfd",
+      "how": "Test fixture of the manual reader. Copied unchanged from network-lab manuals/ at ec7d5b8; third-party text under its own licence, listed in tests/fixtures/manual-set/NOTICE.md and licenses/NOTICES.md."
+    },
+    "tests/fixtures/manual-set/source/iputils-20221126-1+deb12u1/installed/usr/share/man/man8/ping.8": {
+      "kind": "new",
+      "source": null,
+      "sha256": "7c0c44c2b644f3a60fd9c244e215e279053cc79bffd11c4a991724c2d22b50c7",
+      "how": "Test fixture of the manual reader. Copied unchanged from network-lab manuals/ at ec7d5b8; third-party text under its own licence, listed in tests/fixtures/manual-set/NOTICE.md and licenses/NOTICES.md."
+    },
+    "tests/fixtures/manual-set/source/iputils-20221126-1+deb12u1/upstream/doc/ping.xml": {
+      "kind": "new",
+      "source": null,
+      "sha256": "4cac9e5cd398db34dd380cc7552fd991779d9ca688aed8d3e7ce095473515aaf",
+      "how": "Test fixture of the manual reader. Copied unchanged from network-lab manuals/ at ec7d5b8; third-party text under its own licence, listed in tests/fixtures/manual-set/NOTICE.md and licenses/NOTICES.md."
+    },
     "tests/fixtures/program-files/tabs.html": {
       "kind": "new",
       "source": null,
@@ -675,10 +797,16 @@
       "sha256": "15db11e97c0f3baa8709969e50032bd93ab3b2f2a6a05e08d361fb923140da6f",
       "how": "NEW: manifest.json is current."
     },
+    "tests/manual-reader.test.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "0dc4b77d981f1716ab0cd66df8d5745c567940b649374277658710da4f64475a",
+      "how": "NEW: unit tests of manual-reader.mjs: the set, man NAME, near names and replies."
+    },
     "tests/manuals.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "545ea566cc41710af07e4c092467ace7b7da9b0393fee526d692186d6ab374fb",
+      "sha256": "fbbcd3c3f0263c788ee2cba34141748a84dbda013cdf1cebdb976d0d7c120092",
       "how": "NEW: Manuals reference model and validation."
     },
     "tests/program-files.test.mjs": {

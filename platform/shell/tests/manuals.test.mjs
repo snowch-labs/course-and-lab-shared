@@ -8,7 +8,7 @@ const real = {tool: 'lscpu', command: 'man lscpu', docs: 'https://man7.org/linux
 
 test('a complete entry is normalised and frozen', () => {
   const entry = referenceEntry(real);
-  assert.deepEqual({...entry}, {...real, lab: null});
+  assert.deepEqual({...entry}, {...real, lab: null, page: null, anchor: null});
   assert.ok(Object.isFrozen(entry));
 });
 
@@ -95,4 +95,19 @@ test('a search looks at the name, the description and the other words, and needs
   const calls = [call, {...call, id: 'copy', name: 'copy_to_host()', what: 'Copies an array back.', words: 'print result'}];
   const found = query => findCalls(calls, query).map(({id}) => id);
   assert.deepEqual([found('GRID'), found('number thread'), found('print'), found('copy grid'), found(' ')], [['grid'], ['grid'], ['copy'], [], ['grid', 'copy']]);
+});
+
+test('an entry or a call can name its page in the manual set, and a part of it', () => {
+  assert.deepEqual([referenceEntry({...real, page: 'lscpu.1', anchor: 'e'}).page, referenceEntry({...real, page: 'lscpu.1', anchor: 'e'}).anchor], ['lscpu.1', 'e']);
+  assert.throws(() => referenceEntry({...real, page: ''}), /page must name a page/);
+  assert.throws(() => referenceEntry({...real, anchor: 'e'}), /anchor needs a page/);
+  assert.equal(callReference({...book, calls: [{...call, page: 'grid.1', anchor: 'x'}]}).calls[0].page, 'grid.1');
+  assert.throws(() => callReference({...book, calls: [{...call, anchor: 'x'}]}), /anchor needs a page/);
+});
+test('a course may have a manual set alone, and its options are checked', () => {
+  assert.doesNotThrow(() => defineShell({appId: 'a', appName: 'A', manuals: {set: 'manuals/'}}));
+  assert.doesNotThrow(() => defineShell({appId: 'a', appName: 'A', manuals: {references: {}, set: {url: 'manuals/', pageUrl: 'manuals/', keepAll: true}}}));
+  assert.throws(() => defineShell({appId: 'a', appName: 'A', manuals: {set: {pageUrl: 'manuals/'}}}), /address of the manual set/);
+  assert.throws(() => defineShell({appId: 'a', appName: 'A', manuals: {set: {url: 'manuals/', cache: 'x'}}}), /unknown field "cache"/);
+  assert.throws(() => defineShell({appId: 'a', appName: 'A', manuals: {}}), /or a manual set/);
 });

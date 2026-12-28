@@ -1,0 +1,18 @@
+<article class="manual-source" data-page="src/count.c" lang="en">
+<pre class="source-code"><code>/* Counts the lines of its input. */
+#include &lt;stdio.h&gt;
+
+int main(void) {
+  int c, lines = 0;
+  while ((c = getchar()) != EOF)
+    if (c == '\n')
+      lines++;
+  printf("%d lines\n", lines);
+  return 0;
+}</code></pre>
+<footer class="man-notice" id="licence-notice">
+<h2 class="notice-title">Licence and source</h2>
+<p>Copyright © 2026 Christopher Snow. Written for the tests of @lab-platform/shell.</p>
+<p>Licence: MIT (SPDX: <code>MIT</code>), the licence of the course-and-lab-shared repository.</p>
+</footer>
+</article>
