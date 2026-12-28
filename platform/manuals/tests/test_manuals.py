@@ -535,18 +535,37 @@ class CheckFailures(unittest.TestCase):
         self.assertIn('book-basics: source/book-bbbbbbbbbbbb/src/chapter.adoc mentions "GNU Free Documentation License" '
                       "(the GFDL), and there is no licence.gfdl_approved in pages.json", out)
 
-    def test_psf_without_copyright_line(self):
-        # a PSF-2.0 page (Python's documentation) must keep its copyright line in the notice (LC-13)
+    def psf_set(self, edit_page=None, edit_conf=None):
         def change(o, m):
             path = os.path.join(o, "index.json")
             index = json.load(open(path))
             next(p for p in index["pages"] if p["id"] == "proj-sample.c")["licence"] = "PSF-2.0"
             json.dump(index, open(path, "w"))
-            page = os.path.join(o, "pages", "proj-sample.c.html")
-            s = open(page, encoding="utf-8").read()
-            open(page, "w", encoding="utf-8").write(s.replace("Copyright", "(c)"))
-        out = self.broken(change)
-        self.assertIn("proj-sample.c: PSF-2.0 asks that its copyright notice be kept, and the notice block has none", out)
+            if edit_page:
+                page = os.path.join(o, "pages", "proj-sample.c.html")
+                text = open(page, encoding="utf-8").read()
+                open(page, "w", encoding="utf-8").write(edit_page(text))
+            if edit_conf:
+                conf_path = os.path.join(m, "pages.json")
+                conf = json.load(open(conf_path))
+                edit_conf(next(p for p in conf["pages"] if p.get("id") == "proj-sample.c"))
+                json.dump(conf, open(conf_path, "w"))
+        return self.broken(change)
+
+    def test_psf_without_copyright_line(self):
+        # LC-13: the fixture's only "Copyright" is inside its inline licence text, which does not count
+        out = self.psf_set()
+        self.assertIn("proj-sample.c: PSF-2.0 asks that its copyright notice be kept, and the notice block has none "
+                      "outside the licence text", out)
+        # with a copyright line in the notice itself, the check passes it
+        out = self.psf_set(lambda t: t.replace('<pre class="notice-licence">',
+                                               '<p>Copyright 2001 Python Software Foundation.</p><pre class="notice-licence">', 1))
+        self.assertNotIn("PSF-2.0 asks", out)
+
+    def test_psf_licence_inline_without_the_flag(self):
+        # LC-13: a PSF-2.0 page needs its licence verbatim even when pages.json does not ask for it
+        out = self.psf_set(lambda t: re.sub(r'<pre class="notice-licence">.*?</pre>', "", t, flags=re.S),
+                           lambda p: p.setdefault("copyright", {}).update(inline_licence=False))
         self.assertIn("proj-sample.c: the licence is not reproduced verbatim", out)
 
     def reconverted(self, change):

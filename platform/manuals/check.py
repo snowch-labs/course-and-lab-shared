@@ -246,8 +246,11 @@ def check(root, course=None, reconvert=False, guest=True):
             err(f"{p['id']}: {gfdl} licence.gfdl_approved in pages.json (LC-11)")
         elif approval is not None and render_rules().gfdl_approval_problem(approval):
             err(f"{p['id']}: {render_rules().gfdl_approval_problem(approval)} (LC-11)")
-        if p["licence"] == "PSF-2.0" and not re.search(r"Copyright", n):
-            err(f"{p['id']}: PSF-2.0 asks that its copyright notice be kept, and the notice block has none")
+        # The copyright line must be in the notice itself: the inline licence text has its own.
+        outside = re.sub(r'<pre class="notice-licence">.*?</pre>', "", n, flags=re.S)
+        if p["licence"] == "PSF-2.0" and not re.search(r"Copyright|\u00a9|&copy;", outside):
+            err(f"{p['id']}: PSF-2.0 asks that its copyright notice be kept, and the notice block has none "
+                "outside the licence text (LC-13)")
         if needs_inline:
             pm = re.search(r'<pre class="notice-licence">(.*?)</pre>', n, re.S)
             want = open(lf, encoding="utf-8").read().rstrip() if os.path.exists(lf) else None
