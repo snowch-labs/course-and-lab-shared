@@ -20,7 +20,8 @@ What it enforces (docs/licensing-checklist.md, "Reference material shipped with 
 - LC-8: every licence text and Debian copyright file a page uses is shipped and not empty, and
   every page is listed in NOTICE.md and LICENCES.md.
 - LC-9: every document left out is listed with its reason in LICENCES.md and is not in the set.
-- And: links and anchors resolve, ids are unique, no scripts or style attributes, sizes are
+- And: links and anchors resolve, ids are unique, nothing the manual reader refuses (scripts, style
+  sheets and attributes, embedded documents, SVG animation, event handlers, script addresses), sizes are
   under the limits, and pages marked in_guest come from the guest's package versions.
 """
 import argparse
@@ -39,7 +40,15 @@ NOTE_RE = re.compile(r"Converted from the original .+? to HTML(?: with [^:]+?)? 
 TOOL = os.path.dirname(os.path.abspath(__file__))
 
 
+def render_rules():
+    """render.py, for the rules a page must keep, which both share."""
+    sys.path.insert(0, TOOL)
+    import render
+    return render
+
+
 def text_of(fragment):
+    fragment = re.sub(r"<(script|style)\b[^>]*>.*?</\1\s*>", "", fragment, flags=re.I | re.S)
     t = re.sub(r"<[^>]+>", "", fragment)
     t = html.unescape(t).replace("\u00a0", " ")
     return re.sub(r"\s+", " ", t).strip()
@@ -101,8 +110,9 @@ def check(root, course=None, reconvert=False):
         total += size
         if size > limits["page"]:
             err(f"{p['id']}: {size} bytes, over {limits['page']}")
-        if re.search(r"<script\b|\son[a-z]+\s*=|\sstyle=", h, re.I):
-            err(f"{p['id']}: a script, an event handler or a style attribute")
+        bad = render_rules().unsafe_markup(h)
+        if bad:
+            err(f"{p['id']}: {bad}, which the manual reader refuses or removes")
         page_ids = re.findall(r'\sid="([^"]+)"', h)
         dup = {i for i in page_ids if page_ids.count(i) > 1}
         if dup:

@@ -1,7 +1,8 @@
 # Convert one AsciiDoc file with Asciidoctor, for render.py. Reads JSON on stdin:
 #   {"file": path, "base_dir": dir, "root": repository root, "attributes": {name: value}}
 # Writes JSON on stdout: {"html", "warnings", "includes", "version"}. "includes" lists every file
-# the document included, relative to root, so render.py can check each one is pinned.
+# the document included or read into the page, relative to root, so render.py can check each
+# one is pinned.
 # Includes resolve from base_dir (the file's own directory unless the page says otherwise), as
 # they do when the chapter is included from the manual's main file. Every include must stay
 # inside the repository; no URI is read; no extension of the project is run.
@@ -20,6 +21,18 @@ class Asciidoctor::PreprocessorReader
       $includes << path
     end
     r
+  end
+end
+
+# Files read into the page rather than included, such as an SVG image with opts=inline: they
+# are listed with the includes, so they are pinned and committed too.
+class Asciidoctor::AbstractNode
+  alias_method :manuals_read_asset, :read_asset
+  def read_asset path, opts = {}
+    full = File.expand_path path
+    raise %(file outside the repository: #{path}) unless full.start_with?($root + '/')
+    $includes << full
+    manuals_read_asset path, opts
   end
 end
 

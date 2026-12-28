@@ -290,6 +290,11 @@ class RenderAllKinds(unittest.TestCase):
         self.assertIn("1 cross-reference(s) to parts of the work that are not in this set", h)
         self.assertIn("wavedrom diagram block(s) are shown as their source text", h)
         self.assertIn('src="../source/book-bbbbbbbbbbbb/src/images/fig.svg"', h)
+        # an inline SVG keeps its text and loses what the reader refuses; its file is committed
+        self.assertIn('<text x="2" y="14">bit</text>', h)
+        self.assertNotIn("<style>", h)
+        self.assertIn("removed what the reader does not allow, which holds no text: 1 &lt;animate&gt;, 1 &lt;style&gt;", h)
+        self.assertIn("source/book-bbbbbbbbbbbb/src/images/styled.svg", self.by_id["book-basics"]["source_files"])
         self.assertIn("Taken: the chapter &quot;Basics&quot;, whole.", h)
         self.assertIn("<cite>The Fixture Book</cite>", h)
         self.assertIn("Disclaimer of Warranties", h)
@@ -425,9 +430,40 @@ class CheckFailures(unittest.TestCase):
         self.assertIn("book-basics: notice block does not say what was taken", out)
         self.assertIn("book-basics: notice block does not refer to the disclaimer", out)
 
-    def test_script(self):
-        out = self.broken(lambda o, m: self.edit(os.path.join(o, "pages", "other.7.html"), "</h1>", "</h1><script>x</script>"))
-        self.assertIn("other.7: a script, an event handler or a style attribute", out)
+    def test_what_the_reader_refuses(self):
+        # the list the shared reader refuses (platform/shell/src/manual-reader.mjs, readFragment)
+        cases = {"<script>x</script>": "a <script> element",
+                 "<svg><style>text{}</style><text>t</text></svg>": "a <style> element",
+                 '<link rel="stylesheet" href="x.css">': "a <link> element", '<meta charset="utf-8">': "a <meta> element",
+                 '<base href="/">': "a <base> element", '<iframe src="x.html"></iframe>': "an <iframe> element",
+                 "<frameset></frameset>": "a <frameset> element", '<object data="x"></object>': "an <object> element",
+                 '<embed src="x">': "an <embed> element", "<applet></applet>": "an <applet> element",
+                 "<noscript>t</noscript>": "a <noscript> element", "<template>t</template>": "a <template> element",
+                 '<svg><animate attributeName="x"/></svg>': "an <animate> element",
+                 '<svg><set attributeName="x" to="1"/></svg>': "a <set> element",
+                 '<p style="color:red">t</p>': "a style attribute", '<p onclick="x()">t</p>': "an event handler attribute",
+                 '<a href="javascript:x()">t</a>': "a javascript:, vbscript: or data:text/html address",
+                 '<a href=" JavaScript:x()">t</a>': "a javascript:, vbscript: or data:text/html address"}
+        for markup, why in cases.items():
+            with self.subTest(markup=markup):
+                out = self.broken(lambda o, m: self.edit(os.path.join(o, "pages", "other.7.html"), "</h1>", "</h1>" + markup))
+                self.assertIn(f"other.7: {why}, which the manual reader refuses or removes", out)
+        # elements with similar names are not refused
+        out = self.broken(lambda o, m: self.edit(os.path.join(o, "pages", "other.7.html"), "</h1>",
+                                                 "</h1><settings></settings><section></section>"))
+        self.assertNotIn("reader refuses", out)
+
+    def test_removal_by_the_converter(self):
+        notes = []
+        frag = render.remove_refused('<p>a</p><svg><style>text{fill:red}</style><text>bit</text>'
+                                     '<animate attributeName="x"/><set to="1"/></svg>'
+                                     '<a href="javascript:x()" onclick="y()">link</a><meta charset="utf-8">', "t", notes)
+        self.assertEqual(frag, "<p>a</p><svg><text>bit</text></svg><a>link</a>")
+        self.assertIsNone(render.unsafe_markup(frag))
+        self.assertEqual(notes, ["removed what the reader does not allow, which holds no text: 1 <animate>, "
+                                 "1 event handler attribute, 1 <meta>, 1 script address, 1 <set>, 1 <style>"])
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            render.remove_refused('<iframe src="x"></iframe>', "t", [])
 
     def test_broken_link(self):
         out = self.broken(lambda o, m: self.edit(os.path.join(o, "pages", "demo.1.html"), 'href="other.7.html"', 'href="gone.7.html"'))

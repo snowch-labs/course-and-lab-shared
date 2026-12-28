@@ -346,7 +346,59 @@ def summarise_unsupp(msgs):
 
 # ---------------------------------------------------------------- HTML post-processing
 
+# What a page may not hold: the shared reader (platform/shell/src/manual-reader.mjs) refuses a
+# page with any of these, and check.py refuses them too. Elements that can hold text stop the
+# build; the others hold none, so the converters remove them and say so in the page's notes.
+REFUSED_WITH_TEXT = ("iframe", "frame", "frameset", "object", "embed", "applet", "noscript", "template")
+REFUSED_NO_TEXT = ("script", "style", "link", "meta", "base", "animate", "animateMotion", "animateTransform", "set")
+REFUSED_RE = re.compile(r"<(" + "|".join(REFUSED_WITH_TEXT + REFUSED_NO_TEXT) + r")(?=[\s/>])", re.I)
+URL_ATTRS = ("href", "src", "srcset", "poster", "action", "formaction", "xlink:href", "data", "background", "cite")
+BAD_URL_RE = re.compile(r"\s(" + "|".join(re.escape(a) for a in URL_ATTRS) +
+                        r""")\s*=\s*(["'])\s*(?:javascript|vbscript|data\s*:\s*text/html)[^"']*\2""", re.I)
+HANDLER_RE = re.compile(r"""\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)""", re.I)
+
+
+def unsafe_markup(fragment):
+    """What in a page the reader would refuse or remove, as a short description, or None."""
+    m = REFUSED_RE.search(fragment)
+    if m:
+        tag = m.group(1).lower()
+        return f"{'an' if tag[0] in 'aeiou' else 'a'} <{tag}> element"
+    if re.search(r"\sstyle\s*=", fragment, re.I):
+        return "a style attribute"
+    if HANDLER_RE.search(fragment):
+        return "an event handler attribute"
+    if BAD_URL_RE.search(fragment):
+        return "a javascript:, vbscript: or data:text/html address"
+    return None
+
+
+def remove_refused(frag, pid, notes):
+    """Remove what the reader refuses and holds no text (style sheets, scripts, SVG animation,
+    link/meta/base, event handlers, script addresses); stop on an element that can hold text."""
+    m = re.search(r"<(" + "|".join(REFUSED_WITH_TEXT) + r")(?=[\s/>])", frag, re.I)
+    if m:
+        die(f"{pid}: the page has a <{m.group(1)}> element, which the reader refuses: leave the page out")
+    counts = collections.Counter()
+    for tag in REFUSED_NO_TEXT:
+        pat = re.compile(rf"<{tag}(?=[\s/>])[^>]*?/>|<{tag}(?=[\s/>])[^>]*>.*?</{tag}\s*>|<{tag}(?=[\s/>])[^>]*>", re.I | re.S)
+        frag, n = pat.subn("", frag)
+        if n:
+            counts[tag] += n
+    frag, n = HANDLER_RE.subn("", frag)
+    if n:
+        counts["event handler attribute"] += n
+    frag, n = BAD_URL_RE.subn("", frag)
+    if n:
+        counts["script address"] += n
+    if counts:
+        what = ", ".join(f"{n} {t if ' ' in t else '<' + t + '>'}" for t, n in sorted(counts.items()))
+        notes.append(f"removed what the reader does not allow, which holds no text: {what}")
+    return frag
+
+
 def text_of(fragment):
+    fragment = re.sub(r"<(script|style)\b[^>]*>.*?</\1\s*>", "", fragment, flags=re.I | re.S)
     t = re.sub(r"<[^>]+>", "", fragment)
     t = html.unescape(t).replace("\u00a0", " ")
     return re.sub(r"\s+", " ", t).strip()
@@ -907,11 +959,13 @@ def render_rst_debian(k, targets):
         frag = frag.replace(f'href="#{old}"', f'href="#{new}"')
     frag, links = link_xrefs(frag, targets, k["id"] if not k.get("_legacy_kernel") else None)
     frag = nested_wrap(frag)
+    removed = []
+    frag = remove_refused(frag, k["id"], removed)
     if text_of(frag) != raw_text:
         die(k["id"] + ": post-processing changed the text")
     rel = copy_source(src, kver, k["path"], from_path=rst_path)
     stanza = dep5_stanza(src, k["copyright"].get("debian_stanza", "*"))
-    extra = [l for l in warn.getvalue().splitlines() if l.strip()]
+    extra = [l for l in warn.getvalue().splitlines() if l.strip()] + removed
     kind_label = "kernel source" if src == "linux" else "source package"
     notice = notice_block(k, rst.split("\n", 1)[0], stanza, [], extra, [(kind_label, rel, k["path"])], k["path"])
     cls = "man-page kernel-doc" if k.get("_legacy_kernel") else "man-page doc-page"
@@ -1066,6 +1120,7 @@ def finish_document(p, targets, doc_anchor_pages):
     if " style=" in frag:
         frag = re.sub(r'\sstyle="[^"]*"', "", frag)
         notes.append("inline style attributes (widths of table columns and images) were removed; the reader styles the page")
+    frag = remove_refused(frag, p["id"], notes)
     if text_of(frag) != p["_raw_text"]:
         die(p["id"] + ": post-processing changed the text")
     res = p["_res"]
@@ -1400,7 +1455,7 @@ def render_sphinx(p, targets):
     if " style=" in frag:
         frag = re.sub(r'\sstyle="[^"]*"', "", frag)
         notes.append("inline style attributes were removed; the reader styles the page")
-    frag = re.sub(r"<script\b.*?</script>", "", frag, flags=re.S)
+    frag = remove_refused(frag, p["id"], notes)
     if text_of(frag) != raw_text:
         die(p["id"] + ": post-processing changed the text")
     counts = collections.Counter(w.replace(res["src"] + "/", c["docs_dir"].rstrip("/") + "/")

@@ -327,8 +327,21 @@ The article's class adds `kernel-doc` for Network Lab's kernel document,
 with no line numbers in the text: the reader draws them from the ids. A function
 definition also gets `<span class="sym" id="<function>"></span>` at the start of
 its line. Links between pages are relative (`<a class="xr" href="tcp.7.html">`),
-and the notice block links to `../licences/` and `../source/`. Pages have no
-`style` attributes and no scripts. A `document` may show images from `../source/`.
+and the notice block links to `../licences/` and `../source/`. A `document` may show
+images from `../source/`. These paths stay relative: the reader makes `img`, `srcset`,
+`source`, `poster` and SVG `href` addresses whole against the page's own address.
+
+A page holds nothing the shared reader (`platform/shell/src/manual-reader.mjs`) refuses:
+no `script`, `style`, `link`, `meta`, `base`, `iframe`, `frame`, `frameset`, `object`,
+`embed`, `applet`, `noscript` or `template` element, no SVG `animate`,
+`animateMotion`, `animateTransform` or `set`, no `style` attribute, no event handler
+attribute (`on…`), and no `javascript:`, `vbscript:` or `data:text/html` address.
+`check.py` refuses each of them. When a converter's output has one that holds no
+text (a style sheet in an inline SVG, SVG animation, a script, `link`/`meta`/`base`,
+an event handler or a script address), `render.py` removes it and lists it in the
+page's notes. An element that can hold text (`iframe`, `object`, `noscript`,
+`template` and the like) stops the build: leave that page out. An SVG that AsciiDoc
+puts inline (`opts=inline`) is pinned and committed like an included file.
 
 The notice block always ends the article. It holds the copyright and authors, the
 licence linked to its text, the package or repository and exact version, links to

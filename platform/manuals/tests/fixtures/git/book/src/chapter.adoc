@@ -25,3 +25,7 @@ The cost is stem:[2^n] cycles.
 ----
 add r1, r0, r0
 ----
+
+An inline figure:
+
+image::images/styled.svg[A styled figure,opts=inline]
