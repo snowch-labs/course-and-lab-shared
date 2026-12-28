@@ -9,6 +9,8 @@ import check
 class DemoFiles(unittest.TestCase):
     FILES = {
         "index.html": '<link rel="stylesheet" href="./abc/linux.css"><script type="module" src="./abc/linux.mjs"></script>',
+        "gpu-check.html": '<link rel="stylesheet" href="./abc/linux.css"><script type="module" src="./abc/gpu-check.mjs"></script>',
+        "abc/gpu-check.mjs": "import './shell/b.mjs';",
         "abc/linux.css": "body { color: red }",
         "abc/linux.mjs": "import { a } from './shell/a.mjs';\nconst later = () => import('./shell/c.mjs');",
         "abc/shell/a.mjs": 'import {\n  b,\n} from "./b.mjs";\nexport const a = b;',

@@ -134,9 +134,11 @@ const demo = SITE + 'linux/';
     // The two warnings start the block and are nowhere else on the page before the first start.
     const WARNINGS = 'Use trusted code only. Keep secrets out of the guest.';
     assert((await block.innerText()).startsWith(WARNINGS));
+    // Settings offers the simulated GPU, so the page says this in plain sight.
+    assert(await page.getByText('This project is independent of NVIDIA').isVisible());
     assert.equal((await page.innerText('main')).split('Use trusted code only').length, 2);
     assert.match(await block.innerText(), /Complete corresponding source for exactly this version:/);
-    assert.equal(await block.locator('.source-files a').count(), 4);
+    assert.equal(await block.locator('.source-files a').count(), 11);
     await page.goto(demo + '#source-and-licences');
     await page.reload();
     assert(await block.isVisible());
@@ -352,7 +354,7 @@ const demo = SITE + 'linux/';
     await line.locator('summary').click();
     const panel = await page.innerText('#app-status-dialog');
     assert.match(panel, /Complete corresponding source for exactly this version:/);
-    assert.match(panel, /72d78cff08a714a92d7e680ca7efee3962346d18749ecde8ac5456b3cf0b8e09/);
+    assert.match(panel, /de5feed4ffce9c54723a6afe7f80fcee374415573846affcf3c9590d38fece06/);
     await page.locator('#runtime-save:enabled').waitFor({timeout: 30000});
     for (const width of [320, 820]) {
       await page.setViewportSize({width, height: 740});

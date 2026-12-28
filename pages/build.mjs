@@ -116,7 +116,7 @@ mkdirSync(output + '/linux');
 // The demo is a consumer of a pinned runtime release. Its pin is served at
 // the site root, and the shell files it uses are copied unchanged.
 copyFileSync('runtime.json', output + '/runtime.json');
-const files = ['linux.css', 'linux.mjs', 'status.mjs', 'theme.js'].map(name => [name, 'pages/linux/' + name]);
+const files = ['gpu-check.css', 'gpu-check.mjs', 'linux.css', 'linux.mjs', 'status.mjs', 'theme.js'].map(name => [name, 'pages/linux/' + name]);
 for (const name of ['app-status.css', 'backends.mjs', 'code-runner-host.mjs', 'code-runner-settings.mjs', 'code-runner.css',
   'code-runner.mjs', 'editor.css', 'editor.mjs', 'header-controls.LICENSE.txt', 'header-controls.mjs', 'runtime-frame.mjs',
   'runtime-offline.mjs', 'runtime-recovery.css', 'runtime-recovery.mjs', 'settings-choice.mjs', 'terminal.css', 'terminal.mjs'])
@@ -127,10 +127,9 @@ const digest = data => createHash('sha256').update(data).digest('hex').slice(0, 
 const version = digest(files.map(([name, from]) => name + ' ' + digest(readFileSync(from)) + '\n').join(''));
 mkdirSync(output + '/linux/' + version + '/shell', {recursive: true});
 for (const [name, from] of files) copyFileSync(from, output + '/linux/' + version + '/' + name);
-const demo = readFileSync('pages/linux/index.html', 'utf8')
+for (const name of ['index.html', 'gpu-check.html']) writeFileSync(output + '/linux/' + name, readFileSync('pages/linux/' + name, 'utf8')
   .replace(/(href|src)="\.\/([\w./-]+\.(?:css|m?js|txt))"/g, (all, attribute, name) => {
     if (!files.some(([file]) => file === name)) throw Error('Not a file of the demo: ' + name);
     return `${attribute}="./${version}/${name}"`;
   })
-  .replace('href="../style.css"', `href="../style.css?v=${digest(readFileSync('pages/style.css'))}"`);
-writeFileSync(output + '/linux/index.html', demo);
+  .replace('href="../style.css"', `href="../style.css?v=${digest(readFileSync('pages/style.css'))}"`));

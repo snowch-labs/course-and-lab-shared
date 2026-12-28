@@ -16,9 +16,9 @@ const REPORT = 'https://github.com/snowch-labs/course-and-lab-shared/blob/main/d
 // The pinned release's offline archive, for Settings. pages/runtime_pin.py
 // checks it against runtime.json and the published file.
 const ARCHIVE = {
-  url: 'https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.4/runtime-linux-v0.2.0-rc.4-offline.tar',
-  size: 1_119_682_560,
-  sha256: '72d78cff08a714a92d7e680ca7efee3962346d18749ecde8ac5456b3cf0b8e09',
+  url: 'https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.5/runtime-linux-v0.2.0-rc.5-offline.tar',
+  size: 1_129_031_680,
+  sha256: 'de5feed4ffce9c54723a6afe7f80fcee374415573846affcf3c9590d38fece06',
 };
 const LIMIT = 60, GCC_LIMIT = 120;
 const START_LIMIT = 360_000;

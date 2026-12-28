@@ -3081,3 +3081,29 @@ No runtime file, source file, notice or licence changes.
 - **Pending:** the owner's approval of the rules. A course that moves to a shared
   revision with this change must give `ships-references` a value in its
   `CONFORMANCE.json`. Nothing is distributed by this entry.
+
+## 2026-12-27 · The Linux demo moves to runtime-linux v0.2.0-rc.5, with a test page for the simulated GPU
+
+- **What:** `runtime.json`, the demo page's source block and the offline archive
+  that Settings names go from v0.2.0-rc.4 to v0.2.0-rc.5. That version adds the
+  simulated GPU as an add-on. A new page, `linux/gpu-check.html`, starts the same
+  runtime and tries the add-on on the reader's device. No runtime file is on this
+  site. The page's test programs are our own, under this repository's MIT licence.
+- **Source:** the block of both pages lists the eleven source files of exactly
+  that release, the add-on's among them. `pages/runtime_pin.py` wrote it from the
+  published inventory, and now checks both pages.
+- **Words:** both pages say that the project is independent of NVIDIA, and that
+  the simulation says nothing about the speed of a real GPU.
+- **Licence text:** v0.2.0-rc.5 serves our MIT licence twice, once as a `licence`
+  row and once among the add-on's notices. This site's own MIT licence has the same
+  bytes. Contract decision 63 allows that, and only that.
+- **Checked:** the tag, commit, inventory and archive against the published
+  release, and both pages in Chrome with the published runtime files. This is
+  technical evidence, not a legal opinion.
+- **Independent review:** an automated reviewer with no part in the change read
+  a41b897 on 2026-12-27 and held it: the demo page's Settings offers the add-on, and
+  only the new page had the sentence about NVIDIA. The demo page has it now, and
+  the contract's text on decision 63 is as narrow as the check. The recheck is in
+  the pull request.
+- **Pending:** the test on a real phone and tablet. The merge deploys the page,
+  and the owner decides on it.

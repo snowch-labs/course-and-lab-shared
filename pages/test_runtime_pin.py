@@ -74,8 +74,8 @@ class Pin(unittest.TestCase):
 
     def test_repository_pin_is_valid(self):
         loaded = runtime_pin.load_pin(Path(__file__).resolve().parent.parent / 'runtime.json')
-        self.assertEqual(loaded['version'], 'v0.2.0-rc.4')
-        self.assertEqual(loaded['runtime_url'], 'https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.4/')
+        self.assertEqual(loaded['version'], 'v0.2.0-rc.5')
+        self.assertEqual(loaded['runtime_url'], 'https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.5/')
 
     def test_accepts_a_good_pin(self):
         self.assertEqual(self.load(self.entry())['name'], 'runtime-linux')
@@ -106,7 +106,7 @@ class Pin(unittest.TestCase):
         self.assertGreater(runtime_pin.load_archive(loaded, script)[1], 1_000_000_000)
         with tempfile.TemporaryDirectory() as temp:
             other = Path(temp) / 'linux.mjs'
-            other.write_text(script.read_text().replace('v0.2.0-rc.4-offline', 'v0.2.0-rc.1-offline'))
+            other.write_text(script.read_text().replace('v0.2.0-rc.5-offline', 'v0.2.0-rc.1-offline'))
             with self.assertRaisesRegex(ValueError, 'not the pinned'):
                 runtime_pin.load_archive(loaded, other)
 
@@ -586,6 +586,20 @@ class Site(unittest.TestCase):
         for name, data in bad.items():
             with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'forbidden'):
                 self.check({name: data})
+
+    def test_a_licence_that_the_runtime_repeats_as_a_notice_is_allowed(self):
+        rows = {'pages': [('LICENSE', 3, runtime_pin.sha256(b'MIT').hexdigest(), 'licence')], 'sources': []}
+        def also(kind):
+            return {**rows, 'pages': rows['pages'] + [('licences/x/MIT.txt', *rows['pages'][0][1:3], kind)]}
+        with tempfile.TemporaryDirectory() as temp:
+            (Path(temp) / 'licence.txt').write_bytes(b'MIT')
+            with mock.patch('sys.stdout', new_callable=io.StringIO) as out:
+                runtime_pin.check_site(also('notice'), temp)
+            self.assertIn('licence row LICENSE, notice row licences/x/MIT.txt', out.getvalue())
+            only = {'pages': also('notice')['pages'][1:], 'sources': []}
+            for wrong in (also('runtime'), also('source'), only):
+                with self.assertRaisesRegex(ValueError, 'forbidden'):
+                    runtime_pin.check_site(wrong, temp)
 
     def test_licence_must_match_the_named_row(self):
         with mock.patch.dict(runtime_pin.COURSE_LICENCES, {'licence.txt': 'terms.html'}), \
