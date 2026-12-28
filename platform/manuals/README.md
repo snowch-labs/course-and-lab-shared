@@ -1,0 +1,308 @@
+# Manual sets
+
+Shared tool that builds a course's offline manual set: other people's reference
+material, converted to HTML fragments that the shared reader shows beside the
+lessons. It follows the rules in
+[Reference material shipped with a course](../../docs/licensing-checklist.md#reference-material-shipped-with-a-course)
+(LC-4 to LC-10), and its check enforces them on every build.
+
+Network Lab's `manuals/` was the first set. This tool is that code, generalised.
+With the same inputs it writes the same bytes (see [Network Lab](#network-lab)).
+
+A set can hold three kinds of document:
+
+| Kind | What it is | Pinned by | Converted with |
+| --- | --- | --- | --- |
+| `man` (default) | A Debian 12 manual page | `bin` and `src` lines: package version and SHA-256 | mandoc |
+| `document` | A chapter or section of a project's manual, in AsciiDoc from a Git repository, or reStructuredText from a Debian source package | `git` and `file` lines: commit and the SHA-256 of each file used | Asciidoctor (pinned Debian package), or docutils |
+| `source` | A source file, shown as code with an anchor on every line | `git` and `file` lines | Nothing: it is escaped, line by line |
+
+## How a course uses it
+
+A course keeps only its inputs and the committed output:
+
+```text
+manuals/
+  pages.json       what to ship, and the licence evidence for each page   (input)
+  packages.lock    pinned versions and SHA-256 of every input             (input)
+  licence-texts/   licence texts the course supplies itself, if any       (input, optional)
+  pages/  licences/  source/  index.json  search.json  NOTICE.md  LICENCES.md   (output, committed)
+```
+
+With a checkout of this repository at a pinned revision:
+
+```sh
+SHARED=../course-and-lab-shared          # a checkout of this repository
+$SHARED/platform/manuals/build.sh manuals               # build, check and copy into manuals/
+UPDATE_LOCK=1 $SHARED/platform/manuals/build.sh manuals # re-pin packages.lock first
+$SHARED/platform/manuals/build.sh manuals --out /tmp/set  # build elsewhere; manuals/ is not changed
+python3 $SHARED/platform/manuals/check.py manuals        # check the committed set (CI, no Docker)
+```
+
+`build.sh` needs Docker. It runs `stage.sh` in a `debian:bookworm` container, which
+downloads the pinned inputs, checks every SHA-256, and runs `render.py`. Then
+`check.py` checks the output before anything is copied. A course's CI runs
+`check.py` on the committed set. It needs Python 3 only.
+
+The container's platform is `linux/amd64` unless `pages.json` says otherwise.
+Network Lab uses `linux/386`, because its pages describe the programs in its i386
+guest and must come from the same `.deb` files. Manual pages are text and do not
+depend on the processor: `manpages` and `manpages-dev` are `Architecture: all`,
+so their `.deb` files and SHA-256 are the same on every platform. amd64 is the
+default because it runs natively on CI runners and on most machines, with no
+emulation, and the v64 guests are x86-64.
+
+## Inputs
+
+### `packages.lock`
+
+One pin per line, four fields, `#` for comments:
+
+| Line | Fields | Checked |
+| --- | --- | --- |
+| `bin <package> <version> <sha256>` | A Debian binary package and the SHA-256 of its `.deb` | The download's SHA-256 |
+| `src <package> <version> <sha256>` | A Debian source package and the SHA-256 of its `.dsc` | The `.dsc`; apt checks the rest against the signed index |
+| `tool <package> <version> <sha256>` | A converter installed in the container: `mandoc`, `asciidoctor`, `ruby-asciidoctor`, `python3-docutils` | Installed at exactly that version; the `.deb`'s SHA-256 |
+| `git <name> <commit> <url>` | A Git repository at a full 40-character commit | The fetched commit id |
+| `file <name>/<path> <commit> <sha256>` | One file used from that repository | Its SHA-256 at that commit |
+
+`UPDATE_LOCK=1` rewrites `bin`, `src` and `tool` lines to the archive's current
+versions, and `file` lines for the `git` commits already in the lock. It never
+changes a commit: choose the commit by hand and review what changed. Never
+refresh a hash to make a check pass.
+
+### `pages.json`
+
+Top level:
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `converted_on` | yes | The date in every page's note of changes, `YYYY-MM-DD` |
+| `distribution` | for `man` | Shown in `index.json`, for example `Debian 12 (bookworm), amd64` |
+| `platform` | no | The container's platform: `linux/amd64` (default) or `linux/386` |
+| `course` | yes | `{"name", "url", "converter"}`: who converted the pages, named in every note of changes. `converter` defaults to `course-and-lab-shared platform/manuals/render.py` |
+| `pages` | yes | The pages, in the order the reader lists them |
+| `left_out` | no | `[{"name", "reason"}]`: documents considered and left out, each with its reason (LC-9). Listed in `LICENCES.md` |
+| `licences` | no | `{SPDX id: {...}}`, added to the [built-in licences](#licences) or replacing one |
+| `licence_files` | no | `{file name: from}`: more files to copy into `licences/` |
+| `repositories` | for `git` | `{name: {"title", "version"}}`: the project's name and the version label to show, such as a release tag |
+| `guest_packages` | no | A `packages.txt` of the course's guest, relative to `manuals/`. Every page with `command` and without `not_in_guest` must come from the guest's version |
+| `limits` | no | Size limits in bytes: `page`, `pages_total`, `search`, `index` |
+| `notice_md`, `licences_md` | no | Course wording for `NOTICE.md` and `LICENCES.md`: `{"intro", "footer"}` and `{"requirements"}`. `{converted_on}` is replaced by the date |
+| `kernel` | no | Network Lab's form of one `document` from a Debian source package. New sets use a `document` page instead |
+
+A `from` names where a file comes from: `src:<source package>:<path>`,
+`git:<name>:<path>`, `common:<name>` (Debian's `/usr/share/common-licenses`),
+`course:<path>` (relative to `manuals/`) or `shared:<name>` (this folder's
+`licence-texts/`).
+
+Every page has `licence`:
+
+```json
+{"spdx": "CC-BY-4.0", "read_from": "LICENSE and src/license.adoc",
+ "note": "why this licence applies", "url": "https://creativecommons.org/licenses/by/4.0/",
+ "evidence": [["LICENSE", "Attribution 4.0 International"]], "file": "optional, a name in licences/",
+ "extra_files": ["optional: more licence files the notice links to"]}
+```
+
+Each `evidence` pair is a place and a string that must be found there, or the build
+stops and asks for a review. The place is `page` (the page's own source), a path
+in the Debian source package or Git repository, or `upstream:<path>`.
+
+Every page has `copyright`, which says what the notice block shows:
+
+| Field | Kinds | Shows |
+| --- | --- | --- |
+| `header` | `man`, `source` | The source's leading comment block, verbatim |
+| `debian_stanza` | `man`, Debian `document` | The Copyright field of that `Files:` stanza of `debian/copyright` |
+| `sections` | `man` | Links to the page's own sections, such as `AUTHORS` and `COPYRIGHT` |
+| `inline_licence` | any | The page's licence file, verbatim (for MIT and BSD, whose notice must go with every copy) |
+
+`man` page (as in Network Lab):
+
+```json
+{"name": "write", "section": "2", "binary": "manpages-dev", "source": "manpages",
+ "deb_path": "usr/share/man/man2/write.2.gz", "upstream": ["man2/write.2"],
+ "licence": {"spdx": "Linux-man-pages-copyleft", "read_from": "the page's header", "evidence": [["page", "%%%LICENSE_START(VERBATIM)"]]},
+ "copyright": {"header": true}}
+```
+
+Optional: `command` (the tool the page is for), `not_in_guest`, `aliases`.
+The id is `<name>.<section>`.
+
+`document` page from Git, in AsciiDoc:
+
+```json
+{"kind": "document", "id": "riscv-rv32i", "repository": "riscv-isa-manual", "path": "src/unpriv/rv32.adoc",
+ "format": "asciidoc", "title": "RV32I Base Integer Instruction Set", "description": "…",
+ "taken": "the chapter \"RV32I Base Integer Instruction Set\", whole, from Volume I (Unprivileged)",
+ "attribution": {"title": "The RISC-V Instruction Set Manual, Volume I: Unprivileged Architecture",
+                 "authors": "Editors Andrew Waterman and Krste Asanović, RISC-V International",
+                 "copyright": "the copyright lines as the manual states them"},
+ "attribute_files": ["src/symbols.adoc"], "attributes": {"sectnums": ""},
+ "licence": {"spdx": "CC-BY-4.0", "read_from": "…", "evidence": [["LICENSE", "Attribution 4.0 International"]]},
+ "copyright": {}}
+```
+
+`attribute_files` are read for their `:name: value` lines only; their text is not
+shipped as page text, but they are committed with the source. Every file the
+chapter includes, and every image it shows, is a used file: pin it with a `file`
+line. A `document` from a Debian source package has `source`, `binary` and
+`path` in place of `repository` and `path`, and `"format": "rst"`.
+
+`source` page:
+
+```json
+{"kind": "source", "id": "xv6-kernel-proc.c", "repository": "xv6-riscv", "path": "kernel/proc.c",
+ "description": "Processes: allocation, fork, exit, wait and the scheduler",
+ "licence": {"spdx": "MIT", "read_from": "LICENSE", "file": "xv6-riscv-LICENSE.txt",
+             "evidence": [["LICENSE", "Permission is hereby granted, free of charge"]]},
+ "copyright": {"inline_licence": true}}
+```
+
+Ids are `[A-Za-z0-9][A-Za-z0-9._-]*` and unique in the set.
+
+### Licences
+
+Built in, by SPDX id. A course adds others in `licences`:
+
+| SPDX id | Text shipped as | From |
+| --- | --- | --- |
+| `GPL-2.0-only`, `GPL-2.0-or-later` | `GPL-2.0.txt` | Debian's `common-licenses/GPL-2` |
+| `CC-BY-SA-4.0` | `CC-BY-SA-4.0.txt` | `licence-texts/` here (SPDX License List data) |
+| `CC-BY-4.0` | `CC-BY-4.0.txt` | `licence-texts/` here (SPDX License List data) |
+| `Linux-man-pages-1-para` | `Linux-man-pages-1-para.txt` | The `VERBATIM_ONE_PARA` block of the pages' headers; must be the same in every page |
+| `Linux-man-pages-copyleft` | `Linux-man-pages-copyleft.txt` | The `VERBATIM` block of the pages' headers; must be the same in every page |
+| `BSD-4-Clause-Shortened` | `BSD-4-Clause-Shortened-<source package>.txt` | The page's whole header |
+| `MIT`, `BSD-3-Clause`, anything else | the page's `licence.file` | Required: the project's own file, through `licence_files` |
+
+A licence entry is `{"name", "file", "from", "header_marker", "per_page", "url"}`.
+A page whose licence is not built in and has no entry stops the build. Do not
+guess a licence: move the page to `left_out` with the reason.
+
+## Output
+
+The format is shared with the reader in [`platform/shell`](../shell/README.md).
+A reader ignores fields it does not know.
+
+| File | What it is |
+| --- | --- |
+| `pages/<id>.html` | One HTML fragment per page (no `<html>` or `<head>`) |
+| `index.json` | The list of pages, their anchors and their licences |
+| `search.json` | Compact search data |
+| `licences/` | Every licence text, and `licences/debian/<source>_<version>.copyright.txt` for each Debian source package |
+| `source/` | The unmodified source of every page: `<package>-<version>/…` for Debian, `<repository>-<commit 12>/…` for Git |
+| `NOTICE.md` | Every page with its licence, licence text and source; any acknowledgement a licence asks for |
+| `LICENCES.md` | The licence review: one row per page, where its licence was read, and the documents left out |
+
+### A page
+
+```html
+<article class="man-page" data-page="ip.8" lang="en">
+  …the converted text, with an id on every heading and option…
+  <footer class="man-notice" id="licence-notice">…</footer>
+</article>
+```
+
+The article's class adds `kernel-doc` for Network Lab's kernel document,
+`doc-page` for a `document` and `source-page` for a `source`. A `source` page is
+
+```html
+<h1 class="source-title" id="top">kernel/proc.c</h1>
+<pre class="source-code"><code><span class="line" id="L1">#include "types.h"</span>
+<span class="line" id="L2"></span>
+…</code></pre>
+```
+
+with no line numbers in the text: the reader draws them from the ids. A function
+definition also gets `<span class="sym" id="<function>"></span>` at the start of
+its line. Links between pages are relative (`<a class="xr" href="tcp.7.html">`),
+and the notice block links to `../licences/` and `../source/`. Pages have no
+`style` attributes and no scripts. A `document` may show images from `../source/`.
+
+The notice block always ends the article. It holds the copyright and authors, the
+licence linked to its text, the package or repository and exact version, links to
+the unmodified source and to the same file online, and a dated note:
+"Converted from the original … to HTML on YYYY-MM-DD: … added; text unchanged."
+naming the course that converted it. A `document` adds what was taken and the
+attribution its licence asks for.
+
+### `index.json`
+
+```json
+{"format": 1, "converted_on": "2026-12-27", "distribution": "…",
+ "packages": [{"kind": "bin", "package": "…", "version": "…", "sha256": "…"}, …],
+ "pages": [ … ]}
+```
+
+`kernel` is present only for Network Lab's kernel document. `packages` has one
+entry per lock line: `git` lines give `url` in place of `sha256`.
+
+Every page entry has:
+
+| Field | Meaning |
+| --- | --- |
+| `id`, `file` | The page id and `pages/<id>.html` |
+| `kind` | `document` or `source`. Absent means `man` |
+| `title` | What the reader shows: `ip(8)`, a chapter title, or a file's path |
+| `name`, `section` | For `man`, the name and section. Otherwise the id and `""`; Network Lab's kernel document has `kernel` |
+| `description` | One line |
+| `aliases`, `command`, `in_guest` | `man` only; `[]`, `null` and `null` otherwise |
+| `anchors` | `[{"id", "label", "kind"}]`: `kind` is `section`, `term` (an option or a defined term) or `symbol` (a function in a `source` page). Every id is in the page. Line ids (`L1`…) are not listed |
+| `links_to` | Ids of the pages this page links to |
+| `licence`, `licence_file`, `licence_read_from` | The SPDX id, its text in `licences/`, and where it was read |
+| `source_url`, `source_files` | The source online, and the committed unmodified copies |
+| `package`, `version` | The Debian binary package and version, or the repository name and its version label |
+| `deb_sha256`, `source_package`, `source_version`, `debian_copyright_licence` | Debian pages only |
+| `repository`, `commit`, `path`, `sha256` | Git pages only: the repository URL, the full commit, the file's path and its SHA-256 |
+
+### `search.json`
+
+`{"format": 1, "pages": [{"id", "t", "d", "h", "o", "c"}]}`: title, description,
+headings `[[label, id]]`, options and terms (and a `source` page's functions)
+`[[label, id]]`, and one short text chunk per anchor `[[id, text]]`.
+
+## What the check enforces
+
+`check.py` fails when any of these is not so (the rule each one keeps):
+
+- Every page ends with its notice block, with a licence link whose file exists,
+  a link to a committed source file that exists, an online source link, and the
+  dated note of changes naming the converter (LC-5).
+- A `document` notice names the work's title, its authors or copyright, what was
+  taken, and the licence URL and disclaimer for a CC licence (LC-5).
+- An `inline_licence` notice holds the licence file verbatim (LC-5).
+- Every licence file and every Debian copyright file a page uses exists and is
+  not empty (LC-8).
+- Every page is listed in `NOTICE.md` and `LICENCES.md`, and every left-out
+  document is listed with its reason in `LICENCES.md` and is not in the set (LC-8, LC-9).
+- A `source` page's text is exactly its committed source file, and every Git file
+  committed under `source/` matches the SHA-256 in `packages.lock` (LC-6, LC-7).
+- Links and anchors resolve, ids are unique, sizes are under the limits, and
+  pages marked as in the guest match the guest's package versions.
+
+`render.py` stops the build when the licence evidence is not found (LC-4), when
+a licence is not known (LC-9), or when adding ids and links changes the visible
+text (LC-6). With `--reconvert`, `check.py` also converts the committed sources
+again and compares the text, when mandoc or Asciidoctor is installed.
+
+## Network Lab
+
+Network Lab's set rebuilds byte for byte with this tool. Its `pages.json` needs
+these fields added, which hold its own wording; nothing else changes:
+`platform`, `course`, `licences` (for `BSD-3-Clause` and `BSD-3-Clause-LBNL`),
+`licence_files`, `guest_packages`, `notice_md`, `licences_md`, and the kernel
+document's `description`. [`tests/network-lab.json`](tests/network-lab.json)
+has them, and [`tests/network_lab_rebuild.sh`](tests/network_lab_rebuild.sh)
+rebuilds a checkout of network-lab into a temporary folder and compares it.
+
+## Files here
+
+| File | What it is |
+| --- | --- |
+| `build.sh` | Runs the container build, the check, and copies the output |
+| `stage.sh` | Runs in the container: downloads and checks the pinned inputs, then `render.py` |
+| `render.py` | Converts the pages and writes the set |
+| `check.py` | Checks a built or committed set |
+| `licence-texts/` | Licence texts the tool ships: CC BY 4.0 and CC BY-SA 4.0 |
+| `tests/` | Unit tests with small fixtures, and the Network Lab rebuild |
