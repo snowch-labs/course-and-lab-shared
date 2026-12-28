@@ -1598,6 +1598,10 @@ class DiagramStops(unittest.TestCase):
         out = self.fails(edit=self.edit_file("src/lib/macros.rb", "\n", "\nFile.read('/etc/hostname')\n"))
         self.assertIn("the extension src/lib/macros.rb of https://github.com/example/book", out)
 
+    def test_bibliography_pinned(self):
+        self.assertIn("book/src/refs.bib is read but has no file line in packages.lock",
+                      self.fails(drop_file="book/src/refs.bib"))
+
     def test_unknown_citation(self):
         self.assertIn("bibliography: no entry nobody-1999 in the BibTeX file",
                       self.fails(edit=self.edit_file("src/registers.adoc", "cite:[snow-2026]", "cite:[nobody-1999]")))
