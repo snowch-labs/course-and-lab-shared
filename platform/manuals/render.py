@@ -1708,7 +1708,33 @@ def main():
     json.dump({"format": 1, "pages": search}, open(os.path.join(O, "search.json"), "w"),
               separators=(",", ":"), ensure_ascii=False)
     write_docs(pages, index)
+    write_checksums()
     print(f"render.py: {len(index)} pages")
+
+
+CHECKSUMMED = ("pages", "licences", "source", "index.json", "search.json", "NOTICE.md", "LICENCES.md")
+
+
+def set_files(root):
+    """Every file of a set that checksums.json covers, as paths relative to the set."""
+    out = []
+    for top in CHECKSUMMED:
+        path = os.path.join(root, top)
+        if os.path.isfile(path):
+            out.append(top)
+        for d, dirs, files in os.walk(path):
+            dirs.sort()
+            out += [os.path.relpath(os.path.join(d, f), root) for f in sorted(files)]
+    return out
+
+
+def write_checksums():
+    """checksums.json: the SHA-256 of every committed file, taken as the build wrote it, so that
+    check.py can tell when one (a Debian source, a licence, a page) is changed afterwards."""
+    sums = {f: hashlib.sha256(open(os.path.join(O, f), "rb").read()).hexdigest() for f in set_files(O)}
+    with open(os.path.join(O, "checksums.json"), "w") as f:
+        json.dump({"format": 1, "sha256": sums}, f, indent=0, sort_keys=True)
+        f.write("\n")
 
 
 def lock_entry(kind, pkg, ver, sha):

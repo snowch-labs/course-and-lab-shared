@@ -43,15 +43,15 @@ docker run --rm --platform "$PLATFORM" --network none \
   $MOUNTS "$IMAGE" sh /t/stage.sh render
 python3 "$TOOL/check.py" "$WORK" --course "$COURSE"
 if [ "$VERIFY" = 1 ]; then
-  for f in pages licences source index.json search.json NOTICE.md LICENCES.md; do
+  for f in pages licences source index.json search.json NOTICE.md LICENCES.md checksums.json; do
     diff -r "$WORK/$f" "$COURSE/$f" >/dev/null || { echo "build.sh --verify: $f differs from the committed set" >&2; exit 1; }
   done
   echo "build.sh --verify: the rebuilt set is the committed set"
   exit 0
 fi
 [ -n "$OUT" ] && exit 0
-# The committed copy: pages, index, search data, licences and the original sources.
+# The committed copy: pages, index, search data, licences, the original sources and checksums.json.
 for d in pages licences source; do rm -rf "$COURSE/$d"; cp -r "$WORK/$d" "$COURSE/$d"; done
-cp "$WORK/NOTICE.md" "$WORK/LICENCES.md" "$WORK/index.json" "$WORK/search.json" "$COURSE/"
+cp "$WORK/NOTICE.md" "$WORK/LICENCES.md" "$WORK/index.json" "$WORK/search.json" "$WORK/checksums.json" "$COURSE/"
 python3 "$TOOL/check.py" "$COURSE"
 du -sh "$COURSE/pages" "$COURSE/licences" "$COURSE/source"

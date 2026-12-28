@@ -292,9 +292,30 @@ def check(root, course=None, reconvert=False, guest=True):
                 err(f"{p['id']}: marked in_guest, but {p['package']} is not in {cfg['guest_packages']}")
             elif versions[p["package"]] != p["version"]:
                 err(f"{p['id']}: from {p['package']} {p['version']}, but the guest has {versions[p['package']]}")
+    check_checksums(root, err)
     if reconvert:
         errors += reconvert_text(root, pages, texts, cfg)
     return errors, len(pages), total, len(in_guest)
+
+
+def check_checksums(root, err):
+    """Every committed file must be the one the build wrote: checksums.json, written by render.py,
+    lists each file's SHA-256 (the Debian sources as apt checked them against the signed .dsc,
+    the Git files as pinned in packages.lock)."""
+    rules = render_rules()
+    path = os.path.join(root, "checksums.json")
+    if not os.path.exists(path):
+        err("checksums.json is missing: build the set with build.sh, which writes it")
+        return
+    sums = json.load(open(path)).get("sha256", {})
+    present = rules.set_files(root)
+    for f in present:
+        if f not in sums:
+            err(f"{f} is not in checksums.json")
+        elif hashlib.sha256(open(os.path.join(root, f), "rb").read()).hexdigest() != sums[f]:
+            err(f"{f}: its SHA-256 is not the one in checksums.json (the file changed after the build)")
+    for f in sorted(set(sums) - set(present)):
+        err(f"{f}: in checksums.json, but missing")
 
 
 def reconvert_text(root, pages, texts, cfg):

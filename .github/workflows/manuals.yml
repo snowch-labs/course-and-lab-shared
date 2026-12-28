@@ -51,10 +51,7 @@ jobs:
           ref: ec7d5b89ecb2dc48e27ee583e487157e9c89db3c
           path: network-lab
           persist-credentials: false
-      - name: Rebuild and compare
+      # build.sh runs check.py --reconvert inside the render container, with the pinned
+      # converters, and the script then compares the rebuilt set with the committed one.
+      - name: Rebuild, check and compare
         run: platform/manuals/tests/network_lab_rebuild.sh network-lab "$RUNNER_TEMP/network-lab-manuals"
-      - name: Check the committed set with the shared check
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends mandoc python3-docutils
-          /usr/bin/python3 -B platform/manuals/check.py network-lab/manuals --course "$RUNNER_TEMP/network-lab-manuals/course" --reconvert

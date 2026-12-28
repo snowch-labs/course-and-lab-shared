@@ -433,6 +433,23 @@ class CheckFailures(unittest.TestCase):
                                                  "FIXTURE_ONE_PARAGRAPH"))
         self.assertIn("other.7: the header in the notice is not the committed page's header, verbatim", out)
 
+    def test_edited_debian_source(self):
+        # review finding 6: a committed Debian source changed after the build
+        def change(o, m):
+            src = os.path.join(o, self.demo_source())
+            with open(src, "a") as f:
+                f.write(".\\\" a line added after the build\n")
+        out = self.reconverted(change)
+        self.assertIn(self.demo_source() + ": its SHA-256 is not the one in checksums.json", out)
+
+    def demo_source(self):
+        index = json.load(open(os.path.join(self.o, "index.json")))
+        return next(p for p in index["pages"] if p["id"] == "demo.1")["source_files"][0]
+
+    def test_checksums_missing(self):
+        out = self.reconverted(lambda o, m: os.remove(os.path.join(o, "checksums.json")))
+        self.assertIn("checksums.json is missing", out)
+
     def test_reordered_man_text(self):
         # review finding 4: the same characters in another order are not the same text
         out = self.reconverted(lambda o, m: self.edit(os.path.join(o, "pages", "demo.1.html"), "Written", "nettirW"))

@@ -26,7 +26,8 @@ manuals/
   pages.json       what to ship, and the licence evidence for each page   (input)
   packages.lock    pinned versions and SHA-256 of every input             (input)
   licence-texts/   licence texts the course supplies itself, if any       (input, optional)
-  pages/  licences/  source/  index.json  search.json  NOTICE.md  LICENCES.md   (output, committed)
+  pages/  licences/  source/  index.json  search.json  NOTICE.md  LICENCES.md
+  checksums.json                                                          (output, committed)
 ```
 
 With a checkout of this repository at a pinned revision:
@@ -329,6 +330,7 @@ A reader ignores fields it does not know.
 | `source/` | The unmodified source of every page: `<package>-<version>/…` for Debian, `<repository>-<commit 12>/…` for Git |
 | `NOTICE.md` | Every page with its licence, licence text and source; any acknowledgement a licence asks for |
 | `LICENCES.md` | The licence review: one row per page, where its licence was read, and the documents left out |
+| `checksums.json` | The SHA-256 of every other committed file, as the build wrote it. `check.py` requires it and checks each file, so a source, licence or page changed after the build (or a file added) is caught |
 
 ### A page
 
