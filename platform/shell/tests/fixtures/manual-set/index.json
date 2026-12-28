@@ -1234,6 +1234,60 @@
    "aliases": [
     "nonotice"
    ]
+  },
+  {
+   "id": "trailing.1",
+   "file": "pages/trailing.1.html",
+   "name": "trailing",
+   "section": "1",
+   "title": "trailing(1)",
+   "description": "A test page with text after its notice, which the reader must refuse",
+   "aliases": []
+  },
+  {
+   "id": "hidden.1",
+   "file": "pages/hidden.1.html",
+   "name": "hidden",
+   "section": "1",
+   "title": "hidden(1)",
+   "description": "A test page whose notice is hidden, which the reader must refuse",
+   "aliases": []
+  },
+  {
+   "id": "styled.1",
+   "file": "pages/styled.1.html",
+   "name": "styled",
+   "section": "1",
+   "title": "styled(1)",
+   "description": "A test page with a style sheet that hides its notice, which the reader must refuse",
+   "aliases": []
+  },
+  {
+   "id": "scripted.1",
+   "file": "pages/scripted.1.html",
+   "name": "scripted",
+   "section": "1",
+   "title": "scripted(1)",
+   "description": "A test page with a script, which the reader must refuse",
+   "aliases": []
+  },
+  {
+   "id": "tiny.1",
+   "file": "pages/tiny.1.html",
+   "name": "tiny",
+   "section": "1",
+   "title": "tiny(1)",
+   "description": "A test page whose notice has no size, which the reader must refuse",
+   "aliases": []
+  },
+  {
+   "id": "handlers.1",
+   "file": "pages/handlers.1.html",
+   "name": "handlers",
+   "section": "1",
+   "title": "handlers(1)",
+   "description": "A test page with event handlers and a javascript: link, which the reader shows without them",
+   "aliases": []
   }
  ]
 }

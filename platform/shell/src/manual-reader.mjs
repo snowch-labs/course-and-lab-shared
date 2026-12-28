@@ -51,7 +51,8 @@ export const readerText = {
   noPage: 'No such page',
   noPageText: id => `The course has no manual page ${id}.`,
   noNotice: 'This page is not shown',
-  noNoticeText: 'It has no licence notice at its end, and a page is only shown with its notice.',
+  noNoticeText: 'It has no licence notice at its end, shown with the page, and a page is only shown with its notice.',
+  unsafeText: 'It has a script, a style or an embedded document in it, which a page of a manual set may not have.',
   failed: 'The page did not load',
   failedText: message => `${message}. Without a connection, a page opens only if this browser has kept it: open it once with a connection, or save the course in Settings.`,
   searchFailed: message => `The search did not load: ${message}. Without a connection, it works only if this browser has kept it: open Manuals once with a connection, or save the course in Settings.`,
@@ -216,6 +217,45 @@ export function keepManualPages(set, ids) {
   return files.length ? readOnce(['index.json', ...files].map(file => new URL(file, set.url))) : Promise.resolve();
 }
 
+// The rules for a fragment, which the shared format sets (platform/manuals). The
+// reader checks them itself, so that it keeps the licensing rules for every course.
+// A page with a script, a style sheet or an embedded document is refused. Event
+// handler attributes and javascript: addresses are removed, as a second defence;
+// they change nothing that a reader sees.
+const REFUSED = 'script, style, link, meta, base, iframe, frame, frameset, object, embed, applet, noscript, template, animate, set, [style]';
+const URL_ATTRIBUTES = ['href', 'src', 'srcset', 'poster', 'action', 'formaction', 'xlink:href', 'data', 'background', 'cite'];
+export function readFragment(html) {
+  const doc = new DOMParser().parseFromString(`<!doctype html><html><head></head><body>${html}</body></html>`, 'text/html');
+  const body = doc.body;
+  if (body.querySelector(REFUSED)) return {refused: true, body};
+  for (const node of body.querySelectorAll('*')) for (const {name, value} of [...node.attributes]) {
+    if (/^on/i.test(name)) node.removeAttribute(name);
+    else if (URL_ATTRIBUTES.includes(name.toLowerCase()) && /^\s*(?:javascript|vbscript|data\s*:\s*text\/html)/i.test(value.replace(/[\u0000-\u001f]/g, ''))) node.removeAttribute(name);
+  }
+  return {refused: false, body};
+}
+// The notice is the page's last element, it has text, and no text follows it.
+export function noticeEnds(body) {
+  const notice = body.querySelector('#licence-notice'), last = [...body.querySelectorAll('*')].at(-1);
+  if (!notice || !notice.contains(last) || !notice.textContent.trim()) return false;
+  const after = body.ownerDocument.createRange();
+  after.setStartAfter(notice);
+  after.setEnd(body, body.childNodes.length);
+  return !after.toString().trim();
+}
+// The notice is shown: neither it nor what holds it in the page is hidden, and it has
+// a size. Only checked when the page itself is shown.
+function noticeShown(body, notice) {
+  for (let node = notice; node && node !== body.parentNode; node = node.parentElement) {
+    if (node.hidden) return false;
+    const style = getComputedStyle(node);
+    if (style.display === 'none' || style.visibility !== 'visible' || Number(style.opacity) === 0 || style.contentVisibility === 'hidden') return false;
+  }
+  if (!body.getClientRects().length) return true;
+  const box = notice.getBoundingClientRect(), page = body.getBoundingClientRect();
+  return box.width >= 8 && box.height >= 8 && box.left >= page.left - 1 && box.right <= page.right + 1 && box.top >= page.top - 1;
+}
+
 // The reader in an element.
 //   set: the set's URL, or a promise of a loaded set (loadManualSet)
 //   mode: 'panel' (in the Manuals panel) or 'page' (the reader's own page, which
@@ -282,17 +322,19 @@ ${parts.join('')}`;
     const file = new URL(entry.file, set.url);
     const response = await fetch(file);
     if (!response.ok) throw new Error(`${file.pathname}: HTTP ${response.status}`);
+    // The fragment is read inertly, away from the course's page: nothing in it runs or loads yet.
+    const parsed = readFragment(await response.text());
+    const refuse = reason => {
+      view.innerHTML = `${title(heading, esc(text.noNotice))}<p>${esc(entry.title)}: ${esc(reason)} ${link(null, null, esc(text.all))}</p>`;
+      shown = null;
+    };
+    if (parsed.refused) return refuse(text.unsafeText);
+    if (!noticeEnds(parsed.body)) return refuse(text.noNoticeText);
     const body = document.createElement('div');
     body.className = `manual-body manual-kind-${entry.kind}`;
     body.dataset.manualBody = '';
-    body.innerHTML = await response.text();
-    // The licensing checklist: every shipped page shows its notice, at its end.
-    const notice = body.querySelector('#licence-notice'), last = [...body.querySelectorAll('*')].at(-1);
-    if (!notice || !notice.contains(last) || !notice.textContent.trim()) {
-      view.innerHTML = `${title(heading, esc(text.noNotice))}<p>${esc(entry.title)}: ${esc(text.noNoticeText)} ${link(null, null, esc(text.all))}</p>`;
-      shown = null;
-      return;
-    }
+    body.append(...parsed.body.childNodes);
+    const notice = body.querySelector('#licence-notice');
     // The page's sections, from its headings, and in a source file its functions.
     const labels = new Map(entry.anchors.map(anchor => [anchor.id, anchor.label]));
     const sections = [...body.querySelectorAll('h1[id], h2[id], h3[id], .sym[id]')].filter(node => !notice.contains(node)).map(node => ({id: node.id,
@@ -308,6 +350,8 @@ ${parts.join('')}`;
 <p class="manual-status" role="status" data-manual-found></p>
 </form>`;
     view.append(body);
+    // A notice that is there but not shown (hidden, or with no size) does not count.
+    if (!noticeShown(body, notice)) return refuse(text.noNoticeText);
     shown = id;
     // Links: to another page of the set, to a part of this one, or out. Only the
     // addresses change; the text stays as it is.

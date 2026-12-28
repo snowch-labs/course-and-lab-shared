@@ -13,7 +13,8 @@ const set = readManualSet(data, base);
 test('the set knows each page by id, by file and, for a manual page, by name', () => {
   assert.deepEqual(set.pages.map(page => [page.id, page.kind, page.title]), [
     ['ip.8', 'man', 'ip(8)'], ['ip-route.8', 'man', 'ip-route(8)'], ['ping.8', 'man', 'ping(8)'],
-    ['demo-guide', 'document', 'The demo course guide, chapter 1'], ['src-count.c', 'source', 'src/count.c'], ['lost.1', 'man', 'lost(1)']]);
+    ['demo-guide', 'document', 'The demo course guide, chapter 1'], ['src-count.c', 'source', 'src/count.c'], ['lost.1', 'man', 'lost(1)'],
+    ...['trailing', 'hidden', 'styled', 'scripted', 'tiny', 'handlers'].map(name => [`${name}.1`, 'man', `${name}(1)`])]);
   assert.equal(set.byFile.get(base + 'pages/ip-route.8.html'), 'ip-route.8');
   assert.deepEqual(set.names.get('nonotice'), ['lost.1'], 'an alias names its page');
   assert.equal(set.names.has('demo-guide'), false, 'only manual pages have names for man');

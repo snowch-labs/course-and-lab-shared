@@ -1167,8 +1167,13 @@ if (reply !== null) terminal.print(reply);
   which shows `?page=ID#ANCHOR`. Links in the panel then lead there. Without
   `pageUrl` they lead to the page's fragment.
 - Every page needs its notice, an element with the id `licence-notice` that ends
-  the page. The reader does not show a page without one. It changes no text of a
-  page: only link addresses, and the marks of Find in this page, which go again.
+  the page. The reader does not show a page without one, with text after it, or
+  with the notice hidden or of no size. It reads the fragment inertly first
+  (`readFragment`), and refuses a page with a script, a style sheet, a style
+  attribute or an embedded document (`iframe`, `object`, `embed`). As a second
+  defence it removes event-handler attributes and `javascript:` addresses. It
+  changes no text of a page: only link addresses, and the marks of Find in this
+  page, which go again.
 - A page's kind is `man` (the default), `document` or `source`. The title comes
   from the entry. The list of sections comes from the page's headings, with a
   source file's functions. A source file has its lines numbered by the style.
@@ -1194,7 +1199,9 @@ inside the viewport and 44 px targets; the short reference with the calls of the
 lesson, all calls, an example, the search and its empty result, inside windows
 from 256 to 780 px high, and the focus in view going backwards. With a manual set
 (`tests/manual-reader-browser.test.mjs`): an entry opens its page with the text
-unchanged and the notice at its end; a page without its notice is refused; the
+unchanged and the notice at its end; a page without its notice, with text after
+it, with a hidden or tiny notice, a style or a script is refused, and handlers and
+`javascript:` links are removed; the
 list of sections, Find in this page, Back with the focus, links between pages,
 links to an option, the search of every page and the list of all pages; a document
 and a source file; `man NAME` in a terminal, and Escape back to it; a course

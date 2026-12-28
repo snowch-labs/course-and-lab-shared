@@ -12,6 +12,8 @@ block gives its copyright lines, its licence and links to its unmodified source.
 | ip-route(8) | iproute2 6.1.0-3 | `GPL-2.0-only` | [GPL-2.0.txt](licences/GPL-2.0.txt) | [iproute2-6.1.0-3/installed/usr/share/man/man8/ip-route.8](source/iproute2-6.1.0-3/installed/usr/share/man/man8/ip-route.8), [iproute2-6.1.0-3/upstream/man/man8/ip-route.8.in](source/iproute2-6.1.0-3/upstream/man/man8/ip-route.8.in) |
 | ping(8) | iputils-ping 3:20221126-1+deb12u1 | `BSD-3-Clause` | [iputils-LICENSE.BSD3.txt](licences/iputils-LICENSE.BSD3.txt) | [iputils-20221126-1+deb12u1/installed/usr/share/man/man8/ping.8](source/iputils-20221126-1+deb12u1/installed/usr/share/man/man8/ping.8), [iputils-20221126-1+deb12u1/upstream/doc/ping.xml](source/iputils-20221126-1+deb12u1/upstream/doc/ping.xml) |
 
-The other three pages were written for the shell's tests and are under the MIT licence of this repository:
-`demo-guide.html` (a chapter of a project's manual), `src-count.c.html` (a source file) and `lost.1.html` (a page
-without its notice, which the reader must refuse to show; it is never shown to a learner).
+The other pages were written for the shell's tests and are under the MIT licence of this repository:
+`demo-guide.html` (a chapter of a project's manual), `src-count.c.html` (a source file), and pages that the reader
+must refuse or must clean, which are never shown to a learner: `lost.1.html` (no notice), `trailing.1.html` (text
+after the notice), `hidden.1.html` and `tiny.1.html` (a notice that is not shown), `styled.1.html` (a style sheet),
+`scripted.1.html` (a script) and `handlers.1.html` (event handlers and a `javascript:` link, which the reader removes).

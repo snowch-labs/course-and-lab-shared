@@ -417,3 +417,30 @@ test('a lesson keeps the pages its entries name, in the background: they open wi
   await page.waitForFunction(() => document.querySelector('#manuals-dialog .manual-title')?.innerText === 'The page did not load');
   assert.match(await page.locator('#manuals-dialog [data-manual-view] p').textContent(), /open it once with a connection, or save the course in Settings/);
 });
+
+test('a page is refused when text follows its notice, its notice is hidden or has no size, or it has a style or a script; handlers and javascript: links are removed', {skip, timeout: 90_000}, async t => {
+  const site = await serve(t), context = await open(t), page = await context.newPage();
+  await page.goto(site.url + '#one');
+  await ready(page);
+  const panel = page.locator('#manuals-dialog');
+  for (const [id, why] of [['trailing.1', /no licence notice at its end/], ['hidden.1', /no licence notice at its end/], ['tiny.1', /no licence notice at its end/],
+    ['styled.1', /a script, a style/], ['scripted.1', /a script, a style/], ['lost.1', /no licence notice at its end/]]) {
+    await page.evaluate(id => globalThis.manuals.open(id), id);
+    await page.waitForFunction(id => document.querySelector('#manuals-dialog [data-manual-view] p')?.textContent.startsWith(id.replace('.1', '(1)')), id);
+    assert.equal(await title(page), 'This page is not shown', id);
+    assert.match(await panel.locator('[data-manual-view] p').textContent(), why, id);
+    assert.equal(await panel.locator('[data-manual-body]').count(), 0, `${id}: nothing of the page is in the course's page`);
+    assert.equal(await page.evaluate(() => document.querySelectorAll('#manuals-dialog style, #manuals-dialog script').length), 0, `${id}: no style or script from the page`);
+  }
+  assert.equal(await page.evaluate(() => globalThis.fixtureScriptRan ?? false), false, 'the script did not run');
+
+  await page.evaluate(() => globalThis.manuals.open('handlers.1'));
+  await page.waitForFunction(() => document.querySelector('#manuals-dialog [data-manual-body] #handlers'));
+  assert.deepEqual(await page.evaluate(() => {
+    const body = document.querySelector('#manuals-dialog [data-manual-body]');
+    return [[...body.querySelectorAll('*')].flatMap(node => node.getAttributeNames()).filter(name => name.startsWith('on')), body.querySelector('#js-link').hasAttribute('href'), body.querySelector('#js-link').textContent];
+  }), [[], false, 'A link']);
+  await page.hover('#handlers');
+  await page.click('#js-link');
+  assert.equal(await page.evaluate(() => globalThis.fixtureHandlerRan ?? false), false, 'no handler ran');
+});
