@@ -37,6 +37,7 @@ $SHARED/platform/manuals/build.sh manuals               # build, check and copy 
 UPDATE_LOCK=1 $SHARED/platform/manuals/build.sh manuals # re-pin packages.lock first
 $SHARED/platform/manuals/build.sh manuals --out /tmp/set  # build elsewhere; manuals/ is not changed
 python3 $SHARED/platform/manuals/check.py manuals        # check the committed set (CI, no Docker)
+python3 $SHARED/platform/manuals/check.py manuals --reconvert  # and convert every source again
 ```
 
 `build.sh` needs Docker. It runs `stage.sh` in a `debian:bookworm` container, which
@@ -62,7 +63,7 @@ One pin per line, four fields, `#` for comments:
 | --- | --- | --- |
 | `bin <package> <version> <sha256>` | A Debian binary package and the SHA-256 of its `.deb` | The download's SHA-256 |
 | `src <package> <version> <sha256>` | A Debian source package and the SHA-256 of its `.dsc` | The `.dsc`; apt checks the rest against the signed index |
-| `tool <package> <version> <sha256>` | A converter installed in the container: `mandoc`, `asciidoctor`, `ruby-asciidoctor`, `python3-docutils` | Installed at exactly that version; the `.deb`'s SHA-256 |
+| `tool <package> <version> <sha256>` | A converter installed in the container: `ruby-asciidoctor` (required for AsciiDoc), `mandoc`, `python3-docutils` | Installed at exactly that version; the `.deb`'s SHA-256. Asciidoctor's own version must match |
 | `git <name> <commit> <url>` | A Git repository at a full 40-character commit | The fetched commit id |
 | `file <name>/<path> <commit> <sha256>` | One file used from that repository | Its SHA-256 at that commit |
 
@@ -89,6 +90,7 @@ Top level:
 | `guest_packages` | no | A `packages.txt` of the course's guest, relative to `manuals/`. Every page with `command` and without `not_in_guest` must come from the guest's version |
 | `limits` | no | Size limits in bytes: `page`, `pages_total`, `search`, `index` |
 | `notice_md`, `licences_md` | no | Course wording for `NOTICE.md` and `LICENCES.md`: `{"intro", "footer"}` and `{"requirements"}`. `{converted_on}` is replaced by the date |
+| `partial_sources` | no | Debian source packages too large to unpack whole: only the files the set reads are taken from them, and the build stops if a Debian patch touches one. Default `["linux"]` |
 | `kernel` | no | Network Lab's form of one `document` from a Debian source package. New sets use a `document` page instead |
 
 A `from` names where a file comes from: `src:<source package>:<path>`,
@@ -123,9 +125,17 @@ Every page has `copyright`, which says what the notice block shows:
 ```json
 {"name": "write", "section": "2", "binary": "manpages-dev", "source": "manpages",
  "deb_path": "usr/share/man/man2/write.2.gz", "upstream": ["man2/write.2"],
- "licence": {"spdx": "Linux-man-pages-copyleft", "read_from": "the page's header", "evidence": [["page", "%%%LICENSE_START(VERBATIM)"]]},
+ "licence": {"spdx": "Linux-man-pages-copyleft", "read_from": "the page's SPDX header line; the text is LICENSES/Linux-man-pages-copyleft.txt",
+             "evidence": [["page", "SPDX-License-Identifier: Linux-man-pages-copyleft"],
+                          ["LICENSES/Linux-man-pages-copyleft.txt", "Permission is granted to make and distribute verbatim copies"]]},
  "copyright": {"header": true}}
 ```
+
+In Debian 12 (man-pages 6.03) most section 2 and 3 pages carry an SPDX line in their header
+and no licence text: the text is in the source package's `LICENSES/` directory. A few older
+pages still carry it between `%%%LICENSE_START(...)` and `%%%LICENSE_END`, as Network Lab's
+section 7 pages do. Read each page's header: libc pages are under several licences
+(`Linux-man-pages-copyleft`, `GPL-2.0-or-later`, `BSD-4-Clause-UC` and others).
 
 Optional: `command` (the tool the page is for), `not_in_guest`, `aliases`.
 The id is `<name>.<section>`.
@@ -144,11 +154,18 @@ The id is `<name>.<section>`.
  "copyright": {}}
 ```
 
-`attribute_files` are read for their `:name: value` lines only; their text is not
-shipped as page text, but they are committed with the source. Every file the
-chapter includes, and every image it shows, is a used file: pin it with a `file`
-line. A `document` from a Debian source package has `source`, `binary` and
-`path` in place of `repository` and `path`, and `"format": "rst"`.
+`attribute_files` are read for their `:name: value` lines only (a chapter often uses
+attributes that the manual's main file sets); their text is not shipped as page
+text, but they are committed with the source. Includes resolve from the chapter's
+own directory, as they do when the main file includes it, or from `base_dir`.
+Images resolve from `images_base` (default: the chapter's directory) and are shown
+from the committed copy in `source/`. Every file the chapter includes, and every
+image it shows, is a used file: pin it with a `file` line (`UPDATE_LOCK=1` finds
+them). Asciidoctor runs without the project's extensions, so diagrams, formulas
+and citations show as their source text, and the page's rendering notes say so.
+A cross-reference to a part of the work that is not in the set becomes plain text.
+A `document` from a Debian source package has `source`, `binary` and `path` in
+place of `repository` and `path`, and `"format": "rst"`.
 
 `source` page:
 
@@ -168,15 +185,20 @@ Built in, by SPDX id. A course adds others in `licences`:
 
 | SPDX id | Text shipped as | From |
 | --- | --- | --- |
+| `GPL-1.0-or-later` | `GPL-1.0.txt` | Debian's `common-licenses/GPL-1` |
 | `GPL-2.0-only`, `GPL-2.0-or-later` | `GPL-2.0.txt` | Debian's `common-licenses/GPL-2` |
 | `CC-BY-SA-4.0` | `CC-BY-SA-4.0.txt` | `licence-texts/` here (SPDX License List data) |
 | `CC-BY-4.0` | `CC-BY-4.0.txt` | `licence-texts/` here (SPDX License List data) |
 | `Linux-man-pages-1-para` | `Linux-man-pages-1-para.txt` | The `VERBATIM_ONE_PARA` block of the pages' headers; must be the same in every page |
-| `Linux-man-pages-copyleft` | `Linux-man-pages-copyleft.txt` | The `VERBATIM` block of the pages' headers; must be the same in every page |
+| `Linux-man-pages-copyleft` | `Linux-man-pages-copyleft.txt` | `LICENSES/Linux-man-pages-copyleft.txt` in the `manpages` source package |
+| `BSD-4-Clause-UC` | `BSD-4-Clause-UC.txt` | `LICENSES/BSD-4-Clause-UC.txt` in the `manpages` source package |
 | `BSD-4-Clause-Shortened` | `BSD-4-Clause-Shortened-<source package>.txt` | The page's whole header |
 | `MIT`, `BSD-3-Clause`, anything else | the page's `licence.file` | Required: the project's own file, through `licence_files` |
 
-A licence entry is `{"name", "file", "from", "header_marker", "per_page", "url"}`.
+A licence entry is `{"name", "file", "from", "header_marker", "title", "per_page", "share_alike", "url"}`:
+`file` may contain `{source}` or `{id}`; `header_marker` takes one text from the
+pages' headers (`title` heads the file); `"per_page": "header"` takes each page's
+whole header.
 A page whose licence is not built in and has no entry stops the build. Do not
 guess a licence: move the page to `left_out` with the reason.
 
@@ -271,7 +293,8 @@ headings `[[label, id]]`, options and terms (and a `source` page's functions)
   dated note of changes naming the converter (LC-5).
 - A `document` notice names the work's title, its authors or copyright, what was
   taken, and the licence URL and disclaimer for a CC licence (LC-5).
-- An `inline_licence` notice holds the licence file verbatim (LC-5).
+- An `inline_licence` notice holds the licence file verbatim. A Git page under MIT
+  or a BSD licence must have one: those licences ask for their notice in every copy (LC-5).
 - Every licence file and every Debian copyright file a page uses exists and is
   not empty (LC-8).
 - Every page is listed in `NOTICE.md` and `LICENCES.md`, and every left-out

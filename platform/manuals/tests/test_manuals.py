@@ -1,0 +1,487 @@
+"""Tests for platform/manuals: render.py and check.py on small fixtures, one set with every kind.
+
+Run from platform/manuals:  python3 -m unittest discover -s tests -v
+
+The fixtures (tests/fixtures/) stand in for what stage.sh downloads, so no Docker or network is
+needed. Converting needs mandoc, docutils and Asciidoctor (Ruby). Without them the tests that
+convert are skipped, unless MANUALS_REQUIRE_TOOLS=1 (as in CI), when they fail.
+Network Lab's byte-for-byte rebuild is tests/network_lab_rebuild.sh (it needs Docker).
+"""
+import contextlib
+import copy
+import gzip
+import hashlib
+import io
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TOOL = os.path.dirname(HERE)
+FIX = os.path.join(HERE, "fixtures")
+sys.path.insert(0, TOOL)
+import check  # noqa: E402
+import render  # noqa: E402
+
+BOOK = "b" * 40
+PROJ = "c" * 40
+REQUIRE = os.environ.get("MANUALS_REQUIRE_TOOLS") == "1"
+
+
+def find_ruby():
+    for ruby in [os.environ.get("RUBY"), "ruby", "/usr/bin/ruby"]:
+        if ruby and shutil.which(ruby) and subprocess.run(
+                [ruby, "-e", 'require "asciidoctor"; print Asciidoctor::VERSION'], capture_output=True).returncode == 0:
+            return ruby
+    return None
+
+
+RUBY = find_ruby()
+try:
+    import docutils  # noqa: F401
+    DOCUTILS = True
+except ImportError:
+    DOCUTILS = False
+TOOLS = bool(shutil.which("mandoc") and RUBY and DOCUTILS)
+
+
+def needs_tools(test):
+    if TOOLS or REQUIRE:
+        return test
+    return unittest.skip("mandoc, docutils and Asciidoctor are needed (set MANUALS_REQUIRE_TOOLS=1 to fail instead)")(test)
+
+
+def sha(path):
+    return hashlib.sha256(open(path, "rb").read()).hexdigest()
+
+
+PAGES = {
+    "converted_on": "2026-12-28",
+    "distribution": "Test fixtures",
+    "course": {"name": "Test", "url": "https://example.org/test-course"},
+    "licences": {
+        "LicenseRef-fixture-one-para": {"name": "Fixture one-paragraph licence", "title": "Fixture one-paragraph licence",
+                                        "file": "fixture-one-para.txt", "header_marker": "FIXTURE_ONE_PARA"}},
+    "licence_files": {"demo-tools-LICENSE.txt": "src:demo-tools:LICENSE", "proj-LICENSE.txt": "git:proj:LICENSE",
+                      "book-LICENSE.txt": "git:book:LICENSE"},
+    "repositories": {"book": {"title": "Fixture Book", "version": "v1"}},
+    "left_out": [{"name": "secret(1)", "reason": "Test: its licence is unclear."}],
+    "pages": [
+        {"name": "demo", "section": "1", "binary": "demo-tools", "source": "demo-tools",
+         "deb_path": "usr/share/man/man1/demo.1.gz", "upstream": ["man/demo.1"], "command": "demo",
+         "licence": {"spdx": "MIT", "read_from": "the page's header", "file": "demo-tools-LICENSE.txt",
+                     "evidence": [["page", "SPDX-License-Identifier: MIT"], ["LICENSE", "Permission is hereby granted"]]},
+         "copyright": {"header": True, "debian_stanza": "*", "inline_licence": True, "sections": ["AUTHORS"]}},
+        {"name": "other", "section": "7", "binary": "demo-docs", "source": "demo-docs",
+         "deb_path": "usr/share/man/man7/other.7.gz", "upstream": ["man/other.7"],
+         "licence": {"spdx": "LicenseRef-fixture-one-para", "read_from": "the page's header",
+                     "evidence": [["page", "%%%LICENSE_START(FIXTURE_ONE_PARA)"]]},
+         "copyright": {"header": True}},
+        {"kind": "document", "id": "settings", "format": "rst", "source": "demo-docs", "binary": "demo-docs",
+         "path": "doc/settings.rst", "title": "Settings", "description": "Test settings",
+         "licence": {"spdx": "MIT", "read_from": "the file's SPDX header", "file": "demo-tools-LICENSE.txt",
+                     "evidence": [["page", ".. SPDX-License-Identifier: MIT"]]},
+         "copyright": {"debian_stanza": "*"}},
+        {"kind": "document", "id": "book-basics", "repository": "book", "path": "src/chapter.adoc",
+         "title": "Fixture Machine Basics", "description": "The test chapter",
+         "taken": "the chapter \"Basics\", whole",
+         "attribution": {"title": "The Fixture Book", "authors": "Christopher Snow",
+                         "copyright": "Copyright 2026 Christopher Snow."},
+         "attribute_files": ["src/attrs.adoc"],
+         "licence": {"spdx": "CC-BY-4.0", "read_from": "LICENSE", "url": "https://creativecommons.org/licenses/by/4.0/",
+                     "evidence": [["LICENSE", "Attribution 4.0 International"]], "extra_files": ["book-LICENSE.txt"]},
+         "copyright": {}},
+        {"kind": "source", "id": "proj-sample.c", "repository": "proj", "path": "kernel/sample.c",
+         "description": "A counter",
+         "licence": {"spdx": "MIT", "read_from": "LICENSE", "file": "proj-LICENSE.txt",
+                     "evidence": [["LICENSE", "Permission is hereby granted"]]},
+         "copyright": {"inline_licence": True, "header": True}},
+    ],
+}
+
+
+def asciidoctor_version():
+    return subprocess.run([RUBY, "-e", 'require "asciidoctor"; print Asciidoctor::VERSION'],
+                          capture_output=True, check=True).stdout.decode()
+
+
+def make_inputs(tmp, pages=None, drop_file=None):
+    """A course's manuals dir (m) and the work tree stage.sh would leave (o/work)."""
+    m, o = os.path.join(tmp, "m"), os.path.join(tmp, "o")
+    w = os.path.join(o, "work")
+    os.makedirs(m)
+    for src in ("demo-tools", "demo-docs"):
+        shutil.copytree(os.path.join(FIX, "debian", src), os.path.join(w, "src", src))
+    debs = {"demo-tools": [("man/demo.1", "usr/share/man/man1/demo.1.gz")],
+            "demo-docs": [("man/other.7", "usr/share/man/man7/other.7.gz")]}
+    os.makedirs(os.path.join(w, "deb"))
+    for binary, files in debs.items():
+        for frm, to in files:
+            dst = os.path.join(w, "x", binary, to)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            with open(os.path.join(FIX, "debian", binary, frm), "rb") as f, gzip.GzipFile(dst, "wb", mtime=0) as g:
+                g.write(f.read())
+    for repo in ("book", "proj"):
+        shutil.copytree(os.path.join(FIX, "git", repo), os.path.join(w, "git", repo))
+    lock = ["# test lock",
+            "bin demo-tools 1.0-1 " + "1" * 64, "bin demo-docs 2.0-1 " + "2" * 64,
+            "src demo-tools 1.0-1 " + "3" * 64, "src demo-docs 2.0-1 " + "4" * 64,
+            f"git book {BOOK} https://github.com/example/book", f"git proj {PROJ} https://github.com/example/proj"]
+    if RUBY:
+        lock.append(f"tool ruby-asciidoctor {asciidoctor_version()}-1 " + "5" * 64)
+    for repo, commit in (("book", BOOK), ("proj", PROJ)):
+        root = os.path.join(w, "git", repo)
+        for dirpath, _, files in os.walk(root):
+            for f in files:
+                rel = os.path.relpath(os.path.join(dirpath, f), root)
+                if f"{repo}/{rel}" != drop_file:
+                    lock.append(f"file {repo}/{rel} {commit} {sha(os.path.join(dirpath, f))}")
+    open(os.path.join(m, "packages.lock"), "w").write("\n".join(lock) + "\n")
+    json.dump(pages or PAGES, open(os.path.join(m, "pages.json"), "w"), indent=1)
+    return m, o
+
+
+def render_set(tmp, pages=None, drop_file=None):
+    m, o = make_inputs(tmp, pages, drop_file)
+    if RUBY:
+        os.environ["RUBY"] = RUBY
+    render.UPDATING = False
+    render.init(m, o)
+    err = io.StringIO()
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+        try:
+            render.main()
+        except SystemExit:
+            raise AssertionError("render.py stopped: " + err.getvalue())
+    return m, o
+
+
+def render_fails(tmp, pages=None, drop_file=None):
+    m, o = make_inputs(tmp, pages, drop_file)
+    render.init(m, o)
+    err = io.StringIO()
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+        try:
+            render.main()
+        except SystemExit:
+            return err.getvalue()
+    raise AssertionError("render.py did not stop")
+
+
+class Units(unittest.TestCase):
+    def test_lock_lines(self):
+        lock = render.read_lock(f"bin a 1 x\ngit r {'a' * 40} https://h/r\nfile r/p {'a' * 40} y\n")
+        self.assertEqual(lock[("git", "r")], ("a" * 40, "https://h/r"))
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            render.read_lock("git r abc https://h/r\n")
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            render.read_lock("bin a 1\n")
+
+    def test_source_symbols(self):
+        lines = open(os.path.join(FIX, "git", "proj", "kernel", "sample.c")).read().split("\n")
+        self.assertEqual(render.source_symbols("kernel/sample.c", lines), [(7, "next"), (12, "reset")])
+        self.assertEqual(render.source_symbols("entry.S", ["_entry:", "  li a0, 1", "loop: j loop"]),
+                         [(1, "_entry"), (3, "loop")])
+
+    def test_leading_code_comments(self):
+        self.assertEqual(render.leading_code_comments("/* a\n * b */\n\nint x;\n"), "/* a\n * b */")
+        self.assertEqual(render.leading_code_comments("#include <x>\n// no\n"), "")
+
+    def test_shipped_licence_texts(self):
+        want = {"CC-BY-4.0.txt": "d557539df68e771cc1eedcc91d13f70fca930e508d11eedcafa4b15db49e3744",
+                "CC-BY-SA-4.0.txt": "cde7883b9050a1104f4ac19a1572aafd6e5d7323b68351aaf51fbf4beba54966"}
+        for name, digest in want.items():
+            self.assertEqual(sha(os.path.join(TOOL, "licence-texts", name)), digest, name)
+
+    def test_network_lab_fields_are_wording_only(self):
+        add = json.load(open(os.path.join(HERE, "network-lab.json")))["add"]
+        self.assertEqual(set(add), {"platform", "course", "licences", "licence_files", "guest_packages",
+                                    "notice_md", "licences_md", "kernel"})
+        self.assertEqual(add["kernel"].keys(), {"description"})
+
+
+@needs_tools
+class RenderAllKinds(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp()
+        cls.m, cls.o = render_set(cls.tmp)
+        cls.index = json.load(open(os.path.join(cls.o, "index.json")))
+        cls.by_id = {p["id"]: p for p in cls.index["pages"]}
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp)
+
+    def page(self, pid):
+        return open(os.path.join(self.o, "pages", pid + ".html"), encoding="utf-8").read()
+
+    def test_check_passes(self):
+        errors, n, _, _ = check.check(self.o, self.m)
+        self.assertEqual(errors, [])
+        self.assertEqual(n, 5)
+
+    def test_check_reconvert_passes(self):
+        errors, _, _, _ = check.check(self.o, self.m, reconvert=True)
+        self.assertEqual(errors, [])
+
+    def test_index(self):
+        self.assertEqual([p["id"] for p in self.index["pages"]],
+                         ["demo.1", "other.7", "settings", "book-basics", "proj-sample.c"])
+        self.assertNotIn("kind", self.by_id["demo.1"])
+        self.assertEqual(self.by_id["settings"]["kind"], "document")
+        self.assertEqual(self.by_id["book-basics"]["kind"], "document")
+        self.assertEqual(self.by_id["proj-sample.c"]["kind"], "source")
+        self.assertEqual(self.by_id["proj-sample.c"]["path"], "kernel/sample.c")
+        self.assertEqual(self.by_id["proj-sample.c"]["title"], "kernel/sample.c")
+        self.assertEqual(self.by_id["book-basics"]["commit"], BOOK)
+        self.assertEqual(self.by_id["book-basics"]["version"], "v1")
+        self.assertEqual(self.by_id["demo.1"]["links_to"], ["other.7"])
+        self.assertEqual(self.by_id["settings"]["links_to"], ["demo.1"])
+        self.assertIn({"kind": "git", "package": "book", "version": BOOK, "url": "https://github.com/example/book"},
+                      self.index["packages"])
+        self.assertNotIn("kernel", self.index)
+
+    def test_man_page(self):
+        h = self.page("demo.1")
+        self.assertIn('<pre class="notice-header">', h)
+        self.assertIn("SPDX-License-Identifier: MIT", h)
+        self.assertIn('<pre class="notice-licence">', h)
+        self.assertIn('<a class="xr" href="other.7.html">', h)
+        self.assertIn("Converted by the Test course", h)
+        self.assertIn({"id": "v", "label": "-v", "kind": "term"}, self.by_id["demo.1"]["anchors"])
+
+    def test_header_licence_and_table_rewrite(self):
+        text = open(os.path.join(self.o, "licences", "fixture-one-para.txt")).read()
+        self.assertIn("(%%%LICENSE_START(FIXTURE_ONE_PARA))", text)
+        self.assertIn("Test licence paragraph: this page may be copied for the tests", text)
+        self.assertIn("inside a table was written as inline font escapes", self.page("other.7"))
+
+    def test_document(self):
+        h = self.page("book-basics")
+        self.assertIn('<article class="man-page doc-page" data-page="book-basics"', h)
+        self.assertIn("Fixture Machine Basics", h)      # attributes from attrs.adoc
+        self.assertIn('id="basics"', h)                  # the author's own ids are kept
+        self.assertIn('href="#regs"', h)                 # a link inside the chapter stays
+        self.assertNotIn('href="#later-chapter"', h)     # one to a chapter not in the set is text
+        self.assertIn("1 cross-reference(s) to parts of the work that are not in this set", h)
+        self.assertIn("wavedrom diagram block(s) are shown as their source text", h)
+        self.assertIn('src="../source/book-bbbbbbbbbbbb/src/images/fig.svg"', h)
+        self.assertIn("Taken: the chapter &quot;Basics&quot;, whole.", h)
+        self.assertIn("<cite>The Fixture Book</cite>", h)
+        self.assertIn("Disclaimer of Warranties", h)
+        self.assertIn('href="https://github.com/example/book/blob/' + BOOK + '/src/chapter.adoc"', h)
+        for f in ("src/chapter.adoc", "src/inc/table.adoc", "src/attrs.adoc", "src/images/fig.svg"):
+            self.assertTrue(os.path.exists(os.path.join(self.o, "source", "book-bbbbbbbbbbbb", f)), f)
+        labels = [a["label"] for a in self.by_id["book-basics"]["anchors"]]
+        self.assertIn("r0", labels)
+        self.assertEqual(open(os.path.join(self.o, "licences", "CC-BY-4.0.txt"), "rb").read(),
+                         open(os.path.join(TOOL, "licence-texts", "CC-BY-4.0.txt"), "rb").read())
+
+    def test_source_page(self):
+        h = self.page("proj-sample.c")
+        self.assertIn('<span class="line" id="L9">  return ++counter;   // a &amp; b &lt; c</span>', h)
+        self.assertIn('<span class="line" id="L7"><span class="sym" id="next"></span>next(void)</span>', h)
+        self.assertIn("Converted from the original source file to HTML on 2026-12-28: line anchors added; text unchanged.", h)
+        self.assertIn("Copyright (c) 2026 Christopher Snow", h)
+        self.assertEqual([a["id"] for a in self.by_id["proj-sample.c"]["anchors"]], ["top", "next", "reset"])
+
+    def test_rst_document(self):
+        h = self.page("settings")
+        self.assertIn("reStructuredText document", h)
+        self.assertIn('<a class="xr" href="demo.1.html">', h)
+        self.assertIn({"id": "alpha", "label": "alpha - BOOLEAN", "kind": "term"}, self.by_id["settings"]["anchors"])
+
+    def test_licences_and_notice_lists(self):
+        lic = open(os.path.join(self.o, "LICENCES.md")).read()
+        self.assertIn("| secret(1) | Test: its licence is unclear. |", lic)
+        self.assertIn("(not a Debian package)", lic)
+        self.assertTrue(os.path.exists(os.path.join(self.o, "licences", "debian", "demo-docs_2.0-1.copyright.txt")))
+        search = json.load(open(os.path.join(self.o, "search.json")))
+        src = next(s for s in search["pages"] if s["id"] == "proj-sample.c")
+        self.assertEqual(src["o"], [["next", "next"], ["reset", "reset"]])
+
+    def test_deterministic(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            _, o2 = render_set(tmp)
+            for f in ("index.json", "search.json", "NOTICE.md", "LICENCES.md"):
+                self.assertEqual(open(os.path.join(self.o, f), "rb").read(), open(os.path.join(o2, f), "rb").read(), f)
+            for f in os.listdir(os.path.join(self.o, "pages")):
+                self.assertEqual(open(os.path.join(self.o, "pages", f), "rb").read(),
+                                 open(os.path.join(o2, "pages", f), "rb").read(), f)
+        finally:
+            shutil.rmtree(tmp)
+
+
+@needs_tools
+class CheckFailures(unittest.TestCase):
+    """Each change to a good set makes check.py fail with the rule it breaks."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp()
+        cls.m, cls.o = render_set(cls.tmp)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp)
+
+    def broken(self, change):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        o = os.path.join(d, "o")
+        shutil.copytree(self.o, o, ignore=shutil.ignore_patterns("work"))
+        m = os.path.join(d, "m")
+        shutil.copytree(self.m, m)
+        change(o, m)
+        errors, _, _, _ = check.check(o, m)
+        return "\n".join(errors)
+
+    def edit(self, path, old, new):
+        s = open(path, encoding="utf-8").read()
+        self.assertIn(old, s)
+        open(path, "w", encoding="utf-8").write(s.replace(old, new, 1))
+
+    def test_no_notice(self):
+        def change(o, m):
+            p = os.path.join(o, "pages", "demo.1.html")
+            s = open(p).read()
+            open(p, "w").write(re.sub(r"<footer.*</footer>\n", "", s, flags=re.S))
+        self.assertIn("demo.1: no licence notice block", self.broken(change))
+
+    def test_no_dated_note(self):
+        self.assertIn("book-basics: notice block has no dated modification notice", self.broken(
+            lambda o, m: self.edit(os.path.join(o, "pages", "book-basics.html"), "on 2026-12-28:", "today:")))
+
+    def test_licence_text_missing(self):
+        out = self.broken(lambda o, m: os.remove(os.path.join(o, "licences", "CC-BY-4.0.txt")))
+        self.assertIn("book-basics: licence text ../licences/CC-BY-4.0.txt missing or empty", out)
+
+    def test_debian_copyright_missing(self):
+        out = self.broken(lambda o, m: os.remove(os.path.join(o, "licences", "debian", "demo-tools_1.0-1.copyright.txt")))
+        self.assertIn("demo.1: Debian copyright file for demo-tools missing or empty", out)
+
+    def test_source_missing(self):
+        out = self.broken(lambda o, m: os.remove(os.path.join(o, "source", "proj-cccccccccccc", "kernel", "sample.c")))
+        self.assertIn("proj-sample.c: source file ../source/proj-cccccccccccc/kernel/sample.c missing", out)
+
+    def test_source_changed(self):
+        out = self.broken(lambda o, m: self.edit(
+            os.path.join(o, "source", "book-bbbbbbbbbbbb", "src", "chapter.adoc"), "Basics", "Basic"))
+        self.assertIn("src/chapter.adoc: differs from the SHA-256 in packages.lock", out)
+
+    def test_code_changed(self):
+        out = self.broken(lambda o, m: self.edit(os.path.join(o, "pages", "proj-sample.c.html"), "++counter", "counter++"))
+        self.assertIn("proj-sample.c: the code shown is not exactly", out)
+
+    def test_inline_licence_changed(self):
+        out = self.broken(lambda o, m: self.edit(os.path.join(o, "pages", "proj-sample.c.html"),
+                                                 "Permission is hereby granted", "Permission is granted"))
+        self.assertIn("proj-sample.c: the licence is not reproduced verbatim", out)
+
+    def test_not_in_lists(self):
+        def change(o, m):
+            self.edit(os.path.join(o, "LICENCES.md"), "pages/proj-sample.c.html", "pages/x.html")
+            self.edit(os.path.join(o, "NOTICE.md"), "| kernel/sample.c |", "| x |")
+        out = self.broken(change)
+        self.assertIn("proj-sample.c: not listed in LICENCES.md", out)
+        self.assertIn("proj-sample.c: not listed in NOTICE.md", out)
+
+    def test_left_out_not_listed(self):
+        out = self.broken(lambda o, m: self.edit(os.path.join(o, "LICENCES.md"), "| secret(1) |", "| other |"))
+        self.assertIn("left out secret(1): not listed with its reason in LICENCES.md", out)
+
+    def test_document_attribution(self):
+        def change(o, m):
+            self.edit(os.path.join(o, "pages", "book-basics.html"), "<cite>", "<i>")
+            self.edit(os.path.join(o, "pages", "book-basics.html"), "Taken: ", "From: ")
+            self.edit(os.path.join(o, "pages", "book-basics.html"), "Disclaimer of Warranties", "warranties")
+        out = self.broken(change)
+        self.assertIn("book-basics: notice block does not name the work", out)
+        self.assertIn("book-basics: notice block does not say what was taken", out)
+        self.assertIn("book-basics: notice block does not refer to the disclaimer", out)
+
+    def test_script(self):
+        out = self.broken(lambda o, m: self.edit(os.path.join(o, "pages", "other.7.html"), "</h1>", "</h1><script>x</script>"))
+        self.assertIn("other.7: a script, an event handler or a style attribute", out)
+
+    def test_broken_link(self):
+        out = self.broken(lambda o, m: self.edit(os.path.join(o, "pages", "demo.1.html"), 'href="other.7.html"', 'href="gone.7.html"'))
+        self.assertIn("demo.1: link gone.7.html is not a page in the set", out)
+
+
+@needs_tools
+class RenderStops(unittest.TestCase):
+    """render.py stops, and ships nothing, when a licence rule cannot be met."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp)
+
+    def pages(self, change):
+        p = copy.deepcopy(PAGES)
+        change(p)
+        return p
+
+    def test_evidence_not_found(self):
+        out = render_fails(self.tmp, self.pages(lambda p: p["pages"][0]["licence"]["evidence"].append(["page", "GPL"])))
+        self.assertIn("demo.1: licence evidence not found", out)
+
+    def test_no_evidence(self):
+        out = render_fails(self.tmp, self.pages(lambda p: p["pages"][4]["licence"].pop("evidence")))
+        self.assertIn("proj-sample.c: no licence evidence", out)
+
+    def test_unknown_licence(self):
+        out = render_fails(self.tmp, self.pages(lambda p: p["pages"][4]["licence"].update(spdx="LicenseRef-unclear")))
+        self.assertIn("licence LicenseRef-unclear is not known", out)
+        self.assertIn("left_out", out)
+
+    def test_no_licence(self):
+        out = render_fails(self.tmp, self.pages(lambda p: p["pages"][4].pop("licence")))
+        self.assertIn("proj-sample.c: no licence", out)
+
+    def test_left_out_and_shipped(self):
+        out = render_fails(self.tmp, self.pages(lambda p: p["left_out"].append({"name": "settings", "reason": "x"})))
+        self.assertIn("settings is both in the set and left out", out)
+
+    def test_left_out_without_reason(self):
+        out = render_fails(self.tmp, self.pages(lambda p: p["left_out"].append({"name": "x", "reason": " "})))
+        self.assertIn("every left_out entry needs a name and a reason", out)
+
+    def test_unpinned_include(self):
+        out = render_fails(self.tmp, drop_file="book/src/inc/table.adoc")
+        self.assertIn("book/src/inc/table.adoc is read but has no file line", out)
+
+    def test_changed_repository_file(self):
+        m, o = make_inputs(self.tmp)
+        with open(os.path.join(o, "work", "git", "proj", "kernel", "sample.c"), "a") as f:
+            f.write("// added\n")
+        render.init(m, o)
+        err = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err), self.assertRaises(SystemExit):
+            render.main()
+        self.assertIn("proj/kernel/sample.c: SHA-256 differs from packages.lock", err.getvalue())
+
+    def test_document_without_attribution(self):
+        out = render_fails(self.tmp, self.pages(lambda p: p["pages"][3].pop("attribution")))
+        self.assertIn("book-basics: a document needs attribution", out)
+
+    def test_asciidoctor_not_pinned(self):
+        m, o = make_inputs(self.tmp)
+        lock = open(os.path.join(m, "packages.lock")).read()
+        open(os.path.join(m, "packages.lock"), "w").write(re.sub(r"^tool .*\n", "", lock, flags=re.M))
+        render.init(m, o)
+        err = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err), self.assertRaises(SystemExit):
+            render.main()
+        self.assertIn("needs a pinned Asciidoctor", err.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,86 @@
+# Runs inside debian:bookworm, started by build.sh. /t is this tool (read-only), /m the course's
+# manuals directory (its pages.json and packages.lock), /o the output directory.
+# Downloads every pinned input, checks its SHA-256, then runs render.py.
+set -eu
+T=/t; M=/m; O=/o; W=$O/work; C=$O/cache
+export DEBIAN_FRONTEND=noninteractive MANUALS=$M MANUALS_OUT=$O
+if [ ! -s /etc/ssl/certs/ca-certificates.crt ]; then
+  # No CA bundle mounted (build.sh mounts the proxy's): install Debian's over plain HTTP first.
+  # apt checks every index against the archive's signed Release file either way.
+  apt-get update -qq && apt-get install -y -qq --no-install-recommends ca-certificates >/dev/null
+fi
+sed -i "s#http://#https://#g" /etc/apt/sources.list.d/debian.sources
+sed -i "s#^Types: deb\$#Types: deb deb-src#" /etc/apt/sources.list.d/debian.sources
+apt-get update -qq
+apt-get install -y -qq --no-install-recommends python3 dpkg-dev xz-utils >/dev/null
+rm -rf "$W"; mkdir -p "$W/deb" "$W/x" "$W/src" "$W/git" "$W/tools" "$C"
+lock() { grep "^$1 " $M/packages.lock || true; }
+
+# Converters. A tool line pins one exactly: the .deb is downloaded, its SHA-256 checked, and
+# that file installed. Without one, the archive's current version is installed.
+cd "$W/tools"
+lock tool | while read k p v s; do
+  apt-get download -qq "$p=$v"
+  f=$(ls ${p}_*.deb); echo "$s  $f" | sha256sum -c --quiet
+done
+if ls ./*.deb >/dev/null 2>&1; then apt-get install -y -qq --no-install-recommends ./*.deb >/dev/null; fi
+need="mandoc python3-docutils"
+python3 $T/render.py needs-asciidoctor >/dev/null && need="$need ruby-asciidoctor"
+[ -n "$(lock git)" ] && need="$need git"
+for p in $need; do dpkg -s $p >/dev/null 2>&1 || apt-get install -y -qq --no-install-recommends $p >/dev/null; done
+
+if [ "${UPDATE_LOCK:-0}" = 1 ]; then
+  python3 $T/render.py update-lock-debian
+fi
+
+# Binary packages that a manual page is read from: download the pinned version, check its sha256.
+cd "$W/deb"
+bins=$(python3 $T/render.py bins)
+lock bin | while read k p v s; do
+  echo "$bins" | grep -qx "$p" || continue
+  apt-get download -qq "$p=$v"
+  f=$(ls ${p}_*.deb); echo "$s  $f" | sha256sum -c --quiet
+  mkdir -p "$W/x/$p"; dpkg-deb -x "$f" "$W/x/$p"
+done
+# Source packages: the corresponding source of every page (apt checks the .dsc against the signed
+# Sources index). A large one (pages.json "partial_sources", default linux) is kept in a cache, and
+# only the files the set reads are taken from it; the build stops if a Debian patch touches one.
+cd "$W/src"
+partial=$(python3 $T/render.py partial-sources)
+lock src | while read k p v s; do
+  nv=$(echo $v | sed 's/^[0-9]*://')
+  if echo "$partial" | grep -qx "$p"; then
+    (cd "$C" && { ls ${p}_$nv.dsc >/dev/null 2>&1 || apt-get source -qq --download-only "$p=$v"; })
+    echo "$s  $C/${p}_$nv.dsc" | sha256sum -c --quiet
+    up=${nv%-*}; orig=$(ls "$C"/${p}_$up.orig.tar.* | head -1)
+    top=$(tar -tf "$orig" | head -1 | cut -d/ -f1)
+    files=$(python3 $T/render.py plan-files "$p" | grep -v '^debian/' || true)
+    mkdir -p "$p"; tar -xf "$orig" -C "$p" --strip-components=1 $(for f in $files; do echo "$top/$f"; done)
+    tar -xf "$C/${p}_$nv.debian.tar."* -C "$p" debian/copyright debian/patches
+    for f in $files; do
+      if grep -rlF "$f" "$p/debian/patches" >/dev/null; then echo "a Debian patch touches $f: apply it" >&2; exit 1; fi
+    done
+    rm -rf "$p/debian/patches"
+    continue
+  fi
+  apt-get source -qq --download-only "$p=$v" 2>/dev/null
+  echo "$s  ${p}_$nv.dsc" | sha256sum -c --quiet
+  dpkg-source -q -x "${p}_$nv.dsc" "$p" >/dev/null 2>&1
+done
+# Git repositories: fetch the pinned commit, check its id, then the SHA-256 of every file line.
+cd "$W/git"
+lock git | while read k name commit url; do
+  git init -q "$name"
+  git -C "$name" fetch -q --depth 1 "$url" "$commit"
+  git -C "$name" -c advice.detachedHead=false checkout -q FETCH_HEAD
+  [ "$(git -C "$name" rev-parse HEAD)" = "$commit" ] || { echo "$name: fetched $(git -C "$name" rev-parse HEAD), not $commit" >&2; exit 1; }
+done
+if [ "${UPDATE_LOCK:-0}" = 1 ]; then
+  python3 $T/render.py update-lock-git
+fi
+lock file | while read k path commit s; do
+  echo "$s  $path" | sha256sum -c --quiet
+done
+cd $M && python3 $T/render.py
+chown -R "${HOST_UID:-0}:${HOST_GID:-0}" "$O" 2>/dev/null || true
+[ "${UPDATE_LOCK:-0}" = 1 ] && chown "${HOST_UID:-0}:${HOST_GID:-0}" "$M/packages.lock" 2>/dev/null || true

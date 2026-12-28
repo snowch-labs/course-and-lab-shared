@@ -1,0 +1,5 @@
+[cols="1,3"]
+|===
+| Name | Meaning
+| r0 | zero
+|===

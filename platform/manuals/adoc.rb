@@ -1,0 +1,45 @@
+# Convert one AsciiDoc file with Asciidoctor, for render.py. Reads JSON on stdin:
+#   {"file": path, "base_dir": dir, "root": repository root, "attributes": {name: value}}
+# Writes JSON on stdout: {"html", "warnings", "includes", "version"}. "includes" lists every file
+# the document included, relative to root, so render.py can check each one is pinned.
+# Includes resolve from base_dir (the file's own directory unless the page says otherwise), as
+# they do when the chapter is included from the manual's main file. Every include must stay
+# inside the repository; no URI is read; no extension of the project is run.
+require 'json'
+require 'asciidoctor'
+
+$includes = []
+
+class Asciidoctor::PreprocessorReader
+  alias_method :manuals_resolve_include_path, :resolve_include_path
+  def resolve_include_path target, attrlist, attributes
+    r = manuals_resolve_include_path target, attrlist, attributes
+    if ::Array === r && r[1] == :file
+      path = File.expand_path r[0]
+      raise %(include outside the repository: #{target}) unless path.start_with?($root + '/')
+      $includes << path
+    end
+    r
+  end
+end
+
+args = JSON.parse($stdin.read)
+$root = File.expand_path args['root']
+logger = Asciidoctor::MemoryLogger.new
+Asciidoctor::LoggerManager.logger = logger
+attrs = args['attributes'].merge(
+  'idprefix' => '', 'idseparator' => '-', 'showtitle' => '', 'attribute-missing' => 'warn',
+  'reproducible' => '', 'sectanchors!' => '', 'sectlinks!' => '', 'icons!' => '', 'toc!' => '',
+  'source-highlighter!' => '', 'data-uri!' => '', 'allow-uri-read!' => '')
+doc = Asciidoctor.load_file args['file'], safe: :unsafe, base_dir: args['base_dir'], standalone: false,
+  attributes: attrs
+html = doc.convert
+base = $root
+warnings = logger.messages.map do |m|
+  msg = m[:message]
+  text = msg.respond_to?(:text) ? msg.text : msg.to_s
+  loc = msg.respond_to?(:source_location) && msg.source_location ? %(#{msg.source_location.path}: line #{msg.source_location.lineno}: ) : ''
+  %(#{m[:severity]}: #{loc}#{text}).gsub(base + '/', '')
+end
+includes = $includes.map { |p| File.expand_path(p).delete_prefix(base + '/') }.uniq
+puts JSON.generate({ 'html' => html, 'warnings' => warnings, 'includes' => includes, 'version' => Asciidoctor::VERSION })
