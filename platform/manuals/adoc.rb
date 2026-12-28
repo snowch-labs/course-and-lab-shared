@@ -75,15 +75,21 @@ if (draw = args['draw'])
           $drawn[tool] += 1
           doc = parent.document
           caption = ''
+          title_html = ''
           if (title = attrs['title'])
             if (label = doc.attributes['figure-caption'])
               caption = %(#{label} #{doc.counter 'figure-number'}. )
             end
-            title = %(\n<div class="title">#{caption}#{parent.apply_title_subs title}</div>)
+            title_html = %(\n<div class="title">#{caption}#{parent.apply_title_subs title}</div>)
           end
           id = attrs['id'] ? %( id="#{attrs['id']}") : ''
-          html = %(<div#{id} class="imageblock diagram" data-drawn="#{tool}">\n<div class="content">#{svg}</div>#{title}\n</div>)
-          create_pass_block parent, html, {}, subs: nil
+          html = %(<div#{id} class="imageblock diagram" data-drawn="#{tool}">\n<div class="content">#{svg}</div>#{title_html}\n</div>)
+          # The id and title stay on the block, with the caption, so that a cross-reference to the
+          # diagram reads "Figure 3" (or its title), as it does to an image; a pass block does not
+          # show them itself.
+          block = create_pass_block parent, html, attrs.slice('id', 'title', 'reftext'), subs: nil
+          block.caption = caption unless caption.empty?
+          block
         end
       end
     end

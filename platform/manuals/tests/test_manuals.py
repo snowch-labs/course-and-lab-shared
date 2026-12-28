@@ -1269,6 +1269,8 @@ class Diagrams(unittest.TestCase):
         self.assertIn('<div id="add-format" class="imageblock diagram" data-drawn="wavedrom">', h)
         self.assertIn('<div class="title">Figure 1. The ADD instruction</div>', h)
         self.assertIn('<div class="title">Figure 2. The register file</div>', h)
+        # a cross-reference to a diagram reads as one to an image does
+        self.assertIn('<a href="#add-format">The ADD instruction</a> shows its encoding', h)
         svg = re.search(r'data-drawn="wavedrom">\n<div class="content">(<svg.*?</svg>)', h, re.S).group(1)
         self.assertIn(">funct3<", svg)
         # bit-field's style="fill-opacity:...;fill:..." on a typed field becomes attributes
@@ -1307,7 +1309,7 @@ class Diagrams(unittest.TestCase):
     def test_project_extension(self):
         # The project's own macros (as the RISC-V manual's src/lib/macros.rb) run when listed.
         h = self.h
-        self.assertIn("The <code>ADD rd, rs1, rs2</code> instruction adds two registers.", h)
+        self.assertIn("The <code>ADD rd, rs1, rs2</code> instruction adds two registers;", h)
         self.assertNotIn("insn:add[", h)
         self.assertIn("the project&#x27;s own Asciidoctor extension src/lib/macros.rb ran", h)
         self.assertIn('href="../source/book-bbbbbbbbbbbb/src/lib/macros.rb"', h)
