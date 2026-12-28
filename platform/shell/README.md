@@ -1171,7 +1171,10 @@ if (reply !== null) terminal.print(reply);
   with the notice hidden or of no size. It reads the fragment inertly first
   (`readFragment`), and refuses a page with a script, a style sheet, a style
   attribute or an embedded document (`iframe`, `object`, `embed`). As a second
-  defence it removes event-handler attributes and `javascript:` addresses. It
+  defence it removes event-handler attributes and `javascript:` addresses. A
+  page's images and other files (`src`, `srcset`, `poster`, SVG `href`) are made
+  whole against the fragment's own address, so a document's figure at
+  `../source/...` comes from the set, not from beside the course's page. It
   changes no text of a page: only link addresses, and the marks of Find in this
   page, which go again.
 - A page's kind is `man` (the default), `document` or `source`. The title comes
@@ -1182,7 +1185,8 @@ if (reply !== null) terminal.print(reply);
   saves it. Without a saved copy, the course's worker keeps each page that a
   learner reads. When a lesson opens, the panel also reads, once the page is idle,
   the pages that the lesson's entries and calls name, with `index.json`, so that the
-  worker keeps them (`keepManualPages`). Not `search.json` and not the rest of the
+  worker keeps them (`keepManualPages`), and the images and files those pages show
+  that are inside the set. Not `search.json` and not the rest of the
   set. It reads nothing offline, never slows the lesson, and a failed page is read
   again at a later visit. `keepAll: true` also reads every page of the set once when the
   reader first shows a page, so the worker keeps the whole set. That fetches the

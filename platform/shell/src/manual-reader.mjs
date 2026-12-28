@@ -191,7 +191,8 @@ export function manReply(result, custom = {}) {
 // Reads files of the set once, so that the course's service worker keeps them.
 // On a first visit the worker may not yet have taken the page: it waits for that a while.
 const kept = new Set(), read = new Set();
-async function readOnce(urls) {
+// A page's own images and files, inside the set, are read with it.
+async function readOnce(urls, within = null) {
   urls = urls.map(String).filter(url => !read.has(url));
   if (!urls.length) return;
   for (const url of urls) read.add(url);
@@ -199,22 +200,24 @@ async function readOnce(urls) {
   if (workers && !workers.controller && await workers.getRegistration?.().catch(() => null))
     await new Promise(resolve => { workers.addEventListener('controllerchange', resolve, {once: true}); setTimeout(resolve, 5000); });
   // A file that did not come is read again at the next visit, or the next lesson.
-  await Promise.allSettled(urls.map(url => fetch(url).then(response => {
+  await Promise.allSettled(urls.map(url => fetch(url).then(async response => {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    return response.arrayBuffer();
+    if (!within || !url.endsWith('.html') || typeof DOMParser !== 'function') return response.arrayBuffer();
+    const parsed = readFragment(await response.text());
+    if (!parsed.refused) await readOnce(rebase(parsed.body, url).filter(file => file.startsWith(within)));
   }).catch(error => { read.delete(url); throw error; })));
 }
 // The whole set (keepAll).
 export async function keepManualSet(set) {
   if (kept.has(set.url)) return;
   kept.add(set.url);
-  await readOnce(['index.json', 'search.json', ...set.pages.map(page => page.file)].map(file => new URL(file, set.url)));
+  await readOnce(['index.json', 'search.json', ...set.pages.map(page => page.file)].map(file => new URL(file, set.url)), set.url);
 }
 // The pages that a lesson's Manuals entries name, with the index that the reader
-// needs to show them. Not search.json and not the other pages.
+// needs to show them, and their images. Not search.json and not the other pages.
 export function keepManualPages(set, ids) {
   const files = ids.map(id => set.byId.get(id)?.file).filter(Boolean);
-  return files.length ? readOnce(['index.json', ...files].map(file => new URL(file, set.url))) : Promise.resolve();
+  return files.length ? readOnce(['index.json', ...files].map(file => new URL(file, set.url)), set.url) : Promise.resolve();
 }
 
 // The rules for a fragment, which the shared format sets (platform/manuals). The
@@ -234,6 +237,24 @@ export function readFragment(html) {
   }
   return {refused: false, body};
 }
+// The addresses of a fragment's images and other files, made whole against the
+// fragment's own address (a document's figure is ../source/...). Links (a[href])
+// are left to the reader. Returns the files it found.
+const RESOURCES = [['img, source, video, audio, track, input', 'src'], ['img, source', 'srcset'], ['video', 'poster'],
+  ['image, use, feImage', 'href'], ['image, use, feImage', 'xlink:href']];
+export function rebase(body, file) {
+  const found = [];
+  const whole = value => { try { const url = new URL(value, file); if (/^https?:$/.test(url.protocol)) found.push(url.href); return url.href; } catch { return value; } };
+  for (const [selector, name] of RESOURCES) for (const node of body.querySelectorAll(selector)) {
+    const value = node.getAttribute(name);
+    if (value == null || /^\s*data:/i.test(value)) continue;
+    node.setAttribute(name, name === 'srcset'
+      ? value.split(',').map(part => part.trim()).filter(Boolean).map(part => { const [url, ...rest] = part.split(/\s+/); return [whole(url), ...rest].join(' '); }).join(', ')
+      : whole(value.trim()));
+  }
+  return found;
+}
+
 // The notice is the page's last element, it has text, and no text follows it.
 export function noticeEnds(body) {
   const notice = body.querySelector('#licence-notice'), last = [...body.querySelectorAll('*')].at(-1);
@@ -330,6 +351,8 @@ ${parts.join('')}`;
     };
     if (parsed.refused) return refuse(text.unsafeText);
     if (!noticeEnds(parsed.body)) return refuse(text.noNoticeText);
+    // Its images and other files are where the fragment says, not where the course's page is.
+    rebase(parsed.body, file);
     const body = document.createElement('div');
     body.className = `manual-body manual-kind-${entry.kind}`;
     body.dataset.manualBody = '';

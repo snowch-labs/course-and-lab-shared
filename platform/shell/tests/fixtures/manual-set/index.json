@@ -1225,6 +1225,25 @@
    ]
   },
   {
+   "id": "figures",
+   "kind": "document",
+   "file": "pages/figures.html",
+   "title": "The demo course guide, figures",
+   "description": "A chapter with a figure",
+   "package": "Shell test fixture",
+   "version": "1",
+   "licence": "MIT",
+   "name": "figures",
+   "section": "",
+   "anchors": [
+    {
+     "id": "figures",
+     "label": "Figures",
+     "kind": "section"
+    }
+   ]
+  },
+  {
    "id": "lost.1",
    "file": "pages/lost.1.html",
    "name": "lost",

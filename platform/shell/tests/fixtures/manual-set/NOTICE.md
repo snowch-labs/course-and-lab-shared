@@ -13,7 +13,8 @@ block gives its copyright lines, its licence and links to its unmodified source.
 | ping(8) | iputils-ping 3:20221126-1+deb12u1 | `BSD-3-Clause` | [iputils-LICENSE.BSD3.txt](licences/iputils-LICENSE.BSD3.txt) | [iputils-20221126-1+deb12u1/installed/usr/share/man/man8/ping.8](source/iputils-20221126-1+deb12u1/installed/usr/share/man/man8/ping.8), [iputils-20221126-1+deb12u1/upstream/doc/ping.xml](source/iputils-20221126-1+deb12u1/upstream/doc/ping.xml) |
 
 The other pages were written for the shell's tests and are under the MIT licence of this repository:
-`demo-guide.html` (a chapter of a project's manual), `src-count.c.html` (a source file), and pages that the reader
+`demo-guide.html` (a chapter of a project's manual), `figures.html` (a chapter with a figure, whose two images are
+`source/demo-figures/figure.svg` and `figure-2x.svg`), `src-count.c.html` (a source file), and pages that the reader
 must refuse or must clean, which are never shown to a learner: `lost.1.html` (no notice), `trailing.1.html` (text
 after the notice), `hidden.1.html` and `tiny.1.html` (a notice that is not shown), `styled.1.html` (a style sheet),
 `scripted.1.html` (a script) and `handlers.1.html` (event handlers and a `javascript:` link, which the reader removes).

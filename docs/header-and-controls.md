@@ -542,7 +542,8 @@ The code is `manual-reader.mjs` (see the [shell README](../platform/shell/README
 - **The whole page, with its notice.** The reader shows a page as the set has it
   and changes none of its text. The page ends with its licence notice. A page whose
   notice is missing, does not end it, or is not shown with it, is not shown. Nor is
-  a page with a style sheet, a style attribute or a script.
+  a page with a style sheet, a style attribute or a script. A page's images come
+  from beside the page in the set.
 - **Around the page:** its title and where it comes from, a list of its sections,
   Find in this page with Next and Previous, a search of every page of the set, and
   a list of all pages. A link to another page of the set opens that page in the

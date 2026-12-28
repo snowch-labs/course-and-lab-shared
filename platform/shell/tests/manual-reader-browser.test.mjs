@@ -22,7 +22,7 @@ const skip = chromium ? false : 'the playwright package is not installed';
 const evidence = process.env.SHELL_EVIDENCE || join(tmpdir(), 'shell-evidence');
 const src = fileURLToPath(new URL('../src/', import.meta.url));
 const fixture = fileURLToPath(new URL('./fixtures/manual-set/', import.meta.url));
-const types = {html: 'text/html; charset=utf-8', mjs: 'text/javascript', js: 'text/javascript', css: 'text/css', json: 'application/json', md: 'text/markdown', txt: 'text/plain'};
+const types = {html: 'text/html; charset=utf-8', mjs: 'text/javascript', js: 'text/javascript', css: 'text/css', json: 'application/json', md: 'text/markdown', txt: 'text/plain', svg: 'image/svg+xml'};
 
 async function folder(dir, prefix) {
   const files = {};
@@ -53,6 +53,7 @@ const references = {
         {tool: 'The demo guide', version: '1', docs: 'https://example.org/guide', page: 'demo-guide'},
         {tool: 'count.c', version: '1', docs: 'https://example.org/count.c', page: 'src-count.c'}],
   three: [],
+  four: [{tool: 'Figures', version: '1', docs: 'https://example.org/figures', page: 'figures'}],
 };
 const out = document.querySelector('#term-out');
 async function run(command) {
@@ -443,4 +444,29 @@ test('a page is refused when text follows its notice, its notice is hidden or ha
   await page.hover('#handlers');
   await page.click('#js-link');
   assert.equal(await page.evaluate(() => globalThis.fixtureHandlerRan ?? false), false, 'no handler ran');
+});
+
+test('a page’s images come from beside the page, and a lesson keeps them with the page for use offline', {skip, timeout: 90_000}, async t => {
+  const site = await serve(t), context = await open(t), page = await context.newPage(), asked = [];
+  page.on('request', request => asked.push(new URL(request.url()).pathname));
+  await page.goto(site.url + '#four');
+  await ready(page);
+  const kept = () => page.evaluate(async () => {
+    const name = (await caches.keys()).find(one => one.endsWith(':visited'));
+    return name ? (await (await caches.open(name)).keys()).map(request => new URL(request.url).pathname.replace(/^\/course\//, '')).filter(path => path.startsWith('manuals/')).sort() : [];
+  });
+  const want = ['manuals/index.json', 'manuals/pages/figures.html', 'manuals/source/demo-figures/figure-2x.svg', 'manuals/source/demo-figures/figure.svg'];
+  let now = [];
+  for (let turn = 0; turn < 100 && want.some(path => !now.includes(path)); turn++) { await page.waitForTimeout(200); now = await kept(); }
+  assert.deepEqual(now, want, 'the page and both sizes of its figure, before the panel opened');
+
+  site.go('refuse');
+  await page.reload();
+  await ready(page);
+  await page.evaluate(() => globalThis.manuals.open('figures'));
+  await page.waitForFunction(() => document.querySelector('#manuals-dialog [data-manual-body] img')?.complete);
+  const image = await page.evaluate(() => { const img = document.querySelector('#manuals-dialog [data-manual-body] img'); return [new URL(img.currentSrc).pathname, img.naturalWidth > 0]; });
+  assert.match(image[0], /^\/course\/manuals\/source\/demo-figures\/figure(-2x)?\.svg$/);
+  assert.equal(image[1], true, 'the figure shows without a connection');
+  assert.equal(asked.some(path => path.startsWith('/course/source/')), false, 'nothing was asked from beside the course page');
 });
