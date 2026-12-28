@@ -207,8 +207,9 @@ guidance at the time. Changes from the audit:
   write a licensing obligation as a list item or a bold-led paragraph.
   Obligations already in plain paragraphs are
   [issue #135](https://github.com/snowch-labs/course-and-lab-shared/issues/135);
-- a licensing rule is retired without naming the rule that replaces it
-  or linking the owner's decision;
+- a licensing rule is retired without naming the licensing rule that
+  replaces it or linking the owner's decision: a snowch-labs issue or pull
+  request, or a heading of the licensing decisions that exists;
 - with `--base`, a licensing rule was retired and added to another
   document without its reason or test;
 - a file under `docs/` is neither a listed document nor informative, or

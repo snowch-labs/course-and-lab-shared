@@ -239,17 +239,34 @@ class CheckTest(unittest.TestCase):
 
     def test_retired_licensing_rule_names_successor_or_decision(self):
         # LC-12: a licensing rule cannot leave quietly
-        reasoned = lambda d: d["rules"][0].update(check="human", reason=self.REASON)
-        with mock.patch.object(check, "LICENSING", ("docs/guide.md",)), mock.patch.object(check, "COVERED", {}):
-            errors = self.errors(reasoned)  # the sample's G-9 says only "Dropped."
-            self.assertTrue(any("retired G-9: a licensing rule's retirement must name" in e for e in errors), errors)
-            for reason in ("Replaced by G-2.", "Dropped by the owner: https://github.com/o/r/issues/7",
-                           "See https://github.com/o/r/pull/12.", "docs/licensing/decisions.md#retiring-superseded-versions"):
-                errors = self.errors(lambda d: (reasoned(d), d["retired"][0].update(reason=reason)))
-                self.assertFalse(any("retired G-9" in e for e in errors), (reason, errors))
-            for reason in ("No longer needed here.", "Replaced by G-9.", "Replaced by X-4, which does not exist."):
-                errors = self.errors(lambda d: (reasoned(d), d["retired"][0].update(reason=reason)))
-                self.assertTrue(any("retired G-9" in e for e in errors), (reason, errors))
+        def change(reason):
+            def mutate(d):
+                d["rules"][0].update(check="human", reason=self.REASON)
+                d["rules"].append({"id": "N-1", "document": "docs/notes.md", "section": "Notes", "quote": "x" * 20,
+                                   "text": "x.", "applies_when": [], "check": "human"})
+                if reason is not None:
+                    d["retired"][0]["reason"] = reason
+            return mutate
+
+        def decisions(r):
+            (r / "docs/licensing").mkdir()
+            (r / "docs/licensing/decisions.md").write_text("# Decisions\n\n## Retiring superseded versions\n")
+
+        def retired_errors(reason):
+            with mock.patch.object(check, "LICENSING", ("docs/guide.md",)), mock.patch.object(check, "COVERED", {}):
+                return [e for e in self.errors(change(reason), decisions) if e.startswith("retired G-9")]
+        self.assertTrue(retired_errors(None))  # the sample's G-9 says only "Dropped."
+        for reason in ("Replaced by G-2.", "Dropped by the owner: https://github.com/snowch-labs/network-lab/issues/7",
+                       "See https://github.com/snowch-labs/course-and-lab-shared/pull/12.",
+                       "See docs/licensing/decisions.md#retiring-superseded-versions"):
+            self.assertEqual(retired_errors(reason), [], reason)
+        for reason, what in (("No longer needed here.", "must name"), ("Replaced by G-9.", "must name"),
+                             ("Replaced by X-4, which does not exist.", "must name"),
+                             ("Replaced by N-1, outside the licensing documents.", "must name"),
+                             ("See https://github.com/someone/else/issues/1.", "must name"),
+                             ("See licensing/decisions.md#nothing-here.", "has no heading #nothing-here")):
+            errors = retired_errors(reason)
+            self.assertTrue(any(what in e for e in errors), (reason, errors))
         self.assertEqual(self.errors(), [])  # outside the licensing documents, any reason will do
 
     def test_moved_licensing_rule_keeps_its_reason(self):

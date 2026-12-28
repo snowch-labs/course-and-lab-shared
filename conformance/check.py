@@ -41,7 +41,11 @@ COVERED = {
 }
 EXEMPT = ("**Example record.**", "| Nothing beyond the rules above |", "**For private reports**")
 MIN_REASON_WORDS = 6
-DECISION = re.compile(r"https://github\.com/[\w.-]+/[\w.-]+/(?:issues|pull)/[1-9][0-9]*|licensing/decisions\.md#[\w-]+")
+# The owner's decision, for a retired licensing rule: an issue or pull request of this organisation,
+# or a heading of the licensing decisions that exists.
+DECISION_LINK = re.compile(r"https://github\.com/snowch-labs/[\w.-]+/(?:issues|pull)/[1-9][0-9]*")
+DECISION_ANCHOR = re.compile(r"licensing/decisions\.md#([\w-]+)")
+DECISIONS = "docs/licensing/decisions.md"
 TEST = re.compile(r"^([\w./-]+\.(?:py|cjs|mjs))::(\w+)\.(\w+)$")
 INVISIBLE = re.compile(r"[\s\u00ad\u180e\u200b-\u200f\u2028-\u202f\u205f-\u2064\u2066-\u206f\ufeff]+")
 ID = re.compile(r"^([A-Z]+)-([1-9][0-9]*)$")
@@ -215,10 +219,18 @@ def check(root, data):
         match = ID.match(rid)
         if not match or prefixes.get(match.group(1)) not in LICENSING:
             continue
-        successors = set(re.findall(r"\b[A-Z]+-[1-9][0-9]*\b", str(reason))) & ({r.get("id") for r in data["rules"]} - {rid})
-        if not successors and not DECISION.search(str(reason)):
-            fail(f"retired {rid}: a licensing rule's retirement must name the rule that replaces it or link "
-                 "the owner's decision (an issue, pull request or licensing decision)")
+        licensing_ids = {r.get("id") for r in data["rules"] if r.get("document") in LICENSING}
+        successors = set(re.findall(r"\b[A-Z]+-[1-9][0-9]*\b", str(reason))) & (licensing_ids - {rid})
+        anchors = DECISION_ANCHOR.findall(str(reason))
+        known = heading_anchors(root / DECISIONS) if anchors else set()
+        for anchor in anchors:
+            if anchor not in known:
+                fail(f"retired {rid}: {DECISIONS} has no heading #{anchor}")
+        decided = DECISION_LINK.search(str(reason)) or any(a in known for a in anchors)
+        if not successors and not decided:
+            fail(f"retired {rid}: a licensing rule's retirement must name the licensing rule that replaces it "
+                 "or link the owner's decision (a snowch-labs issue or pull request, or a heading of the "
+                 "licensing decisions)")
     for path, records in COVERED.items():
         if path in documents:
             quotes = [norm(r["quote"]) for r in data["rules"] if r.get("document") == path and isinstance(r.get("quote"), str)]
@@ -227,6 +239,14 @@ def check(root, data):
                 if not any(q and q in item for q in quotes) and not any(norm(x) in item for x in EXEMPT):
                     fail(f"{path}: \"{item[:80]}\" has no rule in rules.json. Add one, with its check or reason (LC-12)")
     return errors
+
+
+def heading_anchors(path):
+    """The anchors GitHub gives the headings of a Markdown file."""
+    if not path.is_file():
+        return set()
+    text = path.read_text(encoding="utf-8")
+    return {re.sub(r"[^\w\- ]", "", title.lower()).replace(" ", "-") for _, title, _ in sections(text)}
 
 
 def reason_ok(reason):
