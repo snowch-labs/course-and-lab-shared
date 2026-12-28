@@ -3,6 +3,7 @@ import json
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 import check
@@ -119,6 +120,22 @@ class CheckTest(unittest.TestCase):
         self.assertTrue(any("script" in e for e in errors), errors)
         errors = self.errors(lambda d: d["rules"][1].pop("script"))
         self.assertTrue(any("fields" in e for e in errors), errors)
+
+    def test_human_rule_in_automated_document_needs_reason(self):
+        with mock.patch.object(check, "AUTOMATED", ("docs/guide.md",)):
+            self.assertEqual(self.errors(), [])
+            human = lambda d: d["rules"][0].update(check="human")
+            errors = self.errors(human)
+            self.assertTrue(any("G-1: docs/guide.md is enforced by automation" in e for e in errors), errors)
+            errors = self.errors(lambda d: (human(d), d["rules"][0].update(reason=" ")))
+            self.assertTrue(any("G-1: reason is empty" in e for e in errors), errors)
+            self.assertEqual(self.errors(lambda d: (human(d), d["rules"][0].update(
+                reason="A judgement. The reviewer decides it in the pull request."))), [])
+
+    def test_reason_only_on_human_rules(self):
+        errors = self.errors(lambda d: d["rules"][1].update(reason="Not for an automated rule."))
+        self.assertTrue(any("G-2: fields must be" in e for e in errors), errors)
+        self.assertEqual(self.errors(lambda d: d["rules"][0].update(check="human", reason="A judgement.")), [])
 
     def test_unclassified_guidance_fails(self):
         errors = self.errors(root_change=lambda r: (r / "docs/new.md").write_text("# New\n"))

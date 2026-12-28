@@ -8,7 +8,8 @@ Run from any directory:
 
 The check uses the Python standard library only. It fails when a rule's quoted
 fragment no longer appears in its section, when ids repeat or change form,
-when a guidance document is not classified, or when the brief is stale.
+when a guidance document is not classified, when a rule checked by a person
+in a document enforced by automation gives no reason, or when the brief is stale.
 """
 import argparse
 import json
@@ -25,6 +26,9 @@ START = "<!-- Generated from conformance/rules.json by conformance/check.py --wr
 END = "<!-- End of generated list. -->"
 CHECKS = ("automated", "browser", "human")
 RULE_KEYS = {"id", "document", "section", "quote", "text", "applies_when", "check"}
+# Documents whose rules are enforced by automation: a rule checked by a person must give a
+# reason, saying why a machine cannot check it and which human step covers it.
+AUTOMATED = ("docs/licensing-checklist.md",)
 ID = re.compile(r"^([A-Z]+)-([1-9][0-9]*)$")
 MIN_QUOTE = 20
 
@@ -128,6 +132,11 @@ def check(root, data):
         rid = rule.get("id", "?")
         keys = set(rule)
         expected = RULE_KEYS | ({"script"} if rule.get("check") == "automated" else set())
+        if rule.get("check") == "human" and "reason" in rule:
+            expected |= {"reason"}
+        elif rule.get("check") == "human" and rule.get("document") in AUTOMATED:
+            fail(f"{rid}: {rule['document']} is enforced by automation, so a rule checked by a person "
+                 "needs a reason: why a machine cannot check it, and the human step that covers it")
         if keys != expected:
             fail(f"{rid}: fields must be {sorted(expected)}, found {sorted(keys)}")
             continue
@@ -165,6 +174,8 @@ def check(root, data):
             for name in applies:
                 if name not in conditions:
                     fail(f"{rid}: unknown condition {name}")
+        if "reason" in rule and (not isinstance(rule["reason"], str) or not rule["reason"].strip()):
+            fail(f"{rid}: reason is empty. Say why a machine cannot check it and which human step covers it")
         if rule["check"] not in CHECKS:
             fail(f"{rid}: check must be one of {', '.join(CHECKS)}")
         elif rule["check"] == "automated":

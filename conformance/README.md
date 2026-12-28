@@ -42,6 +42,7 @@ Each rule has:
 | `applies_when` | Conditions that must all hold for the rule to apply. An empty list means every course |
 | `check` | `automated`, `browser` or `human` |
 | `script` | For `automated` only: the script in this repository that checks it, or `course` when the course's own build must check it |
+| `reason` | For `human` only: why a machine cannot check the rule, and the human step that covers it. Required for every rule of the licensing checklist (LC-12) |
 
 `documents` lists each normative document with its id prefix and when a
 course follows it. `informative` lists every other file under `docs/`
@@ -174,6 +175,9 @@ guidance at the time. Changes from the audit:
   `write-it-yourself` since 2026-12-27, for the owner's decision that a course
   chooses whether it has part projects and Write it yourself pages. Both were
   reworded with it; the form of a project and a page is unchanged.
+- LC-11 and LC-12 record the owner's decisions of 2026-12-28: GFDL material
+  ships only with the owner's recorded approval, and licence compliance is
+  enforced by automation. LC-1 to LC-10 now give their reasons.
 
 ## What the check does
 
@@ -184,6 +188,8 @@ guidance at the time. Changes from the audit:
   prefix;
 - a rule names an unknown condition or check, or an automated rule's
   script does not exist;
+- a rule of the licensing checklist is checked by a person and gives no
+  `reason`;
 - a file under `docs/` is neither a listed document nor informative, or
   a listed document has no rules;
 - the generated list in the reviewer brief is stale;

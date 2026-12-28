@@ -3,6 +3,13 @@
 For a missing source, suspected violation or failed check, follow the
 [licence compliance and remediation policy](licence-compliance-and-remediation.md).
 
+**Licence compliance is enforced by automation.** Every rule in this checklist
+comes with a build or CI check that enforces it. Where a machine cannot check a
+rule, because it is a judgement such as whether a licence is unclear, the rule's
+entry in [conformance/rules.json](../conformance/rules.json) says why and names
+the human step that covers it. `conformance/check.py` fails on a rule from this
+checklist that is checked by a person and gives no reason.
+
 - Inspect names and intended sources first. Exclude secrets, private history,
   generated binaries and unverified CUDA interfaces. Resolve unknown rights
   before copying. Public availability alone grants no redistribution permission.
