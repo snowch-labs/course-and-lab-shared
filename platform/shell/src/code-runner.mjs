@@ -170,7 +170,8 @@ export class CodeRunner extends EventTarget {
             this.outcome=this.#failure(job);
             this.release(this.messages.failed,{failed:true});
             job.emit(reply);pending?.emit(reply);
-            if(reply.runtimeLoad)this.dispatchEvent(new CustomEvent('runtime-load-error',{detail:reply}));return;
+            // A quiet start that fails opens no dialog: the next Run tries again and shows it.
+            if(reply.runtimeLoad&&!(job.quiet&&!pending))this.dispatchEvent(new CustomEvent('runtime-load-error',{detail:reply}));return;
           }
           this.#settle(reply,job);
           if(!job.preparing&&!reply.compileError&&!reply.error&&!['build-failed','no-compiler','stopped'].includes(this.outcome)){
@@ -205,7 +206,7 @@ export class CodeRunner extends EventTarget {
           const job=this.job,pending=this.pending;if(job)this.outcome=this.#failure(job);this.job=null;this.pending=null;this.release(this.messages.crashed,{failed:true});
           const failure={error:event.message||this.messages.crashError,runtimeLoad};
           job?.emit(failure);pending?.emit(failure);
-          if(runtimeLoad)this.dispatchEvent(new CustomEvent('runtime-load-error',{detail:failure}));
+          if(runtimeLoad&&!(job?.quiet&&!pending))this.dispatchEvent(new CustomEvent('runtime-load-error',{detail:failure}));
         };
       }
       this.failed=false;this.outcome=null;this.set(this.state==='stopped'?'starting':'compiling');

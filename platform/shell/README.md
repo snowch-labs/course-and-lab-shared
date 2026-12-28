@@ -178,9 +178,12 @@ The router dispatches the lesson-change event (`appId` followed by
 
 A course that starts the environment while the learner reads calls
 `runner.start({quiet: true})` ([Start while the learner reads](../../docs/shared-environment-design.md#start-while-the-learner-reads)).
-A quiet start does not open the introduction. The learner's first Run or
-header Start opens it, even while the quiet start is still under way; it then
-follows that run. `runner.job.quiet` is true while a quiet start is the job.
+A quiet start does not open the introduction, and nor does a lesson's own
+preparation after it. The learner's first Run opens it, even while the quiet
+start is still under way, and then follows that run; so does a header Start
+once the runner has stopped. `runner.job.quiet` is true while a quiet start is the job.
+A quiet start that cannot load the runtime opens no recovery dialog either:
+the learner's next Run tries again, and shows it if that fails too.
 
 The dialog's first line says what the runner is doing. The shell works the
 phase out from the runner's state, and the end of a run from what the course's

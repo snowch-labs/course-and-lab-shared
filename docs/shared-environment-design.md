@@ -337,8 +337,9 @@ Report only what is measured, and say what each figure excludes.
 
 The first startup in the browser opens one native modal introduction at once,
 whether it came from the header or from Run. A quiet start, which a course
-makes while the learner reads, does not open it: it opens at the first Run
-or header Start, even while that start is still under way.
+makes while the learner reads, does not open it, and nor does a lesson's
+own preparation after it. It opens at the learner's first Run, even while
+that start is still under way, or at a header Start once it has stopped.
 
 - The page is dimmed and inert behind it. Startup, and any requested run,
   continue behind the dialog. The introduction is not a second confirmation.

@@ -45,7 +45,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "b8c0d5cb1b16ef4d18891bdaf2e5c1bbb01820dfff0bb14c419e87d9e2e281a7",
+      "sha256": "2959152f8728a600205ab1d401a5254dad97c8be0bfe5973742dd8b4b72386f5",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -237,7 +237,7 @@
     "src/code-runner-host.mjs": {
       "kind": "extracted",
       "source": "src/code-runner-host.mjs",
-      "sha256": "02798f8311d3e87849914dffbd25fc9ea09c3706c4dcb6cc30e989f061814abb",
+      "sha256": "d35f77121205f56c65ed944208fbdd1ccd24ddcd699952fe050aece934f3aaf7",
       "sourceSha256": "794f9cf8e7fd180f0212beabe254ce3d357e024b862ad2fbeee235882b5fda14",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -264,7 +264,7 @@
     "src/code-runner.mjs": {
       "kind": "extracted",
       "source": "src/code-runner.mjs",
-      "sha256": "224379e31d9d2151080e6c8e4a9fc840da7223c60dc2765d0206bd0aa15532ed",
+      "sha256": "1c732f5f298e8c0fb3b6a06c980abfa82d2c4b636b75f372e4e42dcb67d017f9",
       "sourceSha256": "7ac9f26b366a057fba43e7cfbd67c730263b494b809fc0345c027077bb556b84",
       "identicalToSource": false,
       "identicalAtMainHead": true,
@@ -510,7 +510,7 @@
     "tests/browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "224d06912b29354b3760866cbadbbc469816e6769350ec3fdba864b3f2da73a5",
+      "sha256": "33a280afad076fcbfffdaf763c19b202cdeb213f9d571e2bbd7deb7da038b239",
       "how": "NEW: browser journeys on the demo with the preinstalled Playwright. Exercise preparation progress and an edited submission during installation."
     },
     "tests/calculator-math.test.mjs": {
@@ -615,7 +615,7 @@
     "tests/fixtures/runtime/page.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "3baa291f3d9e93afb8383c9714e1576a5982b75a5e02166a41a99e7c6924e18e",
+      "sha256": "4202ad342358097a0a605dc2f673479ae06e4f412f64fe20ba8750343f18113f",
       "how": "NEW: test course wiring for the runtime frame."
     },
     "tests/fixtures/runtime/runtime-demo/v0.0.1/frame.html": {
@@ -651,7 +651,7 @@
     "tests/header-and-intro.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "decab4b39b7807cc0ad589df90b7230e82b706ae10a0cbe4746b022e9d6b5d3d",
+      "sha256": "13185b02b875209b2e161a0bf739d28f4e1ab7923a54c744d3dc88ed558db922",
       "how": "NEW: browser tests of the one-row header and the first-start introduction (phases, failure, source links) on the runtime fixture."
     },
     "tests/header-controls.cjs": {
