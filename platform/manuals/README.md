@@ -133,7 +133,7 @@ Every page has `copyright`, which says what the notice block shows:
 | `header` | `man`, `source` | The source's leading comment block, verbatim |
 | `debian_stanza` | `man`, Debian `document` | The Copyright field of that `Files:` stanza of `debian/copyright` |
 | `sections` | `man` | Links to the page's own sections, such as `AUTHORS` and `COPYRIGHT` |
-| `inline_licence` | any | The page's licence file, verbatim (for MIT and BSD, whose notice must go with every copy) |
+| `inline_licence` | any | The page's licence file, verbatim (required for MIT, BSD and PSF-2.0 Git pages, whose notice must go with every copy) |
 
 A `man` page needs at least one of `header`, `sections` and `debian_stanza`, so that its
 notice names the copyright holders or authors (LC-5). A page whose licence is stated in
@@ -312,9 +312,21 @@ Built in, by SPDX id. A course adds others in `licences`:
 | `Linux-man-pages-copyleft` | `Linux-man-pages-copyleft.txt` | `LICENSES/Linux-man-pages-copyleft.txt` in the `manpages` source package |
 | `BSD-4-Clause-UC` | `BSD-4-Clause-UC.txt` | `LICENSES/BSD-4-Clause-UC.txt` in the `manpages` source package |
 | `BSD-4-Clause-Shortened` | `BSD-4-Clause-Shortened-<source package>.txt` | The page's whole header |
-| `MIT`, `BSD-3-Clause`, anything else | the page's `licence.file` | Required: the project's own file, through `licence_files` |
+| `MIT`, `BSD-2-Clause`, `BSD-3-Clause`, `PSF-2.0`, anything else | the page's `licence.file` | Required: the project's own file, through `licence_files` |
 
-A licence entry is `{"name", "file", "from", "header_marker", "title", "per_page", "share_alike", "adaptation", "url"}`:
+`MIT`, `BSD-2-Clause`, `BSD-3-Clause` and `PSF-2.0` must go with every copy: a Git
+page under one needs `copyright.inline_licence`. (A Debian page's text is in its
+package's `debian/copyright`, which ships with it.) `PSF-2.0` also asks that its
+copyright notice be kept: the page needs `attribution.copyright` or `copyright.header`.
+
+The tool does not keep the GNU Free Documentation License's rules (invariant
+sections, cover texts, the history section). A page under `GFDL-*`, or whose source
+mentions "GNU Free Documentation License", "Invariant Sections" or "Front-Cover
+Texts", stops the build unless its `licence.gfdl_approved` records a reviewed
+approval (who reviewed it, and where those rules are kept). See
+[the licensing checklist](../../docs/licensing-checklist.md).
+
+A licence entry is `{"name", "file", "from", "header_marker", "title", "per_page", "share_alike", "adaptation", "url", "inline", "copyright_line"}`:
 `adaptation` is a sentence the notice adds about the HTML version's terms;
 `file` may contain `{source}` or `{id}`; `header_marker` takes one text from the
 pages' headers (`title` heads the file); `"per_page": "header"` takes each page's

@@ -531,6 +531,41 @@ class RenderStops(unittest.TestCase):
         change(p)
         return p
 
+    def page(self, p, pid):
+        return next(x for x in p["pages"] if x.get("id") == pid)
+
+    def test_gfdl_refused(self):
+        # review finding 9: the GFDL is refused unless a page records an approval
+        def gfdl(p):
+            p.setdefault("licences", {})["GFDL-1.3-or-later"] = {"name": "GNU Free Documentation License v1.3"}
+            self.page(p, "book-basics")["licence"].update(spdx="GFDL-1.3-or-later", file="book-LICENSE.txt")
+        with tempfile.TemporaryDirectory() as tmp:
+            out = render_fails(tmp, self.pages(gfdl))
+        self.assertIn("book-basics: GFDL-1.3-or-later: the tool does not keep the GFDL's rules", out)
+
+    def test_gfdl_marker_in_source(self):
+        def edit(git):
+            with open(os.path.join(git, "book", "src", "chapter.adoc"), "a") as f:
+                f.write("\nPermission is granted under the GNU Free Documentation License, with no Invariant Sections.\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            out = render_fails(tmp, PAGES, edit=edit)
+        self.assertIn('book-basics: its source mentions "GNU Free Documentation License" (the GFDL)', out)
+
+    def test_inline_licences(self):
+        def no_inline(p):
+            self.page(p, "proj-sample.c")["copyright"]["inline_licence"] = False
+        with tempfile.TemporaryDirectory() as tmp:
+            out = render_fails(tmp, self.pages(no_inline))
+        self.assertIn("proj-sample.c: MIT must go with every copy: set copyright.inline_licence", out)
+
+        def psf(p):
+            page = self.page(p, "proj-sample.c")
+            page["licence"]["spdx"] = "PSF-2.0"
+            page["copyright"] = {"inline_licence": True}
+        with tempfile.TemporaryDirectory() as tmp:
+            out = render_fails(tmp, self.pages(psf))
+        self.assertIn("proj-sample.c: PSF-2.0 asks that its copyright notice be kept", out)
+
     def test_evidence_not_found(self):
         out = render_fails(self.tmp, self.pages(lambda p: p["pages"][0]["licence"]["evidence"].append(["page", "GPL"])))
         self.assertIn("demo.1: licence evidence not found", out)

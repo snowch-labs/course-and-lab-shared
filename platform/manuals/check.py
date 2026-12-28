@@ -222,7 +222,11 @@ def check(root, course=None, reconvert=False, guest=True):
             if conf and not (att.get("authors") or att.get("copyright")):
                 err(f"{p['id']}: attribution needs authors or copyright")
         needs_inline = conf.get("copyright", {}).get("inline_licence") or (
-            not debian and re.match(r"^(MIT|BSD-[23]-Clause)", p["licence"]))
+            not debian and re.match(r"^(MIT|BSD-[23]-Clause|PSF-2\.0)", p["licence"]))
+        if p["licence"].startswith("GFDL") and not (conf.get("licence") or {}).get("gfdl_approved"):
+            err(f"{p['id']}: {p['licence']} without licence.gfdl_approved in pages.json")
+        if p["licence"] == "PSF-2.0" and not re.search(r"Copyright", n):
+            err(f"{p['id']}: PSF-2.0 asks that its copyright notice be kept, and the notice block has none")
         if needs_inline:
             pm = re.search(r'<pre class="notice-licence">(.*?)</pre>', n, re.S)
             want = open(lf, encoding="utf-8").read().rstrip() if os.path.exists(lf) else None

@@ -80,10 +80,18 @@ BUILTIN_LICENCES = {
                         "file": "BSD-4-Clause-UC.txt", "from": "src:manpages:LICENSES/BSD-4-Clause-UC.txt"},
     "BSD-4-Clause-Shortened": {"name": "BSD 4 Clause Shortened (University of California / LBL licence)",
                                "file": "BSD-4-Clause-Shortened-{source}.txt", "per_page": "header"},
-    "MIT": {"name": "MIT License"},
-    "BSD-2-Clause": {"name": "BSD 2-Clause License"},
-    "BSD-3-Clause": {"name": "BSD 3-Clause License"},
+    # Licences whose text must go with every copy: the page's copyright.inline_licence must be
+    # set. PSF-2.0 also asks that its copyright notice be kept (clause 2).
+    "MIT": {"name": "MIT License", "inline": True},
+    "BSD-2-Clause": {"name": "BSD 2-Clause License", "inline": True},
+    "BSD-3-Clause": {"name": "BSD 3-Clause License", "inline": True},
+    "PSF-2.0": {"name": "Python Software Foundation License Version 2", "inline": True, "copyright_line": True},
 }
+
+# The GNU Free Documentation License has rules this tool does not keep (invariant sections,
+# cover texts, the history section). A page under it, or whose source names it, stops the build
+# unless pages.json records a reviewed approval for that page: licence.gfdl_approved.
+GFDL_MARKERS = ("GNU Free Documentation License", "Invariant Sections", "Front-Cover Texts")
 
 
 def init(manuals, out, cfg=None, lock_text=None):
@@ -700,6 +708,29 @@ def check_evidence(page, text):
             die(f"{page['id']}: licence evidence not found: '{needle}' in {where}. Review the licence before rebuilding.")
     if not page["licence"].get("evidence"):
         die(f"{page['id']}: no licence evidence. Record where the licence was read (LC-4).")
+    licence_rules(page, text)
+
+
+def licence_rules(page, text):
+    lic = page["licence"]
+    spdx = lic["spdx"]
+    if not lic.get("gfdl_approved"):
+        if spdx.startswith("GFDL"):
+            die(f"{page['id']}: {spdx}: the tool does not keep the GFDL's rules (invariant sections, cover texts). "
+                "Leave the page out, or record a reviewed approval in licence.gfdl_approved")
+        low = text.lower()
+        for marker in GFDL_MARKERS:
+            if marker.lower() in low:
+                die(f"{page['id']}: its source mentions \"{marker}\" (the GFDL). Check its licence; to ship it, "
+                    "record a reviewed approval in licence.gfdl_approved")
+    entry = licence_entry(page)
+    cp = page.get("copyright") or {}
+    # (A Debian page's licence text is in its package's debian/copyright, committed with it.)
+    if entry.get("inline") and page.get("repository") and not cp.get("inline_licence"):
+        die(f"{page['id']}: {spdx} must go with every copy: set copyright.inline_licence")
+    if entry.get("copyright_line") and not ((page.get("attribution") or {}).get("copyright") or cp.get("header")):
+        die(f"{page['id']}: {spdx} asks that its copyright notice be kept: set attribution.copyright to it "
+            "(or copyright.header)")
 
 
 # ---------------------------------------------------------------- notice block
