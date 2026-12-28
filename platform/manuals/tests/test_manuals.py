@@ -1377,7 +1377,7 @@ class Diagrams(unittest.TestCase):
     def test_bibliography_fields_shown(self):
         # The notes say which fields the list shows, and name the cited entries' other fields.
         self.assertIn("It shows each work&#x27;s authors or editors, date, title", self.h)
-        self.assertIn("these fields of the cited entries are not shown: abstract, keywords", self.h)
+        self.assertIn("these fields of the cited entries are not shown: abstract, keywords</li>", self.h)
         self.assertIn("Register Files, Part B. Fixture Institute, Fixture City. "
                       '<a href="https://example.org/fixture/b">', self.h)
 

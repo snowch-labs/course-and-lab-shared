@@ -347,13 +347,15 @@ module ManualsBib
     end
   end
 
-  # The fields reference shows (and crossref, which it follows). The page's notes name any
-  # other field of a cited entry, which the list does not show.
+  # The fields reference shows, and those it uses otherwise (crossref, which it follows, and
+  # key, which a label falls back on). The page's notes name any other field of a cited entry,
+  # which the list does not show.
   SHOWN = %w(author editor year month title journal volume number pages booktitle type series edition
-             publisher institution school organization address location howpublished note doi url crossref).freeze
+             publisher institution school organization address location howpublished note doi url).freeze
+  USED = %w(crossref key).freeze
 
   def self.counts
-    unshown = @cited.flat_map { |k| @entries[k]['fields'].keys }.uniq.reject { |n| SHOWN.include? n }.sort
+    unshown = @cited.flat_map { |k| @entries[k]['fields'].keys }.uniq.reject { |n| SHOWN.include?(n) || USED.include?(n) }.sort
     { 'cited' => @count, 'cited_keys' => @cited, 'unshown_fields' => unshown }
   end
 end
