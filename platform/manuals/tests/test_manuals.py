@@ -1459,6 +1459,36 @@ class Diagrams(unittest.TestCase):
                             ("text-anchor", "expression")):
             self.assertFalse(ok(attr, value), (attr, value))
 
+    def test_check_diagram_rules(self):
+        # Each rule of check_drawn on its own (the review's surviving mutations).
+        def notes(o, m):
+            self.edit_page(o, "the project&#x27;s own Asciidoctor extension src/lib/macros.rb ran",
+                           "the project&#x27;s own Asciidoctor extension src/lib/macros.rb was listed")
+        self.assertIn("the notes do not say that the project extension src/lib/macros.rb ran", self.broken(notes))
+
+        def undeclared(o, m):
+            p = os.path.join(m, "pages.json")
+            cfg = json.load(open(p))
+            next(x for x in cfg["pages"] if x.get("id") == "book-registers")["draw"] = ["wavedrom"]
+            json.dump(cfg, open(p, "w"))
+        self.assertIn("has bytefield diagrams, but pages.json's draw does not name bytefield", self.broken(undeclared))
+
+        for key, value in (("version", "3.11.2"), ("licence", "Apache-2.0")):
+            def pin(o, m, key=key, value=value):
+                p = os.path.join(o, "index.json")
+                idx = json.load(open(p))
+                r = next(e for e in idx["pages"] if e["id"] == "book-registers")["renderers"]
+                next(x for x in r if x["tool"] == "wavedrom")[key] = value
+                json.dump(idx, open(p, "w"))
+            self.assertIn("index.json names wavedrom", self.broken(pin))
+            self.assertIn("not the tool's pin 3.11.1", self.broken(pin))
+        self.assertIn("wavedrom diagram 1: is not one SVG",
+                      self.broken(lambda o, m: self.edit_page(o, "</svg></div>", "</svg> 1</div>")))
+        self.assertIn("a diagram drawn by graphviz, which is not a diagram tool of this tool",
+                      self.broken(lambda o, m: self.edit_page(o, 'data-drawn="bytefield"', 'data-drawn="graphviz"')))
+        out = self.broken(lambda o, m: self.edit_page(o, ">funct3</tspan></text>", ">funct3</tspan></text><?tool x?>"))
+        self.assertIn("has a processing instruction, which a drawn diagram may not hold", out)
+
     def test_undeclared_or_unlisted_tool(self):
         def drop(o, m):
             p = os.path.join(o, "index.json")
@@ -1591,6 +1621,20 @@ class DiagramStops(unittest.TestCase):
         os.environ["MANUALS_NODE_MODULES"] = mods
         self.addCleanup(lambda: os.environ.__setitem__("MANUALS_NODE_MODULES", old) if old else os.environ.pop("MANUALS_NODE_MODULES"))
 
+    def test_installed_version_and_node_are_checked(self):
+        def change(mods):
+            p = os.path.join(mods, "onml", "package.json")
+            d = json.load(open(p))
+            d["version"] = "2.5.1"
+            json.dump(d, open(p, "w"))
+        self.fake_modules(change)
+        self.assertIn("WaveDrom: onml 2.5.1 is installed, but the tool pins 2.5.0", self.fails())
+        old = os.environ.pop("MANUALS_NODE_MODULES")
+        os.environ["MANUALS_NODE_MODULES"] = NODE_MODULES
+        self.addCleanup(lambda: os.environ.__setitem__("MANUALS_NODE_MODULES", old))
+        out = self.fails(lock=lambda t: re.sub(r"^tool (nodejs|libnode108) \S+", r"tool \1 1.2.3+dfsg-1", t, flags=re.M))
+        self.assertRegex(out, r"Node [0-9.]+ is installed, but packages.lock pins 1\.2\.3\+dfsg-1")
+
     def test_installed_licence_is_checked(self):
         def change(mods):
             p = os.path.join(mods, "sax", "package.json")
@@ -1620,8 +1664,11 @@ class DiagramStops(unittest.TestCase):
 
     def test_what_a_tool_draws_is_rebuilt(self):
         # A tool whose SVG has a script, a style sheet or a link stops the build: draw.js keeps
-        # only drawing elements and presentation attributes.
-        for svg, why in (('<svg><script>alert(1)</script></svg>', "a <script> element"),
+        # only drawing elements and presentation attributes, each value of its kind.
+        for svg, why in (('<svg><rect onclick="alert(1)"/></svg>', "a onclick attribute on <rect>"),
+                         ('<svg><rect width="1;2"/></svg>', 'width="1;2"'),
+                         ('<svg><text font-family="a{b}">r0</text></svg>', 'font-family="a{b}"'),
+                         ('<svg><script>alert(1)</script></svg>', "a <script> element"),
                          ('<svg><style>text{}</style></svg>', "a <style> element"),
                          ('<svg><a href="https://example.org"><text>r0</text></a></svg>', "a <a> element"),
                          ('<svg><rect style="fill:url(#x)"/></svg>', 'fill="url(#x)"'),
@@ -1631,6 +1678,101 @@ class DiagramStops(unittest.TestCase):
                     "module.exports = () => " + json.dumps(svg) + ";\n")
             self.fake_modules(change)
             self.assertIn(why, self.fails())
+
+
+class FetchNpm(unittest.TestCase):
+    """render.py fetch_npm: the supply-chain gate for the diagram tools. A tarball must match its
+    SHA-256, and hold only plain files and folders under package/."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp)
+
+    def tarball(self, members):
+        import tarfile
+        buf = io.BytesIO()
+        with tarfile.open(fileobj=buf, mode="w:gz") as tar:
+            for name, kind, data in members:
+                info = tarfile.TarInfo(name)
+                if kind == "file":
+                    info.size = len(data)
+                    tar.addfile(info, io.BytesIO(data))
+                elif kind == "dir":
+                    info.type = tarfile.DIRTYPE
+                    tar.addfile(info)
+                else:
+                    info.type = tarfile.SYMTYPE if kind == "symlink" else tarfile.LNKTYPE
+                    info.linkname = data
+                    tar.addfile(info)
+        return buf.getvalue()
+
+    def fetch(self, data, digest=None):
+        dest = os.path.join(self.tmp, "node_modules")
+        urls = []
+
+        class Reply(io.BytesIO):
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+        def urlopen(url, timeout=None):
+            urls.append(url)
+            return Reply(data)
+        err = io.StringIO()
+        with unittest.mock.patch("urllib.request.urlopen", urlopen), contextlib.redirect_stderr(err):
+            try:
+                render.fetch_npm([("demo", "1.0.0", digest or hashlib.sha256(data).hexdigest())], dest)
+            except SystemExit:
+                return None, err.getvalue(), urls
+        return dest, "", urls
+
+    def test_good_tarball_unpacked(self):
+        dest, _, urls = self.fetch(self.tarball([("package/lib", "dir", None), ("package/package.json", "file", b"{}"),
+                                                 ("package/lib/a.js", "file", b"1")]))
+        self.assertEqual(urls, ["https://registry.npmjs.org/demo/-/demo-1.0.0.tgz"])
+        self.assertEqual(open(os.path.join(dest, "demo", "lib", "a.js")).read(), "1")
+
+    def test_wrong_sha256(self):
+        _, err, _ = self.fetch(self.tarball([("package/a.js", "file", b"1")]), digest="0" * 64)
+        self.assertIn("npm demo 1.0.0: the download does not match its SHA-256 in packages.lock", err)
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, "node_modules", "demo")))
+
+    def test_bad_members(self):
+        for members, why in (([("package/link", "symlink", "/etc/passwd")], "package/link is not a plain file"),
+                             ([("package/hard", "hardlink", "package/a.js")], "package/hard is not a plain file"),
+                             ([("a.js", "file", b"1")], "a.js is not a plain file under package/"),
+                             ([("package/../../x.js", "file", b"1")], "npm demo 1.0.0"),
+                             ([("package//etc/x.js", "file", b"1")], "npm demo 1.0.0")):
+            _, err, _ = self.fetch(self.tarball(members))
+            self.assertIn(why, err, members)
+            self.assertFalse(os.path.exists(os.path.join(self.tmp, "x.js")))
+
+    def test_names_are_plain(self):
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), self.assertRaises(SystemExit):
+            render.fetch_npm([("../x", "1.0.0", "0" * 64)], os.path.join(self.tmp, "n"))
+        self.assertIn("not a plain name and version", err.getvalue())
+
+
+@needs_tools
+class AdocPaths(unittest.TestCase):
+    """adoc.rb refuses an extension or a bibliography outside the repository, even if render.py's
+    pin check (which comes first) were passed by."""
+
+    def run_adoc(self, **extra):
+        root = os.path.join(FIX, "git", "book")
+        args = {"file": os.path.join(root, "src", "chapter.adoc"), "base_dir": os.path.join(root, "src"),
+                "root": root, "attributes": {}, **extra}
+        return subprocess.run([RUBY, os.path.join(TOOL, "adoc.rb")], input=json.dumps(args).encode(), capture_output=True)
+
+    def test_outside_the_repository(self):
+        outside = os.path.join(FIX, "git", "proj", "LICENSE")
+        for key, value in (("extensions", [outside]), ("bibliography", outside)):
+            r = self.run_adoc(**{key: value})
+            self.assertEqual(r.returncode, 1, key)
+            self.assertIn(f"file outside the repository: {outside}", r.stderr.decode(), key)
 
 
 if __name__ == "__main__":
