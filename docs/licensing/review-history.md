@@ -3220,3 +3220,20 @@ No runtime file, source file, notice or licence changes.
   building the site and comparing every other digest).
 - **Pending:** each course's own page list and licence evidence, reviewed in its
   repository, and the owner's decision by the merge.
+
+## 2026-12-28 · GFDL material ships only with the owner's approval
+
+- **Decision:** the owner, on 2026-12-28: "We should have automation that ensures
+  we comply with licenses." A manual under the GNU Free Documentation Licence ships
+  only with the owner's explicit approval, and automation enforces that rule. It is
+  now rule LC-11 in the [licensing checklist](../licensing-checklist.md).
+- **How it is enforced:** the approval is recorded for each page in the course's
+  `pages.json`, as `licence.gfdl_approved`. Without it, `platform/manuals/render.py`
+  stops on a page under `GFDL-*` or whose source names the licence, and
+  `platform/manuals/check.py` fails on a built set with a GFDL page. The tool's
+  tests cover both: `test_gfdl_refused` and `test_gfdl_marker_in_source` for the
+  build, and the new `test_gfdl_without_approval` for the check.
+- **Limits:** the check confirms that an approval is recorded, not who wrote it.
+  That it is the owner's is confirmed in the pull request that adds it. No course
+  ships a GFDL page today, and nothing is distributed by this entry. This is
+  technical evidence, not a legal opinion.

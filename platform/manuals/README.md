@@ -334,8 +334,9 @@ copyright notice be kept: the page needs `attribution.copyright` or `copyright.h
 The tool does not keep the GNU Free Documentation License's rules (invariant
 sections, cover texts, the history section). A page under `GFDL-*`, or whose source
 mentions "GNU Free Documentation License", "Invariant Sections" or "Front-Cover
-Texts", stops the build unless its `licence.gfdl_approved` records a reviewed
-approval (who reviewed it, and where those rules are kept). See
+Texts", stops the build unless its `licence.gfdl_approved` records the owner's
+approval (who approved it and when, and where those rules are kept), and the
+check fails on such a page in a built set. See rule LC-11 in
 [the licensing checklist](../../docs/licensing-checklist.md).
 
 A licence entry is `{"name", "file", "from", "header_marker", "title", "per_page", "share_alike", "adaptation", "url", "inline", "copyright_line"}`:

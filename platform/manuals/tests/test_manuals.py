@@ -490,6 +490,16 @@ class CheckFailures(unittest.TestCase):
         self.assertIn("proj-sample.c: not listed in LICENCES.md", out)
         self.assertIn("proj-sample.c: not listed in NOTICE.md", out)
 
+    def test_gfdl_without_approval(self):
+        # a GFDL page in a built set fails the check unless pages.json records the owner's approval
+        def change(o, m):
+            path = os.path.join(o, "index.json")
+            index = json.load(open(path))
+            next(p for p in index["pages"] if p["id"] == "book-basics")["licence"] = "GFDL-1.3-or-later"
+            json.dump(index, open(path, "w"))
+        out = self.broken(change)
+        self.assertIn("book-basics: GFDL-1.3-or-later without licence.gfdl_approved in pages.json", out)
+
     def reconverted(self, change):
         d = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, d)

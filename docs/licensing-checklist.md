@@ -70,6 +70,15 @@ these rules do not apply to it.
   advertising acknowledgement a licence asks for in that list.
 - **When the licence is unclear, leave the page out.** List it with the reason. Do
   not guess, and do not ship it while the question is open.
+- **GFDL material ships only with the owner's approval.** The GNU Free
+  Documentation Licence has rules the shared tool does not keep: invariant
+  sections, cover texts and the history section. A page under it ships only
+  when the owner has approved that page. Record the approval in the course's
+  `pages.json`, as the page's `licence.gfdl_approved`: who approved it and
+  when, and where the course keeps those rules for it. The
+  [manual-set tool](../platform/manuals/README.md) enforces this on every
+  build. It stops on a page under `GFDL-*`, or whose source names the licence,
+  that has no approval, and its check fails on a built set with such a page.
 - **Check it on every build.** A course check fails when a page lacks its notice,
   its licence text, its committed source or its line in the list.
 
@@ -79,7 +88,7 @@ Different kinds of reference carry different terms:
 | --- | --- | --- |
 | Linux tool manual pages | GPL, BSD or MIT, varying by package | Nothing beyond the rules above |
 | Linux man-pages project (sections 2, 3, 5, 7) | A per-page licence, such as VERBATIM_ONE_PARA | Include the header verbatim, and add the author and date of a nontrivial change |
-| GNU manuals | GNU Free Documentation Licence | Ship the licence, keep the invariant sections, cover texts and title-page rules, and list the changes as the licence asks |
+| GNU manuals | GNU Free Documentation Licence | Only with the owner's recorded approval (see the GFDL rule above). Then ship the licence, keep the invariant sections, cover texts and title-page rules, and list the changes as the licence asks |
 | Linux kernel documentation | GPL-2.0 (read the SPDX header) | Nothing beyond the rules above |
 | Protocol standards (RFCs) | IETF Trust Legal Provisions | Ship them whole and unchanged; quote, do not adapt. Code in them is under a BSD licence |
 | Other projects' manuals, such as BIRD's | The project's own licence | Read each one |
