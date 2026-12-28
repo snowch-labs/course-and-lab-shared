@@ -3161,5 +3161,8 @@ No runtime file, source file, notice or licence changes.
   formulas and citations show as their source text, and each page's notes say so.
   The text check compares the converter's output with the page after ids and links
   are added; it trusts the converter. This is technical evidence, not a legal opinion.
+- **Pages:** the checklist's new paragraph changes the published guide
+  `licensing-checklist.html`; `pages/SITE.sha256` changes for that file only (checked by
+  building the site and comparing every other digest).
 - **Pending:** each course's own page list and licence evidence, reviewed in its
   repository, and the owner's decision by the merge.
