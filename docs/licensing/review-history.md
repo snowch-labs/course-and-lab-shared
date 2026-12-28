@@ -3223,8 +3223,9 @@ No runtime file, source file, notice or licence changes.
 
 ## 2026-12-28 · Licence compliance is enforced by automation; GFDL material needs the owner's approval
 
-- **Decision:** the owner, on 2026-12-28: "We should have automation that ensures
-  we comply with licenses." A manual under the GNU Free Documentation Licence ships
+- **Decision:** asked how GFDL material should be handled, the owner answered on
+  2026-12-28: "We should have automation that ensures we comply with licenses." The
+  decision recorded from it: a manual under the GNU Free Documentation Licence ships
   only with the owner's explicit approval, and automation enforces that rule. It is
   now rule LC-11 in the [licensing checklist](../licensing-checklist.md).
 - **How it is enforced:** the approval is recorded for each page in the course's
@@ -3233,25 +3234,26 @@ No runtime file, source file, notice or licence changes.
   `platform/manuals/check.py` fails on a built set with a GFDL page. The tool's
   tests cover both: `test_gfdl_refused` and `test_gfdl_marker_in_source` for the
   build, and the new `test_gfdl_without_approval` for the check.
-- **Rule the owner asked for:** the same words are also a rule of their own, LC-12,
-  at the top of the checklist: every licensing rule comes with a build or CI check,
+- **Rule the owner asked for:** the owner then asked for that principle to be saved
+  in shared ("Save to shared"). It is rule LC-12, at the top of the checklist: every licensing rule comes with a build or CI check,
   and a rule that a machine cannot check says why in `conformance/rules.json` and
   names the human step that covers it. `conformance/check.py` fails on a rule of the checklist that
   a person checks and that gives no reason. LC-1 to LC-4 and LC-9 are judgements,
   each with its reason. LC-5 to LC-8 and LC-10 are enforced by the manual-set check
   for a set built with the shared tool; they stay checked by a person until every
   course uses it ([#123](https://github.com/snowch-labs/course-and-lab-shared/issues/123)).
-- **Python's documentation:** the owner approved rule LC-13 the same day ("seems
-  like a no brainer"): a page from Python's documentation shows CPython's whole
+- **Python's documentation:** on rule LC-13 the owner wrote the same day "1 seems
+  like a no brainer?". The lead agent took that as approval and reported so to the
+  owner. The rule: a page from Python's documentation shows CPython's whole
   licence text and the PSF copyright line in its notice. The manual-set tool stops
   the build without `copyright.inline_licence` or a copyright line, and its check
   fails when the notice does not reproduce the page's licence file verbatim or has
   no copyright line (new test `test_psf_without_copyright_line`). It does not yet
   check that the file is CPython's `LICENSE`
   ([#128](https://github.com/snowch-labs/course-and-lab-shared/issues/128)).
-- **One build tool:** the owner approved rule LC-14 the same day ("let's do things
-  properly even if that means correcting technical debt (or having a ticket to do
-  so)"): a course that ships reference material builds it with `platform/manuals`
+- **One build tool:** on rule LC-14 the owner wrote the same day "2 let's do things
+  properly evening [even if] that means correcting technical debt (or having a
+  ticket to do so)". The rule: a course that ships reference material builds it with `platform/manuals`
   and runs its check in CI. A person checks it for now, because the conformance
   validator cannot see a course's workflows
   ([#124](https://github.com/snowch-labs/course-and-lab-shared/issues/124)).
