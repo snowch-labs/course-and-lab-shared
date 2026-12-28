@@ -3220,3 +3220,61 @@ No runtime file, source file, notice or licence changes.
   building the site and comparing every other digest).
 - **Pending:** each course's own page list and licence evidence, reviewed in its
   repository, and the owner's decision by the merge.
+
+## 2026-12-28 · Manual sets: diagrams, citations and a project's own extension
+
+- **What:** the manual-set tool (`platform/manuals/`) draws a document's register
+  diagrams (WaveDrom) and bytefield diagrams (bytefield-svg) as static SVG, formats
+  its citations with the tool's own BibTeX reader (`bib.rb`), and runs a project's own
+  Asciidoctor extension when a page lists it. The work is for the RISC-V lab's ISA
+  manual (riscv/riscv-isa-manual at `2c955229b05f39d2dd4762eb2d96d3b7e4051f75`, CC BY 4.0).
+  This entry distributes nothing: no course's set is built or changed here.
+- **Owner's decisions (2026-12-28, given in the session that built PR #131):**
+  1. Run upstream's own `src/lib/macros.rb` as a pinned, committed project extension.
+     This changes the tool's rule that no project extension is run.
+  2. Citations: the tool's own BibTeX formatter (option B), not asciidoctor-bibtex.
+     asciidoctor-bibtex 0.9.0 is under the uncommon OWL licence, and its dependencies
+     include bibtex-ruby 6.2.0 and latex-decode 0.5.0 (GPL-3.0-or-later) and csl-styles
+     (CC BY-SA 3.0), as rubygems.org states them. None of that code runs.
+  3. bytefield-svg 1.12.0 (EPL-2.0, with bundled EPL-1.0 code) may run at build time
+     only, with nothing of it shipped.
+- **Pins and licences:** each npm package is pinned in `render.py` by the SHA-256 of
+  its tarball. Each tarball's sha512 was checked against the registry's integrity value
+  when the pin was added. The build checks, in each unpacked package, the version and
+  the licence that its `package.json` states.
+  - WaveDrom 3.11.1: wavedrom, bit-field 1.12.0, onml 2.5.0, json5 2.2.3, tspan 0.4.0
+    and logidrom 1.3.0 are MIT; estraverse 5.3.0 is BSD-2-Clause; sax 1.8.1 is
+    BlueOak-1.0.0.
+  - bytefield-svg 1.12.0: its `lib.js` is one compiled bundle. Its `deps.edn` lists
+    ClojureScript's build tool (shadow-cljs), Clojure, tools.reader, analemma and SCI.
+    Its two npm dependencies are for its command line, which is not used.
+  - Node: Debian 12's `nodejs` 18.20.4+dfsg-1~deb12u3, pinned with a `tool` line.
+- **Why bytefield-svg ships nothing (technical evidence, not a legal opinion):**
+  - It runs only in the build's network-less render container. Its code is not
+    committed, not in the set, and not served to learners.
+  - What reaches a page is SVG that `draw.js` rebuilds from a parse of the tool's
+    output. Only drawing elements and presentation attributes are kept, and anything
+    else stops the build. No script, style sheet, comment, title, description or class
+    name of the tool reaches the page.
+  - `check.py` checks every drawn diagram: its elements and attributes; that it has no
+    comment; that its text is numbers or text found in the page's committed source; and
+    that no word names a tool, its makers or a licence. It also checks that `pages/`
+    holds only pages, so no style sheet, font or script of a tool can ship.
+  - The diagrams' content is the manual's own (CC BY 4.0) and is credited with the page.
+    `LICENCES.md` and `NOTICE.md` name every tool that drew a diagram, with its version
+    and licence, and `check.py` fails when they do not.
+- **Project extension:** `macros.rb` is part of the pinned, CC BY 4.0 repository. It
+  is pinned with a `file` line, committed with each page that uses it, and linked from
+  that page's notice. The page's notes say it ran, and `check.py` checks this.
+- **Checked:**
+  - Unit tests run a fixture chapter with a register diagram, a bytefield diagram,
+    citations and a project macro, plus the stops and check failures.
+  - Network Lab's set rebuilds as before (CI's `network-lab` job).
+  - A scratch build of four ISA chapters (rv32, M, Zicsr and Volume II's machine-level
+    ISA) in Docker passed the check, including the in-container `--reconvert`. The
+    reader from PR #120 showed all four in Chromium without refusing any.
+  - Before the pins, all 363 WaveDrom blocks and 161 bytefield blocks in the ISA
+    manual's sources were drawn with `draw.js`, and none failed.
+- **Not covered:** maths (neither RISC-V manual uses it at its pinned commit, #132) and
+  Graphviz (one appendix, #133). A script to move the npm pins is #134. The independent licence review of this
+  change is pending.
