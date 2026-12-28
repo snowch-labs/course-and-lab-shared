@@ -22,6 +22,10 @@ if [ "${1:-}" = --out ]; then OUT=${2:?--out needs a directory}; fi
 if [ "${1:-}" = --verify ]; then VERIFY=1; OUT=$(mktemp -d); fi
 WORK=${OUT:-$COURSE/out}
 mkdir -p "$WORK"; WORK=$(cd "$WORK" && pwd)
+# The containers, and --verify's temporary folder, are removed however the build ends.
+NAME=manuals-fetch-$$; IMAGE=manuals-render-$$
+trap 'docker rm -f "$NAME" >/dev/null 2>&1 || true; docker rmi "$IMAGE" >/dev/null 2>&1 || true
+      if [ "$VERIFY" = 1 ]; then rm -rf "$WORK"; fi' EXIT
 PLATFORM=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("platform", "linux/amd64"))' "$COURSE/pages.json")
 RO=":ro"; [ "${UPDATE_LOCK:-0}" = 1 ] && RO=""
 # debian:bookworm, pinned by the digest of its multi-platform index (2026-12-18 build). Change
@@ -32,8 +36,6 @@ docker info >/dev/null 2>&1 || { echo "build.sh: Docker is not running" >&2; exi
 # the first, renders with no network at all (--network none), so no page can take text or links
 # from anything fetched at build time (such as a Sphinx inventory).
 case "$TOOL$COURSE$WORK" in *" "*) echo "build.sh: a path with a space is not supported" >&2; exit 2;; esac
-NAME=manuals-fetch-$$; IMAGE=manuals-render-$$
-trap 'docker rm -f "$NAME" >/dev/null 2>&1 || true; docker rmi "$IMAGE" >/dev/null 2>&1 || true' EXIT
 MOUNTS="-v $TOOL:/t:ro -v $COURSE:/m$RO -v $WORK:/o"
 docker run --name "$NAME" --platform "$PLATFORM" --network host \
   -e HTTPS_PROXY="${HTTPS_PROXY:-}" -e https_proxy="${HTTPS_PROXY:-}" -e http_proxy="${HTTPS_PROXY:-}" \

@@ -14,6 +14,7 @@ that Sphinx gives it in the whole project, read from the target's source under t
 import collections
 import glob
 import importlib.metadata
+import importlib.util
 import inspect
 import io
 import json
@@ -24,15 +25,20 @@ import site
 import sys
 
 args = json.load(sys.stdin)
-for name in args.get("must_not_install", []):
+for p in args.get("python_path", []):
+    sys.path.insert(0, p)
+# Numba, however it is there (a package, a dependency, or a directory on python_path), never
+# comes with numba-cuda, whose docstrings replace numba.cuda's.
+forbidden = list(args.get("must_not_install", []))
+if importlib.util.find_spec("numba") is not None and "numba-cuda" not in forbidden:
+    forbidden.append("numba-cuda")
+for name in forbidden:
     try:
         importlib.metadata.distribution(name)
     except importlib.metadata.PackageNotFoundError:
         continue
     print(f"{name} is installed in the build environment, and the build forbids it (must_not_install)", file=sys.stderr)
     sys.exit(1)
-for p in args.get("python_path", []):
-    sys.path.insert(0, p)
 sys.path.insert(0, args["srcdir"])
 
 import sphinx  # noqa: E402

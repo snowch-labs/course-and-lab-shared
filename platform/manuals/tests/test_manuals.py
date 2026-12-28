@@ -375,6 +375,26 @@ class MarkupDetails(unittest.TestCase):
             self.assertNotIn("<", text)
 
 
+class BuildScript(unittest.TestCase):
+    def test_verify_removes_its_folder(self):
+        # re-review N6: build.sh --verify leaves no temporary folder, however it ends
+        with tempfile.TemporaryDirectory() as tmp:
+            fake, tmpdir, course = (os.path.join(tmp, d) for d in ("bin", "tmp", "course"))
+            for d in (fake, tmpdir, course):
+                os.makedirs(d)
+            with open(os.path.join(fake, "docker"), "w") as f:
+                f.write("#!/bin/sh\nexit 1\n")
+            os.chmod(os.path.join(fake, "docker"), 0o755)
+            with open(os.path.join(course, "pages.json"), "w") as f:
+                f.write("{}")
+            env = dict(os.environ, PATH=fake + os.pathsep + os.environ["PATH"], TMPDIR=tmpdir)
+            r = subprocess.run(["sh", os.path.join(TOOL, "build.sh"), course, "--verify"], env=env,
+                               capture_output=True, text=True)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("Docker is not running", r.stderr)
+            self.assertEqual(os.listdir(tmpdir), [])
+
+
 class DocstringSources(unittest.TestCase):
     """Where a docstring's text is looked up (review finding 2)."""
 
@@ -751,7 +771,8 @@ class RenderStops(unittest.TestCase):
 
     def test_left_out_names_a_shipped_page(self):
         # a man page named as name(section) or name.section, and a Git page named by its path
-        for name in ("demo(1)", "demo.1", "DEMO (1)", "Fixture Book src/chapter.adoc (the chapter)",
+        for name in ("demo(1)", "demo.1", "DEMO (1)", "demo", "man/demo.1", "usr/share/man/man1/demo.1.gz",
+                     "The Fixture Book", "Fixture Book src/chapter.adoc (the chapter)",
                      "book/src/chapter.adoc"):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
                 out = render_fails(tmp, self.pages(lambda p: p["left_out"].append({"name": name, "reason": "x"})))
@@ -1032,6 +1053,29 @@ class SphinxDocument(unittest.TestCase):
             with contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
                 render.pip_requirements("pydoc")
             self.assertIn("packages.lock pins numba-cuda, which must_not_install forbids", err.getvalue())
+
+    def test_numba_cuda_forbidden_however_numba_comes(self):
+        # re-review N4: Numba as a dependency (a pip line, not in packages) ...
+        with tempfile.TemporaryDirectory() as tmp:
+            m, o = make_inputs(tmp, SPHINX_PAGES)
+            with open(os.path.join(m, "packages.lock"), "a") as f:
+                f.write("pip pydoc/numba 0.61.2 " + "8" * 64 + "\n")
+            render.init(m, o)
+            self.assertIn("numba-cuda", render.must_not_install("pydoc"))
+        # ... or a directory on python_path, with numba-cuda installed beside it
+        pages = sphinx_variant(lambda p: p["sphinx_builds"]["pydoc"].pop("must_not_install"))
+
+        def edit(git):
+            root = os.path.join(git, "pydoc")
+            os.makedirs(os.path.join(root, "numba"))
+            open(os.path.join(root, "numba", "__init__.py"), "w").close()
+            os.makedirs(os.path.join(root, "numba_cuda-0.15.0.dist-info"))
+            with open(os.path.join(root, "numba_cuda-0.15.0.dist-info", "METADATA"), "w") as f:
+                f.write("Metadata-Version: 2.1\nName: numba-cuda\nVersion: 0.15.0\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            render.SPHINX_RUNS.clear()
+            out = render_fails(tmp, pages, edit=edit)
+        self.assertIn("numba-cuda is installed in the build environment, and the build forbids it", out)
 
     def test_conf_text_ships_with_its_source(self):
         def edit(git):

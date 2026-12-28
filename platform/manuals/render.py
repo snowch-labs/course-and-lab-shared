@@ -1016,7 +1016,9 @@ def normalise_pages():
         if not p.get("licence", {}).get("spdx"):
             die(f"{p['id']}: no licence. If the licence is unclear, move the page to left_out with the reason.")
     keys = page_keys([{"id": p["id"], "name": p.get("name"), "section": p.get("section"), "path": p.get("path"),
-                       "repository": p.get("repository")} for p in pages])
+                       "repository": p.get("repository"), "deb_path": p.get("deb_path"),
+                       "upstream": p.get("upstream"), "work_title": (p.get("attribution") or {}).get("title")}
+                      for p in pages])
     for lo in CFG.get("left_out", []):
         if not lo.get("name") or not lo.get("reason", "").strip():
             die("every left_out entry needs a name and a reason")
@@ -1028,14 +1030,19 @@ def normalise_pages():
 
 def page_keys(pages):
     """Every name a page of the set can be given in left_out, mapped to its id: the id, a man
-    page's name(section) and name.section, and a Git page's path (with and without its
-    repository)."""
+    page's name alone, name(section) and name.section, its deb_path and upstream paths, a Git
+    page's path (with and without its repository), and a document's work title."""
     keys = {}
     for p in pages:
         keys[p["id"].lower()] = p["id"]
+        if p.get("name"):
+            keys.setdefault(p["name"].lower(), p["id"])
         if p.get("name") and p.get("section"):
             for k in (f"{p['name']}({p['section']})", f"{p['name']}.{p['section']}"):
                 keys[k.lower()] = p["id"]
+        for k in [p.get("deb_path")] + list(p.get("upstream") or []) + [p.get("work_title")]:
+            if k:
+                keys[k.strip().lower()] = p["id"]
         if p.get("path"):
             keys[p["path"].lower()] = p["id"]
             if p.get("repository"):
@@ -1387,7 +1394,9 @@ ALWAYS_FORBIDDEN = {"numba": ["numba-cuda"]}
 def must_not_install(build):
     c = sphinx_cfg(build)
     out = list(c.get("must_not_install", []))
-    names = {pip_name(n) for n in c["packages"]}
+    # the packages named, and those pinned for the build as dependencies
+    names = {pip_name(n) for n in c["packages"]} | {pip_name(pk.split("/", 1)[1]) for (kd, pk) in LOCK
+                                                     if kd == "pip" and pk.startswith(build + "/")}
     for pkg, forbidden in ALWAYS_FORBIDDEN.items():
         if pkg in names:
             out += [f for f in forbidden if pip_name(f) not in map(pip_name, out)]

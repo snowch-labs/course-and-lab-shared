@@ -279,7 +279,10 @@ def check(root, course=None, reconvert=False, guest=True):
             err(f"left out {lo.get('name')}: no reason")
         elif f"| {lo['name']} | {lo['reason']} |" not in licences_md:
             err(f"left out {lo['name']}: not listed with its reason in LICENCES.md")
-        hit = render_rules().left_out_hits(lo.get("name") or "", render_rules().page_keys(pages))
+        named = [dict(p, deb_path=conf_pages.get(p["id"], {}).get("deb_path"),
+                      upstream=conf_pages.get(p["id"], {}).get("upstream"),
+                      work_title=(conf_pages.get(p["id"], {}).get("attribution") or {}).get("title")) for p in pages]
+        hit = render_rules().left_out_hits(lo.get("name") or "", render_rules().page_keys(named))
         if hit:
             err(f"left out {lo['name']}: but it is in the set ({hit})")
     if total > limits["pages_total"]:
