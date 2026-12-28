@@ -16,4 +16,5 @@ to learners.
 | `debian/demo-docs/` | A source package with a reStructuredText document and a manual page whose header carries its licence |
 | `git/book/` | A project manual in AsciiDoc: a chapter that includes a file, shows an image and sets attributes |
 | `git/proj/` | A project with an MIT `LICENSE` and a C file |
-| `git/pydoc/` | A Sphinx project: two pages, an include, an image, and autodoc reading a docstring from `fixpkg` |
+| `git/pydoc/` | A Sphinx project: pages with an include, an image, references to a page outside the set, autodoc and autosummary reading docstrings from `fixpkg`, and a docstring that names the machine |
+| `course-conf.py` | A course's own Sphinx configuration for `git/pydoc/` |

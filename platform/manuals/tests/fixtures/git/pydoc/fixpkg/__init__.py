@@ -8,3 +8,8 @@ def greet(name, times=1):
     :param times: how many times
     """
     return " ".join(["Hello, " + name] * times)
+
+
+def shout(text):
+    """Return *text* in capitals. See :ref:`other-things`."""
+    return text.upper()

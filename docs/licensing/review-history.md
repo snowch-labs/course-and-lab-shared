@@ -3128,8 +3128,10 @@ No runtime file, source file, notice or licence changes.
   from a pinned Git commit (converted with Debian's Asciidoctor 2.0.18, pinned by
   version and SHA-256), and source files shown as code. Pages of Sphinx projects (for
   the GPU Python lab: Numba, NumPy and Python documentation) are built with Sphinx,
-  every Python package of the build pinned by SHA-256; the module files that autodoc
-  reads docstrings from are committed and must match the pinned commit. Nothing is distributed by
+  every Python package of the build pinned by SHA-256 and, where a build names one,
+  a Python version installed by a pinned uv. The module files that autodoc reads
+  docstrings from are committed and must match the pinned commit, and a build stops if
+  a forbidden package (`numba-cuda`, whose docstrings are NVIDIA's) is installed. Nothing is distributed by
   this entry: no course's set is built or changed here.
 - **Inputs it adds:** the CC BY 4.0 and CC BY-SA 4.0 texts, from the npm package
   `spdx-license-list` 6.12.0 (SPDX License List data, CC0; tarball SHA-256
@@ -3144,7 +3146,12 @@ No runtime file, source file, notice or licence changes.
   manual and two xv6-riscv files ran end to end in Docker and passed the check; it
   was not committed. A scratch build of the Sphinx fixture, with `UPDATE_LOCK=1`
   pinning Sphinx 7.4.7 and its 21 dependencies, rendered both
-  pages; the check's only problems were the fixture's local `file://` URL.
+  pages; the check's only problems were the fixture's local `file://` URL. A scratch
+  trial of four pages from the GPU Python lab's draft list (Numba's memory page, NumPy's
+  `numpy.ones` and Scalars, Python's `math`), with its pinned commits and its own
+  configuration files, built in Docker and passed the check. References to sections
+  outside the set show upstream's titles, and the Scalars page states the machine its
+  platform text comes from. Nothing from it was committed.
 - **Finding:** in Debian 12, most section 2 and 3 pages of the Linux man-pages
   project carry only an SPDX line, not their licence text. The text is in the
   `manpages` source package's `LICENSES/` directory, so the tool ships it from

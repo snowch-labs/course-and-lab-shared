@@ -33,7 +33,7 @@ if ls ./*.deb >/dev/null 2>&1; then apt-get install -y -qq --no-install-recommen
 need="mandoc python3-docutils"
 python3 $T/render.py needs-asciidoctor >/dev/null && need="$need ruby-asciidoctor"
 [ -n "$(lock git)" ] && need="$need git"
-[ -n "$(python3 $T/render.py sphinx-repositories)" ] && need="$need python3-venv"
+[ -n "$(python3 $T/render.py sphinx-builds)" ] && need="$need python3-venv"
 for p in $need; do dpkg -s $p >/dev/null 2>&1 || apt-get install -y -qq --no-install-recommends $p >/dev/null; done
 
 if [ "${UPDATE_LOCK:-0}" = 1 ]; then
@@ -82,16 +82,32 @@ lock git | while read k name commit url; do
   git -C "$name" -c advice.detachedHead=false checkout -q FETCH_HEAD
   [ "$(git -C "$name" rev-parse HEAD)" = "$commit" ] || { echo "$name: fetched $(git -C "$name" rev-parse HEAD), not $commit" >&2; exit 1; }
 done
-# Sphinx projects: one virtual environment each, with exactly the pinned files (pip checks each
-# SHA-256 and installs nothing else).
+# Sphinx builds: one virtual environment each, with exactly the pinned wheels (pip checks each
+# SHA-256 and installs nothing else). A build that names a Python version gets it from uv, itself
+# pinned; uv checks each Python it downloads against the SHA-256 that its release carries.
 export PIP_CERT=/etc/ssl/certs/ca-certificates.crt PIP_DISABLE_PIP_VERSION_CHECK=1
-if [ "${UPDATE_LOCK:-0}" = 1 ] && [ -n "$(python3 $T/render.py sphinx-repositories)" ]; then
-  python3 $T/render.py update-lock-pip
+export UV_NATIVE_TLS=1 UV_PYTHON_INSTALL_DIR="$W/python" UV_NO_CONFIG=1
+builds=$(python3 $T/render.py sphinx-builds)
+if [ -n "$builds" ] && echo "$builds" | awk '$2 != "-"' | grep -q .; then
+  python3 -m venv "$W/uv"
+  [ "${UPDATE_LOCK:-0}" = 1 ] && python3 $T/render.py update-lock-uv
+  python3 $T/render.py pip-requirements _uv > "$W/uv.txt"
+  "$W/uv/bin/pip" install -q --no-deps --only-binary :all: --require-hashes -r "$W/uv.txt"
 fi
-for repo in $(python3 $T/render.py sphinx-repositories); do
-  python3 -m venv "$W/venv/$repo"
-  python3 $T/render.py pip-requirements "$repo" > "$W/venv/$repo.txt"
-  "$W/venv/$repo/bin/pip" install -q --no-deps --require-hashes -r "$W/venv/$repo.txt"
+echo "$builds" | while read -r b py; do
+  [ -n "$b" ] || continue
+  if [ "$py" = - ]; then
+    python3 -m venv "$W/venv/$b"
+  else
+    "$W/uv/bin/uv" python install -q "$py"
+    "$("$W/uv/bin/uv" python find --managed-python --no-project "$py")" -m venv "$W/venv/$b"
+  fi
+done
+[ -n "$builds" ] && [ "${UPDATE_LOCK:-0}" = 1 ] && python3 $T/render.py update-lock-pip
+echo "$builds" | while read -r b py; do
+  [ -n "$b" ] || continue
+  python3 $T/render.py pip-requirements "$b" > "$W/venv/$b.txt"
+  "$W/venv/$b/bin/pip" install -q --no-deps --only-binary :all: --require-hashes -r "$W/venv/$b.txt"
 done
 if [ "${UPDATE_LOCK:-0}" = 1 ]; then
   python3 $T/render.py update-lock-git

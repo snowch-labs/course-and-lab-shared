@@ -3,6 +3,6 @@
 API
 ===
 
-.. autofunction:: fixpkg.greet
+.. autofunction:: fixpkg.shout
 
 See :ref:`start`.
