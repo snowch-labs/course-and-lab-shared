@@ -196,8 +196,12 @@ guidance at the time. Changes from the audit:
 - in a licensing document, a rule checked by a person or in a browser
   gives no `reason`, or an automated rule has no `test` that exists, leaves
   its check to the course, or names a script that does not name it;
-- a list item, table row or bold paragraph of the licensing checklist has
-  no rule;
+- a list item (`- `, `* ` or `1. `), table body row or bold-led paragraph
+  of the licensing checklist has no rule. Plain paragraphs are not read,
+  because a check cannot tell an obligation there from an explanation;
+  write a licensing obligation as a list item or a bold-led paragraph.
+  Obligations already in plain paragraphs are
+  [issue #135](https://github.com/snowch-labs/course-and-lab-shared/issues/135);
 - a licensing rule is retired without naming the rule that replaces it
   or linking the owner's decision;
 - with `--base`, a licensing rule was retired and added to another

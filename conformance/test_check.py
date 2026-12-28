@@ -192,7 +192,8 @@ class CheckTest(unittest.TestCase):
             self.assertEqual(base, [])
             for text in ("\n- **Never ship a page whose author objects to it.**\n",
                          "\n| Kind | Licence |\n| --- | --- |\n| Vendor | Link only, never shipped |\n",
-                         "\n**A rule in bold.** With more words.\n"):
+                         "\n**A rule in bold.** With more words.\n", "\n* A rule in a starred list.\n",
+                         "\n1. A rule in a numbered list,\n   over two lines.\n"):
                 errors = self.errors(root_change=add(text))
                 self.assertTrue(any("has no rule in rules.json" in e for e in errors), (text, errors))
             # a table's header row and an exempt item need no rule

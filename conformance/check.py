@@ -247,7 +247,9 @@ def test_problems(root, rule):
 
 
 def rule_items(text):
-    """The list items, table body rows and bold-led paragraphs of a document, outside code fences."""
+    """The list items (- , * or 1. at the start of a line), table body rows and bold-led paragraphs of a
+    document, outside code fences. Plain paragraphs are not read: a check cannot tell an obligation from
+    an explanation there (https://github.com/snowch-labs/course-and-lab-shared/issues/135)."""
     items, current, fence, row = [], [], False, 0
 
     def flush():
@@ -272,7 +274,7 @@ def rule_items(text):
         row = 0
         if not line.strip() or line.startswith("#"):
             flush()
-        elif line.startswith(("- ", "**")):
+        elif re.match(r"(?:[-*]|[0-9]+\.) |\*\*", line):
             flush()
             current.append(line)
         elif current:
