@@ -40,8 +40,10 @@ Each rule has:
 | `quote` | A fragment of the rule's own words, at least 20 characters, as it appears in that section. Line breaks and repeated spaces are ignored |
 | `text` | A short statement of the rule |
 | `applies_when` | Conditions that must all hold for the rule to apply. An empty list means every course |
-| `check` | `automated`, `browser` or `human` |
+| `check` | `automated`, `browser` or `human`. A rule is `automated` only when, for every course its `applies_when` selects, a check runs in CI that the course cannot skip and that fails when the rule is broken. Otherwise it is `human` or `browser`, and in the licensing documents its `reason` names the gap and the issue that closes it, or why a machine cannot check it |
 | `script` | For `automated` only: the script in this repository that checks it, or `course` when the course's own build must check it |
+| `reason` | For `human` and `browser`: why a machine cannot check the rule, and the human step that covers it, in at least six words. Required in the licensing documents (LC-12) |
+| `test` | For `automated`: the test that proves the check, as `path::Class.test_name`. Required in the licensing documents, whose automated rules also name a script in this repository that names the rule's id |
 
 `documents` lists each normative document with its id prefix and when a
 course follows it. `informative` lists every other file under `docs/`
@@ -174,6 +176,16 @@ guidance at the time. Changes from the audit:
   `write-it-yourself` since 2026-12-27, for the owner's decision that a course
   chooses whether it has part projects and Write it yourself pages. Both were
   reworded with it; the form of a project and a page is unchanged.
+- LC-11 to LC-13 record the owner's decisions of 2026-12-28: GFDL material
+  ships only with the owner's recorded approval, licence compliance is
+  enforced by automation, and a page of Python's documentation shows
+  CPython's licence and the PSF copyright line. LC-14 records the owner's
+  rule of the same day that a course builds its manual set with the shared
+  tool. LC-15 to LC-25, LCR-4 to LCR-18 and SD-5 to SD-15 give the other
+  items of the three licensing documents their own ids, with no new
+  obligation. LC-1 to LC-10, LCR-1 to LCR-3 and SD-1 to SD-4 now give their
+  reasons. LC-11 and LC-13 became human in the same change: the shared tool
+  checks them only for the sets it builds.
 
 ## What the check does
 
@@ -184,6 +196,22 @@ guidance at the time. Changes from the audit:
   prefix;
 - a rule names an unknown condition or check, or an automated rule's
   script does not exist;
+- in a licensing document, a rule checked by a person or in a browser
+  gives no `reason`, or an automated rule has no `test` that exists, leaves
+  its check to the course, or names a script that does not name it;
+- a list item (`- `, `* ` or `1. `), table body row or bold-led paragraph
+  of a licensing document has no rule, outside the level-2 sections that
+  only record evidence (`COVERED` in check.py; each must be one heading,
+  and a test pins its text by hash). Plain paragraphs are not read,
+  because a check cannot tell an obligation there from an explanation;
+  write a licensing obligation as a list item or a bold-led paragraph.
+  Obligations already in plain paragraphs are
+  [issue #135](https://github.com/snowch-labs/course-and-lab-shared/issues/135);
+- a licensing rule is retired without naming the licensing rule that
+  replaces it or linking the owner's decision: a snowch-labs issue or pull
+  request, or a heading of the licensing decisions that exists;
+- with `--base`, a licensing rule was retired and added to another
+  document without its reason or test;
 - a file under `docs/` is neither a listed document nor informative, or
   a listed document has no rules;
 - the generated list in the reviewer brief is stale;

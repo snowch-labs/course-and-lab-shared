@@ -3245,3 +3245,70 @@ No runtime file, source file, notice or licence changes.
   manifest records them as `third-party`, with their source, SHA-256 and licence.
   This is technical evidence, not a legal opinion.
 - **Pending:** the owner's decision, by the merge.
+
+## 2026-12-28 · Every licensing rule has a check or a reason; GFDL material needs the owner's approval
+
+- **Decision:** asked how GFDL material should be handled, the owner answered on
+  2026-12-28: "We should have automation that ensures we comply with licenses." The
+  decision recorded from it: a manual under the GNU Free Documentation Licence ships
+  only with the owner's explicit approval, and automation enforces that rule. It is
+  now rule LC-11 in the [licensing checklist](../licensing-checklist.md).
+- **How it is enforced:** the approval is recorded for each page in the course's
+  `pages.json`, as `licence.gfdl_approved`: `{"by", "date", "kept"}`, who approved it,
+  the date and where the course keeps the GFDL's rules for it. Without such a record
+  (`true` or `"x"` is not one), `platform/manuals/render.py` stops on a page under
+  `GFDL-*` or whose source names the licence, and `platform/manuals/check.py` fails on
+  a built set with such a page, looking in its committed sources too. Tests:
+  `test_gfdl_refused`, `test_gfdl_marker_in_source` and `test_gfdl_approval_record` for
+  the build; `test_gfdl_without_approval`, `test_gfdl_approval_needs_who_when_and_where`
+  and `test_gfdl_marker_in_committed_source` for the check.
+- **Rule the owner asked for:** the owner then asked for that principle to be saved
+  in shared ("Save to shared"). It is rule LC-12, at the top of the checklist:
+  every licensing rule has a check, or says why it needs a person. Each list item,
+  table row and bold-led paragraph of the checklist, the compliance and remediation
+  policy and Offering corresponding source has an entry in `conformance/rules.json`;
+  obligations still written as plain paragraphs are
+  [#135](https://github.com/snowch-labs/course-and-lab-shared/issues/135). A rule is automated only when, for every
+  course its `applies_when` selects, a check runs in CI that the course cannot skip
+  and that fails when the rule is broken; it names that script (which names the rule)
+  and a test that proves it. Any other one gives a reason, of a few words at least:
+  the gap and the issue that closes it, or the human step that covers it.
+  `conformance/check.py` fails on a rule with neither; on a list item, table row or
+  bold-led paragraph of the three documents with no rule; on a
+  licensing rule retired without naming its successor or the owner's decision; and on
+  one moved to another document without its reason. LC-15 to LC-25, LCR-4 to LCR-18
+  and SD-5 to SD-15 register the documents' other items, adding no obligation. Most
+  rules a person checks are judgements, steps of the independent review or the
+  incident procedure, or checks on a live host, each with its reason (the weekly host
+  check is [#130](https://github.com/snowch-labs/course-and-lab-shared/issues/130)).
+  LC-5 to LC-8, LC-10, LC-11, LC-13 and LC-19 are enforced by the manual-set check
+  for a set built with the shared tool; they stay checked by a person until every
+  course uses it ([#123](https://github.com/snowch-labs/course-and-lab-shared/issues/123)).
+  Network Lab's own pipeline has no GFDL check: it knows a fixed list of seven
+  licences, none of them the GFDL, so a page labelled GFDL stops its build, but a
+  mislabelled one would not. It ships no GFDL page.
+- **Python's documentation:** on rule LC-13 the owner wrote the same day "1 seems
+  like a no brainer?". The lead agent took that as approval and reported so to the
+  owner. The rule: a page from Python's documentation shows CPython's whole
+  licence text and the PSF copyright line in its notice. The manual-set tool stops
+  the build without `copyright.inline_licence` or a copyright line, and its check
+  fails when the notice does not reproduce the page's licence file verbatim or has
+  no copyright line outside that licence text (tests `test_psf_without_copyright_line`
+  and `test_psf_licence_inline_without_the_flag`). It does not yet check that the file is CPython's `LICENSE`
+  ([#128](https://github.com/snowch-labs/course-and-lab-shared/issues/128)).
+- **One build tool:** on rule LC-14 the owner wrote the same day "2 let's do things
+  properly evening [even if] that means correcting technical debt (or having a
+  ticket to do so)". The rule: a course that ships reference material builds it with `platform/manuals`
+  and runs its check in CI. A person checks it for now, because the conformance
+  validator cannot see a course's workflows
+  ([#124](https://github.com/snowch-labs/course-and-lab-shared/issues/124)).
+  Network Lab still uses its own copy of the pipeline and answers "partly" until
+  it moves ([network-lab#54](https://github.com/snowch-labs/network-lab/issues/54)).
+  The debt the reviews of #119 left is in
+  [#125](https://github.com/snowch-labs/course-and-lab-shared/issues/125) (N3),
+  [#126](https://github.com/snowch-labs/course-and-lab-shared/issues/126) (N5) and
+  [#127](https://github.com/snowch-labs/course-and-lab-shared/issues/127) (docstring
+  lines).
+- **Limits:** the GFDL check confirms that an approval is recorded in full, not who
+  wrote it. That it is the owner's is confirmed in the pull request that adds it. Nothing
+  is distributed by this entry. This is technical evidence, not a legal opinion.

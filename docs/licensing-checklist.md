@@ -3,6 +3,21 @@
 For a missing source, suspected violation or failed check, follow the
 [licence compliance and remediation policy](licence-compliance-and-remediation.md).
 
+**Every licensing rule has a check, or says why it needs a person.** Each list
+item, table row and bold-led paragraph of this checklist, of the
+[compliance and remediation policy](licence-compliance-and-remediation.md) and of
+[Offering corresponding source](licensing/source-distribution.md) has an entry in
+[conformance/rules.json](../conformance/rules.json). Obligations still written as
+plain paragraphs are tracked in shared issue 135, so write a new licensing
+obligation as a list item or a bold-led paragraph. A rule is automated only when,
+for every course its `applies_when` selects, a check runs in CI that the course
+cannot skip and that fails when the rule is broken. Such a rule names the script
+of that check and a test that proves it. Any other rule is checked by a person,
+with a reason: the gap and the issue that closes it, or, where a machine cannot
+check it, such as a judgement on whether a licence is unclear, why not and the
+human step that covers it. `conformance/check.py` fails on a rule with neither,
+and on such an item that has no entry.
+
 - Inspect names and intended sources first. Exclude secrets, private history,
   generated binaries and unverified CUDA interfaces. Resolve unknown rights
   before copying. Public availability alone grants no redistribution permission.
@@ -70,8 +85,22 @@ these rules do not apply to it.
   advertising acknowledgement a licence asks for in that list.
 - **When the licence is unclear, leave the page out.** List it with the reason. Do
   not guess, and do not ship it while the question is open.
+- **GFDL material ships only with the owner's approval.** The GNU Free
+  Documentation Licence has rules the shared tool does not keep: invariant
+  sections, cover texts and the history section. A page under it ships only
+  when the owner has approved that page. Record the approval in the course's
+  `pages.json`, as the page's `licence.gfdl_approved`, with who approved it
+  (`by`), the date (`date`) and where the course keeps those rules for it
+  (`kept`). The [manual-set tool](../platform/manuals/README.md) enforces this
+  on every build. It stops on a page under `GFDL-*`, or whose source names the
+  licence, that has no such record, and its check fails on a built set with
+  such a page.
 - **Check it on every build.** A course check fails when a page lacks its notice,
   its licence text, its committed source or its line in the list.
+- **Build it with the shared tool.** A course that ships reference material
+  builds its set with shared's [manual-set tool](../platform/manuals/README.md)
+  and runs the tool's check in CI, so that every rule here is checked the same
+  way in every course.
 
 Different kinds of reference carry different terms:
 
@@ -79,8 +108,9 @@ Different kinds of reference carry different terms:
 | --- | --- | --- |
 | Linux tool manual pages | GPL, BSD or MIT, varying by package | Nothing beyond the rules above |
 | Linux man-pages project (sections 2, 3, 5, 7) | A per-page licence, such as VERBATIM_ONE_PARA | Include the header verbatim, and add the author and date of a nontrivial change |
-| GNU manuals | GNU Free Documentation Licence | Ship the licence, keep the invariant sections, cover texts and title-page rules, and list the changes as the licence asks |
+| GNU manuals | GNU Free Documentation Licence | Only with the owner's recorded approval (see the GFDL rule above). Then ship the licence, keep the invariant sections, cover texts and title-page rules, and list the changes as the licence asks |
 | Linux kernel documentation | GPL-2.0 (read the SPDX header) | Nothing beyond the rules above |
+| Python's documentation | PSF-2.0 | Each page's notice shows CPython's whole licence text, its `LICENSE` file, and the PSF copyright line. The shared manual-set check fails on a page whose notice lacks the text, verbatim, or the copyright line |
 | Protocol standards (RFCs) | IETF Trust Legal Provisions | Ship them whole and unchanged; quote, do not adapt. Code in them is under a BSD licence |
 | Other projects' manuals, such as BIRD's | The project's own licence | Read each one |
 | Vendor manuals, such as NVIDIA's | Usually no redistribution | Link to them only, and write any summary in the course's own words |

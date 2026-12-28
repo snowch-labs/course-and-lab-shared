@@ -1,8 +1,10 @@
 import copy
+import hashlib
 import json
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 import check
@@ -119,6 +121,181 @@ class CheckTest(unittest.TestCase):
         self.assertTrue(any("script" in e for e in errors), errors)
         errors = self.errors(lambda d: d["rules"][1].pop("script"))
         self.assertTrue(any("fields" in e for e in errors), errors)
+
+    REASON = "A judgement on the text. The reviewer decides it in the pull request."
+
+    def licensing(self, mutate=None, root_change=None):
+        def change(d):
+            d["retired"][0]["reason"] = "Replaced by G-2."
+            if mutate:
+                mutate(d)
+        with mock.patch.object(check, "LICENSING", ("docs/guide.md",)), mock.patch.object(check, "COVERED", {}):
+            return self.errors(change, root_change)
+
+    def test_licensing_rule_needs_check_or_reason(self):
+        # LC-12: in a licensing document, a rule a person checks (in a browser too) needs a reason
+        def reasoned(d):
+            d["rules"][0]["reason"] = self.REASON
+            d["rules"][1].update(script="tools/check.py", test="tools/test_check.py::T.test_g2")
+
+        def tools(r):
+            (r / "tools").mkdir()
+            (r / "tools/check.py").write_text("# enforces G-2\n")
+            (r / "tools/test_check.py").write_text("class T:\n    def test_g2(self):\n        pass\n")
+        self.assertEqual(self.licensing(reasoned, tools), [])
+        for check_kind in ("browser", "human"):
+            errors = self.licensing(lambda d: (reasoned(d), d["rules"][0].pop("reason"),
+                                               d["rules"][0].update(check=check_kind)), tools)
+            self.assertTrue(any("G-1: fields must be" in e and "reason" in e for e in errors), errors)
+        # a reason of a few real words, not one letter or invisible characters
+        for bad in ("x", "\u200b" * 30, "a b c d e f", "Judgement.\u200b\u200b"):
+            errors = self.licensing(lambda d: (reasoned(d), d["rules"][0].update(reason=bad)), tools)
+            self.assertTrue(any("G-1: reason needs at least" in e for e in errors), (bad, errors))
+        # an automated rule names a script that names it, and a test that exists
+        errors = self.licensing(lambda d: (reasoned(d), d["rules"][1].update(script="course")), tools)
+        self.assertTrue(any("G-2: a licensing rule cannot leave its check to the course" in e for e in errors), errors)
+        errors = self.licensing(reasoned, lambda r: (tools(r), (r / "tools/check.py").write_text("# nothing\n")))
+        self.assertTrue(any("G-2: tools/check.py does not name G-2" in e for e in errors), errors)
+        errors = self.licensing(lambda d: (reasoned(d), d["rules"][1].pop("test")), tools)
+        self.assertTrue(any("G-2: fields must be" in e and "test" in e for e in errors), errors)
+        for test, what in (("tools/test_check.py::T.test_other", "has no test T.test_other"),
+                           ("tools/test_check.py::U.test_g2", "has no test U.test_g2"),
+                           ("tools/missing.py::T.test_g2", "does not exist"), ("tools/test_check.py", "must look like")):
+            errors = self.licensing(lambda d: (reasoned(d), d["rules"][1].update(test=test)), tools)
+            self.assertTrue(any(f"G-2: " in e and what in e for e in errors), (test, errors))
+
+    def test_reason_and_test_only_where_they_belong(self):
+        errors = self.errors(lambda d: d["rules"][1].update(reason=self.REASON))
+        self.assertTrue(any("G-2: fields must be" in e for e in errors), errors)
+        errors = self.errors(lambda d: d["rules"][0].update(test="docs/x.py::A.b"))
+        self.assertTrue(any("G-1: fields must be" in e for e in errors), errors)
+        self.assertEqual(self.errors(lambda d: d["rules"][0].update(check="human", reason=self.REASON)), [])
+
+    def test_licensing_documents_are_pinned(self):
+        # LC-12 holds only while these lists name every licensing document
+        self.assertEqual(check.LICENSING, ("docs/licensing-checklist.md", "docs/licence-compliance-and-remediation.md",
+                                           "docs/licensing/source-distribution.md"))
+        self.assertEqual(check.COVERED, {
+            "docs/licensing-checklist.md": (),
+            "docs/licence-compliance-and-remediation.md": (),
+            "docs/licensing/source-distribution.md": ("Distribution examples checked on 2026-12-16", "Browser examples"),
+        })
+        self.assertEqual(check.EXEMPT, ("**Example record.**", "| Nothing beyond the rules above |",
+                                        "**For private reports**"))
+        data = json.loads((check.ROOT / check.RULES).read_text(encoding="utf-8"))
+        for doc in data["documents"]:
+            if doc["prefix"] in ("LC", "LCR", "SD") or "licen" in doc["path"]:
+                self.assertIn(doc["path"], check.LICENSING)
+
+    SKIPPED = {  # SHA-256 of each skipped section's text, whitespace normalised
+        "Distribution examples checked on 2026-12-16": "ba8ad0222ca216eccc649a3bfb075f9518304c3e43e00f6f3309a175a97ccb1a",
+        "Browser examples": "0cd8b434230dadfad1a25c170ab9adafc18937c734fda52174c4c32cf90f009d",
+    }
+
+    def test_skipped_sections_are_pinned(self):
+        # LC-12: a skipped section records evidence only. Any edit to it changes this hash, so the
+        # change must come with a deliberate update here, after checking that it adds no rule
+        path = "docs/licensing/source-distribution.md"
+        self.assertEqual(set(check.COVERED[path]), set(self.SKIPPED))
+        text = (check.ROOT / path).read_text(encoding="utf-8")
+        found = {title: hashlib.sha256(check.norm(body).encode()).hexdigest()
+                 for level, title, body in check.sections(text) if title in self.SKIPPED and level == 2}
+        self.assertEqual(found, self.SKIPPED)
+
+    def test_skipped_section_ends_at_next_level_two_heading(self):
+        text = "# T\n## Skip\n- a\n### Sub\n- b\n## Next\n- c\n### Skip\n- d\n"
+        kept = check.without_sections(text, ("Skip",))
+        self.assertNotIn("- a", kept)
+        self.assertNotIn("- b", kept)
+        self.assertIn("- c", kept)
+        self.assertIn("- d", kept)  # only a level-2 heading starts a skip
+
+    def test_skipped_title_must_be_one_level_two_heading(self):
+        self.assertEqual(check.skipped_section_problems("d.md", "## Skip\n- a\n", ("Skip",)), [])
+        for text in ("## Skip\n## Other\n### Skip\n", "## Skip\n## Skip\n", "### Skip\n", "## Other\n"):
+            with self.subTest(text=text):
+                self.assertTrue(check.skipped_section_problems("d.md", text, ("Skip",)))
+
+    def test_check_refuses_a_repeated_skipped_title(self):
+        # check() itself must apply the rule: a second section of a skipped title hides its items
+        def repeat(r):
+            (r / "docs/guide.md").write_text(GUIDE + "\n## Other\n\n- A new obligation without a rule.\n")
+        with mock.patch.object(check, "COVERED", {"docs/guide.md": ("Other",)}):
+            errors = self.errors(root_change=repeat)
+        self.assertTrue(any('skipped section "Other" must be exactly one' in e for e in errors), errors)
+
+    def test_checklist_item_without_rule_fails(self):
+        # LC-12: a rule written in the checklist without an entry in rules.json fails
+        def add(text):
+            return lambda r: (r / "docs/guide.md").write_text(GUIDE + text)
+        with mock.patch.object(check, "COVERED", {"docs/guide.md": ("Other",)}):
+            # an item in a section that only records evidence needs no rule
+            self.assertEqual(self.errors(root_change=add("\n- A record of what was seen.\n")), [])
+        with mock.patch.object(check, "COVERED", {"docs/guide.md": ()}):
+            base = self.errors(mutate=lambda d: d["rules"].append(
+                {"id": "G-3", "document": "docs/guide.md", "section": "Other", "quote": "Not a heading at all here",
+                 "text": "x.", "applies_when": [], "check": "browser"}), root_change=add("\nNot a heading at all here.\n"))
+            self.assertEqual(base, [])
+            for text in ("\n- **Never ship a page whose author objects to it.**\n",
+                         "\n| Kind | Licence |\n| --- | --- |\n| Vendor | Link only, never shipped |\n",
+                         "\n**A rule in bold.** With more words.\n", "\n* A rule in a starred list.\n",
+                         "\n1. A rule in a numbered list,\n   over two lines.\n"):
+                errors = self.errors(root_change=add(text))
+                self.assertTrue(any("has no rule in rules.json" in e for e in errors), (text, errors))
+            # a table's header row and an exempt item need no rule
+            self.assertEqual(self.errors(root_change=add("\n| Kind | Licence |\n| --- | --- |\n\n**Example record.** Text.\n")), [])
+
+    def test_retired_licensing_rule_names_successor_or_decision(self):
+        # LC-12: a licensing rule cannot leave quietly
+        def change(reason):
+            def mutate(d):
+                d["rules"][0].update(check="human", reason=self.REASON)
+                d["rules"].append({"id": "N-1", "document": "docs/notes.md", "section": "Notes", "quote": "x" * 20,
+                                   "text": "x.", "applies_when": [], "check": "human"})
+                if reason is not None:
+                    d["retired"][0]["reason"] = reason
+            return mutate
+
+        def decisions(r):
+            (r / "docs/licensing").mkdir()
+            (r / "docs/licensing/decisions.md").write_text("# Decisions\n\n## Retiring superseded versions\n")
+
+        def retired_errors(reason):
+            with mock.patch.object(check, "LICENSING", ("docs/guide.md",)), mock.patch.object(check, "COVERED", {}):
+                return [e for e in self.errors(change(reason), decisions) if e.startswith("retired G-9")]
+        self.assertTrue(retired_errors(None))  # the sample's G-9 says only "Dropped."
+        for reason in ("Replaced by G-2.", "Dropped by the owner: https://github.com/snowch-labs/network-lab/issues/7",
+                       "See https://github.com/snowch-labs/course-and-lab-shared/pull/12.",
+                       "See docs/licensing/decisions.md#retiring-superseded-versions"):
+            self.assertEqual(retired_errors(reason), [], reason)
+        for reason, what in (("No longer needed here.", "must name"), ("Replaced by G-9.", "must name"),
+                             ("Replaced by X-4, which does not exist.", "must name"),
+                             ("Replaced by N-1, outside the licensing documents.", "must name"),
+                             ("See https://github.com/someone/else/issues/1.", "must name"),
+                             ("See licensing/decisions.md#nothing-here.", "has no heading #nothing-here")):
+            errors = retired_errors(reason)
+            self.assertTrue(any(what in e for e in errors), (reason, errors))
+        self.assertEqual(self.errors(), [])  # outside the licensing documents, any reason will do
+
+    def test_moved_licensing_rule_keeps_its_reason(self):
+        # LC-12: retiring a licensing rule and adding it to another document keeps the requirement
+        base = sample()
+        base["rules"][0]["reason"] = self.REASON
+        base["rules"][0]["check"] = "human"
+        data = sample()
+        data["documents"].append({"path": "docs/notes.md", "prefix": "N", "follow": "Every course"})
+        data["retired"].append({"id": "G-1", "reason": "Moved to N-1."})
+        moved = dict(base["rules"][0], id="N-1", document="docs/notes.md")
+        moved.pop("reason")
+        data["rules"][0] = moved
+        with mock.patch.object(check, "LICENSING", ("docs/guide.md",)):
+            errors = check.check_base(data, base)
+            self.assertTrue(any("N-1: it was licensing rule G-1" in e for e in errors), errors)
+            data["retired"][-1]["reason"] = "Dropped."
+            errors = check.check_base(data, base)  # found by its quote, without the id
+            self.assertTrue(any("N-1: it was licensing rule G-1" in e for e in errors), errors)
+            moved["reason"] = self.REASON
+            self.assertEqual(check.check_base(data, base), [])
 
     def test_unclassified_guidance_fails(self):
         errors = self.errors(root_change=lambda r: (r / "docs/new.md").write_text("# New\n"))
