@@ -1,0 +1,1312 @@
+{
+ "format": 1,
+ "converted_on": "2026-12-27",
+ "distribution": "Debian 12 (bookworm), i386",
+ "kernel": "linux-image-6.1.0-59-686 (6.1.195-1)",
+ "packages": [
+  {
+   "kind": "bin",
+   "package": "iproute2",
+   "version": "6.1.0-3",
+   "sha256": "51a83fa1e82829a003a2d8e1adb2d304a250d4eac6a6b312259a967cc43266ec"
+  },
+  {
+   "kind": "bin",
+   "package": "iputils-ping",
+   "version": "3:20221126-1+deb12u1",
+   "sha256": "3e269c7884161cb38964d33699335740f30876e7f249a3cced255b64090063d1"
+  },
+  {
+   "kind": "src",
+   "package": "iproute2",
+   "version": "6.1.0-3",
+   "sha256": "cd9e054a0c1f371a23fdd66e1f593b35bd1b12a2e53c284ec19c764da201a31f"
+  }
+ ],
+ "fixture": "A test fixture: three pages copied unchanged from network-lab manuals/ at ec7d5b8, and three pages written for the shell tests.",
+ "pages": [
+  {
+   "id": "ip.8",
+   "file": "pages/ip.8.html",
+   "name": "ip",
+   "section": "8",
+   "title": "ip(8)",
+   "description": "show / manipulate routing, network devices, interfaces and tunnels",
+   "aliases": [],
+   "command": "ip",
+   "in_guest": true,
+   "package": "iproute2",
+   "version": "6.1.0-3",
+   "deb_sha256": "51a83fa1e82829a003a2d8e1adb2d304a250d4eac6a6b312259a967cc43266ec",
+   "source_package": "iproute2",
+   "source_version": "6.1.0-3",
+   "source_url": "https://sources.debian.org/src/iproute2/6.1.0-3/man/man8/ip.8/",
+   "source_files": [
+    "source/iproute2-6.1.0-3/installed/usr/share/man/man8/ip.8"
+   ],
+   "licence": "GPL-2.0-only",
+   "licence_file": "licences/GPL-2.0.txt",
+   "licence_read_from": "debian/copyright, 'Files: *' stanza; upstream COPYING",
+   "debian_copyright_licence": "GPL-2",
+   "links_to": [
+    "ip-address.8",
+    "ip-link.8",
+    "ip-neighbour.8",
+    "ip-netns.8",
+    "ip-route.8",
+    "ip-rule.8"
+   ],
+   "anchors": [
+    {
+     "id": "name",
+     "label": "NAME",
+     "kind": "section"
+    },
+    {
+     "id": "synopsis",
+     "label": "SYNOPSIS",
+     "kind": "section"
+    },
+    {
+     "id": "options",
+     "label": "OPTIONS",
+     "kind": "section"
+    },
+    {
+     "id": "V",
+     "label": "-V, -Version",
+     "kind": "term"
+    },
+    {
+     "id": "h",
+     "label": "-h, -human, -human-readable",
+     "kind": "term"
+    },
+    {
+     "id": "b",
+     "label": "-b, -batch <FILENAME>",
+     "kind": "term"
+    },
+    {
+     "id": "force",
+     "label": "-force",
+     "kind": "term"
+    },
+    {
+     "id": "s",
+     "label": "-s, -stats, -statistics",
+     "kind": "term"
+    },
+    {
+     "id": "d",
+     "label": "-d, -details",
+     "kind": "term"
+    },
+    {
+     "id": "l",
+     "label": "-l, -loops <COUNT>",
+     "kind": "term"
+    },
+    {
+     "id": "f",
+     "label": "-f, -family <FAMILY>",
+     "kind": "term"
+    },
+    {
+     "id": "4",
+     "label": "-4",
+     "kind": "term"
+    },
+    {
+     "id": "6",
+     "label": "-6",
+     "kind": "term"
+    },
+    {
+     "id": "B",
+     "label": "-B",
+     "kind": "term"
+    },
+    {
+     "id": "M",
+     "label": "-M",
+     "kind": "term"
+    },
+    {
+     "id": "0",
+     "label": "-0",
+     "kind": "term"
+    },
+    {
+     "id": "o",
+     "label": "-o, -oneline",
+     "kind": "term"
+    },
+    {
+     "id": "r",
+     "label": "-r, -resolve",
+     "kind": "term"
+    },
+    {
+     "id": "n",
+     "label": "-n, -netns <NETNS>",
+     "kind": "term"
+    },
+    {
+     "id": "N",
+     "label": "-N, -Numeric",
+     "kind": "term"
+    },
+    {
+     "id": "a",
+     "label": "-a, -all",
+     "kind": "term"
+    },
+    {
+     "id": "c",
+     "label": "-c[color][={always|auto|never}",
+     "kind": "term"
+    },
+    {
+     "id": "t",
+     "label": "-t, -timestamp",
+     "kind": "term"
+    },
+    {
+     "id": "ts",
+     "label": "-ts, -tshort",
+     "kind": "term"
+    },
+    {
+     "id": "rc",
+     "label": "-rc, -rcvbuf<SIZE>",
+     "kind": "term"
+    },
+    {
+     "id": "iec",
+     "label": "-iec",
+     "kind": "term"
+    },
+    {
+     "id": "br",
+     "label": "-br, -brief",
+     "kind": "term"
+    },
+    {
+     "id": "j",
+     "label": "-j, -json",
+     "kind": "term"
+    },
+    {
+     "id": "p",
+     "label": "-p, -pretty",
+     "kind": "term"
+    },
+    {
+     "id": "echo",
+     "label": "-echo",
+     "kind": "term"
+    },
+    {
+     "id": "ip-command-syntax",
+     "label": "IP - COMMAND SYNTAX",
+     "kind": "section"
+    },
+    {
+     "id": "object",
+     "label": "OBJECT",
+     "kind": "section"
+    },
+    {
+     "id": "address",
+     "label": "address",
+     "kind": "term"
+    },
+    {
+     "id": "addrlabel",
+     "label": "addrlabel",
+     "kind": "term"
+    },
+    {
+     "id": "ioam",
+     "label": "ioam",
+     "kind": "term"
+    },
+    {
+     "id": "l2tp",
+     "label": "l2tp",
+     "kind": "term"
+    },
+    {
+     "id": "link",
+     "label": "link",
+     "kind": "term"
+    },
+    {
+     "id": "maddress",
+     "label": "maddress",
+     "kind": "term"
+    },
+    {
+     "id": "monitor",
+     "label": "monitor",
+     "kind": "term"
+    },
+    {
+     "id": "mptcp",
+     "label": "mptcp",
+     "kind": "term"
+    },
+    {
+     "id": "mroute",
+     "label": "mroute",
+     "kind": "term"
+    },
+    {
+     "id": "mrule",
+     "label": "mrule",
+     "kind": "term"
+    },
+    {
+     "id": "neighbour",
+     "label": "neighbour",
+     "kind": "term"
+    },
+    {
+     "id": "netns",
+     "label": "netns",
+     "kind": "term"
+    },
+    {
+     "id": "ntable",
+     "label": "ntable",
+     "kind": "term"
+    },
+    {
+     "id": "route",
+     "label": "route",
+     "kind": "term"
+    },
+    {
+     "id": "rule",
+     "label": "rule",
+     "kind": "term"
+    },
+    {
+     "id": "stats",
+     "label": "stats",
+     "kind": "term"
+    },
+    {
+     "id": "tcp_metrics.tcpmetrics",
+     "label": "tcp_metrics/tcpmetrics",
+     "kind": "term"
+    },
+    {
+     "id": "token",
+     "label": "token",
+     "kind": "term"
+    },
+    {
+     "id": "tunnel",
+     "label": "tunnel",
+     "kind": "term"
+    },
+    {
+     "id": "tuntap",
+     "label": "tuntap",
+     "kind": "term"
+    },
+    {
+     "id": "vrf",
+     "label": "vrf",
+     "kind": "term"
+    },
+    {
+     "id": "xfrm",
+     "label": "xfrm",
+     "kind": "term"
+    },
+    {
+     "id": "command",
+     "label": "COMMAND",
+     "kind": "section"
+    },
+    {
+     "id": "environment",
+     "label": "ENVIRONMENT",
+     "kind": "section"
+    },
+    {
+     "id": "COLORFGBG",
+     "label": "COLORFGBG",
+     "kind": "term"
+    },
+    {
+     "id": "exit-status",
+     "label": "EXIT STATUS",
+     "kind": "section"
+    },
+    {
+     "id": "examples",
+     "label": "EXAMPLES",
+     "kind": "section"
+    },
+    {
+     "id": "history",
+     "label": "HISTORY",
+     "kind": "section"
+    },
+    {
+     "id": "see-also",
+     "label": "SEE ALSO",
+     "kind": "section"
+    },
+    {
+     "id": "reporting-bugs",
+     "label": "REPORTING BUGS",
+     "kind": "section"
+    },
+    {
+     "id": "author",
+     "label": "AUTHOR",
+     "kind": "section"
+    }
+   ]
+  },
+  {
+   "id": "ip-route.8",
+   "file": "pages/ip-route.8.html",
+   "name": "ip-route",
+   "section": "8",
+   "title": "ip-route(8)",
+   "description": "routing table management",
+   "aliases": [],
+   "command": "ip",
+   "in_guest": true,
+   "package": "iproute2",
+   "version": "6.1.0-3",
+   "deb_sha256": "51a83fa1e82829a003a2d8e1adb2d304a250d4eac6a6b312259a967cc43266ec",
+   "source_package": "iproute2",
+   "source_version": "6.1.0-3",
+   "source_url": "https://sources.debian.org/src/iproute2/6.1.0-3/man/man8/ip-route.8.in/",
+   "source_files": [
+    "source/iproute2-6.1.0-3/installed/usr/share/man/man8/ip-route.8",
+    "source/iproute2-6.1.0-3/upstream/man/man8/ip-route.8.in"
+   ],
+   "licence": "GPL-2.0-only",
+   "licence_file": "licences/GPL-2.0.txt",
+   "licence_read_from": "debian/copyright, 'Files: *' stanza; upstream COPYING",
+   "debian_copyright_licence": "GPL-2",
+   "links_to": [
+    "ip.8"
+   ],
+   "anchors": [
+    {
+     "id": "name",
+     "label": "NAME",
+     "kind": "section"
+    },
+    {
+     "id": "synopsis",
+     "label": "SYNOPSIS",
+     "kind": "section"
+    },
+    {
+     "id": "description",
+     "label": "DESCRIPTION",
+     "kind": "section"
+    },
+    {
+     "id": "ip",
+     "label": "ip route add",
+     "kind": "term"
+    },
+    {
+     "id": "description-ip",
+     "label": "ip route change",
+     "kind": "term"
+    },
+    {
+     "id": "description-ip-2",
+     "label": "ip route replace",
+     "kind": "term"
+    },
+    {
+     "id": "to",
+     "label": "to TYPE PREFIX (default)",
+     "kind": "term"
+    },
+    {
+     "id": "tos",
+     "label": "tos TOS",
+     "kind": "term"
+    },
+    {
+     "id": "dsfield",
+     "label": "dsfield TOS",
+     "kind": "term"
+    },
+    {
+     "id": "metric",
+     "label": "metric NUMBER",
+     "kind": "term"
+    },
+    {
+     "id": "preference",
+     "label": "preference NUMBER",
+     "kind": "term"
+    },
+    {
+     "id": "table",
+     "label": "table TABLEID",
+     "kind": "term"
+    },
+    {
+     "id": "vrf",
+     "label": "vrf NAME",
+     "kind": "term"
+    },
+    {
+     "id": "dev",
+     "label": "dev NAME",
+     "kind": "term"
+    },
+    {
+     "id": "via",
+     "label": "via [ FAMILY ] ADDRESS",
+     "kind": "term"
+    },
+    {
+     "id": "src",
+     "label": "src ADDRESS",
+     "kind": "term"
+    },
+    {
+     "id": "realm",
+     "label": "realm REALMID",
+     "kind": "term"
+    },
+    {
+     "id": "mtu",
+     "label": "mtu MTU",
+     "kind": "term"
+    },
+    {
+     "id": "description-mtu",
+     "label": "mtu lock MTU",
+     "kind": "term"
+    },
+    {
+     "id": "window",
+     "label": "window NUMBER",
+     "kind": "term"
+    },
+    {
+     "id": "rtt",
+     "label": "rtt TIME",
+     "kind": "term"
+    },
+    {
+     "id": "rttvar",
+     "label": "rttvar TIME (Linux 2.3.15+ only)",
+     "kind": "term"
+    },
+    {
+     "id": "rto_min",
+     "label": "rto_min TIME (Linux 2.6.23+ only)",
+     "kind": "term"
+    },
+    {
+     "id": "ssthresh",
+     "label": "ssthresh NUMBER (Linux 2.3.15+ only)",
+     "kind": "term"
+    },
+    {
+     "id": "cwnd",
+     "label": "cwnd NUMBER (Linux 2.3.15+ only)",
+     "kind": "term"
+    },
+    {
+     "id": "initcwnd",
+     "label": "initcwnd NUMBER (Linux 2.5.70+ only)",
+     "kind": "term"
+    },
+    {
+     "id": "initrwnd",
+     "label": "initrwnd NUMBER (Linux 2.6.33+ only)",
+     "kind": "term"
+    },
+    {
+     "id": "features",
+     "label": "features FEATURES (Linux3.18+only)",
+     "kind": "term"
+    },
+    {
+     "id": "quickack",
+     "label": "quickack BOOL (Linux 3.11+ only)",
+     "kind": "term"
+    },
+    {
+     "id": "fastopen_no_cookie",
+     "label": "fastopen_no_cookie BOOL (Linux 4.15+ only)",
+     "kind": "term"
+    },
+    {
+     "id": "congctl",
+     "label": "congctl NAME (Linux 3.20+ only)",
+     "kind": "term"
+    },
+    {
+     "id": "description-congctl",
+     "label": "congctl lock NAME (Linux 3.20+ only)",
+     "kind": "term"
+    },
+    {
+     "id": "advmss",
+     "label": "advmss NUMBER (Linux 2.3.15+ only)",
+     "kind": "term"
+    },
+    {
+     "id": "reordering",
+     "label": "reordering NUMBER (Linux 2.3.15+ only)",
+     "kind": "term"
+    },
+    {
+     "id": "nexthop",
+     "label": "nexthop NEXTHOP",
+     "kind": "term"
+    },
+    {
+     "id": "scope",
+     "label": "scope SCOPE_VAL",
+     "kind": "term"
+    },
+    {
+     "id": "protocol",
+     "label": "protocol RTPROTO",
+     "kind": "term"
+    },
+    {
+     "id": "onlink",
+     "label": "onlink",
+     "kind": "term"
+    },
+    {
+     "id": "pref",
+     "label": "pref PREF",
+     "kind": "term"
+    },
+    {
+     "id": "nhid",
+     "label": "nhid ID",
+     "kind": "term"
+    },
+    {
+     "id": "encap",
+     "label": "encap ENCAPTYPE ENCAPHDR",
+     "kind": "term"
+    },
+    {
+     "id": "expires",
+     "label": "expires TIME (Linux 4.4+ only)",
+     "kind": "term"
+    },
+    {
+     "id": "ttl-propagate",
+     "label": "ttl-propagate { enabled | disabled }",
+     "kind": "term"
+    },
+    {
+     "id": "description-ip-3",
+     "label": "ip route delete",
+     "kind": "term"
+    },
+    {
+     "id": "description-ip-4",
+     "label": "ip route show",
+     "kind": "term"
+    },
+    {
+     "id": "description-to",
+     "label": "to SELECTOR (default)",
+     "kind": "term"
+    },
+    {
+     "id": "description-tos",
+     "label": "tos TOS",
+     "kind": "term"
+    },
+    {
+     "id": "description-dsfield",
+     "label": "dsfield TOS",
+     "kind": "term"
+    },
+    {
+     "id": "description-table",
+     "label": "table TABLEID",
+     "kind": "term"
+    },
+    {
+     "id": "description-vrf",
+     "label": "vrf NAME",
+     "kind": "term"
+    },
+    {
+     "id": "cloned",
+     "label": "cloned",
+     "kind": "term"
+    },
+    {
+     "id": "cached",
+     "label": "cached",
+     "kind": "term"
+    },
+    {
+     "id": "from",
+     "label": "from SELECTOR",
+     "kind": "term"
+    },
+    {
+     "id": "description-protocol",
+     "label": "protocol RTPROTO",
+     "kind": "term"
+    },
+    {
+     "id": "description-scope",
+     "label": "scope SCOPE_VAL",
+     "kind": "term"
+    },
+    {
+     "id": "type",
+     "label": "type TYPE",
+     "kind": "term"
+    },
+    {
+     "id": "description-dev",
+     "label": "dev NAME",
+     "kind": "term"
+    },
+    {
+     "id": "description-via",
+     "label": "via [ FAMILY ] PREFIX",
+     "kind": "term"
+    },
+    {
+     "id": "description-src",
+     "label": "src PREFIX",
+     "kind": "term"
+    },
+    {
+     "id": "description-realm",
+     "label": "realm REALMID",
+     "kind": "term"
+    },
+    {
+     "id": "realms",
+     "label": "realms FROMREALM/TOREALM",
+     "kind": "term"
+    },
+    {
+     "id": "description-ip-5",
+     "label": "ip route flush",
+     "kind": "term"
+    },
+    {
+     "id": "description-ip-6",
+     "label": "ip route get",
+     "kind": "term"
+    },
+    {
+     "id": "fibmatch",
+     "label": "fibmatch",
+     "kind": "term"
+    },
+    {
+     "id": "description-to-2",
+     "label": "to ADDRESS (default)",
+     "kind": "term"
+    },
+    {
+     "id": "description-from",
+     "label": "from ADDRESS",
+     "kind": "term"
+    },
+    {
+     "id": "description-tos-2",
+     "label": "tos TOS",
+     "kind": "term"
+    },
+    {
+     "id": "description-dsfield-2",
+     "label": "dsfield TOS",
+     "kind": "term"
+    },
+    {
+     "id": "iif",
+     "label": "iif NAME",
+     "kind": "term"
+    },
+    {
+     "id": "oif",
+     "label": "oif NAME",
+     "kind": "term"
+    },
+    {
+     "id": "mark",
+     "label": "mark MARK",
+     "kind": "term"
+    },
+    {
+     "id": "description-vrf-2",
+     "label": "vrf NAME",
+     "kind": "term"
+    },
+    {
+     "id": "ipproto",
+     "label": "ipproto PROTOCOL",
+     "kind": "term"
+    },
+    {
+     "id": "sport",
+     "label": "sport NUMBER",
+     "kind": "term"
+    },
+    {
+     "id": "dport",
+     "label": "dport NUMBER",
+     "kind": "term"
+    },
+    {
+     "id": "connected",
+     "label": "connected",
+     "kind": "term"
+    },
+    {
+     "id": "description-ip-7",
+     "label": "ip route save",
+     "kind": "term"
+    },
+    {
+     "id": "description-ip-8",
+     "label": "ip route restore",
+     "kind": "term"
+    },
+    {
+     "id": "notes",
+     "label": "NOTES",
+     "kind": "section"
+    },
+    {
+     "id": "examples",
+     "label": "EXAMPLES",
+     "kind": "section"
+    },
+    {
+     "id": "see-also",
+     "label": "SEE ALSO",
+     "kind": "section"
+    },
+    {
+     "id": "author",
+     "label": "AUTHOR",
+     "kind": "section"
+    }
+   ]
+  },
+  {
+   "id": "ping.8",
+   "file": "pages/ping.8.html",
+   "name": "ping",
+   "section": "8",
+   "title": "ping(8)",
+   "description": "send ICMP ECHO_REQUEST to network hosts",
+   "aliases": [],
+   "command": "ping",
+   "in_guest": true,
+   "package": "iputils-ping",
+   "version": "3:20221126-1+deb12u1",
+   "deb_sha256": "3e269c7884161cb38964d33699335740f30876e7f249a3cced255b64090063d1",
+   "source_package": "iputils",
+   "source_version": "3:20221126-1+deb12u1",
+   "source_url": "https://sources.debian.org/src/iputils/20221126-1+deb12u1/doc/ping.xml/",
+   "source_files": [
+    "source/iputils-20221126-1+deb12u1/installed/usr/share/man/man8/ping.8",
+    "source/iputils-20221126-1+deb12u1/upstream/doc/ping.xml"
+   ],
+   "licence": "BSD-3-Clause",
+   "licence_file": "licences/iputils-LICENSE.BSD3.txt",
+   "licence_read_from": "upstream LICENSE ('ping: BSD-3-Clause'); debian/copyright 'Files: *' stanza (BSD-3-clause)",
+   "debian_copyright_licence": "BSD-3-clause",
+   "links_to": [
+    "ip.8",
+    "ss.8"
+   ],
+   "anchors": [
+    {
+     "id": "name",
+     "label": "NAME",
+     "kind": "section"
+    },
+    {
+     "id": "synopsis",
+     "label": "SYNOPSIS",
+     "kind": "section"
+    },
+    {
+     "id": "description",
+     "label": "DESCRIPTION",
+     "kind": "section"
+    },
+    {
+     "id": "options",
+     "label": "OPTIONS",
+     "kind": "section"
+    },
+    {
+     "id": "4",
+     "label": "-4",
+     "kind": "term"
+    },
+    {
+     "id": "6",
+     "label": "-6",
+     "kind": "term"
+    },
+    {
+     "id": "a",
+     "label": "-a",
+     "kind": "term"
+    },
+    {
+     "id": "A",
+     "label": "-A",
+     "kind": "term"
+    },
+    {
+     "id": "b",
+     "label": "-b",
+     "kind": "term"
+    },
+    {
+     "id": "B",
+     "label": "-B",
+     "kind": "term"
+    },
+    {
+     "id": "c",
+     "label": "-c count",
+     "kind": "term"
+    },
+    {
+     "id": "C",
+     "label": "-C",
+     "kind": "term"
+    },
+    {
+     "id": "d",
+     "label": "-d",
+     "kind": "term"
+    },
+    {
+     "id": "e",
+     "label": "-e",
+     "kind": "term"
+    },
+    {
+     "id": "D",
+     "label": "-D",
+     "kind": "term"
+    },
+    {
+     "id": "f",
+     "label": "-f",
+     "kind": "term"
+    },
+    {
+     "id": "F",
+     "label": "-F flow label",
+     "kind": "term"
+    },
+    {
+     "id": "h",
+     "label": "-h",
+     "kind": "term"
+    },
+    {
+     "id": "i",
+     "label": "-i interval",
+     "kind": "term"
+    },
+    {
+     "id": "I",
+     "label": "-I interface",
+     "kind": "term"
+    },
+    {
+     "id": "l",
+     "label": "-l preload",
+     "kind": "term"
+    },
+    {
+     "id": "L",
+     "label": "-L",
+     "kind": "term"
+    },
+    {
+     "id": "m",
+     "label": "-m mark",
+     "kind": "term"
+    },
+    {
+     "id": "M",
+     "label": "-M pmtudisc_opt",
+     "kind": "term"
+    },
+    {
+     "id": "N",
+     "label": "-N nodeinfo_option",
+     "kind": "term"
+    },
+    {
+     "id": "help",
+     "label": "help",
+     "kind": "term"
+    },
+    {
+     "id": "options-name",
+     "label": "name",
+     "kind": "term"
+    },
+    {
+     "id": "ipv6",
+     "label": "ipv6",
+     "kind": "term"
+    },
+    {
+     "id": "ipv6-global",
+     "label": "ipv6-global",
+     "kind": "term"
+    },
+    {
+     "id": "ipv6-sitelocal",
+     "label": "ipv6-sitelocal",
+     "kind": "term"
+    },
+    {
+     "id": "ipv6-linklocal",
+     "label": "ipv6-linklocal",
+     "kind": "term"
+    },
+    {
+     "id": "ipv6-all",
+     "label": "ipv6-all",
+     "kind": "term"
+    },
+    {
+     "id": "ipv4",
+     "label": "ipv4",
+     "kind": "term"
+    },
+    {
+     "id": "ipv4-all",
+     "label": "ipv4-all",
+     "kind": "term"
+    },
+    {
+     "id": "subject-ipv6",
+     "label": "subject-ipv6=ipv6addr",
+     "kind": "term"
+    },
+    {
+     "id": "subject-ipv4",
+     "label": "subject-ipv4=ipv4addr",
+     "kind": "term"
+    },
+    {
+     "id": "subject-name",
+     "label": "subject-name=nodename",
+     "kind": "term"
+    },
+    {
+     "id": "subject-fqdn",
+     "label": "subject-fqdn=nodename",
+     "kind": "term"
+    },
+    {
+     "id": "n",
+     "label": "-n",
+     "kind": "term"
+    },
+    {
+     "id": "O",
+     "label": "-O",
+     "kind": "term"
+    },
+    {
+     "id": "p",
+     "label": "-p pattern",
+     "kind": "term"
+    },
+    {
+     "id": "q",
+     "label": "-q",
+     "kind": "term"
+    },
+    {
+     "id": "Q",
+     "label": "-Q tos",
+     "kind": "term"
+    },
+    {
+     "id": "r",
+     "label": "-r",
+     "kind": "term"
+    },
+    {
+     "id": "R",
+     "label": "-R",
+     "kind": "term"
+    },
+    {
+     "id": "s",
+     "label": "-s packetsize",
+     "kind": "term"
+    },
+    {
+     "id": "S",
+     "label": "-S sndbuf",
+     "kind": "term"
+    },
+    {
+     "id": "t",
+     "label": "-t ttl",
+     "kind": "term"
+    },
+    {
+     "id": "T",
+     "label": "-T timestamp option",
+     "kind": "term"
+    },
+    {
+     "id": "U",
+     "label": "-U",
+     "kind": "term"
+    },
+    {
+     "id": "v",
+     "label": "-v",
+     "kind": "term"
+    },
+    {
+     "id": "V",
+     "label": "-V",
+     "kind": "term"
+    },
+    {
+     "id": "w",
+     "label": "-w deadline",
+     "kind": "term"
+    },
+    {
+     "id": "W",
+     "label": "-W timeout",
+     "kind": "term"
+    },
+    {
+     "id": "ipv6-link-local-destinations",
+     "label": "IPV6 LINK-LOCAL DESTINATIONS",
+     "kind": "section"
+    },
+    {
+     "id": "icmp-packet-details",
+     "label": "ICMP PACKET DETAILS",
+     "kind": "section"
+    },
+    {
+     "id": "duplicate-and-damaged-packets",
+     "label": "DUPLICATE AND DAMAGED PACKETS",
+     "kind": "section"
+    },
+    {
+     "id": "trying-different-data-patterns",
+     "label": "TRYING DIFFERENT DATA PATTERNS",
+     "kind": "section"
+    },
+    {
+     "id": "ttl-details",
+     "label": "TTL DETAILS",
+     "kind": "section"
+    },
+    {
+     "id": "bugs",
+     "label": "BUGS",
+     "kind": "section"
+    },
+    {
+     "id": "see-also",
+     "label": "SEE ALSO",
+     "kind": "section"
+    },
+    {
+     "id": "history",
+     "label": "HISTORY",
+     "kind": "section"
+    },
+    {
+     "id": "security",
+     "label": "SECURITY",
+     "kind": "section"
+    },
+    {
+     "id": "availability",
+     "label": "AVAILABILITY",
+     "kind": "section"
+    }
+   ]
+  },
+  {
+   "id": "demo-guide",
+   "kind": "document",
+   "file": "pages/demo-guide.html",
+   "title": "The demo course guide, chapter 1",
+   "description": "How the demo course is laid out",
+   "package": "Shell test fixture",
+   "version": "1",
+   "licence": "MIT",
+   "name": "demo-guide",
+   "section": "",
+   "anchors": [
+    {
+     "id": "the-demo-course",
+     "label": "The demo course",
+     "kind": "section"
+    },
+    {
+     "id": "lessons",
+     "label": "Lessons",
+     "kind": "section"
+    },
+    {
+     "id": "tasks",
+     "label": "Tasks",
+     "kind": "section"
+    },
+    {
+     "id": "checks",
+     "label": "Checks",
+     "kind": "section"
+    }
+   ]
+  },
+  {
+   "id": "src-count.c",
+   "kind": "source",
+   "file": "pages/src-count.c.html",
+   "title": "src/count.c",
+   "name": "src-count.c",
+   "section": "",
+   "path": "src/count.c",
+   "description": "A small C program that counts lines",
+   "package": "Shell test fixture",
+   "version": "1",
+   "licence": "MIT",
+   "anchors": [
+    {
+     "id": "top",
+     "label": "src/count.c",
+     "kind": "section"
+    },
+    {
+     "id": "main",
+     "label": "main",
+     "kind": "symbol"
+    }
+   ]
+  },
+  {
+   "id": "figures",
+   "kind": "document",
+   "file": "pages/figures.html",
+   "title": "The demo course guide, figures",
+   "description": "A chapter with a figure",
+   "package": "Shell test fixture",
+   "version": "1",
+   "licence": "MIT",
+   "name": "figures",
+   "section": "",
+   "anchors": [
+    {
+     "id": "figures",
+     "label": "Figures",
+     "kind": "section"
+    }
+   ]
+  },
+  {
+   "id": "lost.1",
+   "file": "pages/lost.1.html",
+   "name": "lost",
+   "section": "1",
+   "title": "lost(1)",
+   "description": "A page without its notice, which the reader must refuse",
+   "aliases": [
+    "nonotice"
+   ]
+  },
+  {
+   "id": "trailing.1",
+   "file": "pages/trailing.1.html",
+   "name": "trailing",
+   "section": "1",
+   "title": "trailing(1)",
+   "description": "A test page with text after its notice, which the reader must refuse",
+   "aliases": []
+  },
+  {
+   "id": "hidden.1",
+   "file": "pages/hidden.1.html",
+   "name": "hidden",
+   "section": "1",
+   "title": "hidden(1)",
+   "description": "A test page whose notice is hidden, which the reader must refuse",
+   "aliases": []
+  },
+  {
+   "id": "styled.1",
+   "file": "pages/styled.1.html",
+   "name": "styled",
+   "section": "1",
+   "title": "styled(1)",
+   "description": "A test page with a style sheet that hides its notice, which the reader must refuse",
+   "aliases": []
+  },
+  {
+   "id": "scripted.1",
+   "file": "pages/scripted.1.html",
+   "name": "scripted",
+   "section": "1",
+   "title": "scripted(1)",
+   "description": "A test page with a script, which the reader must refuse",
+   "aliases": []
+  },
+  {
+   "id": "tiny.1",
+   "file": "pages/tiny.1.html",
+   "name": "tiny",
+   "section": "1",
+   "title": "tiny(1)",
+   "description": "A test page whose notice has no size, which the reader must refuse",
+   "aliases": []
+  },
+  {
+   "id": "handlers.1",
+   "file": "pages/handlers.1.html",
+   "name": "handlers",
+   "section": "1",
+   "title": "handlers(1)",
+   "description": "A test page with event handlers and a javascript: link, which the reader shows without them",
+   "aliases": []
+  }
+ ]
+}

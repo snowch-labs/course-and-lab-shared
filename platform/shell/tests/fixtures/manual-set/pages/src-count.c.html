@@ -1,0 +1,19 @@
+<article class="man-page source-page" data-page="src-count.c" lang="en">
+<h1 class="source-title" id="top">src/count.c</h1>
+<pre class="source-code"><code><span class="line" id="L1">/* Counts the lines of its input. */</span>
+<span class="line" id="L2">#include &lt;stdio.h&gt;</span>
+<span class="line" id="L3"></span>
+<span class="line" id="L4"><span class="sym" id="main"></span>int main(void) {</span>
+<span class="line" id="L5">  int c, lines = 0;</span>
+<span class="line" id="L6">  while ((c = getchar()) != EOF)</span>
+<span class="line" id="L7">    if (c == '\n')</span>
+<span class="line" id="L8">      lines++;</span>
+<span class="line" id="L9">  printf("%d lines\n", lines);</span>
+<span class="line" id="L10">  return 0;</span>
+<span class="line" id="L11">}</span></code></pre>
+<footer class="man-notice" id="licence-notice">
+<h2 class="notice-title">Licence and source</h2>
+<p>Copyright © 2026 Christopher Snow. Written for the tests of @lab-platform/shell.</p>
+<p>Licence: MIT (SPDX: <code>MIT</code>), the licence of the course-and-lab-shared repository.</p>
+</footer>
+</article>
