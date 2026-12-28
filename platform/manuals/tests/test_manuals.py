@@ -478,6 +478,23 @@ class CheckFailures(unittest.TestCase):
         self.assertIn("book-basics: notice block does not say what was taken", out)
         self.assertIn("book-basics: notice block does not refer to the disclaimer", out)
 
+    def test_markup_the_regex_missed(self):
+        # review finding 10: markup that a browser reads as refused, written so that a regular
+        # expression misses it
+        for markup, what in (('<p/style="color:red">x</p>', "a style attribute"),
+                             ("<img/onerror=alert(1) src=x>", "an event handler attribute"),
+                             ("<a href=javascript:alert(1)>x</a>", "a javascript:, vbscript: or data:text/html address"),
+                             ('<a href="java&#115;cript:alert(1)">x</a>',
+                              "a javascript:, vbscript: or data:text/html address")):
+            with self.subTest(markup=markup):
+                self.assertEqual(render.unsafe_markup(markup), what)
+                out = self.broken(lambda o, m: self.edit(os.path.join(o, "pages", "demo.1.html"), "</h2>",
+                                                         "</h2>" + markup))
+                self.assertIn(f"demo.1: {what}", out)
+                with contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
+                    render.remove_refused("<p>a</p>" + markup, "demo.1", [])
+                self.assertIn("in a form the tool does not remove", err.getvalue())
+
     def test_what_the_reader_refuses(self):
         # the list the shared reader refuses (platform/shell/src/manual-reader.mjs, readFragment)
         cases = {"<script>x</script>": "a <script> element",

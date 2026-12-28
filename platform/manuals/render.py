@@ -21,6 +21,7 @@ import datetime
 import gzip
 import hashlib
 import html
+import html.parser
 import json
 import os
 import re
@@ -366,19 +367,43 @@ BAD_URL_RE = re.compile(r"\s(" + "|".join(re.escape(a) for a in URL_ATTRS) +
 HANDLER_RE = re.compile(r"""\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)""", re.I)
 
 
+class _MarkupScan(html.parser.HTMLParser):
+    """Reads tags and attributes as a browser would (a "/" between attributes, unquoted values,
+    character references in values), for the reader's rules."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.found = None
+
+    def handle_starttag(self, tag, attrs):
+        if self.found:
+            return
+        refused = {t.lower(): t for t in REFUSED_WITH_TEXT + REFUSED_NO_TEXT}
+        if tag.lower() in refused:
+            tag = refused[tag.lower()]
+            self.found = f"{'an' if tag[0] in 'aeiou' else 'a'} <{tag}> element"
+            return
+        for name, value in attrs:
+            name = name.lower()
+            if name == "style":
+                self.found = "a style attribute"
+            elif name.startswith("on"):
+                self.found = "an event handler attribute"
+            elif name in URL_ATTRS and value is not None:
+                # browsers ignore whitespace and control characters in a URL's scheme
+                v = re.sub(r"[\x00-\x20]", "", value).lower()
+                if v.startswith(("javascript:", "vbscript:", "data:text/html")):
+                    self.found = "a javascript:, vbscript: or data:text/html address"
+            if self.found:
+                return
+
+
 def unsafe_markup(fragment):
     """What in a page the reader would refuse or remove, as a short description, or None."""
-    m = REFUSED_RE.search(fragment)
-    if m:
-        tag = m.group(1).lower()
-        return f"{'an' if tag[0] in 'aeiou' else 'a'} <{tag}> element"
-    if re.search(r"\sstyle\s*=", fragment, re.I):
-        return "a style attribute"
-    if HANDLER_RE.search(fragment):
-        return "an event handler attribute"
-    if BAD_URL_RE.search(fragment):
-        return "a javascript:, vbscript: or data:text/html address"
-    return None
+    scan = _MarkupScan()
+    scan.feed(fragment)
+    scan.close()
+    return scan.found
 
 
 def remove_refused(frag, pid, notes):
@@ -402,6 +427,10 @@ def remove_refused(frag, pid, notes):
     if counts:
         what = ", ".join(f"{n} {t if ' ' in t else '<' + t + '>'}" for t, n in sorted(counts.items()))
         notes.append(f"removed what the reader does not allow, which holds no text: {what}")
+    left = unsafe_markup(frag)
+    if left:
+        die(f"{pid}: the page still has {left}, which the reader refuses, in a form the tool does not remove: "
+            "leave the page out")
     return frag
 
 
