@@ -1,0 +1,31 @@
+[[basics]]
+== {product} Basics
+
+This chapter of the test manual describes the {product}, version {ver}.
+It refers to <<later-chapter>>, which is not in the set, and to <<regs>> below.
+
+include::inc/table.adoc[]
+
+[[regs]]
+=== Registers
+
+r0:: Always zero.
+r1:: The return address.
+
+image::images/fig.svg[A small figure]
+
+[wavedrom, , svg]
+....
+{reg: [{bits: 8, name: 'op'}]}
+....
+
+The cost is stem:[2^n] cycles.
+
+.A listing
+----
+add r1, r0, r0
+----
+
+An inline figure:
+
+image::images/styled.svg[A styled figure,opts=inline]

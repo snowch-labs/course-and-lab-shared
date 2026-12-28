@@ -1,0 +1,7 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: demo-tools
+
+Files: *
+Copyright: 2026 Christopher Snow
+License: MIT
+ Test fixture for course-and-lab-shared platform/manuals. See the repository's LICENSE.

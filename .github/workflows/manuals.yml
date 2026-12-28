@@ -1,0 +1,57 @@
+name: Manual sets
+on:
+  pull_request:
+    paths:
+      - platform/manuals/**
+      - .github/workflows/manuals.yml
+  push:
+    branches: [main]
+    paths:
+      - platform/manuals/**
+      - .github/workflows/manuals.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install the converters
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends mandoc asciidoctor python3-docutils python3-venv
+          python3 -m venv "$RUNNER_TEMP/sphinx"
+          "$RUNNER_TEMP/sphinx/bin/pip" install -q sphinx==7.4.7
+      - name: Render and check every kind on the fixtures
+        working-directory: platform/manuals
+        env:
+          MANUALS_REQUIRE_TOOLS: '1'
+          RUBY: /usr/bin/ruby
+          MANUALS_SPHINX_PYTHON: ${{ runner.temp }}/sphinx/bin/python
+        run: |
+          sh -n build.sh && sh -n stage.sh && python3 -m py_compile sphinx_build.py && sh -n tests/network_lab_rebuild.sh
+          /usr/bin/python3 -B -W ignore -m unittest discover -s tests -v
+  # Network Lab's committed set, rebuilt with this tool in Docker, must be the same bytes.
+  network-lab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: snowch-labs/network-lab
+          ref: ec7d5b89ecb2dc48e27ee583e487157e9c89db3c
+          path: network-lab
+          persist-credentials: false
+      # build.sh runs check.py --reconvert inside the render container, with the pinned
+      # converters, and the script then compares the rebuilt set with the committed one.
+      - name: Rebuild, check and compare
+        run: platform/manuals/tests/network_lab_rebuild.sh network-lab "$RUNNER_TEMP/network-lab-manuals"

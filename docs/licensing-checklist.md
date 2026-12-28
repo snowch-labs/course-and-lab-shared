@@ -86,7 +86,13 @@ Different kinds of reference carry different terms:
 | Vendor manuals, such as NVIDIA's | Usually no redistribution | Link to them only, and write any summary in the course's own words |
 
 A shared manual reader, if one is built, must keep these rules for every course
-that uses it. The shell's reader (`manual-reader.mjs` in
+that uses it.
+Shared's [manual-set tool](../platform/manuals/README.md) builds a set from a
+course's list of pages and pinned inputs: Debian manual pages, chapters of project
+manuals and source files. Its check fails on a missing notice, licence text,
+committed source or list entry, and on a source page whose code differs from its
+pinned file.
+The shell's reader (`manual-reader.mjs` in
 [platform/shell](../platform/shell/README.md#a-manual-set)) keeps them in these ways.
 It shows each page as the set has it and changes none of its text: it changes only
 link addresses, and the marks of Find in this page go again before the next search.

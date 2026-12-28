@@ -3153,6 +3153,74 @@ No runtime file, source file, notice or licence changes.
   technical evidence, not a legal opinion.
 - **Pending:** the owner's decision, by the merge.
 
+## 2026-12-28 · A shared tool for the manual sets courses ship
+
+- **What:** `platform/manuals/`, Network Lab's manual-set build made general, so
+  that C Foundry, the RISC-V lab and others can ship reference material under rules
+  LC-4 to LC-10. A course keeps its `pages.json` and `packages.lock` and calls the
+  tool. It handles Debian 12 manual pages, chapters of project manuals in AsciiDoc
+  from a pinned Git commit (converted with Debian's Asciidoctor 2.0.18, pinned by
+  version and SHA-256), and source files shown as code. Pages of Sphinx projects (for
+  the GPU Python lab: Numba, NumPy and Python documentation) are built with Sphinx,
+  every Python package of the build pinned by SHA-256 and, where a build names one,
+  a Python version installed by a pinned uv. The module files that autodoc reads
+  docstrings from are committed and must match the pinned commit, and a build stops if
+  a forbidden package (`numba-cuda`, whose docstrings are NVIDIA's) is installed. Nothing is distributed by
+  this entry: no course's set is built or changed here.
+- **Inputs it adds:** the CC BY 4.0 and CC BY-SA 4.0 texts, from the npm package
+  `spdx-license-list` 6.12.0 (SPDX License List data, CC0; tarball SHA-256
+  `54cc8d13086187333ca1457c8edaa06d9a412144f076aa7f7c1b59c4f3b0a1ef`). The CC BY-SA
+  file has the same bytes as Network Lab's. The test fixtures were written for this
+  repository and are under its MIT licence.
+- **Checked:** Network Lab's set, rebuilt with the shared tool from its own pinned
+  inputs at network-lab `ec7d5b8`, is byte for byte the committed set (all 36 pages,
+  `index.json`, `search.json`, `licences/`, `source/`, `NOTICE.md`, `LICENCES.md`).
+  The shared check, which converts each committed source again, passes on that set.
+  A scratch build of write(2) from `manpages-dev` 6.03-2, the RISC-V assembly
+  manual and two xv6-riscv files ran end to end in Docker and passed the check; it
+  was not committed. A scratch build of the Sphinx fixture, with `UPDATE_LOCK=1`
+  pinning Sphinx 7.4.7 and its 21 dependencies, rendered both
+  pages; the check's only problems were the fixture's local `file://` URL. A scratch
+  trial of four pages from the GPU Python lab's draft list (Numba's memory page, NumPy's
+  `numpy.ones` and Scalars, Python's `math`), with its pinned commits and its own
+  configuration files, built in Docker and passed the check. References to sections
+  outside the set show upstream's titles, and the Scalars page states the machine its
+  platform text comes from. Nothing from it was committed.
+- **Finding:** in Debian 12, most section 2 and 3 pages of the Linux man-pages
+  project carry only an SPDX line, not their licence text. The text is in the
+  `manpages` source package's `LICENSES/` directory, so the tool ships it from
+  there. libc pages are under several licences (`Linux-man-pages-copyleft`,
+  `GPL-2.0-or-later`, `BSD-4-Clause-UC` and others): each page's header must be read.
+- **Limits:** Asciidoctor runs without the projects' own extensions, so diagrams,
+  formulas and citations show as their source text, and each page's notes say so.
+  The text check compares the converter's output with the page after ids and links
+  are added; it trusts the converter. This is technical evidence, not a legal opinion.
+- **Independent review:** a review of the tool (same day) found 15 gaps. Each is fixed
+  in its own commit, with a test that shows it. The fixes: no intersphinx and no
+  network while rendering. Each line of 16 or more characters of a documented
+  object's docstring must be found in a file the page lists, which is pinned and
+  committed. A line may fill a template line of that file. The configuration that
+  ran is committed with its page. A left-out name is matched against a page's id, its
+  man-page name (with or without its section), its package and upstream paths, its
+  Git path and its work's title. Page text is
+  compared exactly in every build, and every committed file is checked against a
+  digest. A man page's notice must name copyright holders, with its header kept
+  verbatim. A GFDL page needs a recorded approval, since the tool does not keep the
+  GFDL's invariant-section and cover-text rules. PSF-2.0 pages carry their licence and
+  copyright line. Markup is read with an HTML parser, docutils reads no files,
+  symbolic links cannot leave a repository, paths and URLs are validated, and the
+  image is pinned by digest. Network Lab's set still rebuilds byte for byte, except
+  for `search.json`: C Foundry's adoption showed that search excerpts could end in a
+  scrap of markup. Network Lab's committed file has 984 of them, and the tool no longer
+  makes them. A second review found one gap: a docstring passed if any one of its
+  lines was in a listed file. That is fixed as described above, with tests. No rule in
+  `conformance/rules.json` changed.
+- **Pages:** the checklist's new paragraph changes the published guide
+  `licensing-checklist.html`; `pages/SITE.sha256` changes for that file only (checked by
+  building the site and comparing every other digest).
+- **Pending:** each course's own page list and licence evidence, reviewed in its
+  repository, and the owner's decision by the merge.
+
 ## 2026-12-28 · The shell's manual reader, and its test fixture
 
 - **What:** `platform/shell/src/manual-reader.mjs`, a reader that shows a course's
