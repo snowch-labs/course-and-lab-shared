@@ -3,10 +3,10 @@
 // Manuals header control and its panel, which lists the references for the
 // tools in the current lesson. It follows the runner panel's popover pattern
 // (code-runner-host.mjs) and the header icon/label contract (header-controls.mjs).
-// With a manual set (manual-reader.mjs), an entry whose page the course ships
-// opens that page whole in the panel.
+// With a manual set, an entry whose page the course ships opens that page whole
+// in the panel. manual-reader.mjs loads only then, so a course without a set
+// needs neither the file nor its download.
 import {icon} from './header-controls.mjs';
-import {createReader, loadManualSet, manCommand, manReply} from './manual-reader.mjs';
 
 const fields = new Set(['tool', 'command', 'docs', 'version', 'lab', 'page', 'anchor']);
 
@@ -193,7 +193,9 @@ export function mountManuals({appId, references, reference, set: setOption, runI
   // The manual set: the reader stands below the list. When it shows a page, the
   // list goes, and Back brings it again.
   let reader = null, setData = null, opener = null;
-  const set = setOptions ? loadManualSet(setOptions.url) : null;
+  const module = setOptions ? import('./manual-reader.mjs') : null;
+  const set = module ? module.then(m => m.loadManualSet(setOptions.url)) : null;
+  let ready = null;
   if (set) {
     panel.classList.add('has-reader');
     const part = document.createElement('section');
@@ -203,7 +205,7 @@ export function mountManuals({appId, references, reference, set: setOption, runI
 <p class="runner-setting-note" data-manuals-pages-intro>${escape(text.pagesIntro)}</p><div data-manuals-reader></div>`;
     home.after(part);
     const back = part.querySelector('[data-manuals-back]'), own = panel.querySelector('[data-manuals-own]');
-    reader = createReader(part.querySelector('[data-manuals-reader]'), {set, mode: 'panel', pageUrl: setOptions.pageUrl ?? null,
+    ready = module.then(m => reader = m.createReader(part.querySelector('[data-manuals-reader]'), {set, mode: 'panel', pageUrl: setOptions.pageUrl ?? null,
       heading: 'h3', groups: setOptions.groups, notices: setOptions.notices, keepAll: setOptions.keepAll, text: setOptions.text,
       onShow: id => {
         const reading = id !== null || Boolean(part.querySelector('[data-manual-view] .manual-title'));
@@ -212,7 +214,7 @@ export function mountManuals({appId, references, reference, set: setOption, runI
         for (const node of part.querySelectorAll('[data-manuals-pages-title], [data-manuals-pages-intro]')) node.hidden = reading;
         if (own) reader.pageHref(id, null).then(href => { own.href = id ? href : new URL(setOptions.pageUrl, location.href).href; });
         fit();
-      }});
+      }}));
     back.addEventListener('click', () => {
       showHome();
       const to = opener?.isConnected ? opener : panel.querySelector('[data-manuals-close]');
@@ -230,8 +232,7 @@ export function mountManuals({appId, references, reference, set: setOption, runI
   }
   function showHome() {
     if (!reader) return;
-    const view = panel.querySelector('[data-manual-view]');
-    view.innerHTML = ''; delete reader.root.dataset.page;
+    reader.clear();
     panel.classList.remove('is-reading');
     home.hidden = false;
     panel.querySelector('[data-manuals-back]').hidden = true;
@@ -246,7 +247,7 @@ export function mountManuals({appId, references, reference, set: setOption, runI
     const control = event.target.closest?.('[data-read-page]');
     if (!control) return;
     opener = control;
-    reader.show(control.dataset.readPage, control.dataset.readAnchor ?? null, {focus: true});
+    ready.then(r => r.show(control.dataset.readPage, control.dataset.readAnchor ?? null, {focus: true}));
   });
 
   // The short reference. A lesson opens with its own calls. A search looks through all of them.
@@ -349,7 +350,7 @@ ${entry.docs ? `<p><a href="${escape(entry.docs)}" target="_blank" rel="noopener
   // open() opens the panel as it was left. open(page, anchor) opens it at a page of the
   // manual set, with the focus on the page's title or on that part of it.
   const open = (page, anchor = null) => {
-    const reading = Boolean(reader && page);
+    const reading = Boolean(ready && page);
     if (!opened()) {
       if (shownRoute !== getRoute()) render();
       returnFocus = document.activeElement;
@@ -360,7 +361,7 @@ ${entry.docs ? `<p><a href="${escape(entry.docs)}" target="_blank" rel="noopener
     }
     if (!reading) return Promise.resolve(null);
     opener = null;
-    return reader.show(page, anchor, {focus: true});
+    return ready.then(r => r.show(page, anchor, {focus: true}));
   };
   button.addEventListener('click', event => { event.preventDefault(); opened() ? close(true) : open(); });
   panel.querySelector('[data-manuals-close]').addEventListener('click', () => close(true));
@@ -378,10 +379,11 @@ ${entry.docs ? `<p><a href="${escape(entry.docs)}" target="_blank" rel="noopener
   // that the set has opens in the panel.
   async function man(line) {
     if (!set || !/^\s*man(?:\s|$)/.test(String(line))) return null;
-    let result;
-    try { result = manCommand(await set, line); } catch { result = {kind: 'failed'}; }
+    let m, result;
+    try { m = await module; result = m.manCommand(await set, line); }
+    catch { return setOptions.manText?.failed ?? 'The manual pages did not load. Open Manuals at the top of the page.'; }
     if (result.page) open(result.page.id);
-    return manReply(result, setOptions.manText);
+    return m.manReply(result, setOptions.manText);
   }
   return {open, close: () => close(true), refresh: render, man, set, button, panel};
 }

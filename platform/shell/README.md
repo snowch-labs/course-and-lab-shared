@@ -1146,6 +1146,9 @@ const reply = await manuals.man(line);   // null: not `man`, or no set
 if (reply !== null) terminal.print(reply);
 ```
 
+- `manuals.mjs` loads `manual-reader.mjs` only when a course gives a set, so a
+  course without one needs neither the file nor its download. A course with a set
+  serves `manual-reader.mjs` beside `manuals.mjs`.
 - `page` and `anchor` are optional fields of a reference entry and of a call in a
   short reference. An entry whose page is in the set gets a button that opens the
   page in the panel. Its `docs` link stays. An entry whose page is not in the set

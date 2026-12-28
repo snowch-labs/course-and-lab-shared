@@ -172,6 +172,10 @@ test('an entry with a shipped page opens it whole, with its notice, its sections
   await panel.locator('[data-manuals-back]').click();
   assert.ok(await panel.locator('[data-manuals-home]').isVisible());
   assert.equal(await page.evaluate(() => document.activeElement.dataset.readPage), 'ping.8');
+  // The same page opens again.
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => /^ping\(8\)/.test(document.querySelector('#manuals-dialog .manual-title')?.innerText ?? ''));
+  await panel.locator('[data-manuals-back]').click();
 
   // A link to another page of the set opens it here.
   await panel.locator('[data-read-page="ip.8"]').click();

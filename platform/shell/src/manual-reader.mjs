@@ -473,7 +473,12 @@ ${parts.join('')}`;
     show(a.dataset.manualPage ?? null, a.dataset.manualAnchor ?? null, {focus: true, push: true});
   });
 
-  return {show, find, get page() { return shown; }, set: loaded, root, pageHref: (id, anchor) => loaded.then(() => pageHref(id, anchor))};
+  // Empties the view, for a panel that shows something else in its place.
+  function clear() {
+    queue = queue.then(() => { hideResults(); view.innerHTML = ''; shown = null; delete root.dataset.page; });
+    return queue;
+  }
+  return {show, find, clear, get page() { return shown; }, set: loaded, root, pageHref: (id, anchor) => loaded.then(() => pageHref(id, anchor))};
 }
 
 // The reader's own page, such as manuals/?page=ip-route.8#via. A course that

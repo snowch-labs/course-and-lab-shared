@@ -47,7 +47,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "edd0ea59fc048d682bcb792e42882401b31644ddb6306f92c82a3a2eb2a0e97a",
+      "sha256": "a72b802754c9e1de28da420c8dfaafd5b5733392aeae0fbd3ae80ea0e26cfb4b",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -365,7 +365,7 @@
     "src/manual-reader.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "ea8bd7bb556cfe6ac40ccf3df9494f6a7fb881863de40b4f9ceb8ea4e36cb571",
+      "sha256": "11341191d7931c1b8928020cd40de074b60aaeef1283da70793419f1657a9f3c",
       "how": "NEW COMPONENT (not an extraction): the manual reader, generalised from network-lab site/manuals.mjs at ec7d5b8 (the same author's MIT code): whole pages of a course's manual set inline with their notices, section list, find in page, search of every page, links between pages, man NAME helpers."
     },
     "src/manuals.css": {
@@ -377,7 +377,7 @@
     "src/manuals.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "54a11492474ca9ef89da26ff4f4941a58a2361e7151e5a9f1cbe1b8b4af5aea4",
+      "sha256": "6ad606e2fcdcdd5c7c76f19b41018449790eaf5f020e43ae447506bbdda0a3d6",
       "how": "NEW COMPONENT (not an extraction): the optional Manuals header control and nonmodal panel with the reference-entry model and validation."
     },
     "src/media-range.mjs": {
@@ -800,7 +800,7 @@
     "tests/manual-reader-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "0ac49432788d456c8aed59354babe4d5f3a061286572ab7a7b3badf62f741e43",
+      "sha256": "284ea9f348ec046e9d8a0cc1cefa77e7ff591bb62f3bdf68a807a64cc9aa250f",
       "how": "NEW: browser journeys of the manual reader in the Manuals panel and on its own page, offline with course-copy.mjs, at 390 and 1200 px in both themes."
     },
     "tests/manual-reader.test.mjs": {
