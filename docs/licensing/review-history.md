@@ -3118,3 +3118,23 @@ No runtime file, source file, notice or licence changes.
   and its programs are the pinned ones. This is technical evidence, not a legal
   opinion.
 - **Pending:** the owner's decision, by the merge.
+
+## 2026-12-28 · The shell's manual reader, and its test fixture
+
+- **What:** `platform/shell/src/manual-reader.mjs`, a reader that shows a course's
+  manual set inside the Manuals panel, generalised from Network Lab's own. It changes
+  no release, notice or source file of a published version, and no course.
+- **Fixture:** `platform/shell/tests/fixtures/manual-set/` copies three of Network
+  Lab's reviewed pages (ip(8), ip-route(8): GPL-2.0-only; ping(8): BSD-3-Clause)
+  unchanged from network-lab `ec7d5b8`, with their licence texts, Debian copyright
+  files and unmodified sources, and lists them in its `NOTICE.md`. The shell's
+  `licenses/NOTICES.md` names them. The other fixture pages are our own, MIT.
+- **Reader and the checklist:** the reader shows a page only with its notice at the
+  end, and changes no text (see "Reference material shipped with a course" in the
+  [licensing checklist](../licensing-checklist.md#reference-material-shipped-with-a-course)).
+  Its browser test checks both on the fixture.
+- **Hosting:** none. The fixture is a test input in this public repository, served
+  only by the tests on localhost.
+- **Checked:** the copied files are byte-identical to network-lab `ec7d5b8` (the
+  manifest records their SHA-256). This is technical evidence, not a legal opinion.
+- **Pending:** the owner's decision, by the merge.

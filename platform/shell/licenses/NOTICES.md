@@ -30,6 +30,27 @@ this component. The new modules in `src/` and the preset carry the same
 copyright line as the extracted code; the demo, the manifest script and some
 tests carry none. The repository's MIT licence covers these additions.
 
+## The manual reader
+
+`src/manual-reader.mjs` and `src/manual-reader.css` are generalised from Network
+Lab's `site/manuals.mjs` and `site/network-lab.css` at network-lab `ec7d5b8`,
+the same author's code under the MIT licence. The repository's MIT licence covers
+them.
+
+## Test fixture: a manual set
+
+`tests/fixtures/manual-set/` is a small manual set for the reader's tests. Three of
+its pages, `ip.8.html`, `ip-route.8.html` and `ping.8.html`, are copied unchanged
+from Network Lab's `manuals/` at `ec7d5b8`, with their licence texts
+(`licences/GPL-2.0.txt`, `licences/iputils-LICENSE.BSD3.txt`), the Debian copyright
+files of their packages (`licences/debian/`) and their unmodified sources
+(`source/`). They are third-party text under their own licences: GPL-2.0-only for
+the iproute2 pages, BSD-3-Clause for ping(8). Each page ends with its notice, kept
+whole, and the fixture's `NOTICE.md` lists each page with its licence and source.
+Their entries in `index.json` and `search.json` are network-lab's, unchanged. The
+other pages (`demo-guide.html`, `src-count.c.html`, `lost.1.html`) were written for
+the tests and are under the repository's MIT licence.
+
 ## Material Symbols
 
 `src/header-controls.mjs` embeds the path data of official Material Symbols

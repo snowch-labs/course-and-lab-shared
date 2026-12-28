@@ -47,7 +47,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "b8c0d5cb1b16ef4d18891bdaf2e5c1bbb01820dfff0bb14c419e87d9e2e281a7",
+      "sha256": "edd0ea59fc048d682bcb792e42882401b31644ddb6306f92c82a3a2eb2a0e97a",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -149,7 +149,7 @@
     "licenses/NOTICES.md": {
       "kind": "new",
       "source": null,
-      "sha256": "d137253a5a4b44d673126040545556b0c43b39b45d4c47685fb8c98aaaab7d23",
+      "sha256": "330b5b7530e9c480fdccc79c5bc80572db308f77eb856de6429c27ae3cd57e7b",
       "how": "Copyright and licence situation of the component and its icons."
     },
     "package.json": {
@@ -806,7 +806,7 @@
     "tests/manual-reader.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "c5841359c7265826f3ea01731a52582e33339f1f6cd86331786732e18e3d10b8",
+      "sha256": "fee1b68dcb98df16b83a7a3f6a103596927b1b6b035a2540bca502b3f6db3eab",
       "how": "NEW: unit tests of manual-reader.mjs: the set, man NAME, near names and replies."
     },
     "tests/manuals.test.mjs": {

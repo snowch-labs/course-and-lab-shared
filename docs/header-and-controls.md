@@ -526,6 +526,39 @@ lspci --help
   is a lab implementation without an explicit list of unimplemented options.
   A course's reference map is checked when the configuration is defined.
 
+### Pages the course ships
+
+A course that ships other people's reference material with its pages, a manual
+set as in the [licensing checklist](licensing-checklist.md#reference-material-shipped-with-a-course),
+shows it in the Manuals panel with the shared manual reader. Network Lab had the
+first reader of its own; the owner approved moving it into the shell on 2026-12-28.
+The code is `manual-reader.mjs` (see the [shell README](../platform/shell/README.md#a-manual-set)).
+
+- **An entry opens its page.** An entry or a call that names a shipped page gets a
+  button, such as "Read ip(8) here", which shows the page in the panel. Its link to
+  the official documentation stays. An entry without a shipped page, such as one
+  for a vendor's manual, works as before, and a course without a manual set sees
+  no change.
+- **The whole page, with its notice.** The reader shows a page as the set has it
+  and changes none of its text. The page ends with its licence notice. A page whose
+  notice is missing, or does not end it, is not shown.
+- **Around the page:** its title and where it comes from, a list of its sections,
+  Find in this page with Next and Previous, a search of every page of the set, and
+  a list of all pages. A link to another page of the set opens that page in the
+  panel. A link to an option scrolls to it and marks it. A source file has its
+  lines numbered, and its functions are in the list of sections.
+- **Back to the list** shows the lesson's entries again, with the focus on the
+  button that opened the page. Close and Escape close the panel as before.
+- **In the terminal.** Where the guest has no `man`, `man NAME` typed in the
+  course's terminal opens the page in the panel, and the terminal says so. A name
+  that is not a page gets the pages with a similar name. The command never reaches
+  the guest.
+- **Offline.** The set is part of the course's own files. The course's offline
+  copy saves it, and keeps the pages that a learner reads. The reader has no cache
+  of its own.
+- **Phones:** the panel is as wide as the screen. An example or a table that is
+  wider scrolls inside its own box, which can take the focus.
+
 ## Calculator
 
 **Calculator** is an optional header control for a course that works with bits,
@@ -552,7 +585,7 @@ their place.
 | Form | Kind | Opens with focus on | Escape | Focus after closing |
 | --- | --- | --- | --- | --- |
 | Runner panel | Nonmodal popover | Close | Closes | The opening control |
-| Manuals panel | Nonmodal popover | Close | Closes | The Manuals control |
+| Manuals panel | Nonmodal popover | Close, or a page's title or option when it opens at a page | Closes | The Manuals control, or the terminal that opened it |
 | Calculator | Modal below 48rem, nonmodal from there | The number | Closes | The Calculator control |
 | First-start introduction | Native modal | Heading | Acknowledges and closes | The control that started the environment |
 | Recovery dialog | Native modal alert | Heading | Stays on the lesson | The control that started the run |
@@ -603,6 +636,11 @@ their place.
   interrupted download, a newer release, a restart and a removal.
 - Manuals: absent without references; content changes with the lesson; the
   terminal receives the exact command; copyable text without a terminal.
+  With a manual set: an entry opens its page whole, with its notice at the end;
+  a page without its notice is refused; Back, find in the page, the search of
+  every page and links between pages work by keyboard; `man NAME` opens the page;
+  390 and 1200 px in both themes; a page opens without a connection from the
+  course's offline copy.
 - Calculator: a sum by keyboard alone and by touch; every answer at each size;
   the lesson still works beside the calculator from 48rem; the number is still
   there after closing; nothing in the lesson changes.

@@ -51,3 +51,13 @@ test('the terminal says where the page opened, or what there is instead', () => 
   assert.match(manReply({kind: 'failed'}), /did not load/);
   assert.equal(manReply(manCommand(set, 'man ping'), {page: page => `Opened ${page.id}.`}), 'Opened ping.8.', 'a course can give its own words');
 });
+
+test('the list of a course\'s files takes the folder names of a manual set\'s sources, and still no path out', async () => {
+  const {listCourseFiles, readCourseFiles} = await import('../src/course-files.mjs');
+  const list = await listCourseFiles({'index.html': Buffer.from('x'), 'manuals/source/iputils-20221126-1+deb12u1/installed/ping.8': Buffer.from('y'),
+    'runtime.json': Buffer.from(JSON.stringify({runtimes: [{tag: 'runtime-v1', runtime_url: 'https://example.org/runtime/v1/'}]}))});
+  assert.ok(list.files.some(file => file.path.includes('+deb12u1')));
+  for (const path of ['../x', './x', '.hidden/x', 'a/../x', 'a//x', '/x']) {
+    assert.throws(() => readCourseFiles({...list, files: [...list.files, {path, bytes: 0, sha256: list.files[0].sha256}]}), /course-files\.json/, path);
+  }
+});

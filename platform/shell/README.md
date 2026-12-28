@@ -40,6 +40,7 @@ Designs:
 | `src/course-files.mjs`, `src/course-copy.mjs`, `src/course-worker.js` | **New.** The list, the saved copy and the service worker of [a course of small pages](#save-a-course-of-small-pages) |
 | `src/release-contract.mjs`, `src/release-metadata.mjs`, `src/media-range.mjs` | Shared by page, worker and build |
 | `src/manuals.mjs`, `src/manuals.css` | **New.** The Manuals control |
+| `src/manual-reader.mjs`, `src/manual-reader.css` | **New.** [The manual reader](#a-manual-set): whole pages of a course's manual set, in the Manuals panel or on a page of its own |
 | `src/lesson-start.mjs` | **New.** Folds the text above the steps into one line in the step with a program of its own |
 | `src/course-parts.css` | **New.** The parts that every course has: colours, type, page frame, home page, chapter page and the four lesson steps |
 | `src/*.css` | Styles for the above. The colour names come from `course-parts.css`, or from the course until it uses that file |
@@ -146,7 +147,7 @@ is in the preset.
 | `appStatus` | `mountAppStatus` | `baseMeta`, `releaseMeta`, `downloadParam`, `header`, `text` |
 | `restart` | `createRestartParticipant` | `stripParams`, `snapshot` (`lock`, `details`, `controls`, `restoreSkip`), `text` |
 | `offline` | `buildOffline` | `entryModule`, `insertBefore`, `baseMeta`, `releaseMeta`, `releaseParam`, `downloadParam`, `recoveryPage` (`lang`, `themeKey`, `subtitle`), `text` |
-| `manuals` | `mountManuals` | `references` (map or function), `runInTerminal`, `getRoute`, `headerTargets`, `text` |
+| `manuals` | `mountManuals` | `references` (map or function) or `reference`, `set`, `runInTerminal`, `getRoute`, `headerTargets`, `text` |
 
 A course wires them up at load:
 
@@ -1115,6 +1116,66 @@ mountManuals({appId, reference: {
   The panel stays in view, also when the header is not.
 - When nothing is found, the panel links to the official manuals.
 
+### A manual set
+
+A course that ships manual pages, chapters of a project's manual or source files
+gives the Manuals panel its manual set. The set is the folder that
+`platform/manuals` builds (`index.json`, `search.json`, `pages/`, `licences/`,
+`source/`, `NOTICE.md`), with the format in that folder's README. The design is in
+[Header and controls](../../docs/header-and-controls.md#pages-the-course-ships).
+
+```html
+<link rel="stylesheet" href="shell/manual-reader.css">
+```
+
+```js
+import {mountManuals} from './shell/manuals.mjs';
+
+const manuals = mountManuals({appId, references: {
+  'lesson-2-1': [{tool: 'ip', version: 'iproute2 6.1.0-3', command: 'man ip-address',
+    docs: 'https://manpages.debian.org/bookworm/iproute2/ip-address.8.en.html',
+    page: 'ip-address.8', anchor: 'delete'}],              // a page of the set, and a part of it
+}, set: {
+  url: new URL('manuals/', import.meta.url),               // the set's folder
+  pageUrl: new URL('manuals/', import.meta.url),           // optional: the reader's own page
+  keepAll: false,                                          // optional, see Offline below
+}, runInTerminal: command => terminal.run(command)});
+
+// In the terminal, before a line goes to the guest:
+const reply = await manuals.man(line);   // null: not `man`, or no set
+if (reply !== null) terminal.print(reply);
+```
+
+- `page` and `anchor` are optional fields of a reference entry and of a call in a
+  short reference. An entry whose page is in the set gets a button that opens the
+  page in the panel. Its `docs` link stays. An entry whose page is not in the set
+  shows no button.
+- `set` is the set's address, or `{url, pageUrl, keepAll, notices, groups, text,
+  manText}`. `notices` is the list of pages and licences (`'NOTICE.md'`), `groups`
+  the headings of the list of all pages, `text` and `manText` the words of the
+  reader and of the terminal's replies. A set alone, without references, gives a
+  panel with the search and the list of all pages.
+- `man(line)` opens the page that a `man` command names and returns what the
+  terminal prints. The same helpers are exported by `manual-reader.mjs` for a course
+  that wires its terminal itself: `loadManualSet(url)`, `findPage(set, name,
+  section)`, `nearPages(set, name)`, `manCommand(set, line)` and `manReply(result)`.
+- The reader's own page:
+  `mountManualPage(element, {set: './'})` on a page such as `manuals/index.html`,
+  which shows `?page=ID#ANCHOR`. Links in the panel then lead there. Without
+  `pageUrl` they lead to the page's fragment.
+- Every page needs its notice, an element with the id `licence-notice` that ends
+  the page. The reader does not show a page without one. It changes no text of a
+  page: only link addresses, and the marks of Find in this page, which go again.
+- A page's kind is `man` (the default), `document` or `source`. The title comes
+  from the entry. The list of sections comes from the page's headings, with a
+  source file's functions. A source file has its lines numbered by the style.
+- Offline: the set is part of the course's files, so it goes in
+  `course-files.json` (or the release) like any other file, and the course's copy
+  saves it. Without a saved copy, the course's worker keeps each page that a
+  learner reads. `keepAll: true` also reads every page of the set once when the
+  reader first shows a page, so the worker keeps the whole set. That fetches the
+  whole set without a question, so it is off by default.
+
 Verification list for Manuals (all automated, see below): absent without
 references; book icon, label, accessible name and header order; keyboard open
 with Enter, Escape and Close return focus to the control; nonmodal; lab marker
@@ -1124,7 +1185,16 @@ state; an open panel closes on a route change; copyable text and clipboard
 without a terminal; 360 px and desktop in light and dark themes with the panel
 inside the viewport and 44 px targets; the short reference with the calls of the
 lesson, all calls, an example, the search and its empty result, inside windows
-from 256 to 780 px high, and the focus in view going backwards.
+from 256 to 780 px high, and the focus in view going backwards. With a manual set
+(`tests/manual-reader-browser.test.mjs`): an entry opens its page with the text
+unchanged and the notice at its end; a page without its notice is refused; the
+list of sections, Find in this page, Back with the focus, links between pages,
+links to an option, the search of every page and the list of all pages; a document
+and a source file; `man NAME` in a terminal, and Escape back to it; a course
+without a set, and a set alone; 390 and 1200 px in both themes with the panel in
+the viewport, no sideways scrolling and 44 px controls; and without a connection,
+pages kept from a visit, the whole set with `keepAll`, and the reader's own page
+from a saved copy.
 
 ## Calculator (new)
 

@@ -86,4 +86,12 @@ Different kinds of reference carry different terms:
 | Vendor manuals, such as NVIDIA's | Usually no redistribution | Link to them only, and write any summary in the course's own words |
 
 A shared manual reader, if one is built, must keep these rules for every course
-that uses it.
+that uses it. The shell's reader (`manual-reader.mjs` in
+[platform/shell](../platform/shell/README.md#a-manual-set)) keeps them in these ways.
+It shows each page as the set has it and changes none of its text: it changes only
+link addresses, and the marks of Find in this page go again before the next search.
+It refuses a page whose notice is missing or does not end the page. It shows the
+notice where the page has it, at the end, with its links to the licence text and the
+unmodified source, and it says above each page that they are there. Its list of all
+pages links to the set's `NOTICE.md`. The rest stays with the course's build and its
+check (`platform/manuals`).
