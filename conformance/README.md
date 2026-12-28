@@ -40,7 +40,7 @@ Each rule has:
 | `quote` | A fragment of the rule's own words, at least 20 characters, as it appears in that section. Line breaks and repeated spaces are ignored |
 | `text` | A short statement of the rule |
 | `applies_when` | Conditions that must all hold for the rule to apply. An empty list means every course |
-| `check` | `automated`, `browser` or `human` |
+| `check` | `automated`, `browser` or `human`. A rule is `automated` only when, for every course its `applies_when` selects, a check runs in CI that the course cannot skip and that fails when the rule is broken. Otherwise it is `human` or `browser`, and in the licensing documents its `reason` names the gap and the issue that closes it, or why a machine cannot check it |
 | `script` | For `automated` only: the script in this repository that checks it, or `course` when the course's own build must check it |
 | `reason` | For `human` and `browser`: why a machine cannot check the rule, and the human step that covers it, in at least six words. Required in the licensing documents (LC-12) |
 | `test` | For `automated`: the test that proves the check, as `path::Class.test_name`. Required in the licensing documents, whose automated rules also name a script in this repository that names the rule's id |

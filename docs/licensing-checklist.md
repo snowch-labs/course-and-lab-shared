@@ -6,11 +6,14 @@ For a missing source, suspected violation or failed check, follow the
 **Every licensing rule has a check, or says why it needs a person.** Each rule
 of this checklist, of the [compliance and remediation policy](licence-compliance-and-remediation.md)
 and of [Offering corresponding source](licensing/source-distribution.md) has an
-entry in [conformance/rules.json](../conformance/rules.json). An automated rule
-names the script that enforces it and a test that proves it. Any other rule says
-why a machine cannot check it, such as a judgement on whether a licence is
-unclear, and names the human step that covers it. `conformance/check.py` fails on
-a rule with neither, and on a rule of this checklist that has no entry.
+entry in [conformance/rules.json](../conformance/rules.json). A rule is automated
+only when, for every course its `applies_when` selects, a check runs in CI that
+the course cannot skip and that fails when the rule is broken. Such a rule names
+the script of that check and a test that proves it. Any other rule is checked by
+a person, with a reason: the gap and the issue that closes it, or, where a
+machine cannot check it, such as a judgement on whether a licence is unclear,
+why not and the human step that covers it. `conformance/check.py` fails on a
+rule with neither, and on a rule of this checklist that has no entry.
 
 - Inspect names and intended sources first. Exclude secrets, private history,
   generated binaries and unverified CUDA interfaces. Resolve unknown rights

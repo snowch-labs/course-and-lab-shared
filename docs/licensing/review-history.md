@@ -3241,18 +3241,23 @@ No runtime file, source file, notice or licence changes.
   in shared ("Save to shared"). It is rule LC-12, at the top of the checklist:
   every licensing rule has a check, or says why it needs a person. Each rule of the
   checklist, the compliance and remediation policy and Offering corresponding source
-  has an entry in `conformance/rules.json`. An automated one names the script that
-  enforces it (which names the rule) and a test that proves it; any other one gives
-  a reason, of a few words at least, and the human step that covers it.
+  has an entry in `conformance/rules.json`. A rule is automated only when, for every
+  course its `applies_when` selects, a check runs in CI that the course cannot skip
+  and that fails when the rule is broken; it names that script (which names the rule)
+  and a test that proves it. Any other one gives a reason, of a few words at least:
+  the gap and the issue that closes it, or the human step that covers it.
   `conformance/check.py` fails on a rule with neither, on a list item, table row or
   bold paragraph of the checklist with no rule, and on a licensing rule moved to
   another document without its reason. LC-15 to LC-23 give the checklist's other
   items their own ids. LC-1 to LC-4, LC-9, LC-15 to LC-18 and LC-20 to LC-23 are
   judgements or checks on a live host, each with its reason (the weekly host check
   is [#130](https://github.com/snowch-labs/course-and-lab-shared/issues/130)).
-  LC-5 to LC-8, LC-10 and LC-19 are enforced by the manual-set check for a set built
-  with the shared tool; they stay checked by a person until every course uses it
-  ([#123](https://github.com/snowch-labs/course-and-lab-shared/issues/123)).
+  LC-5 to LC-8, LC-10, LC-11, LC-13 and LC-19 are enforced by the manual-set check
+  for a set built with the shared tool; they stay checked by a person until every
+  course uses it ([#123](https://github.com/snowch-labs/course-and-lab-shared/issues/123)).
+  Network Lab's own pipeline has no GFDL check: it knows a fixed list of seven
+  licences, none of them the GFDL, so a page labelled GFDL stops its build, but a
+  mislabelled one would not. It ships no GFDL page.
 - **Python's documentation:** on rule LC-13 the owner wrote the same day "1 seems
   like a no brainer?". The lead agent took that as approval and reported so to the
   owner. The rule: a page from Python's documentation shows CPython's whole
