@@ -88,6 +88,10 @@ these rules do not apply to it.
   that has no approval, and its check fails on a built set with such a page.
 - **Check it on every build.** A course check fails when a page lacks its notice,
   its licence text, its committed source or its line in the list.
+- **Build it with the shared tool.** A course that ships reference material
+  builds its set with shared's [manual-set tool](../platform/manuals/README.md)
+  and runs the tool's check in CI, so that every rule here is checked the same
+  way in every course.
 
 Different kinds of reference carry different terms:
 

@@ -3244,6 +3244,19 @@ No runtime file, source file, notice or licence changes.
   no copyright line (new test `test_psf_without_copyright_line`). It does not yet
   check that the file is CPython's `LICENSE`
   ([#128](https://github.com/snowch-labs/course-and-lab-shared/issues/128)).
+- **One build tool:** the owner approved rule LC-14 the same day ("let's do things
+  properly even if that means correcting technical debt (or having a ticket to do
+  so)"): a course that ships reference material builds it with `platform/manuals`
+  and runs its check in CI. A person checks it for now, because the conformance
+  validator cannot see a course's workflows
+  ([#124](https://github.com/snowch-labs/course-and-lab-shared/issues/124)).
+  Network Lab still uses its own copy of the pipeline and answers "partly" until
+  it moves ([network-lab#54](https://github.com/snowch-labs/network-lab/issues/54)).
+  The debt the reviews of #119 left is in
+  [#125](https://github.com/snowch-labs/course-and-lab-shared/issues/125) (N3),
+  [#126](https://github.com/snowch-labs/course-and-lab-shared/issues/126) (N5) and
+  [#127](https://github.com/snowch-labs/course-and-lab-shared/issues/127) (docstring
+  lines).
 - **How it is enforced:** the approval is recorded for each page in the course's
   `pages.json`, as `licence.gfdl_approved`. Without it, `platform/manuals/render.py`
   stops on a page under `GFDL-*` or whose source names the licence, and

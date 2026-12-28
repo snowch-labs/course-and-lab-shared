@@ -178,8 +178,9 @@ guidance at the time. Changes from the audit:
 - LC-11 to LC-13 record the owner's decisions of 2026-12-28: GFDL material
   ships only with the owner's recorded approval, licence compliance is
   enforced by automation, and a page of Python's documentation shows
-  CPython's licence and the PSF copyright line. LC-1 to LC-10 now give their
-  reasons.
+  CPython's licence and the PSF copyright line. LC-14 records the owner's
+  rule of the same day that a course builds its manual set with the shared
+  tool. LC-1 to LC-10 now give their reasons.
 
 ## What the check does
 
