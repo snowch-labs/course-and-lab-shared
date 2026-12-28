@@ -1,0 +1,19 @@
+[[registers]]
+== {product} Registers
+
+The register file follows the design of earlier machines cite:[snow-2026] and
+is described in full elsewhere cite:[fixture-group-2025a, fixture-group-2025b(ch. 2)].
+As citenp:[lee-crossref] show, a small register file is enough.
+
+[[add-format]]
+.The ADD instruction
+include::images/add.edn[]
+
+.The register file
+[bytefield]
+----
+(def boxes-per-row 8)
+(draw-column-headers)
+(draw-box "r0" {:span 4})
+(draw-box "r1" {:span 4})
+----

@@ -1,0 +1,45 @@
+% Test bibliography for the fixture book (written for these tests).
+@string{fpress = "Fixture Press"}
+
+@book{snow-2026,
+  author = {Christopher Snow},
+  title = {The {Fixture} Machine---Its Registers},
+  publisher = fpress # ", Second Office",
+  year = 2026,
+  month = dec
+}
+
+@techreport{fixture-group-2025a,
+  author = {{Fixture Working Group}},
+  title = {Register Files, Part A},
+  institution = {Fixture Institute},
+  number = {FI--1},
+  year = {2025}
+}
+
+@techreport{fixture-group-2025b,
+  author = {{Fixture Working Group}},
+  title = {Register Files, Part B},
+  institution = {Fixture Institute},
+  year = {2025},
+  url = {https://example.org/fixture/b}
+}
+
+@proceedings{fixture-proc,
+  title = {Proceedings of the Fixture Workshop},
+  booktitle = {Proceedings of the Fixture Workshop},
+  publisher = {Fixture Press},
+  year = {2024}
+}
+
+@inproceedings{lee-crossref,
+  author = {Lee, Ana and M{\"u}ller, J{\o}rn and Ng, Kim},
+  title = {Small Register Files},
+  pages = {1--10},
+  crossref = {fixture-proc}
+}
+
+@misc{not-cited,
+  title = {A work this page does not cite},
+  year = {2020}
+}

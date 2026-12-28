@@ -76,10 +76,11 @@ One pin per line, four fields, `#` for comments:
 | --- | --- | --- |
 | `bin <package> <version> <sha256>` | A Debian binary package and the SHA-256 of its `.deb` | The download's SHA-256 |
 | `src <package> <version> <sha256>` | A Debian source package and the SHA-256 of its `.dsc` | The `.dsc`; apt checks the rest against the signed index, and a package kept in the cache (`partial_sources`) is checked against its `.dsc` on every build |
-| `tool <package> <version> <sha256>` | A converter installed in the container: `ruby-asciidoctor` (required for AsciiDoc), `mandoc`, `python3-docutils`. `UPDATE_LOCK=1` pins each one the set uses; a build without a tool line uses the archive's current version and says so | Installed at exactly that version; the `.deb`'s SHA-256. Asciidoctor's own version must match |
+| `tool <package> <version> <sha256>` | A converter installed in the container: `ruby-asciidoctor` (required for AsciiDoc), `mandoc`, `python3-docutils`, `nodejs` (required for diagrams). `UPDATE_LOCK=1` pins each one the set uses; a build without a tool line uses the archive's current version and says so | Installed at exactly that version; the `.deb`'s SHA-256. Asciidoctor's own version must match |
 | `git <name> <commit> <url>` | A Git repository at a full 40-character commit | The fetched commit id |
 | `pip <build>/<package> <version> <sha256>` | One wheel of a Sphinx build's environment (`<build>` is its name in `sphinx_builds`; `_uv` is the uv that installs a pinned Python) | pip installs exactly these files, `--no-deps --require-hashes`; Sphinx's own version must match |
 | `file <name>/<path> <commit> <sha256>` | One file used from that repository | Its SHA-256 at that commit |
+| `npm <package> <version> <sha256>` | One npm package of a [diagram tool](#diagrams-and-citations): its tarball's SHA-256. They must be the tool's own pins, which `UPDATE_LOCK=1` writes | The download's SHA-256; unpacked without npm, so no install script runs. The unpacked package's version and the licence its `package.json` states must be the tool's |
 
 `UPDATE_LOCK=1` rewrites `bin`, `src` and `tool` lines to the archive's current
 versions, `pip` lines from each Sphinx build's `packages` (with everything they
@@ -183,13 +184,50 @@ own directory, as they do when the main file includes it, or from `base_dir`.
 Images resolve from `images_base` (default: the chapter's directory) and are shown
 from the committed copy in `source/`. Every file the chapter includes, and every
 image it shows, is a used file: pin it with a `file` line (`UPDATE_LOCK=1` finds
-them). Asciidoctor runs without the project's extensions, so diagrams, formulas
-and citations show as their source text, and the page's rendering notes say so.
+them). Asciidoctor runs without the project's extensions. Register and bytefield
+diagrams and citations can be drawn and formatted by this tool (see
+[Diagrams and citations](#diagrams-and-citations)); formulas, and the diagrams of
+other tools, show as their source text, and the page's rendering notes say so.
 A cross-reference to a part of the work that is not in the set becomes plain text.
 A `document` from a Debian source package has `source`, `binary` and `path` in
 place of `repository` and `path`, and `"format": "rst"`. docutils converts it with file
 insertion and raw content turned off (`.. include::` and `.. raw::` stop the build), and
 any message docutils reports stops the build too, so none goes into the page.
+
+### Diagrams and citations
+
+A `document` in AsciiDoc may add:
+
+| Field | Meaning |
+| --- | --- |
+| `draw` | `["wavedrom", "bytefield"]`: the page's blocks of those tools (`[wavedrom, , svg]` register diagrams, `[bytefield]`) are drawn at build time as inline SVG. A tool named here with no block in the page stops the build |
+| `bibliography` | A BibTeX file in the repository, such as `src/resources/riscv-spec.bib`: `cite:[key]`, `cite:[a, b]`, `cite:[key(p. 4)]` and `citenp:[key]` become author-year citations linked to a list of the works the page cites, written where the page has `bibliography::[]`, or else at its end under the heading "Bibliography". The file is pinned and committed with the page's source |
+
+The tools (in `render.py`'s `RENDERERS`) are npm packages that `draw.js` runs with
+Node, in the render container with no network:
+
+| Tool | Draws | Packages, as pinned | Licences |
+| --- | --- | --- | --- |
+| WaveDrom 3.11.1 | Register diagrams only (`{reg: [...]}`); a timing diagram stops the build | wavedrom 3.11.1, bit-field 1.12.0, onml 2.5.0, json5 2.2.3, tspan 0.4.0, logidrom 1.3.0, estraverse 5.3.0, sax 1.8.1 | MIT; estraverse BSD-2-Clause; sax BlueOak-1.0.0 |
+| bytefield-svg 1.12.0 | bytefield diagrams | bytefield-svg 1.12.0 (its two dependencies are for its command line, which is not used) | EPL-2.0, with bundled EPL-1.0 code; run at build time only, as the owner approved on 2026-12-28 |
+
+Nothing of a tool is in the set. `draw.js` parses the tool's SVG and writes it again
+with only drawing elements (`svg`, `g`, `line`, `rect`, `path`, `polyline`, `polygon`,
+`circle`, `ellipse`, `text`, `tspan`) and presentation attributes. A `style` attribute
+(bit-field writes one for a field's fill) becomes the same attributes, and anything else
+stops the build: a style sheet, script, link, comment, `title`, `desc` or class name of
+the tool's never reaches the page. The diagram's title becomes its caption, "Figure N.",
+numbered as Asciidoctor numbers images. Each page's notes name the tool, its version and
+licence, and `LICENCES.md` and `NOTICE.md` list every tool with its packages.
+
+Citations are formatted by `bib.rb`, this tool's own BibTeX reader, not by
+asciidoctor-bibtex (the owner's decision of 2026-12-28): no third-party code runs to
+format them. It reads `@string`, `#`, `crossref` and the usual LaTeX accents and
+escapes; a LaTeX command it does not know, or a key the file does not have, stops the
+build. An entry shows its authors as written, the date, title, where it appeared,
+publisher, note, DOI and URL. Two entries with the same author-year label get a, b, ...
+in the order of their titles. The notes say the citations were formatted by this tool
+from the committed file.
 
 ### Sphinx
 
@@ -409,6 +447,18 @@ page's notes. An element that can hold text (`iframe`, `object`, `noscript`,
 `template` and the like) stops the build: leave that page out. An SVG that AsciiDoc
 puts inline (`opts=inline`) is pinned and committed like an included file.
 
+A drawn diagram is
+
+```html
+<div id="…" class="imageblock diagram" data-drawn="wavedrom">
+<div class="content"><svg xmlns="http://www.w3.org/2000/svg" …>…</svg></div>
+<div class="title">Figure 1. …</div>
+</div>
+```
+
+and its index entry has `renderers`: `[{"tool", "name", "version", "licence", "drew"}]`.
+A page with citations has `bibliography`, the committed BibTeX file.
+
 The notice block always ends the article. It holds the copyright and authors, the
 licence linked to its text, the package or repository and exact version, links to
 the unmodified source and to the same file online, and a dated note:
@@ -471,6 +521,12 @@ headings `[[label, id]]`, options and terms (and a `source` page's functions)
   committed under `source/` matches the SHA-256 in `packages.lock` (LC-6, LC-7).
 - Links and anchors resolve, ids are unique, sizes are under the limits, and
   pages marked as in the guest match the guest's package versions.
+- Every drawn diagram is from a tool the page's entry and `draw` name, as many as the
+  entry says, and each tool is listed with its version and licence in `LICENCES.md` and
+  `NOTICE.md`. A diagram holds only the drawing elements and attributes above, no
+  comment, and no text but numbers and text found in the page's committed source files;
+  no word that names a tool, its makers or a licence. `pages/` holds only the pages, so
+  no tool's style sheet, font or script ships.
 
 `render.py` stops the build when the licence evidence is not found (LC-4), when
 a licence is not known (LC-9), or when adding ids and links changes the visible
@@ -500,6 +556,8 @@ scrap, and that nothing else in `search.json` differs.
 | `render.py` | Converts the pages and writes the set |
 | `check.py` | Checks a built or committed set |
 | `adoc.rb` | Runs Asciidoctor for `render.py` and lists the files a chapter includes |
+| `draw.js` | Draws one diagram with a pinned tool, as static SVG with only drawing in it |
+| `bib.rb` | Reads a BibTeX file and writes a page's citations and its list of works cited |
 | `sphinx_build.py` | Runs Sphinx for `render.py`, in the build's environment: titles for references outside the set, and the files each page was made from |
 | `licence-texts/` | Licence texts the tool ships: CC BY 4.0 and CC BY-SA 4.0 |
 | `tests/` | Unit tests with small fixtures, and the Network Lab rebuild |

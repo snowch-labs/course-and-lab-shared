@@ -6,8 +6,16 @@
 # Includes resolve from base_dir (the file's own directory unless the page says otherwise), as
 # they do when the chapter is included from the manual's main file. Every include must stay
 # inside the repository; no URI is read; no extension of the project is run.
+#
+# Optional, as pages.json asks:
+#   "draw": {"node", "script", "modules", "tools": ["wavedrom", "bytefield"]}: diagram blocks of
+#     those tools are drawn as inline SVG by draw.js (the output adds "drawn": {tool: count})
+#   "bibliography": a BibTeX file in the repository: cite:[] and bibliography::[] are written by
+#     bib.rb from it (the output adds "cited": count and "cited_keys")
 require 'json'
+require 'open3'
 require 'asciidoctor'
+require 'asciidoctor/extensions'
 
 $includes = []
 
@@ -47,6 +55,49 @@ end
 args = JSON.parse($stdin.read)
 $root = File.realpath args['root']
 raise %(file outside the repository: #{args['file']}) unless manuals_real(args['file']).start_with?($root + '/')
+
+# Diagrams: each block of a tool the page names is drawn at build time by draw.js, as static
+# SVG, in place of the block. Its title becomes a figure caption, numbered as Asciidoctor numbers
+# images, so the text is what the diagram extension upstream uses would show.
+$drawn = Hash.new 0
+if (draw = args['draw'])
+  draw['tools'].each do |tool|
+    Asciidoctor::Extensions.register do
+      block tool.to_sym do
+        on_contexts :listing, :literal
+        process do |parent, reader, attrs|
+          source = reader.read
+          svg, err, status = Open3.capture3({ 'NODE_PATH' => draw['modules'] }, draw['node'], draw['script'], draw['modules'], tool,
+                                             stdin_data: source)
+          raise %(#{tool} diagram could not be drawn: #{err.strip}) unless status.success?
+          $drawn[tool] += 1
+          doc = parent.document
+          caption = ''
+          if (title = attrs['title'])
+            if (label = doc.attributes['figure-caption'])
+              caption = %(#{label} #{doc.counter 'figure-number'}. )
+            end
+            title = %(\n<div class="title">#{caption}#{parent.apply_title_subs title}</div>)
+          end
+          id = attrs['id'] ? %( id="#{attrs['id']}") : ''
+          html = %(<div#{id} class="imageblock diagram" data-drawn="#{tool}">\n<div class="content">#{svg}</div>#{title}\n</div>)
+          create_pass_block parent, html, {}, subs: nil
+        end
+      end
+    end
+  end
+end
+
+if args['bibliography']
+  bib = manuals_real args['bibliography']
+  unless bib.start_with?($root + '/')
+    warn %(file outside the repository: #{args['bibliography']})
+    exit 1
+  end
+  require_relative 'bib'
+  ManualsBib.register bib
+  $includes << bib
+end
 logger = Asciidoctor::MemoryLogger.new
 Asciidoctor::LoggerManager.logger = logger
 attrs = args['attributes'].merge(
@@ -57,7 +108,12 @@ begin
   doc = Asciidoctor.load_file args['file'], safe: :unsafe, base_dir: args['base_dir'], standalone: false,
     attributes: attrs
   html = doc.convert
+  html = ManualsBib.finish html if args['bibliography']
 rescue RuntimeError => e
+  if (m = e.message[/(?:\w+ diagram could not be drawn|bibliography): .*/m])
+    warn m
+    exit 1
+  end
   m = e.message[/(?:include|file) outside the repository: .*/]
   raise unless m
   warn m
@@ -71,4 +127,7 @@ warnings = logger.messages.map do |m|
   %(#{m[:severity]}: #{loc}#{text}).gsub(base + '/', '')
 end
 includes = $includes.map { |p| p.delete_prefix(base + '/') }.uniq
-puts JSON.generate({ 'html' => html, 'warnings' => warnings, 'includes' => includes, 'version' => Asciidoctor::VERSION })
+out = { 'html' => html, 'warnings' => warnings, 'includes' => includes, 'version' => Asciidoctor::VERSION }
+out['drawn'] = $drawn if args['draw']
+out.update ManualsBib.counts if args['bibliography']
+puts JSON.generate(out)
