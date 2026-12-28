@@ -109,13 +109,16 @@ export class CodeRunner extends EventTarget {
       this.followUp=id!==(this.pending?this.pending.lesson:this.job?.lesson);
     }else this.#prepare(true);
   }
-  start() { this.#prepare(false); }
-  #prepare(background) {
+  // quiet: the course starts the environment by itself while the learner reads
+  // ("Start while the learner reads"). The first-start introduction then waits
+  // for the learner's first run. A start from the header is never quiet.
+  start({quiet=false}={}) { this.#prepare(false,quiet===true); }
+  #prepare(background,quiet=false) {
     if(!this.config||this.busy)return;
     const data=this.lesson?{type:'prepare'}:{...this.config.data,type:'prepare'};
     this.#submit(null,this.config.text,data,reply=>{
       if(reply.error){this.reason=this.messages.startFailed(reply.error);this.notify();}
-    },this.now(),this.lesson,background);
+    },this.now(),this.lesson,background,quiet);
   }
   execute(client,text,data,emit,requestedAt=this.now()) {
     if(!this.busy)this.checkIdle();
@@ -131,14 +134,14 @@ export class CodeRunner extends EventTarget {
       job?.emit({error:this.messages.timedOut(this.timeoutMs/1000)});pending?.emit({error:this.messages.startTimedOut(this.timeoutMs/1000)});
     },this.timeoutMs);
   }
-  #submit(client,text,data,emit,requestedAt,lesson,background) {
+  #submit(client,text,data,emit,requestedAt,lesson,background,quiet=false) {
     if(this.job?.preparing&&!this.pending&&data.type!=='prepare') {
       this.pending={client,text,data,emit,requestedAt,lesson};this.followUp=false;emit({stage:this.messages.waiting,phase:'starting'});this.notify();return;
     }
     if(this.busy) { emit({error:this.messages.busy}); return; }
     if(!background && (!lesson||data.type!=='prepare'))this.config={text,data};
     this.cancel(this.idleTimer); this.deadline=0;
-    const current=this.job={client,emit,requestedAt,lesson,background,preparing:data.type==='prepare',runId:data.runId,mode:data.mode};
+    const current=this.job={client,emit,requestedAt,lesson,background,quiet,preparing:data.type==='prepare',runId:data.runId,mode:data.mode};
     try {
       if(!this.worker) {
         const worker=this.makeWorker(text);this.worker=worker;this.boots++;

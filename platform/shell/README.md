@@ -176,6 +176,12 @@ The router dispatches the lesson-change event (`appId` followed by
 
 ### The first-start introduction
 
+A course that starts the environment while the learner reads calls
+`runner.start({quiet: true})` ([Start while the learner reads](../../docs/shared-environment-design.md#start-while-the-learner-reads)).
+A quiet start does not open the introduction. The learner's first Run or
+header Start opens it, even while the quiet start is still under way; it then
+follows that run. `runner.job.quiet` is true while a quiet start is the job.
+
 The dialog's first line says what the runner is doing. The shell works the
 phase out from the runner's state, and the end of a run from what the course's
 reply says ([How a run ended](#how-a-run-ended)). A course's own words go in

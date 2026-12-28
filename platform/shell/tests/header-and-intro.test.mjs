@@ -286,6 +286,34 @@ test('the introduction follows a slow first build: starting, building, running, 
   assert.deepEqual(await page.evaluate(() => said), ['Building your program…', 'Running your program…', 'Done. Go back to the lesson to see the output.'], 'each phase is said once, in order');
 });
 
+test('a quiet start shows no introduction; the first run then shows it, and it follows the run', {skip}, async t => {
+  const page = await open(t, {viewport: {width: 390, height: 844}}, {'fake-hold': 'start,run'});
+  await page.goto(await serve(t));
+  await page.evaluate(() => globalThis.runtimeTest.runner.start({quiet: true}));
+  await page.waitForFunction(() => globalThis.runtimeTest.runner.busy);
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator(intro).evaluate(dialog => dialog.open), false, 'nothing covers the page while the learner reads');
+  await page.click('#build');
+  await page.locator(intro).waitFor({state: 'visible'});
+  assert.equal((await state(page)).phase, 'starting');
+  await letGo(page); await phase(page, 'building');
+  await letGo(page); await phase(page, 'running');
+  await letGo(page); await phase(page, 'finished');
+  assert.match((await state(page)).text, /^Finished\. Go back to the lesson/, 'it ends with the run, not with Ready');
+});
+
+test('after a quiet start is ready, the first run shows the introduction', {skip}, async t => {
+  const page = await open(t, {viewport: {width: 390, height: 844}}, {'fake-hold': 'run'});
+  await page.goto(await serve(t));
+  await page.evaluate(() => globalThis.runtimeTest.runner.start({quiet: true}));
+  await page.waitForFunction(() => globalThis.runtimeTest.runner.state === 'ready');
+  assert.equal(await page.locator(intro).evaluate(dialog => dialog.open), false);
+  await page.click('#build');
+  await page.locator(intro).waitFor({state: 'visible'});
+  await letGo(page); await phase(page, 'running');
+  await letGo(page); await phase(page, 'finished');
+});
+
 test('the status is the first thing under the title, and part of the description', {skip}, async t => {
   const page = await open(t, {viewport: {width: 390, height: 844}}, {'fake-hold': 'start'});
   await page.goto(await serve(t));

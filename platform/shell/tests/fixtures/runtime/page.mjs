@@ -51,6 +51,7 @@ const runner = mountCodeRunner({
   // ?labels: the course names a file itself; ?plain: no source links in the introduction.
   sources: location.search.includes('plain') ? undefined : {labels: location.search.includes('labels') ? {'frame.html': 'Notices for the demo system'} : {}},
 });
+runtimeTest.runner = runner;
 
 const lessons = {one: 'Lesson one', two: 'Lesson two'};
 const main = document.querySelector('main');
