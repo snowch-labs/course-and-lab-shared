@@ -573,6 +573,9 @@ STYLE_CLASSES = (
     ('<table class="tbl" border="1" style="border-style: solid;"', '<table class="tbl tbl-box" border="1"'),
     ('<td style="vertical-align: top;"', '<td class="td-top"'),
     (' style="text-align: center;"', ' class="td-center"'),
+    # tbl's rules between rows and columns, as in ascii(7).
+    ('<tr style="border-bottom-style: solid;"', '<tr class="tr-rule"'),
+    ('<td style="border-right-style: solid;"', '<td class="td-rule"'),
 )
 
 
