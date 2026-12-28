@@ -39,6 +39,7 @@ const index = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="
 <title>Reader course</title>${style}
 <header class="site-header"><a class="brand" href="./">Reader course</a><div class="site-nav header-actions"><button type="button" id="app-status-open" class="lab-header-control">Settings</button></div></header>
 <main class="page"><h1 tabindex="-1">A lesson</h1><p>A lesson with a terminal. <a href="#two" id="to-two">Lesson two</a></p>
+<p>See <a id="lesson-link" href="?manual=ping.8&amp;manual-at=c" data-manual-page="ping.8" data-manual-anchor="c">the count option of ping</a> and <a id="lesson-missing" href="#three" data-manual-page="nope.1">a page the set lacks</a>.</p>
 <form id="term"><label for="term-input">Command</label> <input id="term-input" autocomplete="off"> <button type="submit">Run</button></form>
 <pre id="term-out"></pre></main>
 <script type="module" src="app.mjs"></script></html>`;
@@ -558,4 +559,26 @@ test('the focus: man in the terminal with the panel open, Escape back to the ter
   await page.click('#mine');
   assert.equal(await isOpen(page), true);
   assert.doesNotMatch(await page.locator('#manuals-dialog').innerText(), /No such page/);
+});
+
+test('a link in lesson text opens the panel at its page and anchor; with a key held it opens a new tab there; a page the set lacks is an ordinary link', {skip, timeout: 60_000}, async t => {
+  const site = await serve(t), context = await open(t), page = await context.newPage();
+  await page.goto(site.url + '#one');
+  await ready(page);
+  await page.waitForFunction(() => document.querySelector('#manuals-dialog [data-read-page]'));
+  await page.click('#lesson-link');
+  await page.waitForFunction(() => document.querySelector('#manuals-dialog [data-manual-body] #c.is-target'));
+  assert.equal(await isOpen(page), true);
+  assert.equal(new URL(page.url()).search, '', 'the plain click stayed on the lesson');
+  await page.keyboard.press('Escape');
+  assert.equal(await isOpen(page), false);
+  assert.equal(await focused(page), 'lesson-link', 'Escape goes back to the link');
+
+  const [tab] = await Promise.all([context.waitForEvent('page'), page.click('#lesson-link', {modifiers: ['ControlOrMeta']})]);
+  await tab.waitForFunction(() => document.querySelector('#manuals-dialog [data-manual-body] #c.is-target'));
+  await tab.close();
+
+  await page.click('#lesson-missing');
+  await page.waitForFunction(() => location.hash === '#three');
+  assert.equal(await isOpen(page), false);
 });

@@ -368,11 +368,12 @@ ${entry.docs ? `<p><a href="${escape(entry.docs)}" target="_blank" rel="noopener
   // open() opens the panel as it was left. open(page, anchor) opens it at a page of the
   // manual set, with the focus on the page's title or on that part of it.
   // It is safe as an event listener: anything that is not a page id opens the panel as it was.
-  const open = (page = null, anchor = null) => {
+  const open = (page = null, anchor = null) => openFrom(page, anchor, null);
+  function openFrom(page, anchor, from) {
     if (typeof page !== 'string') page = null;
     if (typeof anchor !== 'string') anchor = null;
     const reading = Boolean(ready && page);
-    let active = document.activeElement;
+    let active = from ?? document.activeElement;
     if (active?.tagName === 'IFRAME') try { active = active.contentDocument.activeElement ?? active; } catch {}
     if (opened()) {
       // Opened again from outside it, such as by `man` in a terminal: Escape goes back there.
@@ -387,7 +388,7 @@ ${entry.docs ? `<p><a href="${escape(entry.docs)}" target="_blank" rel="noopener
     if (!reading) return Promise.resolve(null);
     opener = null;
     return ready.then(r => r.show(page, anchor, {focus: true}));
-  };
+  }
   button.addEventListener('click', event => { event.preventDefault(); opened() ? close(true) : open(); });
   panel.querySelector('[data-manuals-close]').addEventListener('click', () => close(true));
   panel.addEventListener('toggle', () => button.setAttribute('aria-expanded', String(opened())));
@@ -419,6 +420,20 @@ ${entry.docs ? `<p><a href="${escape(entry.docs)}" target="_blank" rel="noopener
   addEventListener('hashchange', changed);
   render();
   keepLesson();
+  // Links from lesson text: <a href="?manual=ID&manual-at=ANCHOR" data-manual-page="ID"
+  // data-manual-anchor="ANCHOR">. A plain click opens the panel at that page, and
+  // Escape goes back to the link. A click with a key held, or a middle click, follows
+  // the href, which opens the panel in the new tab. A page that the set does not have
+  // leaves the link as it is.
+  if (set) document.addEventListener('click', event => {
+    const a = event.target.closest?.('a[data-manual-page]');
+    if (!a || panel.contains(a) || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const page = a.dataset.manualPage, anchor = a.dataset.manualAnchor || null;
+    if (setData && !setData.byId.has(page)) return;
+    event.preventDefault();
+    if (setData) return void openFrom(page, anchor, a);
+    set.then(value => value.byId.has(page) ? openFrom(page, anchor, a) : location.assign(a.href), () => location.assign(a.href));
+  });
   // A link to a page of the set, followed in a new tab when the course has no page
   // of its own for the reader: ?manual=ID&manual-at=ANCHOR (an empty ID, every page).
   const asked = new URLSearchParams(location.search);

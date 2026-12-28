@@ -1178,6 +1178,12 @@ if (reply !== null) terminal.print(reply);
   `pageUrl` they lead to the course's page with `?manual=ID&manual-at=ANCHOR`,
   which opens the panel at that page, so a link opened in a new tab still shows
   the page through the reader, never the bare fragment.
+- Links from lesson text: `<a href="?manual=ID&manual-at=ANCHOR"
+  data-manual-page="ID" data-manual-anchor="ANCHOR">`. With a set, a plain left
+  click on such a link anywhere in the document opens the panel at that page and
+  anchor, with the link as the place Escape returns to. A click with a modifier
+  key, or a middle click, follows the `href`, which opens the panel by the
+  `?manual=` address. A page that the set does not have leaves the link as it is.
 - Search results come from `search.json`. Each is a short excerpt, and the
   results say so; each links to its page and to the page's licence.
 - Every page needs its notice, an element with the id `licence-notice` that ends
@@ -1224,7 +1230,8 @@ it, with a hidden or tiny notice, a style or a script is refused, and handlers a
 a lesson for use offline; an anchor that is not a valid escape; excerpts with
 their licence links, and links in a new tab without the reader's own page; the
 licence lines in a course's words but never left out; the focus back to the
-terminal after `man` with the panel open, and kept when the set loads; the
+terminal after `man` with the panel open, and kept when the set loads; a link
+in lesson text, with a plain click, a modifier click and a page the set lacks; the
 list of sections, Find in this page, Back with the focus, links between pages,
 links to an option, the search of every page and the list of all pages; a document
 and a source file; `man NAME` in a terminal, and Escape back to it; a course

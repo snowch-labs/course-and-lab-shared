@@ -47,7 +47,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "be9c2c48942bf720830acb5518407d02a73b72f883744865abdf382d6989315d",
+      "sha256": "9ce3d04b4429208820ee4077742ffda82a21593117466c4f4605e022b63d4823",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -386,7 +386,7 @@
     "src/manuals.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "b511b4e67010ae527d154d7d3660f31f90f55ce195f21f84b61311d0d4d3331e",
+      "sha256": "03bc005821526ee4cc30d31a1c28dfa86b518e8cf22a08f92c0c8e18c7051391",
       "how": "NEW COMPONENT (not an extraction): the optional Manuals header control and nonmodal panel with the reference-entry model and validation."
     },
     "src/media-range.mjs": {
@@ -905,7 +905,7 @@
     "tests/manual-reader-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "1a76abd02c3bdc767dc79d328b070041fe7251edbd2198f680592352667555fa",
+      "sha256": "0ec7a05ee7417c2c9a45db83349fe4f2a5103366af68b4b1cdf454ac1a537b26",
       "how": "NEW: browser journeys of the manual reader in the Manuals panel and on its own page, offline with course-copy.mjs, at 390 and 1200 px in both themes."
     },
     "tests/manual-reader.test.mjs": {

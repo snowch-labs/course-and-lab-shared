@@ -549,6 +549,12 @@ The code is `manual-reader.mjs` (see the [shell README](../platform/shell/README
   a list of all pages. A link to another page of the set opens that page in the
   panel. A link to an option scrolls to it and marks it. A source file has its
   lines numbered, and its functions are in the list of sections.
+- **Links from lesson text.** A lesson can link a page of the set in its prose:
+  `<a href="?manual=printf.3&manual-at=conversion-specifiers" data-manual-page="printf.3"
+  data-manual-anchor="conversion-specifiers">`. A plain click opens the panel at
+  that page and part, and Escape returns the focus to the link. A click with a key
+  held, or a middle click, follows the address, which opens the panel there in the
+  new tab. A link to a page that the set does not have works as an ordinary link.
 - **Back to the list** shows the lesson's entries again, with the focus on the
   button that opened the page. Close and Escape close the panel as before.
 - **In the terminal.** Where the guest has no `man`, `man NAME` typed in the
