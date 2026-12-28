@@ -368,7 +368,7 @@
     "src/manual-reader.css": {
       "kind": "new",
       "source": null,
-      "sha256": "1380f3cd7ad128b83d294ed783cfac22c4ae92f09912f6a576662cf42ff8040c",
+      "sha256": "f3ecf6a37465be7655181b959ea58e54b317e35f2e18f6691f6fb7e91d4a43d5",
       "how": "NEW COMPONENT (not an extraction): styles of the manual reader and of the pages it shows, generalised from network-lab site/network-lab.css at ec7d5b8."
     },
     "src/manual-reader.mjs": {
