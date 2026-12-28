@@ -249,8 +249,9 @@ def check(root, course=None, reconvert=False):
             err(f"left out {lo.get('name')}: no reason")
         elif f"| {lo['name']} | {lo['reason']} |" not in licences_md:
             err(f"left out {lo['name']}: not listed with its reason in LICENCES.md")
-        if lo.get("name") in ids:
-            err(f"left out {lo['name']}: but it is in the set")
+        hit = render_rules().left_out_hits(lo.get("name") or "", render_rules().page_keys(pages))
+        if hit:
+            err(f"left out {lo['name']}: but it is in the set ({hit})")
     if total > limits["pages_total"]:
         err(f"pages total {total} bytes, over {limits['pages_total']}")
     for name, lim in (("search.json", limits["search"]), ("index.json", limits["index"])):

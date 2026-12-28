@@ -863,12 +863,45 @@ def normalise_pages():
         seen.add(p["id"])
         if not p.get("licence", {}).get("spdx"):
             die(f"{p['id']}: no licence. If the licence is unclear, move the page to left_out with the reason.")
+    keys = page_keys([{"id": p["id"], "name": p.get("name"), "section": p.get("section"), "path": p.get("path"),
+                       "repository": p.get("repository")} for p in pages])
     for lo in CFG.get("left_out", []):
         if not lo.get("name") or not lo.get("reason", "").strip():
             die("every left_out entry needs a name and a reason")
-        if lo["name"] in seen:
-            die(f"{lo['name']} is both in the set and left out")
+        hit = left_out_hits(lo["name"], keys)
+        if hit:
+            die(f"{lo['name']} is both in the set ({hit}) and left out")
     return pages
+
+
+def page_keys(pages):
+    """Every name a page of the set can be given in left_out, mapped to its id: the id, a man
+    page's name(section) and name.section, and a Git page's path (with and without its
+    repository)."""
+    keys = {}
+    for p in pages:
+        keys[p["id"].lower()] = p["id"]
+        if p.get("name") and p.get("section"):
+            for k in (f"{p['name']}({p['section']})", f"{p['name']}.{p['section']}"):
+                keys[k.lower()] = p["id"]
+        if p.get("path"):
+            keys[p["path"].lower()] = p["id"]
+            if p.get("repository"):
+                keys[f"{p['repository']}/{p['path']}".lower()] = p["id"]
+    return keys
+
+
+def left_out_hits(name, keys):
+    """The id of a page of the set that a left_out name refers to, or None. The name may be a
+    page's id, a man page as name(section) or name.section, or text that names a page's path."""
+    n = name.strip().lower()
+    cands = {n, re.sub(r"^(.+?)\s*\(([0-9a-z]+)\)$", r"\1.\2", n)}
+    cands |= {f"{a}.{b}" for a, b in re.findall(r"([\w.+:-]+)\(([0-9][0-9a-z]*)\)", n)}
+    cands |= set(re.findall(r"[\w.+-]+(?:/[\w.+-]+)+", n))
+    for c in cands:
+        if c in keys:
+            return keys[c]
+    return None
 
 
 def render_man(p, targets):

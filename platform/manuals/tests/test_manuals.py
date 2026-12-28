@@ -416,6 +416,15 @@ class CheckFailures(unittest.TestCase):
         self.assertIn("proj-sample.c: not listed in LICENCES.md", out)
         self.assertIn("proj-sample.c: not listed in NOTICE.md", out)
 
+    def test_left_out_shipped(self):
+        def change(o, m):
+            cfg = json.load(open(os.path.join(m, "pages.json")))
+            cfg["left_out"].append({"name": "demo(1)", "reason": "Licence unclear: under review."})
+            json.dump(cfg, open(os.path.join(m, "pages.json"), "w"))
+            self.edit(os.path.join(o, "LICENCES.md"), "| secret(1) |",
+                      "| demo(1) | Licence unclear: under review. |\n| secret(1) |")
+        self.assertIn("left out demo(1): but it is in the set (demo.1)", self.broken(change))
+
     def test_left_out_not_listed(self):
         out = self.broken(lambda o, m: self.edit(os.path.join(o, "LICENCES.md"), "| secret(1) |", "| other |"))
         self.assertIn("left out secret(1): not listed with its reason in LICENCES.md", out)
@@ -502,7 +511,15 @@ class RenderStops(unittest.TestCase):
 
     def test_left_out_and_shipped(self):
         out = render_fails(self.tmp, self.pages(lambda p: p["left_out"].append({"name": "settings", "reason": "x"})))
-        self.assertIn("settings is both in the set and left out", out)
+        self.assertIn("settings is both in the set (settings) and left out", out)
+
+    def test_left_out_names_a_shipped_page(self):
+        # a man page named as name(section) or name.section, and a Git page named by its path
+        for name in ("demo(1)", "demo.1", "DEMO (1)", "Fixture Book src/chapter.adoc (the chapter)",
+                     "book/src/chapter.adoc"):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
+                out = render_fails(tmp, self.pages(lambda p: p["left_out"].append({"name": name, "reason": "x"})))
+                self.assertIn(f"{name} is both in the set", out)
 
     def test_left_out_without_reason(self):
         out = render_fails(self.tmp, self.pages(lambda p: p["left_out"].append({"name": "x", "reason": " "})))
