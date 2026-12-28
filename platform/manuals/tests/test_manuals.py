@@ -1,0 +1,1197 @@
+"""Tests for platform/manuals: render.py and check.py on small fixtures, one set with every kind.
+
+Run from platform/manuals:  python3 -m unittest discover -s tests -v
+
+The fixtures (tests/fixtures/) stand in for what stage.sh downloads, so no Docker or network is
+needed. Converting needs mandoc, docutils and Asciidoctor (Ruby). Without them the tests that
+convert are skipped, unless MANUALS_REQUIRE_TOOLS=1 (as in CI), when they fail.
+Network Lab's byte-for-byte rebuild is tests/network_lab_rebuild.sh (it needs Docker).
+"""
+import contextlib
+import copy
+import gzip
+import hashlib
+import io
+import json
+import os
+import platform
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+import zlib
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TOOL = os.path.dirname(HERE)
+FIX = os.path.join(HERE, "fixtures")
+sys.path.insert(0, TOOL)
+import check  # noqa: E402
+import render  # noqa: E402
+
+BOOK = "b" * 40
+PROJ = "c" * 40
+PYDOC = "d" * 40
+REQUIRE = os.environ.get("MANUALS_REQUIRE_TOOLS") == "1"
+
+
+def find_ruby():
+    for ruby in [os.environ.get("RUBY"), "ruby", "/usr/bin/ruby"]:
+        if ruby and shutil.which(ruby) and subprocess.run(
+                [ruby, "-e", 'require "asciidoctor"; print Asciidoctor::VERSION'], capture_output=True).returncode == 0:
+            return ruby
+    return None
+
+
+RUBY = find_ruby()
+try:
+    import docutils  # noqa: F401
+    DOCUTILS = True
+except ImportError:
+    DOCUTILS = False
+TOOLS = bool(shutil.which("mandoc") and RUBY and DOCUTILS)
+
+
+def find_sphinx_python():
+    for py in [os.environ.get("MANUALS_SPHINX_PYTHON"), sys.executable]:
+        if py and subprocess.run([py, "-c", "import sphinx"], capture_output=True).returncode == 0:
+            return py
+    return None
+
+
+SPHINX_PY = find_sphinx_python()
+
+
+def needs_tools(test):
+    if TOOLS or REQUIRE:
+        return test
+    return unittest.skip("mandoc, docutils and Asciidoctor are needed (set MANUALS_REQUIRE_TOOLS=1 to fail instead)")(test)
+
+
+def sha(path):
+    return hashlib.sha256(open(path, "rb").read()).hexdigest()
+
+
+PAGES = {
+    "converted_on": "2026-12-28",
+    "distribution": "Test fixtures",
+    "course": {"name": "Test", "url": "https://example.org/test-course"},
+    "licences": {
+        "LicenseRef-fixture-one-para": {"name": "Fixture one-paragraph licence", "title": "Fixture one-paragraph licence",
+                                        "file": "fixture-one-para.txt", "header_marker": "FIXTURE_ONE_PARA"}},
+    "licence_files": {"demo-tools-LICENSE.txt": "src:demo-tools:LICENSE", "proj-LICENSE.txt": "git:proj:LICENSE",
+                      "book-LICENSE.txt": "git:book:LICENSE"},
+    "repositories": {"book": {"title": "Fixture Book", "version": "v1"}},
+    "left_out": [{"name": "secret(1)", "reason": "Test: its licence is unclear."}],
+    "pages": [
+        {"name": "demo", "section": "1", "binary": "demo-tools", "source": "demo-tools",
+         "deb_path": "usr/share/man/man1/demo.1.gz", "upstream": ["man/demo.1"], "command": "demo",
+         "licence": {"spdx": "MIT", "read_from": "the page's header", "file": "demo-tools-LICENSE.txt",
+                     "evidence": [["page", "SPDX-License-Identifier: MIT"], ["LICENSE", "Permission is hereby granted"]]},
+         "copyright": {"header": True, "debian_stanza": "*", "inline_licence": True, "sections": ["AUTHORS"]}},
+        {"name": "other", "section": "7", "binary": "demo-docs", "source": "demo-docs",
+         "deb_path": "usr/share/man/man7/other.7.gz", "upstream": ["man/other.7"],
+         "licence": {"spdx": "LicenseRef-fixture-one-para", "read_from": "the page's header",
+                     "evidence": [["page", "%%%LICENSE_START(FIXTURE_ONE_PARA)"]]},
+         "copyright": {"header": True}},
+        {"kind": "document", "id": "settings", "format": "rst", "source": "demo-docs", "binary": "demo-docs",
+         "path": "doc/settings.rst", "title": "Settings", "description": "Test settings",
+         "licence": {"spdx": "MIT", "read_from": "the file's SPDX header", "file": "demo-tools-LICENSE.txt",
+                     "evidence": [["page", ".. SPDX-License-Identifier: MIT"]]},
+         "copyright": {"debian_stanza": "*"}},
+        {"kind": "document", "id": "book-basics", "repository": "book", "path": "src/chapter.adoc",
+         "title": "Fixture Machine Basics", "description": "The test chapter",
+         "taken": "the chapter \"Basics\", whole",
+         "attribution": {"title": "The Fixture Book", "authors": "Christopher Snow",
+                         "copyright": "Copyright 2026 Christopher Snow."},
+         "attribute_files": ["src/attrs.adoc"],
+         "licence": {"spdx": "CC-BY-4.0", "read_from": "LICENSE", "url": "https://creativecommons.org/licenses/by/4.0/",
+                     "evidence": [["LICENSE", "Attribution 4.0 International"]], "extra_files": ["book-LICENSE.txt"]},
+         "copyright": {}},
+        {"kind": "source", "id": "proj-sample.c", "repository": "proj", "path": "kernel/sample.c",
+         "description": "A counter",
+         "licence": {"spdx": "MIT", "read_from": "LICENSE", "file": "proj-LICENSE.txt",
+                     "evidence": [["LICENSE", "Permission is hereby granted"]]},
+         "copyright": {"inline_licence": True, "header": True}},
+    ],
+}
+
+
+def asciidoctor_version():
+    return subprocess.run([RUBY, "-e", 'require "asciidoctor"; print Asciidoctor::VERSION'],
+                          capture_output=True, check=True).stdout.decode()
+
+
+def make_inputs(tmp, pages=None, drop_file=None, edit=None):
+    """A course's manuals dir (m) and the work tree stage.sh would leave (o/work)."""
+    m, o = os.path.join(tmp, "m"), os.path.join(tmp, "o")
+    w = os.path.join(o, "work")
+    os.makedirs(m)
+    for src in ("demo-tools", "demo-docs"):
+        shutil.copytree(os.path.join(FIX, "debian", src), os.path.join(w, "src", src))
+    debs = {"demo-tools": [("man/demo.1", "usr/share/man/man1/demo.1.gz")],
+            "demo-docs": [("man/other.7", "usr/share/man/man7/other.7.gz")]}
+    os.makedirs(os.path.join(w, "deb"))
+    for binary, files in debs.items():
+        for frm, to in files:
+            dst = os.path.join(w, "x", binary, to)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            with open(os.path.join(FIX, "debian", binary, frm), "rb") as f, gzip.GzipFile(dst, "wb", mtime=0) as g:
+                g.write(f.read())
+    for repo in ("book", "proj", "pydoc"):
+        shutil.copytree(os.path.join(FIX, "git", repo), os.path.join(w, "git", repo))
+    if edit:
+        edit(os.path.join(w, "git"))
+    lock = ["# test lock",
+            "bin demo-tools 1.0-1 " + "1" * 64, "bin demo-docs 2.0-1 " + "2" * 64,
+            "src demo-tools 1.0-1 " + "3" * 64, "src demo-docs 2.0-1 " + "4" * 64,
+            f"git book {BOOK} https://github.com/example/book", f"git proj {PROJ} https://github.com/example/proj"]
+    if RUBY:
+        lock.append(f"tool ruby-asciidoctor {asciidoctor_version()}-1 " + "5" * 64)
+    lock.append(f"git pydoc {PYDOC} https://github.com/example/pydoc")
+    if SPHINX_PY:
+        v = subprocess.run([SPHINX_PY, "-c", "import sphinx; print(sphinx.__version__)"], capture_output=True).stdout.decode().strip()
+        lock += [f"pip pydoc/sphinx {v} " + "6" * 64, f"pip pydoc-course/sphinx {v} " + "7" * 64]
+    for repo, commit in (("book", BOOK), ("proj", PROJ), ("pydoc", PYDOC)):
+        root = os.path.join(w, "git", repo)
+        for dirpath, _, files in os.walk(root):
+            for f in files:
+                rel = os.path.relpath(os.path.join(dirpath, f), root)
+                if f"{repo}/{rel}" != drop_file:
+                    lock.append(f"file {repo}/{rel} {commit} {sha(os.path.join(dirpath, f))}")
+    open(os.path.join(m, "packages.lock"), "w").write("\n".join(lock) + "\n")
+    os.makedirs(os.path.join(m, "sphinx"))
+    shutil.copy(os.path.join(FIX, "course-conf.py"), os.path.join(m, "sphinx", "pydoc-conf.py"))
+    json.dump(pages or PAGES, open(os.path.join(m, "pages.json"), "w"), indent=1)
+    return m, o
+
+
+def render_set(tmp, pages=None, drop_file=None):
+    m, o = make_inputs(tmp, pages, drop_file)
+    if RUBY:
+        os.environ["RUBY"] = RUBY
+    render.UPDATING = False
+    render.init(m, o)
+    err = io.StringIO()
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+        try:
+            render.main()
+        except SystemExit:
+            raise AssertionError("render.py stopped: " + err.getvalue())
+    return m, o
+
+
+def render_fails(tmp, pages=None, drop_file=None, edit=None):
+    m, o = make_inputs(tmp, pages, drop_file, edit)
+    err = io.StringIO()
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+        try:
+            render.init(m, o)
+            render.main()
+        except SystemExit:
+            return err.getvalue()
+    raise AssertionError("render.py did not stop")
+
+
+class Units(unittest.TestCase):
+    def test_lock_lines(self):
+        lock = render.read_lock(f"bin a 1 x\ngit r {'a' * 40} https://h/r\nfile r/p {'a' * 40} y\n")
+        self.assertEqual(lock[("git", "r")], ("a" * 40, "https://h/r"))
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            render.read_lock("git r abc https://h/r\n")
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            render.read_lock("bin a 1\n")
+
+    def test_source_symbols(self):
+        lines = open(os.path.join(FIX, "git", "proj", "kernel", "sample.c")).read().split("\n")
+        self.assertEqual(render.source_symbols("kernel/sample.c", lines), [(7, "next"), (12, "reset")])
+        self.assertEqual(render.source_symbols("entry.S", ["_entry:", "  li a0, 1", "loop: j loop"]),
+                         [(1, "_entry"), (3, "loop")])
+
+    def test_leading_code_comments(self):
+        self.assertEqual(render.leading_code_comments("/* a\n * b */\n\nint x;\n"), "/* a\n * b */")
+        self.assertEqual(render.leading_code_comments("#include <x>\n// no\n"), "")
+
+    def test_shipped_licence_texts(self):
+        want = {"CC-BY-4.0.txt": "d557539df68e771cc1eedcc91d13f70fca930e508d11eedcafa4b15db49e3744",
+                "CC-BY-SA-4.0.txt": "cde7883b9050a1104f4ac19a1572aafd6e5d7323b68351aaf51fbf4beba54966"}
+        for name, digest in want.items():
+            self.assertEqual(sha(os.path.join(TOOL, "licence-texts", name)), digest, name)
+
+    def test_network_lab_fields_are_wording_only(self):
+        add = json.load(open(os.path.join(HERE, "network-lab.json")))["add"]
+        self.assertEqual(set(add), {"platform", "course", "licences", "licence_files", "guest_packages",
+                                    "notice_md", "licences_md", "kernel"})
+        self.assertEqual(add["kernel"].keys(), {"description"})
+
+
+@needs_tools
+class RenderAllKinds(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp()
+        cls.m, cls.o = render_set(cls.tmp)
+        cls.index = json.load(open(os.path.join(cls.o, "index.json")))
+        cls.by_id = {p["id"]: p for p in cls.index["pages"]}
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp)
+
+    def page(self, pid):
+        return open(os.path.join(self.o, "pages", pid + ".html"), encoding="utf-8").read()
+
+    def test_check_passes(self):
+        errors, n, _, _ = check.check(self.o, self.m)
+        self.assertEqual(errors, [])
+        self.assertEqual(n, 5)
+
+    def test_check_reconvert_passes(self):
+        errors, _, _, _ = check.check(self.o, self.m, reconvert=True)
+        self.assertEqual(errors, [])
+
+    def test_index(self):
+        self.assertEqual([p["id"] for p in self.index["pages"]],
+                         ["demo.1", "other.7", "settings", "book-basics", "proj-sample.c"])
+        self.assertNotIn("kind", self.by_id["demo.1"])
+        self.assertEqual(self.by_id["settings"]["kind"], "document")
+        self.assertEqual(self.by_id["book-basics"]["kind"], "document")
+        self.assertEqual(self.by_id["proj-sample.c"]["kind"], "source")
+        self.assertEqual(self.by_id["proj-sample.c"]["path"], "kernel/sample.c")
+        self.assertEqual(self.by_id["proj-sample.c"]["title"], "kernel/sample.c")
+        self.assertEqual(self.by_id["book-basics"]["commit"], BOOK)
+        self.assertEqual(self.by_id["book-basics"]["version"], "v1")
+        self.assertEqual(self.by_id["demo.1"]["links_to"], ["other.7"])
+        self.assertEqual(self.by_id["settings"]["links_to"], ["demo.1"])
+        self.assertIn({"kind": "git", "package": "book", "version": BOOK, "url": "https://github.com/example/book"},
+                      self.index["packages"])
+        self.assertNotIn("kernel", self.index)
+
+    def test_man_page(self):
+        h = self.page("demo.1")
+        self.assertIn('<pre class="notice-header">', h)
+        self.assertIn("SPDX-License-Identifier: MIT", h)
+        self.assertIn('<pre class="notice-licence">', h)
+        self.assertIn('<a class="xr" href="other.7.html">', h)
+        self.assertIn("Converted by the Test course", h)
+        self.assertIn({"id": "v", "label": "-v", "kind": "term"}, self.by_id["demo.1"]["anchors"])
+
+    def test_header_licence_and_table_rewrite(self):
+        text = open(os.path.join(self.o, "licences", "fixture-one-para.txt")).read()
+        self.assertIn("(%%%LICENSE_START(FIXTURE_ONE_PARA))", text)
+        self.assertIn("Test licence paragraph: this page may be copied for the tests", text)
+        self.assertIn("inside a table was written as inline font escapes", self.page("other.7"))
+
+    def test_document(self):
+        h = self.page("book-basics")
+        self.assertIn('<article class="man-page doc-page" data-page="book-basics"', h)
+        self.assertIn("Fixture Machine Basics", h)      # attributes from attrs.adoc
+        self.assertIn('id="basics"', h)                  # the author's own ids are kept
+        self.assertIn('href="#regs"', h)                 # a link inside the chapter stays
+        self.assertNotIn('href="#later-chapter"', h)     # one to a chapter not in the set is text
+        self.assertIn("1 cross-reference(s) to parts of the work that are not in this set", h)
+        self.assertIn("wavedrom diagram block(s) are shown as their source text", h)
+        self.assertIn('src="../source/book-bbbbbbbbbbbb/src/images/fig.svg"', h)
+        # an inline SVG keeps its text and loses what the reader refuses; its file is committed
+        self.assertIn('<text x="2" y="14">bit</text>', h)
+        self.assertNotIn("<style>", h)
+        self.assertIn("removed what the reader does not allow, which holds no text: 1 &lt;animate&gt;, 1 &lt;style&gt;", h)
+        self.assertIn("source/book-bbbbbbbbbbbb/src/images/styled.svg", self.by_id["book-basics"]["source_files"])
+        self.assertIn("Taken: the chapter &quot;Basics&quot;, whole.", h)
+        self.assertIn("<cite>The Fixture Book</cite>", h)
+        self.assertIn("Disclaimer of Warranties", h)
+        self.assertIn('href="https://github.com/example/book/blob/' + BOOK + '/src/chapter.adoc"', h)
+        for f in ("src/chapter.adoc", "src/inc/table.adoc", "src/attrs.adoc", "src/images/fig.svg"):
+            self.assertTrue(os.path.exists(os.path.join(self.o, "source", "book-bbbbbbbbbbbb", f)), f)
+        labels = [a["label"] for a in self.by_id["book-basics"]["anchors"]]
+        self.assertIn("r0", labels)
+        self.assertEqual(open(os.path.join(self.o, "licences", "CC-BY-4.0.txt"), "rb").read(),
+                         open(os.path.join(TOOL, "licence-texts", "CC-BY-4.0.txt"), "rb").read())
+
+    def test_source_page(self):
+        h = self.page("proj-sample.c")
+        self.assertIn('<span class="line" id="L9">  return ++counter;   // a &amp; b &lt; c</span>', h)
+        self.assertIn('<span class="line" id="L7"><span class="sym" id="next"></span>next(void)</span>', h)
+        self.assertIn("Converted from the original source file to HTML on 2026-12-28: line anchors added; text unchanged.", h)
+        self.assertIn("Copyright (c) 2026 Christopher Snow", h)
+        self.assertEqual([a["id"] for a in self.by_id["proj-sample.c"]["anchors"]], ["top", "next", "reset"])
+
+    def test_rst_document(self):
+        h = self.page("settings")
+        self.assertIn("reStructuredText document", h)
+        self.assertIn('<a class="xr" href="demo.1.html">', h)
+        self.assertIn({"id": "alpha", "label": "alpha - BOOLEAN", "kind": "term"}, self.by_id["settings"]["anchors"])
+
+    def test_licences_and_notice_lists(self):
+        lic = open(os.path.join(self.o, "LICENCES.md")).read()
+        self.assertIn("| secret(1) | Test: its licence is unclear. |", lic)
+        self.assertIn("(not a Debian package)", lic)
+        self.assertTrue(os.path.exists(os.path.join(self.o, "licences", "debian", "demo-docs_2.0-1.copyright.txt")))
+        search = json.load(open(os.path.join(self.o, "search.json")))
+        src = next(s for s in search["pages"] if s["id"] == "proj-sample.c")
+        self.assertEqual(src["o"], [["next", "next"], ["reset", "reset"]])
+
+    def test_deterministic(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            _, o2 = render_set(tmp)
+            for f in ("index.json", "search.json", "NOTICE.md", "LICENCES.md"):
+                self.assertEqual(open(os.path.join(self.o, f), "rb").read(), open(os.path.join(o2, f), "rb").read(), f)
+            for f in os.listdir(os.path.join(self.o, "pages")):
+                self.assertEqual(open(os.path.join(self.o, "pages", f), "rb").read(),
+                                 open(os.path.join(o2, "pages", f), "rb").read(), f)
+        finally:
+            shutil.rmtree(tmp)
+
+
+@needs_tools
+class MarkupDetails(unittest.TestCase):
+    """C Foundry's adoption: ascii(7)'s table rules, and search excerpts."""
+
+    @needs_tools
+    def test_tbl_rules_become_classes(self):
+        # mandoc draws tbl's rules between rows and columns with style attributes, which the
+        # reader refuses: they become classes the reader's CSS draws
+        frag, _ = render.mandoc(".TH T 7\n.SH X\n.TS\nl | l.\na\tb\n_\nc\td\n.TE\n")
+        self.assertIn('style="border-bottom-style: solid;"', frag)
+        out = render.classes_for_styles(frag)
+        self.assertIn('<tr class="tr-rule">', out)
+        self.assertIn('<td class="td-rule">', out)
+        self.assertNotIn(" style=", out)
+        self.assertIsNone(render.unsafe_markup(out))
+
+    def test_search_excerpts_are_text(self):
+        # an excerpt ends where the tag of the next anchor starts, not inside it
+        frag = ('<h1 class="Sh" id="name">NAME</h1>\n<p>printf - formatted output</p>\n'
+                '<dl>\n<dt id="percent">%</dt>\n<dd>A literal percent sign.</dd>\n'
+                '<dt id="d">d, i</dt>\n<dd>An int.</dd>\n</dl>\n<h1 class="Sh" id="see">SEE ALSO</h1>\n<p>puts(3)</p>\n')
+        anchors = [{"id": "name", "kind": "section", "label": "NAME"}, {"id": "percent", "kind": "term", "label": "%"},
+                   {"id": "d", "kind": "term", "label": "d, i"}, {"id": "see", "kind": "section", "label": "SEE ALSO"}]
+        chunks = dict(render.search_entry("printf.3", "printf", "", frag, anchors)["c"])
+        self.assertEqual(chunks, {"name": "NAME printf - formatted output", "percent": "% A literal percent sign.",
+                                  "d": "d, i An int.", "see": "SEE ALSO puts(3)"})
+        for text in chunks.values():
+            self.assertNotIn("<", text)
+
+
+class BuildScript(unittest.TestCase):
+    def test_verify_removes_its_folder(self):
+        # re-review N6: build.sh --verify leaves no temporary folder, however it ends
+        with tempfile.TemporaryDirectory() as tmp:
+            fake, tmpdir, course = (os.path.join(tmp, d) for d in ("bin", "tmp", "course"))
+            for d in (fake, tmpdir, course):
+                os.makedirs(d)
+            with open(os.path.join(fake, "docker"), "w") as f:
+                f.write("#!/bin/sh\nexit 1\n")
+            os.chmod(os.path.join(fake, "docker"), 0o755)
+            with open(os.path.join(course, "pages.json"), "w") as f:
+                f.write("{}")
+            env = dict(os.environ, PATH=fake + os.pathsep + os.environ["PATH"], TMPDIR=tmpdir)
+            r = subprocess.run(["sh", os.path.join(TOOL, "build.sh"), course, "--verify"], env=env,
+                               capture_output=True, text=True)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("Docker is not running", r.stderr)
+            self.assertEqual(os.listdir(tmpdir), [])
+
+
+class DocstringSources(unittest.TestCase):
+    """Where a docstring's text is looked up (review finding 2)."""
+
+    def test_c_literals_and_templates(self):
+        c = render.DocstringSource('static char doc[] = "sc.__array__(dtype) return 0-dim array from "\n'
+                                   '    "scalar with specified dtype";\n'
+                                   'PyDoc_STRVAR(x, "First line.\\nSecond line, long enough.");\n', "scalars.c.src")
+        self.assertTrue(c.has("sc.__array__(dtype) return 0-dim array from scalar with specified dtype"))
+        self.assertTrue(c.has("Second line, long enough."))
+        self.assertFalse(c.has("Helper for pickle."))
+        py = render.DocstringSource('T = """\n    Scalar {} identical to the corresponding array attribute.\n"""\n'
+                                    'U = "Alias on this platform (%s %s)."\nV = "{}"\n', "_docs.py")
+        self.assertTrue(py.has("Scalar attribute identical to the corresponding array attribute."))
+        self.assertTrue(py.has("Alias on this platform (Linux x86_64)."))
+        self.assertFalse(py.has("Scalar attribute differs from the corresponding array attribute."))
+        # a template line with almost no text of its own matches nothing
+        self.assertFalse(py.has("any text at all"))
+        # nor does one whose placeholder would fill most of the line
+        loose = render.DocstringSource('X = "Return {}."\n', "_docs.py")
+        self.assertFalse(loose.has("Return a greeting assembled from text that lives somewhere else entirely."))
+
+
+class CheckFailures(unittest.TestCase):
+    """Each change to a good set makes check.py fail with the rule it breaks."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp()
+        cls.m, cls.o = render_set(cls.tmp)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp)
+
+    def broken(self, change):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        o = os.path.join(d, "o")
+        shutil.copytree(self.o, o, ignore=shutil.ignore_patterns("work"))
+        m = os.path.join(d, "m")
+        shutil.copytree(self.m, m)
+        change(o, m)
+        errors, _, _, _ = check.check(o, m)
+        return "\n".join(errors)
+
+    def edit(self, path, old, new):
+        s = open(path, encoding="utf-8").read()
+        self.assertIn(old, s)
+        open(path, "w", encoding="utf-8").write(s.replace(old, new, 1))
+
+    def test_no_notice(self):
+        def change(o, m):
+            p = os.path.join(o, "pages", "demo.1.html")
+            s = open(p).read()
+            open(p, "w").write(re.sub(r"<footer.*</footer>\n", "", s, flags=re.S))
+        self.assertIn("demo.1: no licence notice block", self.broken(change))
+
+    def test_no_dated_note(self):
+        self.assertIn("book-basics: notice block has no dated modification notice", self.broken(
+            lambda o, m: self.edit(os.path.join(o, "pages", "book-basics.html"), "on 2026-12-28:", "today:")))
+
+    def test_licence_text_missing(self):
+        out = self.broken(lambda o, m: os.remove(os.path.join(o, "licences", "CC-BY-4.0.txt")))
+        self.assertIn("book-basics: licence text ../licences/CC-BY-4.0.txt missing or empty", out)
+
+    def test_debian_copyright_missing(self):
+        out = self.broken(lambda o, m: os.remove(os.path.join(o, "licences", "debian", "demo-tools_1.0-1.copyright.txt")))
+        self.assertIn("demo.1: Debian copyright file for demo-tools missing or empty", out)
+
+    def test_source_missing(self):
+        out = self.broken(lambda o, m: os.remove(os.path.join(o, "source", "proj-cccccccccccc", "kernel", "sample.c")))
+        self.assertIn("proj-sample.c: source file ../source/proj-cccccccccccc/kernel/sample.c missing", out)
+
+    def test_source_changed(self):
+        out = self.broken(lambda o, m: self.edit(
+            os.path.join(o, "source", "book-bbbbbbbbbbbb", "src", "chapter.adoc"), "Basics", "Basic"))
+        self.assertIn("src/chapter.adoc: differs from the SHA-256 in packages.lock", out)
+
+    def test_code_changed(self):
+        out = self.broken(lambda o, m: self.edit(os.path.join(o, "pages", "proj-sample.c.html"), "++counter", "counter++"))
+        self.assertIn("proj-sample.c: the code shown is not exactly", out)
+
+    def test_inline_licence_changed(self):
+        out = self.broken(lambda o, m: self.edit(os.path.join(o, "pages", "proj-sample.c.html"),
+                                                 "Permission is hereby granted", "Permission is granted"))
+        self.assertIn("proj-sample.c: the licence is not reproduced verbatim", out)
+
+    def test_not_in_lists(self):
+        def change(o, m):
+            self.edit(os.path.join(o, "LICENCES.md"), "pages/proj-sample.c.html", "pages/x.html")
+            self.edit(os.path.join(o, "NOTICE.md"), "| kernel/sample.c |", "| x |")
+        out = self.broken(change)
+        self.assertIn("proj-sample.c: not listed in LICENCES.md", out)
+        self.assertIn("proj-sample.c: not listed in NOTICE.md", out)
+
+    def reconverted(self, change):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        o, m = os.path.join(d, "o"), os.path.join(d, "m")
+        shutil.copytree(self.o, o, ignore=shutil.ignore_patterns("work"))
+        shutil.copytree(self.m, m)
+        change(o, m)
+        return "\n".join(check.check(o, m, reconvert=True)[0])
+
+    def test_header_not_verbatim(self):
+        out = self.broken(lambda o, m: self.edit(os.path.join(o, "pages", "other.7.html"), "FIXTURE_ONE_PARA",
+                                                 "FIXTURE_ONE_PARAGRAPH"))
+        self.assertIn("other.7: the header in the notice is not the committed page's header, verbatim", out)
+
+    def test_edited_debian_source(self):
+        # review finding 6: a committed Debian source changed after the build
+        def change(o, m):
+            src = os.path.join(o, self.demo_source())
+            with open(src, "a") as f:
+                f.write(".\\\" a line added after the build\n")
+        out = self.reconverted(change)
+        self.assertIn(self.demo_source() + ": its SHA-256 is not the one in checksums.json", out)
+
+    def demo_source(self):
+        index = json.load(open(os.path.join(self.o, "index.json")))
+        return next(p for p in index["pages"] if p["id"] == "demo.1")["source_files"][0]
+
+    def test_checksums_missing(self):
+        out = self.reconverted(lambda o, m: os.remove(os.path.join(o, "checksums.json")))
+        self.assertIn("checksums.json is missing", out)
+
+    def test_course_inputs_required(self):
+        # review finding 15: without the course's inputs, check.py fails rather than skipping
+        for name in ("pages.json", "packages.lock"):
+            with self.subTest(name=name):
+                out = self.broken(lambda o, m: os.remove(os.path.join(m, name)))
+                self.assertIn(f"no {name} in ", out)
+
+    def test_reordered_man_text(self):
+        # review finding 4: the same characters in another order are not the same text
+        out = self.reconverted(lambda o, m: self.edit(os.path.join(o, "pages", "demo.1.html"), "Written", "nettirW"))
+        self.assertIn("demo.1: the page's text is not what mandoc makes of", out)
+
+    def test_left_out_shipped(self):
+        def change(o, m):
+            cfg = json.load(open(os.path.join(m, "pages.json")))
+            cfg["left_out"].append({"name": "demo(1)", "reason": "Licence unclear: under review."})
+            json.dump(cfg, open(os.path.join(m, "pages.json"), "w"))
+            self.edit(os.path.join(o, "LICENCES.md"), "| secret(1) |",
+                      "| demo(1) | Licence unclear: under review. |\n| secret(1) |")
+        self.assertIn("left out demo(1): but it is in the set (demo.1)", self.broken(change))
+
+    def test_left_out_not_listed(self):
+        out = self.broken(lambda o, m: self.edit(os.path.join(o, "LICENCES.md"), "| secret(1) |", "| other |"))
+        self.assertIn("left out secret(1): not listed with its reason in LICENCES.md", out)
+
+    def test_document_attribution(self):
+        def change(o, m):
+            self.edit(os.path.join(o, "pages", "book-basics.html"), "<cite>", "<i>")
+            self.edit(os.path.join(o, "pages", "book-basics.html"), "Taken: ", "From: ")
+            self.edit(os.path.join(o, "pages", "book-basics.html"), "Disclaimer of Warranties", "warranties")
+        out = self.broken(change)
+        self.assertIn("book-basics: notice block does not name the work", out)
+        self.assertIn("book-basics: notice block does not say what was taken", out)
+        self.assertIn("book-basics: notice block does not refer to the disclaimer", out)
+
+    def test_markup_the_regex_missed(self):
+        # review finding 10: markup that a browser reads as refused, written so that a regular
+        # expression misses it
+        for markup, what in (('<p/style="color:red">x</p>', "a style attribute"),
+                             ("<img/onerror=alert(1) src=x>", "an event handler attribute"),
+                             ("<a href=javascript:alert(1)>x</a>", "a javascript:, vbscript: or data:text/html address"),
+                             ('<a href="java&#115;cript:alert(1)">x</a>',
+                              "a javascript:, vbscript: or data:text/html address")):
+            with self.subTest(markup=markup):
+                self.assertEqual(render.unsafe_markup(markup), what)
+                out = self.broken(lambda o, m: self.edit(os.path.join(o, "pages", "demo.1.html"), "</h2>",
+                                                         "</h2>" + markup))
+                self.assertIn(f"demo.1: {what}", out)
+                with contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
+                    render.remove_refused("<p>a</p>" + markup, "demo.1", [])
+                self.assertIn("in a form the tool does not remove", err.getvalue())
+
+    def test_what_the_reader_refuses(self):
+        # the list the shared reader refuses (platform/shell/src/manual-reader.mjs, readFragment)
+        cases = {"<script>x</script>": "a <script> element",
+                 "<svg><style>text{}</style><text>t</text></svg>": "a <style> element",
+                 '<link rel="stylesheet" href="x.css">': "a <link> element", '<meta charset="utf-8">': "a <meta> element",
+                 '<base href="/">': "a <base> element", '<iframe src="x.html"></iframe>': "an <iframe> element",
+                 "<frameset></frameset>": "a <frameset> element", '<object data="x"></object>': "an <object> element",
+                 '<embed src="x">': "an <embed> element", "<applet></applet>": "an <applet> element",
+                 "<noscript>t</noscript>": "a <noscript> element", "<template>t</template>": "a <template> element",
+                 '<svg><animate attributeName="x"/></svg>': "an <animate> element",
+                 '<svg><set attributeName="x" to="1"/></svg>': "a <set> element",
+                 '<p style="color:red">t</p>': "a style attribute", '<p onclick="x()">t</p>': "an event handler attribute",
+                 '<a href="javascript:x()">t</a>': "a javascript:, vbscript: or data:text/html address",
+                 '<a href=" JavaScript:x()">t</a>': "a javascript:, vbscript: or data:text/html address"}
+        for markup, why in cases.items():
+            with self.subTest(markup=markup):
+                out = self.broken(lambda o, m: self.edit(os.path.join(o, "pages", "other.7.html"), "</h1>", "</h1>" + markup))
+                self.assertIn(f"other.7: {why}, which the manual reader refuses or removes", out)
+        # elements with similar names are not refused
+        out = self.broken(lambda o, m: self.edit(os.path.join(o, "pages", "other.7.html"), "</h1>",
+                                                 "</h1><settings></settings><section></section>"))
+        self.assertNotIn("reader refuses", out)
+
+    def test_removal_by_the_converter(self):
+        notes = []
+        frag = render.remove_refused('<p>a</p><svg><style>text{fill:red}</style><text>bit</text>'
+                                     '<animate attributeName="x"/><set to="1"/></svg>'
+                                     '<a href="javascript:x()" onclick="y()">link</a><meta charset="utf-8">', "t", notes)
+        self.assertEqual(frag, "<p>a</p><svg><text>bit</text></svg><a>link</a>")
+        self.assertIsNone(render.unsafe_markup(frag))
+        self.assertEqual(notes, ["removed what the reader does not allow, which holds no text: 1 <animate>, "
+                                 "1 event handler attribute, 1 <meta>, 1 script address, 1 <set>, 1 <style>"])
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            render.remove_refused('<iframe src="x"></iframe>', "t", [])
+
+    def test_broken_link(self):
+        out = self.broken(lambda o, m: self.edit(os.path.join(o, "pages", "demo.1.html"), 'href="other.7.html"', 'href="gone.7.html"'))
+        self.assertIn("demo.1: link gone.7.html is not a page in the set", out)
+
+
+@needs_tools
+class RenderStops(unittest.TestCase):
+    """render.py stops, and ships nothing, when a licence rule cannot be met."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp)
+
+    def pages(self, change):
+        p = copy.deepcopy(PAGES)
+        change(p)
+        return p
+
+    def page(self, p, pid):
+        return next(x for x in p["pages"] if x.get("id") == pid)
+
+    def test_docutils_reads_no_files_and_reports_nothing(self):
+        # review finding 11: no file insertion, no raw content, and a system message stops the build
+        for rst, what in ((".. include:: /etc/hostname\n", '"include" directive disabled'),
+                          ('.. raw:: html\n   :url: https://example.org/\n', '"raw" directive disabled'),
+                          ("A `broken link_\n", "docutils reported a problem")):
+            def edit(git, rst=rst):
+                path = os.path.join(os.path.dirname(git), "src", "demo-docs", "doc", "settings.rst")
+                with open(path, "a") as f:
+                    f.write("\n" + rst)
+            with self.subTest(rst=rst), tempfile.TemporaryDirectory() as tmp:
+                out = render_fails(tmp, PAGES, edit=edit)
+                self.assertIn("settings: docutils reported a problem, which would go into the page", out)
+                self.assertIn(what, out)
+
+    def test_symlink_out_of_the_repository(self):
+        # review finding 12: a symbolic link in a pinned repository cannot bring in a file from
+        # outside it
+        def edit(git):
+            outside = os.path.join(os.path.dirname(git), "outside.adoc")
+            with open(outside, "w") as f:
+                f.write("TEXT FROM OUTSIDE THE REPOSITORY\n")
+            os.symlink(outside, os.path.join(git, "book", "src", "leak.adoc"))
+            with open(os.path.join(git, "book", "src", "chapter.adoc"), "a") as f:
+                f.write("\ninclude::leak.adoc[]\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            out = render_fails(tmp, PAGES, edit=edit)
+        self.assertIn("include outside the repository: leak.adoc", out)
+        self.assertNotIn("TEXT FROM OUTSIDE", out)
+
+        def edit_page(git):
+            outside = os.path.join(os.path.dirname(git), "outside.c")
+            with open(outside, "w") as f:
+                f.write("int outside;\n")
+            os.remove(os.path.join(git, "proj", "kernel", "sample.c"))
+            os.symlink(outside, os.path.join(git, "proj", "kernel", "sample.c"))
+        with tempfile.TemporaryDirectory() as tmp:
+            out = render_fails(tmp, PAGES, edit=edit_page)
+        self.assertIn("proj/kernel/sample.c is a symbolic link to a file outside the repository", out)
+
+    def test_paths_and_urls_are_checked(self):
+        # review finding 13: paths from pages.json and packages.lock stay inside their folders,
+        # and a git URL is https://
+        cases = (
+            (lambda p: self.page(p, "book-basics").update(path="../../etc/passwd"), "book-basics: path"),
+            (lambda p: self.page(p, "proj-sample.c")["licence"].update(file="/tmp/x.txt"), "proj-sample.c: licence.file"),
+            (lambda p: p["pages"][0]["upstream"].append("../x"), "upstream"),
+            (lambda p: p.setdefault("licence_files", {}).update({"../escape.txt": "git:book:LICENSE"}),
+             "licence_files ../escape.txt"),
+        )
+        for change, what in cases:
+            with self.subTest(what=what), tempfile.TemporaryDirectory() as tmp:
+                out = render_fails(tmp, self.pages(change))
+                self.assertIn(what, out)
+                self.assertIn("must be a relative path inside its folder, without '..'", out)
+        for line, what in (("git evil " + "a" * 40 + " --upload-pack=touch", "a git line's URL must be https://"),
+                           ("git evil " + "a" * 40 + " file:///etc", "a git line's URL must be https://"),
+                           ("file book/../../x " + "a" * 40 + " " + "b" * 64, "must be a relative path"),
+                           ("bin -x 1 " + "c" * 64, "must be a plain name")):
+            with self.subTest(line=line), contextlib.redirect_stderr(io.StringIO()) as err, \
+                    self.assertRaises(SystemExit):
+                render.read_lock(line + "\n")
+            self.assertIn(what, err.getvalue())
+
+    def test_reproducible_inputs(self):
+        # review finding 14: the image is pinned by digest, UPDATE_LOCK pins every converter, and a
+        # cached source package is checked against its .dsc again
+        build = open(os.path.join(TOOL, "build.sh")).read()
+        self.assertRegex(build, r"IMAGE_PIN=debian:bookworm@sha256:[0-9a-f]{64}\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            m, o = make_inputs(tmp, PAGES)
+            render.init(m, o)
+            self.assertEqual(render.converter_tools(render.normalise_pages()),
+                             ["ruby-asciidoctor", "mandoc", "python3-docutils"])
+            orig = os.path.join(tmp, "demo_1.0.orig.tar.xz")
+            with open(orig, "wb") as f:
+                f.write(b"the upstream tarball")
+            dsc = os.path.join(tmp, "demo_1.0-1.dsc")
+            with open(dsc, "w") as f:
+                f.write("Format: 3.0 (quilt)\nSource: demo\nChecksums-Sha256:\n "
+                        + hashlib.sha256(b"the upstream tarball").hexdigest() + " 20 demo_1.0.orig.tar.xz\n")
+            render.verify_dsc(dsc)
+            with open(orig, "ab") as f:
+                f.write(b" changed in the cache")
+            with contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
+                render.verify_dsc(dsc)
+            self.assertIn("demo_1.0.orig.tar.xz does not match its SHA-256 in the .dsc", err.getvalue())
+
+    def test_gfdl_refused(self):
+        # review finding 9: the GFDL is refused unless a page records an approval
+        def gfdl(p):
+            p.setdefault("licences", {})["GFDL-1.3-or-later"] = {"name": "GNU Free Documentation License v1.3"}
+            self.page(p, "book-basics")["licence"].update(spdx="GFDL-1.3-or-later", file="book-LICENSE.txt")
+        with tempfile.TemporaryDirectory() as tmp:
+            out = render_fails(tmp, self.pages(gfdl))
+        self.assertIn("book-basics: GFDL-1.3-or-later: the tool does not keep the GFDL's rules", out)
+
+    def test_gfdl_marker_in_source(self):
+        def edit(git):
+            with open(os.path.join(git, "book", "src", "chapter.adoc"), "a") as f:
+                f.write("\nPermission is granted under the GNU Free Documentation License, with no Invariant Sections.\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            out = render_fails(tmp, PAGES, edit=edit)
+        self.assertIn('book-basics: its source mentions "GNU Free Documentation License" (the GFDL)', out)
+
+    def test_inline_licences(self):
+        def no_inline(p):
+            self.page(p, "proj-sample.c")["copyright"]["inline_licence"] = False
+        with tempfile.TemporaryDirectory() as tmp:
+            out = render_fails(tmp, self.pages(no_inline))
+        self.assertIn("proj-sample.c: MIT must go with every copy: set copyright.inline_licence", out)
+
+        def psf(p):
+            page = self.page(p, "proj-sample.c")
+            page["licence"]["spdx"] = "PSF-2.0"
+            page["copyright"] = {"inline_licence": True}
+        with tempfile.TemporaryDirectory() as tmp:
+            out = render_fails(tmp, self.pages(psf))
+        self.assertIn("proj-sample.c: PSF-2.0 asks that its copyright notice be kept", out)
+
+    def test_evidence_not_found(self):
+        out = render_fails(self.tmp, self.pages(lambda p: p["pages"][0]["licence"]["evidence"].append(["page", "GPL"])))
+        self.assertIn("demo.1: licence evidence not found", out)
+
+    def test_no_evidence(self):
+        out = render_fails(self.tmp, self.pages(lambda p: p["pages"][4]["licence"].pop("evidence")))
+        self.assertIn("proj-sample.c: no licence evidence", out)
+
+    def test_unknown_licence(self):
+        out = render_fails(self.tmp, self.pages(lambda p: p["pages"][4]["licence"].update(spdx="LicenseRef-unclear")))
+        self.assertIn("licence LicenseRef-unclear is not known", out)
+        self.assertIn("left_out", out)
+
+    def test_no_licence(self):
+        out = render_fails(self.tmp, self.pages(lambda p: p["pages"][4].pop("licence")))
+        self.assertIn("proj-sample.c: no licence", out)
+
+    def test_left_out_and_shipped(self):
+        out = render_fails(self.tmp, self.pages(lambda p: p["left_out"].append({"name": "settings", "reason": "x"})))
+        self.assertIn("settings is both in the set (settings) and left out", out)
+
+    def test_left_out_names_a_shipped_page(self):
+        # a man page named as name(section) or name.section, and a Git page named by its path
+        for name in ("demo(1)", "demo.1", "DEMO (1)", "demo", "man/demo.1", "usr/share/man/man1/demo.1.gz",
+                     "The Fixture Book", "Fixture Book src/chapter.adoc (the chapter)",
+                     "book/src/chapter.adoc"):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
+                out = render_fails(tmp, self.pages(lambda p: p["left_out"].append({"name": name, "reason": "x"})))
+                self.assertIn(f"{name} is both in the set", out)
+
+    def test_man_page_without_copyright(self):
+        # review finding 5: a man page's notice must name its copyright holders or authors
+        out = render_fails(self.tmp, self.pages(
+            lambda p: next(x for x in p["pages"] if x.get("name") == "other").update(copyright={})))
+        self.assertIn("other.7: the notice must name the copyright holders or authors", out)
+
+    def test_header_licence_needs_header(self):
+        def change(p):
+            page = next(x for x in p["pages"] if x.get("name") == "other")
+            page["copyright"] = {"debian_stanza": "*"}
+        out = render_fails(self.tmp, self.pages(change))
+        self.assertIn("is stated in the page's header: set copyright.header", out)
+
+    def test_left_out_without_reason(self):
+        out = render_fails(self.tmp, self.pages(lambda p: p["left_out"].append({"name": "x", "reason": " "})))
+        self.assertIn("every left_out entry needs a name and a reason", out)
+
+    def test_unpinned_include(self):
+        out = render_fails(self.tmp, drop_file="book/src/inc/table.adoc")
+        self.assertIn("book/src/inc/table.adoc is read but has no file line", out)
+
+    def test_changed_repository_file(self):
+        m, o = make_inputs(self.tmp)
+        with open(os.path.join(o, "work", "git", "proj", "kernel", "sample.c"), "a") as f:
+            f.write("// added\n")
+        render.init(m, o)
+        err = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err), self.assertRaises(SystemExit):
+            render.main()
+        self.assertIn("proj/kernel/sample.c: SHA-256 differs from packages.lock", err.getvalue())
+
+    def test_document_without_attribution(self):
+        out = render_fails(self.tmp, self.pages(lambda p: p["pages"][3].pop("attribution")))
+        self.assertIn("book-basics: a document needs attribution", out)
+
+    def test_asciidoctor_not_pinned(self):
+        m, o = make_inputs(self.tmp)
+        lock = open(os.path.join(m, "packages.lock")).read()
+        open(os.path.join(m, "packages.lock"), "w").write(re.sub(r"^tool .*\n", "", lock, flags=re.M))
+        render.init(m, o)
+        err = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err), self.assertRaises(SystemExit):
+            render.main()
+        self.assertIn("needs a pinned Asciidoctor", err.getvalue())
+
+
+def sphinx_page(pid, path, title, **sphinx):
+    return {"kind": "document", "converter": "sphinx", "id": pid, "repository": "pydoc", "path": path,
+            "title": title, "description": title, "taken": f"the page \"{title}\", whole",
+            "attribution": {"title": "Fixture Docs", "copyright": "Copyright 2026 Christopher Snow."},
+            "licence": {"spdx": "BSD-2-Clause", "read_from": "LICENSE", "file": "pydoc-LICENSE.txt",
+                        "evidence": [["LICENSE", "BSD 2-Clause License"]]},
+            "copyright": {"inline_licence": True}, "sphinx": sphinx}
+
+
+SPHINX_BUILD = {"repository": "pydoc", "docs_dir": "docs/source", "python_path": ["."],
+                "packages": {"sphinx": "7.4.7"}, "must_not_install": ["numba-cuda"]}
+SPHINX_PAGES = {
+    "converted_on": "2026-12-28",
+    "course": {"name": "Test", "url": "https://example.org/test-course"},
+    "licence_files": {"pydoc-LICENSE.txt": "git:pydoc:LICENSE"},
+    "sphinx_builds": {"pydoc": SPHINX_BUILD,
+                      "pydoc-course": dict(SPHINX_BUILD, conf_file="sphinx/pydoc-conf.py")},
+    "pages": [
+        sphinx_page("pydoc-start", "docs/source/guide/start.rst", "Getting started"),
+        sphinx_page("pydoc-api", "docs/source/api.rst", "API", autodoc_files=["fixpkg/__init__.py"]),
+        sphinx_page("fixpkg.greet", "fixpkg/__init__.py", "fixpkg.greet", conf="pydoc-course",
+                    autosummary="fixpkg.greet", template="docs/source/_templates/autosummary/base.rst",
+                    autodoc_files=["fixpkg/__init__.py"], uses=["docs/source/conf.py (the course conf runs it)"]),
+        sphinx_page("pydoc-platform", "docs/source/platform.rst", "Platform", autodoc_files=["fixpkg/plat.py"],
+                    platform_text="the docstring of alias names the machine (fixpkg/plat.py)."),
+    ],
+}
+
+
+def needs_sphinx(test):
+    if SPHINX_PY or REQUIRE:
+        return test
+    return unittest.skip("Sphinx is needed (MANUALS_SPHINX_PYTHON; MANUALS_REQUIRE_TOOLS=1 fails instead)")(test)
+
+
+def sphinx_variant(change):
+    pages = json.loads(json.dumps(SPHINX_PAGES))
+    change(pages)
+    return pages
+
+
+@needs_sphinx
+class SphinxDocument(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        os.environ["MANUALS_SPHINX_PYTHON"] = SPHINX_PY or "python3"
+        render.SPHINX_RUNS.clear()
+        cls.tmp = tempfile.mkdtemp()
+        cls.m, cls.o = render_set(cls.tmp, SPHINX_PAGES)
+        cls.index = json.load(open(os.path.join(cls.o, "index.json")))
+        cls.by_id = {p["id"]: p for p in cls.index["pages"]}
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp)
+        render.SPHINX_RUNS.clear()
+
+    def setUp(self):
+        render.SPHINX_RUNS.clear()
+
+    def page(self, pid):
+        return open(os.path.join(self.o, "pages", pid + ".html"), encoding="utf-8").read()
+
+    def fails(self, pages):
+        with tempfile.TemporaryDirectory() as tmp:
+            return render_fails(tmp, pages)
+
+    def test_check_passes(self):
+        self.assertEqual(check.check(self.o, self.m)[0], [])
+
+    def test_reconvert_skips_sphinx(self):
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            self.assertEqual(check.check(self.o, self.m, reconvert=True)[0], [])
+        self.assertIn("--reconvert cannot run Sphinx for pydoc-start: its text is checked against the build's digest", err.getvalue())
+
+    def test_page(self):
+        h = self.page("pydoc-start")
+        self.assertNotIn("¶", h)                                   # Sphinx's own heading links are gone
+        self.assertIn('href="pydoc-api.html#api"', h)              # a link to a page in the set
+        self.assertNotIn("index.html", h)
+        # references to pages outside the set show their titles, as upstream does, without links
+        self.assertIn("Fixture Docs</span>, which is not in the set", h)
+        self.assertIn("Other things</span>, also outside", h)
+        self.assertIn("2 reference(s) to sections outside this set show the section", h)
+        self.assertIn("as here</span>", h)
+        self.assertIn("1 link(s) to pages of the manual that are not in this set", h)
+        self.assertIn('src="../source/pydoc-dddddddddddd/docs/source/_static/dot.svg"', h)
+        self.assertIn("An included note, from note.txt.", h)
+        self.assertRegex(h, r"to HTML with Sphinx [0-9.]+ on 2026-12-28: anchors and links added; text unchanged\.")
+        self.assertIn('<pre class="notice-licence">', h)
+        files = self.by_id["pydoc-start"]["source_files"]
+        for f in ("docs/source/guide/start.rst", "docs/source/guide/note.txt", "docs/source/_static/dot.svg",
+                  "docs/source/guide/other.rst", "docs/source/index.rst"):
+            self.assertIn(f"source/pydoc-dddddddddddd/{f}", files)
+            self.assertTrue(os.path.exists(os.path.join(self.o, "source", "pydoc-dddddddddddd", f)), f)
+        ids = [a["id"] for a in self.by_id["pydoc-start"]["anchors"]]
+        self.assertEqual(ids[:2], ["getting-started", "options"])
+
+    def test_autodoc(self):
+        h = self.page("pydoc-api")
+        self.assertIn("Return <em>text</em> in capitals", h)
+        self.assertIn('href="pydoc-start.html#start"', h)
+        self.assertIn("Other things", h)                           # a docstring's reference outside the set
+        self.assertIn({"id": "fixpkg.shout", "label": "fixpkg.shout(text)", "kind": "term"},
+                      self.by_id["pydoc-api"]["anchors"])
+        self.assertIn("source/pydoc-dddddddddddd/fixpkg/__init__.py", self.by_id["pydoc-api"]["source_files"])
+        self.assertEqual(self.by_id["pydoc-api"]["links_to"], ["pydoc-start"])
+
+    def test_autosummary_with_course_conf(self):
+        h = self.page("fixpkg.greet")
+        self.assertIn("Return a greeting for", h)
+        self.assertIn("Converted from the original Python docstrings (through Sphinx&#x27;s autosummary)", h)
+        conf = sha(os.path.join(FIX, "course-conf.py"))
+        self.assertIn(f"built with the course&#x27;s Sphinx configuration sphinx/pydoc-conf.py (SHA-256 {conf})", h)
+        files = self.by_id["fixpkg.greet"]["source_files"]
+        for f in ("fixpkg/__init__.py", "docs/source/_templates/autosummary/base.rst", "docs/source/conf.py"):
+            self.assertIn(f"source/pydoc-dddddddddddd/{f}", files)
+
+    def test_platform_text(self):
+        h = self.page("pydoc-platform")
+        machine = f"{platform.system()} {platform.machine()}"
+        self.assertIn(f"Alias on this platform ({machine})", h)
+        self.assertIn(f"this page was built on {machine}", h)
+
+    def test_platform_text_must_be_described(self):
+        def change(p):
+            del p["pages"][3]["sphinx"]["platform_text"]
+        self.assertIn("describe that text in sphinx.platform_text", self.fails(sphinx_variant(change)))
+
+    def test_undeclared_docstring_file(self):
+        def change(p):
+            p["pages"][1]["sphinx"]["autodoc_files"] = []
+        self.assertIn("add it to sphinx.autodoc_files", self.fails(sphinx_variant(change)))
+
+    def test_forbidden_package(self):
+        def change(p):
+            p["sphinx_builds"]["pydoc"]["must_not_install"] = ["sphinx"]
+        self.assertIn("must_not_install", self.fails(sphinx_variant(change)))
+
+    def test_no_intersphinx(self):
+        # review finding 1: a reference that only another project's inventory resolves must not
+        # take that inventory's title and link (they are not pinned)
+        def edit(git):
+            src = os.path.join(git, "pydoc", "docs", "source")
+            with open(os.path.join(src, "conf.py"), "a") as f:
+                f.write('extensions.append("sphinx.ext.intersphinx")\n'
+                        'intersphinx_mapping = {"ext": ("https://third-party.example/docs", "ext.inv")}\n')
+            body = b"ext-label std:label -1 page.html#ext-label Third Party Section Title From Inventory\n"
+            with open(os.path.join(src, "ext.inv"), "wb") as f:
+                f.write(b"# Sphinx inventory version 2\n# Project: Ext\n# Version: 1\n"
+                        b"# The remainder of this file is compressed using zlib.\n" + zlib.compress(body))
+            with open(os.path.join(src, "api.rst"), "a") as f:
+                f.write("\nSee also :ref:`ext-label`.\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            out = render_fails(tmp, SPHINX_PAGES, edit=edit)
+        self.assertIn("undefined label: 'ext-label'", out)
+        self.assertNotIn("Third Party Section Title", out)
+
+    def test_docstring_set_from_another_file(self):
+        # review finding 2: text that another file sets as an object's docstring (NumPy's
+        # add_newdoc) must come from a file the page lists, which is then pinned and committed
+        def edit(git):
+            pkg = os.path.join(git, "pydoc", "fixpkg")
+            with open(os.path.join(pkg, "__init__.py"), "a") as f:
+                f.write("\n\ndef compiled_like():\n    pass\n\n\nfrom fixpkg import _docs  # noqa: E402,F401\n")
+            with open(os.path.join(pkg, "_docs.py"), "w") as f:
+                f.write('import fixpkg\n\nfixpkg.compiled_like.__doc__ = "TEXT SET FROM _docs.py, which no page lists."\n')
+            with open(os.path.join(git, "pydoc", "docs", "source", "api.rst"), "a") as f:
+                f.write("\n.. autofunction:: fixpkg.compiled_like\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            out = render_fails(tmp, SPHINX_PAGES, edit=edit)
+        self.assertIn("pydoc-api: the docstring of function fixpkg.compiled_like is in none of the files the page lists "
+                      "(it is defined in fixpkg/__init__.py, but its text is not there)", out)
+        # listed, it is committed with the page
+        pages = sphinx_variant(lambda p: p["pages"][1]["sphinx"]["autodoc_files"].append("fixpkg/_docs.py"))
+        with tempfile.TemporaryDirectory() as tmp:
+            render.SPHINX_RUNS.clear()
+            m, o = make_inputs(tmp, pages, edit=edit)
+            render.init(m, o)
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                render.main()
+            entry = next(e for e in json.load(open(os.path.join(o, "index.json")))["pages"] if e["id"] == "pydoc-api")
+            self.assertIn("source/pydoc-dddddddddddd/fixpkg/_docs.py", entry["source_files"])
+            self.assertIn("TEXT SET FROM _docs.py", open(os.path.join(o, "pages", "pydoc-api.html")).read())
+
+    def test_sphinx_text_digest(self):
+        # review finding 4: a Sphinx page edited after the build is caught without Sphinx
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        o = os.path.join(d, "o")
+        shutil.copytree(self.o, o, ignore=shutil.ignore_patterns("work"))
+        path = os.path.join(o, "pages", "pydoc-api.html")
+        h = open(path, encoding="utf-8").read()
+        open(path, "w", encoding="utf-8").write(h.replace("in capitals", "in lower case"))
+        self.assertIn("pydoc-api: the page's text is not the text the build made (text_sha256 in index.json)",
+                      check.check(o, self.m)[0])
+        self.assertTrue(self.by_id["pydoc-api"]["text_sha256"])
+
+    def test_conf_is_committed(self):
+        # review finding 7: the configuration that ran is committed and linked with every page
+        start = self.by_id["pydoc-start"]
+        self.assertIn("source/pydoc-dddddddddddd/docs/source/conf.py", start["source_files"])
+        greet = self.by_id["fixpkg.greet"]
+        self.assertIn("source/course/sphinx/pydoc-conf.py", greet["source_files"])
+        # the course's conf.py reads the project's, so that is committed too
+        self.assertIn("source/pydoc-dddddddddddd/docs/source/conf.py", greet["source_files"])
+        h = open(os.path.join(self.o, "pages", "fixpkg.greet.html")).read()
+        self.assertIn('<a class="source" href="../source/course/sphinx/pydoc-conf.py">sphinx/pydoc-conf.py</a>', h)
+        for f in greet["source_files"]:
+            self.assertTrue(os.path.isfile(os.path.join(self.o, f)), f)
+
+    def test_numba_cuda_forbidden_by_default(self):
+        # review finding 8: a build that installs numba never installs numba-cuda, even when
+        # pages.json does not say so
+        def change(p):
+            b = p["sphinx_builds"]["pydoc"]
+            del b["must_not_install"]
+            b["packages"]["numba"] = "0.61.2"
+        pages = sphinx_variant(change)
+        with tempfile.TemporaryDirectory() as tmp:
+            m, o = make_inputs(tmp, pages)
+            with open(os.path.join(m, "packages.lock"), "a") as f:
+                f.write("pip pydoc/numba-cuda 0.15.0 " + "8" * 64 + "\n")
+            render.init(m, o)
+            self.assertEqual(render.must_not_install("pydoc"), ["numba-cuda"])
+            with contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
+                render.pip_requirements("pydoc")
+            self.assertIn("packages.lock pins numba-cuda, which must_not_install forbids", err.getvalue())
+
+    def test_numba_cuda_forbidden_however_numba_comes(self):
+        # re-review N4: Numba as a dependency (a pip line, not in packages) ...
+        with tempfile.TemporaryDirectory() as tmp:
+            m, o = make_inputs(tmp, SPHINX_PAGES)
+            with open(os.path.join(m, "packages.lock"), "a") as f:
+                f.write("pip pydoc/numba 0.61.2 " + "8" * 64 + "\n")
+            render.init(m, o)
+            self.assertIn("numba-cuda", render.must_not_install("pydoc"))
+        # ... or a directory on python_path, with numba-cuda installed beside it
+        pages = sphinx_variant(lambda p: p["sphinx_builds"]["pydoc"].pop("must_not_install"))
+
+        def edit(git):
+            root = os.path.join(git, "pydoc")
+            os.makedirs(os.path.join(root, "numba"))
+            open(os.path.join(root, "numba", "__init__.py"), "w").close()
+            os.makedirs(os.path.join(root, "numba_cuda-0.15.0.dist-info"))
+            with open(os.path.join(root, "numba_cuda-0.15.0.dist-info", "METADATA"), "w") as f:
+                f.write("Metadata-Version: 2.1\nName: numba-cuda\nVersion: 0.15.0\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            render.SPHINX_RUNS.clear()
+            out = render_fails(tmp, pages, edit=edit)
+        self.assertIn("numba-cuda is installed in the build environment, and the build forbids it", out)
+
+    def test_conf_text_ships_with_its_source(self):
+        def edit(git):
+            with open(os.path.join(git, "pydoc", "docs", "source", "conf.py"), "a") as f:
+                f.write('rst_epilog = "\\n.. note:: TEXT FROM THE PROJECT CONF.\\n"\n')
+        with tempfile.TemporaryDirectory() as tmp:
+            render.SPHINX_RUNS.clear()
+            m, o = make_inputs(tmp, SPHINX_PAGES, edit=edit)
+            render.init(m, o)
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                render.main()
+            entry = next(e for e in json.load(open(os.path.join(o, "index.json")))["pages"] if e["id"] == "pydoc-start")
+            self.assertIn("TEXT FROM THE PROJECT CONF", open(os.path.join(o, "pages", "pydoc-start.html")).read())
+            conf = os.path.join(o, "source", "pydoc-dddddddddddd", "docs", "source", "conf.py")
+            self.assertIn("source/pydoc-dddddddddddd/docs/source/conf.py", entry["source_files"])
+            self.assertIn("TEXT FROM THE PROJECT CONF", open(conf).read())
+            self.assertEqual(check.check(o, m)[0], [])
+
+    def test_project_extension_must_be_listed(self):
+        def edit(git):
+            src = os.path.join(git, "pydoc", "docs", "source")
+            os.makedirs(os.path.join(src, "_ext"))
+            with open(os.path.join(src, "_ext", "fixext.py"), "w") as f:
+                f.write("def setup(app):\n    return {}\n")
+            with open(os.path.join(src, "conf.py"), "a") as f:
+                f.write('sys.path.insert(0, os.path.abspath("_ext"))\nextensions.append("fixext")\n')
+        with tempfile.TemporaryDirectory() as tmp:
+            out = render_fails(tmp, SPHINX_PAGES, edit=edit)
+        self.assertIn("the build loaded the project's extension docs/source/_ext/fixext.py, which can add text: "
+                      "add it to sphinx.uses", out)
+
+    def test_conf_not_linked(self):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        o = os.path.join(d, "o")
+        shutil.copytree(self.o, o, ignore=shutil.ignore_patterns("work"))
+        path = os.path.join(o, "pages", "pydoc-start.html")
+        h = open(path, encoding="utf-8").read()
+        h = re.sub(r'; <a class="source" href="[^"]*conf\.py">[^<]*</a>|<a class="source" href="[^"]*conf\.py">[^<]*</a>; ',
+                   "", h)
+        open(path, "w", encoding="utf-8").write(h)
+        self.assertIn("pydoc-start: the notice does not link the Sphinx configuration (conf.py) the page was built with",
+                      check.check(o, self.m)[0])
+
+    def test_docstring_partly_from_an_unlisted_file(self):
+        # re-review R1: a docstring whose first line is in a listed file, and the rest only in a
+        # file the page does not list, must stop the build
+        def edit(git):
+            pkg = os.path.join(git, "pydoc", "fixpkg")
+            with open(os.path.join(pkg, "__init__.py"), "a") as f:
+                f.write("\n\ndef compiled_like():\n    pass\n\n\nfrom fixpkg import _docs  # noqa: E402,F401\n")
+            with open(os.path.join(pkg, "_docs.py"), "w") as f:
+                f.write('import fixpkg\n\nfixpkg.compiled_like.__doc__ = ("Return a greeting for *name*, repeated *times* times."\n'
+                        '    "\\n\\nA WHOLE PARAGRAPH OF TEXT THAT IS ONLY IN THE UNDECLARED FILE _docs.py."\n'
+                        '    "\\nAND A SECOND LINE OF IT, ALSO ONLY IN _docs.py.")\n')
+            with open(os.path.join(git, "pydoc", "docs", "source", "api.rst"), "a") as f:
+                f.write("\n.. autofunction:: fixpkg.compiled_like\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            render.SPHINX_RUNS.clear()
+            out = render_fails(tmp, SPHINX_PAGES, edit=edit)
+        self.assertIn("pydoc-api: the docstring of function fixpkg.compiled_like is in part in no file the page lists", out)
+        self.assertIn("the first line not found: 'A WHOLE PARAGRAPH OF TEXT THAT IS ONLY IN THE UNDECLARED FILE _docs.py.'",
+                      out)
+
+    def test_docstring_from_a_template(self):
+        # NumPy writes some docstrings from a template ("Scalar {} identical to ...".format(...)):
+        # a line that fills a template line of a listed file counts as coming from it
+        def edit(git):
+            pkg = os.path.join(git, "pydoc", "fixpkg")
+            with open(os.path.join(pkg, "__init__.py"), "a") as f:
+                f.write("\n\ndef compiled_like():\n    pass\n\n\nfrom fixpkg import _docs  # noqa: E402,F401\n")
+            with open(os.path.join(pkg, "_docs.py"), "w") as f:
+                f.write('import fixpkg\n\nTEMPLATE = """\n    Scalar {} identical to the corresponding array attribute.\n"""\n'
+                        'fixpkg.compiled_like.__doc__ = TEMPLATE.format("attribute")\n')
+            with open(os.path.join(git, "pydoc", "docs", "source", "api.rst"), "a") as f:
+                f.write("\n.. autofunction:: fixpkg.compiled_like\n")
+        pages = sphinx_variant(lambda p: p["pages"][1]["sphinx"]["autodoc_files"].append("fixpkg/_docs.py"))
+        with tempfile.TemporaryDirectory() as tmp:
+            render.SPHINX_RUNS.clear()
+            m, o = make_inputs(tmp, pages, edit=edit)
+            render.init(m, o)
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                render.main()
+            self.assertIn("Scalar attribute identical to the corresponding array attribute",
+                          open(os.path.join(o, "pages", "pydoc-api.html")).read())
+        with tempfile.TemporaryDirectory() as tmp:
+            render.SPHINX_RUNS.clear()
+            out = render_fails(tmp, SPHINX_PAGES, edit=edit)
+        self.assertIn("the docstring of function fixpkg.compiled_like is in none of the files the page lists", out)
+
+    def test_format_sphinx_is_refused(self):
+        def change(p):
+            p["pages"][0]["format"] = "sphinx"
+        self.assertIn("Sphinx is a converter, not a format", self.fails(sphinx_variant(change)))
+
+    def test_installed_module_must_match(self):
+        res = {"repo": "pydoc", "build": "pydoc", "src": os.path.join(self.tmp, "nowhere")}
+        site = os.path.join(self.tmp, "venv", "lib", "site-packages", "fixpkg")
+        os.makedirs(site, exist_ok=True)
+        shutil.copy(os.path.join(FIX, "git", "pydoc", "fixpkg", "__init__.py"), site)
+        render.init(self.m, self.o)
+        self.assertEqual(render.repo_path_for(res, os.path.join(site, "__init__.py")), "fixpkg/__init__.py")
+        with open(os.path.join(site, "__init__.py"), "a") as f:
+            f.write("# changed\n")
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            render.repo_path_for(res, os.path.join(site, "__init__.py"))
+
+    def test_lock_refuses_forbidden_pin(self):
+        render.init(self.m, self.o)
+        render.LOCK[("pip", "pydoc/numba-cuda")] = ("0.1", "8" * 64)
+        try:
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                render.pip_requirements("pydoc")
+        finally:
+            del render.LOCK[("pip", "pydoc/numba-cuda")]
+
+
+if __name__ == "__main__":
+    unittest.main()

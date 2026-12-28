@@ -1,0 +1,427 @@
+#!/usr/bin/env python3
+"""Check a manual set: the committed copy in a course's manuals/, or a build's output.
+
+  check.py <set dir> [--course <manuals dir>] [--reconvert]
+
+<set dir> holds pages/, licences/, source/, index.json, search.json, NOTICE.md and LICENCES.md.
+--course is the directory with the course's pages.json and packages.lock (default: <set dir>).
+--reconvert also converts every committed source again (mandoc, docutils, Asciidoctor) and
+compares the text with the page; it fails when a converter is missing. Exits 1 on any failure.
+
+What it enforces (docs/licensing-checklist.md, "Reference material shipped with a course"):
+- LC-5: every page ends with its notice block: a licence link to a file that exists, a link to a
+  committed source file that exists, the source online, and the dated note of changes naming
+  the course that converted it. A document also names the work, its authors or copyright, what
+  was taken and, under a CC licence, the licence URL and the disclaimer. A page that asks for
+  its licence inline (MIT, BSD) has it verbatim.
+- LC-6: a source page's code is exactly its committed source file (and, with --reconvert, every
+  page's text is what the converter makes of its committed source).
+- LC-7: every page's source files are committed; every Git file in source/ matches packages.lock.
+- LC-8: every licence text and Debian copyright file a page uses is shipped and not empty, and
+  every page is listed in NOTICE.md and LICENCES.md.
+- LC-9: every document left out is listed with its reason in LICENCES.md and is not in the set.
+- And: links and anchors resolve, ids are unique, nothing the manual reader refuses (scripts, style
+  sheets and attributes, embedded documents, SVG animation, event handlers, script addresses), sizes are
+  under the limits, and pages marked in_guest come from the guest's package versions.
+"""
+import argparse
+import collections
+import hashlib
+import html
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+LIMITS = {"page": 400_000, "pages_total": 3_000_000, "search": 400_000, "index": 300_000}
+NOTE_RE = re.compile(r"Converted from the original .+? to HTML(?: with [^:]+?)? on \d{4}-\d{2}-\d{2}: [^.]*? added; text unchanged\.")
+TOOL = os.path.dirname(os.path.abspath(__file__))
+
+
+def render_rules():
+    """render.py, for the rules a page must keep, which both share."""
+    sys.path.insert(0, TOOL)
+    import render
+    return render
+
+
+def text_of(fragment):
+    fragment = re.sub(r"<(script|style)\b[^>]*>.*?</\1\s*>", "", fragment, flags=re.I | re.S)
+    t = re.sub(r"<[^>]+>", "", fragment)
+    t = html.unescape(t).replace("\u00a0", " ")
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def noepoch(v):
+    return re.sub(r"^\d+:", "", v)
+
+
+def read_lock(path):
+    lock = {}
+    if not os.path.exists(path):
+        return lock
+    for line in open(path):
+        if line.startswith("#") or not line.strip():
+            continue
+        kind, pkg, ver, sha = line.split()
+        lock[(kind, pkg)] = (ver, sha)
+    return lock
+
+
+def check(root, course=None, reconvert=False, guest=True):
+    """Return a list of problems with the set in root. An empty list means it passes."""
+    course = course or root
+    errors = []
+    err = errors.append
+    cfg_path = os.path.join(course, "pages.json")
+    cfg = json.load(open(cfg_path)) if os.path.exists(cfg_path) else {}
+    lock = read_lock(os.path.join(course, "packages.lock"))
+    limits = dict(LIMITS, **cfg.get("limits", {}))
+    conf_pages = {}
+    for p in cfg.get("pages", []):
+        pid = p.get("id") or f"{p.get('name')}.{p.get('section')}"
+        conf_pages[pid] = p
+    if cfg.get("kernel"):
+        conf_pages[cfg["kernel"]["name"]] = cfg["kernel"]
+
+    meta = json.load(open(os.path.join(root, "index.json")))
+    pages = meta["pages"]
+    # The checks of attribution, inline licences, left-out pages and pins need the course's
+    # inputs: without them, a set with documents or Git pages fails rather than passing unchecked.
+    if any(p.get("kind") == "document" or p.get("repository") for p in pages):
+        if not os.path.exists(cfg_path):
+            err(f"no pages.json in {course}: the set's documents and Git pages cannot be checked without it (--course)")
+        if not os.path.exists(os.path.join(course, "packages.lock")):
+            err(f"no packages.lock in {course}: the set's Git pages cannot be checked against their pins (--course)")
+    ids = [p["id"] for p in pages]
+    if len(set(ids)) != len(ids):
+        err("index.json: page ids repeat")
+    ids = set(ids)
+    notice_md = open(os.path.join(root, "NOTICE.md")).read()
+    licences_md = open(os.path.join(root, "LICENCES.md")).read()
+    total = 0
+    texts = {}
+    for p in pages:
+        kind = p.get("kind", "man")
+        if kind not in ("man", "document", "source"):
+            err(f"{p['id']}: unknown kind {kind}")
+            continue
+        path = os.path.join(root, p["file"])
+        if not os.path.exists(path):
+            err(f"{p['id']}: missing {p['file']}")
+            continue
+        h = open(path, encoding="utf-8").read()
+        size = len(h.encode())
+        total += size
+        if size > limits["page"]:
+            err(f"{p['id']}: {size} bytes, over {limits['page']}")
+        bad = render_rules().unsafe_markup(h)
+        if bad:
+            err(f"{p['id']}: {bad}, which the manual reader refuses or removes")
+        page_ids = re.findall(r'\sid="([^"]+)"', h)
+        dup = {i for i in page_ids if page_ids.count(i) > 1}
+        if dup:
+            err(f"{p['id']}: duplicate ids {sorted(dup)[:5]}")
+        for a in p["anchors"]:
+            if a["id"] not in page_ids:
+                err(f"{p['id']}: anchor #{a['id']} not in page")
+        for href in re.findall(r'(?:href|src)="([^"]+)"', h):
+            href = html.unescape(href)
+            if href.startswith(("http://", "https://", "mailto:")):
+                continue
+            if href.startswith("#"):
+                if href[1:] not in page_ids:
+                    err(f"{p['id']}: in-page link {href} has no target")
+                continue
+            target, _, frag = href.partition("#")
+            if target.startswith("../"):
+                f = os.path.normpath(os.path.join(os.path.dirname(path), target))
+                if not os.path.exists(f):
+                    err(f"{p['id']}: link {href} -> missing file")
+                continue
+            if not target.endswith(".html") or target[:-5] not in ids:
+                err(f"{p['id']}: link {href} is not a page in the set")
+            elif frag:
+                th = open(os.path.join(root, "pages", target)).read()
+                if f'id="{frag}"' not in th:
+                    err(f"{p['id']}: link {href}: no such anchor")
+        # Licence notice block (LC-5).
+        m = re.search(r'<footer class="man-notice" id="licence-notice">(.*?)</footer>\s*</article>\s*$', h, re.S)
+        if not m:
+            err(f"{p['id']}: no licence notice block at the end of the page")
+            continue
+        n = m.group(1)
+        texts[p["id"]] = (kind, h[:m.start()])
+        if kind == "man":
+            cp = conf_pages.get(p["id"], {}).get("copyright") or {}
+            if not (cp.get("header") or cp.get("sections") or cp.get("debian_stanza")):
+                err(f"{p['id']}: pages.json names no copyright holders or authors (copyright.header, "
+                    "sections or debian_stanza)")
+            if cp.get("header"):
+                hm = re.search(r'<pre class="notice-header">(.*?)</pre>', n, re.S)
+                roff = open(os.path.join(root, p["source_files"][0]), encoding="utf-8").read()
+                if not hm:
+                    err(f"{p['id']}: no copy of the page's header in its notice")
+                elif html.unescape(hm.group(1)) != render_rules().leading_comments(roff):
+                    err(f"{p['id']}: the header in the notice is not the committed page's header, verbatim")
+        if conf_pages.get(p["id"], {}).get("converter") == "sphinx" and not re.search(
+                r'<a class="source" href="[^"]*conf\.py"', n):
+            err(f"{p['id']}: the notice does not link the Sphinx configuration (conf.py) the page was built with")
+        if p.get("text_sha256") or conf_pages.get(p["id"], {}).get("converter") == "sphinx":
+            body = re.sub(r'^<article[^>]*>\n', "", h[:m.start()])
+            if hashlib.sha256(text_of(body).encode()).hexdigest() != p.get("text_sha256"):
+                err(f"{p['id']}: the page's text is not the text the build made (text_sha256 in index.json)")
+        lic = re.findall(r'<a class="licence" href="([^"]+)"', n)
+        if not lic:
+            err(f"{p['id']}: notice block has no licence link")
+        for l in lic:
+            f = os.path.normpath(os.path.join(os.path.dirname(path), l))
+            if not os.path.exists(f) or not os.path.getsize(f):
+                err(f"{p['id']}: licence text {l} missing or empty")
+        lf = os.path.join(root, p["licence_file"])
+        if not os.path.exists(lf) or not os.path.getsize(lf):
+            err(f"{p['id']}: licence file {p['licence_file']} missing or empty")
+        srcs = re.findall(r'<a class="source" href="([^"]+)"', n)
+        if not srcs:
+            err(f"{p['id']}: notice block has no link to its committed source")
+        for s in srcs:
+            if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(path), s))):
+                err(f"{p['id']}: source file {s} missing")
+        for s in p["source_files"]:
+            if not os.path.exists(os.path.join(root, s)):
+                err(f"{p['id']}: source file {s} missing")
+        if not NOTE_RE.search(html.unescape(n)):
+            err(f"{p['id']}: notice block has no dated modification notice")
+        if "Converted by the " not in n:
+            err(f"{p['id']}: notice block does not name who converted the page")
+        debian = "deb_sha256" in p
+        if debian:
+            if "sources.debian.org/src/" not in n:
+                err(f"{p['id']}: notice block has no sources.debian.org link")
+            dc = os.path.join(root, "licences", "debian", f"{p['source_package']}_{noepoch(p['source_version'])}.copyright.txt")
+            if not os.path.exists(dc) or not os.path.getsize(dc):
+                err(f"{p['id']}: Debian copyright file for {p['source_package']} missing or empty")
+        else:
+            for key in ("repository", "commit", "path", "sha256"):
+                if not p.get(key):
+                    err(f"{p['id']}: index entry has no {key}")
+            if p.get("source_url") and f'href="{p["source_url"]}"' not in n:
+                err(f"{p['id']}: notice block has no link to the source online")
+            if p.get("commit") and p["commit"] not in n:
+                err(f"{p['id']}: notice block does not give the commit")
+            got = lock.get(("file", f"{p.get('package')}/{p.get('path')}"))
+            if lock and (not got or got[1] != p.get("sha256") or got[0] != p.get("commit")):
+                err(f"{p['id']}: commit or SHA-256 differs from packages.lock")
+        conf = conf_pages.get(p["id"], {})
+        if kind == "document" and not debian:
+            if "<cite>" not in n:
+                err(f"{p['id']}: notice block does not name the work")
+            if "Taken: " not in n:
+                err(f"{p['id']}: notice block does not say what was taken")
+            if p["licence"].startswith("CC-"):
+                if "creativecommons.org/licenses/" not in n:
+                    err(f"{p['id']}: notice block has no licence URL")
+                if "Disclaimer of Warranties" not in n:
+                    err(f"{p['id']}: notice block does not refer to the disclaimer")
+            att = conf.get("attribution", {})
+            if conf and not (att.get("authors") or att.get("copyright")):
+                err(f"{p['id']}: attribution needs authors or copyright")
+        needs_inline = conf.get("copyright", {}).get("inline_licence") or (
+            not debian and re.match(r"^(MIT|BSD-[23]-Clause|PSF-2\.0)", p["licence"]))
+        if p["licence"].startswith("GFDL") and not (conf.get("licence") or {}).get("gfdl_approved"):
+            err(f"{p['id']}: {p['licence']} without licence.gfdl_approved in pages.json")
+        if p["licence"] == "PSF-2.0" and not re.search(r"Copyright", n):
+            err(f"{p['id']}: PSF-2.0 asks that its copyright notice be kept, and the notice block has none")
+        if needs_inline:
+            pm = re.search(r'<pre class="notice-licence">(.*?)</pre>', n, re.S)
+            want = open(lf, encoding="utf-8").read().rstrip() if os.path.exists(lf) else None
+            if not pm or html.unescape(pm.group(1)) != want:
+                err(f"{p['id']}: the licence is not reproduced verbatim in the notice block")
+        if kind == "source":
+            cm = re.search(r'<pre class="source-code"><code>(.*?)</code></pre>', h, re.S)
+            if not cm:
+                err(f"{p['id']}: no code block")
+            else:
+                code = cm.group(1)
+                lines = re.findall(r'<span class="line" id="L(\d+)">', code)
+                if [int(x) for x in lines] != list(range(1, len(lines) + 1)):
+                    err(f"{p['id']}: line anchors are not L1 to L{len(lines)}")
+                shown = html.unescape(re.sub(r"<[^>]+>", "", code))
+                committed = os.path.join(root, p["source_files"][0])
+                if os.path.exists(committed):
+                    orig = open(committed, encoding="utf-8").read()
+                    if shown != (orig[:-1] if orig.endswith("\n") else orig):
+                        err(f"{p['id']}: the code shown is not exactly {p['source_files'][0]} (LC-6)")
+        if f"\n| {p['title']} | {p['package']} {p['version']} | `{p['licence']}` |" not in notice_md:
+            err(f"{p['id']}: not listed in NOTICE.md")
+        if f"pages/{p['id']}.html" not in licences_md:
+            err(f"{p['id']}: not listed in LICENCES.md")
+    # Git sources: every committed file matches its pin (LC-7).
+    for (kind, name), (commit, url) in lock.items():
+        if kind != "git":
+            continue
+        d = os.path.join(root, "source", f"{name}-{commit[:12]}")
+        if not os.path.isdir(d):
+            continue
+        for dirpath, _, files in os.walk(d):
+            for f in files:
+                rel = os.path.relpath(os.path.join(dirpath, f), d).replace(os.sep, "/")
+                pin = lock.get(("file", f"{name}/{rel}"))
+                if not pin:
+                    err(f"source/{name}-{commit[:12]}/{rel}: no file line in packages.lock")
+                elif hashlib.sha256(open(os.path.join(dirpath, f), "rb").read()).hexdigest() != pin[1]:
+                    err(f"source/{name}-{commit[:12]}/{rel}: differs from the SHA-256 in packages.lock")
+    # Left out (LC-9).
+    for lo in cfg.get("left_out", []):
+        if not lo.get("reason", "").strip():
+            err(f"left out {lo.get('name')}: no reason")
+        elif f"| {lo['name']} | {lo['reason']} |" not in licences_md:
+            err(f"left out {lo['name']}: not listed with its reason in LICENCES.md")
+        named = [dict(p, deb_path=conf_pages.get(p["id"], {}).get("deb_path"),
+                      upstream=conf_pages.get(p["id"], {}).get("upstream"),
+                      work_title=(conf_pages.get(p["id"], {}).get("attribution") or {}).get("title")) for p in pages]
+        hit = render_rules().left_out_hits(lo.get("name") or "", render_rules().page_keys(named))
+        if hit:
+            err(f"left out {lo['name']}: but it is in the set ({hit})")
+    if total > limits["pages_total"]:
+        err(f"pages total {total} bytes, over {limits['pages_total']}")
+    for name, lim in (("search.json", limits["search"]), ("index.json", limits["index"])):
+        size = os.path.getsize(os.path.join(root, name))
+        if size > lim:
+            err(f"{name}: {size} bytes, over {lim}")
+    search = json.load(open(os.path.join(root, "search.json")))
+    if {s["id"] for s in search["pages"]} != ids:
+        err("search.json pages differ from index.json")
+    for f in os.listdir(os.path.join(root, "pages")):
+        if f.endswith(".html") and f[:-5] not in ids:
+            err(f"pages/{f} is not in index.json")
+    in_guest = [p for p in pages if p.get("in_guest")]
+    if cfg.get("guest_packages") and guest:
+        versions = {}
+        for row in open(os.path.join(course, cfg["guest_packages"])):
+            if row.strip() and not row.startswith("#"):
+                name, version = row.split()[:2]
+                versions[name] = version
+        for p in in_guest:
+            if p["package"] not in versions:
+                err(f"{p['id']}: marked in_guest, but {p['package']} is not in {cfg['guest_packages']}")
+            elif versions[p["package"]] != p["version"]:
+                err(f"{p['id']}: from {p['package']} {p['version']}, but the guest has {versions[p['package']]}")
+    check_checksums(root, err)
+    if reconvert:
+        errors += reconvert_text(root, pages, texts, cfg)
+    return errors, len(pages), total, len(in_guest)
+
+
+def check_checksums(root, err):
+    """Every committed file must be the one the build wrote: checksums.json, written by render.py,
+    lists each file's SHA-256 (the Debian sources as apt checked them against the signed .dsc,
+    the Git files as pinned in packages.lock)."""
+    rules = render_rules()
+    path = os.path.join(root, "checksums.json")
+    if not os.path.exists(path):
+        err("checksums.json is missing: build the set with build.sh, which writes it")
+        return
+    sums = json.load(open(path)).get("sha256", {})
+    present = rules.set_files(root)
+    for f in present:
+        if f not in sums:
+            err(f"{f} is not in checksums.json")
+        elif hashlib.sha256(open(os.path.join(root, f), "rb").read()).hexdigest() != sums[f]:
+            err(f"{f}: its SHA-256 is not the one in checksums.json (the file changed after the build)")
+    for f in sorted(set(sums) - set(present)):
+        err(f"{f}: in checksums.json, but missing")
+
+
+def reconvert_text(root, pages, texts, cfg):
+    """Convert each committed source again and compare the visible text with the page (LC-6)."""
+    errors = []
+    sys.path.insert(0, TOOL)
+    import render
+    for p in pages:
+        kind, body = texts.get(p["id"], (None, None))
+        if body is None:
+            continue
+        frag = re.sub(r'^<article[^>]*>\n', "", body)
+        rst = p.get("section") == "kernel" or (kind == "document" and "deb_sha256" in p)
+        if kind == "man" and not rst:
+            if not shutil.which("mandoc"):
+                errors.append("--reconvert: mandoc is not installed")
+                break
+            roff = open(os.path.join(root, p["source_files"][0]), encoding="utf-8").read()
+            # Exactly the text mandoc makes of the roff after render.py's table rewrite (which
+            # moves font macros into their cells and is deterministic), and the same characters
+            # as it makes of the roff as installed.
+            conv = text_of(render.mandoc(render.preprocess_tables(roff)[0])[0])
+            orig = text_of(render.mandoc(roff)[0])
+            if conv != text_of(frag):
+                errors.append(f"{p['id']}: the page's text is not what mandoc makes of {p['source_files'][0]}")
+            elif collections.Counter("".join(orig.split())) != collections.Counter("".join(conv.split())):
+                errors.append(f"{p['id']}: the table rewrite changed the text of {p['source_files'][0]}")
+        elif rst:
+            try:
+                from docutils.core import publish_parts
+            except ImportError:
+                errors.append("--reconvert: docutils is not installed")
+                continue
+            import io
+            rst = open(os.path.join(root, p["source_files"][0]), encoding="utf-8").read()
+            parts = publish_parts(rst, writer_name="html5", settings_overrides=render.DOCUTILS_SETTINGS | {
+                "report_level": 5, "warning_stream": io.StringIO()})
+            if text_of(parts["html_title"] + parts["body"]) != text_of(frag):
+                errors.append(f"{p['id']}: the page's text is not what docutils makes of {p['source_files'][0]}")
+        elif kind == "document" and next((c for c in cfg.get("pages", []) if c.get("id") == p["id"]),
+                                         {}).get("converter") == "sphinx":
+            # A Sphinx page needs its pinned build environment: build.sh --verify rebuilds the
+            # set and compares it. Here its text is compared with the digest the build stored.
+            print(f"check.py: --reconvert cannot run Sphinx for {p['id']}: its text is checked against the build's "
+                  "digest; build.sh --verify rebuilds it", file=sys.stderr)
+        elif kind == "document":
+            ruby = os.environ.get("RUBY", "ruby")
+            if not shutil.which(ruby):
+                errors.append("--reconvert: ruby is not installed")
+                continue
+            base = os.path.join(root, "source", f"{p['package']}-{p['commit'][:12]}")
+            conf = next((c for c in cfg.get("pages", []) if c.get("id") == p["id"]), {})
+            attrs = {}
+            for f in conf.get("attribute_files", []):
+                for line in open(os.path.join(base, f), encoding="utf-8").read().splitlines():
+                    m = re.match(r"^:([A-Za-z0-9_][A-Za-z0-9_-]*!?):(?:\s+(.*))?$", line)
+                    if m:
+                        attrs[m.group(1)] = m.group(2) or ""
+            attrs.update(conf.get("attributes", {}))
+            r = subprocess.run([ruby, os.path.join(TOOL, "adoc.rb")], capture_output=True, input=json.dumps(
+                {"file": os.path.join(base, p["path"]), "root": base, "attributes": attrs,
+                 "base_dir": os.path.join(base, conf.get("base_dir") or os.path.dirname(p["path"]))}).encode())
+            if r.returncode:
+                errors.append(f"{p['id']}: --reconvert: asciidoctor failed: {r.stderr.decode()[-300:]}")
+                continue
+            if text_of(json.loads(r.stdout)["html"]) != text_of(frag):
+                errors.append(f"{p['id']}: the page's text is not what Asciidoctor makes of {p['path']}")
+    return errors
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("root")
+    ap.add_argument("--course")
+    ap.add_argument("--reconvert", action="store_true")
+    ap.add_argument("--no-guest", action="store_true",
+                    help="skip the guest_packages check (its file can be outside the manuals directory; "
+                         "build.sh runs it on the host)")
+    a = ap.parse_args(argv)
+    errors, n, total, in_guest = check(os.path.abspath(a.root), a.course and os.path.abspath(a.course), a.reconvert,
+                                       not a.no_guest)
+    if errors:
+        print("\n".join(errors))
+        print(f"check.py: {len(errors)} problem(s) in {a.root}")
+        return 1
+    print(f"check.py: {n} pages OK in {a.root} ({total} bytes of pages); "
+          f"{in_guest} pages in the guest, each from the guest's package version")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
