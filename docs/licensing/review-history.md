@@ -3227,11 +3227,16 @@ No runtime file, source file, notice or licence changes.
   we comply with licenses." A manual under the GNU Free Documentation Licence ships
   only with the owner's explicit approval, and automation enforces that rule. It is
   now rule LC-11 in the [licensing checklist](../licensing-checklist.md).
-- **Rule the owner asked for:** in the same words, the owner asked that licence
-  compliance be enforced by automation. It is rule LC-12, at the top of the
-  checklist: every licensing rule comes with a build or CI check, and a rule that a
-  machine cannot check says why in `conformance/rules.json` and names the human
-  step that covers it. `conformance/check.py` fails on a rule of the checklist that
+- **How it is enforced:** the approval is recorded for each page in the course's
+  `pages.json`, as `licence.gfdl_approved`. Without it, `platform/manuals/render.py`
+  stops on a page under `GFDL-*` or whose source names the licence, and
+  `platform/manuals/check.py` fails on a built set with a GFDL page. The tool's
+  tests cover both: `test_gfdl_refused` and `test_gfdl_marker_in_source` for the
+  build, and the new `test_gfdl_without_approval` for the check.
+- **Rule the owner asked for:** the same words are also a rule of their own, LC-12,
+  at the top of the checklist: every licensing rule comes with a build or CI check,
+  and a rule that a machine cannot check says why in `conformance/rules.json` and
+  names the human step that covers it. `conformance/check.py` fails on a rule of the checklist that
   a person checks and that gives no reason. LC-1 to LC-4 and LC-9 are judgements,
   each with its reason. LC-5 to LC-8 and LC-10 are enforced by the manual-set check
   for a set built with the shared tool; they stay checked by a person until every
@@ -3257,13 +3262,6 @@ No runtime file, source file, notice or licence changes.
   [#126](https://github.com/snowch-labs/course-and-lab-shared/issues/126) (N5) and
   [#127](https://github.com/snowch-labs/course-and-lab-shared/issues/127) (docstring
   lines).
-- **How it is enforced:** the approval is recorded for each page in the course's
-  `pages.json`, as `licence.gfdl_approved`. Without it, `platform/manuals/render.py`
-  stops on a page under `GFDL-*` or whose source names the licence, and
-  `platform/manuals/check.py` fails on a built set with a GFDL page. The tool's
-  tests cover both: `test_gfdl_refused` and `test_gfdl_marker_in_source` for the
-  build, and the new `test_gfdl_without_approval` for the check.
-- **Limits:** the check confirms that an approval is recorded, not who wrote it.
-  That it is the owner's is confirmed in the pull request that adds it. No course
-  ships a GFDL page today, and nothing is distributed by this entry. This is
-  technical evidence, not a legal opinion.
+- **Limits:** the GFDL check confirms that an approval is recorded, not who wrote
+  it. That it is the owner's is confirmed in the pull request that adds it. Nothing
+  is distributed by this entry. This is technical evidence, not a legal opinion.
