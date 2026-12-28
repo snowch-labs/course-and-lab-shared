@@ -1425,6 +1425,9 @@ def render_sphinx(p, targets):
     docname = sphinx_docname(build, p)
     doc = res["docs"][docname]
     body = sphinx_body(doc["html"])
+    m = re.search(r'<a class="reference external"[^>]*\stitle="\(in [^"]*\)"', body)
+    if m:
+        die(f"{p['id']}: a link that intersphinx made from another project's inventory: {m.group(0)[:160]}")
     # The "¶" links Sphinx adds after each heading are its own, not the document's.
     body = re.sub(r'<a class="headerlink" href="[^"]*"[^>]*>.*?</a>', "", body, flags=re.S)
     raw_text = text_of(body)

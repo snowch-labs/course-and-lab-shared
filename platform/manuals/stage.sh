@@ -1,9 +1,14 @@
-# Runs inside debian:bookworm, started by build.sh. /t is this tool (read-only), /m the course's
-# manuals directory (its pages.json and packages.lock), /o the output directory.
-# Downloads every pinned input, checks its SHA-256, then runs render.py.
+# Runs inside debian:bookworm, started by build.sh, in two steps. /t is this tool (read-only),
+# /m the course's manuals directory (its pages.json and packages.lock), /o the output directory.
+#   stage.sh fetch   (with the network) downloads every pinned input and checks its SHA-256
+#   stage.sh render  (with no network) checks the pinned files again, then runs render.py
+# With no step named it does both, in one container.
 set -eu
 T=/t; M=/m; O=/o; W=$O/work; C=$O/cache
+STEP=${1:-all}
 export DEBIAN_FRONTEND=noninteractive MANUALS=$M MANUALS_OUT=$O
+lock() { grep "^$1 " $M/packages.lock || true; }
+if [ "$STEP" != render ]; then
 if [ -s /etc/manuals-ca.crt ]; then
   # build.sh gave a CA bundle (an HTTPS proxy's). Keep it where apt and git read it, and where
   # update-ca-certificates finds it again if a package installs ca-certificates.
@@ -20,7 +25,6 @@ sed -i "s#^Types: deb\$#Types: deb deb-src#" /etc/apt/sources.list.d/debian.sour
 apt-get update -qq
 apt-get install -y -qq --no-install-recommends python3 dpkg-dev xz-utils >/dev/null
 rm -rf "$W"; mkdir -p "$W/deb" "$W/x" "$W/src" "$W/git" "$W/tools" "$C"
-lock() { grep "^$1 " $M/packages.lock || true; }
 
 # Converters. A tool line pins one exactly: the .deb is downloaded, its SHA-256 checked, and
 # that file installed. Without one, the archive's current version is installed.
@@ -109,9 +113,16 @@ echo "$builds" | while read -r b py; do
   python3 $T/render.py pip-requirements "$b" > "$W/venv/$b.txt"
   "$W/venv/$b/bin/pip" install -q --no-deps --only-binary :all: --require-hashes -r "$W/venv/$b.txt"
 done
+fi
+[ "$STEP" = fetch ] && exit 0
+
+# Render: no network from here on (build.sh runs this step with --network none), so nothing a
+# page is made of can come from outside the pinned inputs.
+export PIP_NO_INDEX=1 UV_OFFLINE=1
 if [ "${UPDATE_LOCK:-0}" = 1 ]; then
   python3 $T/render.py update-lock-git
 fi
+cd "$W/git"
 lock file | while read k path commit s; do
   echo "$s  $path" | sha256sum -c --quiet
 done

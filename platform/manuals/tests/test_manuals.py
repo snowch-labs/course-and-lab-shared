@@ -21,6 +21,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOL = os.path.dirname(HERE)
@@ -122,7 +123,7 @@ def asciidoctor_version():
                           capture_output=True, check=True).stdout.decode()
 
 
-def make_inputs(tmp, pages=None, drop_file=None):
+def make_inputs(tmp, pages=None, drop_file=None, edit=None):
     """A course's manuals dir (m) and the work tree stage.sh would leave (o/work)."""
     m, o = os.path.join(tmp, "m"), os.path.join(tmp, "o")
     w = os.path.join(o, "work")
@@ -140,6 +141,8 @@ def make_inputs(tmp, pages=None, drop_file=None):
                 g.write(f.read())
     for repo in ("book", "proj", "pydoc"):
         shutil.copytree(os.path.join(FIX, "git", repo), os.path.join(w, "git", repo))
+    if edit:
+        edit(os.path.join(w, "git"))
     lock = ["# test lock",
             "bin demo-tools 1.0-1 " + "1" * 64, "bin demo-docs 2.0-1 " + "2" * 64,
             "src demo-tools 1.0-1 " + "3" * 64, "src demo-docs 2.0-1 " + "4" * 64,
@@ -179,8 +182,8 @@ def render_set(tmp, pages=None, drop_file=None):
     return m, o
 
 
-def render_fails(tmp, pages=None, drop_file=None):
-    m, o = make_inputs(tmp, pages, drop_file)
+def render_fails(tmp, pages=None, drop_file=None, edit=None):
+    m, o = make_inputs(tmp, pages, drop_file, edit)
     render.init(m, o)
     err = io.StringIO()
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
@@ -693,6 +696,25 @@ class SphinxDocument(unittest.TestCase):
         def change(p):
             p["sphinx_builds"]["pydoc"]["must_not_install"] = ["sphinx"]
         self.assertIn("must_not_install", self.fails(sphinx_variant(change)))
+
+    def test_no_intersphinx(self):
+        # review finding 1: a reference that only another project's inventory resolves must not
+        # take that inventory's title and link (they are not pinned)
+        def edit(git):
+            src = os.path.join(git, "pydoc", "docs", "source")
+            with open(os.path.join(src, "conf.py"), "a") as f:
+                f.write('extensions.append("sphinx.ext.intersphinx")\n'
+                        'intersphinx_mapping = {"ext": ("https://third-party.example/docs", "ext.inv")}\n')
+            body = b"ext-label std:label -1 page.html#ext-label Third Party Section Title From Inventory\n"
+            with open(os.path.join(src, "ext.inv"), "wb") as f:
+                f.write(b"# Sphinx inventory version 2\n# Project: Ext\n# Version: 1\n"
+                        b"# The remainder of this file is compressed using zlib.\n" + zlib.compress(body))
+            with open(os.path.join(src, "api.rst"), "a") as f:
+                f.write("\nSee also :ref:`ext-label`.\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            out = render_fails(tmp, SPHINX_PAGES, edit=edit)
+        self.assertIn("undefined label: 'ext-label'", out)
+        self.assertNotIn("Third Party Section Title", out)
 
     def test_format_sphinx_is_refused(self):
         def change(p):

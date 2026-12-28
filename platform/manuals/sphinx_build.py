@@ -142,7 +142,11 @@ def docstring_source(app, what, name, obj, options, lines):
 
 
 status, warning = io.StringIO(), io.StringIO()
-overrides = dict(args.get("overrides", {}), html_theme="basic")
+# No inventories: a reference that intersphinx would resolve from another project's objects.inv
+# (fetched at build time, not pinned) stays unresolved, and gets its title from the pinned
+# source or stops the build. build.sh also gives this step no network.
+overrides = dict(args.get("overrides", {}), html_theme="basic", intersphinx_mapping={},
+                 intersphinx_disabled_reftypes=["*"])
 app = Sphinx(args["srcdir"], args["srcdir"], args["outdir"], args["doctreedir"], "html",
              confoverrides=overrides, status=status, warning=warning, freshenv=True)
 app.connect("missing-reference", missing_reference, priority=900)
@@ -150,6 +154,11 @@ if "sphinx.ext.autodoc" in app.extensions:
     app.connect("autodoc-process-docstring", docstring_source)
 app.build(True)
 env = app.env
+inventories = getattr(env, "intersphinx_named_inventory", None) or getattr(env, "intersphinx_inventory", None)
+if inventories:
+    print("an intersphinx inventory was loaded: the build may not use one (its text and links are not pinned)",
+          file=sys.stderr)
+    sys.exit(1)
 warnings = [w for w in warning.getvalue().splitlines() if w.strip()]
 out = {"version": sphinx.__version__, "python": platform.python_version(),
        "machine": f"{platform.system()} {platform.machine()}",

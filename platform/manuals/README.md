@@ -40,8 +40,10 @@ python3 $SHARED/platform/manuals/check.py manuals        # check the committed s
 python3 $SHARED/platform/manuals/check.py manuals --reconvert  # and convert every source again
 ```
 
-`build.sh` needs Docker. It runs `stage.sh` in a `debian:bookworm` container, which
-downloads the pinned inputs, checks every SHA-256, and runs `render.py`. Then
+`build.sh` needs Docker. It runs `stage.sh fetch` in a `debian:bookworm` container, which
+downloads the pinned inputs and checks every SHA-256, and then `stage.sh render` in a
+second container made from the first, with no network, which checks the pinned files
+again and runs `render.py`. Then
 `check.py` checks the output before anything is copied. A course's CI runs
 `check.py` on the committed set. It needs Python 3 only.
 
@@ -228,6 +230,13 @@ are built too, but not shipped. It uses Sphinx's plain `basic` theme, so the pag
 found the same way in every project, and runs with `PYTHONHASHSEED=0`, `LC_ALL=C.UTF-8`
 and `SOURCE_DATE_EPOCH` from `converted_on`, in the container on `linux/amd64`, so the
 output is the same on every run.
+
+Intersphinx is off: the build sets `intersphinx_mapping` to `{}` and disables its roles,
+and the whole render step runs in a container with no network (`build.sh` fetches the
+pinned inputs in one container, then renders in a second one made from it, with
+`--network none`). A reference that only another project's inventory would resolve gets
+its title from the pinned source, or stops the build; a page with a link that an
+inventory made stops the build too.
 
 What the build changes, and what it checks:
 

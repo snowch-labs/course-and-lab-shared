@@ -21,11 +21,23 @@ mkdir -p "$WORK"; WORK=$(cd "$WORK" && pwd)
 PLATFORM=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("platform", "linux/amd64"))' "$COURSE/pages.json")
 RO=":ro"; [ "${UPDATE_LOCK:-0}" = 1 ] && RO=""
 docker info >/dev/null 2>&1 || { echo "build.sh: Docker is not running" >&2; exit 1; }
-docker run --rm --platform "$PLATFORM" --network host \
+# Two containers: the first fetches the pinned inputs, with the network; the second, made from
+# the first, renders with no network at all (--network none), so no page can take text or links
+# from anything fetched at build time (such as a Sphinx inventory).
+case "$TOOL$COURSE$WORK" in *" "*) echo "build.sh: a path with a space is not supported" >&2; exit 2;; esac
+NAME=manuals-fetch-$$; IMAGE=manuals-render-$$
+trap 'docker rm -f "$NAME" >/dev/null 2>&1 || true; docker rmi "$IMAGE" >/dev/null 2>&1 || true' EXIT
+MOUNTS="-v $TOOL:/t:ro -v $COURSE:/m$RO -v $WORK:/o"
+docker run --name "$NAME" --platform "$PLATFORM" --network host \
   -e HTTPS_PROXY="${HTTPS_PROXY:-}" -e https_proxy="${HTTPS_PROXY:-}" -e http_proxy="${HTTPS_PROXY:-}" \
-  -e UPDATE_LOCK="${UPDATE_LOCK:-0}" -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
+  -e UPDATE_LOCK="${UPDATE_LOCK:-0}" \
   $( [ -f /root/.ccr/ca-bundle.crt ] && echo "-v /root/.ccr/ca-bundle.crt:/etc/manuals-ca.crt:ro" ) \
-  -v "$TOOL":/t:ro -v "$COURSE":/m$RO -v "$WORK":/o "${MANUALS_IMAGE:-debian:bookworm}" sh /t/stage.sh
+  $MOUNTS "${MANUALS_IMAGE:-debian:bookworm}" sh /t/stage.sh fetch
+docker commit "$NAME" "$IMAGE" >/dev/null
+docker rm "$NAME" >/dev/null
+docker run --rm --platform "$PLATFORM" --network none \
+  -e UPDATE_LOCK="${UPDATE_LOCK:-0}" -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
+  $MOUNTS "$IMAGE" sh /t/stage.sh render
 python3 "$TOOL/check.py" "$WORK" --course "$COURSE"
 [ -n "$OUT" ] && exit 0
 # The committed copy: pages, index, search data, licences and the original sources.
