@@ -107,8 +107,8 @@ version built for it (contract decision 46).
    runtime's notices page, notice files and licence texts. The course's own worker
    keeps each course page the learner visits, checked against
    `release.json`. Apart from the offline manifest and the notice and
-   licence files (contract save rule 9), nothing extra is downloaded, so
-   this needs no consent.
+   licence files (contract save rule 9), and a lesson's manual pages
+   (below), nothing extra is downloaded, so this needs no consent.
    A repeat visit then fetches no runtime file and does not depend on
    the browser's ordinary cache.
 3. **Saving the rest is in Settings,** with its size. A lesson does not
@@ -116,6 +116,13 @@ version built for it (contract decision 46).
    already kept (owner decision, 2026-12-22). [The offer](#the-offer) says
    when a lesson still makes one.
 4. **Settings show** what is kept and saved, and a way to remove it.
+
+Any course with a manual set, whether or not it pins a runtime, keeps a
+lesson's manual pages as it goes. A lesson keeps the manual pages that its
+Manuals entries name: once the page is idle, the Manuals panel reads them in
+the background, with the set's `index.json` and the images and files that
+those pages show inside the set. It reads no other part of the manual set
+(owner decision, 2026-12-28).
 
 ### The offer
 

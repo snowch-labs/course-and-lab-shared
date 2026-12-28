@@ -1195,6 +1195,9 @@ that opens each one in the lab terminal and a link to the official
 documentation. The control supports the tasks above and does not replace
 them. Leave it out of a course that teaches no tool with a reference. The
 [header and controls design](header-and-controls.md) describes the control.
+Where the course ships a manual page, the panel shows it whole, with its licence,
+also without a connection, and `man NAME` in the course's terminal opens it there
+([pages the course ships](header-and-controls.md#pages-the-course-ships)).
 
 ## Layout and accessibility
 

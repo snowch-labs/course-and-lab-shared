@@ -30,6 +30,39 @@ this component. The new modules in `src/` and the preset carry the same
 copyright line as the extracted code; the demo, the manifest script and some
 tests carry none. The repository's MIT licence covers these additions.
 
+## The manual reader
+
+`src/manual-reader.mjs` and `src/manual-reader.css` are generalised from Network
+Lab's `site/manuals.mjs` and `site/network-lab.css` at network-lab `ec7d5b8`
+([snowch-labs/network-lab](https://github.com/snowch-labs/network-lab)). That code
+is under the MIT licence, with this copyright line in network-lab's `LICENSE`:
+
+> Copyright (c) 2026 Snowch Labs
+
+As the MIT licence asks, its copyright and permission notice is kept with the
+portions derived from it: network-lab's `LICENSE` at `ec7d5b8` is copied
+unchanged to [`network-lab.LICENSE.txt`](network-lab.LICENSE.txt), and the
+headers of both files name it. The changes made here, and the rest of the two
+files, are under this repository's MIT licence.
+
+## Test fixture: a manual set
+
+`tests/fixtures/manual-set/` is a small manual set for the reader's tests. Three of
+its pages, `ip.8.html`, `ip-route.8.html` and `ping.8.html`, are copied unchanged
+from Network Lab's `manuals/` at `ec7d5b8`, with their licence texts
+(`licences/GPL-2.0.txt`, `licences/iputils-LICENSE.BSD3.txt`), the Debian copyright
+files of their packages (`licences/debian/`) and their unmodified sources
+(`source/`). They are third-party text under their own licences: GPL-2.0-only for
+the iproute2 pages, BSD-3-Clause for ping(8). Each page ends with its notice, kept
+whole, and the fixture's `NOTICE.md` lists each page with its licence and source.
+Its `LICENCES.md` keeps network-lab's licence review rows for the three pages.
+Their entries in `index.json` and `search.json` are network-lab's, unchanged. The
+other pages (`demo-guide.html`, `figures.html` with its images in
+`source/demo-figures/`, `src-count.c.html`, `rules.1.html`, and the pages that the reader
+must refuse or clean: `lost.1.html`, `trailing.1.html`, `hidden.1.html`,
+`tiny.1.html`, `styled.1.html`, `scripted.1.html`, `handlers.1.html`) were written
+for the tests and are under the repository's MIT licence.
+
 ## Material Symbols
 
 `src/header-controls.mjs` embeds the path data of official Material Symbols
