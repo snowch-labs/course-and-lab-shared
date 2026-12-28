@@ -34,6 +34,7 @@ test('man finds a page by name, by name and section, and by id', () => {
   assert.deepEqual(['man ip-route', 'man 8 ip', 'man ip.8', 'man ip(8)', 'man -a ping', '  man ping  ', 'man 1 ip', 'man', 'ls', 'manual ip', 'man demo-guide'].map(id),
     ['ip-route.8', 'ip.8', 'ip.8', 'ip.8', 'ping.8', 'ping.8', 'unknown', 'which', null, null, 'unknown']);
   assert.equal(findPage(set, 'nonotice'), 'lost.1');
+  assert.deepEqual(['man IP', 'man PING', "man 'ip(8)'", 'man "ip-route"', 'man 8 IP-ROUTE'].map(id), ['ip.8', 'ping.8', 'ip.8', 'ip-route.8', 'ip-route.8'], 'as man-db: any case, and a quoted name');
   assert.equal(manCommand(set, 'man ping | grep -c').kind, 'piped');
   assert.equal(manCommand(set, 'man ping | grep -c').page.id, 'ping.8');
 });

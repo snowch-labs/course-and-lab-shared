@@ -25,6 +25,8 @@
 // copy saves them and keeps the ones a visit reads. With keepAll, the first open
 // also reads every page once, so that the worker keeps the whole set.
 
+// An anchor as the page has it; one that is not a valid escape stays as it is.
+const decode = value => { try { return decodeURIComponent(value); } catch { return value; } };
 const esc = value => String(value).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const KINDS = new Set(['man', 'document', 'source']);
 
@@ -61,6 +63,8 @@ export const readerText = {
   nothing: query => `Nothing found for ${query}.`,
   nothingStatus: 'Nothing found.',
   closeResults: 'Close the results',
+  excerpts: 'Each result is a short excerpt of its page. The page opens whole, with its licence at its end.',
+  resultLicence: 'Licence',
   wide: block => block === 'pre' ? 'Example, scrolls sideways' : 'Table, scrolls sideways',
   pageTitle: page => page ? `${page.title} · Manuals` : 'Manuals',
 };
@@ -127,8 +131,15 @@ export function findPage(set, name, section) {
   const m = /^([^()]+?)(?:\((\w+)\)|\.(\d\w*))?$/.exec(String(name).trim());
   if (!m) return null;
   if (set.byId.get(name)?.kind === 'man' && !section) return name;
-  const sec = section ?? m[2] ?? m[3], ids = set.names.get(m[1]) ?? [];
-  return (sec ? ids.find(id => set.byId.get(id).section === sec) : ids[0]) ?? null;
+  const sec = section ?? m[2] ?? m[3];
+  // As man-db: a name in another case finds its page, when only one name fits.
+  let ids = set.names.get(m[1]);
+  if (!ids) {
+    const fits = [...set.names.keys()].filter(key => key.toLowerCase() === m[1].toLowerCase());
+    ids = fits.length === 1 ? set.names.get(fits[0]) : [];
+  }
+  const found = sec ? ids.find(id => String(set.byId.get(id).section ?? '').toLowerCase() === sec.toLowerCase()) : ids[0];
+  return found ?? null;
 }
 
 // Up to five manual pages whose names are near a name that is not one: those that
@@ -157,8 +168,10 @@ export function manCommand(set, line) {
   if (!/^man(?:\s|$)/.test(text)) return null;
   const piped = /[|<>;&`$]/.test(text);
   const words = text.split(/[|<>;&]/)[0].trim().split(/\s+/).slice(1).filter(word => !word.startsWith('-'));
-  let section, name = words[0];
-  if (words.length >= 2 && /^\d\w*$/.test(words[0])) [section, name] = words;
+  // A quoted name, such as 'ip(8)', is the name.
+  const unquote = word => word?.replace(/^(['"])(.*)\1$/, '$2');
+  let section, name = unquote(words[0]);
+  if (words.length >= 2 && /^\d\w*$/.test(words[0])) [section, name] = [words[0], unquote(words[1])];
   if (!name) return {kind: 'which'};
   const id = findPage(set, name, section);
   if (!id) return {kind: piped ? 'piped' : 'unknown', name, near: nearPages(set, name)};
@@ -289,6 +302,16 @@ function noticeShown(body, notice) {
 export function createReader(root, {set, mode = 'panel', pageUrl = null, heading = 'h2', groups = defaultGroups,
   notices = 'NOTICE.md', keepAll = false, text: custom = {}, onShow = () => {}, idPrefix = mode === 'page' ? 'manual' : 'manual-panel'} = {}) {
   const text = {...readerText, ...custom};
+  // The words that say where a page's licence is may be the course's own, in its
+  // language, but not left out.
+  for (const key of ['from', 'goNotice', 'notice', 'notices', 'allFrom', 'excerpts', 'resultLicence']) {
+    const own = text[key], fallback = readerText[key];
+    text[key] = (...args) => {
+      const said = typeof own === 'function' ? own(...args) : own;
+      return typeof said === 'string' && said.trim() ? said : typeof fallback === 'function' ? fallback(...args) : fallback;
+    };
+  }
+  if (typeof notices !== 'string' || !notices.trim()) throw new Error('notices: the set\'s list of pages and licences (such as NOTICE.md) is needed; the reader links it.');
   const sub = heading === 'h1' ? 'h2' : 'h3';
   const loaded = typeof set?.then === 'function' ? set : loadManualSet(set);
   root.classList.add('manual-reader');
@@ -307,9 +330,17 @@ export function createReader(root, {set, mode = 'panel', pageUrl = null, heading
 
   const pageHref = (id, anchor) => {
     const hash = anchor ? '#' + encodeURIComponent(anchor) : '';
-    if (!id) return pageUrl ? new URL(pageUrl, location.href).href : new URL(notices ?? './', data?.url ?? location.href).href;
-    if (pageUrl) { const url = new URL(pageUrl, location.href); url.search = `?page=${encodeURIComponent(id)}`; url.hash = hash; return url.href; }
-    return new URL(data.byId.get(id)?.file ?? '', data.url).href + hash;
+    if (pageUrl) {
+      const url = new URL(pageUrl, location.href);
+      if (id) { url.search = `?page=${encodeURIComponent(id)}`; url.hash = hash; }
+      return url.href;
+    }
+    // No page of its own: the course's page, with the panel open at the page
+    // (?manual=ID&manual-at=ANCHOR), never the bare fragment.
+    const url = new URL(location.href);
+    url.searchParams.set('manual', id ?? '');
+    if (anchor) url.searchParams.set('manual-at', anchor); else url.searchParams.delete('manual-at');
+    return url.href;
   };
   const link = (id, anchor, html, extra = '') =>
     `<a href="${esc(pageHref(id, anchor))}" ${id ? `data-manual-page="${esc(id)}"` : 'data-manual-all'}${anchor ? ` data-manual-anchor="${esc(anchor)}"` : ''}${extra}>${html}</a>`;
@@ -327,7 +358,7 @@ export function createReader(root, {set, mode = 'panel', pageUrl = null, heading
         `<li>${link(page.id, null, `<span class="manual-name">${esc(page.title)}</span> <span class="manual-what">${esc(page.description)}</span>`)}</li>`).join('')}</ul>` : '';
     });
     view.innerHTML = `${title(heading, esc(text.all))}
-<p class="manual-from">${esc(text.allFrom(set.pages.length, set.distribution))}${notices ? ` <a href="${esc(new URL(notices, set.url).href)}"${mode === 'panel' ? ' target="_blank" rel="noopener"' : ''}>${esc(text.notices)}</a>` : ''}</p>
+<p class="manual-from">${esc(text.allFrom(set.pages.length, set.distribution))} <a href="${esc(new URL(notices, set.url).href)}"${mode === 'panel' ? ' target="_blank" rel="noopener"' : ''}>${esc(text.notices())}</a></p>
 ${parts.join('')}`;
     if (mode === 'page') document.title = text.pageTitle(null);
   }
@@ -363,9 +394,9 @@ ${parts.join('')}`;
     const sections = [...body.querySelectorAll('h1[id], h2[id], h3[id], .sym[id]')].filter(node => !notice.contains(node)).map(node => ({id: node.id,
       level: node.matches('.sym') ? 2 : Number(node.tagName[1]), label: labels.get(node.id) ?? node.textContent.trim().replace(/\s+/g, ' ') ?? node.id}));
     view.innerHTML = `${title(heading, `<span class="manual-title-name">${esc(entry.title)}</span>${entry.description ? ` <span class="manual-title-what">${esc(entry.description)}</span>` : ''}`)}
-<p class="manual-from">${esc(text.from(entry, set))} ${link(id, 'licence-notice', esc(text.goNotice))}</p>
+<p class="manual-from">${esc(text.from(entry, set))} ${link(id, 'licence-notice', esc(text.goNotice()))}</p>
 <details class="manual-contents"><summary>${esc(text.contents)}</summary><ol class="manual-contents-list">${sections.map(({id: at, level, label}) =>
-      `<li class="manual-level-${level}">${link(id, at, esc(label || at))}</li>`).join('')}<li class="manual-level-1">${link(id, 'licence-notice', esc(text.notice))}</li></ol></details>
+      `<li class="manual-level-${level}">${link(id, at, esc(label || at))}</li>`).join('')}<li class="manual-level-1">${link(id, 'licence-notice', esc(text.notice()))}</li></ol></details>
 <form class="manual-find" data-manual-find>
 <label class="manual-label" for="${idPrefix}-find">${esc(text.findLabel)}</label>
 <div class="manual-row"><input class="manual-input" id="${idPrefix}-find" type="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
@@ -380,12 +411,12 @@ ${parts.join('')}`;
     // addresses change; the text stays as it is.
     for (const a of body.querySelectorAll('a[href]')) {
       const href = a.getAttribute('href');
-      if (href.startsWith('#')) { a.href = pageHref(id, href.slice(1)); a.dataset.manualPage = id; a.dataset.manualAnchor = decodeURIComponent(href.slice(1)); continue; }
+      if (href.startsWith('#')) { const anchor = decode(href.slice(1)); a.href = pageHref(id, anchor); a.dataset.manualPage = id; a.dataset.manualAnchor = anchor; continue; }
       let url;
       try { url = new URL(href, file); } catch { continue; }
       const target = set.byFile.get(url.origin + url.pathname);
       if (target) {
-        const anchor = url.hash ? decodeURIComponent(url.hash.slice(1)) : null;
+        const anchor = url.hash ? decode(url.hash.slice(1)) : null;
         a.href = pageHref(target, anchor); a.dataset.manualPage = target;
         if (anchor) a.dataset.manualAnchor = anchor;
         continue;
@@ -539,7 +570,8 @@ ${parts.join('')}`;
     const top = hits.slice(0, 50);
     results.hidden = false;
     results.innerHTML = `<p class="manual-results-head"><span>${esc(hits.length ? text.places(hits.length, top.length) : text.nothing(query.trim()))}</span> <button type="button" class="button" data-manual-results-close>${esc(text.closeResults)}</button></p>
-<ol class="manual-results-list">${top.map(({page, t, anchor, label}) => `<li>${link(page.id, anchor, `<span class="manual-name">${esc(t)}${anchor ? ` <span class="manual-at">${esc(anchor)}</span>` : ''}</span><span class="manual-result-text">${esc(label.length > 160 ? label.slice(0, 157) + '…' : label)}</span>`)}</li>`).join('')}</ol>`;
+${hits.length ? `<p class="manual-results-note">${esc(text.excerpts())}</p>` : ''}
+<ol class="manual-results-list">${top.map(({page, t, anchor, label}) => `<li>${link(page.id, anchor, `<span class="manual-name">${esc(t)}${anchor ? ` <span class="manual-at">${esc(anchor)}</span>` : ''}</span><span class="manual-result-text">${esc(label.length > 160 ? label.slice(0, 157) + '…' : label)}</span>`)} ${link(page.id, 'licence-notice', esc(text.resultLicence()), ` class="manual-result-licence" aria-label="${esc(`${text.resultLicence()}: ${t}`)}"`)}</li>`).join('')}</ol>`;
     status.textContent = hits.length ? text.placesStatus(hits.length) : text.nothingStatus;
     results.querySelector('[data-manual-results-close]').addEventListener('click', () => { hideResults(); searchBox.focus(); });
   }

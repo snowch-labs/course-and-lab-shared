@@ -95,5 +95,8 @@ notice, a notice that is hidden or has no size, and a page with a style sheet, a
 style attribute or a script are all refused. It shows the
 notice where the page has it, at the end, with its links to the licence text and the
 unmodified source, and it says above each page that they are there. Its list of all
-pages links to the set's `NOTICE.md`. The rest stays with the course's build and its
-check (`platform/manuals`).
+pages links to the set's `NOTICE.md`, and a course cannot remove that link or the
+line about the licence, though it can translate them. Search results are short
+excerpts, marked as such, each with a link to its page's licence, and a link to a
+page opened in a new tab goes through the reader, not to the bare page. The rest
+stays with the course's build and its check (`platform/manuals`).

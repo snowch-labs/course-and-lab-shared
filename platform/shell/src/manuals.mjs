@@ -156,6 +156,8 @@ export function manualSetOptions(set) {
   if (!options || typeof options !== 'object' || !options.url) throw new Error('set needs the address of the manual set.');
   const known = ['url', 'pageUrl', 'keepAll', 'notices', 'groups', 'text', 'manText'];
   for (const key of Object.keys(options)) if (!known.includes(key)) throw new Error(`set: unknown field "${key}".`);
+  if ('notices' in options && (typeof options.notices !== 'string' || !options.notices.trim()))
+    throw new Error('set.notices: the set\'s list of pages and licences (such as NOTICE.md) is needed; the reader links it.');
   return options;
 }
 export function mountManuals({appId, references, reference, set: setOption, runInTerminal, getRoute = () => location.hash.slice(1),
@@ -222,7 +224,8 @@ export function mountManuals({appId, references, reference, set: setOption, runI
       to.focus({preventScroll: true});
       panel.scrollTop = 0;
     });
-    set.then(value => { setData = value; render(); }, () => {});
+    // The list gains its Read buttons; the focus stays where it was.
+    set.then(value => { setData = value; keepFocus(render); }, () => {});
     // The heading and Close stay in view above a long page.
     if (!book) {
       const sticky = document.createElement('div');
@@ -230,6 +233,20 @@ export function mountManuals({appId, references, reference, set: setOption, runI
       panel.prepend(sticky);
       sticky.append(panel.querySelector('.runner-heading'));
     }
+  }
+  // Redraws the list with the focus kept on the same control of the same entry.
+  function keepFocus(draw) {
+    const active = document.activeElement;
+    if (!active || !list.contains(active)) return draw();
+    const names = ['data-run-command', 'data-copy-command', 'data-command', 'data-read-page', 'href', 'data-call'];
+    const name = names.find(one => active.hasAttribute(one)), value = name && active.getAttribute(name);
+    const item = active.closest('li'), at = item ? [...list.querySelectorAll('li')].indexOf(item) : -1;
+    draw();
+    const within = at >= 0 ? list.querySelectorAll('li')[at] ?? list : list;
+    const same = [...within.querySelectorAll('*')].find(node => name ? node.getAttribute(name) === value
+      : node.tagName === active.tagName && node.textContent === active.textContent);
+    const to = same ?? within.querySelector('a[href], button, input, summary, [tabindex]');
+    to?.focus({preventScroll: true});
   }
   function showHome() {
     if (!reader) return;
@@ -350,12 +367,19 @@ ${entry.docs ? `<p><a href="${escape(entry.docs)}" target="_blank" rel="noopener
   };
   // open() opens the panel as it was left. open(page, anchor) opens it at a page of the
   // manual set, with the focus on the page's title or on that part of it.
-  const open = (page, anchor = null) => {
+  // It is safe as an event listener: anything that is not a page id opens the panel as it was.
+  const open = (page = null, anchor = null) => {
+    if (typeof page !== 'string') page = null;
+    if (typeof anchor !== 'string') anchor = null;
     const reading = Boolean(ready && page);
-    if (!opened()) {
+    let active = document.activeElement;
+    if (active?.tagName === 'IFRAME') try { active = active.contentDocument.activeElement ?? active; } catch {}
+    if (opened()) {
+      // Opened again from outside it, such as by `man` in a terminal: Escape goes back there.
+      if (active && active !== document.body && !panel.contains(active)) returnFocus = active;
+    } else {
       if (shownRoute !== getRoute()) render();
-      returnFocus = document.activeElement;
-      if (returnFocus?.tagName === 'IFRAME') try { returnFocus = returnFocus.contentDocument.activeElement; } catch {}
+      returnFocus = active;
       if (native) panel.showPopover(); else panel.hidden = false;
       button.setAttribute('aria-expanded', 'true'); fit();
       if (!reading) panel.querySelector('[data-manuals-close]').focus({preventScroll: true});
@@ -395,6 +419,14 @@ ${entry.docs ? `<p><a href="${escape(entry.docs)}" target="_blank" rel="noopener
   addEventListener('hashchange', changed);
   render();
   keepLesson();
+  // A link to a page of the set, followed in a new tab when the course has no page
+  // of its own for the reader: ?manual=ID&manual-at=ANCHOR (an empty ID, every page).
+  const asked = new URLSearchParams(location.search);
+  if (set && asked.has('manual')) {
+    const id = asked.get('manual');
+    if (id) open(id, asked.get('manual-at'));
+    else { open(); ready.then(r => r.show(null, null, {focus: true})); }
+  }
   // A `man` command typed in the course's terminal: null when the line is not one,
   // or when the course ships no manual set. Otherwise the reply to print; a page
   // that the set has opens in the panel.

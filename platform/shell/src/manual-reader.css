@@ -20,6 +20,8 @@
 .manual-what { color:var(--muted); }
 .manual-at { font-weight:400; color:var(--muted); }
 .manual-result-text { display:block; flex-basis:100%; color:var(--muted); font-size:var(--small,.9rem); overflow-wrap:anywhere; }
+.manual-results-list a.manual-result-licence { display:inline-flex; font-size:var(--small,.9rem); min-width:44px; }
+.manual-results-note { margin:.2rem 0 .5rem; color:var(--muted); font-size:var(--small,.9rem); }
 .manual-title { margin:1.2rem 0 .2rem; font-size:1.3rem; overflow-wrap:anywhere; }
 .manual-title-name { font-family:var(--mono,monospace); }
 .manual-title-what { display:block; font-size:1rem; font-weight:400; color:var(--muted); }

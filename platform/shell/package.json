@@ -23,6 +23,7 @@
     "./calculator": "./src/calculator.mjs",
     "./work-file": "./src/work-file.mjs",
     "./manuals": "./src/manuals.mjs",
+    "./manual-reader": "./src/manual-reader.mjs",
     "./app-status": "./src/offline.mjs",
     "./restart-participant": "./src/restart-participant.mjs",
     "./release-contract": "./src/release-contract.mjs",

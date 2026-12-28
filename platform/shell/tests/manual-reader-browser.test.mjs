@@ -64,7 +64,8 @@ const reference = {calls: [{id: 'ping', group: 'Ask for a reply', name: 'ping -c
   first: 'lesson 1.2', manual: 'iputils', docs: 'https://manpages.debian.org/bookworm/iputils-ping/ping.8.en.html', page: 'ping.8', anchor: 'c'}],
   manuals: [{name: 'iputils', version: '20221126', docs: 'https://github.com/iputils/iputils'}], lessons: {one: ['ping']}};
 globalThis.manuals = mountManuals({appId: 'reader', ...(q.has('calls') ? {reference} : {references: q.get('set') === 'only' ? undefined : references}),
-  set: q.get('set') === '0' ? undefined : {url: new URL('manuals/', root).href, pageUrl: new URL('manuals/', root).href, keepAll: q.has('keep')},
+  set: q.get('set') === '0' ? undefined : {url: new URL('manuals/', root).href, ...(q.has('nopage') ? {} : {pageUrl: new URL('manuals/', root).href}), keepAll: q.has('keep'),
+    ...(q.has('blank') ? {text: {from: () => '', goNotice: ' ', notice: '', notices: '', excerpts: ''}} : {})},
   runInTerminal: run});
 document.querySelector('#term').addEventListener('submit', event => { event.preventDefault(); run(document.querySelector('#term-input').value); });`;
 const own = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -91,7 +92,8 @@ async function serve(t) {
     if (!url.pathname.startsWith('/course/')) return response.writeHead(404).end();
     let path = decodeURIComponent(url.pathname.slice('/course/'.length));
     if (path === '' || path.endsWith('/')) path += 'index.html';
-    const body = site.files[path];
+    const body = site.files[path], wait = site.delay?.[path];
+    if (body && wait) return setTimeout(() => response.writeHead(200, {'Content-Type': types[path.split('.').pop()] ?? 'text/plain', 'Cache-Control': 'no-cache'}).end(body), wait);
     if (body) return response.writeHead(200, {'Content-Type': types[path.split('.').pop()] ?? 'text/plain', 'Cache-Control': 'no-cache'}).end(body);
     return response.writeHead(404, {'Content-Type': 'text/html'}).end('<h1>Not found</h1>');
   });
@@ -469,4 +471,82 @@ test('a page’s images come from beside the page, and a lesson keeps them with 
   assert.match(image[0], /^\/course\/manuals\/source\/demo-figures\/figure(-2x)?\.svg$/);
   assert.equal(image[1], true, 'the figure shows without a connection');
   assert.equal(asked.some(path => path.startsWith('/course/source/')), false, 'nothing was asked from beside the course page');
+});
+
+test('an anchor that is not a valid escape still shows its page; search results say they are excerpts; links without a page of the reader open the panel in a new tab', {skip, timeout: 90_000}, async t => {
+  const site = await serve(t), context = await open(t), page = await context.newPage();
+  await page.goto(site.url + '?nopage#two');
+  await ready(page);
+  const panel = page.locator('#manuals-dialog');
+  await page.evaluate(() => globalThis.manuals.open('demo-guide'));
+  await page.waitForFunction(() => document.querySelector('#manuals-dialog [data-manual-body] #to-done'));
+  const done = panel.locator('#to-done');
+  assert.equal(await done.getAttribute('data-manual-anchor'), '100%');
+  await done.click();
+  await page.waitForFunction(() => document.querySelector('#manuals-dialog [data-manual-body] [id="100%"]')?.classList.contains('is-target'));
+
+  // Links lead to the course's page with the panel at the page, never to the bare fragment.
+  const href = await panel.locator('[data-manual-body] a[data-manual-page="ping.8"]').getAttribute('href');
+  assert.equal(new URL(href).pathname, '/course/');
+  assert.equal(new URL(href).searchParams.get('manual'), 'ping.8');
+  assert.equal(new URL(href).searchParams.get('manual-at'), 'c');
+  assert.equal(new URL(href).hash, '#two', 'the lesson stays');
+  const other = await context.newPage();
+  await other.goto(href);
+  await other.waitForFunction(() => document.querySelector('#manuals-dialog [data-manual-body] #c.is-target'));
+  assert.equal(await other.evaluate(() => document.querySelector('#manuals-dialog').matches(':popover-open')), true);
+  await other.close();
+
+  // Search results: excerpts, each with its page's licence.
+  await page.locator('#manuals-dialog [data-manual-index]').click();
+  await panel.locator('[data-manual-search] input').fill('via');
+  await panel.locator('[data-manual-search] button[type=submit]').click();
+  await page.waitForFunction(() => document.querySelector('#manuals-dialog .manual-results-list li'));
+  assert.match(await panel.locator('.manual-results-note').textContent(), /excerpt of its page.*licence at its end/);
+  const licence = panel.locator('.manual-results-list li').first().locator('a.manual-result-licence');
+  assert.equal(await licence.getAttribute('data-manual-anchor'), 'licence-notice');
+  await licence.click();
+  await page.waitForFunction(() => document.querySelector('#manuals-dialog [data-manual-body] #licence-notice.is-target'));
+});
+
+test('a course may put the licence lines in its own words but not leave them out', {skip, timeout: 60_000}, async t => {
+  const site = await serve(t), context = await open(t), page = await context.newPage();
+  await page.goto(site.url + '?blank#one');
+  await ready(page);
+  await page.evaluate(() => globalThis.manuals.open('ip.8'));
+  await page.waitForFunction(() => document.querySelector('#manuals-dialog [data-manual-body]'));
+  const panel = page.locator('#manuals-dialog');
+  assert.match(await panel.locator('.manual-from').textContent(), /Its licence and source are at the end of the page\. Go to the licence/);
+  assert.equal(await panel.locator('.manual-contents-list li').last().textContent(), 'Licence and source');
+  await panel.locator('[data-manual-index]').click();
+  await page.waitForFunction(() => document.querySelector('#manuals-dialog .manual-title')?.innerText === 'All manual pages');
+  assert.equal(await panel.locator('.manual-from a').textContent(), 'Notices and licences of these pages');
+});
+
+test('the focus: man in the terminal with the panel open, Escape back to the terminal; the list keeps the focus when the set loads; open() as a listener', {skip, timeout: 60_000}, async t => {
+  const site = await serve(t), context = await open(t), page = await context.newPage();
+  site.delay = {'manuals/index.json': 1500};
+  await page.goto(site.url + '#one');
+  await ready(page);
+  await page.locator('#manuals-open').click();
+  const run = page.locator('#manuals-dialog [data-run-command="0"]');
+  await run.focus();
+  await page.waitForFunction(() => document.querySelector('#manuals-dialog [data-read-page="ip.8"]'), null, {timeout: 10_000});
+  assert.equal(await page.evaluate(() => document.activeElement?.dataset.runCommand), '0', 'the focus stayed on the entry’s Run button');
+
+  // The panel is open; the learner goes to the terminal by keyboard and types man.
+  await page.focus('#term-input');
+  assert.equal(await isOpen(page), true);
+  await page.keyboard.type('man ping');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.querySelector('#manuals-dialog [data-manual-body]'));
+  await page.keyboard.press('Escape');
+  assert.equal(await isOpen(page), false);
+  assert.equal(await focused(page), 'term-input');
+
+  // A course that passes open straight to addEventListener.
+  await page.evaluate(() => { const b = document.createElement('button'); b.id = 'mine'; b.textContent = 'Manuals'; document.querySelector('main').append(b); b.addEventListener('click', globalThis.manuals.open); });
+  await page.click('#mine');
+  assert.equal(await isOpen(page), true);
+  assert.doesNotMatch(await page.locator('#manuals-dialog').innerText(), /No such page/);
 });

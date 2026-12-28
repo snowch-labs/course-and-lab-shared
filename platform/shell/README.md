@@ -1157,15 +1157,25 @@ if (reply !== null) terminal.print(reply);
   manText}`. `notices` is the list of pages and licences (`'NOTICE.md'`), `groups`
   the headings of the list of all pages, `text` and `manText` the words of the
   reader and of the terminal's replies. A set alone, without references, gives a
-  panel with the search and the list of all pages.
+  panel with the search and the list of all pages. The words that say where a
+  page's licence is (`from`, `goNotice`, `notice`, `notices`, `allFrom`,
+  `excerpts`, `resultLicence`) may be the course's own, in its language, but not
+  empty: an empty one gives the reader's own words. A course must keep their
+  sense. `notices` cannot be `null`: the list of all pages always links it.
 - `man(line)` opens the page that a `man` command names and returns what the
   terminal prints. The same helpers are exported by `manual-reader.mjs` for a course
   that wires its terminal itself: `loadManualSet(url)`, `findPage(set, name,
   section)`, `nearPages(set, name)`, `manCommand(set, line)` and `manReply(result)`.
+  As man-db does, a name in another case finds its page when only one name fits,
+  and a quoted name (`man 'ip(8)'`) is the name.
 - The reader's own page:
   `mountManualPage(element, {set: './'})` on a page such as `manuals/index.html`,
   which shows `?page=ID#ANCHOR`. Links in the panel then lead there. Without
-  `pageUrl` they lead to the page's fragment.
+  `pageUrl` they lead to the course's page with `?manual=ID&manual-at=ANCHOR`,
+  which opens the panel at that page, so a link opened in a new tab still shows
+  the page through the reader, never the bare fragment.
+- Search results come from `search.json`. Each is a short excerpt, and the
+  results say so; each links to its page and to the page's licence.
 - Every page needs its notice, an element with the id `licence-notice` that ends
   the page. The reader does not show a page without one, with text after it, or
   with the notice hidden or of no size. It reads the fragment inertly first
@@ -1205,7 +1215,11 @@ from 256 to 780 px high, and the focus in view going backwards. With a manual se
 (`tests/manual-reader-browser.test.mjs`): an entry opens its page with the text
 unchanged and the notice at its end; a page without its notice, with text after
 it, with a hidden or tiny notice, a style or a script is refused, and handlers and
-`javascript:` links are removed; the
+`javascript:` links are removed; a page's figure from beside the page, kept by
+a lesson for use offline; an anchor that is not a valid escape; excerpts with
+their licence links, and links in a new tab without the reader's own page; the
+licence lines in a course's words but never left out; the focus back to the
+terminal after `man` with the panel open, and kept when the set loads; the
 list of sections, Find in this page, Back with the focus, links between pages,
 links to an option, the search of every page and the list of all pages; a document
 and a source file; `man NAME` in a terminal, and Escape back to it; a course

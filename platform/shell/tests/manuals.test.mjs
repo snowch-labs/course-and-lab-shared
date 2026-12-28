@@ -109,5 +109,6 @@ test('a course may have a manual set alone, and its options are checked', () => 
   assert.doesNotThrow(() => defineShell({appId: 'a', appName: 'A', manuals: {references: {}, set: {url: 'manuals/', pageUrl: 'manuals/', keepAll: true}}}));
   assert.throws(() => defineShell({appId: 'a', appName: 'A', manuals: {set: {pageUrl: 'manuals/'}}}), /address of the manual set/);
   assert.throws(() => defineShell({appId: 'a', appName: 'A', manuals: {set: {url: 'manuals/', cache: 'x'}}}), /unknown field "cache"/);
+  assert.throws(() => defineShell({appId: 'a', appName: 'A', manuals: {set: {url: 'manuals/', notices: null}}}), /set.notices: .* is needed/, 'the link to the list of licences cannot be left out');
   assert.throws(() => defineShell({appId: 'a', appName: 'A', manuals: {}}), /or a manual set/);
 });
