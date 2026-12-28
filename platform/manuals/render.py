@@ -130,6 +130,33 @@ RENDERERS = {
             ("bytefield-svg", "1.12.0", "EPL-2.0", "22891f6eb94015e86ad9207265837ae0659e8841c596d60c7c8bbfda16a497b1"),
         ]},
 }
+# Project extensions that may run: a page lists them in "extensions", and Asciidoctor runs each
+# in-process, so only a file reviewed and approved by the owner may. Each is one file of one
+# repository, by its SHA-256 (a new pin of the repository whose file changes needs a new
+# review). Add one only with the owner's approval, recorded here and in
+# docs/licensing/review-history.md; render.py and check.py refuse any other.
+APPROVED_EXTENSIONS = [
+    # The RISC-V ISA manual's macros (insn:, csr:, ext: and others) at 2c955229 (tag
+    # riscv-isa-release-2c95522-2026-12-21). It defines inline macros and a postprocessor that
+    # reads the document's catalogue, and reads and writes no file and no network.
+    {"repository": "https://github.com/riscv/riscv-isa-manual", "path": "src/lib/macros.rb",
+     "sha256": "f15ac2c37b22f3373dec0af74bf80473897fd651a261e8c12ed755f9abb09993",
+     "approved": "the owner, 2026-12-28"},
+]
+
+
+def same_repository(a, b):
+    norm = lambda u: re.sub(r"(\.git)?/*$", "", (u or "").strip()).lower()
+    return norm(a) == norm(b)
+
+
+def approved_extension(url, path, digest):
+    """The approval for a project extension, or None: the repository's URL, the file's path in
+    it and its SHA-256 must be one entry of APPROVED_EXTENSIONS."""
+    return next((e for e in APPROVED_EXTENSIONS if same_repository(e["repository"], url)
+                 and e["path"] == path and e["sha256"] == digest), None)
+
+
 # What a drawn diagram's SVG may hold (draw.js keeps only these; check.py checks them).
 SVG_ELEMENTS = {"svg", "g", "line", "rect", "path", "polyline", "polygon", "circle", "ellipse", "text", "tspan"}
 SVG_ATTRIBUTES = {"xmlns", "width", "height", "viewBox", "x", "y", "x1", "y1", "x2", "y2", "dx", "dy", "cx", "cy", "r",
@@ -1340,7 +1367,10 @@ def asciidoctor(p):
     if p.get("bibliography"):
         git_read(repo, p["bibliography"])
     for f in p.get("extensions") or []:
-        git_read(repo, f)
+        digest = hashlib.sha256(git_read(repo, f, binary=True)).hexdigest()
+        if not approved_extension(git_url(repo), f, digest):
+            die(f"{p['id']}: the extension {f} of {git_url(repo)} (SHA-256 {digest}) is not an approved project "
+                "extension: each needs the owner's approval, recorded in render.py's APPROVED_EXTENSIONS")
     args = adoc_args(p, git_dir(repo), adoc_attributes(p))
     r = subprocess.run([os.environ.get("RUBY", "ruby"), os.path.join(TOOL, "adoc.rb")], input=json.dumps(args).encode(),
                        capture_output=True)

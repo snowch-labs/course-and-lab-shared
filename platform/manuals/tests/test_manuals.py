@@ -21,6 +21,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -1231,6 +1232,20 @@ def diagram_pages(change=None):
     return p
 
 
+# The fixture book's macros.rb, approved for these tests only, as render.py's
+# APPROVED_EXTENSIONS approves the RISC-V manual's (the owner's approval of 2026-12-28).
+FIXTURE_EXTENSION = {"repository": "https://github.com/example/book", "path": "src/lib/macros.rb",
+                     "sha256": sha(os.path.join(FIX, "git", "book", "src", "lib", "macros.rb")),
+                     "approved": "test fixture"}
+
+
+def approve_fixture_extension(cls):
+    """Approve the fixture's extension for a test class (setUpClass)."""
+    patch = unittest.mock.patch.object(render, "APPROVED_EXTENSIONS", render.APPROVED_EXTENSIONS + [FIXTURE_EXTENSION])
+    patch.start()
+    cls.addClassCleanup(patch.stop)
+
+
 @needs_tools
 @needs_draw
 class Diagrams(unittest.TestCase):
@@ -1239,6 +1254,7 @@ class Diagrams(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
+        approve_fixture_extension(cls)
         cls.tmp = tempfile.mkdtemp()
         cls.m, cls.o = render_set(cls.tmp, diagram_pages())
         cls.index = json.load(open(os.path.join(cls.o, "index.json")))
@@ -1323,6 +1339,19 @@ class Diagrams(unittest.TestCase):
             json.dump(idx, open(p, "w"))
         self.assertIn("the project extension src/lib/macros.rb ran, and is not committed and listed with the page",
                       self.broken(drop))
+
+    def test_extension_must_be_approved(self):
+        # Only an extension in APPROVED_EXTENSIONS (repository, path and SHA-256) may have run.
+        with unittest.mock.patch.object(render, "APPROVED_EXTENSIONS", []):
+            errors = "\n".join(check.check(self.o, self.m)[0])
+        self.assertIn("the project extension source/book-bbbbbbbbbbbb/src/lib/macros.rb is not an approved one", errors)
+        self.assertEqual(render.approved_extension("https://github.com/riscv/riscv-isa-manual.git/", "src/lib/macros.rb",
+                                                   "f15ac2c37b22f3373dec0af74bf80473897fd651a261e8c12ed755f9abb09993"),
+                         render.APPROVED_EXTENSIONS[0])
+        for url, path, digest in (("https://github.com/example/fork", "src/lib/macros.rb", FIXTURE_EXTENSION["sha256"]),
+                                  ("https://github.com/example/book", "src/lib/other.rb", FIXTURE_EXTENSION["sha256"]),
+                                  ("https://github.com/example/book", "src/lib/macros.rb", "0" * 64)):
+            self.assertIsNone(render.approved_extension(url, path, digest))
 
     def test_licences_and_notice_name_the_tools(self):
         lic = open(os.path.join(self.o, "LICENCES.md")).read()
@@ -1410,6 +1439,10 @@ class DiagramStops(unittest.TestCase):
     """render.py stops when a diagram tool is not the pinned one, draws what the reader would
     refuse, or a citation cannot be read."""
 
+    @classmethod
+    def setUpClass(cls):
+        approve_fixture_extension(cls)
+
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.tmp)
@@ -1447,6 +1480,16 @@ class DiagramStops(unittest.TestCase):
             os.remove(os.path.join(git, "book", "src", "lib", "macros.rb"))
             os.symlink(outside, os.path.join(git, "book", "src", "lib", "macros.rb"))
         self.assertIn("symbolic link to a file outside the repository", self.fails(edit=link))
+
+    def test_unapproved_extension_refused(self):
+        # Any other Ruby file, or the approved one changed, is refused before Asciidoctor runs it.
+        def other(git):
+            shutil.copy(os.path.join(git, "book", "src", "lib", "macros.rb"), os.path.join(git, "book", "src", "lib", "other.rb"))
+        out = self.fails(lambda p: p.update(extensions=["src/lib/other.rb"]), edit=other)
+        self.assertIn("the extension src/lib/other.rb of https://github.com/example/book", out)
+        self.assertIn("is not an approved project extension", out)
+        out = self.fails(edit=self.edit_file("src/lib/macros.rb", "\n", "\nFile.read('/etc/hostname')\n"))
+        self.assertIn("the extension src/lib/macros.rb of https://github.com/example/book", out)
 
     def test_unknown_citation(self):
         self.assertIn("bibliography: no entry nobody-1999 in the BibTeX file",

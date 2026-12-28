@@ -262,6 +262,13 @@ def check(root, course=None, reconvert=False, guest=True):
                 err(f"{p['id']}: the project extension {f} ran, and is not committed and listed with the page")
             elif f"extension {f} ran" not in html.unescape(n):
                 err(f"{p['id']}: the notes do not say that the project extension {f} ran")
+        # Every extension that ran is one the owner approved, by repository, path and SHA-256.
+        for committed in p.get("extensions", []):
+            path = os.path.join(root, committed)
+            digest = hashlib.sha256(open(path, "rb").read()).hexdigest() if os.path.isfile(path) else None
+            if not render_rules().approved_extension(p.get("repository"), committed.split("/", 2)[-1], digest):
+                err(f"{p['id']}: the project extension {committed} is not an approved one (render.py's "
+                    "APPROVED_EXTENSIONS, each with the owner's approval)")
         if f"\n| {p['title']} | {p['package']} {p['version']} | `{p['licence']}` |" not in notice_md:
             err(f"{p['id']}: not listed in NOTICE.md")
         if f"pages/{p['id']}.html" not in licences_md:

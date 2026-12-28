@@ -6,8 +6,9 @@
 # Includes resolve from base_dir (the file's own directory unless the page says otherwise), as
 # they do when the chapter is included from the manual's main file. Every include must stay
 # inside the repository; no URI is read. No extension of the project is run, except the files
-# a page lists in "extensions" (the owner's decision of 2026-12-28), which are pinned and
-# committed like an include.
+# a page lists in "extensions", which render.py has checked are in its APPROVED_EXTENSIONS (each
+# approved by the owner, by repository, path and SHA-256) and are pinned and committed like an
+# include.
 #
 # Optional, as pages.json asks:
 #   "draw": {"node", "script", "modules", "tools": ["wavedrom", "bytefield"]}: diagram blocks of
