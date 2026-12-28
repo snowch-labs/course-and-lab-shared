@@ -410,6 +410,15 @@ test('a lesson keeps the pages its entries name, in the background: they open wi
   assert.deepEqual(await kept(), ['manuals/index.json', 'manuals/pages/ip.8.html', 'manuals/pages/ping.8.html'], 'only those pages, and no search.json');
   assert.equal(await isOpen(page), false, 'the panel stayed closed');
 
+  // A later visit, which the worker controls: index.json is asked for once, by the reader.
+  const asked = [];
+  page.on('request', request => { if (new URL(request.url()).pathname.endsWith('/manuals/index.json')) asked.push(request.url()); });
+  await page.reload();
+  await ready(page);
+  await page.waitForFunction(() => navigator.serviceWorker.controller);
+  await page.evaluate(() => new Promise(resolve => requestIdleCallback(() => setTimeout(resolve, 1500), {timeout: 5000})));
+  assert.equal(asked.length, 1, 'index.json once');
+
   site.go('refuse');
   await page.reload();
   await ready(page);

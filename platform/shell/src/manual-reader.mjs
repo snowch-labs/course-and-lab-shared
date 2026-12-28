@@ -107,7 +107,9 @@ export function loadManualSet(url) {
   if (!sets.has(key)) sets.set(key, (async () => {
     const response = await fetch(new URL('index.json', base));
     if (!response.ok) throw new Error(`${new URL('index.json', base).pathname}: HTTP ${response.status}`);
-    return readManualSet(await response.json(), base);
+    // Whether the course's worker saw this request, and so keeps index.json.
+    const controlled = Boolean(globalThis.navigator?.serviceWorker?.controller);
+    return {...readManualSet(await response.json(), base), controlled};
   })().catch(error => { sets.delete(key); throw error; }));
   return sets.get(key);
 }
@@ -232,7 +234,9 @@ export async function keepManualSet(set) {
 // needs to show them, and their images. Not search.json and not the other pages.
 export function keepManualPages(set, ids) {
   const files = ids.map(id => set.byId.get(id)?.file).filter(Boolean);
-  return files.length ? readOnce(['index.json', ...files].map(file => new URL(file, set.url)), set.url) : Promise.resolve();
+  // index.json only when the worker did not see the reader load it.
+  const index = set.controlled ? [] : ['index.json'];
+  return files.length ? readOnce([...index, ...files].map(file => new URL(file, set.url)), set.url) : Promise.resolve();
 }
 
 // The rules for a fragment, which the shared format sets (platform/manuals). The

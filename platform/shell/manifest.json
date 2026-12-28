@@ -47,7 +47,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "e923d93a16186ca5943da30228120f95425d2cb068adc00c259ceb419fa3317f",
+      "sha256": "be9c2c48942bf720830acb5518407d02a73b72f883744865abdf382d6989315d",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -374,7 +374,7 @@
     "src/manual-reader.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "62b9ca94296c0cf19622a00fd8737b8f02e30927cbcda20dabc5627c677a30cc",
+      "sha256": "c890bc7d00b9c250364e5e88486d50ce1a7fa281bb8031fbe1709fd0c485242e",
       "how": "NEW COMPONENT (not an extraction): the manual reader, generalised from network-lab site/manuals.mjs at ec7d5b8 (MIT, Copyright (c) 2026 Snowch Labs; its licence is kept in licenses/network-lab.LICENSE.txt): whole pages of a course's manual set inline with their notices, section list, find in page, search of every page, links between pages, man NAME helpers."
     },
     "src/manuals.css": {
@@ -905,7 +905,7 @@
     "tests/manual-reader-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "4e3e53b2ac75a041abe6973d56782d9a7854c8907b9a3dcf1f8bb7bc94902777",
+      "sha256": "1a76abd02c3bdc767dc79d328b070041fe7251edbd2198f680592352667555fa",
       "how": "NEW: browser journeys of the manual reader in the Manuals panel and on its own page, offline with course-copy.mjs, at 390 and 1200 px in both themes."
     },
     "tests/manual-reader.test.mjs": {

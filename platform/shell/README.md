@@ -1198,7 +1198,8 @@ if (reply !== null) terminal.print(reply);
   `course-files.json` (or the release) like any other file, and the course's copy
   saves it. Without a saved copy, the course's worker keeps each page that a
   learner reads. When a lesson opens, the panel also reads, once the page is idle,
-  the pages that the lesson's entries and calls name, with `index.json`, so that the
+  the pages that the lesson's entries and calls name, with `index.json` (unless the
+  reader's own load of it already went through the worker), so that the
   worker keeps them (`keepManualPages`), and the images and files those pages show
   that are inside the set. Not `search.json` and not the rest of the
   set. It reads nothing offline, never slows the lesson, and a failed page is read
