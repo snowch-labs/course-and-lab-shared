@@ -98,7 +98,7 @@ Top level:
 | `platform` | no | The container's platform: `linux/amd64` (default) or `linux/386` |
 | `course` | yes | `{"name", "url", "converter"}`: who converted the pages, named in every note of changes. `converter` defaults to `course-and-lab-shared platform/manuals/render.py` |
 | `pages` | yes | The pages, in the order the reader lists them |
-| `left_out` | no | `[{"name", "reason"}]`: documents considered and left out, each with its reason (LC-9). Listed in `LICENCES.md` |
+| `left_out` | no | `[{"name", "reason"}]`: documents considered and left out, each with its reason (LC-9). Listed in `LICENCES.md`. A name that is a page of the set stops the build: its id, a man page's name with or without its section (`demo`, `demo(1)`, `demo.1`), its `deb_path` or `upstream` path, a Git path, or a document's work title |
 | `licences` | no | `{SPDX id: {...}}`, added to the [built-in licences](#licences) or replacing one |
 | `licence_files` | no | `{file name: from}`: more files to copy into `licences/` |
 | `repositories` | for `git` | `{name: {"title", "version"}}`: the project's name and the version label to show, such as a release tag |
@@ -215,7 +215,7 @@ entry in the top-level `sphinx_builds`:
 | `packages` | `{name: version}`: what the build installs, at exact versions: Sphinx, every extension the configuration loads, and the documented package when autodoc imports it. `UPDATE_LOCK=1` pins them and everything they depend on as `pip` lines (wheels only) |
 | `python` | Optional exact Python version, such as `3.12.7`. uv, pinned by a `pip _uv/uv` line, installs it; uv checks the download against the SHA-256 its release carries. Without it the build uses the container's Python (Debian 12: 3.11) |
 | `conf_file` | Optional: the course's own `conf.py`, a path in the course's `manuals/` folder, used in place of the project's when that cannot run as it is (Numba's needs a Git checkout with history). It can run parts of the project's file, which is at `$MANUALS_UPSTREAM_CONF`; `$MANUALS_DOCS_DIR` is the pinned `docs_dir` and `$MANUALS_REPOSITORY` the checkout. Each page's notes name the file and its SHA-256. It is committed at `source/course/<conf_file>` and linked from every page of the build |
-| `must_not_install` | Distributions that must not be in the build, such as `numba-cuda`, which would replace `numba.cuda` and its docstrings with NVIDIA's. The lock and the build both refuse them. A build whose `packages` include `numba` refuses `numba-cuda` even when this does not list it |
+| `must_not_install` | Distributions that must not be in the build, such as `numba-cuda`, which would replace `numba.cuda` and its docstrings with NVIDIA's. The lock and the build both refuse them. A build with Numba (in `packages`, pinned as a dependency, or importable through `python_path`) refuses `numba-cuda` even when this does not list it |
 | `overrides` | Sphinx settings, as `-D` would set them |
 | `python_path` | Repository directories put on `sys.path`, when the documented package is imported from the checkout rather than installed |
 | `package_root` | Where the installed package's files are in the repository (default the top) |
@@ -275,12 +275,16 @@ What the build changes, and what it checks:
   an image the build generates (a plot) is left out and noted.
 - Every file a page was made from is pinned and committed: its source, the files it
   includes, its images, the template, `autodoc_files` and `uses`. Every object the page
-  documents (autodoc and autosummary) must have its docstring's text in one of the files
-  the page lists. That is the file that defines it, or the file that sets its docstring
+  documents (autodoc and autosummary) must have its docstring's text in the files the
+  page lists: every line of 16 or more characters must be found in one of them (lines
+  may come from different files). That is the file that defines it, or the file that sets its docstring
   (NumPy's `add_newdoc`), or, for a compiled object, the C file its docstring is written
   in (`.c`, `.h`, `.c.src`; adjacent string literals are joined). A line may fill a
-  template line of the file (`"Scalar {} identical to ...".format(...)` or `%s`). If
-  the text is in none of them, the build stops and lists every such object. A
+  template line of the file (`"Scalar {} identical to ...".format(...)` or `%s`) when
+  the template's fixed text is at least half of the line. If a line is in none of
+  them, the build stops, lists every such object, and names the first line not found.
+  NumPy's decorators add text from other files too: `numpy.ones` needs
+  `numpy/_core/overrides.py` for its `like` parameter. A
   docstring an object inherits from another project (NumPy's `generic.__reduce__` has
   none of its own, so Python shows CPython's "Helper for pickle.") is in none of the
   page's files, so it stops the build too.

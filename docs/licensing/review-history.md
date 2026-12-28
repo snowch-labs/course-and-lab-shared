@@ -3180,8 +3180,12 @@ No runtime file, source file, notice or licence changes.
   are added; it trusts the converter. This is technical evidence, not a legal opinion.
 - **Independent review:** a review of the tool (same day) found 15 gaps. Each is fixed
   in its own commit, with a test that shows it. The fixes: no intersphinx and no
-  network while rendering. Every docstring and every piece of configuration text is
-  committed with its page. Left-out pages are matched under any name. Page text is
+  network while rendering. Each line of 16 or more characters of a documented
+  object's docstring must be found in a file the page lists, which is pinned and
+  committed. A line may fill a template line of that file. The configuration that
+  ran is committed with its page. A left-out name is matched against a page's id, its
+  man-page name (with or without its section), its package and upstream paths, its
+  Git path and its work's title. Page text is
   compared exactly in every build, and every committed file is checked against a
   digest. A man page's notice must name copyright holders, with its header kept
   verbatim. A GFDL page needs a recorded approval, since the tool does not keep the
@@ -3191,7 +3195,9 @@ No runtime file, source file, notice or licence changes.
   image is pinned by digest. Network Lab's set still rebuilds byte for byte, except
   for `search.json`: C Foundry's adoption showed that search excerpts could end in a
   scrap of markup. Network Lab's committed file has 984 of them, and the tool no longer
-  makes them. No rule in `conformance/rules.json` changed.
+  makes them. A second review found one gap: a docstring passed if any one of its
+  lines was in a listed file. That is fixed as described above, with tests. No rule in
+  `conformance/rules.json` changed.
 - **Pages:** the checklist's new paragraph changes the published guide
   `licensing-checklist.html`; `pages/SITE.sha256` changes for that file only (checked by
   building the site and comparing every other digest).
