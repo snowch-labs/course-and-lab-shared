@@ -124,8 +124,12 @@ class CheckTest(unittest.TestCase):
     REASON = "A judgement on the text. The reviewer decides it in the pull request."
 
     def licensing(self, mutate=None, root_change=None):
+        def change(d):
+            d["retired"][0]["reason"] = "Replaced by G-2."
+            if mutate:
+                mutate(d)
         with mock.patch.object(check, "LICENSING", ("docs/guide.md",)), mock.patch.object(check, "COVERED", ()):
-            return self.errors(mutate, root_change)
+            return self.errors(change, root_change)
 
     def test_licensing_rule_needs_check_or_reason(self):
         # LC-12: in a licensing document, a rule a person checks (in a browser too) needs a reason
@@ -193,6 +197,21 @@ class CheckTest(unittest.TestCase):
                 self.assertTrue(any("has no rule in rules.json" in e for e in errors), (text, errors))
             # a table's header row and an exempt item need no rule
             self.assertEqual(self.errors(root_change=add("\n| Kind | Licence |\n| --- | --- |\n\n**Example record.** Text.\n")), [])
+
+    def test_retired_licensing_rule_names_successor_or_decision(self):
+        # LC-12: a licensing rule cannot leave quietly
+        reasoned = lambda d: d["rules"][0].update(check="human", reason=self.REASON)
+        with mock.patch.object(check, "LICENSING", ("docs/guide.md",)), mock.patch.object(check, "COVERED", ()):
+            errors = self.errors(reasoned)  # the sample's G-9 says only "Dropped."
+            self.assertTrue(any("retired G-9: a licensing rule's retirement must name" in e for e in errors), errors)
+            for reason in ("Replaced by G-2.", "Dropped by the owner: https://github.com/o/r/issues/7",
+                           "See https://github.com/o/r/pull/12.", "docs/licensing/decisions.md#retiring-superseded-versions"):
+                errors = self.errors(lambda d: (reasoned(d), d["retired"][0].update(reason=reason)))
+                self.assertFalse(any("retired G-9" in e for e in errors), (reason, errors))
+            for reason in ("No longer needed here.", "Replaced by G-9.", "Replaced by X-4, which does not exist."):
+                errors = self.errors(lambda d: (reasoned(d), d["retired"][0].update(reason=reason)))
+                self.assertTrue(any("retired G-9" in e for e in errors), (reason, errors))
+        self.assertEqual(self.errors(), [])  # outside the licensing documents, any reason will do
 
     def test_moved_licensing_rule_keeps_its_reason(self):
         # LC-12: retiring a licensing rule and adding it to another document keeps the requirement

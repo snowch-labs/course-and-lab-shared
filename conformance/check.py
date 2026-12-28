@@ -36,6 +36,7 @@ LICENSING = ("docs/licensing-checklist.md", "docs/licence-compliance-and-remedia
 COVERED = ("docs/licensing-checklist.md",)
 EXEMPT = ("**Example record.**", "| Nothing beyond the rules above |")
 MIN_REASON_WORDS = 6
+DECISION = re.compile(r"https://github\.com/[\w.-]+/[\w.-]+/(?:issues|pull)/[1-9][0-9]*|licensing/decisions\.md#[\w-]+")
 TEST = re.compile(r"^([\w./-]+\.(?:py|cjs|mjs))::(\w+)\.(\w+)$")
 INVISIBLE = re.compile(r"[\s\u00ad\u180e\u200b-\u200f\u2028-\u202f\u205f-\u2064\u2066-\u206f\ufeff]+")
 ID = re.compile(r"^([A-Z]+)-([1-9][0-9]*)$")
@@ -204,6 +205,15 @@ def check(root, data):
     for path in documents:
         if path not in used:
             fail(f"{path} is listed as normative but has no rules")
+    # A licensing rule leaves only for a named successor or by the owner's decision (LC-12).
+    for rid, reason in retired.items():
+        match = ID.match(rid)
+        if not match or prefixes.get(match.group(1)) not in LICENSING:
+            continue
+        successors = set(re.findall(r"\b[A-Z]+-[1-9][0-9]*\b", str(reason))) & ({r.get("id") for r in data["rules"]} - {rid})
+        if not successors and not DECISION.search(str(reason)):
+            fail(f"retired {rid}: a licensing rule's retirement must name the rule that replaces it or link "
+                 "the owner's decision (an issue, pull request or licensing decision)")
     for path in COVERED:
         if path in documents:
             quotes = [norm(r["quote"]) for r in data["rules"] if r.get("document") == path and isinstance(r.get("quote"), str)]

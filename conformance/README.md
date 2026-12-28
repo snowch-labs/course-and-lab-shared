@@ -198,6 +198,8 @@ guidance at the time. Changes from the audit:
   its check to the course, or names a script that does not name it;
 - a list item, table row or bold paragraph of the licensing checklist has
   no rule;
+- a licensing rule is retired without naming the rule that replaces it
+  or linking the owner's decision;
 - with `--base`, a licensing rule was retired and added to another
   document without its reason or test;
 - a file under `docs/` is neither a listed document nor informative, or
