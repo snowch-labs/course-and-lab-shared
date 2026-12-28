@@ -1354,6 +1354,33 @@ class Diagrams(unittest.TestCase):
         self.assertIn("the project extension src/lib/macros.rb ran, and is not committed and listed with the page",
                       self.broken(drop))
 
+    def test_bibliography_must_be_committed_and_noted(self):
+        def drop(o, m):
+            p = os.path.join(o, "index.json")
+            idx = json.load(open(p))
+            e = next(e for e in idx["pages"] if e["id"] == "book-registers")
+            e["source_files"].remove("source/book-bbbbbbbbbbbb/src/refs.bib")
+            json.dump(idx, open(p, "w"))
+        self.assertIn("its citations were formatted from src/refs.bib, which is not committed and listed with the page",
+                      self.broken(drop))
+        out = self.broken(lambda o, m: self.edit_page(o, "formatted by this tool (not by asciidoctor-bibtex) from src/refs.bib",
+                                                      "formatted from src/refs.bib"))
+        self.assertIn("the notes do not say that this tool formatted the citations from src/refs.bib", out)
+
+        def unlisted(o, m):
+            p = os.path.join(m, "pages.json")
+            cfg = json.load(open(p))
+            del next(x for x in cfg["pages"] if x.get("id") == "book-registers")["bibliography"]
+            json.dump(cfg, open(p, "w"))
+        self.assertIn("index.json lists a bibliography, and pages.json does not", self.broken(unlisted))
+
+    def test_bibliography_fields_shown(self):
+        # The notes say which fields the list shows, and name the cited entries' other fields.
+        self.assertIn("It shows each work&#x27;s authors or editors, date, title", self.h)
+        self.assertIn("these fields of the cited entries are not shown: abstract, keywords", self.h)
+        self.assertIn("Register Files, Part B. Fixture Institute, Fixture City. "
+                      '<a href="https://example.org/fixture/b">', self.h)
+
     def test_extension_must_be_approved(self):
         # Only an extension in APPROVED_EXTENSIONS (repository, path and SHA-256) may have run.
         with unittest.mock.patch.object(render, "APPROVED_EXTENSIONS", []):

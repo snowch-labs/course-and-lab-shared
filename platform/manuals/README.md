@@ -241,9 +241,12 @@ asciidoctor-bibtex (the owner's decision of 2026-12-28): no third-party code run
 format them. It reads `@string`, `#`, `crossref` and the usual LaTeX accents and
 escapes; a LaTeX command it does not know, or a key the file does not have, stops the
 build. An entry shows its authors as written, the date, title, where it appeared,
-publisher, note, DOI and URL. Two entries with the same author-year label get a, b, ...
-in the order of their titles. The notes say the citations were formatted by this tool
-from the committed file.
+publisher, address (or `location`), note, DOI and URL (`bib.rb`'s `SHOWN`). Two entries
+with the same author-year label get a, b, ... in the order of their titles. The notes
+say the citations were formatted by this tool from the committed file, which fields the
+list shows, and any other field of a cited entry, which it does not show (such as
+`abstract`). `check.py` checks that the file is committed and listed with the page and
+that the notes say so.
 
 ### Sphinx
 

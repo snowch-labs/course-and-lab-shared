@@ -262,6 +262,17 @@ def check(root, course=None, reconvert=False, guest=True):
                 err(f"{p['id']}: the project extension {f} ran, and is not committed and listed with the page")
             elif f"extension {f} ran" not in html.unescape(n):
                 err(f"{p['id']}: the notes do not say that the project extension {f} ran")
+        # The BibTeX file the citations were formatted from is committed, listed and noted.
+        bib = conf.get("bibliography")
+        if bib:
+            committed = f"source/{p.get('package')}-{(p.get('commit') or '')[:12]}/{bib}"
+            if committed not in p.get("source_files", []) or p.get("bibliography") != committed:
+                err(f"{p['id']}: its citations were formatted from {bib}, which is not committed and listed with the page")
+            elif not re.search(r"\d+ citation\(s\) formatted by this tool \(not by asciidoctor-bibtex\) from "
+                               + re.escape(bib) + ",", html.unescape(n)):
+                err(f"{p['id']}: the notes do not say that this tool formatted the citations from {bib}")
+        elif conf and p.get("bibliography"):
+            err(f"{p['id']}: index.json lists a bibliography, and pages.json does not")
         # Every extension that ran is one the owner approved, by repository, path and SHA-256.
         for committed in p.get("extensions", []):
             path = os.path.join(root, committed)

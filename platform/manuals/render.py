@@ -1457,9 +1457,13 @@ def drawn_notes(p, res):
             die(f"{p['id']}: bibliography is set, but the page cites nothing")
         where = ("where the source puts bibliography::[]" if "bibliography::[]" in res.get("_text_all", "")
                  else 'at the end of the page, under the heading "Bibliography"')
+        unshown = res.get("unshown_fields") or []
         notes.append(f"{res['cited']} citation(s) formatted by this tool (not by asciidoctor-bibtex) from "
                      f"{p['bibliography']}, committed with the page's source; the list of the "
-                     f"{len(res['cited_keys'])} work(s) cited was added {where}")
+                     f"{len(res['cited_keys'])} work(s) cited was added {where}. It shows each work's authors or "
+                     "editors, date, title, where it appeared (journal or book, volume, number, pages, series, "
+                     "edition), publisher and address, how it was published, note, DOI and URL, as the file gives them"
+                     + (f"; these fields of the cited entries are not shown: {', '.join(unshown)}" if unshown else ""))
     for f in p.get("extensions") or []:
         notes.append(f"the project's own Asciidoctor extension {f} ran, as pages.json lists it, and is committed "
                      "with the page's source: its macros (such as an instruction's or a register's name) are "

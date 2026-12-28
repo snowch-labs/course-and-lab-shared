@@ -14,7 +14,8 @@
 #   "draw": {"node", "script", "modules", "tools": ["wavedrom", "bytefield"]}: diagram blocks of
 #     those tools are drawn as inline SVG by draw.js (the output adds "drawn": {tool: count})
 #   "bibliography": a BibTeX file in the repository: cite:[] and bibliography::[] are written by
-#     bib.rb from it (the output adds "cited": count and "cited_keys")
+#     bib.rb from it (the output adds "cited": count, "cited_keys" and "unshown_fields", the
+#     fields of the cited entries that the list does not show)
 require 'json'
 require 'open3'
 require 'asciidoctor'

@@ -263,7 +263,7 @@ module ManualsBib
     end
     body << sentence(where.join(', ')) unless where.empty?
     publisher = %w(publisher institution school organization).map { |n| t[n] }.compact.uniq
-    publisher << t['address'] if t['address']
+    publisher << (t['address'] || t['location']) if t['address'] || t['location']
     body << sentence(h(publisher.join(', '))) unless publisher.empty?
     body << sentence(link_or_text(t['howpublished'])) if t['howpublished']
     body << sentence(h(t['note'])) if t['note']
@@ -347,7 +347,13 @@ module ManualsBib
     end
   end
 
+  # The fields reference shows (and crossref, which it follows). The page's notes name any
+  # other field of a cited entry, which the list does not show.
+  SHOWN = %w(author editor year month title journal volume number pages booktitle type series edition
+             publisher institution school organization address location howpublished note doi url crossref).freeze
+
   def self.counts
-    { 'cited' => @count, 'cited_keys' => @cited }
+    unshown = @cited.flat_map { |k| @entries[k]['fields'].keys }.uniq.reject { |n| SHOWN.include? n }.sort
+    { 'cited' => @count, 'cited_keys' => @cited, 'unshown_fields' => unshown }
   end
 end
