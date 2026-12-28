@@ -3236,6 +3236,14 @@ No runtime file, source file, notice or licence changes.
   each with its reason. LC-5 to LC-8 and LC-10 are enforced by the manual-set check
   for a set built with the shared tool; they stay checked by a person until every
   course uses it ([#123](https://github.com/snowch-labs/course-and-lab-shared/issues/123)).
+- **Python's documentation:** the owner approved rule LC-13 the same day ("seems
+  like a no brainer"): a page from Python's documentation shows CPython's whole
+  licence text and the PSF copyright line in its notice. The manual-set tool stops
+  the build without `copyright.inline_licence` or a copyright line, and its check
+  fails when the notice does not reproduce the page's licence file verbatim or has
+  no copyright line (new test `test_psf_without_copyright_line`). It does not yet
+  check that the file is CPython's `LICENSE`
+  ([#128](https://github.com/snowch-labs/course-and-lab-shared/issues/128)).
 - **How it is enforced:** the approval is recorded for each page in the course's
   `pages.json`, as `licence.gfdl_approved`. Without it, `platform/manuals/render.py`
   stops on a page under `GFDL-*` or whose source names the licence, and

@@ -97,6 +97,7 @@ Different kinds of reference carry different terms:
 | Linux man-pages project (sections 2, 3, 5, 7) | A per-page licence, such as VERBATIM_ONE_PARA | Include the header verbatim, and add the author and date of a nontrivial change |
 | GNU manuals | GNU Free Documentation Licence | Only with the owner's recorded approval (see the GFDL rule above). Then ship the licence, keep the invariant sections, cover texts and title-page rules, and list the changes as the licence asks |
 | Linux kernel documentation | GPL-2.0 (read the SPDX header) | Nothing beyond the rules above |
+| Python's documentation | PSF-2.0 | Each page's notice shows CPython's whole licence text, its `LICENSE` file, and the PSF copyright line. The shared manual-set check fails on a page whose notice lacks the text, verbatim, or the copyright line |
 | Protocol standards (RFCs) | IETF Trust Legal Provisions | Ship them whole and unchanged; quote, do not adapt. Code in them is under a BSD licence |
 | Other projects' manuals, such as BIRD's | The project's own licence | Read each one |
 | Vendor manuals, such as NVIDIA's | Usually no redistribution | Link to them only, and write any summary in the course's own words |

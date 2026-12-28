@@ -500,6 +500,20 @@ class CheckFailures(unittest.TestCase):
         out = self.broken(change)
         self.assertIn("book-basics: GFDL-1.3-or-later without licence.gfdl_approved in pages.json", out)
 
+    def test_psf_without_copyright_line(self):
+        # a PSF-2.0 page (Python's documentation) must keep its copyright line in the notice (LC-13)
+        def change(o, m):
+            path = os.path.join(o, "index.json")
+            index = json.load(open(path))
+            next(p for p in index["pages"] if p["id"] == "proj-sample.c")["licence"] = "PSF-2.0"
+            json.dump(index, open(path, "w"))
+            page = os.path.join(o, "pages", "proj-sample.c.html")
+            s = open(page, encoding="utf-8").read()
+            open(page, "w", encoding="utf-8").write(s.replace("Copyright", "(c)"))
+        out = self.broken(change)
+        self.assertIn("proj-sample.c: PSF-2.0 asks that its copyright notice be kept, and the notice block has none", out)
+        self.assertIn("proj-sample.c: the licence is not reproduced verbatim", out)
+
     def reconverted(self, change):
         d = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, d)

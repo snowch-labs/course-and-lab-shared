@@ -175,9 +175,11 @@ guidance at the time. Changes from the audit:
   `write-it-yourself` since 2026-12-27, for the owner's decision that a course
   chooses whether it has part projects and Write it yourself pages. Both were
   reworded with it; the form of a project and a page is unchanged.
-- LC-11 and LC-12 record the owner's decisions of 2026-12-28: GFDL material
-  ships only with the owner's recorded approval, and licence compliance is
-  enforced by automation. LC-1 to LC-10 now give their reasons.
+- LC-11 to LC-13 record the owner's decisions of 2026-12-28: GFDL material
+  ships only with the owner's recorded approval, licence compliance is
+  enforced by automation, and a page of Python's documentation shows
+  CPython's licence and the PSF copyright line. LC-1 to LC-10 now give their
+  reasons.
 
 ## What the check does
 
