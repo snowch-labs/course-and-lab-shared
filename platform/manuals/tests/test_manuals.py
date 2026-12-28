@@ -173,6 +173,7 @@ def make_inputs(tmp, pages=None, drop_file=None, edit=None):
         lock += [f"npm {n} {v} {d}" for r in render.RENDERERS.values() for n, v, _, d in r["packages"]]
         node = subprocess.run([os.environ.get("NODE", "node"), "--version"], capture_output=True).stdout.decode().strip()
         lock.append(f"tool nodejs {node.lstrip('v')}+dfsg-1 " + "8" * 64)
+        lock.append(f"tool libnode108 {node.lstrip('v')}+dfsg-1 " + "9" * 64)
     if SPHINX_PY:
         v = subprocess.run([SPHINX_PY, "-c", "import sphinx; print(sphinx.__version__)"], capture_output=True).stdout.decode().strip()
         lock += [f"pip pydoc/sphinx {v} " + "6" * 64, f"pip pydoc-course/sphinx {v} " + "7" * 64]
@@ -1515,6 +1516,22 @@ class DiagramStops(unittest.TestCase):
         self.assertIn("packages.lock must pin npm wavedrom 3.11.1", out)
         out = self.fails(lock=lambda t: re.sub(r"^tool nodejs .*\n", "", t, flags=re.M))
         self.assertIn("needs a pinned Node: add a tool nodejs line", out)
+        out = self.fails(lock=lambda t: re.sub(r"^tool libnode108 .*\n", "", t, flags=re.M))
+        self.assertIn("packages.lock must have a tool libnode108 line at nodejs's version", out)
+        out = self.fails(lock=lambda t: re.sub(r"^(tool libnode108 \S+)", r"\1~1", t, flags=re.M))
+        self.assertIn("packages.lock must have a tool libnode108 line at nodejs's version", out)
+        # no npm line but the tools' pins: an extra package would be fetched where draw.js loads from
+        out = self.fails(lock=lambda t: t + "npm acorn 8.14.0 " + "a" * 64 + "\n")
+        self.assertIn("npm acorn 8.14.0 " + "a" * 64 + " is not a pin of a diagram tool", out)
+        out = self.fails(lambda p: p.update(draw=["wavedrom"]),
+                         edit=self.edit_file("src/registers.adoc", "[bytefield]", "[listing]"))
+        self.assertIn("npm bytefield-svg 1.12.0", out)
+        self.assertIn("is not a pin of a diagram tool the set's pages draw with", out)
+        render.init(*make_inputs(tempfile.mkdtemp(dir=self.tmp), diagram_pages()))
+        render.LOCK[("npm", "sax")] = ("1.8.1", "0" * 64)
+        with contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
+            render.npm_lock_pins()
+        self.assertIn("npm sax 1.8.1 " + "0" * 64 + " is not a pin", err.getvalue())
 
     def fake_modules(self, change):
         mods = tempfile.mkdtemp(dir=self.tmp)
@@ -1533,6 +1550,24 @@ class DiagramStops(unittest.TestCase):
             json.dump(d, open(p, "w"))
         self.fake_modules(change)
         self.assertIn("sax's package.json says its licence is 'GPL-3.0-only', not BlueOak-1.0.0: review it", self.fails())
+
+    def test_only_pinned_modules_load(self):
+        # A module a tool requires must be a file in the pinned folder, not one elsewhere (such
+        # as Debian's /usr/share/nodejs), whether named by path or reached through a link.
+        outside = tempfile.mkdtemp(dir=self.tmp)
+        open(os.path.join(outside, "index.js"), "w").write("module.exports = () => '<svg></svg>';\n")
+        for how in ("path", "link"):
+            def change(mods, how=how):
+                lib = os.path.join(mods, "bytefield-svg", "lib.js")
+                if how == "path":
+                    open(lib, "w").write(f"module.exports = require({json.dumps(os.path.join(outside, 'index.js'))});\n")
+                else:
+                    os.symlink(outside, os.path.join(mods, "unpinned"))
+                    open(lib, "w").write("module.exports = require('unpinned');\n")
+            self.fake_modules(change)
+            out = self.fails()
+            self.assertIn("which is not in the pinned packages", out)
+            self.assertIn(os.path.realpath(outside), out)
 
     def test_what_a_tool_draws_is_rebuilt(self):
         # A tool whose SVG has a script, a style sheet or a link stops the build: draw.js keeps

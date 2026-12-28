@@ -76,7 +76,7 @@ One pin per line, four fields, `#` for comments:
 | --- | --- | --- |
 | `bin <package> <version> <sha256>` | A Debian binary package and the SHA-256 of its `.deb` | The download's SHA-256 |
 | `src <package> <version> <sha256>` | A Debian source package and the SHA-256 of its `.dsc` | The `.dsc`; apt checks the rest against the signed index, and a package kept in the cache (`partial_sources`) is checked against its `.dsc` on every build |
-| `tool <package> <version> <sha256>` | A converter installed in the container: `ruby-asciidoctor` (required for AsciiDoc), `mandoc`, `python3-docutils`, `nodejs` (required for diagrams). `UPDATE_LOCK=1` pins each one the set uses; a build without a tool line uses the archive's current version and says so | Installed at exactly that version; the `.deb`'s SHA-256. Asciidoctor's own version must match |
+| `tool <package> <version> <sha256>` | A converter installed in the container: `ruby-asciidoctor` (required for AsciiDoc), `mandoc`, `python3-docutils`, `nodejs` and `libnode108`, Node's engine (both required for diagrams). `UPDATE_LOCK=1` pins each one the set uses; a build without a tool line uses the archive's current version and says so | Installed at exactly that version; the `.deb`'s SHA-256. Asciidoctor's own version must match |
 | `git <name> <commit> <url>` | A Git repository at a full 40-character commit | The fetched commit id |
 | `pip <build>/<package> <version> <sha256>` | One wheel of a Sphinx build's environment (`<build>` is its name in `sphinx_builds`; `_uv` is the uv that installs a pinned Python) | pip installs exactly these files, `--no-deps --require-hashes`; Sphinx's own version must match |
 | `file <name>/<path> <commit> <sha256>` | One file used from that repository | Its SHA-256 at that commit |
@@ -216,7 +216,10 @@ A `document` in AsciiDoc may add:
 | `bibliography` | A BibTeX file in the repository, such as `src/resources/riscv-spec.bib`: `cite:[key]`, `cite:[a, b]`, `cite:[key(p. 4)]` and `citenp:[key]` become author-year citations linked to a list of the works the page cites, written where the page has `bibliography::[]`, or else at its end under the heading "Bibliography". The file is pinned and committed with the page's source |
 
 The tools (in `render.py`'s `RENDERERS`) are npm packages that `draw.js` runs with
-Node, in the render container with no network:
+Node, in the render container with no network. `packages.lock` may pin no npm package
+but the tools' own, and `draw.js` lets a module load only from the folder they were
+unpacked into (or Node's built-in modules), so nothing unpinned runs, such as the
+`node-*` packages that Debian's Node installs:
 
 | Tool | Draws | Packages, as pinned | Licences |
 | --- | --- | --- | --- |

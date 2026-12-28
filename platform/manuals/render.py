@@ -1322,12 +1322,29 @@ def adoc_args(p, root, attrs):
 
 
 RENDERERS_CHECKED = {}
+# Debian 12's nodejs package holds the node command; the engine (libnode.so.108) is in this
+# package, which nodejs depends on at its exact version. It is pinned with its own tool line, so stage.sh checks its
+# SHA-256 too. (The node-* packages it depends on, such as node-acorn, install at the archive's
+# versions; draw.js loads none of them.)
+NODE_LIBRARY = "libnode108"
+
+
+def npm_lock_pins():
+    """packages.lock's npm lines, each one a pin of a diagram tool the set's pages draw with:
+    only those are fetched and unpacked where draw.js loads modules from."""
+    want = {(n, v, d) for t in renderers_used() for n, v, _, d in RENDERERS[t]["packages"]}
+    got = [(pk, v, d) for (kd, pk), (v, d) in sorted(LOCK.items()) if kd == "npm"]
+    for name, ver, digest in got:
+        if (name, ver, digest) not in want:
+            die(f"packages.lock: npm {name} {ver} {digest} is not a pin of a diagram tool the set's pages draw "
+                "with (render.py's RENDERERS): only those may be fetched; run UPDATE_LOCK=1")
+    return got
 
 
 def check_renderer(tool):
-    """A diagram tool is the one pinned here: packages.lock has its npm lines, the unpacked
-    packages are those versions under the licences recorded here, and Node is the pinned one.
-    Returns the versions draw.js reports."""
+    """A diagram tool is the one pinned here: packages.lock has its npm lines and no others,
+    the unpacked packages are those versions under the licences recorded here, and Node (and
+    its library package) is the pinned one. Returns the versions draw.js reports."""
     if tool in RENDERERS_CHECKED:
         return RENDERERS_CHECKED[tool]
     r = RENDERERS[tool]
@@ -1335,6 +1352,8 @@ def check_renderer(tool):
         got = LOCK.get(("npm", name))
         if not UPDATING and got != (ver, digest):
             die(f"{r['name']}: packages.lock must pin npm {name} {ver} {digest} (the tool's pin): run UPDATE_LOCK=1")
+    if not UPDATING:
+        npm_lock_pins()
     names = [n for n, *_ in r["packages"]]
     res = subprocess.run([os.environ.get("NODE", "node"), os.path.join(TOOL, "draw.js"), node_modules(), "--versions", *names],
                          capture_output=True, env=dict(os.environ, NODE_PATH=node_modules()))
@@ -1353,6 +1372,10 @@ def check_renderer(tool):
             die("a page with diagrams needs a pinned Node: add a tool nodejs line to packages.lock")
         if re.split(r"[+~-]", noepoch(pin[0]))[0] != found["node"]:
             die(f"Node {found['node']} is installed, but packages.lock pins {pin[0]}")
+        lib = LOCK.get(("tool", NODE_LIBRARY))
+        if not lib or lib[0] != pin[0]:
+            die(f"a page with diagrams needs Node's library pinned too: packages.lock must have a tool {NODE_LIBRARY} "
+                f"line at nodejs's version {pin[0]} (UPDATE_LOCK=1 writes it)")
     RENDERERS_CHECKED[tool] = found
     return found
 
@@ -2467,7 +2490,7 @@ def converter_tools(pages):
     if any(p["kind"] == "document" and not p.get("repository") for p in pages):
         need.append("python3-docutils")
     if any(p.get("draw") for p in pages):
-        need.append("nodejs")
+        need += ["nodejs", NODE_LIBRARY]
     return need
 
 
@@ -2651,7 +2674,7 @@ if __name__ == "__main__":
     elif cmd == "converter-tools":
         print("\n".join(converter_tools(normalise_pages())))
     elif cmd == "fetch-npm":
-        fetch_npm([(pk, v, d) for (kd, pk), (v, d) in sorted(LOCK.items()) if kd == "npm"], node_modules())
+        fetch_npm(npm_lock_pins(), node_modules())
     elif cmd == "needs-node":
         sys.exit(0 if renderers_used() else 1)
     elif cmd == "needs-asciidoctor":

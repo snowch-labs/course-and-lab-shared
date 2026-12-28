@@ -11,10 +11,27 @@
 // drawing (comments, a <title>, <desc> or <metadata>, an XML prolog, its class names) does
 // either. A style attribute (bit-field writes one for a field's fill) becomes the same
 // presentation attributes; any property outside the list below stops the build.
+//
+// Only the pinned packages may load: every module that a tool requires must resolve to a file
+// in <modules dir> (or be one of Node's built-in modules), so nothing outside the pins runs,
+// such as the node-* packages Debian's Node brings into /usr/share/nodejs.
 'use strict';
+const fs = require('fs');
+const Module = require('module');
 const path = require('path');
 const [modules, tool] = process.argv.slice(2);
-const need = name => require(path.join(modules, name));
+const pinned = fs.realpathSync(path.resolve(modules || '.'));
+const builtin = new Set(Module.builtinModules);
+const resolve = Module._resolveFilename;
+Module._resolveFilename = function (request, ...rest) {
+  const found = resolve.call(this, request, ...rest);
+  if (builtin.has(found) || found.startsWith('node:')) return found;
+  const real = fs.realpathSync(found);
+  if (!real.startsWith(pinned + path.sep))
+    throw new Error(`${request} is ${real}, which is not in the pinned packages (${pinned}): only they may run`);
+  return found;
+};
+const need = name => require(path.join(pinned, name));
 
 const ELEMENTS = new Set(['svg', 'g', 'line', 'rect', 'path', 'polyline', 'polygon', 'circle', 'ellipse', 'text', 'tspan']);
 const ATTRIBUTES = new Set(['width', 'height', 'viewBox', 'x', 'y', 'x1', 'y1', 'x2', 'y2', 'dx', 'dy', 'cx', 'cy', 'r', 'rx', 'ry',
