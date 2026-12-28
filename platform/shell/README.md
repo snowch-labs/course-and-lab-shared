@@ -1224,8 +1224,11 @@ if (reply !== null) terminal.print(reply);
   reader's own load of it already went through the worker), so that the
   worker keeps them (`keepManualPages`), and the images and files those pages show
   that are inside the set. Not `search.json` and not the rest of the
-  set. It reads nothing offline, never slows the lesson, and a failed page is read
-  again at a later visit. `keepAll: true` also reads every page of the set once when the
+  set. It waits until the course copy has given the worker its list of files
+  (`listed`, from `mountCourseCopy`), because the worker keeps nothing before that,
+  and a page counts as read only once the browser's storage has it: one that is
+  not kept is read again up to three times in the same visit, and then at the next
+  lesson or visit. It reads nothing offline and never slows the lesson. `keepAll: true` also reads every page of the set once when the
   reader first shows a page, so the worker keeps the whole set. That fetches the
   whole set without a question, so it is off by default.
 

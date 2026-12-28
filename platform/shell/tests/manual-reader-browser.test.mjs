@@ -96,6 +96,8 @@ async function serve(t) {
     site.onRequest?.(path);
     // A response that a test holds until something has happened.
     if (site.hold?.[path]) { const held = site.hold[path]; delete site.hold[path]; return held.then(() => server.emit('request', request, response)); }
+    // A body that a test gives once, in place of the file.
+    if (site.once?.[path]) { const body = site.once[path]; delete site.once[path]; return response.writeHead(200, {'Content-Type': types[path.split('.').pop()] ?? 'text/plain', 'Cache-Control': 'no-cache'}).end(body); }
     const body = site.files[path], wait = site.delay?.[path];
     if (body && wait) return setTimeout(() => response.writeHead(200, {'Content-Type': types[path.split('.').pop()] ?? 'text/plain', 'Cache-Control': 'no-cache'}).end(body), wait);
     if (body) return response.writeHead(200, {'Content-Type': types[path.split('.').pop()] ?? 'text/plain', 'Cache-Control': 'no-cache'}).end(body);
@@ -593,6 +595,61 @@ test('a link in lesson text opens the panel at its page and anchor; with a key h
   await page.click('#lesson-missing');
   await page.waitForFunction(() => location.hash === '#three');
   assert.equal(await isOpen(page), false);
+});
+
+// The kept files of the set, as the course copy's cache of visits has them.
+const keptManuals = page => page.evaluate(async () => {
+  const name = (await caches.keys()).find(one => one.endsWith(':visited'));
+  if (!name) return [];
+  return (await (await caches.open(name)).keys()).map(request => new URL(request.url).pathname.replace(/^\/course\//, '')).filter(path => path.startsWith('manuals/')).sort();
+});
+
+test('the lesson reads its pages only once the course copy has given the worker its list of files', {skip, timeout: 90_000}, async t => {
+  const site = await serve(t), context = await open(t), page = await context.newPage();
+  // The course copy's list waits until the test lets it go. Without the wait for it,
+  // the reader reads the pages first, and the worker cannot keep them.
+  await page.addInitScript(() => {
+    let release;
+    globalThis.listMay = () => release?.();
+    globalThis.listHeld = false;
+    globalThis.idleRan = false;
+    const put = Cache.prototype.put;
+    Cache.prototype.put = async function (request, ...rest) {
+      if (String(request.url ?? request).endsWith('/__files__')) { globalThis.listHeld = true; await new Promise(resolve => { release = resolve; }); globalThis.listHeld = false; }
+      return put.call(this, request, ...rest);
+    };
+    const idle = globalThis.requestIdleCallback;
+    globalThis.requestIdleCallback = (work, options) => idle(deadline => { globalThis.idleRan = true; return work(deadline); }, options);
+  });
+  const early = [];
+  let listed = false;
+  site.onRequest = path => { if (/^manuals\/pages\//.test(path) && !listed) early.push(path); };
+  await page.goto(site.url + '#one');
+  await ready(page);
+  // The list is held, the lesson's idle time has come, and the worker has the page:
+  // a reader that does not wait reads the pages now.
+  await page.waitForFunction(() => globalThis.listHeld && globalThis.idleRan && navigator.serviceWorker.controller, null, {timeout: 20_000});
+  await page.waitForTimeout(1500);
+  listed = true;
+  await page.evaluate(() => globalThis.listMay());
+  assert.deepEqual(early, [], 'no page was read before the list');
+  const want = ['manuals/index.json', 'manuals/pages/ip.8.html', 'manuals/pages/ping.8.html'];
+  let now = [];
+  for (let turn = 0; turn < 100 && want.some(path => !now.includes(path)); turn++) { await page.waitForTimeout(200); now = await keptManuals(page); }
+  assert.deepEqual(now, want, 'the pages are kept on the first visit');
+});
+
+test('a page that the worker did not keep is read again in the same visit', {skip, timeout: 90_000}, async t => {
+  const site = await serve(t), context = await open(t), page = await context.newPage();
+  // The first answer for ip(8) is not the file that the list names, so the worker does not keep it.
+  site.once = {'manuals/pages/ip.8.html': Buffer.concat([site.files['manuals/pages/ip.8.html'], Buffer.from('\n')])};
+  await page.goto(site.url + '#one');
+  await ready(page);
+  const want = ['manuals/index.json', 'manuals/pages/ip.8.html', 'manuals/pages/ping.8.html'];
+  let now = [];
+  for (let turn = 0; turn < 100 && want.some(path => !now.includes(path)); turn++) { await page.waitForTimeout(200); now = await keptManuals(page); }
+  assert.equal(site.once['manuals/pages/ip.8.html'], undefined, 'the wrong answer was given');
+  assert.deepEqual(now, want, 'ip(8) is kept on this visit');
 });
 
 test('when the worker claims the page while the reader loads index.json, the lesson still keeps index.json, and the panel works offline', {skip, timeout: 90_000}, async t => {
