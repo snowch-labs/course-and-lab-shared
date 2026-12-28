@@ -118,7 +118,11 @@ It fails when the own sheet styles a shared part or a plain element, or holds a
 colour other than the accent. It also fails for a page with a look of its own, a
 class that no sheet knows, a changed copy of a shared sheet, or an accent that is
 hard to read. It reads pages and sheets, not scripts, so it does not see a class
-or a style that a script sets. It cannot see whether a page looks right.
+or a style that a script sets. It cannot see whether a page looks right. The
+pages of a manual set are not course pages: a fragment that a folder's
+`index.json` lists, and that carries the `#licence-notice`, is left out. The
+manual reader shows such pages and checks them itself. The set's other HTML,
+such as the reader's own page, is still checked.
 
 ## Configuration
 

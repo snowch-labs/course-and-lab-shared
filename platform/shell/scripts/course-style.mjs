@@ -12,6 +12,9 @@
 //      its text, light or dark
 //   5. the site's copy of course-parts.css differs from the one here
 // It cannot see whether a page looks right. The pictures in a review do that.
+// The pages of a manual set (the fragments that a folder's index.json lists, and
+// that end with a #licence-notice) are third-party text that the manual reader
+// shows and checks itself; they are not course pages, so this check leaves them out.
 import {readFileSync, readdirSync} from 'node:fs';
 import {join, posix, relative, sep} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
@@ -187,6 +190,24 @@ export function checkPage(html, known, sheets, page = 'index.html') {
   return errors;
 }
 
+// The fragments of the site's manual sets: in a folder whose index.json lists
+// pages, each file that a page names and that carries the licence notice.
+export function manualPages(files, read) {
+  const found = new Set();
+  for (const index of files.filter(path => posix.basename(path) === 'index.json')) {
+    let data;
+    try { data = JSON.parse(read(index)); } catch { continue; }
+    if (!Array.isArray(data?.pages)) continue;
+    const folder = posix.dirname(index);
+    for (const page of data.pages) {
+      if (typeof page?.file !== 'string') continue;
+      const path = posix.normalize(posix.join(folder, page.file));
+      if (files.includes(path) && path.endsWith('.html') && /\bid\s*=\s*["']?licence-notice\b/.test(read(path))) found.add(path);
+    }
+  }
+  return found;
+}
+
 export function checkSite(site, own) {
   const files = readdirSync(site, {recursive: true, withFileTypes: true}).filter(entry => entry.isFile())
     .map(entry => relative(site, join(entry.parentPath, entry.name)).split(sep).join('/')).sort();
@@ -207,7 +228,8 @@ export function checkSite(site, own) {
     else if (read(path) !== readFileSync(source + name, 'utf8')) errors.push(`${path} is not the shared file`);
   }
   const known = new Set([...sheets].flatMap(path => [...classesOf(read(path))]));
-  for (const page of files.filter(path => path.endsWith('.html'))) errors.push(...checkPage(read(page), known, sheets, page).map(error => `${page}: ${error}`));
+  const manual = manualPages(files, read);
+  for (const page of files.filter(path => path.endsWith('.html') && !manual.has(path))) errors.push(...checkPage(read(page), known, sheets, page).map(error => `${page}: ${error}`));
   return errors;
 }
 

@@ -213,3 +213,19 @@ test('every part fits and can be tapped, from 320 px to a wide screen, light and
     await page.close();
   }
 });
+
+test('the pages of a manual set are not course pages, but a page that only looks like one still is', t => {
+  const errors = built(t, ({site}) => {
+    mkdirSync(join(site, 'manuals/pages'), {recursive: true});
+    writeFileSync(join(site, 'manuals/index.json'), JSON.stringify({pages: [{id: 'ip.8', file: 'pages/ip.8.html', name: 'ip'}, {id: 'odd.1', file: 'pages/odd.1.html', name: 'odd'}]}));
+    // mandoc's classes, which no style sheet of the course names, and the notice at the end.
+    writeFileSync(join(site, 'manuals/pages/ip.8.html'), '<article class="man-page"><h1 class="Sh" id="name">NAME</h1><table class="tbl"><tr class="tr-rule"><td class="td-rule">x</td></tr></table><footer class="man-notice" id="licence-notice"><p>Licence</p></footer></article>');
+    // Listed, but without the notice: the reader would refuse it, and the check still reads it.
+    writeFileSync(join(site, 'manuals/pages/odd.1.html'), '<p class="odd-class">no notice</p>');
+    // Not listed: a course page, even with a notice.
+    writeFileSync(join(site, 'manuals/pages/extra.html'), '<p class="extra-class" id="licence-notice">x</p>');
+  });
+  assert.deepEqual(errors, [
+    'manuals/pages/extra.html: has the class "extra-class", which no style sheet knows',
+    'manuals/pages/odd.1.html: has the class "odd-class", which no style sheet knows']);
+});

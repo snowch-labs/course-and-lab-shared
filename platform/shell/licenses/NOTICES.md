@@ -58,7 +58,7 @@ whole, and the fixture's `NOTICE.md` lists each page with its licence and source
 Its `LICENCES.md` keeps network-lab's licence review rows for the three pages.
 Their entries in `index.json` and `search.json` are network-lab's, unchanged. The
 other pages (`demo-guide.html`, `figures.html` with its images in
-`source/demo-figures/`, `src-count.c.html`, and the pages that the reader
+`source/demo-figures/`, `src-count.c.html`, `rules.1.html`, and the pages that the reader
 must refuse or clean: `lost.1.html`, `trailing.1.html`, `hidden.1.html`,
 `tiny.1.html`, `styled.1.html`, `scripted.1.html`, `handlers.1.html`) were written
 for the tests and are under the repository's MIT licence.

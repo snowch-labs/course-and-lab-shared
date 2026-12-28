@@ -1244,6 +1244,15 @@
    ]
   },
   {
+   "id": "rules.1",
+   "file": "pages/rules.1.html",
+   "name": "rules",
+   "section": "1",
+   "title": "rules(1)",
+   "description": "A test page with tbl's rules, and a licence text in its notice",
+   "aliases": []
+  },
+  {
    "id": "lost.1",
    "file": "pages/lost.1.html",
    "name": "lost",

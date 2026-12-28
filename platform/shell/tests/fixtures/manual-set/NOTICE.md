@@ -18,7 +18,7 @@ read. The pages link to some pages that the fixture does not have (`ip-address.8
 
 The other pages were written for the shell's tests and are under the MIT licence of this repository:
 `demo-guide.html` (a chapter of a project's manual), `figures.html` (a chapter with a figure, whose two images are
-`source/demo-figures/figure.svg` and `figure-2x.svg`), `src-count.c.html` (a source file), and pages that the reader
+`source/demo-figures/figure.svg` and `figure-2x.svg`), `src-count.c.html` (a source file), `rules.1.html` (tbl's rules, and a licence text in the notice), and pages that the reader
 must refuse or must clean, which are never shown to a learner: `lost.1.html` (no notice), `trailing.1.html` (text
 after the notice), `hidden.1.html` and `tiny.1.html` (a notice that is not shown), `styled.1.html` (a style sheet),
 `scripted.1.html` (a script) and `handlers.1.html` (event handlers and a `javascript:` link, which the reader removes).

@@ -47,7 +47,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "4469546b78b06d5cf8eeccad25891e0f19da930d9df9786c8d8d9e81d0d80586",
+      "sha256": "122a117761e35b1bb3a8d1d694b69b444abf150618ed41255ee3a3d9e43c2bdf",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -149,7 +149,7 @@
     "licenses/NOTICES.md": {
       "kind": "new",
       "source": null,
-      "sha256": "2495d44a6d7157f4873e35a404310e9ecb3e8be8731cdec786ef8068b79a6aa2",
+      "sha256": "90e1dbd97d0592fe58382a453ed5defffd397e28551cb943ca5489c96a48f1d7",
       "how": "Copyright and licence situation of the component and its icons."
     },
     "licenses/network-lab.LICENSE.txt": {
@@ -176,7 +176,7 @@
     "scripts/course-style.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "b4bcf49a8cb20c7281499d8ef34e57cb33446cd3102fe04ea1ebac7ce2f5edc1",
+      "sha256": "75b13f5be9edfaf8b424499afae6b884e0d4ebce163a1283287d9e4cfb77dcac",
       "how": "NEW: checks that a course keeps the shared style."
     },
     "scripts/manifest.mjs": {
@@ -368,7 +368,7 @@
     "src/manual-reader.css": {
       "kind": "new",
       "source": null,
-      "sha256": "5d5d51d2d29550d8f4b563b393455daba979dc5476087a36a89aae8a45d02735",
+      "sha256": "f3ecf6a37465be7655181b959ea58e54b317e35f2e18f6691f6fb7e91d4a43d5",
       "how": "NEW COMPONENT (not an extraction): styles of the manual reader and of the pages it shows, generalised from network-lab site/network-lab.css at ec7d5b8."
     },
     "src/manual-reader.mjs": {
@@ -584,7 +584,7 @@
     "tests/course-style.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "7c0c261a11a528c6af7972ce2113f752cfd55f75c8306e22cfbc59e8a2049c84",
+      "sha256": "a66759f7d93b7c125711449e6c70f4daf812d0c67e70b3b51ced3c803c4ddef2",
       "how": "NEW: tests of the shared style, its demo pages and its check."
     },
     "tests/file-tabs.test.mjs": {
@@ -602,13 +602,13 @@
     "tests/fixtures/manual-set/NOTICE.md": {
       "kind": "new",
       "source": null,
-      "sha256": "2023f1c3d0f9c57ec5c564102d520e74ecae1217cce2dd4fa7d49bd2ae9690c8",
+      "sha256": "56e506f29f01add68e28c479785c841e91b28222209f72fe2326c92849a35c38",
       "how": "Test fixture of the manual reader. Written for the shell tests (MIT); index.json and search.json keep network-lab's entries for the three copied pages unchanged."
     },
     "tests/fixtures/manual-set/index.json": {
       "kind": "new",
       "source": null,
-      "sha256": "68ac5936663f063a6ce6bf799b5279bb5787a4563651d6813608885a8916fbac",
+      "sha256": "9b72b3c38104bf0fa8b918a2ad3d57160c607de9b20e1e400623f561186fdfc3",
       "how": "Test fixture of the manual reader. Written for the shell tests (MIT); index.json and search.json keep network-lab's entries for the three copied pages unchanged."
     },
     "tests/fixtures/manual-set/licences/GPL-2.0.txt": {
@@ -703,6 +703,12 @@
       "identicalToSource": true,
       "licence": "BSD-3-Clause",
       "how": "Test fixture of the manual reader. Copied unchanged from network-lab manuals/ at ec7d5b8; third-party text under its own licence, listed in tests/fixtures/manual-set/NOTICE.md and licenses/NOTICES.md."
+    },
+    "tests/fixtures/manual-set/pages/rules.1.html": {
+      "kind": "new",
+      "source": null,
+      "sha256": "aedf3cccf091c643f1ba238a4555363550f1d497fc029b3ca0977511527e6a1d",
+      "how": "Test fixture of the manual reader. Written for the shell tests (MIT): tbl's rules between rows and columns, and a licence text in the notice."
     },
     "tests/fixtures/manual-set/pages/scripted.1.html": {
       "kind": "new",
@@ -905,13 +911,13 @@
     "tests/manual-reader-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "43a2e4925c77374118c61f0702bc24a9793186def072bb8f445dee124a7ee82e",
+      "sha256": "6675472b96bfaf28fab6c1212289cb875e05d39be627b0ed81f46dae211315bf",
       "how": "NEW: browser journeys of the manual reader in the Manuals panel and on its own page, offline with course-copy.mjs, at 390 and 1200 px in both themes."
     },
     "tests/manual-reader.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "5f1e8dde2db2188ade3bbbb7f8fd9a8fb1f1bd4c9d515ac3fe12ae296aec9230",
+      "sha256": "87eaef88c1d448c20edc8893998d7bd7872497e8e82e13017743e2f4b1b5a2a0",
       "how": "NEW: unit tests of manual-reader.mjs: the set, man NAME, near names and replies."
     },
     "tests/manuals.test.mjs": {

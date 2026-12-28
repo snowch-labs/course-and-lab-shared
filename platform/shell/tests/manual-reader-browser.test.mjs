@@ -327,6 +327,15 @@ for (const [width, height] of [[390, 844], [1200, 900]]) for (const scheme of ['
     const wide = await page.locator('[data-manual-body] pre').evaluate(node => [node.getAttribute('role'), node.tabIndex, node.getAttribute('aria-label')]);
     if (width === 390) assert.deepEqual(wide, ['region', 0, 'Example, scrolls sideways']);
     assert.equal(await page.evaluate(() => document.querySelector('#manuals-dialog').scrollWidth > document.querySelector('#manuals-dialog').clientWidth + 1), false);
+    // tbl's rules are drawn, and a licence text in the notice wraps as the copyright lines do.
+    await page.evaluate(() => globalThis.manuals.open('rules.1'));
+    await page.waitForFunction(() => document.querySelector('#manuals-dialog [data-manual-body] .notice-licence'));
+    assert.deepEqual(await page.evaluate(() => {
+      const body = document.querySelector('#manuals-dialog [data-manual-body]'), licence = body.querySelector('.notice-licence'), panel = document.querySelector('#manuals-dialog');
+      return {wraps: getComputedStyle(licence).whiteSpace, sideways: licence.scrollWidth > licence.clientWidth + 1, panel: panel.scrollWidth > panel.clientWidth + 1,
+        row: getComputedStyle(body.querySelector('tr.tr-rule td')).borderBottomWidth, column: getComputedStyle(body.querySelector('td.td-rule')).borderRightWidth,
+        plain: getComputedStyle(body.querySelector('tr:not(.tr-rule) td:not(.td-rule)')).borderRightWidth};
+    }), {wraps: 'pre-wrap', sideways: false, panel: false, row: '1px', column: '1px', plain: '0px'});
     await page.evaluate(() => globalThis.manuals.open('src-count.c'));
     await page.waitForFunction(() => document.querySelector('#manuals-dialog .manual-title')?.innerText.startsWith('src/count.c'));
     await page.screenshot({path: join(evidence, `manual-reader-${width}-${scheme}-source.png`)});
