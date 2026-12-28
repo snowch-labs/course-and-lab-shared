@@ -3,20 +3,20 @@
 For a missing source, suspected violation or failed check, follow the
 [licence compliance and remediation policy](licence-compliance-and-remediation.md).
 
-**Every licensing rule has a check, or says why it needs a person.** Each rule
-of this checklist, of the [compliance and remediation policy](licence-compliance-and-remediation.md)
-and of [Offering corresponding source](licensing/source-distribution.md) has an
-entry in [conformance/rules.json](../conformance/rules.json). A rule is automated
-only when, for every course its `applies_when` selects, a check runs in CI that
-the course cannot skip and that fails when the rule is broken. Such a rule names
-the script of that check and a test that proves it. Any other rule is checked by
-a person, with a reason: the gap and the issue that closes it, or, where a
-machine cannot check it, such as a judgement on whether a licence is unclear,
-why not and the human step that covers it. `conformance/check.py` fails on a
-rule with neither, and on a list item, table row or bold-led paragraph of these
-three documents that has no entry. It does not read plain paragraphs, so write a
-licensing obligation as a list item or a bold-led paragraph. Obligations already
-written as plain paragraphs are tracked in shared issue 135.
+**Every licensing rule has a check, or says why it needs a person.** Each list
+item, table row and bold-led paragraph of this checklist, of the
+[compliance and remediation policy](licence-compliance-and-remediation.md) and of
+[Offering corresponding source](licensing/source-distribution.md) has an entry in
+[conformance/rules.json](../conformance/rules.json). Obligations still written as
+plain paragraphs are tracked in shared issue 135, so write a new licensing
+obligation as a list item or a bold-led paragraph. A rule is automated only when,
+for every course its `applies_when` selects, a check runs in CI that the course
+cannot skip and that fails when the rule is broken. Such a rule names the script
+of that check and a test that proves it. Any other rule is checked by a person,
+with a reason: the gap and the issue that closes it, or, where a machine cannot
+check it, such as a judgement on whether a licence is unclear, why not and the
+human step that covers it. `conformance/check.py` fails on a rule with neither,
+and on such an item that has no entry.
 
 - Inspect names and intended sources first. Exclude secrets, private history,
   generated binaries and unverified CUDA interfaces. Resolve unknown rights

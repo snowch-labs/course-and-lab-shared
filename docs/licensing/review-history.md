@@ -3239,16 +3239,17 @@ No runtime file, source file, notice or licence changes.
   and `test_gfdl_marker_in_committed_source` for the check.
 - **Rule the owner asked for:** the owner then asked for that principle to be saved
   in shared ("Save to shared"). It is rule LC-12, at the top of the checklist:
-  every licensing rule has a check, or says why it needs a person. Each rule of the
-  checklist, the compliance and remediation policy and Offering corresponding source
-  has an entry in `conformance/rules.json`. A rule is automated only when, for every
+  every licensing rule has a check, or says why it needs a person. Each list item,
+  table row and bold-led paragraph of the checklist, the compliance and remediation
+  policy and Offering corresponding source has an entry in `conformance/rules.json`;
+  obligations still written as plain paragraphs are
+  [#135](https://github.com/snowch-labs/course-and-lab-shared/issues/135). A rule is automated only when, for every
   course its `applies_when` selects, a check runs in CI that the course cannot skip
   and that fails when the rule is broken; it names that script (which names the rule)
   and a test that proves it. Any other one gives a reason, of a few words at least:
   the gap and the issue that closes it, or the human step that covers it.
   `conformance/check.py` fails on a rule with neither; on a list item, table row or
-  bold-led paragraph of the three documents with no rule (plain paragraphs are not
-  read: [#135](https://github.com/snowch-labs/course-and-lab-shared/issues/135)); on a
+  bold-led paragraph of the three documents with no rule; on a
   licensing rule retired without naming its successor or the owner's decision; and on
   one moved to another document without its reason. LC-15 to LC-25, LCR-4 to LCR-18
   and SD-5 to SD-15 register the documents' other items, adding no obligation. Most
