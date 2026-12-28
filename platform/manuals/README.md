@@ -336,6 +336,15 @@ whole header.
 A page whose licence is not built in and has no entry stops the build. Do not
 guess a licence: move the page to `left_out` with the reason.
 
+### Paths and names
+
+Every path in `pages.json` and `packages.lock` (`path`, `deb_path`, `upstream`,
+`licence.file`, `extra_files`, `licence_files` and their sources, the `sphinx` and
+`sphinx_builds` paths, and the lock's `file` lines) must be relative, with no `..`:
+anything else stops the build. Ids, repositories and package names are plain names
+(letters, digits, `.`, `_`, `+`, `-`), and a `git` line's URL must be `https://`. The
+build also refuses to write any file outside its output folder.
+
 ## Output
 
 The format is shared with the reader in [`platform/shell`](../shell/README.md).

@@ -109,6 +109,78 @@ def init(manuals, out, cfg=None, lock_text=None):
     LICENCES = {k: dict(v) for k, v in BUILTIN_LICENCES.items()}
     for spdx, entry in CFG.get("licences", {}).items():
         LICENCES[spdx] = dict(entry)
+    validate_cfg(CFG)
+
+
+def safe_rel(value, what):
+    """A relative path from pages.json or packages.lock: no absolute path, no '..'."""
+    if (not isinstance(value, str) or not value or "\x00" in value or value.startswith(("/", "\\", "-"))
+            or re.match(r"^[A-Za-z]:", value) or ".." in re.split(r"[/\\]", value)):
+        die(f"{what}: {value!r} must be a relative path inside its folder, without '..'")
+    return value
+
+
+NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]*$")
+PATH_KEYS = ("path", "deb_path", "base_dir")
+PATH_LIST_KEYS = ("upstream", "attribute_files")
+
+
+def validate_cfg(cfg):
+    """Every path pages.json gives must stay inside its folder, and every name must be plain."""
+    pages = list(cfg.get("pages", [])) + ([cfg["kernel"]] if cfg.get("kernel") else [])
+    for p in pages:
+        pid = p.get("id") or f"{p.get('name')}.{p.get('section')}"
+        for key in ("id", "repository", "source", "binary"):
+            if p.get(key) is not None and not NAME_RE.match(str(p[key])):
+                die(f"{pid}: {key} {p[key]!r} must be a plain name")
+        for key in PATH_KEYS:
+            if p.get(key) is not None:
+                safe_rel(p[key], f"{pid}: {key}")
+        for key in PATH_LIST_KEYS:
+            for v in p.get(key) or []:
+                safe_rel(v, f"{pid}: {key}")
+        lic = p.get("licence") or {}
+        if lic.get("file") is not None:
+            safe_rel(lic["file"], f"{pid}: licence.file")
+        for v in lic.get("extra_files", []):
+            safe_rel(v, f"{pid}: licence.extra_files")
+        for where, _ in lic.get("evidence", []):
+            if where != "page":
+                safe_rel(where.split(":", 1)[1] if where.startswith("upstream:") else where, f"{pid}: licence evidence")
+        s = p.get("sphinx") or {}
+        for key in ("autodoc_files", "uses"):
+            for v in s.get(key, []):
+                safe_rel(re.sub(r"\s+\(.*\)\s*$", "", v), f"{pid}: sphinx.{key}")
+        if s.get("template"):
+            safe_rel(s["template"], f"{pid}: sphinx.template")
+    for name, spec in cfg.get("licence_files", {}).items():
+        safe_rel(name, f"licence_files {name}")
+        kind, _, rest = spec.partition(":")
+        if kind in ("src", "git"):
+            rest = rest.partition(":")[2]
+        safe_rel(rest, f"licence_files {name}: {spec}")
+    for spdx, entry in cfg.get("licences", {}).items():
+        if entry.get("file"):
+            safe_rel(entry["file"].replace("{source}", "x").replace("{id}", "x"), f"licences {spdx}: file")
+    for b, c in cfg.get("sphinx_builds", {}).items():
+        if not isinstance(c, dict):
+            continue
+        if not NAME_RE.match(b):
+            die(f"sphinx_builds: {b!r} must be a plain name")
+        for key in ("docs_dir", "conf_file", "package_root"):
+            if c.get(key):
+                safe_rel(c[key], f"sphinx_builds.{b}.{key}")
+        for v in c.get("python_path", []):
+            if v != ".":
+                safe_rel(v, f"sphinx_builds.{b}.python_path")
+
+
+def inside(base, path, what):
+    """A path the build writes: it must be inside base, whatever it was made from."""
+    real, root = os.path.realpath(path), os.path.realpath(base)
+    if not real.startswith(root + os.sep):
+        die(f"{what}: {path} is outside {base}")
+    return path
 
 
 def read_lock(text):
@@ -124,6 +196,15 @@ def read_lock(text):
             die(f"packages.lock line {n}: unknown kind {kind}")
         if kind == "git" and not re.match(r"^[0-9a-f]{40}$", ver):
             die(f"packages.lock line {n}: a git line needs the full 40-character commit")
+        if kind == "git" and not re.match(r"^https://[^\s'\"\\]+$", sha):
+            die(f"packages.lock line {n}: a git line's URL must be https://")
+        if kind in ("bin", "src", "tool", "git") and not NAME_RE.match(pkg):
+            die(f"packages.lock line {n}: {pkg!r} must be a plain name")
+        if kind == "file":
+            repo, _, path = pkg.partition("/")
+            if not NAME_RE.match(repo):
+                die(f"packages.lock line {n}: {repo!r} must be a plain name")
+            safe_rel(path, f"packages.lock line {n}")
         lock[(kind, pkg)] = (ver, sha)
     return lock
 
@@ -679,7 +760,7 @@ def write_licences(pages):
         if name in written and written[name] != data:
             die(f"licences/{name} would be written twice with different text")
         written[name] = data
-        open(os.path.join(L, name), "wb").write(data)
+        open(inside(L, os.path.join(L, name), "a licence file"), "wb").write(data)
 
     for name, spec in CFG.get("licence_files", {}).items():
         put(name, read_from_spec(spec))
@@ -884,7 +965,7 @@ def git_notice(page, kind_words, header, extra_changes, used, what_added, tool=N
 
 def copy_source(src, ver, relpath, data=None, from_path=None):
     rel = f"{src}-{noepoch(ver)}/{relpath}"
-    dst = os.path.join(O, "source", rel)
+    dst = inside(os.path.join(O, "source"), os.path.join(O, "source", rel), "a source file")
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     if data is not None:
         open(dst, "wb").write(data)
@@ -895,7 +976,7 @@ def copy_source(src, ver, relpath, data=None, from_path=None):
 
 def copy_git_source(repo, path):
     rel = f"{git_source_dir(repo)}/{path}"
-    dst = os.path.join(O, "source", rel)
+    dst = inside(os.path.join(O, "source"), os.path.join(O, "source", rel), "a source file")
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     open(dst, "wb").write(git_read(repo, path, binary=True))
     return rel
@@ -1568,8 +1649,8 @@ def sphinx_runs_upstream_conf(build):
 
 def copy_course_source(path):
     """A file of the course's own (its Sphinx conf.py), committed under source/course/."""
-    rel = f"course/{path}"
-    dst = os.path.join(O, "source", rel)
+    rel = f"course/{safe_rel(path, 'conf_file')}"
+    dst = inside(os.path.join(O, "source"), os.path.join(O, "source", rel), "a source file")
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     shutil.copy(os.path.join(M, path), dst)
     return rel

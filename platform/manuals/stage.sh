@@ -82,7 +82,8 @@ done
 cd "$W/git"
 lock git | while read k name commit url; do
   git init -q "$name"
-  git -C "$name" fetch -q --depth 1 "$url" "$commit"
+  case "$url" in https://*) ;; *) echo "$name: the git URL must be https://" >&2; exit 1;; esac
+  git -C "$name" fetch -q --depth 1 -- "$url" "$commit"
   git -C "$name" -c advice.detachedHead=false checkout -q FETCH_HEAD
   [ "$(git -C "$name" rev-parse HEAD)" = "$commit" ] || { echo "$name: fetched $(git -C "$name" rev-parse HEAD), not $commit" >&2; exit 1; }
 done

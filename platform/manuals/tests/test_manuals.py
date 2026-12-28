@@ -184,10 +184,10 @@ def render_set(tmp, pages=None, drop_file=None):
 
 def render_fails(tmp, pages=None, drop_file=None, edit=None):
     m, o = make_inputs(tmp, pages, drop_file, edit)
-    render.init(m, o)
     err = io.StringIO()
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
         try:
+            render.init(m, o)
             render.main()
         except SystemExit:
             return err.getvalue()
@@ -589,6 +589,30 @@ class RenderStops(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = render_fails(tmp, PAGES, edit=edit_page)
         self.assertIn("proj/kernel/sample.c is a symbolic link to a file outside the repository", out)
+
+    def test_paths_and_urls_are_checked(self):
+        # review finding 13: paths from pages.json and packages.lock stay inside their folders,
+        # and a git URL is https://
+        cases = (
+            (lambda p: self.page(p, "book-basics").update(path="../../etc/passwd"), "book-basics: path"),
+            (lambda p: self.page(p, "proj-sample.c")["licence"].update(file="/tmp/x.txt"), "proj-sample.c: licence.file"),
+            (lambda p: p["pages"][0]["upstream"].append("../x"), "upstream"),
+            (lambda p: p.setdefault("licence_files", {}).update({"../escape.txt": "git:book:LICENSE"}),
+             "licence_files ../escape.txt"),
+        )
+        for change, what in cases:
+            with self.subTest(what=what), tempfile.TemporaryDirectory() as tmp:
+                out = render_fails(tmp, self.pages(change))
+                self.assertIn(what, out)
+                self.assertIn("must be a relative path inside its folder, without '..'", out)
+        for line, what in (("git evil " + "a" * 40 + " --upload-pack=touch", "a git line's URL must be https://"),
+                           ("git evil " + "a" * 40 + " file:///etc", "a git line's URL must be https://"),
+                           ("file book/../../x " + "a" * 40 + " " + "b" * 64, "must be a relative path"),
+                           ("bin -x 1 " + "c" * 64, "must be a plain name")):
+            with self.subTest(line=line), contextlib.redirect_stderr(io.StringIO()) as err, \
+                    self.assertRaises(SystemExit):
+                render.read_lock(line + "\n")
+            self.assertIn(what, err.getvalue())
 
     def test_gfdl_refused(self):
         # review finding 9: the GFDL is refused unless a page records an approval
