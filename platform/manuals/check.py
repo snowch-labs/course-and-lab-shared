@@ -70,7 +70,7 @@ def read_lock(path):
     return lock
 
 
-def check(root, course=None, reconvert=False):
+def check(root, course=None, reconvert=False, guest=True):
     """Return a list of problems with the set in root. An empty list means it passes."""
     course = course or root
     errors = []
@@ -281,7 +281,7 @@ def check(root, course=None, reconvert=False):
         if f.endswith(".html") and f[:-5] not in ids:
             err(f"pages/{f} is not in index.json")
     in_guest = [p for p in pages if p.get("in_guest")]
-    if cfg.get("guest_packages"):
+    if cfg.get("guest_packages") and guest:
         versions = {}
         for row in open(os.path.join(course, cfg["guest_packages"])):
             if row.strip() and not row.startswith("#"):
@@ -371,8 +371,12 @@ def main(argv=None):
     ap.add_argument("root")
     ap.add_argument("--course")
     ap.add_argument("--reconvert", action="store_true")
+    ap.add_argument("--no-guest", action="store_true",
+                    help="skip the guest_packages check (its file can be outside the manuals directory; "
+                         "build.sh runs it on the host)")
     a = ap.parse_args(argv)
-    errors, n, total, in_guest = check(os.path.abspath(a.root), a.course and os.path.abspath(a.course), a.reconvert)
+    errors, n, total, in_guest = check(os.path.abspath(a.root), a.course and os.path.abspath(a.course), a.reconvert,
+                                       not a.no_guest)
     if errors:
         print("\n".join(errors))
         print(f"check.py: {len(errors)} problem(s) in {a.root}")

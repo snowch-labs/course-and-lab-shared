@@ -129,6 +129,7 @@ done
 cd $M && python3 $T/render.py
 # The text of every man and document page, converted again from its committed source with the
 # same pinned converters, must be the page's text exactly (Sphinx pages: their stored digest).
-python3 $T/check.py "$O" --course "$M" --reconvert
+# build.sh checks the set again on the host, with the guest's package list.
+python3 $T/check.py "$O" --course "$M" --reconvert --no-guest
 chown -R "${HOST_UID:-0}:${HOST_GID:-0}" "$O" 2>/dev/null || true
 [ "${UPDATE_LOCK:-0}" = 1 ] && chown "${HOST_UID:-0}:${HOST_GID:-0}" "$M/packages.lock" 2>/dev/null || true
