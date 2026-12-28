@@ -200,8 +200,9 @@ guidance at the time. Changes from the audit:
   gives no `reason`, or an automated rule has no `test` that exists, leaves
   its check to the course, or names a script that does not name it;
 - a list item (`- `, `* ` or `1. `), table body row or bold-led paragraph
-  of a licensing document has no rule, outside the sections that only
-  record evidence (`COVERED` in check.py). Plain paragraphs are not read,
+  of a licensing document has no rule, outside the level-2 sections that
+  only record evidence (`COVERED` in check.py; each must be one heading,
+  and a test pins its text by hash). Plain paragraphs are not read,
   because a check cannot tell an obligation there from an explanation;
   write a licensing obligation as a list item or a bold-led paragraph.
   Obligations already in plain paragraphs are

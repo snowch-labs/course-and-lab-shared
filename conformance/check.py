@@ -222,6 +222,7 @@ def check(root, data):
     for path, records in COVERED.items():
         if path in documents:
             quotes = [norm(r["quote"]) for r in data["rules"] if r.get("document") == path and isinstance(r.get("quote"), str)]
+            fail_all(skipped_section_problems(path, documents[path], records))
             for item in rule_items(without_sections(documents[path], records)):
                 if not any(q and q in item for q in quotes) and not any(norm(x) in item for x in EXEMPT):
                     fail(f"{path}: \"{item[:80]}\" has no rule in rules.json. Add one, with its check or reason (LC-12)")
@@ -252,19 +253,30 @@ def test_problems(root, rule):
 
 
 def without_sections(text, titles):
-    """The text without the named sections and their subsections."""
-    kept, skip, fence = [], None, False
+    """The text without the named level-2 sections. A skipped section runs to the next level-2
+    (or level-1) heading, so its subsections go with it."""
+    kept, skip, fence = [], False, False
     for line in text.split("\n"):
         if line.lstrip().startswith("```"):
             fence = not fence
-        match = None if fence else re.match(r"^(#{1,6}) (.+?)\s*$", line)
-        if match and skip is not None and len(match.group(1)) <= skip:
-            skip = None
-        if match and skip is None and match.group(2) in titles:
-            skip = len(match.group(1))
-        if skip is None:
+        match = None if fence else re.match(r"^(#{1,2}) (.+?)\s*$", line)
+        if match:
+            skip = len(match.group(1)) == 2 and match.group(2) in titles
+        if not skip:
             kept.append(line)
     return "\n".join(kept)
+
+
+def skipped_section_problems(path, text, titles):
+    """Each skipped title must be exactly one level-2 heading, and no other heading of any level."""
+    heads = [(level, title) for level, title, _ in sections(text)]
+    problems = []
+    for title in titles:
+        found = [level for level, t in heads if t == title]
+        if found != [2]:
+            problems.append(f"{path}: the skipped section \"{title}\" must be exactly one level-2 heading, "
+                            f"found {len(found)} heading(s) at levels {found}")
+    return problems
 
 
 def rule_items(text):

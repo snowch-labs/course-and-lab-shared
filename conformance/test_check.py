@@ -1,4 +1,5 @@
 import copy
+import hashlib
 import json
 import subprocess
 import tempfile
@@ -185,6 +186,35 @@ class CheckTest(unittest.TestCase):
         for doc in data["documents"]:
             if doc["prefix"] in ("LC", "LCR", "SD") or "licen" in doc["path"]:
                 self.assertIn(doc["path"], check.LICENSING)
+
+    SKIPPED = {  # SHA-256 of each skipped section's text, whitespace normalised
+        "Distribution examples checked on 2026-12-16": "ba8ad0222ca216eccc649a3bfb075f9518304c3e43e00f6f3309a175a97ccb1a",
+        "Browser examples": "0cd8b434230dadfad1a25c170ab9adafc18937c734fda52174c4c32cf90f009d",
+    }
+
+    def test_skipped_sections_are_pinned(self):
+        # LC-12: a skipped section records evidence only. Any edit to it changes this hash, so the
+        # change must come with a deliberate update here, after checking that it adds no rule
+        path = "docs/licensing/source-distribution.md"
+        self.assertEqual(set(check.COVERED[path]), set(self.SKIPPED))
+        text = (check.ROOT / path).read_text(encoding="utf-8")
+        found = {title: hashlib.sha256(check.norm(body).encode()).hexdigest()
+                 for level, title, body in check.sections(text) if title in self.SKIPPED and level == 2}
+        self.assertEqual(found, self.SKIPPED)
+
+    def test_skipped_section_ends_at_next_level_two_heading(self):
+        text = "# T\n## Skip\n- a\n### Sub\n- b\n## Next\n- c\n### Skip\n- d\n"
+        kept = check.without_sections(text, ("Skip",))
+        self.assertNotIn("- a", kept)
+        self.assertNotIn("- b", kept)
+        self.assertIn("- c", kept)
+        self.assertIn("- d", kept)  # only a level-2 heading starts a skip
+
+    def test_skipped_title_must_be_one_level_two_heading(self):
+        self.assertEqual(check.skipped_section_problems("d.md", "## Skip\n- a\n", ("Skip",)), [])
+        for text in ("## Skip\n## Other\n### Skip\n", "## Skip\n## Skip\n", "### Skip\n", "## Other\n"):
+            with self.subTest(text=text):
+                self.assertTrue(check.skipped_section_problems("d.md", text, ("Skip",)))
 
     def test_checklist_item_without_rule_fails(self):
         # LC-12: a rule written in the checklist without an entry in rules.json fails
