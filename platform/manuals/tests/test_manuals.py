@@ -621,6 +621,30 @@ class RenderStops(unittest.TestCase):
                 render.read_lock(line + "\n")
             self.assertIn(what, err.getvalue())
 
+    def test_reproducible_inputs(self):
+        # review finding 14: the image is pinned by digest, UPDATE_LOCK pins every converter, and a
+        # cached source package is checked against its .dsc again
+        build = open(os.path.join(TOOL, "build.sh")).read()
+        self.assertRegex(build, r"IMAGE_PIN=debian:bookworm@sha256:[0-9a-f]{64}\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            m, o = make_inputs(tmp, PAGES)
+            render.init(m, o)
+            self.assertEqual(render.converter_tools(render.normalise_pages()),
+                             ["ruby-asciidoctor", "mandoc", "python3-docutils"])
+            orig = os.path.join(tmp, "demo_1.0.orig.tar.xz")
+            with open(orig, "wb") as f:
+                f.write(b"the upstream tarball")
+            dsc = os.path.join(tmp, "demo_1.0-1.dsc")
+            with open(dsc, "w") as f:
+                f.write("Format: 3.0 (quilt)\nSource: demo\nChecksums-Sha256:\n "
+                        + hashlib.sha256(b"the upstream tarball").hexdigest() + " 20 demo_1.0.orig.tar.xz\n")
+            render.verify_dsc(dsc)
+            with open(orig, "ab") as f:
+                f.write(b" changed in the cache")
+            with contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
+                render.verify_dsc(dsc)
+            self.assertIn("demo_1.0.orig.tar.xz does not match its SHA-256 in the .dsc", err.getvalue())
+
     def test_gfdl_refused(self):
         # review finding 9: the GFDL is refused unless a page records an approval
         def gfdl(p):

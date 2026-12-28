@@ -2123,6 +2123,36 @@ def write_lock(lines):
     open(os.path.join(M, "packages.lock"), "w").write(head + "".join(l + "\n" for l in lines))
 
 
+def converter_tools(pages):
+    """The Debian packages of the converters a set uses. UPDATE_LOCK pins each with a tool line:
+    the exact .deb, whose SHA-256 stage.sh checks before installing it."""
+    need = []
+    if needs_asciidoctor():
+        need.append("ruby-asciidoctor")
+    if any(p["kind"] == "man" for p in pages):
+        need.append("mandoc")
+    if any(p["kind"] == "document" and not p.get("repository") for p in pages):
+        need.append("python3-docutils")
+    return need
+
+
+def verify_dsc(dsc):
+    """Check every file a .dsc lists (Checksums-Sha256) against it, in the .dsc's folder: for a
+    source package kept in the cache, whose files apt checked only when it downloaded them."""
+    text = open(dsc, encoding="utf-8", errors="replace").read()
+    m = re.search(r"^Checksums-Sha256:\n((?: .*\n?)*)", text, re.M)
+    rows = [row.split() for row in (m.group(1) if m else "").splitlines() if row.strip()]
+    if not rows:
+        die(f"{dsc}: no Checksums-Sha256 field")
+    for want, _, name in rows:
+        safe_rel(name, f"{dsc}: a file it lists")
+        path = os.path.join(os.path.dirname(dsc), name)
+        if not os.path.isfile(path):
+            die(f"{dsc}: {name} is missing")
+        if sha256(path) != want:
+            die(f"{dsc}: {name} does not match its SHA-256 in the .dsc (a damaged or changed cache)")
+
+
 def update_lock_debian():
     """Re-pin bin, src and tool lines to the archive's current versions. git and file lines are kept."""
     pages = normalise_pages()
@@ -2135,8 +2165,7 @@ def update_lock_debian():
         if s not in srcs:
             srcs.append(s)
     tools = [pk for (kd, pk) in LOCK if kd == "tool"]
-    if needs_asciidoctor() and "ruby-asciidoctor" not in tools:
-        tools.append("ruby-asciidoctor")
+    tools += [t for t in converter_tools(pages) if t not in tools]
     lines = []
     for b in bins:
         real, v = b, candidate(b)
@@ -2277,6 +2306,10 @@ if __name__ == "__main__":
         print("\n".join(man_binaries()))
     elif cmd == "partial-sources":
         print("\n".join(partial_sources()))
+    elif cmd == "verify-dsc":
+        verify_dsc(sys.argv[2])
+    elif cmd == "converter-tools":
+        print("\n".join(converter_tools(normalise_pages())))
     elif cmd == "needs-asciidoctor":
         sys.exit(0 if needs_asciidoctor() else 1)
     elif cmd == "sphinx-builds":

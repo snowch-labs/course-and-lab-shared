@@ -11,7 +11,8 @@
 #
 # A CA bundle at /root/.ccr/ca-bundle.crt (an HTTPS proxy's) is given to the container.
 # Needs Docker. Runs everything inside a debian:bookworm container (see stage.sh), on the
-# platform pages.json names (default linux/amd64). MANUALS_IMAGE overrides the image.
+# platform pages.json names (default linux/amd64). The image is pinned by digest (IMAGE_PIN);
+# MANUALS_IMAGE overrides it.
 set -eu
 TOOL=$(cd "$(dirname "$0")" && pwd)
 [ $# -ge 1 ] || { echo "usage: build.sh <manuals dir> [--out <dir>]" >&2; exit 2; }
@@ -23,6 +24,9 @@ WORK=${OUT:-$COURSE/out}
 mkdir -p "$WORK"; WORK=$(cd "$WORK" && pwd)
 PLATFORM=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("platform", "linux/amd64"))' "$COURSE/pages.json")
 RO=":ro"; [ "${UPDATE_LOCK:-0}" = 1 ] && RO=""
+# debian:bookworm, pinned by the digest of its multi-platform index (2026-12-18 build). Change
+# it on purpose, and rebuild Network Lab's set to see that it is unchanged.
+IMAGE_PIN=debian:bookworm@sha256:b67460dbc208490b4a9bc304fbf64bdbba683ac535343686e2fe5639eeffd9e6
 docker info >/dev/null 2>&1 || { echo "build.sh: Docker is not running" >&2; exit 1; }
 # Two containers: the first fetches the pinned inputs, with the network; the second, made from
 # the first, renders with no network at all (--network none), so no page can take text or links
@@ -35,7 +39,7 @@ docker run --name "$NAME" --platform "$PLATFORM" --network host \
   -e HTTPS_PROXY="${HTTPS_PROXY:-}" -e https_proxy="${HTTPS_PROXY:-}" -e http_proxy="${HTTPS_PROXY:-}" \
   -e UPDATE_LOCK="${UPDATE_LOCK:-0}" \
   $( [ -f /root/.ccr/ca-bundle.crt ] && echo "-v /root/.ccr/ca-bundle.crt:/etc/manuals-ca.crt:ro" ) \
-  $MOUNTS "${MANUALS_IMAGE:-debian:bookworm}" sh /t/stage.sh fetch
+  $MOUNTS "${MANUALS_IMAGE:-$IMAGE_PIN}" sh /t/stage.sh fetch
 docker commit "$NAME" "$IMAGE" >/dev/null
 docker rm "$NAME" >/dev/null
 docker run --rm --platform "$PLATFORM" --network none \

@@ -36,6 +36,10 @@ done
 if ls ./*.deb >/dev/null 2>&1; then apt-get install -y -qq --no-install-recommends ./*.deb >/dev/null; fi
 need="mandoc python3-docutils"
 python3 $T/render.py needs-asciidoctor >/dev/null && need="$need ruby-asciidoctor"
+# A converter without a tool line is installed at the archive's current version: say so.
+for t in $(python3 $T/render.py converter-tools); do
+  [ -n "$(lock tool | awk -v t="$t" '$2 == t')" ] || echo "stage.sh: $t is not pinned (no tool line): UPDATE_LOCK=1 pins it" >&2
+done
 [ -n "$(lock git)" ] && need="$need git"
 [ -n "$(python3 $T/render.py sphinx-builds)" ] && need="$need python3-venv"
 for p in $need; do dpkg -s $p >/dev/null 2>&1 || apt-get install -y -qq --no-install-recommends $p >/dev/null; done
@@ -63,6 +67,8 @@ lock src | while read k p v s; do
   if echo "$partial" | grep -qx "$p"; then
     (cd "$C" && { ls ${p}_$nv.dsc >/dev/null 2>&1 || apt-get source -qq --download-only "$p=$v"; })
     echo "$s  $C/${p}_$nv.dsc" | sha256sum -c --quiet
+    # apt checked the files when it downloaded them; on a cache hit, check them against the .dsc
+    python3 $T/render.py verify-dsc "$C/${p}_$nv.dsc"
     up=${nv%-*}; orig=$(ls "$C"/${p}_$up.orig.tar.* | head -1)
     top=$(tar -tf "$orig" | head -1 | cut -d/ -f1)
     files=$(python3 $T/render.py plan-files "$p" | grep -v '^debian/' || true)
