@@ -211,7 +211,8 @@ export function mountManuals({appId, references, reference, set: setOption, runI
         const reading = id !== null || Boolean(part.querySelector('[data-manual-view] .manual-title'));
         panel.classList.toggle('is-reading', reading);
         home.hidden = reading; back.hidden = !reading;
-        for (const node of part.querySelectorAll('[data-manuals-pages-title], [data-manuals-pages-intro]')) node.hidden = reading;
+        // With a short reference, its buttons and search stand at the top; they go too.
+        for (const node of panel.querySelectorAll('[data-manuals-top], [data-manuals-pages-title], [data-manuals-pages-intro]')) node.hidden = reading;
         if (own) reader.pageHref(id, null).then(href => { own.href = id ? href : new URL(setOptions.pageUrl, location.href).href; });
         fit();
       }}));
@@ -236,7 +237,7 @@ export function mountManuals({appId, references, reference, set: setOption, runI
     panel.classList.remove('is-reading');
     home.hidden = false;
     panel.querySelector('[data-manuals-back]').hidden = true;
-    for (const node of panel.querySelectorAll('[data-manuals-pages-title], [data-manuals-pages-intro]')) node.hidden = false;
+    for (const node of panel.querySelectorAll('[data-manuals-top], [data-manuals-pages-title], [data-manuals-pages-intro]')) node.hidden = false;
   }
   // A button that opens a page of the set in the panel, when the set has it.
   const readButton = (page, anchor) => {

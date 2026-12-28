@@ -59,7 +59,10 @@ async function run(command) {
   const reply = await globalThis.manuals?.man(command);
   out.textContent += '$ ' + command + '\\n' + (reply ?? '(sent to the guest)') + '\\n';
 }
-globalThis.manuals = mountManuals({appId: 'reader', references: q.get('set') === 'only' ? undefined : references,
+const reference = {calls: [{id: 'ping', group: 'Ask for a reply', name: 'ping -c COUNT HOST', what: 'Sends COUNT requests.', example: 'ping -c 3 10.0.0.2',
+  first: 'lesson 1.2', manual: 'iputils', docs: 'https://manpages.debian.org/bookworm/iputils-ping/ping.8.en.html', page: 'ping.8', anchor: 'c'}],
+  manuals: [{name: 'iputils', version: '20221126', docs: 'https://github.com/iputils/iputils'}], lessons: {one: ['ping']}};
+globalThis.manuals = mountManuals({appId: 'reader', ...(q.has('calls') ? {reference} : {references: q.get('set') === 'only' ? undefined : references}),
   set: q.get('set') === '0' ? undefined : {url: new URL('manuals/', root).href, pageUrl: new URL('manuals/', root).href, keepAll: q.has('keep')},
   runInTerminal: run});
 document.querySelector('#term').addEventListener('submit', event => { event.preventDefault(); run(document.querySelector('#term-input').value); });`;
@@ -276,6 +279,17 @@ test('a course without a manual set is as before, and a set alone needs no refer
   assert.ok(await panel.locator('[data-manual-search]').isVisible());
   await panel.locator('[data-manual-index]').click();
   await page.waitForFunction(() => document.querySelector('#manuals-dialog .manual-title')?.innerText === 'All manual pages');
+  // A short reference of calls: a call opens its page, and its buttons go while the page is shown.
+  await page.goto(site.url + '?calls#one');
+  await ready(page);
+  await page.locator('#manuals-open').click();
+  await panel.locator('.manuals-call summary').click();
+  await panel.locator('.manuals-call [data-read-page="ping.8"]').click();
+  await page.waitForFunction(() => document.querySelector('#manuals-dialog [data-manual-body] #c.is-target'));
+  assert.ok(await panel.locator('.manuals-which').isHidden());
+  await panel.locator('[data-manuals-back]').click();
+  assert.ok(await panel.locator('.manuals-which').isVisible());
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.readPage), 'ping.8');
 });
 
 for (const [width, height] of [[390, 844], [1200, 900]]) for (const scheme of ['light', 'dark']) {
