@@ -512,9 +512,15 @@ def reconvert_text(root, pages, texts, cfg):
                 continue
             base = os.path.join(root, "source", f"{p['package']}-{p['commit'][:12]}")
             conf = next((c for c in cfg.get("pages", []) if c.get("id") == p["id"]), {})
-            if conf.get("draw") and not os.path.isdir(render.node_modules()):
-                errors.append(f"{p['id']}: --reconvert: the diagram tools are not installed (MANUALS_NODE_MODULES)")
-                continue
+            if conf.get("draw"):
+                mods = render.node_modules()
+                missing = [n for t in conf["draw"] for n, *_ in render.RENDERERS.get(t, {}).get("packages", [])
+                           if not (mods and os.path.isdir(os.path.join(mods, n)))]
+                if missing:
+                    errors.append(f"{p['id']}: --reconvert: the diagram tools are not installed "
+                                  f"({'MANUALS_NODE_MODULES is not set' if not mods else mods + ' has no ' + ', '.join(missing)}): "
+                                  "unpack them with python3 render.py fetch-renderers <dir>, then set MANUALS_NODE_MODULES=<dir>")
+                    continue
             attrs = {}
             for f in conf.get("attribute_files", []):
                 for line in open(os.path.join(base, f), encoding="utf-8").read().splitlines():

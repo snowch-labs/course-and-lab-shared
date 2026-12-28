@@ -1275,6 +1275,19 @@ class Diagrams(unittest.TestCase):
         errors, _, _, _ = check.check(self.o, self.m, reconvert=True)
         self.assertEqual(errors, [])
 
+    def test_reconvert_without_the_tools(self):
+        # check.py --reconvert run by hand, outside a build: a clear error, not a traceback.
+        env = dict(os.environ)
+        env.pop("MANUALS_NODE_MODULES", None)
+        with unittest.mock.patch.dict(os.environ, env, clear=True), unittest.mock.patch.object(render, "W", None):
+            errors = "\n".join(check.check(self.o, self.m, reconvert=True)[0])
+        self.assertIn("book-registers: --reconvert: the diagram tools are not installed (MANUALS_NODE_MODULES is not set)", errors)
+        empty = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, empty)
+        with unittest.mock.patch.dict(os.environ, {"MANUALS_NODE_MODULES": empty}):
+            errors = "\n".join(check.check(self.o, self.m, reconvert=True)[0])
+        self.assertIn(f"({empty} has no wavedrom, bit-field", errors)
+
     def test_diagrams_are_drawn(self):
         h = self.h
         self.assertEqual(re.findall(r'data-drawn="(\w+)"', h), ["wavedrom", "bytefield"])

@@ -1306,8 +1306,11 @@ def adoc_attributes(p):
 
 
 def node_modules():
-    """Where stage.sh unpacked the diagram tools (MANUALS_NODE_MODULES overrides it)."""
-    return os.environ.get("MANUALS_NODE_MODULES") or os.path.join(W, "node", "node_modules")
+    """Where stage.sh unpacked the diagram tools (MANUALS_NODE_MODULES overrides it), or None
+    outside a build (check.py --reconvert run by hand) when MANUALS_NODE_MODULES is not set."""
+    if os.environ.get("MANUALS_NODE_MODULES"):
+        return os.environ["MANUALS_NODE_MODULES"]
+    return os.path.join(W, "node", "node_modules") if W else None
 
 
 def adoc_args(p, root, attrs):
