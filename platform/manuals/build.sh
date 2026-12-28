@@ -4,6 +4,8 @@
 #   build.sh <manuals dir>                 build into <manuals dir>/out, check, and copy the
 #                                          committed parts into <manuals dir>
 #   build.sh <manuals dir> --out <dir>     build into <dir> and check it; <manuals dir> is not changed
+#   build.sh <manuals dir> --verify        build into a temporary folder and compare it, file by
+#                                          file, with the committed set (for CI; checks Sphinx pages too)
 #   UPDATE_LOCK=1 build.sh <manuals dir>   re-pin packages.lock first (Debian versions, and the
 #                                          SHA-256 of files at the commits already pinned)
 #
@@ -14,8 +16,9 @@ set -eu
 TOOL=$(cd "$(dirname "$0")" && pwd)
 [ $# -ge 1 ] || { echo "usage: build.sh <manuals dir> [--out <dir>]" >&2; exit 2; }
 COURSE=$(cd "$1" && pwd); shift
-OUT=""
+OUT=""; VERIFY=0
 if [ "${1:-}" = --out ]; then OUT=${2:?--out needs a directory}; fi
+if [ "${1:-}" = --verify ]; then VERIFY=1; OUT=$(mktemp -d); fi
 WORK=${OUT:-$COURSE/out}
 mkdir -p "$WORK"; WORK=$(cd "$WORK" && pwd)
 PLATFORM=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("platform", "linux/amd64"))' "$COURSE/pages.json")
@@ -39,6 +42,13 @@ docker run --rm --platform "$PLATFORM" --network none \
   -e UPDATE_LOCK="${UPDATE_LOCK:-0}" -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
   $MOUNTS "$IMAGE" sh /t/stage.sh render
 python3 "$TOOL/check.py" "$WORK" --course "$COURSE"
+if [ "$VERIFY" = 1 ]; then
+  for f in pages licences source index.json search.json NOTICE.md LICENCES.md; do
+    diff -r "$WORK/$f" "$COURSE/$f" >/dev/null || { echo "build.sh --verify: $f differs from the committed set" >&2; exit 1; }
+  done
+  echo "build.sh --verify: the rebuilt set is the committed set"
+  exit 0
+fi
 [ -n "$OUT" ] && exit 0
 # The committed copy: pages, index, search data, licences and the original sources.
 for d in pages licences source; do rm -rf "$COURSE/$d"; cp -r "$WORK/$d" "$COURSE/$d"; done

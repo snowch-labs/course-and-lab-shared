@@ -147,6 +147,10 @@ def check(root, course=None, reconvert=False):
             continue
         n = m.group(1)
         texts[p["id"]] = (kind, h[:m.start()])
+        if p.get("text_sha256") or conf_pages.get(p["id"], {}).get("converter") == "sphinx":
+            body = re.sub(r'^<article[^>]*>\n', "", h[:m.start()])
+            if hashlib.sha256(text_of(body).encode()).hexdigest() != p.get("text_sha256"):
+                err(f"{p['id']}: the page's text is not the text the build made (text_sha256 in index.json)")
         lic = re.findall(r'<a class="licence" href="([^"]+)"', n)
         if not lic:
             err(f"{p['id']}: notice block has no licence link")
@@ -297,9 +301,15 @@ def reconvert_text(root, pages, texts, cfg):
                 errors.append("--reconvert: mandoc is not installed")
                 break
             roff = open(os.path.join(root, p["source_files"][0]), encoding="utf-8").read()
+            # Exactly the text mandoc makes of the roff after render.py's table rewrite (which
+            # moves font macros into their cells and is deterministic), and the same characters
+            # as it makes of the roff as installed.
+            conv = text_of(render.mandoc(render.preprocess_tables(roff)[0])[0])
             orig = text_of(render.mandoc(roff)[0])
-            if collections.Counter("".join(orig.split())) != collections.Counter("".join(text_of(frag).split())):
+            if conv != text_of(frag):
                 errors.append(f"{p['id']}: the page's text is not what mandoc makes of {p['source_files'][0]}")
+            elif collections.Counter("".join(orig.split())) != collections.Counter("".join(conv.split())):
+                errors.append(f"{p['id']}: the table rewrite changed the text of {p['source_files'][0]}")
         elif rst:
             try:
                 from docutils.core import publish_parts
@@ -315,10 +325,10 @@ def reconvert_text(root, pages, texts, cfg):
                 errors.append(f"{p['id']}: the page's text is not what docutils makes of {p['source_files'][0]}")
         elif kind == "document" and next((c for c in cfg.get("pages", []) if c.get("id") == p["id"]),
                                          {}).get("converter") == "sphinx":
-            # A Sphinx page needs its pinned build environment: rebuild with build.sh --out
-            # and compare the two sets instead.
-            print(f"check.py: --reconvert skips {p['id']} (Sphinx): rebuild it with build.sh --out and compare",
-                  file=sys.stderr)
+            # A Sphinx page needs its pinned build environment: build.sh --verify rebuilds the
+            # set and compares it. Here its text is compared with the digest the build stored.
+            print(f"check.py: --reconvert cannot run Sphinx for {p['id']}: its text is checked against the build's "
+                  "digest; build.sh --verify rebuilds it", file=sys.stderr)
         elif kind == "document":
             ruby = os.environ.get("RUBY", "ruby")
             if not shutil.which(ruby):

@@ -1542,7 +1542,11 @@ def render_sphinx(p, targets):
     notice = git_notice(p, kind_words, "", extra, used, "anchors and links", f"Sphinx {res['version']}")
     open(os.path.join(O, "pages", p["id"] + ".html"), "w").write(
         f'<article class="man-page doc-page" data-page="{p["id"]}" lang="en">\n{frag}\n{notice}\n</article>\n')
-    return git_entry(p, "document", p["title"], used_rel, sorted(links), anchors), frag
+    entry = git_entry(p, "document", p["title"], used_rel, sorted(links), anchors)
+    # Sphinx cannot run again outside the build's environment: check.py compares the page's
+    # text with this digest, and build.sh --verify rebuilds the page.
+    entry["text_sha256"] = hashlib.sha256(text_of(frag).encode()).hexdigest()
+    return entry, frag
 
 
 C_KEYWORDS = {"if", "for", "while", "switch", "return", "sizeof", "else", "do"}

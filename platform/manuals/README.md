@@ -38,7 +38,16 @@ UPDATE_LOCK=1 $SHARED/platform/manuals/build.sh manuals # re-pin packages.lock f
 $SHARED/platform/manuals/build.sh manuals --out /tmp/set  # build elsewhere; manuals/ is not changed
 python3 $SHARED/platform/manuals/check.py manuals        # check the committed set (CI, no Docker)
 python3 $SHARED/platform/manuals/check.py manuals --reconvert  # and convert every source again
+$SHARED/platform/manuals/build.sh manuals --verify       # rebuild and compare with the committed set
 ```
+
+`build.sh` always runs `check.py --reconvert` inside the render container, with the
+pinned converters: the text of every man and document page must be exactly what its
+committed source converts to. Sphinx cannot run outside its build, so a Sphinx page's
+entry in `index.json` stores `text_sha256`, the SHA-256 of its text, which `check.py`
+compares every time; `build.sh --verify` rebuilds the whole set, Sphinx pages included,
+and compares it file by file with the committed one. A course's CI should run
+`check.py` on every change and `build.sh --verify` when it can run Docker.
 
 `build.sh` needs Docker. It runs `stage.sh fetch` in a `debian:bookworm` container, which
 downloads the pinned inputs and checks every SHA-256, and then `stage.sh render` in a
@@ -255,9 +264,9 @@ What the build changes, and what it checks:
   (NumPy's `add_newdoc`), or, for a compiled object, the file its docstring is written
   in. If the text is in none of them, the build stops.
 - After the build, the page's text must not change.
-- `check.py --reconvert` cannot run Sphinx outside the build's pinned environment, so it
-  skips Sphinx pages and says so. To check them again, build into another folder with
-  `build.sh manuals --out <dir>` and compare it with the committed set.
+- `check.py --reconvert` cannot run Sphinx outside the build's pinned environment. It
+  compares a Sphinx page's text with the `text_sha256` the build stored; `build.sh
+  manuals --verify` builds the set again and compares it with the committed one.
 
 What a project's build needs is the course's to find and pin. Numba's and NumPy's
 documentation import the package (autodoc and their own extensions): its wheel goes in
@@ -388,6 +397,7 @@ Every page entry has:
 | `package`, `version` | The Debian binary package and version, or the repository name and its version label |
 | `deb_sha256`, `source_package`, `source_version`, `debian_copyright_licence` | Debian pages only |
 | `repository`, `commit`, `path`, `sha256` | Git pages only: the repository URL, the full commit, the file's path and its SHA-256 |
+| `text_sha256` | Sphinx pages only: the SHA-256 of the page's text as the build made it, which `check.py` compares |
 
 ### `search.json`
 

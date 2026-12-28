@@ -419,6 +419,20 @@ class CheckFailures(unittest.TestCase):
         self.assertIn("proj-sample.c: not listed in LICENCES.md", out)
         self.assertIn("proj-sample.c: not listed in NOTICE.md", out)
 
+    def reconverted(self, change):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        o, m = os.path.join(d, "o"), os.path.join(d, "m")
+        shutil.copytree(self.o, o, ignore=shutil.ignore_patterns("work"))
+        shutil.copytree(self.m, m)
+        change(o, m)
+        return "\n".join(check.check(o, m, reconvert=True)[0])
+
+    def test_reordered_man_text(self):
+        # review finding 4: the same characters in another order are not the same text
+        out = self.reconverted(lambda o, m: self.edit(os.path.join(o, "pages", "demo.1.html"), "Written", "nettirW"))
+        self.assertIn("demo.1: the page's text is not what mandoc makes of", out)
+
     def test_left_out_shipped(self):
         def change(o, m):
             cfg = json.load(open(os.path.join(m, "pages.json")))
@@ -631,7 +645,7 @@ class SphinxDocument(unittest.TestCase):
         err = io.StringIO()
         with contextlib.redirect_stderr(err):
             self.assertEqual(check.check(self.o, self.m, reconvert=True)[0], [])
-        self.assertIn("--reconvert skips pydoc-start (Sphinx)", err.getvalue())
+        self.assertIn("--reconvert cannot run Sphinx for pydoc-start: its text is checked against the build's digest", err.getvalue())
 
     def test_page(self):
         h = self.page("pydoc-start")
@@ -742,6 +756,19 @@ class SphinxDocument(unittest.TestCase):
             entry = next(e for e in json.load(open(os.path.join(o, "index.json")))["pages"] if e["id"] == "pydoc-api")
             self.assertIn("source/pydoc-dddddddddddd/fixpkg/_docs.py", entry["source_files"])
             self.assertIn("TEXT SET FROM _docs.py", open(os.path.join(o, "pages", "pydoc-api.html")).read())
+
+    def test_sphinx_text_digest(self):
+        # review finding 4: a Sphinx page edited after the build is caught without Sphinx
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        o = os.path.join(d, "o")
+        shutil.copytree(self.o, o, ignore=shutil.ignore_patterns("work"))
+        path = os.path.join(o, "pages", "pydoc-api.html")
+        h = open(path, encoding="utf-8").read()
+        open(path, "w", encoding="utf-8").write(h.replace("in capitals", "in lower case"))
+        self.assertIn("pydoc-api: the page's text is not the text the build made (text_sha256 in index.json)",
+                      check.check(o, self.m)[0])
+        self.assertTrue(self.by_id["pydoc-api"]["text_sha256"])
 
     def test_format_sphinx_is_refused(self):
         def change(p):
