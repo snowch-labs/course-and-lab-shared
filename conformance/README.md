@@ -181,8 +181,11 @@ guidance at the time. Changes from the audit:
   enforced by automation, and a page of Python's documentation shows
   CPython's licence and the PSF copyright line. LC-14 records the owner's
   rule of the same day that a course builds its manual set with the shared
-  tool. LC-15 to LC-23 give the checklist's other items their own ids.
-  LC-1 to LC-10, LCR-1 to LCR-3 and SD-1 to SD-4 now give their reasons.
+  tool. LC-15 to LC-25, LCR-4 to LCR-18 and SD-5 to SD-15 give the other
+  items of the three licensing documents their own ids, with no new
+  obligation. LC-1 to LC-10, LCR-1 to LCR-3 and SD-1 to SD-4 now give their
+  reasons. LC-11 and LC-13 became human in the same change: the shared tool
+  checks them only for the sets it builds.
 
 ## What the check does
 
@@ -197,7 +200,8 @@ guidance at the time. Changes from the audit:
   gives no `reason`, or an automated rule has no `test` that exists, leaves
   its check to the course, or names a script that does not name it;
 - a list item (`- `, `* ` or `1. `), table body row or bold-led paragraph
-  of the licensing checklist has no rule. Plain paragraphs are not read,
+  of a licensing document has no rule, outside the sections that only
+  record evidence (`COVERED` in check.py). Plain paragraphs are not read,
   because a check cannot tell an obligation there from an explanation;
   write a licensing obligation as a list item or a bold-led paragraph.
   Obligations already in plain paragraphs are

@@ -128,7 +128,7 @@ class CheckTest(unittest.TestCase):
             d["retired"][0]["reason"] = "Replaced by G-2."
             if mutate:
                 mutate(d)
-        with mock.patch.object(check, "LICENSING", ("docs/guide.md",)), mock.patch.object(check, "COVERED", ()):
+        with mock.patch.object(check, "LICENSING", ("docs/guide.md",)), mock.patch.object(check, "COVERED", {}):
             return self.errors(change, root_change)
 
     def test_licensing_rule_needs_check_or_reason(self):
@@ -174,8 +174,13 @@ class CheckTest(unittest.TestCase):
         # LC-12 holds only while these lists name every licensing document
         self.assertEqual(check.LICENSING, ("docs/licensing-checklist.md", "docs/licence-compliance-and-remediation.md",
                                            "docs/licensing/source-distribution.md"))
-        self.assertEqual(check.COVERED, ("docs/licensing-checklist.md",))
-        self.assertEqual(check.EXEMPT, ("**Example record.**", "| Nothing beyond the rules above |"))
+        self.assertEqual(check.COVERED, {
+            "docs/licensing-checklist.md": (),
+            "docs/licence-compliance-and-remediation.md": (),
+            "docs/licensing/source-distribution.md": ("Distribution examples checked on 2026-12-16", "Browser examples"),
+        })
+        self.assertEqual(check.EXEMPT, ("**Example record.**", "| Nothing beyond the rules above |",
+                                        "**For private reports**"))
         data = json.loads((check.ROOT / check.RULES).read_text(encoding="utf-8"))
         for doc in data["documents"]:
             if doc["prefix"] in ("LC", "LCR", "SD") or "licen" in doc["path"]:
@@ -185,7 +190,10 @@ class CheckTest(unittest.TestCase):
         # LC-12: a rule written in the checklist without an entry in rules.json fails
         def add(text):
             return lambda r: (r / "docs/guide.md").write_text(GUIDE + text)
-        with mock.patch.object(check, "COVERED", ("docs/guide.md",)):
+        with mock.patch.object(check, "COVERED", {"docs/guide.md": ("Other",)}):
+            # an item in a section that only records evidence needs no rule
+            self.assertEqual(self.errors(root_change=add("\n- A record of what was seen.\n")), [])
+        with mock.patch.object(check, "COVERED", {"docs/guide.md": ()}):
             base = self.errors(mutate=lambda d: d["rules"].append(
                 {"id": "G-3", "document": "docs/guide.md", "section": "Other", "quote": "Not a heading at all here",
                  "text": "x.", "applies_when": [], "check": "browser"}), root_change=add("\nNot a heading at all here.\n"))
@@ -202,7 +210,7 @@ class CheckTest(unittest.TestCase):
     def test_retired_licensing_rule_names_successor_or_decision(self):
         # LC-12: a licensing rule cannot leave quietly
         reasoned = lambda d: d["rules"][0].update(check="human", reason=self.REASON)
-        with mock.patch.object(check, "LICENSING", ("docs/guide.md",)), mock.patch.object(check, "COVERED", ()):
+        with mock.patch.object(check, "LICENSING", ("docs/guide.md",)), mock.patch.object(check, "COVERED", {}):
             errors = self.errors(reasoned)  # the sample's G-9 says only "Dropped."
             self.assertTrue(any("retired G-9: a licensing rule's retirement must name" in e for e in errors), errors)
             for reason in ("Replaced by G-2.", "Dropped by the owner: https://github.com/o/r/issues/7",

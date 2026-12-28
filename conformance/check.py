@@ -33,8 +33,13 @@ LICENSING = ("docs/licensing-checklist.md", "docs/licence-compliance-and-remedia
              "docs/licensing/source-distribution.md")
 # Every list item, table row and bold-led paragraph of these documents must hold a rule's quote,
 # so that no rule is written down without an entry here. EXEMPT names the items that are not rules.
-COVERED = ("docs/licensing-checklist.md",)
-EXEMPT = ("**Example record.**", "| Nothing beyond the rules above |")
+# Each maps to the sections that only record evidence or observations, which hold no rules.
+COVERED = {
+    "docs/licensing-checklist.md": (),
+    "docs/licence-compliance-and-remediation.md": (),
+    "docs/licensing/source-distribution.md": ("Distribution examples checked on 2026-12-16", "Browser examples"),
+}
+EXEMPT = ("**Example record.**", "| Nothing beyond the rules above |", "**For private reports**")
 MIN_REASON_WORDS = 6
 DECISION = re.compile(r"https://github\.com/[\w.-]+/[\w.-]+/(?:issues|pull)/[1-9][0-9]*|licensing/decisions\.md#[\w-]+")
 TEST = re.compile(r"^([\w./-]+\.(?:py|cjs|mjs))::(\w+)\.(\w+)$")
@@ -214,10 +219,10 @@ def check(root, data):
         if not successors and not DECISION.search(str(reason)):
             fail(f"retired {rid}: a licensing rule's retirement must name the rule that replaces it or link "
                  "the owner's decision (an issue, pull request or licensing decision)")
-    for path in COVERED:
+    for path, records in COVERED.items():
         if path in documents:
             quotes = [norm(r["quote"]) for r in data["rules"] if r.get("document") == path and isinstance(r.get("quote"), str)]
-            for item in rule_items(documents[path]):
+            for item in rule_items(without_sections(documents[path], records)):
                 if not any(q and q in item for q in quotes) and not any(norm(x) in item for x in EXEMPT):
                     fail(f"{path}: \"{item[:80]}\" has no rule in rules.json. Add one, with its check or reason (LC-12)")
     return errors
@@ -244,6 +249,22 @@ def test_problems(root, rule):
     if not body or not re.search(rf"^\s+def {method}\(", body.group(0), re.M):
         return [f"{rid}: {file} has no test {cls}.{method}"]
     return []
+
+
+def without_sections(text, titles):
+    """The text without the named sections and their subsections."""
+    kept, skip, fence = [], None, False
+    for line in text.split("\n"):
+        if line.lstrip().startswith("```"):
+            fence = not fence
+        match = None if fence else re.match(r"^(#{1,6}) (.+?)\s*$", line)
+        if match and skip is not None and len(match.group(1)) <= skip:
+            skip = None
+        if match and skip is None and match.group(2) in titles:
+            skip = len(match.group(1))
+        if skip is None:
+            kept.append(line)
+    return "\n".join(kept)
 
 
 def rule_items(text):

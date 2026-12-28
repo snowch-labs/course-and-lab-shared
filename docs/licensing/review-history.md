@@ -3246,12 +3246,15 @@ No runtime file, source file, notice or licence changes.
   and that fails when the rule is broken; it names that script (which names the rule)
   and a test that proves it. Any other one gives a reason, of a few words at least:
   the gap and the issue that closes it, or the human step that covers it.
-  `conformance/check.py` fails on a rule with neither, on a list item, table row or
-  bold paragraph of the checklist with no rule, and on a licensing rule moved to
-  another document without its reason. LC-15 to LC-23 give the checklist's other
-  items their own ids. LC-1 to LC-4, LC-9, LC-15 to LC-18 and LC-20 to LC-23 are
-  judgements or checks on a live host, each with its reason (the weekly host check
-  is [#130](https://github.com/snowch-labs/course-and-lab-shared/issues/130)).
+  `conformance/check.py` fails on a rule with neither; on a list item, table row or
+  bold-led paragraph of the three documents with no rule (plain paragraphs are not
+  read: [#135](https://github.com/snowch-labs/course-and-lab-shared/issues/135)); on a
+  licensing rule retired without naming its successor or the owner's decision; and on
+  one moved to another document without its reason. LC-15 to LC-25, LCR-4 to LCR-18
+  and SD-5 to SD-15 register the documents' other items, adding no obligation. Most
+  rules a person checks are judgements, steps of the independent review or the
+  incident procedure, or checks on a live host, each with its reason (the weekly host
+  check is [#130](https://github.com/snowch-labs/course-and-lab-shared/issues/130)).
   LC-5 to LC-8, LC-10, LC-11, LC-13 and LC-19 are enforced by the manual-set check
   for a set built with the shared tool; they stay checked by a person until every
   course uses it ([#123](https://github.com/snowch-labs/course-and-lab-shared/issues/123)).

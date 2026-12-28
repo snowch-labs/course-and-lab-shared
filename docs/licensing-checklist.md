@@ -13,7 +13,10 @@ the script of that check and a test that proves it. Any other rule is checked by
 a person, with a reason: the gap and the issue that closes it, or, where a
 machine cannot check it, such as a judgement on whether a licence is unclear,
 why not and the human step that covers it. `conformance/check.py` fails on a
-rule with neither, and on a rule of this checklist that has no entry.
+rule with neither, and on a list item, table row or bold-led paragraph of these
+three documents that has no entry. It does not read plain paragraphs, so write a
+licensing obligation as a list item or a bold-led paragraph. Obligations already
+written as plain paragraphs are tracked in shared issue 135.
 
 - Inspect names and intended sources first. Exclude secrets, private history,
   generated binaries and unverified CUDA interfaces. Resolve unknown rights
