@@ -346,6 +346,22 @@ class RenderAllKinds(unittest.TestCase):
 
 
 @needs_tools
+class MarkupDetails(unittest.TestCase):
+    """C Foundry's adoption: ascii(7)'s table rules, and search excerpts."""
+
+    @needs_tools
+    def test_tbl_rules_become_classes(self):
+        # mandoc draws tbl's rules between rows and columns with style attributes, which the
+        # reader refuses: they become classes the reader's CSS draws
+        frag, _ = render.mandoc(".TH T 7\n.SH X\n.TS\nl | l.\na\tb\n_\nc\td\n.TE\n")
+        self.assertIn('style="border-bottom-style: solid;"', frag)
+        out = render.classes_for_styles(frag)
+        self.assertIn('<tr class="tr-rule">', out)
+        self.assertIn('<td class="td-rule">', out)
+        self.assertNotIn(" style=", out)
+        self.assertIsNone(render.unsafe_markup(out))
+
+
 class DocstringSources(unittest.TestCase):
     """Where a docstring's text is looked up (review finding 2)."""
 
