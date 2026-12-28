@@ -169,6 +169,37 @@ course is saved offline, and it says nothing about physical hardware.
   preparation and the queued run. A startup error reaches the waiting lesson.
 - **Opening the runner panel does not start the environment.**
 
+### Start while the learner reads
+
+On 2026-12-28 the owner decided that a course may start the environment
+without being asked, so the first Run does not wait, when that gives the
+learner the best experience and breaks no licensing requirement. All of
+these must hold:
+
+- **The learner has seen the introduction.** The [first-start
+  introduction](#first-start-introduction), with its warnings and source
+  links, has been closed in this browser. Before that, nothing starts by
+  itself.
+- **It downloads nothing the learner has not agreed to.** Either the
+  runtime is small and fast (it meets the [exception for a runtime that
+  starts fast on a phone](#exception-a-runtime-that-starts-fast-on-a-phone)
+  or is a few megabytes), or the start reads only files that an earlier
+  start in this browser kept for this runtime version, as the runtime
+  release contract's decision 46 allows without a question. A course
+  checks what the device keeps before such a start, with the runtime's own
+  answer. A first visit to a slow runtime offers a start and does not make one.
+- **The learner's choices stand.** Not when the browser asks to save data.
+  Once in a reading window: after an idle release, Free memory or Stop,
+  the environment waits for the learner.
+- **The page says what it does.** A line near the top of the lesson says
+  what the environment is doing, from the runner's own state, and offers
+  the start while the environment is not running. The line keeps one
+  height in every state, so nothing under it moves.
+
+A start may also warm the tools, for example with a throwaway build,
+before the environment is called ready. Such work is part of the start: it
+counts as no run, sets no run time and never shows lesson code.
+
 ### Proposed prompts for slow-start labs
 
 Use one notice below the course header for two moments when the learner
@@ -185,7 +216,8 @@ stopped and available.
 > **Start now** · **Later**
 
 Use the course's name for the environment. Opening the page alone must
-not boot a guest or download its disk. **Start now** follows the header
+not boot a guest or download its disk, except as [Start while the learner
+reads](#start-while-the-learner-reads) allows. **Start now** follows the header
 Start path, including the existing [first-start introduction](#first-start-introduction).
 Remove the invitation before opening that dialog. **Later** leaves the
 lesson in place and Start available in the header. Retire the invitation
