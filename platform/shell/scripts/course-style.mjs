@@ -12,9 +12,9 @@
 //      its text, light or dark
 //   5. the site's copy of course-parts.css differs from the one here
 // It cannot see whether a page looks right. The pictures in a review do that.
-// The pages of a manual set (the fragments that a folder's index.json lists, and
-// that end with a #licence-notice) are third-party text that the manual reader
-// shows and checks itself; they are not course pages, so this check leaves them out.
+// The pages of a manual set (fragments that a folder's index.json lists inside
+// that folder, ending with a #licence-notice element) keep every rule except the
+// one on unknown classes: their classes are mandoc's, not the course's.
 import {readFileSync, readdirSync} from 'node:fs';
 import {join, posix, relative, sep} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
@@ -190,8 +190,22 @@ export function checkPage(html, known, sheets, page = 'index.html') {
   return errors;
 }
 
-// The fragments of the site's manual sets: in a folder whose index.json lists
-// pages, each file that a page names and that carries the licence notice.
+// The fragments of the site's manual sets. A file counts only if a folder's
+// index.json lists it with a path inside that folder (the reader's own rule, so
+// no ".."), it is a fragment, not a whole document, and it ends with an element
+// whose id is licence-notice. Comments do not count.
+const SET_FILE = /^(?:[\w+-][\w.+-]*\/)*[\w+-][\w.+-]*$/;
+export function isManualFragment(html) {
+  const text = html.replace(/<!--[^]*?-->/g, '');
+  if (/<!doctype\b|<(?:html|head|body)\b/i.test(text)) return false;
+  const tags = [...text.matchAll(/<([a-z][\w-]*)\b((?:"[^"]*"|'[^']*'|[^'">])*)>/gi)];
+  const at = tags.findIndex(([, , attributes]) => /(?:^|\s)id\s*=\s*(?:"licence-notice"|'licence-notice'|licence-notice(?=[\s/>]|$))/i.test(attributes));
+  if (at < 0) return false;
+  const name = tags[at][1].toLowerCase(), close = text.toLowerCase().lastIndexOf(`</${name}>`);
+  if (close < tags[at].index) return false;
+  // After the notice, only closing tags (of what holds it) and white space.
+  return /^(?:\s*<\/[a-z][\w-]*\s*>)*\s*$/i.test(text.slice(close + name.length + 3));
+}
 export function manualPages(files, read) {
   const found = new Set();
   for (const index of files.filter(path => posix.basename(path) === 'index.json')) {
@@ -200,9 +214,9 @@ export function manualPages(files, read) {
     if (!Array.isArray(data?.pages)) continue;
     const folder = posix.dirname(index);
     for (const page of data.pages) {
-      if (typeof page?.file !== 'string') continue;
-      const path = posix.normalize(posix.join(folder, page.file));
-      if (files.includes(path) && path.endsWith('.html') && /\bid\s*=\s*["']?licence-notice\b/.test(read(path))) found.add(path);
+      if (typeof page?.file !== 'string' || !SET_FILE.test(page.file) || !page.file.endsWith('.html')) continue;
+      const path = folder === '.' ? page.file : `${folder}/${page.file}`;
+      if (files.includes(path) && isManualFragment(read(path))) found.add(path);
     }
   }
   return found;
@@ -228,8 +242,11 @@ export function checkSite(site, own) {
     else if (read(path) !== readFileSync(source + name, 'utf8')) errors.push(`${path} is not the shared file`);
   }
   const known = new Set([...sheets].flatMap(path => [...classesOf(read(path))]));
-  const manual = manualPages(files, read);
-  for (const page of files.filter(path => path.endsWith('.html') && !manual.has(path))) errors.push(...checkPage(read(page), known, sheets, page).map(error => `${page}: ${error}`));
+  // A manual set's pages keep every rule but one: their classes are mandoc's or the
+  // documentation tool's, which no style sheet of the course names.
+  const manual = manualPages(files, read), foreign = /^has the class ".*", which no style sheet knows$/;
+  for (const page of files.filter(path => path.endsWith('.html')))
+    errors.push(...checkPage(read(page), known, sheets, page).filter(error => !(manual.has(page) && foreign.test(error))).map(error => `${page}: ${error}`));
   return errors;
 }
 

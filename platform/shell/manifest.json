@@ -47,7 +47,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "122a117761e35b1bb3a8d1d694b69b444abf150618ed41255ee3a3d9e43c2bdf",
+      "sha256": "74d80d8e68bcc13b1ddf7c8aafb56bd83d203edfe8fc11fcc8876a9db464a014",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -176,7 +176,7 @@
     "scripts/course-style.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "75b13f5be9edfaf8b424499afae6b884e0d4ebce163a1283287d9e4cfb77dcac",
+      "sha256": "82e5bdbd9884ffc9dc92b60e18b0b5ce211a0435d5e37f1e403c372f027df047",
       "how": "NEW: checks that a course keeps the shared style."
     },
     "scripts/manifest.mjs": {
@@ -584,7 +584,7 @@
     "tests/course-style.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "a66759f7d93b7c125711449e6c70f4daf812d0c67e70b3b51ced3c803c4ddef2",
+      "sha256": "6b306c9e2f197376524c39a599eb12f9288906656052e47175ae203b4280599f",
       "how": "NEW: tests of the shared style, its demo pages and its check."
     },
     "tests/file-tabs.test.mjs": {
@@ -707,7 +707,7 @@
     "tests/fixtures/manual-set/pages/rules.1.html": {
       "kind": "new",
       "source": null,
-      "sha256": "aedf3cccf091c643f1ba238a4555363550f1d497fc029b3ca0977511527e6a1d",
+      "sha256": "dedea3e61d25fbb35e6de5690d9292e9763761354714b5387260f3989d261719",
       "how": "Test fixture of the manual reader. Written for the shell tests (MIT): tbl's rules between rows and columns, and a licence text in the notice."
     },
     "tests/fixtures/manual-set/pages/scripted.1.html": {

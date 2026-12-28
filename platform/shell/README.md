@@ -119,10 +119,12 @@ colour other than the accent. It also fails for a page with a look of its own, a
 class that no sheet knows, a changed copy of a shared sheet, or an accent that is
 hard to read. It reads pages and sheets, not scripts, so it does not see a class
 or a style that a script sets. It cannot see whether a page looks right. The
-pages of a manual set are not course pages: a fragment that a folder's
-`index.json` lists, and that carries the `#licence-notice`, is left out. The
-manual reader shows such pages and checks them itself. The set's other HTML,
-such as the reader's own page, is still checked.
+pages of a manual set keep every rule but one: their classes are mandoc's or a
+documentation tool's, so a class that no sheet knows is not an error there. A
+page counts as one only if a folder's `index.json` lists it inside that folder
+(the reader's path rule, so no `..`), it is a fragment, not a whole document,
+and it ends with an element whose id is `licence-notice`. Every other page,
+including the reader's own page, is checked in full.
 
 ## Configuration
 
