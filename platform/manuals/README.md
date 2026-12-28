@@ -279,7 +279,7 @@ What the build changes, and what it checks:
   the page lists. That is the file that defines it, or the file that sets its docstring
   (NumPy's `add_newdoc`), or, for a compiled object, the C file its docstring is written
   in (`.c`, `.h`, `.c.src`; adjacent string literals are joined). A line may fill a
-  template line of the file (`"Scalar {} identical to ..." .format(...)` or `%s`). If
+  template line of the file (`"Scalar {} identical to ...".format(...)` or `%s`). If
   the text is in none of them, the build stops and lists every such object. A
   docstring an object inherits from another project (NumPy's `generic.__reduce__` has
   none of its own, so Python shows CPython's "Helper for pickle.") is in none of the
