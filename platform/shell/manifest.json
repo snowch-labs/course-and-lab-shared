@@ -911,7 +911,7 @@
     "tests/manual-reader-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "6675472b96bfaf28fab6c1212289cb875e05d39be627b0ed81f46dae211315bf",
+      "sha256": "d2aa71c20e3650ba7afe8a7c16fc69ef77ebb8132a770ef1069c804a566e92ac",
       "how": "NEW: browser journeys of the manual reader in the Manuals panel and on its own page, offline with course-copy.mjs, at 390 and 1200 px in both themes."
     },
     "tests/manual-reader.test.mjs": {

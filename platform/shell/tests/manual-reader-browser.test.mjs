@@ -93,6 +93,9 @@ async function serve(t) {
     if (!url.pathname.startsWith('/course/')) return response.writeHead(404).end();
     let path = decodeURIComponent(url.pathname.slice('/course/'.length));
     if (path === '' || path.endsWith('/')) path += 'index.html';
+    site.onRequest?.(path);
+    // A response that a test holds until something has happened.
+    if (site.hold?.[path]) { const held = site.hold[path]; delete site.hold[path]; return held.then(() => server.emit('request', request, response)); }
     const body = site.files[path], wait = site.delay?.[path];
     if (body && wait) return setTimeout(() => response.writeHead(200, {'Content-Type': types[path.split('.').pop()] ?? 'text/plain', 'Cache-Control': 'no-cache'}).end(body), wait);
     if (body) return response.writeHead(200, {'Content-Type': types[path.split('.').pop()] ?? 'text/plain', 'Cache-Control': 'no-cache'}).end(body);
@@ -594,7 +597,13 @@ test('a link in lesson text opens the panel at its page and anchor; with a key h
 
 test('when the worker claims the page while the reader loads index.json, the lesson still keeps index.json, and the panel works offline', {skip, timeout: 90_000}, async t => {
   const site = await serve(t), context = await open(t), page = await context.newPage();
-  site.delay = {'manuals/index.json': 3000};
+  // The worker's script comes only once the reader has asked for index.json, and
+  // index.json only once the worker has taken the page: the claim lands during the
+  // fetch. index.json also waits for the course copy's own pass over what the page
+  // has loaded (keepVisited), which would otherwise keep it by another way.
+  let asked, taken;
+  site.hold = {'sw.js': new Promise(resolve => { asked = resolve; }), 'manuals/index.json': new Promise(resolve => { taken = resolve; })};
+  site.onRequest = path => { if (path === 'manuals/index.json') asked(); };
   await page.addInitScript(() => {
     const fetch = globalThis.fetch;
     globalThis.indexLoads = [];
@@ -610,6 +619,9 @@ test('when the worker claims the page while the reader loads index.json, the les
   });
   await page.goto(site.url + '#one');
   await ready(page);
+  await page.waitForFunction(() => navigator.serviceWorker.controller, null, {timeout: 20_000});
+  await page.evaluate(() => globalThis.copy.updated);
+  taken();
   await page.waitForFunction(() => globalThis.indexLoads[0]?.after !== undefined, null, {timeout: 20_000});
   assert.deepEqual(await page.evaluate(() => globalThis.indexLoads[0]), {before: false, after: true}, 'the worker took the page during the reader\'s fetch');
   const kept = () => page.evaluate(async () => {
