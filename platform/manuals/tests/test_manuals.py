@@ -450,6 +450,13 @@ class CheckFailures(unittest.TestCase):
         out = self.reconverted(lambda o, m: os.remove(os.path.join(o, "checksums.json")))
         self.assertIn("checksums.json is missing", out)
 
+    def test_course_inputs_required(self):
+        # review finding 15: without the course's inputs, check.py fails rather than skipping
+        for name in ("pages.json", "packages.lock"):
+            with self.subTest(name=name):
+                out = self.broken(lambda o, m: os.remove(os.path.join(m, name)))
+                self.assertIn(f"no {name} in ", out)
+
     def test_reordered_man_text(self):
         # review finding 4: the same characters in another order are not the same text
         out = self.reconverted(lambda o, m: self.edit(os.path.join(o, "pages", "demo.1.html"), "Written", "nettirW"))

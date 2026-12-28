@@ -88,6 +88,13 @@ def check(root, course=None, reconvert=False, guest=True):
 
     meta = json.load(open(os.path.join(root, "index.json")))
     pages = meta["pages"]
+    # The checks of attribution, inline licences, left-out pages and pins need the course's
+    # inputs: without them, a set with documents or Git pages fails rather than passing unchecked.
+    if any(p.get("kind") == "document" or p.get("repository") for p in pages):
+        if not os.path.exists(cfg_path):
+            err(f"no pages.json in {course}: the set's documents and Git pages cannot be checked without it (--course)")
+        if not os.path.exists(os.path.join(course, "packages.lock")):
+            err(f"no packages.lock in {course}: the set's Git pages cannot be checked against their pins (--course)")
     ids = [p["id"] for p in pages]
     if len(set(ids)) != len(ids):
         err("index.json: page ids repeat")
