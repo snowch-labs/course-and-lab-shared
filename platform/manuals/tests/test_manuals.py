@@ -392,6 +392,9 @@ class DocstringSources(unittest.TestCase):
         self.assertFalse(py.has("Scalar attribute differs from the corresponding array attribute."))
         # a template line with almost no text of its own matches nothing
         self.assertFalse(py.has("any text at all"))
+        # nor does one whose placeholder would fill most of the line
+        loose = render.DocstringSource('X = "Return {}."\n', "_docs.py")
+        self.assertFalse(loose.has("Return a greeting assembled from text that lives somewhere else entirely."))
 
 
 class CheckFailures(unittest.TestCase):
@@ -1072,6 +1075,26 @@ class SphinxDocument(unittest.TestCase):
         open(path, "w", encoding="utf-8").write(h)
         self.assertIn("pydoc-start: the notice does not link the Sphinx configuration (conf.py) the page was built with",
                       check.check(o, self.m)[0])
+
+    def test_docstring_partly_from_an_unlisted_file(self):
+        # re-review R1: a docstring whose first line is in a listed file, and the rest only in a
+        # file the page does not list, must stop the build
+        def edit(git):
+            pkg = os.path.join(git, "pydoc", "fixpkg")
+            with open(os.path.join(pkg, "__init__.py"), "a") as f:
+                f.write("\n\ndef compiled_like():\n    pass\n\n\nfrom fixpkg import _docs  # noqa: E402,F401\n")
+            with open(os.path.join(pkg, "_docs.py"), "w") as f:
+                f.write('import fixpkg\n\nfixpkg.compiled_like.__doc__ = ("Return a greeting for *name*, repeated *times* times."\n'
+                        '    "\\n\\nA WHOLE PARAGRAPH OF TEXT THAT IS ONLY IN THE UNDECLARED FILE _docs.py."\n'
+                        '    "\\nAND A SECOND LINE OF IT, ALSO ONLY IN _docs.py.")\n')
+            with open(os.path.join(git, "pydoc", "docs", "source", "api.rst"), "a") as f:
+                f.write("\n.. autofunction:: fixpkg.compiled_like\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            render.SPHINX_RUNS.clear()
+            out = render_fails(tmp, SPHINX_PAGES, edit=edit)
+        self.assertIn("pydoc-api: the docstring of function fixpkg.compiled_like is in part in no file the page lists", out)
+        self.assertIn("the first line not found: 'A WHOLE PARAGRAPH OF TEXT THAT IS ONLY IN THE UNDECLARED FILE _docs.py.'",
+                      out)
 
     def test_docstring_from_a_template(self):
         # NumPy writes some docstrings from a template ("Scalar {} identical to ...".format(...)):

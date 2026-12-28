@@ -1631,11 +1631,16 @@ class DocstringSource:
             pieces.update(a or b for a, b in re.findall(r'"([^"]*)"|\'([^\']*)\'', line))
             for t in pieces:
                 parts = self.PLACEHOLDER.split(t.strip())
-                if len(parts) > 1 and len("".join(parts)) >= 8:
-                    self.templates.append(re.compile(".+?".join(re.escape(x) for x in parts)))
+                fixed = len("".join(parts))
+                if len(parts) > 1 and fixed >= 8:
+                    self.templates.append((re.compile(".{1,40}?".join(re.escape(x) for x in parts)), fixed))
 
     def has(self, line):
-        return line in self.text or any(t.fullmatch(line) for t in self.templates)
+        if line in self.text:
+            return True
+        # A template line must give most of the line itself: its fixed text at least half of
+        # the line, each placeholder filling at most 40 characters.
+        return any(t.fullmatch(line) and fixed * 2 >= len(line) for t, fixed in self.templates)
 
 
 def docstring_files(p, res, doc, declared):
@@ -1669,15 +1674,18 @@ def docstring_files(p, res, doc, declared):
         if not lines:
             continue
         defining = repo_path_for(res, o["file"]) if o.get("file") else None
-        if any(found(f, l) for f in candidates for l in lines):
+        # Every line must be in some listed file (lines may come from different files).
+        missing = [l for l in lines if not any(found(f, l) for f in candidates)]
+        if not missing:
             continue
-        if defining and any(found(defining, l) for l in lines):
+        if defining and not [l for l in missing if not found(defining, l)]:
             problems.append(f"the docstring of {o['what']} {name} is in {defining}: add it to sphinx.autodoc_files")
             continue
-        problems.append(f"the docstring of {o['what']} {name} is in none of the files the page lists"
+        where = "none of the files the page lists" if len(missing) == len(lines) else "part in no file the page lists"
+        problems.append(f"the docstring of {o['what']} {name} is in {where}"
                         + (f" (it is defined in {defining}, but its text is not there)" if defining else "")
                         + ": add the file that sets it (for NumPy, often _add_newdocs.py) to sphinx.autodoc_files"
-                        + f"; its first line: {lines[0][:100]!r}")
+                        + f"; the first line not found: {missing[0][:100]!r}")
     if problems:
         die(f"{p['id']}: " + f"\n{p['id']}: ".join(problems[:40])
             + (f"\n... and {len(problems) - 40} more" if len(problems) > 40 else ""))
