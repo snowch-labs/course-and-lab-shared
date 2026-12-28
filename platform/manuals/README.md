@@ -186,7 +186,9 @@ them). Asciidoctor runs without the project's extensions, so diagrams, formulas
 and citations show as their source text, and the page's rendering notes say so.
 A cross-reference to a part of the work that is not in the set becomes plain text.
 A `document` from a Debian source package has `source`, `binary` and `path` in
-place of `repository` and `path`, and `"format": "rst"`.
+place of `repository` and `path`, and `"format": "rst"`. docutils converts it with file
+insertion and raw content turned off (`.. include::` and `.. raw::` stop the build), and
+any message docutils reports stops the build too, so none goes into the page.
 
 ### Sphinx
 

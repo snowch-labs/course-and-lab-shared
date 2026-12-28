@@ -358,9 +358,8 @@ def reconvert_text(root, pages, texts, cfg):
                 continue
             import io
             rst = open(os.path.join(root, p["source_files"][0]), encoding="utf-8").read()
-            parts = publish_parts(rst, writer_name="html5", settings_overrides={
-                "report_level": 5, "halt_level": 5, "embed_stylesheet": False, "syntax_highlight": "none",
-                "warning_stream": io.StringIO(), "initial_header_level": 2, "doctitle_xform": True})
+            parts = publish_parts(rst, writer_name="html5", settings_overrides=render.DOCUTILS_SETTINGS | {
+                "report_level": 5, "warning_stream": io.StringIO()})
             if text_of(parts["html_title"] + parts["body"]) != text_of(frag):
                 errors.append(f"{p['id']}: the page's text is not what docutils makes of {p['source_files'][0]}")
         elif kind == "document" and next((c for c in cfg.get("pages", []) if c.get("id") == p["id"]),

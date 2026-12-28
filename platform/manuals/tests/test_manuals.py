@@ -551,6 +551,20 @@ class RenderStops(unittest.TestCase):
     def page(self, p, pid):
         return next(x for x in p["pages"] if x.get("id") == pid)
 
+    def test_docutils_reads_no_files_and_reports_nothing(self):
+        # review finding 11: no file insertion, no raw content, and a system message stops the build
+        for rst, what in ((".. include:: /etc/hostname\n", '"include" directive disabled'),
+                          ('.. raw:: html\n   :url: https://example.org/\n', '"raw" directive disabled'),
+                          ("A `broken link_\n", "docutils reported a problem")):
+            def edit(git, rst=rst):
+                path = os.path.join(os.path.dirname(git), "src", "demo-docs", "doc", "settings.rst")
+                with open(path, "a") as f:
+                    f.write("\n" + rst)
+            with self.subTest(rst=rst), tempfile.TemporaryDirectory() as tmp:
+                out = render_fails(tmp, PAGES, edit=edit)
+                self.assertIn("settings: docutils reported a problem, which would go into the page", out)
+                self.assertIn(what, out)
+
     def test_gfdl_refused(self):
         # review finding 9: the GFDL is refused unless a page records an approval
         def gfdl(p):

@@ -1048,6 +1048,11 @@ def render_man(p, targets):
     return entry, frag
 
 
+DOCUTILS_SETTINGS = {"halt_level": 5, "embed_stylesheet": False, "syntax_highlight": "none",
+                     "initial_header_level": 2, "doctitle_xform": True,
+                     "file_insertion_enabled": False, "raw_enabled": False}
+
+
 def render_rst_debian(k, targets):
     """A reStructuredText document from a Debian source package (Network Lab's kernel document)."""
     src = k["source"]
@@ -1059,10 +1064,15 @@ def render_rst_debian(k, targets):
     from docutils.core import publish_parts
     import io
     warn = io.StringIO()
-    parts = publish_parts(rst, writer_name="html5", settings_overrides={
-        "report_level": 2, "halt_level": 5, "embed_stylesheet": False, "syntax_highlight": "none",
-        "warning_stream": warn, "initial_header_level": 2, "doctitle_xform": True})
+    # No file insertion (.. include:: would read any path) and no raw content (raw :url: would
+    # fetch over the network). A system message would go into the page as text, so any one
+    # stops the build.
+    parts = publish_parts(rst, writer_name="html5", settings_overrides=DOCUTILS_SETTINGS | {
+        "report_level": 2, "warning_stream": warn})
     frag = parts["html_title"] + parts["body"]
+    if warn.getvalue().strip() or "system-message" in frag:
+        die(f"{k['id']}: docutils reported a problem, which would go into the page: "
+            f"{(warn.getvalue().strip() or 'a system message in the body')[:400]}")
     raw_text = text_of(frag)
     # Section ids from docutils move to the heading (same scheme as the manual pages).
     old_ids = re.findall(r'<section id="([^"]+)">\s*<h(\d)>(.*?)</h\2>', frag, re.S)
