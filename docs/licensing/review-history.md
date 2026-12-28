@@ -3178,6 +3178,18 @@ No runtime file, source file, notice or licence changes.
   formulas and citations show as their source text, and each page's notes say so.
   The text check compares the converter's output with the page after ids and links
   are added; it trusts the converter. This is technical evidence, not a legal opinion.
+- **Independent review:** a review of the tool (same day) found 15 gaps. Each is fixed
+  in its own commit, with a test that shows it. The fixes: no intersphinx and no
+  network while rendering. Every docstring and every piece of configuration text is
+  committed with its page. Left-out pages are matched under any name. Page text is
+  compared exactly in every build, and every committed file is checked against a
+  digest. A man page's notice must name copyright holders, with its header kept
+  verbatim. A GFDL page needs a recorded approval, since the tool does not keep the
+  GFDL's invariant-section and cover-text rules. PSF-2.0 pages carry their licence and
+  copyright line. Markup is read with an HTML parser, docutils reads no files,
+  symbolic links cannot leave a repository, paths and URLs are validated, and the
+  image is pinned by digest. Network Lab's set still rebuilds byte for byte. No rule
+  in `conformance/rules.json` changed.
 - **Pages:** the checklist's new paragraph changes the published guide
   `licensing-checklist.html`; `pages/SITE.sha256` changes for that file only (checked by
   building the site and comparing every other digest).
