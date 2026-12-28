@@ -157,13 +157,18 @@ def approved_extension(url, path, digest):
                  and e["path"] == path and e["sha256"] == digest), None)
 
 
-# What a drawn diagram's SVG may hold (draw.js keeps only these; check.py checks them).
-SVG_ELEMENTS = {"svg", "g", "line", "rect", "path", "polyline", "polygon", "circle", "ellipse", "text", "tspan"}
-SVG_ATTRIBUTES = {"xmlns", "width", "height", "viewBox", "x", "y", "x1", "y1", "x2", "y2", "dx", "dy", "cx", "cy", "r",
-                  "rx", "ry", "d", "points", "transform", "fill", "fill-opacity", "stroke", "stroke-width",
-                  "stroke-opacity", "stroke-linecap", "stroke-linejoin", "stroke-dasharray", "opacity", "font-family",
-                  "font-size", "font-weight", "font-style", "text-anchor", "dominant-baseline", "text-decoration",
-                  "baseline-shift", "xml:space"}
+# What a drawn diagram's SVG may hold: draw.js keeps only these elements and attributes, each
+# value of its kind, and check.py checks every drawn diagram against the same file.
+SVG_RULES = json.load(open(os.path.join(TOOL, "svg-rules.json")))
+SVG_ELEMENTS = set(SVG_RULES["elements"])
+SVG_ATTRIBUTES = set(SVG_RULES["attributes"])
+
+
+def svg_value_ok(attribute, value):
+    """Whether a drawn diagram's attribute may have this value (svg-rules.json)."""
+    kind = SVG_RULES["attributes"].get(attribute)
+    return (kind is not None and not re.search(SVG_RULES["refused_anywhere"], value, re.I)
+            and re.fullmatch(SVG_RULES["kinds"][kind], value) is not None)
 
 
 def init(manuals, out, cfg=None, lock_text=None):

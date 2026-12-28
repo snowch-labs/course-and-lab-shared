@@ -228,7 +228,8 @@ unpacked into (or Node's built-in modules), so nothing unpinned runs, such as th
 
 Nothing of a tool is in the set. `draw.js` parses the tool's SVG and writes it again
 with only drawing elements (`svg`, `g`, `line`, `rect`, `path`, `polyline`, `polygon`,
-`circle`, `ellipse`, `text`, `tspan`) and presentation attributes. A `style` attribute
+`circle`, `ellipse`, `text`, `tspan`) and presentation attributes, each value of the
+kind `svg-rules.json` gives it, the rules `check.py` checks the set against too. A `style` attribute
 (bit-field writes one for a field's fill) becomes the same attributes, and anything else
 stops the build: a style sheet, script, link, comment, `title`, `desc` or class name of
 the tool's never reaches the page. The diagram's title becomes its caption, "Figure N.",
@@ -538,10 +539,13 @@ headings `[[label, id]]`, options and terms (and a `source` page's functions)
   pages marked as in the guest match the guest's package versions.
 - Every drawn diagram is from a tool the page's entry and `draw` name, as many as the
   entry says, and each tool is listed with its version and licence in `LICENCES.md` and
-  `NOTICE.md`. A diagram holds only the drawing elements and attributes above, no
-  comment, and no text but numbers and text found in the page's committed source files;
-  no word that names a tool, its makers or a licence. `pages/` holds only the pages, so
-  no tool's style sheet, font or script ships.
+  `NOTICE.md`. A diagram holds only the drawing elements and attributes above, each
+  value of its kind in `svg-rules.json` (numbers, colours, path data and so on; no
+  `url(` or `javascript` anywhere), no comment, processing instruction or CDATA
+  section, and no text but numbers and text found in the page's committed source
+  files; no word that names a tool, its makers or a licence, in its text or its
+  attributes, even where the page's source names the tool. `pages/` holds only the
+  pages, so no tool's style sheet, font or script ships.
 
 `render.py` stops the build when the licence evidence is not found (LC-4), when
 a licence is not known (LC-9), or when adding ids and links changes the visible
@@ -573,6 +577,7 @@ scrap, and that nothing else in `search.json` differs.
 | `adoc.rb` | Runs Asciidoctor for `render.py` and lists the files a chapter includes |
 | `draw.js` | Draws one diagram with a pinned tool, as static SVG with only drawing in it |
 | `bib.rb` | Reads a BibTeX file and writes a page's citations and its list of works cited |
+| `svg-rules.json` | What a drawn diagram may hold: its elements, attributes and each attribute's kind of value, for `draw.js` and `check.py` |
 | `sphinx_build.py` | Runs Sphinx for `render.py`, in the build's environment: titles for references outside the set, and the files each page was made from |
 | `licence-texts/` | Licence texts the tool ships: CC BY 4.0 and CC BY-SA 4.0 |
 | `tests/` | Unit tests with small fixtures, and the Network Lab rebuild |

@@ -1410,6 +1410,42 @@ class Diagrams(unittest.TestCase):
         out = self.broken(lambda o, m: self.edit_page(o, '<rect ', '<rect onclick="x" '))
         self.assertIn("has a onclick attribute", out)
 
+    def test_check_holds_without_draw_js(self):
+        # What draw.js never writes, check.py still refuses in a set: a CDATA section, a value
+        # that is not of its attribute's kind (svg-rules.json), and a tool's name in an attribute
+        # on a page whose source names the tool ([wavedrom], [bytefield]).
+        out = self.broken(lambda o, m: self.edit_page(
+            o, ">funct3</tspan></text>", '>funct3</tspan></text><![CDATA[function tool(){return "EPL"}]]>'))
+        self.assertIn("has a CDATA section, which a drawn diagram may not hold", out)
+        for attr, why in (('fill="url(https://example.org/x)"', "fill='url(https://example.org/x)'"),
+                          ('fill="javascript:alert(1)"', "fill='javascript:alert(1)'"),
+                          ('transform="translate(1) url(x)"', "transform='translate(1) url(x)'"),
+                          ('d="M0 0 /* EPL code here */"', "d='M0 0 /* EPL code here */'"),
+                          ('font-family="function(){return 1}"', "font-family='function(){return 1}'"),
+                          ('width="1e3e3"', "width='1e3e3'"),
+                          ('stroke="#12"', "stroke='#12'")):
+            out = self.broken(lambda o, m, attr=attr: self.edit_page(o, "<rect ", f"<rect {attr} "))
+            self.assertIn(f"has {why}, a value svg-rules.json does not allow", out)
+        self.assertIn("[wavedrom", open(os.path.join(FIX, "git", "book", "src", "images", "add.edn")).read())
+        self.assertIn("[bytefield", open(os.path.join(FIX, "git", "book", "src", "registers.adoc")).read())
+        for name in ("WaveDrom", "bytefield"):
+            out = self.broken(lambda o, m, name=name: self.edit_page(o, "<rect ", f'<rect font-family="{name}" '))
+            self.assertIn(f"has {name!r}, which names a tool or a licence", out)
+
+    def test_value_rules(self):
+        ok = render.svg_value_ok
+        for attr, value in (("width", "1480"), ("dy", "0.5ex"), ("x", "1 2.5,3"), ("viewBox", "0 0 840 76"),
+                            ("transform", "translate(0.5,0.5)"), ("fill", "#a3c4ff"), ("fill", "none"),
+                            ("stroke", "rgb(0, 10%, 2)"), ("d", "M 0 0 L 10 -2.5e1 z"), ("font-family", "M+ 1p Fallback"),
+                            ("font-family", "Courier New, monospace"), ("font-weight", "700"),
+                            ("xmlns", "http://www.w3.org/2000/svg")):
+            self.assertTrue(ok(attr, value), (attr, value))
+        for attr, value in (("width", "10 20"), ("x", "1;2"), ("fill", "url(#a)"), ("fill", "u r l"), ("onload", "x"),
+                            ("stroke", "javascript"), ("transform", "translate(1)scale(x)"), ("d", "M0 0 <"),
+                            ("font-family", ""), ("font-family", "a{b}"), ("xmlns", "http://example.org/"),
+                            ("text-anchor", "expression")):
+            self.assertFalse(ok(attr, value), (attr, value))
+
     def test_undeclared_or_unlisted_tool(self):
         def drop(o, m):
             p = os.path.join(o, "index.json")

@@ -33,17 +33,15 @@ Module._resolveFilename = function (request, ...rest) {
 };
 const need = name => require(path.join(pinned, name));
 
-const ELEMENTS = new Set(['svg', 'g', 'line', 'rect', 'path', 'polyline', 'polygon', 'circle', 'ellipse', 'text', 'tspan']);
-const ATTRIBUTES = new Set(['width', 'height', 'viewBox', 'x', 'y', 'x1', 'y1', 'x2', 'y2', 'dx', 'dy', 'cx', 'cy', 'r', 'rx', 'ry',
-  'd', 'points', 'transform', 'fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-linecap',
-  'stroke-linejoin', 'stroke-dasharray', 'opacity', 'font-family', 'font-size', 'font-weight', 'font-style',
-  'text-anchor', 'dominant-baseline', 'text-decoration', 'baseline-shift', 'xml:space']);
-// What a presentation attribute's value may be: numbers, lengths, colours, names, lists.
-const VALUE = /^[#0-9A-Za-z.%+\- ,()]*$/;
-// Not drawing: namespace declarations (the SVG is in HTML), the tools' class names, bit-field's
-// record of which field a box is, and font-width, which is not an SVG attribute (a bytefield
-// diagram of the RISC-V debug specification sets it; browsers ignore it).
-const dropped = new Set(['xmlns', 'xmlns:xlink', 'xmlns:svg', 'version', 'class', 'field', 'font-width']);
+// The elements and attributes kept, and what each attribute's value may be: svg-rules.json,
+// which check.py checks a set's diagrams against too.
+const rules = JSON.parse(fs.readFileSync(path.join(__dirname, 'svg-rules.json'), 'utf8'));
+const ELEMENTS = new Set(rules.elements);
+const ATTRIBUTES = new Set(Object.keys(rules.attributes));
+const KINDS = Object.fromEntries(Object.entries(rules.kinds).map(([k, p]) => [k, new RegExp(`^(?:${p})$`)]));
+const REFUSED = new RegExp(rules.refused_anywhere, 'i');
+// The tool's own xmlns goes too: it is written again on the svg element.
+const dropped = new Set([...rules.dropped, 'xmlns']);
 
 function clean(node) {
   if (typeof node === 'string') return node;
@@ -57,7 +55,7 @@ function clean(node) {
       for (const decl of String(value).split(';').map(s => s.trim()).filter(Boolean)) {
         const [prop, ...v] = decl.split(':');
         const p = prop.trim(), val = v.join(':').trim();
-        if (!ATTRIBUTES.has(p) || p === 'transform') throw new Error(`the diagram has a style property ${p}, which the tool does not keep`);
+        if (!ATTRIBUTES.has(p) || p === 'transform' || p === 'xmlns') throw new Error(`the diagram has a style property ${p}, which the tool does not keep`);
         out[p] = val;
       }
     } else if (dropped.has(key)) {
@@ -69,9 +67,8 @@ function clean(node) {
     }
   }
   for (const [key, value] of Object.entries(out)) {
-    if (key !== 'd' && key !== 'points' && key !== 'font-family' && !VALUE.test(value))
+    if (REFUSED.test(value) || !KINDS[rules.attributes[key]].test(value))
       throw new Error(`the diagram has ${key}="${value}", which the tool does not keep`);
-    if (/url\s*\(|expression|javascript/i.test(value)) throw new Error(`the diagram has ${key}="${value}"`);
   }
   if (name === 'svg') out.xmlns = 'http://www.w3.org/2000/svg';
   return [name, out, ...rest.map(clean)];
