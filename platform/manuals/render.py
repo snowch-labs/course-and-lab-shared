@@ -904,9 +904,26 @@ def left_out_hits(name, keys):
     return None
 
 
+def man_copyright_rules(p):
+    """LC-5 for a man page: its notice names the copyright holders or authors. At least one of
+    copyright.header (the page's own header, verbatim), copyright.sections (its AUTHORS or
+    COPYRIGHT sections) or copyright.debian_stanza (its Debian copyright stanza). A licence
+    whose text is in each page's header (the Linux man-pages licences, a header_marker or
+    per_page header licence) needs the header."""
+    cp = p.get("copyright") or {}
+    if not (cp.get("header") or cp.get("sections") or cp.get("debian_stanza")):
+        die(f"{p['id']}: the notice must name the copyright holders or authors: set copyright.header, "
+            "copyright.sections or copyright.debian_stanza")
+    entry = licence_entry(p)
+    if (p["licence"]["spdx"].startswith("Linux-man-pages") or entry.get("header_marker")
+            or entry.get("per_page") == "header") and not cp.get("header"):
+        die(f"{p['id']}: {p['licence']['spdx']} is stated in the page's header: set copyright.header")
+
+
 def render_man(p, targets):
     roff = p["_text"]
     check_evidence(p, roff)
+    man_copyright_rules(p)
     src, ver = p["source"], src_ver(p["source"])
     bver, bsha = LOCK[("bin", p["binary"])]
     # Corresponding source: the roff exactly as installed by the .deb (decompressed), and the

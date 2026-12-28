@@ -147,6 +147,18 @@ def check(root, course=None, reconvert=False):
             continue
         n = m.group(1)
         texts[p["id"]] = (kind, h[:m.start()])
+        if kind == "man":
+            cp = conf_pages.get(p["id"], {}).get("copyright") or {}
+            if not (cp.get("header") or cp.get("sections") or cp.get("debian_stanza")):
+                err(f"{p['id']}: pages.json names no copyright holders or authors (copyright.header, "
+                    "sections or debian_stanza)")
+            if cp.get("header"):
+                hm = re.search(r'<pre class="notice-header">(.*?)</pre>', n, re.S)
+                roff = open(os.path.join(root, p["source_files"][0]), encoding="utf-8").read()
+                if not hm:
+                    err(f"{p['id']}: no copy of the page's header in its notice")
+                elif html.unescape(hm.group(1)) != render_rules().leading_comments(roff):
+                    err(f"{p['id']}: the header in the notice is not the committed page's header, verbatim")
         if p.get("text_sha256") or conf_pages.get(p["id"], {}).get("converter") == "sphinx":
             body = re.sub(r'^<article[^>]*>\n', "", h[:m.start()])
             if hashlib.sha256(text_of(body).encode()).hexdigest() != p.get("text_sha256"):

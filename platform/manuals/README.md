@@ -134,6 +134,12 @@ Every page has `copyright`, which says what the notice block shows:
 | `sections` | `man` | Links to the page's own sections, such as `AUTHORS` and `COPYRIGHT` |
 | `inline_licence` | any | The page's licence file, verbatim (for MIT and BSD, whose notice must go with every copy) |
 
+A `man` page needs at least one of `header`, `sections` and `debian_stanza`, so that its
+notice names the copyright holders or authors (LC-5). A page whose licence is stated in
+its own header (the Linux man-pages licences, and any licence with `header_marker` or
+`per_page: header`) needs `header`. `check.py` compares the header in the notice with
+the committed page's, verbatim.
+
 `man` page (as in Network Lab):
 
 ```json

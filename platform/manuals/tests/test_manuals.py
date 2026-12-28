@@ -428,6 +428,11 @@ class CheckFailures(unittest.TestCase):
         change(o, m)
         return "\n".join(check.check(o, m, reconvert=True)[0])
 
+    def test_header_not_verbatim(self):
+        out = self.broken(lambda o, m: self.edit(os.path.join(o, "pages", "other.7.html"), "FIXTURE_ONE_PARA",
+                                                 "FIXTURE_ONE_PARAGRAPH"))
+        self.assertIn("other.7: the header in the notice is not the committed page's header, verbatim", out)
+
     def test_reordered_man_text(self):
         # review finding 4: the same characters in another order are not the same text
         out = self.reconverted(lambda o, m: self.edit(os.path.join(o, "pages", "demo.1.html"), "Written", "nettirW"))
@@ -537,6 +542,19 @@ class RenderStops(unittest.TestCase):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
                 out = render_fails(tmp, self.pages(lambda p: p["left_out"].append({"name": name, "reason": "x"})))
                 self.assertIn(f"{name} is both in the set", out)
+
+    def test_man_page_without_copyright(self):
+        # review finding 5: a man page's notice must name its copyright holders or authors
+        out = render_fails(self.tmp, self.pages(
+            lambda p: next(x for x in p["pages"] if x.get("name") == "other").update(copyright={})))
+        self.assertIn("other.7: the notice must name the copyright holders or authors", out)
+
+    def test_header_licence_needs_header(self):
+        def change(p):
+            page = next(x for x in p["pages"] if x.get("name") == "other")
+            page["copyright"] = {"debian_stanza": "*"}
+        out = render_fails(self.tmp, self.pages(change))
+        self.assertIn("is stated in the page's header: set copyright.header", out)
 
     def test_left_out_without_reason(self):
         out = render_fails(self.tmp, self.pages(lambda p: p["left_out"].append({"name": "x", "reason": " "})))
