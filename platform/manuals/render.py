@@ -1219,6 +1219,22 @@ def sphinx_cfg(build):
     return c
 
 
+# Packages a build may never install, whatever pages.json says, when it installs the package
+# named: their documentation is under another licence or describes another project. NVIDIA's
+# numba-cuda replaces Numba's built-in CUDA target and its docstrings.
+ALWAYS_FORBIDDEN = {"numba": ["numba-cuda"]}
+
+
+def must_not_install(build):
+    c = sphinx_cfg(build)
+    out = list(c.get("must_not_install", []))
+    names = {pip_name(n) for n in c["packages"]}
+    for pkg, forbidden in ALWAYS_FORBIDDEN.items():
+        if pkg in names:
+            out += [f for f in forbidden if pip_name(f) not in map(pip_name, out)]
+    return out
+
+
 def sphinx_repo(build):
     return sphinx_cfg(build).get("repository", build)
 
@@ -1301,7 +1317,7 @@ def sphinx_run(build):
     args = {"srcdir": src, "outdir": os.path.join(work, "html"), "doctreedir": os.path.join(work, "doctrees"),
             "docs": [sphinx_docname(build, p) for p in pages], "overrides": overrides,
             "python_path": [os.path.join(root, d) for d in c.get("python_path", [])],
-            "must_not_install": c.get("must_not_install", []),
+            "must_not_install": must_not_install(build),
             "titles_from": os.path.join(root, c["docs_dir"])}
     env = dict(os.environ, MANUALS_REPOSITORY=root, MANUALS_UPSTREAM_CONF=upstream_conf,
                MANUALS_DOCS_DIR=os.path.join(root, c["docs_dir"]), PYTHONHASHSEED="0", LC_ALL="C.UTF-8",
@@ -2011,7 +2027,7 @@ def pip_requirements(build):
         die(f"sphinx build {build}: no pip lines in packages.lock: run UPDATE_LOCK=1")
     if build == "_uv":
         return out
-    for name in sphinx_cfg(build).get("must_not_install", []):
+    for name in must_not_install(build):
         if any(o.startswith(pip_name(name) + "==") for o in out):
             die(f"sphinx build {build}: packages.lock pins {name}, which must_not_install forbids")
     return out
@@ -2032,7 +2048,7 @@ def update_lock_pip():
             if not m:
                 die(f"cannot read the name and version of {f}")
             name = pip_name(m.group(1))
-            if name in map(pip_name, sphinx_cfg(build).get("must_not_install", [])):
+            if name in map(pip_name, must_not_install(build)):
                 die(f"sphinx build {build}: {name} would be installed, and must_not_install forbids it")
             lines.append(f"pip {build}/{name} {m.group(2)} {sha256(os.path.join(d, f))}")
     write_lock(lines)

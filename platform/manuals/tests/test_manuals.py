@@ -818,6 +818,24 @@ class SphinxDocument(unittest.TestCase):
         for f in greet["source_files"]:
             self.assertTrue(os.path.isfile(os.path.join(self.o, f)), f)
 
+    def test_numba_cuda_forbidden_by_default(self):
+        # review finding 8: a build that installs numba never installs numba-cuda, even when
+        # pages.json does not say so
+        def change(p):
+            b = p["sphinx_builds"]["pydoc"]
+            del b["must_not_install"]
+            b["packages"]["numba"] = "0.61.2"
+        pages = sphinx_variant(change)
+        with tempfile.TemporaryDirectory() as tmp:
+            m, o = make_inputs(tmp, pages)
+            with open(os.path.join(m, "packages.lock"), "a") as f:
+                f.write("pip pydoc/numba-cuda 0.15.0 " + "8" * 64 + "\n")
+            render.init(m, o)
+            self.assertEqual(render.must_not_install("pydoc"), ["numba-cuda"])
+            with contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
+                render.pip_requirements("pydoc")
+            self.assertIn("packages.lock pins numba-cuda, which must_not_install forbids", err.getvalue())
+
     def test_conf_text_ships_with_its_source(self):
         def edit(git):
             with open(os.path.join(git, "pydoc", "docs", "source", "conf.py"), "a") as f:
