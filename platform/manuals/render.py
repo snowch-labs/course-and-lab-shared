@@ -766,7 +766,7 @@ def inline_licence(page, e):
     return ["<p>The licence, reproduced verbatim:</p>", f'<pre class="notice-licence">{e(text.rstrip())}</pre>']
 
 
-def git_notice(page, kind_words, header, extra_changes, used, what_added, tool=None):
+def git_notice(page, kind_words, header, extra_changes, used, what_added, tool=None, course_sources=()):
     """The notice for a page from a Git repository: a document or a source file."""
     lic = page["licence"]
     e = html.escape
@@ -801,6 +801,9 @@ def git_notice(page, kind_words, header, extra_changes, used, what_added, tool=N
     url, shown = git_online(repo, page["path"])
     parts.append("<p>Source of this page, unmodified: " + "; ".join(links) + f" (from {e(git_url(repo))} at commit "
                  f'<code>{commit}</code>). Online: <a href="{url}">{e(shown)}</a>.</p>')
+    if course_sources:
+        parts.append("<p>The course's own file used to build it: " + "; ".join(
+            f'<a class="source" href="../source/{e(f)}">{e(f.split("/", 1)[1])}</a>' for f in course_sources) + ".</p>")
     mod = f"Converted from the original {kind_words} to HTML{' with ' + tool if tool else ''} on {DATE}: {what_added} added; text unchanged."
     if page.get("taken"):
         mod += f" Taken: {page['taken'].rstrip('.')}."
@@ -1463,6 +1466,24 @@ def docstring_files(p, res, doc, declared):
             + ": add the file that sets it (for NumPy, often _add_newdocs.py) to sphinx.autodoc_files")
 
 
+def sphinx_runs_upstream_conf(build):
+    """Whether the project's conf.py runs: always without a course conf_file, and when the
+    course's conf.py reads it (MANUALS_UPSTREAM_CONF)."""
+    c = sphinx_cfg(build)
+    if not c.get("conf_file"):
+        return True
+    return "MANUALS_UPSTREAM_CONF" in open(os.path.join(M, c["conf_file"]), encoding="utf-8").read()
+
+
+def copy_course_source(path):
+    """A file of the course's own (its Sphinx conf.py), committed under source/course/."""
+    rel = f"course/{path}"
+    dst = os.path.join(O, "source", rel)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copy(os.path.join(M, path), dst)
+    return rel
+
+
 def render_sphinx(p, targets):
     build = sphinx_build_name(p)
     res = sphinx_run(build)
@@ -1534,9 +1555,23 @@ def render_sphinx(p, targets):
                      f"(Python {res['python']}): {s['platform_text'].rstrip('.')}")
     elif s.get("platform_text"):
         die(f"{p['id']}: sphinx.platform_text is set, but the page does not name the build machine ({machine})")
+    # The configuration that ran is committed with every page: it can add text (rst_prolog,
+    # rst_epilog, substitutions, docstring handlers), and so can the project's own extensions.
+    upstream_conf = os.path.join(c["docs_dir"], "conf.py")
+    course_sources = []
     if c.get("conf_file"):
         notes.append(f"built with the course's Sphinx configuration {c['conf_file']} (SHA-256 {res['conf_sha']}) "
-                     f"in place of the project's {os.path.join(c['docs_dir'], 'conf.py')}")
+                     f"in place of the project's {upstream_conf}")
+        course_sources.append(copy_course_source(c["conf_file"]))
+    if sphinx_runs_upstream_conf(build) and upstream_conf not in used:
+        git_read(repo, upstream_conf, binary=True)
+        used.append(upstream_conf)
+    for f in res.get("extension_files", []):
+        rel = repo_path_for(res, f)
+        if not rel:
+            die(f"{p['id']}: the build loaded the extension {f}, which is not a file of the repository")
+        if rel not in sphinx_uses(p):
+            die(f"{p['id']}: the build loaded the project's extension {rel}, which can add text: add it to sphinx.uses")
     frag, anchors = doc_ids(body)
     frag, xlinks = link_xrefs(frag, targets, p["id"])
     links |= set(xlinks)
@@ -1556,10 +1591,12 @@ def render_sphinx(p, targets):
     else:
         kind_words = {".md": "Markdown document", ".ipynb": "notebook"}.get(os.path.splitext(p["path"])[1],
                                                                             "reStructuredText document")
-    notice = git_notice(p, kind_words, "", extra, used, "anchors and links", f"Sphinx {res['version']}")
+    notice = git_notice(p, kind_words, "", extra, used, "anchors and links", f"Sphinx {res['version']}",
+                        course_sources)
     open(os.path.join(O, "pages", p["id"] + ".html"), "w").write(
         f'<article class="man-page doc-page" data-page="{p["id"]}" lang="en">\n{frag}\n{notice}\n</article>\n')
     entry = git_entry(p, "document", p["title"], used_rel, sorted(links), anchors)
+    entry["source_files"] += [f"source/{f}" for f in course_sources]
     # Sphinx cannot run again outside the build's environment: check.py compares the page's
     # text with this digest, and build.sh --verify rebuilds the page.
     entry["text_sha256"] = hashlib.sha256(text_of(frag).encode()).hexdigest()
@@ -1860,7 +1897,7 @@ def git_files_read():
             for f in sphinx_uses(p):
                 out.add(f"{p['repository']}/{f}")
     for b in sphinx_builds():
-        if not sphinx_cfg(b).get("conf_file"):
+        if sphinx_runs_upstream_conf(b):
             out.add(f"{sphinx_repo(b)}/{os.path.join(sphinx_cfg(b)['docs_dir'], 'conf.py')}")
     for spec in CFG.get("licence_files", {}).values():
         if spec.startswith("git:"):

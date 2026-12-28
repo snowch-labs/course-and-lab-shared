@@ -805,6 +805,62 @@ class SphinxDocument(unittest.TestCase):
                       check.check(o, self.m)[0])
         self.assertTrue(self.by_id["pydoc-api"]["text_sha256"])
 
+    def test_conf_is_committed(self):
+        # review finding 7: the configuration that ran is committed and linked with every page
+        start = self.by_id["pydoc-start"]
+        self.assertIn("source/pydoc-dddddddddddd/docs/source/conf.py", start["source_files"])
+        greet = self.by_id["fixpkg.greet"]
+        self.assertIn("source/course/sphinx/pydoc-conf.py", greet["source_files"])
+        # the course's conf.py reads the project's, so that is committed too
+        self.assertIn("source/pydoc-dddddddddddd/docs/source/conf.py", greet["source_files"])
+        h = open(os.path.join(self.o, "pages", "fixpkg.greet.html")).read()
+        self.assertIn('<a class="source" href="../source/course/sphinx/pydoc-conf.py">sphinx/pydoc-conf.py</a>', h)
+        for f in greet["source_files"]:
+            self.assertTrue(os.path.isfile(os.path.join(self.o, f)), f)
+
+    def test_conf_text_ships_with_its_source(self):
+        def edit(git):
+            with open(os.path.join(git, "pydoc", "docs", "source", "conf.py"), "a") as f:
+                f.write('rst_epilog = "\\n.. note:: TEXT FROM THE PROJECT CONF.\\n"\n')
+        with tempfile.TemporaryDirectory() as tmp:
+            render.SPHINX_RUNS.clear()
+            m, o = make_inputs(tmp, SPHINX_PAGES, edit=edit)
+            render.init(m, o)
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                render.main()
+            entry = next(e for e in json.load(open(os.path.join(o, "index.json")))["pages"] if e["id"] == "pydoc-start")
+            self.assertIn("TEXT FROM THE PROJECT CONF", open(os.path.join(o, "pages", "pydoc-start.html")).read())
+            conf = os.path.join(o, "source", "pydoc-dddddddddddd", "docs", "source", "conf.py")
+            self.assertIn("source/pydoc-dddddddddddd/docs/source/conf.py", entry["source_files"])
+            self.assertIn("TEXT FROM THE PROJECT CONF", open(conf).read())
+            self.assertEqual(check.check(o, m)[0], [])
+
+    def test_project_extension_must_be_listed(self):
+        def edit(git):
+            src = os.path.join(git, "pydoc", "docs", "source")
+            os.makedirs(os.path.join(src, "_ext"))
+            with open(os.path.join(src, "_ext", "fixext.py"), "w") as f:
+                f.write("def setup(app):\n    return {}\n")
+            with open(os.path.join(src, "conf.py"), "a") as f:
+                f.write('sys.path.insert(0, os.path.abspath("_ext"))\nextensions.append("fixext")\n')
+        with tempfile.TemporaryDirectory() as tmp:
+            out = render_fails(tmp, SPHINX_PAGES, edit=edit)
+        self.assertIn("the build loaded the project's extension docs/source/_ext/fixext.py, which can add text: "
+                      "add it to sphinx.uses", out)
+
+    def test_conf_not_linked(self):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        o = os.path.join(d, "o")
+        shutil.copytree(self.o, o, ignore=shutil.ignore_patterns("work"))
+        path = os.path.join(o, "pages", "pydoc-start.html")
+        h = open(path, encoding="utf-8").read()
+        h = re.sub(r'; <a class="source" href="[^"]*conf\.py">[^<]*</a>|<a class="source" href="[^"]*conf\.py">[^<]*</a>; ',
+                   "", h)
+        open(path, "w", encoding="utf-8").write(h)
+        self.assertIn("pydoc-start: the notice does not link the Sphinx configuration (conf.py) the page was built with",
+                      check.check(o, self.m)[0])
+
     def test_format_sphinx_is_refused(self):
         def change(p):
             p["pages"][0]["format"] = "sphinx"

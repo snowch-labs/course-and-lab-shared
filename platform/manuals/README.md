@@ -211,7 +211,7 @@ entry in the top-level `sphinx_builds`:
 | `docs_dir` | The directory with the project's `conf.py` |
 | `packages` | `{name: version}`: what the build installs, at exact versions: Sphinx, every extension the configuration loads, and the documented package when autodoc imports it. `UPDATE_LOCK=1` pins them and everything they depend on as `pip` lines (wheels only) |
 | `python` | Optional exact Python version, such as `3.12.7`. uv, pinned by a `pip _uv/uv` line, installs it; uv checks the download against the SHA-256 its release carries. Without it the build uses the container's Python (Debian 12: 3.11) |
-| `conf_file` | Optional: the course's own `conf.py`, a path in the course's `manuals/` folder, used in place of the project's when that cannot run as it is (Numba's needs a Git checkout with history). It can run parts of the project's file, which is at `$MANUALS_UPSTREAM_CONF`; `$MANUALS_DOCS_DIR` is the pinned `docs_dir` and `$MANUALS_REPOSITORY` the checkout. Each page's notes name the file and its SHA-256 |
+| `conf_file` | Optional: the course's own `conf.py`, a path in the course's `manuals/` folder, used in place of the project's when that cannot run as it is (Numba's needs a Git checkout with history). It can run parts of the project's file, which is at `$MANUALS_UPSTREAM_CONF`; `$MANUALS_DOCS_DIR` is the pinned `docs_dir` and `$MANUALS_REPOSITORY` the checkout. Each page's notes name the file and its SHA-256. It is committed at `source/course/<conf_file>` and linked from every page of the build |
 | `must_not_install` | Distributions that must not be in the build, such as `numba-cuda`, which would replace `numba.cuda` and its docstrings with NVIDIA's. The lock and the build both refuse them |
 | `overrides` | Sphinx settings, as `-D` would set them |
 | `python_path` | Repository directories put on `sys.path`, when the documented package is imported from the checkout rather than installed |
@@ -246,6 +246,12 @@ are built too, but not shipped. It uses Sphinx's plain `basic` theme, so the pag
 found the same way in every project, and runs with `PYTHONHASHSEED=0`, `LC_ALL=C.UTF-8`
 and `SOURCE_DATE_EPOCH` from `converted_on`, in the container on `linux/amd64`, so the
 output is the same on every run.
+
+The configuration that ran is committed and linked with every page, since it can add
+text (`rst_prolog`, `rst_epilog`, substitutions, docstring handlers). That means the
+project's `conf.py` whenever it runs: always without `conf_file`, and when the course's
+file reads `$MANUALS_UPSTREAM_CONF`. A project's own Sphinx extension (a file of the
+repository) must be in the page's `sphinx.uses`, or the build stops.
 
 Intersphinx is off: the build sets `intersphinx_mapping` to `{}` and disables its roles,
 and the whole render step runs in a container with no network (`build.sh` fetches the

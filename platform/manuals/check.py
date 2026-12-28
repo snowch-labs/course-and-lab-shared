@@ -159,6 +159,9 @@ def check(root, course=None, reconvert=False, guest=True):
                     err(f"{p['id']}: no copy of the page's header in its notice")
                 elif html.unescape(hm.group(1)) != render_rules().leading_comments(roff):
                     err(f"{p['id']}: the header in the notice is not the committed page's header, verbatim")
+        if conf_pages.get(p["id"], {}).get("converter") == "sphinx" and not re.search(
+                r'<a class="source" href="[^"]*conf\.py"', n):
+            err(f"{p['id']}: the notice does not link the Sphinx configuration (conf.py) the page was built with")
         if p.get("text_sha256") or conf_pages.get(p["id"], {}).get("converter") == "sphinx":
             body = re.sub(r'^<article[^>]*>\n', "", h[:m.start()])
             if hashlib.sha256(text_of(body).encode()).hexdigest() != p.get("text_sha256"):

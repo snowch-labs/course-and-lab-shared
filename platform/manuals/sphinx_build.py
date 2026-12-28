@@ -191,6 +191,12 @@ for docname in args["docs"]:
                             "explicit_refs": st["explicit_refs"],
                             "warnings": [w for w in warnings if srcname in w
                                          or f"docstring of {docname.rsplit('/', 1)[-1]}" in w]}
+# Extensions loaded from files of the project (not installed packages): they can add text to
+# a page, so render.py commits them with every page of the build.
+roots = [os.path.realpath(r) for r in (args["srcdir"], os.environ.get("MANUALS_REPOSITORY", "")) if r]
+out["extension_files"] = sorted({os.path.realpath(f) for f in (getattr(getattr(ext, "module", None), "__file__", None)
+                                                              for ext in app.extensions.values())
+                                 if f and any(os.path.realpath(f).startswith(r + os.sep) for r in roots)})
 for src, (docnames, unique) in env.images.items():
     out["images"][unique] = os.path.normpath(os.path.join(args["srcdir"], src))
 print(json.dumps(out))
