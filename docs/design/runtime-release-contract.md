@@ -382,9 +382,9 @@ because it is under the GPL, version 2 only.
   "tag": "runtime-linux-v0.2.0-rc.1",
   "commit": "<40 hex digits: the commit the tag points at>",
   "files": [
-    {"path": "index.html", "size": 0, "sha256": "<64 hex>", "kind": "notice"},
-    {"path": "linux.bin", "size": 0, "sha256": "<64 hex>", "kind": "runtime"},
-    {"path": "licences/GPL-2.txt", "size": 0, "sha256": "<64 hex>", "kind": "licence"},
+    {"path": "runtime-linux/v0.2.0-rc.1/index.html", "size": 0, "sha256": "<64 hex>", "kind": "notice"},
+    {"path": "runtime-linux/v0.2.0-rc.1/linux.bin", "size": 0, "sha256": "<64 hex>", "kind": "runtime"},
+    {"path": "runtime-linux/v0.2.0-rc.1/licences/GPL-2.txt", "size": 0, "sha256": "<64 hex>", "kind": "licence"},
     {"url": "https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/base-source.tar.gz",
      "size": 0, "sha256": "<64 hex>", "kind": "source"}
   ],
@@ -392,21 +392,21 @@ because it is under the GPL, version 2 only.
     {
       "name": "linux",
       "licences": ["GPL-2.0-only"],
-      "files": ["linux.bin"],
-      "notices": ["notices/linux.txt"],
+      "files": ["runtime-linux/v0.2.0-rc.1/linux.bin"],
+      "notices": ["runtime-linux/v0.2.0-rc.1/notices/linux.txt"],
       "source": ["https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.1/base-source.tar.gz"]
     }
   ],
-  "licences": {"GPL-2.0-only": "licences/GPL-2.txt"}
+  "licences": {"GPL-2.0-only": "runtime-linux/v0.2.0-rc.1/licences/GPL-2.txt"}
 }
 ```
 
 Rules:
 
-1. A Pages row has a `path` relative to the version folder, for example
-   `linux.bin` (decision 32). Its address is `runtime_url` (section 5)
-   followed by the path. Today that puts the file at
-   `https://snowch-labs.github.io/<runtime>/<version>/<path>`. The path
+1. A Pages row has a `path` that starts with `<runtime>/<version>/`, for
+   example `runtime-linux/v0.2.0-rc.1/linux.bin` (decision 61). Its address
+   is `runtime_url` (section 5) followed by the part after that folder. Today
+   that puts the file at `https://snowch-labs.github.io/<path>`. The path
    follows today's rule 8: relative, no `..`, `.` or empty part, no
    trailing slash, no repeats, and no path is also the folder of
    another.
@@ -426,10 +426,12 @@ Rules:
 7. A source file may be carried forward unchanged from an earlier version
    only if it has the same size and SHA-256 in that version's attested
    inventory, and every binary attributed to that component is byte for
-   byte the earlier version's.
+   byte the earlier version's. For a component that only the snapshot
+   holds, the binaries are its programs inside the snapshot, not the
+   snapshot itself (decision 62).
 8. The file `SHA256SUMS` holds exactly the `files` rows: the path for
    Pages rows and the file name for source rows, in today's row format.
-   The offline manifest uses the same paths.
+   The offline manifest lists the same files, without `<runtime>/<version>/`.
 9. Every row is a plain file. A hard link in a build input becomes a
    separate copy on Pages and in the offline archive. Two rows may share
    a SHA-256 (decision 23).
@@ -1793,7 +1795,7 @@ listed as open, and to three points from the runtime's release workflow:
     repository source files, and the inventory check will enforce it
     (section 2, "Inventory", rule 5).
 32. Pages row paths are relative to the version folder (section 2,
-    "Inventory", rule 1).
+    "Inventory", rule 1). Decision 61 replaces this.
 33. GitHub's immutable releases setting is not used (section 7).
 34. The capture artifact is kept for 90 days, with a list of the source
     files beside the snapshot (section 2, "Snapshot"). As built, a run
@@ -2210,6 +2212,21 @@ the pull request that added this point:
     `runtime-gpu`, from the whole archive. A build from the shortened archive
     must give the same bytes, and this is checked before a release first carries
     that archive.
+
+For the words of the inventory rules, decided by the merge of the pull request
+that added these points:
+
+61. A Pages row's path starts with the runtime's name and the version. Every
+    release so far, of each runtime, has it so, and the courses check it. This
+    replaces decision 32. No file and no address changes.
+62. Rule 7 compares the programs inside the snapshot, for a component that only
+    the snapshot holds: TinyCC, its helper library and the session helper. Two
+    captures never give the same bytes, so the snapshot itself cannot be
+    compared. The capture
+    report gives the SHA-256 of these programs. They must be the ones that the
+    supplement source pins, so a supplement source with the same bytes stands
+    for the same programs. The guest's own files count for the terminal helper,
+    which takes start-up code of glibc from them.
 
 For the Linux demo on v0.2.0-rc.5, decided by the merge of the pull request that
 added this point:
