@@ -42,7 +42,8 @@ Each rule has:
 | `applies_when` | Conditions that must all hold for the rule to apply. An empty list means every course |
 | `check` | `automated`, `browser` or `human` |
 | `script` | For `automated` only: the script in this repository that checks it, or `course` when the course's own build must check it |
-| `reason` | For `human` only: why a machine cannot check the rule, and the human step that covers it. Required for every rule of the licensing checklist (LC-12) |
+| `reason` | For `human` and `browser`: why a machine cannot check the rule, and the human step that covers it, in at least six words. Required in the licensing documents (LC-12) |
+| `test` | For `automated`: the test that proves the check, as `path::Class.test_name`. Required in the licensing documents, whose automated rules also name a script in this repository that names the rule's id |
 
 `documents` lists each normative document with its id prefix and when a
 course follows it. `informative` lists every other file under `docs/`
@@ -180,7 +181,8 @@ guidance at the time. Changes from the audit:
   enforced by automation, and a page of Python's documentation shows
   CPython's licence and the PSF copyright line. LC-14 records the owner's
   rule of the same day that a course builds its manual set with the shared
-  tool. LC-1 to LC-10 now give their reasons.
+  tool. LC-15 to LC-23 give the checklist's other items their own ids.
+  LC-1 to LC-10, LCR-1 to LCR-3 and SD-1 to SD-4 now give their reasons.
 
 ## What the check does
 
@@ -191,8 +193,13 @@ guidance at the time. Changes from the audit:
   prefix;
 - a rule names an unknown condition or check, or an automated rule's
   script does not exist;
-- a rule of the licensing checklist is checked by a person and gives no
-  `reason`;
+- in a licensing document, a rule checked by a person or in a browser
+  gives no `reason`, or an automated rule has no `test` that exists, leaves
+  its check to the course, or names a script that does not name it;
+- a list item, table row or bold paragraph of the licensing checklist has
+  no rule;
+- with `--base`, a licensing rule was retired and added to another
+  document without its reason or test;
 - a file under `docs/` is neither a listed document nor informative, or
   a listed document has no rules;
 - the generated list in the reviewer brief is stale;

@@ -26,9 +26,18 @@ START = "<!-- Generated from conformance/rules.json by conformance/check.py --wr
 END = "<!-- End of generated list. -->"
 CHECKS = ("automated", "browser", "human")
 RULE_KEYS = {"id", "document", "section", "quote", "text", "applies_when", "check"}
-# Documents whose rules are enforced by automation: a rule checked by a person must give a
-# reason, saying why a machine cannot check it and which human step covers it.
-AUTOMATED = ("docs/licensing-checklist.md",)
+# The licensing documents (LC-12). Each of their rules either is automated, naming the script
+# that enforces it (and that names the rule's id) and a test that proves it, or gives a reason:
+# why a machine cannot check it, and the human step that covers it.
+LICENSING = ("docs/licensing-checklist.md", "docs/licence-compliance-and-remediation.md",
+             "docs/licensing/source-distribution.md")
+# Every list item, table row and bold-led paragraph of these documents must hold a rule's quote,
+# so that no rule is written down without an entry here. EXEMPT names the items that are not rules.
+COVERED = ("docs/licensing-checklist.md",)
+EXEMPT = ("**Example record.**", "| Nothing beyond the rules above |")
+MIN_REASON_WORDS = 6
+TEST = re.compile(r"^([\w./-]+\.(?:py|cjs|mjs))::(\w+)\.(\w+)$")
+INVISIBLE = re.compile(r"[\s\u00ad\u180e\u200b-\u200f\u2028-\u202f\u205f-\u2064\u2066-\u206f\ufeff]+")
 ID = re.compile(r"^([A-Z]+)-([1-9][0-9]*)$")
 MIN_QUOTE = 20
 
@@ -73,6 +82,9 @@ def check(root, data):
 
     def fail(message):
         errors.append(message)
+
+    def fail_all(messages):
+        errors.extend(messages)
 
     if not isinstance(data, dict) or data.get("schema") != 1:
         return ["rules.json must be an object with schema 1"]
@@ -131,12 +143,10 @@ def check(root, data):
     for rule in data["rules"]:
         rid = rule.get("id", "?")
         keys = set(rule)
-        expected = RULE_KEYS | ({"script"} if rule.get("check") == "automated" else set())
-        if rule.get("check") == "human" and "reason" in rule:
-            expected |= {"reason"}
-        elif rule.get("check") == "human" and rule.get("document") in AUTOMATED:
-            fail(f"{rid}: {rule['document']} is enforced by automation, so a rule checked by a person "
-                 "needs a reason: why a machine cannot check it, and the human step that covers it")
+        automated = rule.get("check") == "automated"
+        expected = RULE_KEYS | ({"script"} if automated else set())
+        expected |= {"test"} if automated and ("test" in rule or rule.get("document") in LICENSING) else set()
+        expected |= {"reason"} if not automated and ("reason" in rule or rule.get("document") in LICENSING) else set()
         if keys != expected:
             fail(f"{rid}: fields must be {sorted(expected)}, found {sorted(keys)}")
             continue
@@ -174,8 +184,17 @@ def check(root, data):
             for name in applies:
                 if name not in conditions:
                     fail(f"{rid}: unknown condition {name}")
-        if "reason" in rule and (not isinstance(rule["reason"], str) or not rule["reason"].strip()):
-            fail(f"{rid}: reason is empty. Say why a machine cannot check it and which human step covers it")
+        if "reason" in rule and not reason_ok(rule["reason"]):
+            fail(f"{rid}: reason needs at least {MIN_REASON_WORDS} words: why a machine cannot check it, "
+                 "and the human step that covers it")
+        if "test" in rule:
+            fail_all(test_problems(root, rule))
+        if path in LICENSING and automated and rule["script"] == "course":
+            fail(f"{rid}: a licensing rule cannot leave its check to the course. Name the script in this "
+                 "repository that enforces it, or make it human with a reason")
+        elif path in LICENSING and automated and (root / rule["script"]).is_file() and not re.search(
+                rf"\b{re.escape(rid)}\b", (root / rule["script"]).read_text(encoding="utf-8")):
+            fail(f"{rid}: {rule['script']} does not name {rid}. Say in the script which part enforces it")
         if rule["check"] not in CHECKS:
             fail(f"{rid}: check must be one of {', '.join(CHECKS)}")
         elif rule["check"] == "automated":
@@ -185,7 +204,71 @@ def check(root, data):
     for path in documents:
         if path not in used:
             fail(f"{path} is listed as normative but has no rules")
+    for path in COVERED:
+        if path in documents:
+            quotes = [norm(r["quote"]) for r in data["rules"] if r.get("document") == path and isinstance(r.get("quote"), str)]
+            for item in rule_items(documents[path]):
+                if not any(q and q in item for q in quotes) and not any(norm(x) in item for x in EXEMPT):
+                    fail(f"{path}: \"{item[:80]}\" has no rule in rules.json. Add one, with its check or reason (LC-12)")
     return errors
+
+
+def reason_ok(reason):
+    """A reason has some real words, not only spaces or invisible characters."""
+    return isinstance(reason, str) and len(re.findall(r"\w{2,}", INVISIBLE.sub(" ", reason))) >= MIN_REASON_WORDS
+
+
+def test_problems(root, rule):
+    """An automated rule's test must exist: file::Class.method, with that class and method in the file."""
+    rid, test = rule.get("id"), rule.get("test")
+    if rule.get("check") != "automated":
+        return [f"{rid}: only an automated rule names a test"]
+    match = TEST.match(test) if isinstance(test, str) else None
+    if not match:
+        return [f"{rid}: test must look like path/test_file.py::Class.test_name"]
+    file, cls, method = match.groups()
+    if not (root / file).is_file():
+        return [f"{rid}: test file {file} does not exist"]
+    text = (root / file).read_text(encoding="utf-8")
+    body = re.search(rf"^class {cls}\b.*?(?=^class |\Z)", text, re.S | re.M)
+    if not body or not re.search(rf"^\s+def {method}\(", body.group(0), re.M):
+        return [f"{rid}: {file} has no test {cls}.{method}"]
+    return []
+
+
+def rule_items(text):
+    """The list items, table body rows and bold-led paragraphs of a document, outside code fences."""
+    items, current, fence, row = [], [], False, 0
+
+    def flush():
+        if current:
+            items.append(" ".join(current))
+            current.clear()
+
+    for line in text.split("\n"):
+        if line.lstrip().startswith("```"):
+            fence = not fence
+            flush()
+            continue
+        if fence:
+            continue
+        if line.startswith("|"):
+            flush()
+            if not re.fullmatch(r"\|[\s:|-]+", line.strip()):
+                row += 1
+                if row > 1:  # the first row of a table is its header
+                    items.append(line)
+            continue
+        row = 0
+        if not line.strip() or line.startswith("#"):
+            flush()
+        elif line.startswith(("- ", "**")):
+            flush()
+            current.append(line)
+        elif current:
+            current.append(line)
+    flush()
+    return [norm(item) for item in items]
 
 
 def check_base(data, base):
@@ -205,6 +288,22 @@ def check_base(data, base):
         new = next((r for r in data.get("rules", []) if r.get("id") == rid), None)
         if new and new.get("document") != rule.get("document"):
             errors.append(f"{rid} moved to another document. Retire it and add a new id instead")
+    # A licensing rule moved out of the licensing documents keeps its check or reason (LC-12).
+    why = {entry.get("id"): str(entry.get("reason", "")) for entry in data.get("retired", [])}
+    for old in base.get("rules", []):
+        rid = old.get("id")
+        if old.get("document") not in LICENSING or rid not in why:
+            continue
+        named = set(re.findall(r"\b[A-Z]+-[1-9][0-9]*\b", why[rid])) - {rid}
+        for rule in data.get("rules", []):
+            moved = rule.get("id") in named or (
+                isinstance(rule.get("quote"), str) and norm(rule["quote"]) == norm(str(old.get("quote", ""))))
+            if not moved or rule.get("document") in LICENSING:
+                continue
+            ok = "test" in rule if rule.get("check") == "automated" else reason_ok(rule.get("reason"))
+            if not ok:
+                errors.append(f"{rule.get('id')}: it was licensing rule {rid}, so it still needs a test or a "
+                              "reason, as in the licensing documents (LC-12)")
     return errors
 
 

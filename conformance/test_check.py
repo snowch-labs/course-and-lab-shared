@@ -121,21 +121,98 @@ class CheckTest(unittest.TestCase):
         errors = self.errors(lambda d: d["rules"][1].pop("script"))
         self.assertTrue(any("fields" in e for e in errors), errors)
 
-    def test_human_rule_in_automated_document_needs_reason(self):
-        with mock.patch.object(check, "AUTOMATED", ("docs/guide.md",)):
-            self.assertEqual(self.errors(), [])
-            human = lambda d: d["rules"][0].update(check="human")
-            errors = self.errors(human)
-            self.assertTrue(any("G-1: docs/guide.md is enforced by automation" in e for e in errors), errors)
-            errors = self.errors(lambda d: (human(d), d["rules"][0].update(reason=" ")))
-            self.assertTrue(any("G-1: reason is empty" in e for e in errors), errors)
-            self.assertEqual(self.errors(lambda d: (human(d), d["rules"][0].update(
-                reason="A judgement. The reviewer decides it in the pull request."))), [])
+    REASON = "A judgement on the text. The reviewer decides it in the pull request."
 
-    def test_reason_only_on_human_rules(self):
-        errors = self.errors(lambda d: d["rules"][1].update(reason="Not for an automated rule."))
+    def licensing(self, mutate=None, root_change=None):
+        with mock.patch.object(check, "LICENSING", ("docs/guide.md",)), mock.patch.object(check, "COVERED", ()):
+            return self.errors(mutate, root_change)
+
+    def test_licensing_rule_needs_check_or_reason(self):
+        # LC-12: in a licensing document, a rule a person checks (in a browser too) needs a reason
+        def reasoned(d):
+            d["rules"][0]["reason"] = self.REASON
+            d["rules"][1].update(script="tools/check.py", test="tools/test_check.py::T.test_g2")
+
+        def tools(r):
+            (r / "tools").mkdir()
+            (r / "tools/check.py").write_text("# enforces G-2\n")
+            (r / "tools/test_check.py").write_text("class T:\n    def test_g2(self):\n        pass\n")
+        self.assertEqual(self.licensing(reasoned, tools), [])
+        for check_kind in ("browser", "human"):
+            errors = self.licensing(lambda d: (reasoned(d), d["rules"][0].pop("reason"),
+                                               d["rules"][0].update(check=check_kind)), tools)
+            self.assertTrue(any("G-1: fields must be" in e and "reason" in e for e in errors), errors)
+        # a reason of a few real words, not one letter or invisible characters
+        for bad in ("x", "\u200b" * 30, "a b c d e f", "Judgement.\u200b\u200b"):
+            errors = self.licensing(lambda d: (reasoned(d), d["rules"][0].update(reason=bad)), tools)
+            self.assertTrue(any("G-1: reason needs at least" in e for e in errors), (bad, errors))
+        # an automated rule names a script that names it, and a test that exists
+        errors = self.licensing(lambda d: (reasoned(d), d["rules"][1].update(script="course")), tools)
+        self.assertTrue(any("G-2: a licensing rule cannot leave its check to the course" in e for e in errors), errors)
+        errors = self.licensing(reasoned, lambda r: (tools(r), (r / "tools/check.py").write_text("# nothing\n")))
+        self.assertTrue(any("G-2: tools/check.py does not name G-2" in e for e in errors), errors)
+        errors = self.licensing(lambda d: (reasoned(d), d["rules"][1].pop("test")), tools)
+        self.assertTrue(any("G-2: fields must be" in e and "test" in e for e in errors), errors)
+        for test, what in (("tools/test_check.py::T.test_other", "has no test T.test_other"),
+                           ("tools/test_check.py::U.test_g2", "has no test U.test_g2"),
+                           ("tools/missing.py::T.test_g2", "does not exist"), ("tools/test_check.py", "must look like")):
+            errors = self.licensing(lambda d: (reasoned(d), d["rules"][1].update(test=test)), tools)
+            self.assertTrue(any(f"G-2: " in e and what in e for e in errors), (test, errors))
+
+    def test_reason_and_test_only_where_they_belong(self):
+        errors = self.errors(lambda d: d["rules"][1].update(reason=self.REASON))
         self.assertTrue(any("G-2: fields must be" in e for e in errors), errors)
-        self.assertEqual(self.errors(lambda d: d["rules"][0].update(check="human", reason="A judgement.")), [])
+        errors = self.errors(lambda d: d["rules"][0].update(test="docs/x.py::A.b"))
+        self.assertTrue(any("G-1: fields must be" in e for e in errors), errors)
+        self.assertEqual(self.errors(lambda d: d["rules"][0].update(check="human", reason=self.REASON)), [])
+
+    def test_licensing_documents_are_pinned(self):
+        # LC-12 holds only while these lists name every licensing document
+        self.assertEqual(check.LICENSING, ("docs/licensing-checklist.md", "docs/licence-compliance-and-remediation.md",
+                                           "docs/licensing/source-distribution.md"))
+        self.assertEqual(check.COVERED, ("docs/licensing-checklist.md",))
+        self.assertEqual(check.EXEMPT, ("**Example record.**", "| Nothing beyond the rules above |"))
+        data = json.loads((check.ROOT / check.RULES).read_text(encoding="utf-8"))
+        for doc in data["documents"]:
+            if doc["prefix"] in ("LC", "LCR", "SD") or "licen" in doc["path"]:
+                self.assertIn(doc["path"], check.LICENSING)
+
+    def test_checklist_item_without_rule_fails(self):
+        # LC-12: a rule written in the checklist without an entry in rules.json fails
+        def add(text):
+            return lambda r: (r / "docs/guide.md").write_text(GUIDE + text)
+        with mock.patch.object(check, "COVERED", ("docs/guide.md",)):
+            base = self.errors(mutate=lambda d: d["rules"].append(
+                {"id": "G-3", "document": "docs/guide.md", "section": "Other", "quote": "Not a heading at all here",
+                 "text": "x.", "applies_when": [], "check": "browser"}), root_change=add("\nNot a heading at all here.\n"))
+            self.assertEqual(base, [])
+            for text in ("\n- **Never ship a page whose author objects to it.**\n",
+                         "\n| Kind | Licence |\n| --- | --- |\n| Vendor | Link only, never shipped |\n",
+                         "\n**A rule in bold.** With more words.\n"):
+                errors = self.errors(root_change=add(text))
+                self.assertTrue(any("has no rule in rules.json" in e for e in errors), (text, errors))
+            # a table's header row and an exempt item need no rule
+            self.assertEqual(self.errors(root_change=add("\n| Kind | Licence |\n| --- | --- |\n\n**Example record.** Text.\n")), [])
+
+    def test_moved_licensing_rule_keeps_its_reason(self):
+        # LC-12: retiring a licensing rule and adding it to another document keeps the requirement
+        base = sample()
+        base["rules"][0]["reason"] = self.REASON
+        base["rules"][0]["check"] = "human"
+        data = sample()
+        data["documents"].append({"path": "docs/notes.md", "prefix": "N", "follow": "Every course"})
+        data["retired"].append({"id": "G-1", "reason": "Moved to N-1."})
+        moved = dict(base["rules"][0], id="N-1", document="docs/notes.md")
+        moved.pop("reason")
+        data["rules"][0] = moved
+        with mock.patch.object(check, "LICENSING", ("docs/guide.md",)):
+            errors = check.check_base(data, base)
+            self.assertTrue(any("N-1: it was licensing rule G-1" in e for e in errors), errors)
+            data["retired"][-1]["reason"] = "Dropped."
+            errors = check.check_base(data, base)  # found by its quote, without the id
+            self.assertTrue(any("N-1: it was licensing rule G-1" in e for e in errors), errors)
+            moved["reason"] = self.REASON
+            self.assertEqual(check.check_base(data, base), [])
 
     def test_unclassified_guidance_fails(self):
         errors = self.errors(root_change=lambda r: (r / "docs/new.md").write_text("# New\n"))
