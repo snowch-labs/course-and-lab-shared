@@ -70,3 +70,8 @@
 .manual-body .notice-copyright { white-space:pre-wrap; overflow-wrap:anywhere; }
 @media (max-width:40rem) { .manual-body :is(dd,.Bd-indent,.Bl-bullet) { margin-left:.75rem; } }
 @media print { .manual-search, .manual-find { display:none; } }
+/* A source file: its lines are numbered from their ids (L1, L2, ...), not in its text. */
+.manual-body .source-code code { counter-reset:line; display:block; }
+.manual-body .source-code .line { counter-increment:line; }
+.manual-body .source-code .line::before { content:counter(line); display:inline-block; width:3.5ch; margin-inline-end:1.5ch; text-align:end; color:var(--muted); user-select:none; }
+.manual-body .source-title { font-family:var(--mono,monospace); font-size:1.1rem; }

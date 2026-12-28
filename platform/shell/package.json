@@ -43,7 +43,7 @@
   "scripts": {
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
     "test:unit": "node --test tests/code-runner.test.mjs tests/config.test.mjs tests/calculator-math.test.mjs tests/machine-backend.test.mjs tests/manuals.test.mjs tests/manual-reader.test.mjs tests/release-contract.test.mjs tests/manifest.test.mjs tests/runtime-frame.test.mjs tests/program-input.test.mjs tests/program-files.test.mjs",
-    "test:browser": "node --test --test-concurrency=1 tests/browser.test.mjs tests/runtime-browser.test.mjs tests/course-copy.test.mjs tests/header-and-intro.test.mjs tests/settings.test.mjs tests/course-reset.test.mjs tests/work-file.test.mjs tests/chapter-end.test.mjs tests/calculator.test.mjs tests/program-input-browser.test.mjs tests/file-tabs.test.mjs",
+    "test:browser": "node --test --test-concurrency=1 tests/browser.test.mjs tests/runtime-browser.test.mjs tests/course-copy.test.mjs tests/header-and-intro.test.mjs tests/settings.test.mjs tests/course-reset.test.mjs tests/work-file.test.mjs tests/chapter-end.test.mjs tests/calculator.test.mjs tests/program-input-browser.test.mjs tests/file-tabs.test.mjs tests/manual-reader-browser.test.mjs",
     "test:real": "node --test tests/runtime-real.test.mjs",
     "demo": "node demo/build.mjs",
     "manifest": "node scripts/manifest.mjs",

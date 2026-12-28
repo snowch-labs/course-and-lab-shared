@@ -155,7 +155,7 @@
     "package.json": {
       "kind": "new",
       "source": null,
-      "sha256": "8f9851ab3a65e8e70050aefa432e38746ccaf39b6e803e2bb33d1fac4d19502d",
+      "sha256": "ab0334e963de481a7c551f2bd2422e40ba6c4856dbf0fb9ff6188981b9aa55af",
       "how": "Package metadata for @lab-platform/shell 0.1.0; no dependencies."
     },
     "presets/cuda-python-lab.mjs": {
@@ -359,13 +359,13 @@
     "src/manual-reader.css": {
       "kind": "new",
       "source": null,
-      "sha256": "60457af1a8e0c395e97bf87b9bc6405a4640797cbad14c6b3ffe226ab65c519f",
+      "sha256": "4da8609a50be038c860c1baa519d5ae41a948be5f4e2023bf30c2310bee617d8",
       "how": "NEW COMPONENT (not an extraction): styles of the manual reader and of the pages it shows, generalised from network-lab site/network-lab.css at ec7d5b8."
     },
     "src/manual-reader.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "9a9ff35060010b0f5d8dec02b18d9482753241bb163e9b671338557d7fdbe6b4",
+      "sha256": "ea8bd7bb556cfe6ac40ccf3df9494f6a7fb881863de40b4f9ceb8ea4e36cb571",
       "how": "NEW COMPONENT (not an extraction): the manual reader, generalised from network-lab site/manuals.mjs at ec7d5b8 (the same author's MIT code): whole pages of a course's manual set inline with their notices, section list, find in page, search of every page, links between pages, man NAME helpers."
     },
     "src/manuals.css": {
@@ -593,7 +593,7 @@
     "tests/fixtures/manual-set/index.json": {
       "kind": "new",
       "source": null,
-      "sha256": "44477e2bdd9ab7b92a9e84864decb3892a978aac69826a52913b79df701617c9",
+      "sha256": "efd52aa4b201d17296974420b6ea53422bf5da4cdd1c408ddc7b4ec891266f07",
       "how": "Test fixture of the manual reader. Written for the shell tests (MIT); index.json and search.json keep network-lab's entries for the three copied pages unchanged."
     },
     "tests/fixtures/manual-set/licences/GPL-2.0.txt": {
@@ -623,7 +623,7 @@
     "tests/fixtures/manual-set/pages/demo-guide.html": {
       "kind": "new",
       "source": null,
-      "sha256": "5fbd4bb3f9afea09c6842e8831831c88b10b595b26251b5b88b172516ce76d69",
+      "sha256": "e21bb16e85df1e43292a1f38175a4e53acc9250a4b4a111c10396d7cb5bec1b8",
       "how": "Test fixture of the manual reader. Written for the shell tests (MIT); index.json and search.json keep network-lab's entries for the three copied pages unchanged."
     },
     "tests/fixtures/manual-set/pages/ip-route.8.html": {
@@ -653,13 +653,13 @@
     "tests/fixtures/manual-set/pages/src-count.c.html": {
       "kind": "new",
       "source": null,
-      "sha256": "3684a62162601a6bfa0f924760f21355b0661ed34e39ef1a136334f1b98ca32a",
+      "sha256": "fab8a9bc7d5528a4eb7e4e5fcd9ee5397ab49f186180c601e94a2c8af6776857",
       "how": "Test fixture of the manual reader. Written for the shell tests (MIT); index.json and search.json keep network-lab's entries for the three copied pages unchanged."
     },
     "tests/fixtures/manual-set/search.json": {
       "kind": "new",
       "source": null,
-      "sha256": "4798b3abd7216f4b951e775d83c896b4a64a4b04d732c7896171969c38b66750",
+      "sha256": "3dec4ae1b799967484bee721f1d7a662f89abc75a9bebdc2325a4925ef1003f6",
       "how": "Test fixture of the manual reader. Written for the shell tests (MIT); index.json and search.json keep network-lab's entries for the three copied pages unchanged."
     },
     "tests/fixtures/manual-set/source/iproute2-6.1.0-3/installed/usr/share/man/man8/ip-route.8": {
@@ -797,10 +797,16 @@
       "sha256": "15db11e97c0f3baa8709969e50032bd93ab3b2f2a6a05e08d361fb923140da6f",
       "how": "NEW: manifest.json is current."
     },
+    "tests/manual-reader-browser.test.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "0ac49432788d456c8aed59354babe4d5f3a061286572ab7a7b3badf62f741e43",
+      "how": "NEW: browser journeys of the manual reader in the Manuals panel and on its own page, offline with course-copy.mjs, at 390 and 1200 px in both themes."
+    },
     "tests/manual-reader.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "0dc4b77d981f1716ab0cd66df8d5745c567940b649374277658710da4f64475a",
+      "sha256": "c5841359c7265826f3ea01731a52582e33339f1f6cd86331786732e18e3d10b8",
       "how": "NEW: unit tests of manual-reader.mjs: the set, man NAME, near names and replies."
     },
     "tests/manuals.test.mjs": {

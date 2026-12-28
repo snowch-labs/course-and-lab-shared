@@ -1173,17 +1173,56 @@
    "description": "How the demo course is laid out",
    "package": "Shell test fixture",
    "version": "1",
-   "licence": "MIT"
+   "licence": "MIT",
+   "name": "demo-guide",
+   "section": "",
+   "anchors": [
+    {
+     "id": "the-demo-course",
+     "label": "The demo course",
+     "kind": "section"
+    },
+    {
+     "id": "lessons",
+     "label": "Lessons",
+     "kind": "section"
+    },
+    {
+     "id": "tasks",
+     "label": "Tasks",
+     "kind": "section"
+    },
+    {
+     "id": "checks",
+     "label": "Checks",
+     "kind": "section"
+    }
+   ]
   },
   {
-   "id": "src/count.c",
+   "id": "src-count.c",
    "kind": "source",
    "file": "pages/src-count.c.html",
+   "title": "src/count.c",
+   "name": "src-count.c",
+   "section": "",
    "path": "src/count.c",
    "description": "A small C program that counts lines",
    "package": "Shell test fixture",
    "version": "1",
-   "licence": "MIT"
+   "licence": "MIT",
+   "anchors": [
+    {
+     "id": "top",
+     "label": "src/count.c",
+     "kind": "section"
+    },
+    {
+     "id": "main",
+     "label": "main",
+     "kind": "symbol"
+    }
+   ]
   },
   {
    "id": "lost.1",

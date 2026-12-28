@@ -189,11 +189,15 @@ export function manReply(result, custom = {}) {
 
 // Reads every file of the set once, so that the course's service worker keeps them.
 const kept = new Set();
-export function keepManualSet(set) {
-  if (kept.has(set.url)) return Promise.resolve();
+// On a first visit the worker may not yet have taken the page: it waits for that a while.
+export async function keepManualSet(set) {
+  if (kept.has(set.url)) return;
   kept.add(set.url);
+  const workers = globalThis.navigator?.serviceWorker;
+  if (workers && !workers.controller && await workers.getRegistration?.().catch(() => null))
+    await new Promise(resolve => { workers.addEventListener('controllerchange', resolve, {once: true}); setTimeout(resolve, 5000); });
   const urls = ['index.json', 'search.json', ...set.pages.map(page => page.file)].map(file => new URL(file, set.url));
-  return Promise.allSettled(urls.map(url => fetch(url).then(response => response.arrayBuffer()))).then(() => {});
+  await Promise.allSettled(urls.map(url => fetch(url).then(response => response.arrayBuffer())));
 }
 
 // The reader in an element.
@@ -273,11 +277,14 @@ ${parts.join('')}`;
       shown = null;
       return;
     }
-    const sections = [...body.querySelectorAll('h1[id], h2[id], h3[id]')].filter(node => !notice.contains(node));
+    // The page's sections, from its headings, and in a source file its functions.
+    const labels = new Map(entry.anchors.map(anchor => [anchor.id, anchor.label]));
+    const sections = [...body.querySelectorAll('h1[id], h2[id], h3[id], .sym[id]')].filter(node => !notice.contains(node)).map(node => ({id: node.id,
+      level: node.matches('.sym') ? 2 : Number(node.tagName[1]), label: labels.get(node.id) ?? node.textContent.trim().replace(/\s+/g, ' ') ?? node.id}));
     view.innerHTML = `${title(heading, `<span class="manual-title-name">${esc(entry.title)}</span>${entry.description ? ` <span class="manual-title-what">${esc(entry.description)}</span>` : ''}`)}
 <p class="manual-from">${esc(text.from(entry, set))} ${link(id, 'licence-notice', esc(text.goNotice))}</p>
-<details class="manual-contents"><summary>${esc(text.contents)}</summary><ol class="manual-contents-list">${sections.map(node =>
-      `<li class="manual-level-${node.tagName[1]}">${link(id, node.id, esc(node.textContent.trim().replace(/\s+/g, ' ')))}</li>`).join('')}<li class="manual-level-1">${link(id, 'licence-notice', esc(text.notice))}</li></ol></details>
+<details class="manual-contents"><summary>${esc(text.contents)}</summary><ol class="manual-contents-list">${sections.map(({id: at, level, label}) =>
+      `<li class="manual-level-${level}">${link(id, at, esc(label || at))}</li>`).join('')}<li class="manual-level-1">${link(id, 'licence-notice', esc(text.notice))}</li></ol></details>
 <form class="manual-find" data-manual-find>
 <label class="manual-label" for="${idPrefix}-find">${esc(text.findLabel)}</label>
 <div class="manual-row"><input class="manual-input" id="${idPrefix}-find" type="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
@@ -397,9 +404,10 @@ ${parts.join('')}`;
           if (url !== location.href) history.pushState({id, anchor}, '', url);
         }
         root.dataset.page = shown ?? '';
+        // What is around the reader may change with it, so it goes first, then the scroll.
+        onShow(shown);
         const target = mark(anchor, focus);
         if (keepAll) loaded.then(keepManualSet).catch(() => {});
-        onShow(shown);
         return target;
       } catch (error) {
         view.innerHTML = `${title(heading, esc(text.failed))}<p>${esc(text.failedText(error.message))}</p>`;
