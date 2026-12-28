@@ -184,7 +184,14 @@ own directory, as they do when the main file includes it, or from `base_dir`.
 Images resolve from `images_base` (default: the chapter's directory) and are shown
 from the committed copy in `source/`. Every file the chapter includes, and every
 image it shows, is a used file: pin it with a `file` line (`UPDATE_LOCK=1` finds
-them). Asciidoctor runs without the project's extensions. Register and bytefield
+them). Asciidoctor runs none of the project's extensions, except the files a page
+lists in `extensions`, such as the RISC-V manual's `src/lib/macros.rb`, whose macros
+(`insn:add[]`, `csr:mstatus[]`) write instruction and register names; without it they
+show as source text. The owner approved running a project's own extension on
+2026-12-28. Each listed file must be in the repository, is pinned with a `file` line,
+committed with the page's source and linked from its notice, and the notes say it ran;
+`check.py` checks all three. It runs in the render container with no network, as a
+Sphinx project's own extension does. Register and bytefield
 diagrams and citations can be drawn and formatted by this tool (see
 [Diagrams and citations](#diagrams-and-citations)); formulas, and the diagrams of
 other tools, show as their source text, and the page's rendering notes say so.

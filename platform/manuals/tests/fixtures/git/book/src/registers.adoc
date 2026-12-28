@@ -4,6 +4,7 @@
 The register file follows the design of earlier machines cite:[snow-2026] and
 is described in full elsewhere cite:[fixture-group-2025a, fixture-group-2025b(ch. 2)].
 As citenp:[lee-crossref] show, a small register file is enough.
+The insn:add[rd, rs1, rs2] instruction adds two registers.
 
 [[add-format]]
 .The ADD instruction

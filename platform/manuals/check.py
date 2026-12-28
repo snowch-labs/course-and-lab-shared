@@ -256,6 +256,12 @@ def check(root, course=None, reconvert=False, guest=True):
                     if shown != (orig[:-1] if orig.endswith("\n") else orig):
                         err(f"{p['id']}: the code shown is not exactly {p['source_files'][0]} (LC-6)")
         check_drawn(p, h, root, conf, notice_md, licences_md, err)
+        for f in conf.get("extensions") or []:
+            committed = f"source/{p.get('package')}-{(p.get('commit') or '')[:12]}/{f}"
+            if committed not in p.get("source_files", []) or p.get("extensions", []).count(committed) != 1:
+                err(f"{p['id']}: the project extension {f} ran, and is not committed and listed with the page")
+            elif f"extension {f} ran" not in html.unescape(n):
+                err(f"{p['id']}: the notes do not say that the project extension {f} ran")
         if f"\n| {p['title']} | {p['package']} {p['version']} | `{p['licence']}` |" not in notice_md:
             err(f"{p['id']}: not listed in NOTICE.md")
         if f"pages/{p['id']}.html" not in licences_md:

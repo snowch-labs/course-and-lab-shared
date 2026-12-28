@@ -5,7 +5,9 @@
 # one is pinned.
 # Includes resolve from base_dir (the file's own directory unless the page says otherwise), as
 # they do when the chapter is included from the manual's main file. Every include must stay
-# inside the repository; no URI is read; no extension of the project is run.
+# inside the repository; no URI is read. No extension of the project is run, except the files
+# a page lists in "extensions" (the owner's decision of 2026-12-28), which are pinned and
+# committed like an include.
 #
 # Optional, as pages.json asks:
 #   "draw": {"node", "script", "modules", "tools": ["wavedrom", "bytefield"]}: diagram blocks of
@@ -86,6 +88,17 @@ if (draw = args['draw'])
       end
     end
   end
+end
+
+# The project's own extensions the page lists, such as the RISC-V manual's src/lib/macros.rb.
+(args['extensions'] || []).each do |file|
+  path = manuals_real file
+  unless path.start_with?($root + '/')
+    warn %(file outside the repository: #{file})
+    exit 1
+  end
+  require path
+  $includes << path
 end
 
 if args['bibliography']

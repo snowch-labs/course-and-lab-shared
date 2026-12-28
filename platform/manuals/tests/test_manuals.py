@@ -1223,7 +1223,8 @@ def diagram_pages(change=None):
     page = copy.deepcopy(basics)
     page.update({"id": "book-registers", "path": "src/registers.adoc", "title": "Fixture Machine Registers",
                  "description": "Diagrams and citations", "taken": "the chapter \"Registers\", whole",
-                 "draw": ["wavedrom", "bytefield"], "bibliography": "src/refs.bib"})
+                 "draw": ["wavedrom", "bytefield"], "bibliography": "src/refs.bib",
+                 "extensions": ["src/lib/macros.rb"]})
     p["pages"].append(page)
     if change:
         change(page)
@@ -1302,6 +1303,24 @@ class Diagrams(unittest.TestCase):
         self.assertIn("4 citation(s) formatted by this tool (not by asciidoctor-bibtex) from src/refs.bib", h)
         self.assertEqual(self.entry["bibliography"], "source/book-bbbbbbbbbbbb/src/refs.bib")
         self.assertIn("source/book-bbbbbbbbbbbb/src/refs.bib", self.entry["source_files"])
+
+    def test_project_extension(self):
+        # The project's own macros (as the RISC-V manual's src/lib/macros.rb) run when listed.
+        h = self.h
+        self.assertIn("The <code>ADD rd, rs1, rs2</code> instruction adds two registers.", h)
+        self.assertNotIn("insn:add[", h)
+        self.assertIn("the project&#x27;s own Asciidoctor extension src/lib/macros.rb ran", h)
+        self.assertIn('href="../source/book-bbbbbbbbbbbb/src/lib/macros.rb"', h)
+        self.assertEqual(self.entry["extensions"], ["source/book-bbbbbbbbbbbb/src/lib/macros.rb"])
+
+    def test_extension_must_be_committed(self):
+        def drop(o, m):
+            p = os.path.join(o, "index.json")
+            idx = json.load(open(p))
+            next(e for e in idx["pages"] if e["id"] == "book-registers")["extensions"] = []
+            json.dump(idx, open(p, "w"))
+        self.assertIn("the project extension src/lib/macros.rb ran, and is not committed and listed with the page",
+                      self.broken(drop))
 
     def test_licences_and_notice_name_the_tools(self):
         lic = open(os.path.join(self.o, "LICENCES.md")).read()
@@ -1393,8 +1412,8 @@ class DiagramStops(unittest.TestCase):
         self.tmp = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.tmp)
 
-    def fails(self, change=None, edit=None, lock=None):
-        m, o = make_inputs(tempfile.mkdtemp(dir=self.tmp), diagram_pages(change), edit=edit)
+    def fails(self, change=None, edit=None, lock=None, drop_file=None):
+        m, o = make_inputs(tempfile.mkdtemp(dir=self.tmp), diagram_pages(change), drop_file=drop_file, edit=edit)
         if lock:
             p = os.path.join(m, "packages.lock")
             text = lock(open(p).read())
@@ -1415,6 +1434,17 @@ class DiagramStops(unittest.TestCase):
             self.assertIn(old, s)
             open(path, "w", encoding="utf-8").write(s.replace(old, new, 1))
         return edit
+
+    def test_extension_pinned_and_inside(self):
+        self.assertIn("book/src/lib/macros.rb is read but has no file line in packages.lock",
+                      self.fails(drop_file="book/src/lib/macros.rb"))
+        outside = os.path.join(self.tmp, "outside.rb")
+        open(outside, "w").write("raise 'ran'\n")
+
+        def link(git):
+            os.remove(os.path.join(git, "book", "src", "lib", "macros.rb"))
+            os.symlink(outside, os.path.join(git, "book", "src", "lib", "macros.rb"))
+        self.assertIn("symbolic link to a file outside the repository", self.fails(edit=link))
 
     def test_unknown_citation(self):
         self.assertIn("bibliography: no entry nobody-1999 in the BibTeX file",

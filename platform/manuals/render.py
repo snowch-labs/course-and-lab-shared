@@ -167,7 +167,7 @@ def safe_rel(value, what):
 
 NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]*$")
 PATH_KEYS = ("path", "deb_path", "base_dir", "bibliography")
-PATH_LIST_KEYS = ("upstream", "attribute_files")
+PATH_LIST_KEYS = ("upstream", "attribute_files", "extensions")
 
 
 def validate_cfg(cfg):
@@ -1289,6 +1289,8 @@ def adoc_args(p, root, attrs):
                         "modules": node_modules(), "tools": list(p["draw"])}
     if p.get("bibliography"):
         args["bibliography"] = os.path.join(root, p["bibliography"])
+    if p.get("extensions"):
+        args["extensions"] = [os.path.join(root, f) for f in p["extensions"]]
     return args
 
 
@@ -1337,6 +1339,8 @@ def asciidoctor(p):
         check_renderer(tool)
     if p.get("bibliography"):
         git_read(repo, p["bibliography"])
+    for f in p.get("extensions") or []:
+        git_read(repo, f)
     args = adoc_args(p, git_dir(repo), adoc_attributes(p))
     r = subprocess.run([os.environ.get("RUBY", "ruby"), os.path.join(TOOL, "adoc.rb")], input=json.dumps(args).encode(),
                        capture_output=True)
@@ -1395,6 +1399,10 @@ def drawn_notes(p, res):
         notes.append(f"{res['cited']} citation(s) formatted by this tool (not by asciidoctor-bibtex) from "
                      f"{p['bibliography']}, committed with the page's source; the list of the "
                      f"{len(res['cited_keys'])} work(s) cited was added {where}")
+    for f in p.get("extensions") or []:
+        notes.append(f"the project's own Asciidoctor extension {f} ran, as pages.json lists it, and is committed "
+                     "with the page's source: its macros (such as an instruction's or a register's name) are "
+                     "written as that file writes them")
     return notes, used
 
 
@@ -1496,6 +1504,8 @@ def finish_document(p, targets, doc_anchor_pages):
         entry["renderers"] = renderers
     if p.get("bibliography"):
         entry["bibliography"] = f"source/{git_source_dir(p['repository'])}/{p['bibliography']}"
+    if p.get("extensions"):
+        entry["extensions"] = [f"source/{git_source_dir(p['repository'])}/{f}" for f in p["extensions"]]
     return entry, frag
 
 
@@ -2311,7 +2321,7 @@ def git_files_read():
         if p.get("repository"):
             r = p["repository"]
             out.add(f"{r}/{p['path']}")
-            for f in p.get("attribute_files", []):
+            for f in p.get("attribute_files", []) + p.get("extensions", []):
                 out.add(f"{r}/{f}")
             for where, _ in p["licence"].get("evidence", []):
                 if where != "page":
