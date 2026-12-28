@@ -111,6 +111,9 @@ version built for it (contract decision 46).
    this needs no consent.
    A repeat visit then fetches no runtime file and does not depend on
    the browser's ordinary cache.
+   A lesson also keeps the manual pages that its Manuals entries name: once the
+   page is idle, the Manuals panel reads them in the background, and nothing else
+   of the manual set (owner decision, 2026-12-28).
 3. **Saving the rest is in Settings,** with its size. A lesson does not
    offer it to a new learner, because the files that the lessons use are
    already kept (owner decision, 2026-12-22). [The offer](#the-offer) says

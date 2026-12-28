@@ -1175,7 +1175,11 @@ if (reply !== null) terminal.print(reply);
 - Offline: the set is part of the course's files, so it goes in
   `course-files.json` (or the release) like any other file, and the course's copy
   saves it. Without a saved copy, the course's worker keeps each page that a
-  learner reads. `keepAll: true` also reads every page of the set once when the
+  learner reads. When a lesson opens, the panel also reads, once the page is idle,
+  the pages that the lesson's entries and calls name, with `index.json`, so that the
+  worker keeps them (`keepManualPages`). Not `search.json` and not the rest of the
+  set. It reads nothing offline, never slows the lesson, and a failed page is read
+  again at a later visit. `keepAll: true` also reads every page of the set once when the
   reader first shows a page, so the worker keeps the whole set. That fetches the
   whole set without a question, so it is off by default.
 
@@ -1196,8 +1200,9 @@ links to an option, the search of every page and the list of all pages; a docume
 and a source file; `man NAME` in a terminal, and Escape back to it; a course
 without a set, and a set alone; 390 and 1200 px in both themes with the panel in
 the viewport, no sideways scrolling and 44 px controls; and without a connection,
-pages kept from a visit, the whole set with `keepAll`, and the reader's own page
-from a saved copy.
+pages kept from a visit, the whole set with `keepAll`, the reader's own page
+from a saved copy, and a lesson's own pages kept in the background while a page
+of another lesson is not.
 
 ## Calculator (new)
 

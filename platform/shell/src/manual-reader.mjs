@@ -187,17 +187,33 @@ export function manReply(result, custom = {}) {
   }
 }
 
-// Reads every file of the set once, so that the course's service worker keeps them.
-const kept = new Set();
+// Reads files of the set once, so that the course's service worker keeps them.
 // On a first visit the worker may not yet have taken the page: it waits for that a while.
-export async function keepManualSet(set) {
-  if (kept.has(set.url)) return;
-  kept.add(set.url);
+const kept = new Set(), read = new Set();
+async function readOnce(urls) {
+  urls = urls.map(String).filter(url => !read.has(url));
+  if (!urls.length) return;
+  for (const url of urls) read.add(url);
   const workers = globalThis.navigator?.serviceWorker;
   if (workers && !workers.controller && await workers.getRegistration?.().catch(() => null))
     await new Promise(resolve => { workers.addEventListener('controllerchange', resolve, {once: true}); setTimeout(resolve, 5000); });
-  const urls = ['index.json', 'search.json', ...set.pages.map(page => page.file)].map(file => new URL(file, set.url));
-  await Promise.allSettled(urls.map(url => fetch(url).then(response => response.arrayBuffer())));
+  // A file that did not come is read again at the next visit, or the next lesson.
+  await Promise.allSettled(urls.map(url => fetch(url).then(response => {
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.arrayBuffer();
+  }).catch(error => { read.delete(url); throw error; })));
+}
+// The whole set (keepAll).
+export async function keepManualSet(set) {
+  if (kept.has(set.url)) return;
+  kept.add(set.url);
+  await readOnce(['index.json', 'search.json', ...set.pages.map(page => page.file)].map(file => new URL(file, set.url)));
+}
+// The pages that a lesson's Manuals entries name, with the index that the reader
+// needs to show them. Not search.json and not the other pages.
+export function keepManualPages(set, ids) {
+  const files = ids.map(id => set.byId.get(id)?.file).filter(Boolean);
+  return files.length ? readOnce(['index.json', ...files].map(file => new URL(file, set.url))) : Promise.resolve();
 }
 
 // The reader in an element.

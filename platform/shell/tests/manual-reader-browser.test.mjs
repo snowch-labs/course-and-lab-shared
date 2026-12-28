@@ -341,11 +341,13 @@ test('offline: pages read, and the whole set with keepAll, open from the courseâ
   await page.locator('[data-read-page="ip.8"]').click();
   await shown(page);
   // keepAll reads every page once; the course's worker keeps each that the list names.
-  await page.waitForFunction(async () => {
-    const kept = await caches.open((await caches.keys()).find(name => name.endsWith(':visited')));
-    const names = (await kept.keys()).map(request => new URL(request.url).pathname);
-    return ['manuals/search.json', 'manuals/pages/demo-guide.html', 'manuals/pages/src-count.c.html', 'manuals/pages/ping.8.html'].every(path => names.some(name => name.endsWith(path)));
-  }, null, {timeout: 20_000});
+  const all = () => page.evaluate(async () => {
+    const name = (await caches.keys()).find(one => one.endsWith(':visited'));
+    const names = name ? (await (await caches.open(name)).keys()).map(request => new URL(request.url).pathname) : [];
+    return ['manuals/search.json', 'manuals/pages/demo-guide.html', 'manuals/pages/src-count.c.html', 'manuals/pages/ping.8.html'].every(path => names.some(one => one.endsWith(path)));
+  });
+  for (let turn = 0; turn < 100 && !await all(); turn++) await page.waitForTimeout(200);
+  assert.ok(await all(), 'the worker kept the whole set');
   assert.equal(await page.evaluate(async () => (await caches.keys()).filter(name => name.includes('manual')).length), 0, 'no cache of its own');
 
   site.go('refuse');
@@ -384,7 +386,34 @@ test('a page that this browser has not kept says why, without a connection', {sk
   await page.evaluate(() => globalThis.copy.updated);
   await page.locator('#manuals-open').click();
   site.go('refuse');
-  await page.locator('[data-read-page="ip.8"]').click();
+  await page.evaluate(() => globalThis.manuals.open('demo-guide'));
   await page.waitForFunction(() => document.querySelector('#manuals-dialog .manual-title')?.innerText === 'The page did not load');
   assert.match(await page.locator('#manuals-dialog [data-manual-view] p').textContent(), /save the course in Settings/);
+});
+
+test('a lesson keeps the pages its entries name, in the background: they open without a connection, and a page of another lesson does not', {skip, timeout: 90_000}, async t => {
+  const site = await serve(t), context = await open(t), page = await context.newPage();
+  await page.goto(site.url + '#one');
+  await ready(page);
+  let now = [];
+  const kept = () => page.evaluate(async () => {
+    const name = (await caches.keys()).find(one => one.endsWith(':visited'));
+    if (!name) return [];
+    return (await (await caches.open(name)).keys()).map(request => new URL(request.url).pathname.replace(/^\/course\//, '')).filter(path => path.startsWith('manuals/')).sort();
+  });
+  // The first visit, with the panel never opened.
+  const want = ['manuals/index.json', 'manuals/pages/ip.8.html', 'manuals/pages/ping.8.html'];
+  for (let turn = 0; turn < 100 && want.some(path => !now.includes(path)); turn++) { await page.waitForTimeout(200); now = await kept(); }
+  assert.deepEqual(await kept(), ['manuals/index.json', 'manuals/pages/ip.8.html', 'manuals/pages/ping.8.html'], 'only those pages, and no search.json');
+  assert.equal(await isOpen(page), false, 'the panel stayed closed');
+
+  site.go('refuse');
+  await page.reload();
+  await ready(page);
+  await page.locator('#manuals-open').click();
+  await page.locator('[data-read-page="ping.8"]').click();
+  await page.waitForFunction(() => document.querySelector('#manuals-dialog [data-manual-body] #c.is-target'));
+  await page.evaluate(() => globalThis.manuals.open('demo-guide'));
+  await page.waitForFunction(() => document.querySelector('#manuals-dialog .manual-title')?.innerText === 'The page did not load');
+  assert.match(await page.locator('#manuals-dialog [data-manual-view] p').textContent(), /open it once with a connection, or save the course in Settings/);
 });

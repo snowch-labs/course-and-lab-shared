@@ -371,10 +371,30 @@ ${entry.docs ? `<p><a href="${escape(entry.docs)}" target="_blank" rel="noopener
   document.addEventListener('pointerdown', event => { if (!native && opened() && !panel.contains(event.target) && !button.contains(event.target)) close(); });
   addEventListener('blur', () => setTimeout(() => { if (opened() && document.activeElement?.tagName === 'IFRAME') close(); }, 0));
   addEventListener('resize', fit); addEventListener('scroll', fit, {passive: true});
-  const changed = () => { close(); showHome(); render(); };
+  // Keep as you go: once the page is idle, the lesson's own manual pages are read in
+  // the background, so that the course's worker keeps them for use without a
+  // connection. Only the pages its entries name; nothing when offline; a page that
+  // does not come is read again at a later visit.
+  const lessonPages = route => {
+    if (book) return (Object.hasOwn(book.lessons, route) ? book.lessons[route] : []).map(id => book.calls.find(call => call.id === id)?.page);
+    if (!references) return [];
+    try { return referencesFor(references, route).map(entry => entry.page); } catch { return []; }
+  };
+  function keepLesson() {
+    if (!set) return;
+    const route = getRoute(), pages = [...new Set(lessonPages(route).filter(Boolean))];
+    if (!pages.length) return;
+    const idle = globalThis.requestIdleCallback ?? (work => setTimeout(work, 1000));
+    idle(() => {
+      if (globalThis.navigator?.onLine === false || getRoute() !== route) return;
+      Promise.all([module, set]).then(([m, value]) => m.keepManualPages(value, pages)).catch(() => {});
+    }, {timeout: 5000});
+  }
+  const changed = () => { close(); showHome(); render(); keepLesson(); };
   addEventListener(`${appId}:lesson-changed`, changed);
   addEventListener('hashchange', changed);
   render();
+  keepLesson();
   // A `man` command typed in the course's terminal: null when the line is not one,
   // or when the course ships no manual set. Otherwise the reply to print; a page
   // that the set has opens in the panel.

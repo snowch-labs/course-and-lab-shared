@@ -554,8 +554,11 @@ The code is `manual-reader.mjs` (see the [shell README](../platform/shell/README
   that is not a page gets the pages with a similar name. The command never reaches
   the guest.
 - **Offline.** The set is part of the course's own files. The course's offline
-  copy saves it, and keeps the pages that a learner reads. The reader has no cache
-  of its own.
+  copy saves it, and keeps the pages that a learner reads. When a lesson opens, the
+  panel also reads the pages that the lesson's entries name, in the background once
+  the page is idle, so that they are kept too. It reads nothing when the browser is
+  offline, and a page that does not come is read at a later visit. The reader has
+  no cache of its own.
 - **Phones:** the panel is as wide as the screen. An example or a table that is
   wider scrolls inside its own box, which can take the focus.
 
