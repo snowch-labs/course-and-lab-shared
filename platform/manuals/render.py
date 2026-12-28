@@ -1605,6 +1605,36 @@ def docstring_lines(text):
     return long or [l for l in lines if len(l) >= 4]
 
 
+DOCSTRING_SOURCES = (".py", ".c", ".h", ".c.src", ".h.src", ".cpp", ".pyx")
+
+
+class DocstringSource:
+    """A file a docstring may be written in, to look its lines up: Python, where a line may fill
+    a template (str.format or %), or C, where one string may be split into adjacent literals."""
+
+    PLACEHOLDER = re.compile(r"\{[^{}]*\}|%(?:\([^)]*\))?[-+ #0]*\d*(?:\.\d+)?[sdrfgx]")
+
+    def __init__(self, text, name):
+        if not name.endswith(".py"):
+            # "a " "b" is one C string: join the literals, and read \n as the end of a line
+            text = re.sub(r'"\s*(?:\\\n\s*)?"', "", text).replace("\\n", "\n")
+        self.text = text
+        self.templates = []
+        for line in text.splitlines():
+            line = line.strip()
+            # the line itself, each string literal in it, and the text before its first quote
+            # (the end of a triple-quoted string: 'Alias (%s %s).""" % (...)')
+            pieces = {line, re.split(r"[\"']", line)[0].strip()}
+            pieces.update(a or b for a, b in re.findall(r'"([^"]*)"|\'([^\']*)\'', line))
+            for t in pieces:
+                parts = self.PLACEHOLDER.split(t.strip())
+                if len(parts) > 1 and len("".join(parts)) >= 8:
+                    self.templates.append(re.compile(".+?".join(re.escape(x) for x in parts)))
+
+    def has(self, line):
+        return line in self.text or any(t.fullmatch(line) for t in self.templates)
+
+
 def docstring_files(p, res, doc, declared):
     """Each object the page documents must have its docstring's text in a file the page lists
     (sphinx.autodoc_files or sphinx.uses), so the text is pinned and committed. That is the file
@@ -1621,21 +1651,33 @@ def docstring_files(p, res, doc, declared):
             except Exception:
                 texts[rel] = ""
         return texts[rel]
-    candidates = [d for d in declared if d.endswith(".py")]
+    searchable = {}
+
+    def found(rel, line):
+        if rel not in searchable:
+            searchable[rel] = DocstringSource(text(rel), rel)
+        return searchable[rel].has(line)
+    candidates = [d for d in declared if d.endswith(DOCSTRING_SOURCES)]
     if p["path"].endswith(".py") and p["path"] not in candidates:
         candidates.append(p["path"])
+    problems = []
     for name, o in sorted(doc.get("objects", {}).items()):
         lines = docstring_lines(o["doc"])
         if not lines:
             continue
         defining = repo_path_for(res, o["file"]) if o.get("file") else None
-        if any(l in text(f) for f in candidates for l in lines):
+        if any(found(f, l) for f in candidates for l in lines):
             continue
-        if defining and any(l in text(defining) for l in lines):
-            die(f"{p['id']}: the docstring of {o['what']} {name} is in {defining}: add it to sphinx.autodoc_files")
-        die(f"{p['id']}: the docstring of {o['what']} {name} is in none of the files the page lists"
-            + (f" (it is defined in {defining}, but its text is not there)" if defining else "")
-            + ": add the file that sets it (for NumPy, often _add_newdocs.py) to sphinx.autodoc_files")
+        if defining and any(found(defining, l) for l in lines):
+            problems.append(f"the docstring of {o['what']} {name} is in {defining}: add it to sphinx.autodoc_files")
+            continue
+        problems.append(f"the docstring of {o['what']} {name} is in none of the files the page lists"
+                        + (f" (it is defined in {defining}, but its text is not there)" if defining else "")
+                        + ": add the file that sets it (for NumPy, often _add_newdocs.py) to sphinx.autodoc_files"
+                        + f"; its first line: {lines[0][:100]!r}")
+    if problems:
+        die(f"{p['id']}: " + f"\n{p['id']}: ".join(problems[:40])
+            + (f"\n... and {len(problems) - 40} more" if len(problems) > 40 else ""))
 
 
 def sphinx_runs_upstream_conf(build):

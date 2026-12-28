@@ -277,8 +277,13 @@ What the build changes, and what it checks:
   includes, its images, the template, `autodoc_files` and `uses`. Every object the page
   documents (autodoc and autosummary) must have its docstring's text in one of the files
   the page lists. That is the file that defines it, or the file that sets its docstring
-  (NumPy's `add_newdoc`), or, for a compiled object, the file its docstring is written
-  in. If the text is in none of them, the build stops.
+  (NumPy's `add_newdoc`), or, for a compiled object, the C file its docstring is written
+  in (`.c`, `.h`, `.c.src`; adjacent string literals are joined). A line may fill a
+  template line of the file (`"Scalar {} identical to ..." .format(...)` or `%s`). If
+  the text is in none of them, the build stops and lists every such object. A
+  docstring an object inherits from another project (NumPy's `generic.__reduce__` has
+  none of its own, so Python shows CPython's "Helper for pickle.") is in none of the
+  page's files, so it stops the build too.
 - After the build, the page's text must not change.
 - `check.py --reconvert` cannot run Sphinx outside the build's pinned environment. It
   compares a Sphinx page's text with the `text_sha256` the build stored; `build.sh

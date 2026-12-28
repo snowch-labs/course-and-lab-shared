@@ -346,6 +346,25 @@ class RenderAllKinds(unittest.TestCase):
 
 
 @needs_tools
+class DocstringSources(unittest.TestCase):
+    """Where a docstring's text is looked up (review finding 2)."""
+
+    def test_c_literals_and_templates(self):
+        c = render.DocstringSource('static char doc[] = "sc.__array__(dtype) return 0-dim array from "\n'
+                                   '    "scalar with specified dtype";\n'
+                                   'PyDoc_STRVAR(x, "First line.\\nSecond line, long enough.");\n', "scalars.c.src")
+        self.assertTrue(c.has("sc.__array__(dtype) return 0-dim array from scalar with specified dtype"))
+        self.assertTrue(c.has("Second line, long enough."))
+        self.assertFalse(c.has("Helper for pickle."))
+        py = render.DocstringSource('T = """\n    Scalar {} identical to the corresponding array attribute.\n"""\n'
+                                    'U = "Alias on this platform (%s %s)."\nV = "{}"\n', "_docs.py")
+        self.assertTrue(py.has("Scalar attribute identical to the corresponding array attribute."))
+        self.assertTrue(py.has("Alias on this platform (Linux x86_64)."))
+        self.assertFalse(py.has("Scalar attribute differs from the corresponding array attribute."))
+        # a template line with almost no text of its own matches nothing
+        self.assertFalse(py.has("any text at all"))
+
+
 class CheckFailures(unittest.TestCase):
     """Each change to a good set makes check.py fail with the rule it breaks."""
 
@@ -1024,6 +1043,32 @@ class SphinxDocument(unittest.TestCase):
         open(path, "w", encoding="utf-8").write(h)
         self.assertIn("pydoc-start: the notice does not link the Sphinx configuration (conf.py) the page was built with",
                       check.check(o, self.m)[0])
+
+    def test_docstring_from_a_template(self):
+        # NumPy writes some docstrings from a template ("Scalar {} identical to ...".format(...)):
+        # a line that fills a template line of a listed file counts as coming from it
+        def edit(git):
+            pkg = os.path.join(git, "pydoc", "fixpkg")
+            with open(os.path.join(pkg, "__init__.py"), "a") as f:
+                f.write("\n\ndef compiled_like():\n    pass\n\n\nfrom fixpkg import _docs  # noqa: E402,F401\n")
+            with open(os.path.join(pkg, "_docs.py"), "w") as f:
+                f.write('import fixpkg\n\nTEMPLATE = """\n    Scalar {} identical to the corresponding array attribute.\n"""\n'
+                        'fixpkg.compiled_like.__doc__ = TEMPLATE.format("attribute")\n')
+            with open(os.path.join(git, "pydoc", "docs", "source", "api.rst"), "a") as f:
+                f.write("\n.. autofunction:: fixpkg.compiled_like\n")
+        pages = sphinx_variant(lambda p: p["pages"][1]["sphinx"]["autodoc_files"].append("fixpkg/_docs.py"))
+        with tempfile.TemporaryDirectory() as tmp:
+            render.SPHINX_RUNS.clear()
+            m, o = make_inputs(tmp, pages, edit=edit)
+            render.init(m, o)
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                render.main()
+            self.assertIn("Scalar attribute identical to the corresponding array attribute",
+                          open(os.path.join(o, "pages", "pydoc-api.html")).read())
+        with tempfile.TemporaryDirectory() as tmp:
+            render.SPHINX_RUNS.clear()
+            out = render_fails(tmp, SPHINX_PAGES, edit=edit)
+        self.assertIn("the docstring of function fixpkg.compiled_like is in none of the files the page lists", out)
 
     def test_format_sphinx_is_refused(self):
         def change(p):
