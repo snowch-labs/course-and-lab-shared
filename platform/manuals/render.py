@@ -165,7 +165,10 @@ def git_title(repo):
 def git_read(repo, path, binary=False):
     """A file from a pinned repository, checked against its file line in packages.lock."""
     if UPDATING:
-        data = open(os.path.join(git_dir(repo), path), "rb").read()
+        fp = os.path.join(git_dir(repo), path)
+        if not os.path.realpath(fp).startswith(os.path.realpath(git_dir(repo)) + os.sep):
+            die(f"{repo}/{path} is a symbolic link to a file outside the repository")
+        data = open(fp, "rb").read()
         return data if binary else data.decode("utf-8")
     key = ("file", f"{repo}/{path}")
     if key not in LOCK:
@@ -176,6 +179,8 @@ def git_read(repo, path, binary=False):
     fp = os.path.join(git_dir(repo), path)
     if not os.path.isfile(fp):
         die(f"{repo}/{path} not found at {git_commit(repo)}")
+    if not os.path.realpath(fp).startswith(os.path.realpath(git_dir(repo)) + os.sep):
+        die(f"{repo}/{path} is a symbolic link to a file outside the repository")
     data = open(fp, "rb").read()
     if hashlib.sha256(data).hexdigest() != want:
         die(f"{repo}/{path}: SHA-256 differs from packages.lock")

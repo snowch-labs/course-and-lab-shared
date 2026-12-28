@@ -565,6 +565,31 @@ class RenderStops(unittest.TestCase):
                 self.assertIn("settings: docutils reported a problem, which would go into the page", out)
                 self.assertIn(what, out)
 
+    def test_symlink_out_of_the_repository(self):
+        # review finding 12: a symbolic link in a pinned repository cannot bring in a file from
+        # outside it
+        def edit(git):
+            outside = os.path.join(os.path.dirname(git), "outside.adoc")
+            with open(outside, "w") as f:
+                f.write("TEXT FROM OUTSIDE THE REPOSITORY\n")
+            os.symlink(outside, os.path.join(git, "book", "src", "leak.adoc"))
+            with open(os.path.join(git, "book", "src", "chapter.adoc"), "a") as f:
+                f.write("\ninclude::leak.adoc[]\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            out = render_fails(tmp, PAGES, edit=edit)
+        self.assertIn("include outside the repository: leak.adoc", out)
+        self.assertNotIn("TEXT FROM OUTSIDE", out)
+
+        def edit_page(git):
+            outside = os.path.join(os.path.dirname(git), "outside.c")
+            with open(outside, "w") as f:
+                f.write("int outside;\n")
+            os.remove(os.path.join(git, "proj", "kernel", "sample.c"))
+            os.symlink(outside, os.path.join(git, "proj", "kernel", "sample.c"))
+        with tempfile.TemporaryDirectory() as tmp:
+            out = render_fails(tmp, PAGES, edit=edit_page)
+        self.assertIn("proj/kernel/sample.c is a symbolic link to a file outside the repository", out)
+
     def test_gfdl_refused(self):
         # review finding 9: the GFDL is refused unless a page records an approval
         def gfdl(p):

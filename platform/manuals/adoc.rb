@@ -11,12 +11,20 @@ require 'asciidoctor'
 
 $includes = []
 
+# A path with its symbolic links resolved, so that a link in the repository cannot point
+# outside it. A file that does not exist is left to Asciidoctor, which reports it.
+def manuals_real path
+  File.realpath path
+rescue SystemCallError
+  File.expand_path path
+end
+
 class Asciidoctor::PreprocessorReader
   alias_method :manuals_resolve_include_path, :resolve_include_path
   def resolve_include_path target, attrlist, attributes
     r = manuals_resolve_include_path target, attrlist, attributes
     if ::Array === r && r[1] == :file
-      path = File.expand_path r[0]
+      path = manuals_real r[0]
       raise %(include outside the repository: #{target}) unless path.start_with?($root + '/')
       $includes << path
     end
@@ -29,7 +37,7 @@ end
 class Asciidoctor::AbstractNode
   alias_method :manuals_read_asset, :read_asset
   def read_asset path, opts = {}
-    full = File.expand_path path
+    full = manuals_real path
     raise %(file outside the repository: #{path}) unless full.start_with?($root + '/')
     $includes << full
     manuals_read_asset path, opts
@@ -37,16 +45,24 @@ class Asciidoctor::AbstractNode
 end
 
 args = JSON.parse($stdin.read)
-$root = File.expand_path args['root']
+$root = File.realpath args['root']
+raise %(file outside the repository: #{args['file']}) unless manuals_real(args['file']).start_with?($root + '/')
 logger = Asciidoctor::MemoryLogger.new
 Asciidoctor::LoggerManager.logger = logger
 attrs = args['attributes'].merge(
   'idprefix' => '', 'idseparator' => '-', 'showtitle' => '', 'attribute-missing' => 'warn',
   'reproducible' => '', 'sectanchors!' => '', 'sectlinks!' => '', 'icons!' => '', 'toc!' => '',
   'source-highlighter!' => '', 'data-uri!' => '', 'allow-uri-read!' => '')
-doc = Asciidoctor.load_file args['file'], safe: :unsafe, base_dir: args['base_dir'], standalone: false,
-  attributes: attrs
-html = doc.convert
+begin
+  doc = Asciidoctor.load_file args['file'], safe: :unsafe, base_dir: args['base_dir'], standalone: false,
+    attributes: attrs
+  html = doc.convert
+rescue RuntimeError => e
+  m = e.message[/(?:include|file) outside the repository: .*/]
+  raise unless m
+  warn m
+  exit 1
+end
 base = $root
 warnings = logger.messages.map do |m|
   msg = m[:message]
@@ -54,5 +70,5 @@ warnings = logger.messages.map do |m|
   loc = msg.respond_to?(:source_location) && msg.source_location ? %(#{msg.source_location.path}: line #{msg.source_location.lineno}: ) : ''
   %(#{m[:severity]}: #{loc}#{text}).gsub(base + '/', '')
 end
-includes = $includes.map { |p| File.expand_path(p).delete_prefix(base + '/') }.uniq
+includes = $includes.map { |p| p.delete_prefix(base + '/') }.uniq
 puts JSON.generate({ 'html' => html, 'warnings' => warnings, 'includes' => includes, 'version' => Asciidoctor::VERSION })
