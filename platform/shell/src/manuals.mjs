@@ -132,6 +132,8 @@ export const defaultText = {
   manual: name => `${name} manual`,
   offline: list => `Checked against ${list}. The links to the official manuals need a connection.`,
   read: page => `Read ${page.title} here`,
+  // With the part of the page that the button opens at; the part's heading follows.
+  readAt: page => `Read ${page.title} at`,
   back: 'Back to the list',
   pages: 'Manual pages',
   pagesIntro: 'Whole pages, each with its licence at the end. They also open from the list above.',
@@ -260,9 +262,14 @@ export function mountManuals({appId, references, reference, set: setOption, runI
     for (const node of panel.querySelectorAll('[data-manuals-top], [data-manuals-pages-title], [data-manuals-pages-intro]')) node.hidden = false;
   }
   // A button that opens a page of the set in the panel, when the set has it.
+  // It names the part of the page it opens at, as the set's index has it: an option
+  // in code, a section as it is. The button's text, and so its accessible name, has it.
   const readButton = (page, anchor) => {
     const entry = page && setData?.byId.get(page);
-    return entry ? `<button type="button" class="button manuals-read" data-read-page="${escape(page)}"${anchor ? ` data-read-anchor="${escape(anchor)}"` : ''}>${escape(text.read(entry))}</button>` : '';
+    if (!entry) return '';
+    const target = anchor ? entry.anchors.find(one => one.id === anchor && typeof one.label === 'string' && one.label.trim()) : null;
+    const label = target ? `${escape(text.readAt(entry))} ${target.kind === 'section' ? escape(target.label) : `<code>${escape(target.label)}</code>`}` : escape(text.read(entry));
+    return `<button type="button" class="button manuals-read" data-read-page="${escape(page)}"${anchor ? ` data-read-anchor="${escape(anchor)}"` : ''}>${label}</button>`;
   };
   panel.addEventListener('click', event => {
     const control = event.target.closest?.('[data-read-page]');

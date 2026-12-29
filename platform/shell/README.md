@@ -1216,7 +1216,9 @@ if (reply !== null) terminal.print(reply);
 - `page` and `anchor` are optional fields of a reference entry and of a call in a
   short reference. An entry whose page is in the set gets a button that opens the
   page in the panel. Its `docs` link stays. An entry whose page is not in the set
-  shows no button.
+  shows no button. With an `anchor` that the set's index names, the button names
+  that part (`text.readAt` and the part's label, an option in code); otherwise it
+  says `text.read`, "Read NAME here".
 - `note` is an optional field of a reference entry: one line, in the course's own
   words, of what the lesson uses the tool or its page for. It is shown below the
   version. Network Lab's lessons have one for each of their pages.
