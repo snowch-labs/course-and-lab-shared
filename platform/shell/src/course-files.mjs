@@ -41,7 +41,8 @@ export function readCourseFiles(value) {
     // that no path leaves the course. Later characters may also be . or ~: a
     // manual set's sources and licences have names such as
     // iputils-20221126-1+deb12u1 and apache2_2.4.72-1~deb12u1.copyright.txt.
-    if (!/^(?:[\w+-][\w.+~-]*\/)*[\w+-][\w.+~-]*$/.test(file?.path ?? '') || LEFT_OUT.has(file.path) || seen.has(file.path) ||
+    // A name never ends in ~, so an editor's backup fails the build.
+    if (!/^(?:[\w+-](?:[\w.+~-]*[\w.+-])?\/)*[\w+-](?:[\w.+~-]*[\w.+-])?$/.test(file?.path ?? '') || LEFT_OUT.has(file.path) || seen.has(file.path) ||
         !Number.isSafeInteger(file.bytes) || file.bytes < 0 || !/^[0-9a-f]{64}$/.test(file.sha256)) bad('bad file ' + file?.path);
     seen.add(file.path);
     total += file.bytes;

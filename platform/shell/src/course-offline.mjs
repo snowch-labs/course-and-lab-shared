@@ -40,6 +40,7 @@ export const courseOfflineText = {
   removing: 'Removing the saved course…',
   removed: 'The saved course was removed.',
   removeFailed: 'The saved course could not be removed, so it may still be here.',
+  removedSince: 'The course was saved, then removed from this device, perhaps in another tab. Save it again to use it without a connection.',
 };
 
 // A size for the learner: one decimal below 10 MB, whole megabytes above.
@@ -116,8 +117,10 @@ export function mountCourseOffline({copy, dialog = '#app-status-dialog', after =
     if (header) header.dataset.offlineState = busy ? 'busy' : saved === 'complete' ? 'saved' : 'none';
   }
 
-  async function refresh() {
-    if (state.busy) return;
+  // What is here now. A save or a removal reads it before it ends, still busy,
+  // so that no one sees it end before the part says how it went.
+  const refresh = () => state.busy ? Promise.resolve() : read();
+  async function read() {
     state.problem = blocked() ? text.cannotSave : !globalThis.caches || !globalThis.navigator?.serviceWorker ? text.unsupported : null;
     if (state.problem) return render();
     state.saved = null;
@@ -154,10 +157,10 @@ export function mountCourseOffline({copy, dialog = '#app-status-dialog', after =
       outcome = error?.code === 'changed' ? text.changed : error?.name === 'QuotaExceededError' || /quota/i.test(error?.message) ? text.quota : text.failed;
     }
     state.persisted = await kept;
-    state.busy = false;
-    await refresh();
-    if (outcome === text.savedAll && state.saved !== 'complete') outcome = text.failed;
-    state.message = outcome;
+    await read();
+    // Every file was checked, so only a removal since, such as in another tab, takes it away.
+    if (outcome === text.savedAll && state.saved !== 'complete') outcome = text.removedSince;
+    Object.assign(state, {busy: false, message: outcome});
     render();
     tell(outcome);
     return outcome === text.savedAll;
@@ -170,9 +173,8 @@ export function mountCourseOffline({copy, dialog = '#app-status-dialog', after =
     let outcome = text.removed;
     try { await stop?.(); } catch { /* The files go all the same. */ }
     try { await copy.remove(); } catch { outcome = text.removeFailed; }
-    state.busy = false;
-    await refresh();
-    state.message = outcome;
+    await read();
+    Object.assign(state, {busy: false, message: outcome});
     render();
     tell(outcome);
     return outcome === text.removed;

@@ -296,7 +296,7 @@
     "src/course-files.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "54c142b9ccb15714eec812632a48d5521bf5871bb10f165da1fd09c5fb77393e",
+      "sha256": "8fe711831976265ec666e7e74de80762d2364ac8bc8fd0c5ffe2397ae63a6564",
       "how": "NEW: the list of a course’s files with their SHA-256, for a course of small pages."
     },
     "src/course-offline.css": {
@@ -308,7 +308,7 @@
     "src/course-offline.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "be523771b85c91cfb18554c2d210964ed3bd27b976cff5acc9ba92d0bf6802c4",
+      "sha256": "7741fb4d26746bcc14c0c568604868c710089da083fe7779c60eabf8b438cf22",
       "how": "NEW: the Settings part of a course of small pages that pins no runtime: saved or not, Save with progress, Remove."
     },
     "src/course-parts.css": {
@@ -386,7 +386,7 @@
     "src/manual-reader.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "6c1752c3c3d23f0309edff227fca90f51e898ed8337bfa9568fee175f0990e89",
+      "sha256": "9623c5be2a5e2aaf1b07aa5477bc4cb308b0b23a015c271f9542ec5486eb71c3",
       "how": "NEW COMPONENT (not an extraction): the manual reader, generalised from network-lab site/manuals.mjs at ec7d5b8 (MIT, Copyright (c) 2026 Snowch Labs; its licence is kept in licenses/network-lab.LICENSE.txt): whole pages of a course's manual set inline with their notices, section list, find in page, search of every page, links between pages, man NAME helpers."
     },
     "src/manuals.css": {
@@ -584,7 +584,7 @@
     "tests/course-copy.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "21b7fc9becc2e325ec73f2e2c1bb3df128a796296f1ad3998e51fd12c0428618",
+      "sha256": "4c9d5aaf99ce461792f6fd21b0ed21d1ca7948201b9d0307da8152862eea8ab4",
       "how": "NEW: a course of small pages with a real service worker and a server that refuses connections."
     },
     "tests/course-offline.test.mjs": {
@@ -935,7 +935,7 @@
     "tests/manual-reader.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "87eaef88c1d448c20edc8893998d7bd7872497e8e82e13017743e2f4b1b5a2a0",
+      "sha256": "3c4dad5d30bbbea0565a7fe6c3f83fd3f2c3f91121b09cf51812eda81da2329d",
       "how": "NEW: unit tests of manual-reader.mjs: the set, man NAME, near names and replies."
     },
     "tests/manuals.test.mjs": {
