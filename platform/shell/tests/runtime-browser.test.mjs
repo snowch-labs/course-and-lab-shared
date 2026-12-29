@@ -1522,6 +1522,45 @@ test('one copy in Settings: a count that takes longer than countMs turns saving 
   assert.equal(await page.evaluate(() => runtimeTest.courseMostAtOnce), 1);
 });
 
+test('one copy in Settings: a count from before Remove is not used, so the next Save saves the lessons (shared#138, OU-2)', {skip}, async t => {
+  const page = await keepPage(t, {'test-whole': '1', 'test-wait': '1'});
+  await openSettings(page);
+  await page.waitForFunction(() => !document.querySelector('#runtime-save').disabled);
+  await page.click('#runtime-save');
+  await panelStatus(page, /^Every lesson and Linux are saved on this device, and every file was checked\.$/);
+  await page.keyboard.press('Escape');
+  // Opening Settings starts a slow count, which finds the lessons saved.
+  await page.evaluate(() => { runtimeTest.courseDelay = 2000; });
+  await openSettings(page);
+  await page.evaluate(() => { runtimeTest.courseMissing = 5_000_000; runtimeTest.courseDelay = 0; });
+  await page.click('#runtime-remove');
+  await page.click('#runtime-confirm-remove');
+  await panelStatus(page, /^The saved course was removed\.$/);
+  await page.waitForFunction(() => !document.querySelector('#runtime-save').disabled);
+  assert.equal(await page.evaluate(() => runtimeTest.offline.state.own), 5_000_000, 'counted again after the removal');
+  await page.click('#runtime-save');
+  await panelStatus(page, /^Every lesson and Linux are saved on this device, and every file was checked\.$/);
+  assert.equal(await page.evaluate(() => runtimeTest.courseSaves), 2, 'the lessons were saved again');
+});
+
+test('one copy in Settings: a count from before a save is not used (shared#138)', {skip}, async t => {
+  const page = await keepPage(t, {'test-whole': '1', 'test-wait': '1', 'fake-runtime-saved': 'complete', 'fake-keep-state': JSON.stringify({chosen: []})});
+  await openSettings(page);
+  await panelStatus(page, /^Linux is saved on this device, but the lessons are not\.$/);
+  await page.keyboard.press('Escape');
+  // Opening Settings again starts a slow count, which finds the lessons missing. They are saved meanwhile.
+  await page.evaluate(() => { runtimeTest.courseDelay = 2000; });
+  await openSettings(page);
+  await page.evaluate(() => { runtimeTest.courseDelay = 0; });
+  await page.click('#runtime-save');
+  await panelStatus(page, /^Every lesson and Linux are saved on this device, and every file was checked\.$/);
+  assert.equal(await page.evaluate(() => runtimeTest.courseCounting), 1, 'the count from before still runs');
+  await page.waitForFunction(() => runtimeTest.courseCounting === 0 && runtimeTest.courseCounts >= 3);
+  await page.waitForTimeout(200);
+  assert.equal(await page.evaluate(() => runtimeTest.offline.state.own), 0, 'not the 5 MB counted before the save');
+  assert.equal(await page.isVisible('#runtime-saved-icon'), true);
+});
+
 test('one copy in Settings: lessons can be saved with a runtime that another course saved', {skip}, async t => {
   const page = await keepPage(t, {'test-whole': '1', 'fake-runtime-saved': 'complete', 'fake-keep-state': JSON.stringify({chosen: []})});
   await openSettings(page);

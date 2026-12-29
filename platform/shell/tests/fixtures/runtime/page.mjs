@@ -119,7 +119,9 @@ offline = runtimeTest.offline = mountRuntimeOffline({
       test.courseCounts++;
       test.courseMostAtOnce = Math.max(test.courseMostAtOnce, ++test.courseCounting);
       const fails = test.courseCountFails > 0 && test.courseCountFails--;
-      const answer = () => { test.courseCounting--; if (fails) throw new Error('Not counted'); return test.courseMissing; };
+      // What is missing when the count starts, as a count that looks at the device.
+      const missing = test.courseMissing;
+      const answer = () => { test.courseCounting--; if (fails) throw new Error('Not counted'); return missing; };
       return test.courseDelay ? new Promise(resolve => setTimeout(resolve, test.courseDelay)).then(answer) : answer();
     },
     save: async () => {

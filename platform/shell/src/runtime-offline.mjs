@@ -1122,7 +1122,8 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
       render();
       let moved = false;  // whether the course changed after this page was opened
       outcome.lessons = await Promise.resolve().then(() => course.save()).then(value => value !== false, error => { moved = error?.code === 'changed'; return false; });
-      if (outcome.lessons && together) { state.own = 0; ownTurn++; }
+      ownChanged();
+      if (outcome.lessons && together) state.own = 0;
       state.busy = false;
       if (together) outcome.message = outcome.lessons ? text.savedAll : moved ? text.lessonsChanged : text.lessonsFailed;
       else outcome.message = outcome.lessons ? text.courseSaved : outcome.message + ' ' + text.courseFailed;
@@ -1337,6 +1338,9 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     let message = keptOnly ? text.removedKept : text.removed;
     try { await within(Promise.resolve(course?.remove?.()), slowMs); }
     catch { message += ' ' + text.removedCourseFailed; }
+    // What was counted before is no longer so.
+    ownChanged();
+    if (together) state.own = null;
     await reread(opened);
     await readOwn();
     return message;
@@ -1508,7 +1512,9 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
   // count has up to countMs. A count that fails after that wait is tried once
   // more, by then mostly once Linux has started, also with countMs. A count
   // that answers within waitMs, with a number or without one, is not tried again.
-  let ownTurn = 0;  // grows when the lessons are saved, so that an older count is not used
+  // A count that began before the lessons were saved or removed is not used.
+  let ownTurn = 0;
+  const ownChanged = () => { ownTurn++; };
   async function count() {
     try { return {value: await within(Promise.resolve().then(() => course.missingBytes()), countMs)}; }
     catch (error) { return {error}; }
@@ -1528,7 +1534,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
   async function ownMissing() {
     if (!course?.missingBytes) return 0;
     const {turn, value} = await countOwn();
-    // The lessons were saved while it counted: count again.
+    // The lessons were saved or removed while it counted: count again.
     return turn === ownTurn ? value : ownMissing();
   }
   // After the learner's first successful build: offer the rest (OU-15,
