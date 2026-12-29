@@ -974,7 +974,7 @@
     "tests/runtime-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "42ee54c2624b31119b26a84ae0b97222a02b33cbd9cad17dee79cc03646d915a",
+      "sha256": "559d55657cc205a97118408f854064ee10ef3f0aae4760c1ac0a234b1fb2c80d",
       "how": "NEW: browser journeys for a two-lesson course on a fake runtime frame."
     },
     "tests/runtime-frame.test.mjs": {

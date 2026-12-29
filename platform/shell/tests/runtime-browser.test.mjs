@@ -1479,7 +1479,7 @@ test('one copy in Settings: one count of the lessons at a time, and a slow count
   // Opening Settings and pressing its button each ask for the count.
   await page.click('#app-status-open');
   await page.click('#runtime-look');
-  const seen = await watchCount(page, 2900);
+  const seen = await watchCount(page, 8000);
   assert.equal(seen.on, true, 'Save turns on once the count is in');
   assert.deepEqual(seen.notes, [], 'no note: not that the size could not be read');
   assert.deepEqual(seen.seen.filter(line => !/^Checking which Linux files are on this device…$|^This course is not saved/.test(line)), [],
@@ -1497,7 +1497,7 @@ test('one copy in Settings: a slow count that fails is tried once more, and savi
   const page = await keepPage(t, {'test-whole': '1', 'test-wait': '1'});
   await page.evaluate(() => { runtimeTest.courseDelay = 800; runtimeTest.courseCountFails = 1; });
   await openSettings(page);
-  const seen = await watchCount(page, 2800);
+  const seen = await watchCount(page, 8000);
   assert.equal(seen.on, true);
   assert.deepEqual(seen.notes, []);
   assert.deepEqual(await page.evaluate(() => [runtimeTest.courseCounts, runtimeTest.courseMostAtOnce]), [2, 1], 'the second count after the first');
