@@ -245,8 +245,9 @@ class Units(unittest.TestCase):
 
     def test_network_lab_fields_are_wording_only(self):
         add = json.load(open(os.path.join(HERE, "network-lab.json")))["add"]
+        # Its own wording, licence names and files, and its size budgets: nothing that changes a page's text.
         self.assertEqual(set(add), {"platform", "course", "licences", "licence_files", "guest_packages",
-                                    "notice_md", "licences_md", "kernel"})
+                                    "notice_md", "licences_md", "kernel", "limits"})
         self.assertEqual(add["kernel"].keys(), {"description"})
 
 
@@ -397,6 +398,82 @@ class MarkupDetails(unittest.TestCase):
                                   "d": "d, i An int.", "see": "SEE ALSO puts(3)"})
         for text in chunks.values():
             self.assertNotIn("<", text)
+
+
+class NetworkLabDetails(unittest.TestCase):
+    """What Network Lab's own build did that its set needs: a page's own date, a header below
+    the title line, mdoc's section links, and pages made from a source unpacked in part."""
+
+    def test_header_below_the_title_line(self):
+        # unbound(8) has its title line first, and its copyright comments right below
+        roff = '.TH "unbound" "8" "Mar 2023"\n.\\" Copyright (c) 2007, NLnet Labs.\n.\\"\n.SH NAME\n'
+        self.assertEqual(render.leading_comments(roff), '.\\" Copyright (c) 2007, NLnet Labs.\n.\\"')
+        self.assertEqual(render.leading_comments('.\\" Copyright 2026 A\n.TH X 1\n'), '.\\" Copyright 2026 A')
+
+    def test_mdoc_section_links(self):
+        # .Sx links to a section by its title; the section's id is made from the title
+        frag = ('<section class="Sh"><h1 class="Sh" id="TIME_FORMATS">TIME FORMATS</h1>\n<p>x</p></section>\n'
+                '<p>See <a class="Sx" href="#TIME_FORMATS">TIME FORMATS</a>.</p>')
+        out, anchors = render.add_ids(frag)
+        self.assertIn('id="time-formats"', out)
+        self.assertIn('<a class="Sx" href="#time-formats">', out)
+        self.assertEqual([a["id"] for a in anchors], ["time-formats"])
+
+    def test_definition_width(self):
+        # ssh(1): mandoc gives a <dd> the width it has anyway
+        self.assertEqual(render.classes_for_styles('<dd style="width: auto;">x</dd>'), "<dd>x</dd>")
+
+    def test_man_upstream_from_a_partial_source(self):
+        # bpftool's pages are made from .rst files of the kernel source, which is unpacked in part
+        pages = copy.deepcopy(PAGES)
+        pages["partial_sources"] = ["demo-tools"]
+        with tempfile.TemporaryDirectory() as tmp:
+            m, o = make_inputs(tmp, pages)
+            render.init(m, o)
+            self.assertIn("man/demo.1", render.files_read_from_debian_source("demo-tools"))
+            self.assertNotIn("man/other.7", render.files_read_from_debian_source("demo-tools"))
+
+    def test_page_date_must_be_a_date(self):
+        for value, kind in (("29 Dec 2026", None), ("2026-02-30", None), ("2026-12-29", "document")):
+            pages = copy.deepcopy(PAGES)
+            target = pages["pages"][2] if kind else pages["pages"][0]
+            target["converted_on"] = value
+            with tempfile.TemporaryDirectory() as tmp:
+                m, o = make_inputs(tmp, pages)
+                err = io.StringIO()
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+                    with self.assertRaises(SystemExit):
+                        render.init(m, o)
+                self.assertIn("converted_on", err.getvalue())
+
+    @needs_tools
+    def test_page_with_its_own_date(self):
+        pages = copy.deepcopy(PAGES)
+        pages["pages"][0]["converted_on"] = "2026-12-29"
+        with tempfile.TemporaryDirectory() as tmp:
+            m, o = render_set(tmp, pages)
+            demo = open(os.path.join(o, "pages", "demo.1.html")).read()
+            other = open(os.path.join(o, "pages", "other.7.html")).read()
+            self.assertIn("to HTML on 2026-12-29: anchors and links added", demo)
+            self.assertIn("to HTML on 2026-12-28: anchors and links added", other)
+            self.assertEqual(check.check(o, m)[0], [])
+
+    @needs_tools
+    def test_header_without_a_copyright_line(self):
+        pages = copy.deepcopy(PAGES)
+        with tempfile.TemporaryDirectory() as tmp:
+            m, o = make_inputs(tmp, pages)
+            page = os.path.join(o, "work", "x", "demo-docs", "usr/share/man/man7/other.7.gz")
+            text = gzip.open(page).read().decode()
+            text = "\n".join(l for l in text.split("\n") if "opyright" not in l) + "\n"
+            with gzip.GzipFile(page, "wb", mtime=0) as g:
+                g.write(text.encode())
+            err = io.StringIO()
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+                with self.assertRaises(SystemExit):
+                    render.init(m, o)
+                    render.main()
+            self.assertIn("no copyright line in the page's header", err.getvalue())
 
 
 class BuildScript(unittest.TestCase):

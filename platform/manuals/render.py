@@ -245,6 +245,16 @@ def validate_cfg(cfg):
                 die(f"{pid}: draw names {tool!r}; the tool draws {', '.join(sorted(RENDERERS))}")
         if p.get("draw") and not isinstance(p["draw"], list):
             die(f"{pid}: draw must be a list of diagram tools")
+        if p.get("converted_on") is not None:
+            # A man page converted later than the rest of the set gives its own date for its note.
+            if p.get("kind", "man") != "man":
+                die(f"{pid}: converted_on is for a man page; a {p['kind']} page has the set's date")
+            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(p["converted_on"])):
+                die(f"{pid}: converted_on must be a date, YYYY-MM-DD")
+            try:
+                datetime.date.fromisoformat(p["converted_on"])
+            except ValueError:
+                die(f"{pid}: converted_on must be a date, YYYY-MM-DD")
         lic = p.get("licence") or {}
         if lic.get("file") is not None:
             safe_rel(lic["file"], f"{pid}: licence.file")
@@ -479,8 +489,11 @@ def preprocess_tables(roff):
 
 
 def leading_comments(roff):
-    lines = []
-    for line in roff.split("\n"):
+    lines, rows = [], roff.split("\n")
+    # A page may have its title line first and its copyright comments right below (unbound(8)).
+    if rows[0].startswith(".TH "):
+        rows = rows[1:]
+    for line in rows:
         if re.match(r"^[.']\\\"", line) or line.strip() in (".", ""):
             lines.append(line)
         else:
@@ -698,7 +711,9 @@ def add_ids(frag, strip_all=True):
         aid = A.add(tok, label, "term", current[0])
         return f'<p class="Pp" id="{aid}">{m.group("pc")}</p>{m.group("pn")}'
 
-    return pat.sub(rep, frag), A.list
+    frag = pat.sub(rep, frag)
+    # A link of an mdoc page to one of its own sections (.Sx) names the title: #TIME_FORMATS.
+    return re.sub(r'(<a class="Sx" href="#)([^"]*)"', lambda m: m[1] + slug(m[2]) + '"', frag), A.list
 
 
 def doc_ids(frag):
@@ -805,6 +820,7 @@ STYLE_CLASSES = (
     # tbl's rules between rows and between columns, as in ascii(7); the reader's CSS draws them.
     ('<tr style="border-bottom-style: solid;"', '<tr class="tr-rule"'),
     ('<td style="border-right-style: solid;"', '<td class="td-rule"'),
+    ('<dd style="width: auto;">', '<dd>'),   # ssh(1): the width that a <dd> has anyway
 )
 
 
@@ -1014,7 +1030,7 @@ def notice_block(page, header, stanza, sections, extra_changes, source_files, on
         links.append(f'<a class="source" href="../source/{rel}">{e(path)}</a> ({kind})')
     parts.append("<p>Source of this page, unmodified: " + "; ".join(links) + ". "
                  f'Online: <a href="{SOURCES}/{src}/{noepoch(ver)}/{online_path}/">sources.debian.org/src/{e(src)}/{e(noepoch(ver))}/{e(online_path)}</a>.</p>')
-    mod = f"Converted from the original manual page to HTML on {DATE}: anchors and links added; text unchanged."
+    mod = f"Converted from the original manual page to HTML on {page.get('converted_on', DATE)}: anchors and links added; text unchanged."
     if page.get("_rst"):
         mod = f"Converted from the original reStructuredText document to HTML on {DATE}: anchors and links added; text unchanged."
     parts.append(f'<p class="notice-modified">{e(mod)}{course_line()}</p>')
@@ -1225,6 +1241,8 @@ def render_man(p, targets):
     if text_of(frag) != conv_text:
         die(p["id"] + ": post-processing changed the text")
     header = leading_comments(roff) if p["copyright"].get("header") else ""
+    if p["copyright"].get("header") and "opyright" not in header:
+        die(p["id"] + ": no copyright line in the page's header")
     stanza = dep5_stanza(src, p["copyright"]["debian_stanza"]) if p["copyright"].get("debian_stanza") else None
     secs = []
     for want in p["copyright"].get("sections", []):
@@ -2401,6 +2419,9 @@ def files_read_from_debian_source(src):
     for p in pages:
         if p.get("source") == src and p["kind"] == "document":
             files.add(p["path"])
+        if p.get("source") == src and p["kind"] == "man":
+            # The upstream files a manual page is made from, such as bpftool's .rst in linux.
+            files.update(p.get("upstream", []))
         if p.get("source") == src:
             for where, _ in p["licence"].get("evidence", []):
                 if where != "page":
