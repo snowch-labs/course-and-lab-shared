@@ -84,10 +84,22 @@ test('the list names every file but itself and the worker, and refuses a list th
   assert.ok(!list.files.some(file => ['course-files.json', 'sw.js'].includes(file.path)));
   assert.notEqual(list.id, (await course(2)).list.id);
   assert.equal((await course(1)).list.id, list.id, 'the same files give the same list');
+  // The first page and one more file at path, with the right total.
+  const beside = path => {
+    const files = [list.files.find(file => file.path === 'index.html'), {...list.files.find(file => file.path === 'app.mjs'), path}];
+    return {files, bytes: files.reduce((sum, file) => sum + file.bytes, 0)};
+  };
+  assert.equal(readCourseFiles({...list, ...beside('a~b/c.txt')}).files.length, 2, 'the cases below differ only in their name');
   for (const change of [{schema: 2}, {id: 'x'}, {bytes: list.bytes + 1}, {files: []}, {runtime: '../v1'},
-    {files: [...list.files, list.files[0]]}, {files: [{...list.files[0], path: '../other/index.html'}]}]) {
+    {files: [...list.files, list.files[0]]}, {files: [{...list.files[0], path: '../other/index.html'}]},
+    // A name that starts with ~, and an editor's backup.
+    ...['~deb12u1/index.html', 'course.css~', 'chapters~/x.html'].map(beside)]) {
     assert.throws(() => readCourseFiles({...list, ...change}), /course-files\.json/, JSON.stringify(change).slice(0, 60));
   }
+  // Debian's names have ~ after the first character.
+  const tilde = await listCourseFiles({...Object.fromEntries(list.files.map(file => [file.path, Buffer.from('x')])), 'runtime.json': Buffer.from(JSON.stringify({runtimes: [{tag: 'runtime-v1', runtime_url: 'https://example.org/runtime/v1/'}]})),
+    'manuals/licences/debian/apache2_2.4.72-1~deb12u1.copyright.txt': Buffer.from('x'), 'manuals/source/dnsmasq-2.90-4~deb12u2/README': Buffer.from('x')});
+  assert.ok(tilde.files.some(file => file.path.includes('~deb12u2/')));
   const pin = {tag: 'runtime-linux-v0.2.0-rc.3', runtime_url: 'https://example.org/runtime-linux/v0.2.0-rc.3/'};
   assert.equal(pinnedVersion({runtimes: [pin]}), 'v0.2.0-rc.3');
   for (const wrong of [null, pin, {runtimes: []}, {runtimes: [pin, pin]}, {runtimes: [{...pin, tag: 'runtime-linux-v0.2.0-rc.2'}]}]) {

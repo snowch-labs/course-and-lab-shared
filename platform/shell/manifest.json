@@ -47,7 +47,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "728c80ec559e293ce016eeef8587e411784d01be5b510150ce3c0259e8c100af",
+      "sha256": "78a3811022ae3bd17d389a4774a8e981bb235cccd9a3e8de012a1b9d9b329ede",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -164,7 +164,7 @@
     "package.json": {
       "kind": "new",
       "source": null,
-      "sha256": "6f73b30c42f92de493c6063b4f53cabc668f3623921c535e63b47c2f6bdb497a",
+      "sha256": "0b138fd358226e8f86148cc8e9633770561b555e3c8f818d6a9bff2d511be69b",
       "how": "Package metadata for @lab-platform/shell 0.1.0; no dependencies."
     },
     "presets/cuda-python-lab.mjs": {
@@ -290,14 +290,26 @@
     "src/course-copy.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "07bedd456b273927b25da6dd11f55f2e4742a1f8786cff6188bee05c4fba2acb",
+      "sha256": "f3580ee45d8723e3e5f1ba045422e52ef330e7d31a3a2a7c5db39f002568a9df",
       "how": "NEW: saves, checks, updates and removes the lessons of a course of small pages."
     },
     "src/course-files.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "28161ef7d0031d330e0e5fea39651c9b610508ab29c143965d2a0ce0d9d1ad66",
+      "sha256": "8fe711831976265ec666e7e74de80762d2364ac8bc8fd0c5ffe2397ae63a6564",
       "how": "NEW: the list of a course’s files with their SHA-256, for a course of small pages."
+    },
+    "src/course-offline.css": {
+      "kind": "new",
+      "source": null,
+      "sha256": "6d3e371b119410af843b6657a124d25b1c4b90a7d1c8d909a6a1b1cbd026b81e",
+      "how": "NEW: styles of the Settings part of course-offline.mjs."
+    },
+    "src/course-offline.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "7741fb4d26746bcc14c0c568604868c710089da083fe7779c60eabf8b438cf22",
+      "how": "NEW: the Settings part of a course of small pages that pins no runtime: saved or not, Save with progress, Remove."
     },
     "src/course-parts.css": {
       "kind": "new",
@@ -374,7 +386,7 @@
     "src/manual-reader.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "6c1752c3c3d23f0309edff227fca90f51e898ed8337bfa9568fee175f0990e89",
+      "sha256": "9623c5be2a5e2aaf1b07aa5477bc4cb308b0b23a015c271f9542ec5486eb71c3",
       "how": "NEW COMPONENT (not an extraction): the manual reader, generalised from network-lab site/manuals.mjs at ec7d5b8 (MIT, Copyright (c) 2026 Snowch Labs; its licence is kept in licenses/network-lab.LICENSE.txt): whole pages of a course's manual set inline with their notices, section list, find in page, search of every page, links between pages, man NAME helpers."
     },
     "src/manuals.css": {
@@ -572,8 +584,14 @@
     "tests/course-copy.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "47b77571042a56fa2181725b47c09d6e42c1827987cdccb2494f0427227190ae",
+      "sha256": "4c9d5aaf99ce461792f6fd21b0ed21d1ca7948201b9d0307da8152862eea8ab4",
       "how": "NEW: a course of small pages with a real service worker and a server that refuses connections."
+    },
+    "tests/course-offline.test.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "432b4935cfb6307fa0f07b39d26132c8a1987c5e297b36cfdfac86bf4386971d",
+      "how": "NEW: the Settings part of a course without a runtime, with a real service worker, a slow large file and a stalled one."
     },
     "tests/course-reset.test.mjs": {
       "kind": "new",
@@ -917,7 +935,7 @@
     "tests/manual-reader.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "87eaef88c1d448c20edc8893998d7bd7872497e8e82e13017743e2f4b1b5a2a0",
+      "sha256": "3c4dad5d30bbbea0565a7fe6c3f83fd3f2c3f91121b09cf51812eda81da2329d",
       "how": "NEW: unit tests of manual-reader.mjs: the set, man NAME, near names and replies."
     },
     "tests/manuals.test.mjs": {

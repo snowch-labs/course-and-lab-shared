@@ -25,6 +25,8 @@ test('a page entry is checked: kind, id, file inside the set, and a name for a m
   assert.equal(pageEntry({id: 'x', file: 'pages/x.html', name: 'x'}).title, 'x', 'a manual page without a section');
   assert.throws(() => pageEntry({id: 'x', file: 'pages/x.html', kind: 'book'}), /kind must be/);
   assert.throws(() => pageEntry({id: 'x', file: '../x.html', name: 'x'}), /inside the set/);
+  assert.equal(pageEntry({id: 'x', file: 'source/dnsmasq-2.90-4~deb12u2/x.html', kind: 'source'}).file, 'source/dnsmasq-2.90-4~deb12u2/x.html', 'Debian names have ~');
+  for (const file of ['x.html~', '~x/x.html', 'x~/x.html']) assert.throws(() => pageEntry({id: 'x', file, name: 'x'}), /inside the set/, file);
   assert.throws(() => pageEntry({id: 'x', file: 'pages/x.html'}), /needs a name/);
   assert.throws(() => readManualSet({pages: [data.pages[0], data.pages[0]]}, base), /twice/);
 });
