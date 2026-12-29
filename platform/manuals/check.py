@@ -41,7 +41,7 @@ import subprocess
 import sys
 
 LIMITS = {"page": 400_000, "pages_total": 3_000_000, "search": 400_000, "index": 300_000}
-NOTE_RE = re.compile(r"Converted from the original .+? to HTML(?: with [^:]+?)? on \d{4}-\d{2}-\d{2}: [^.]*? added; text unchanged\.")
+NOTE_RE = re.compile(r"Converted from the original .+? to HTML(?: with [^:]+?)? on (?P<date>\d{4}-\d{2}-\d{2}): [^.]*? added; text unchanged\.")
 TOOL = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -197,8 +197,14 @@ def check(root, course=None, reconvert=False, guest=True):
         for s in p["source_files"]:
             if not os.path.exists(os.path.join(root, s)):
                 err(f"{p['id']}: source file {s} missing")
-        if not NOTE_RE.search(html.unescape(n)):
+        note = NOTE_RE.search(html.unescape(n))
+        if not note:
             err(f"{p['id']}: notice block has no dated modification notice")
+        elif cfg.get("converted_on"):
+            # The note's date is the page's own converted_on (a man page), or else the set's.
+            want = conf_pages.get(p["id"], {}).get("converted_on") or cfg["converted_on"]
+            if note.group("date") != want:
+                err(f"{p['id']}: its note of changes is dated {note.group('date')}, and pages.json says {want}")
         if "Converted by the " not in n:
             err(f"{p['id']}: notice block does not name who converted the page")
         debian = "deb_sha256" in p

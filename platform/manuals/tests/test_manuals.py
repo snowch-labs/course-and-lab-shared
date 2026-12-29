@@ -474,6 +474,16 @@ class NetworkLabDetails(unittest.TestCase):
             self.assertIn("to HTML on 2026-12-29: anchors and links added", demo)
             self.assertIn("to HTML on 2026-12-28: anchors and links added", other)
             self.assertEqual(check.check(o, m)[0], [])
+            # pages.json and the note must agree: a date changed in either is caught without a rebuild
+            cfg = json.load(open(os.path.join(m, "pages.json")))
+            cfg["pages"][0]["converted_on"] = "2026-12-30"
+            json.dump(cfg, open(os.path.join(m, "pages.json"), "w"))
+            self.assertIn("demo.1: its note of changes is dated 2026-12-29, and pages.json says 2026-12-30",
+                          check.check(o, m)[0])
+            del cfg["pages"][0]["converted_on"]
+            json.dump(cfg, open(os.path.join(m, "pages.json"), "w"))
+            self.assertIn("demo.1: its note of changes is dated 2026-12-29, and pages.json says 2026-12-28",
+                          check.check(o, m)[0])
 
     @needs_tools
     def test_header_without_a_copyright_line(self):
