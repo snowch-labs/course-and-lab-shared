@@ -1,0 +1,416 @@
+<article class="man-page" data-page="ip.8" lang="en">
+<div class="table-wrap"><table class="head">
+  <tr>
+    <td class="head-ltitle">IP(8)</td>
+    <td class="head-vol">Linux</td>
+    <td class="head-rtitle">IP(8)</td>
+  </tr>
+</table></div>
+<div class="manual-text">
+<section class="Sh">
+<h1 class="Sh" id="name">NAME</h1>
+<p class="Pp">ip - show / manipulate routing, network devices, interfaces and
+    tunnels</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="synopsis">SYNOPSIS</h1>
+<br/>
+<p class="Pp"><b>ip</b> [ <i>OPTIONS</i> ] <i>OBJECT</i> { <i>COMMAND</i> |
+    <b>help</b> }</p>
+<p class="Pp"></p>
+<p class="Pp"><b>ip</b> [ <b>-force</b> ] <b>-batch </b><i>filename</i></p>
+<p class="Pp"></p>
+<p class="Pp"><i>OBJECT</i> := { <b>link</b> | <b>address</b> | <b>addrlabel</b>
+    | <b>route</b> | <b>rule</b> | <b>neigh</b> | <b>ntable</b> | <b>tunnel</b>
+    | <b>tuntap</b> | <b>maddress</b> | <b>mroute</b> | <b>mrule</b> |
+    <b>monitor</b> | <b>xfrm</b> | <b>netns</b> | <b>l2tp</b> |
+    <b>tcp_metrics</b> | <b>token</b> | <b>macsec</b> | <b>vrf</b> |
+    <b>mptcp</b> | <b>ioam</b> | <b>stats</b> }</p>
+<p class="Pp"></p>
+<p class="Pp"><i>OPTIONS</i> := { <b>-V</b>[<i>ersion</i>] |
+    <b>-h</b>[<i>uman-readable</i>] | <b>-s</b>[<i>tatistics</i>] |
+    <b>-d</b>[<i>etails</i>] | <b>-r</b>[<i>esolve</i>] | <b>-iec</b> |
+    <b>-f</b>[<i>amily</i>] { <b>inet</b> | <b>inet6</b> | <b>link</b> } |
+    <b>-4</b> | <b>-6</b> | <b>-B</b> | <b>-0</b> | <b>-l</b>[<i>oops</i>] {
+    <b>maximum-addr-flush-attempts</b> } | <b>-o</b>[<i>neline</i>] |
+    <b>-rc</b>[<i>vbuf</i>] [<b>size</b>] | <b>-t</b>[<i>imestamp</i>] |
+    <b>-ts</b>[<i>hort</i>] | <b>-n</b>[<i>etns</i>] name |
+    <b>-N</b>[<i>umeric</i>] | <b>-a</b>[<i>ll</i>] | <b>-c</b>[<i>olor</i>] |
+    <b>-br</b>[<i>ief</i>] | <b>-j</b>[son] | <b>-p</b>[retty] }</p>
+<p class="Pp"></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="options">OPTIONS</h1>
+<dl class="Bl-tag">
+  <dt id="V"><b>-V</b>,<b> -Version</b></dt>
+  <dd>Print the version of the <b>ip</b> utility and exit.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="h"><b>-h</b>,<b> -human</b>,<b>
+    -human-readable</b></dt>
+  <dd>output statistics with human readable values followed by suffix.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="b"><b>-b</b>,<b> -batch
+    </b>&lt;FILENAME&gt;</dt>
+  <dd>Read commands from provided file or standard input and invoke them. First
+      failure will cause termination of ip.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="force"><b>-force</b></dt>
+  <dd>Don't terminate ip on errors in batch mode. If there were any errors
+      during execution of the commands, the application return code will be non
+      zero.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="s"><b>-s</b>,<b> -stats</b>,<b>
+    -statistics</b></dt>
+  <dd>Output more information. If the option appears twice or more, the amount
+      of information increases. As a rule, the information is statistics or some
+      time values.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="d"><b>-d</b>,<b> -details</b></dt>
+  <dd>Output more detailed information.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="l"><b>-l</b>,<b> -loops
+    </b>&lt;COUNT&gt;</dt>
+  <dd>Specify maximum number of loops the 'ip address flush' logic will attempt
+      before giving up. The default is 10. Zero (0) means loop until all
+      addresses are removed.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="f"><b>-f</b>,<b> -family
+    </b>&lt;FAMILY&gt;</dt>
+  <dd>Specifies the protocol family to use. The protocol family identifier can
+      be one of <b>inet</b>,<b> inet6</b>,<b> bridge</b>,<b> mpls</b> or
+      <b>link</b>. If this option is not present, the protocol family is guessed
+      from other arguments. If the rest of the command line does not give enough
+      information to guess the family, <b>ip</b> falls back to the default one,
+      usually <b>inet</b> or <b>any</b>. <b>link</b> is a special family
+      identifier meaning that no networking protocol is involved.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="4"><b>-4</b></dt>
+  <dd>shortcut for <b>-family inet</b>.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="6"><b>-6</b></dt>
+  <dd>shortcut for <b>-family inet6</b>.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="B"><b>-B</b></dt>
+  <dd>shortcut for <b>-family bridge</b>.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="M"><b>-M</b></dt>
+  <dd>shortcut for <b>-family mpls</b>.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="0"><b>-0</b></dt>
+  <dd>shortcut for <b>-family link</b>.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="o"><b>-o</b>,<b> -oneline</b></dt>
+  <dd>output each record on a single line, replacing line feeds with the
+      <b>'\'</b> character. This is convenient when you want to count records
+      with <b>wc</b>(1) or to <b>grep</b>(1) the output.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="r"><b>-r</b>,<b> -resolve</b></dt>
+  <dd>use the system's name resolver to print DNS names instead of host
+      addresses.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="n"><b>-n</b>,<b> -netns
+    </b>&lt;NETNS&gt;</dt>
+  <dd>switches <b>ip</b> to the specified network namespace <i>NETNS</i>.
+      Actually it just simplifies executing of:
+    <p class="Pp"><b>ip netns exec</b> <i>NETNS</i> <b>ip</b> [ <i>OPTIONS</i> ]
+        <i>OBJECT</i> { <i>COMMAND</i> | <b>help</b> }</p>
+    <p class="Pp">to</p>
+    <p class="Pp"><b>ip</b> -n[etns] <i>NETNS</i> [ <i>OPTIONS</i> ]
+        <i>OBJECT</i> { <i>COMMAND</i> | <b>help</b> }</p>
+    <p class="Pp"></p>
+  </dd>
+  <dt id="N"><b>-N</b>,<b> -Numeric</b></dt>
+  <dd>Print the number of protocol, scope, dsfield, etc directly instead of
+      converting it to human readable name.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="a"><b>-a</b>,<b> -all</b></dt>
+  <dd>executes specified command over all objects, it depends if command
+      supports this option.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="c"><b>-c</b>[<b>color</b>][<b>=</b>{<b>always</b>|<b>auto</b>|<b>never</b>}</dt>
+  <dd>Configure color output. If parameter is omitted or <b>always</b>, color
+      output is enabled regardless of stdout state. If parameter is <b>auto</b>,
+      stdout is checked to be a terminal before enabling color output. If
+      parameter is <b>never</b>, color output is disabled. If specified multiple
+      times, the last one takes precedence. This flag is ignored if <b>-json</b>
+      is also given.
+    <p class="Pp">Used color palette can be influenced by <b>COLORFGBG</b>
+        environment variable (see <b>ENVIRONMENT</b>).</p>
+    <p class="Pp"></p>
+  </dd>
+  <dt id="t"><b>-t</b>,<b>
+    -timestamp</b></dt>
+  <dd>display current time when using monitor option.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="ts"><b>-ts</b>,<b>
+    -tshort</b></dt>
+  <dd>Like <b>-timestamp</b>, but use shorter format.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="rc"><b>-rc</b>,<b>
+    -rcvbuf</b>&lt;SIZE&gt;</dt>
+  <dd>Set the netlink socket receive buffer size, defaults to 1MB.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="iec"><b>-iec</b></dt>
+  <dd>print human readable rates in IEC units (e.g. 1Ki = 1024).
+    <p class="Pp"></p>
+  </dd>
+  <dt id="br"><b>-br</b>,<b> -brief</b></dt>
+  <dd>Print only basic information in a tabular format for better readability.
+      This option is currently only supported by <b>ip addr show </b>,<b> ip
+      link show </b>&amp;<b> ip neigh show </b>commands.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="j"><b>-j</b>,<b> -json</b></dt>
+  <dd>Output results in JavaScript Object Notation (JSON).
+    <p class="Pp"></p>
+  </dd>
+  <dt id="p"><b>-p</b>,<b> -pretty</b></dt>
+  <dd>The default JSON format is compact and more efficient to parse but hard
+      for most users to read. This flag adds indentation for readability.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="echo"><b>-echo</b></dt>
+  <dd>Request the kernel to send the applied configuration back.
+    <p class="Pp"></p>
+  </dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="ip-command-syntax">IP
+  - COMMAND SYNTAX</h1>
+<section class="Ss">
+<h2 class="Ss" id="object"><i>OBJECT</i></h2>
+<dl class="Bl-tag">
+  <dt id="address"><b>address</b></dt>
+  <dd>- protocol (IP or IPv6) address on a device.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="addrlabel"><b>addrlabel</b></dt>
+  <dd>- label configuration for protocol address selection.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="ioam"><b>ioam</b></dt>
+  <dd>- manage IOAM namespaces and IOAM schemas.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="l2tp"><b>l2tp</b></dt>
+  <dd>- tunnel ethernet over IP (L2TPv3).
+    <p class="Pp"></p>
+  </dd>
+  <dt id="link"><b>link</b></dt>
+  <dd>- network device.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="maddress"><b>maddress</b></dt>
+  <dd>- multicast address.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="monitor"><b>monitor</b></dt>
+  <dd>- watch for netlink messages.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="mptcp"><b>mptcp</b></dt>
+  <dd>- manage MPTCP path manager.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="mroute"><b>mroute</b></dt>
+  <dd>- multicast routing cache entry.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="mrule"><b>mrule</b></dt>
+  <dd>- rule in multicast routing policy database.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="neighbour"><b>neighbour</b></dt>
+  <dd>- manage ARP or NDISC cache entries.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="netns"><b>netns</b></dt>
+  <dd>- manage network namespaces.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="ntable"><b>ntable</b></dt>
+  <dd>- manage the neighbor cache's operation.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="route"><b>route</b></dt>
+  <dd>- routing table entry.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="rule"><b>rule</b></dt>
+  <dd>- rule in routing policy database.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="stats"><b>stats</b></dt>
+  <dd>- manage and show interface statistics.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="tcp_metrics.tcpmetrics"><b>tcp_metrics/tcpmetrics</b></dt>
+  <dd>- manage TCP Metrics
+    <p class="Pp"></p>
+  </dd>
+  <dt id="token"><b>token</b></dt>
+  <dd>- manage tokenized interface identifiers.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="tunnel"><b>tunnel</b></dt>
+  <dd>- tunnel over IP.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="tuntap"><b>tuntap</b></dt>
+  <dd>- manage TUN/TAP devices.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="vrf"><b>vrf</b></dt>
+  <dd>- manage virtual routing and forwarding devices.
+    <p class="Pp"></p>
+  </dd>
+  <dt id="xfrm"><b>xfrm</b></dt>
+  <dd>- manage IPSec policies.
+    <p class="Pp"></p>
+  </dd>
+</dl>
+<p class="Pp">The names of all objects may be written in full or abbreviated
+    form, for example <b>address</b> can be abbreviated as <b>addr</b> or just
+    <b>a.</b></p>
+<p class="Pp"></p>
+</section>
+<section class="Ss">
+<h2 class="Ss" id="command"><i>COMMAND</i></h2>
+<p class="Pp">Specifies the action to perform on the object. The set of possible
+    actions depends on the object type. As a rule, it is possible to
+    <b>add</b>,<b> delete</b> and <b>show</b> (or <b>list</b> ) objects, but
+    some objects do not allow all of these operations or have some additional
+    commands. The <b>help</b> command is available for all objects. It prints
+    out a list of available commands and argument syntax conventions.</p>
+<p class="Pp">If no command is given, some default command is assumed. Usually
+    it is <b>list</b> or, if the objects of this class cannot be listed,
+    <b>help</b>.</p>
+<p class="Pp"></p>
+</section>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="environment">ENVIRONMENT</h1>
+<dl class="Bl-tag">
+  <dt id="COLORFGBG"><b>COLORFGBG</b></dt>
+  <dd>If set, it's value is used for detection whether background is dark or
+      light and use contrast colors for it.
+    <p class="Pp">COLORFGBG environment variable usually contains either two or
+        three values separated by semicolons; we want the last value in either
+        case. If this value is 0-6 or 8, chose colors suitable for dark
+        background:</p>
+    <p class="Pp">COLORFGBG=&quot;;0&quot; ip -c a</p>
+    <p class="Pp"></p>
+  </dd>
+</dl>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="exit-status">EXIT
+  STATUS</h1>
+<p class="Pp">Exit status is 0 if command was successful, and 1 if there is a
+    syntax error. If an error was reported by the kernel exit status is 2.</p>
+<p class="Pp"></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="examples">EXAMPLES</h1>
+<p class="Pp">ip addr</p>
+<div class="Bd-indent">Shows addresses assigned to all network interfaces.</div>
+<p class="Pp">ip neigh</p>
+<div class="Bd-indent">Shows the current neighbour table in kernel.</div>
+<p class="Pp">ip link set x up</p>
+<div class="Bd-indent">Bring up interface x.</div>
+<p class="Pp">ip link set x down</p>
+<div class="Bd-indent">Bring down interface x.</div>
+<p class="Pp">ip route</p>
+<div class="Bd-indent">Show table routes.</div>
+<p class="Pp"></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="history">HISTORY</h1>
+<p class="Pp"><b>ip</b> was written by Alexey N. Kuznetsov and added in Linux
+    2.2.</p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="see-also">SEE
+  ALSO</h1>
+<p class="Pp"><a class="xr" href="ip-address.8.html"><b>ip-address</b>(8)</a>, <b>ip-addrlabel</b>(8), <b>ip-ioam</b>(8),
+    <b>ip-l2tp</b>(8), <a class="xr" href="ip-link.8.html"><b>ip-link</b>(8)</a>, <b>ip-maddress</b>(8),
+    <b>ip-monitor</b>(8), <b>ip-mptcp</b>(8), <b>ip-mroute</b>(8),
+    <a class="xr" href="ip-neighbour.8.html"><b>ip-neighbour</b>(8)</a>, <a class="xr" href="ip-netns.8.html"><b>ip-netns</b>(8)</a>, <b>ip-ntable</b>(8),
+    <a class="xr" href="ip-route.8.html"><b>ip-route</b>(8)</a>, <a class="xr" href="ip-rule.8.html"><b>ip-rule</b>(8)</a>, <b>ip-stats</b>(8)
+    <b>ip-tcp_metrics</b>(8), <b>ip-token</b>(8), <b>ip-tunnel</b>(8),
+    <b>ip-vrf</b>(8), <b>ip-xfrm</b>(8)
+  <br/>
+  IP Command reference <b>ip-cref.ps</b></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="reporting-bugs">REPORTING
+  BUGS</h1>
+<p class="Pp">Report any bugs to the Network Developers mailing list
+    <b>&lt;netdev@vger.kernel.org&gt;</b> where the development and maintenance
+    is primarily done. You do not have to be subscribed to the list to send a
+    message there.</p>
+<p class="Pp"></p>
+</section>
+<section class="Sh">
+<h1 class="Sh" id="author">AUTHOR</h1>
+<p class="Pp">Original Manpage by Michail Litvak
+  &lt;mci@owl.openwall.com&gt;</p>
+</section>
+</div>
+<div class="table-wrap"><table class="foot">
+  <tr>
+    <td class="foot-date">20 Dec 2011</td>
+    <td class="foot-os">iproute2</td>
+  </tr>
+</table></div>
+
+<footer class="man-notice" id="licence-notice">
+<h2 class="notice-title">Licence and source</h2>
+<p>From the Debian 12 (bookworm) package <b>iproute2</b> version <b>6.1.0-3</b> (source package iproute2 6.1.0-3).</p>
+<p>Licence: <a class="licence" href="../licences/GPL-2.0.txt">GNU General Public License, version 2</a> (SPDX: <code>GPL-2.0-only</code>), as stated in debian/copyright, &#x27;Files: *&#x27; stanza; upstream COPYING.</p>
+<p>Copyright, from Debian's copyright file for this package (<a href="../licences/debian/iproute2_6.1.0-3.copyright.txt">debian/copyright</a>, "Files: *"):</p>
+<pre class="notice-copyright">1996-2001 Alexey Kuznetsov &lt;kuznet@ms2.inr.ac.ru&gt;
+           1996-2017 Stephen Hemminger &lt;stephen@networkplumber.org&gt;
+           1999 Pavel Golubev &lt;pg@ksi-linux.com&gt;
+           2001-2004 Lubomir Bulej &lt;pallas@kadan.cz&gt;
+           2001 Robert Olsson &lt;robert.olsson@its.uu.se&gt;
+           2000-2002 Joakim Axelsson &lt;gozem@linux.nu&gt;
+           2000-2002 J Hadi Salim &lt;hadi@cyberus.ca&gt;
+           2002-2007 Volkswagen Group Electronic Research
+           2003-2010 Jozsef Kadlecsik &lt;kadlec@blackhole.kfki.hu&gt;
+           2004 Harald Welte &lt;laforge@gnumonks.org&gt;
+           2004-2007 USAGI/WIDE Project
+           2006,2008 Junio C Hamano
+           2008 Intel Corporation.
+           2009 Wolfgang Grandegger &lt;wg@grandegger.com&gt;
+           2011 Czech Technical University in Prague
+           2011 Volkswagen Group Research
+           2011-2012 Kathleen Nichols &lt;nichols@pollere.com&gt;
+           2011-2012 Van Jacobson &lt;van@pollere.com&gt;
+           2012 Michael D. Taht &lt;dave.taht@bufferbloat.net&gt;
+           2012 Eric Dumazet &lt;edumazet@google.com&gt;</pre>
+<p>Source of this page, unmodified: <a class="source" href="../source/iproute2-6.1.0-3/installed/usr/share/man/man8/ip.8">usr/share/man/man8/ip.8</a> (as installed by the .deb). Online: <a href="https://sources.debian.org/src/iproute2/6.1.0-3/man/man8/ip.8/">sources.debian.org/src/iproute2/6.1.0-3/man/man8/ip.8</a>.</p>
+<p class="notice-modified">Converted from the original manual page to HTML on 2026-12-27: anchors and links added; text unchanged. Converted by the Network Lab course (<a href="https://github.com/snowch-labs/network-lab">github.com/snowch-labs/network-lab</a>, manuals/render.py).</p>
+</footer>
+</article>

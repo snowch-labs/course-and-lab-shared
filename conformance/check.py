@@ -8,7 +8,8 @@ Run from any directory:
 
 The check uses the Python standard library only. It fails when a rule's quoted
 fragment no longer appears in its section, when ids repeat or change form,
-when a guidance document is not classified, or when the brief is stale.
+when a guidance document is not classified, when a rule checked by a person
+in a document enforced by automation gives no reason, or when the brief is stale.
 """
 import argparse
 import json
@@ -25,6 +26,28 @@ START = "<!-- Generated from conformance/rules.json by conformance/check.py --wr
 END = "<!-- End of generated list. -->"
 CHECKS = ("automated", "browser", "human")
 RULE_KEYS = {"id", "document", "section", "quote", "text", "applies_when", "check"}
+# The licensing documents (LC-12). Each of their rules either is automated, naming the script
+# that enforces it (and that names the rule's id) and a test that proves it, or gives a reason:
+# why a machine cannot check it, and the human step that covers it.
+LICENSING = ("docs/licensing-checklist.md", "docs/licence-compliance-and-remediation.md",
+             "docs/licensing/source-distribution.md")
+# Every list item, table row and bold-led paragraph of these documents must hold a rule's quote,
+# so that no rule is written down without an entry here. EXEMPT names the items that are not rules.
+# Each maps to the sections that only record evidence or observations, which hold no rules.
+COVERED = {
+    "docs/licensing-checklist.md": (),
+    "docs/licence-compliance-and-remediation.md": (),
+    "docs/licensing/source-distribution.md": ("Distribution examples checked on 2026-12-16", "Browser examples"),
+}
+EXEMPT = ("**Example record.**", "| Nothing beyond the rules above |", "**For private reports**")
+MIN_REASON_WORDS = 6
+# The owner's decision, for a retired licensing rule: an issue or pull request of this organisation,
+# or a heading of the licensing decisions that exists.
+DECISION_LINK = re.compile(r"https://github\.com/snowch-labs/[\w.-]+/(?:issues|pull)/[1-9][0-9]*")
+DECISION_ANCHOR = re.compile(r"licensing/decisions\.md#([\w-]+)")
+DECISIONS = "docs/licensing/decisions.md"
+TEST = re.compile(r"^([\w./-]+\.(?:py|cjs|mjs))::(\w+)\.(\w+)$")
+INVISIBLE = re.compile(r"[\s\u00ad\u180e\u200b-\u200f\u2028-\u202f\u205f-\u2064\u2066-\u206f\ufeff]+")
 ID = re.compile(r"^([A-Z]+)-([1-9][0-9]*)$")
 MIN_QUOTE = 20
 
@@ -69,6 +92,9 @@ def check(root, data):
 
     def fail(message):
         errors.append(message)
+
+    def fail_all(messages):
+        errors.extend(messages)
 
     if not isinstance(data, dict) or data.get("schema") != 1:
         return ["rules.json must be an object with schema 1"]
@@ -127,7 +153,10 @@ def check(root, data):
     for rule in data["rules"]:
         rid = rule.get("id", "?")
         keys = set(rule)
-        expected = RULE_KEYS | ({"script"} if rule.get("check") == "automated" else set())
+        automated = rule.get("check") == "automated"
+        expected = RULE_KEYS | ({"script"} if automated else set())
+        expected |= {"test"} if automated and ("test" in rule or rule.get("document") in LICENSING) else set()
+        expected |= {"reason"} if not automated and ("reason" in rule or rule.get("document") in LICENSING) else set()
         if keys != expected:
             fail(f"{rid}: fields must be {sorted(expected)}, found {sorted(keys)}")
             continue
@@ -165,6 +194,17 @@ def check(root, data):
             for name in applies:
                 if name not in conditions:
                     fail(f"{rid}: unknown condition {name}")
+        if "reason" in rule and not reason_ok(rule["reason"]):
+            fail(f"{rid}: reason needs at least {MIN_REASON_WORDS} words: why a machine cannot check it, "
+                 "and the human step that covers it")
+        if "test" in rule:
+            fail_all(test_problems(root, rule))
+        if path in LICENSING and automated and rule["script"] == "course":
+            fail(f"{rid}: a licensing rule cannot leave its check to the course. Name the script in this "
+                 "repository that enforces it, or make it human with a reason")
+        elif path in LICENSING and automated and (root / rule["script"]).is_file() and not re.search(
+                rf"\b{re.escape(rid)}\b", (root / rule["script"]).read_text(encoding="utf-8")):
+            fail(f"{rid}: {rule['script']} does not name {rid}. Say in the script which part enforces it")
         if rule["check"] not in CHECKS:
             fail(f"{rid}: check must be one of {', '.join(CHECKS)}")
         elif rule["check"] == "automated":
@@ -174,7 +214,126 @@ def check(root, data):
     for path in documents:
         if path not in used:
             fail(f"{path} is listed as normative but has no rules")
+    # A licensing rule leaves only for a named successor or by the owner's decision (LC-12).
+    for rid, reason in retired.items():
+        match = ID.match(rid)
+        if not match or prefixes.get(match.group(1)) not in LICENSING:
+            continue
+        licensing_ids = {r.get("id") for r in data["rules"] if r.get("document") in LICENSING}
+        successors = set(re.findall(r"\b[A-Z]+-[1-9][0-9]*\b", str(reason))) & (licensing_ids - {rid})
+        anchors = DECISION_ANCHOR.findall(str(reason))
+        known = heading_anchors(root / DECISIONS) if anchors else set()
+        for anchor in anchors:
+            if anchor not in known:
+                fail(f"retired {rid}: {DECISIONS} has no heading #{anchor}")
+        decided = DECISION_LINK.search(str(reason)) or any(a in known for a in anchors)
+        if not successors and not decided:
+            fail(f"retired {rid}: a licensing rule's retirement must name the licensing rule that replaces it "
+                 "or link the owner's decision (a snowch-labs issue or pull request, or a heading of the "
+                 "licensing decisions)")
+    for path, records in COVERED.items():
+        if path in documents:
+            quotes = [norm(r["quote"]) for r in data["rules"] if r.get("document") == path and isinstance(r.get("quote"), str)]
+            fail_all(skipped_section_problems(path, documents[path], records))
+            for item in rule_items(without_sections(documents[path], records)):
+                if not any(q and q in item for q in quotes) and not any(norm(x) in item for x in EXEMPT):
+                    fail(f"{path}: \"{item[:80]}\" has no rule in rules.json. Add one, with its check or reason (LC-12)")
     return errors
+
+
+def heading_anchors(path):
+    """The anchors GitHub gives the headings of a Markdown file."""
+    if not path.is_file():
+        return set()
+    text = path.read_text(encoding="utf-8")
+    return {re.sub(r"[^\w\- ]", "", title.lower()).replace(" ", "-") for _, title, _ in sections(text)}
+
+
+def reason_ok(reason):
+    """A reason has some real words, not only spaces or invisible characters."""
+    return isinstance(reason, str) and len(re.findall(r"\w{2,}", INVISIBLE.sub(" ", reason))) >= MIN_REASON_WORDS
+
+
+def test_problems(root, rule):
+    """An automated rule's test must exist: file::Class.method, with that class and method in the file."""
+    rid, test = rule.get("id"), rule.get("test")
+    if rule.get("check") != "automated":
+        return [f"{rid}: only an automated rule names a test"]
+    match = TEST.match(test) if isinstance(test, str) else None
+    if not match:
+        return [f"{rid}: test must look like path/test_file.py::Class.test_name"]
+    file, cls, method = match.groups()
+    if not (root / file).is_file():
+        return [f"{rid}: test file {file} does not exist"]
+    text = (root / file).read_text(encoding="utf-8")
+    body = re.search(rf"^class {cls}\b.*?(?=^class |\Z)", text, re.S | re.M)
+    if not body or not re.search(rf"^\s+def {method}\(", body.group(0), re.M):
+        return [f"{rid}: {file} has no test {cls}.{method}"]
+    return []
+
+
+def without_sections(text, titles):
+    """The text without the named level-2 sections. A skipped section runs to the next level-2
+    (or level-1) heading, so its subsections go with it."""
+    kept, skip, fence = [], False, False
+    for line in text.split("\n"):
+        if line.lstrip().startswith("```"):
+            fence = not fence
+        match = None if fence else re.match(r"^(#{1,2}) (.+?)\s*$", line)
+        if match:
+            skip = len(match.group(1)) == 2 and match.group(2) in titles
+        if not skip:
+            kept.append(line)
+    return "\n".join(kept)
+
+
+def skipped_section_problems(path, text, titles):
+    """Each skipped title must be exactly one level-2 heading, and no other heading of any level."""
+    heads = [(level, title) for level, title, _ in sections(text)]
+    problems = []
+    for title in titles:
+        found = [level for level, t in heads if t == title]
+        if found != [2]:
+            problems.append(f"{path}: the skipped section \"{title}\" must be exactly one level-2 heading, "
+                            f"found {len(found)} heading(s) at levels {found}")
+    return problems
+
+
+def rule_items(text):
+    """The list items (- , * or 1. at the start of a line), table body rows and bold-led paragraphs of a
+    document, outside code fences. Plain paragraphs are not read: a check cannot tell an obligation from
+    an explanation there (https://github.com/snowch-labs/course-and-lab-shared/issues/135)."""
+    items, current, fence, row = [], [], False, 0
+
+    def flush():
+        if current:
+            items.append(" ".join(current))
+            current.clear()
+
+    for line in text.split("\n"):
+        if line.lstrip().startswith("```"):
+            fence = not fence
+            flush()
+            continue
+        if fence:
+            continue
+        if line.startswith("|"):
+            flush()
+            if not re.fullmatch(r"\|[\s:|-]+", line.strip()):
+                row += 1
+                if row > 1:  # the first row of a table is its header
+                    items.append(line)
+            continue
+        row = 0
+        if not line.strip() or line.startswith("#"):
+            flush()
+        elif re.match(r"(?:[-*]|[0-9]+\.) |\*\*", line):
+            flush()
+            current.append(line)
+        elif current:
+            current.append(line)
+    flush()
+    return [norm(item) for item in items]
 
 
 def check_base(data, base):
@@ -194,6 +353,22 @@ def check_base(data, base):
         new = next((r for r in data.get("rules", []) if r.get("id") == rid), None)
         if new and new.get("document") != rule.get("document"):
             errors.append(f"{rid} moved to another document. Retire it and add a new id instead")
+    # A licensing rule moved out of the licensing documents keeps its check or reason (LC-12).
+    why = {entry.get("id"): str(entry.get("reason", "")) for entry in data.get("retired", [])}
+    for old in base.get("rules", []):
+        rid = old.get("id")
+        if old.get("document") not in LICENSING or rid not in why:
+            continue
+        named = set(re.findall(r"\b[A-Z]+-[1-9][0-9]*\b", why[rid])) - {rid}
+        for rule in data.get("rules", []):
+            moved = rule.get("id") in named or (
+                isinstance(rule.get("quote"), str) and norm(rule["quote"]) == norm(str(old.get("quote", ""))))
+            if not moved or rule.get("document") in LICENSING:
+                continue
+            ok = "test" in rule if rule.get("check") == "automated" else reason_ok(rule.get("reason"))
+            if not ok:
+                errors.append(f"{rule.get('id')}: it was licensing rule {rid}, so it still needs a test or a "
+                              "reason, as in the licensing documents (LC-12)")
     return errors
 
 

@@ -92,8 +92,32 @@ BUILTIN_LICENCES = {
 
 # The GNU Free Documentation License has rules this tool does not keep (invariant sections,
 # cover texts, the history section). A page under it, or whose source names it, stops the build
-# unless pages.json records a reviewed approval for that page: licence.gfdl_approved.
+# unless pages.json records the owner's approval for that page: licence.gfdl_approved (LC-11).
 GFDL_MARKERS = ("GNU Free Documentation License", "Invariant Sections", "Front-Cover Texts")
+GFDL_APPROVAL = {"by": "who approved it", "date": "the date, YYYY-MM-DD",
+                 "kept": "where the course keeps the GFDL's rules for the page"}
+
+
+def gfdl_approval_problem(value):
+    """What is wrong with a licence.gfdl_approved value, or None when it records the owner's
+    approval: {"by": who approved it, "date": "YYYY-MM-DD", "kept": where the course keeps the
+    GFDL's rules (invariant sections, cover texts, history) for the page}."""
+    want = "licence.gfdl_approved must be {" + ", ".join(f'"{k}": {v}' for k, v in GFDL_APPROVAL.items()) + "}"
+    if not isinstance(value, dict) or set(value) != set(GFDL_APPROVAL):
+        return want
+    if not all(isinstance(v, str) for v in value.values()):
+        return want
+    if len(re.findall(r"\w", value["by"])) < 2:
+        return "licence.gfdl_approved.by must name who approved it"
+    try:
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value["date"]):
+            raise ValueError
+        datetime.date.fromisoformat(value["date"])
+    except ValueError:
+        return "licence.gfdl_approved.date must be a date, YYYY-MM-DD"
+    if len(re.findall(r"\w+", value["kept"])) < 2:
+        return "licence.gfdl_approved.kept must say where the course keeps the GFDL's rules for the page"
+    return None
 
 # Diagram tools: npm packages that draw.js runs at build time, with no network, to draw a
 # document's diagram blocks as static SVG (a page names them in "draw"). Nothing of them is in
@@ -911,18 +935,27 @@ def check_evidence(page, text):
     licence_rules(page, text)
 
 
+def gfdl_marker(text):
+    """The first GFDL marker in a page's source text, or None."""
+    low = text.lower()
+    return next((m for m in GFDL_MARKERS if m.lower() in low), None)
+
+
 def licence_rules(page, text):
     lic = page["licence"]
     spdx = lic["spdx"]
-    if not lic.get("gfdl_approved"):
+    if "gfdl_approved" in lic:
+        problem = gfdl_approval_problem(lic["gfdl_approved"])
+        if problem:
+            die(f"{page['id']}: {problem}")
+    else:
         if spdx.startswith("GFDL"):
             die(f"{page['id']}: {spdx}: the tool does not keep the GFDL's rules (invariant sections, cover texts). "
-                "Leave the page out, or record a reviewed approval in licence.gfdl_approved")
-        low = text.lower()
-        for marker in GFDL_MARKERS:
-            if marker.lower() in low:
-                die(f"{page['id']}: its source mentions \"{marker}\" (the GFDL). Check its licence; to ship it, "
-                    "record a reviewed approval in licence.gfdl_approved")
+                "Leave the page out, or record the owner's approval in licence.gfdl_approved")
+        marker = gfdl_marker(text)
+        if marker:
+            die(f"{page['id']}: its source mentions \"{marker}\" (the GFDL). Check its licence; to ship it, "
+                "record the owner's approval in licence.gfdl_approved")
     entry = licence_entry(page)
     cp = page.get("copyright") or {}
     # (A Debian page's licence text is in its package's debian/copyright, committed with it.)
