@@ -281,7 +281,8 @@ promised, [Keep as you go](#keep-as-you-go) and
 [One origin holds every course](#one-origin-holds-every-course) hold for both.
 
 The code is `course-files.mjs`, `course-copy.mjs` and `course-worker.js`, with
-`runtime-offline.mjs` for Settings.
+`runtime-offline.mjs` for Settings, or `course-offline.mjs` for a course that
+pins no runtime.
 
 **The list.** The build writes `course-files.json` beside the first page: every
 file of the course with its size and SHA-256, and the runtime version that the
@@ -291,7 +292,16 @@ course pins. The site keeps no older versions of the course.
 with one size. The runtime is saved first, then the lessons. The page checks the size and
 SHA-256 of every file. It says that the course is saved only when the lessons
 and the runtime are both here in full. A save that stops keeps its files for
-the next try.
+the next try. A file may take as long as it needs while its bytes keep coming.
+Its download stops only after 30 seconds without any, so a large file still
+finishes on a slow phone.
+
+**A course without a runtime.** A course whose machine or trial runtime is one
+of its own files pins no runtime. Its list names those files with the lessons
+and says `"runtime": null`. One button in Settings saves the whole course, with
+one size, and the course counts as saved only when every file is here in full.
+Remove stops the machine first. The saved copy comes up to date by itself, as
+in Updates below, because no runtime has to wait for the learner.
 
 **Reading.** The network comes first. A page on this device is used when the site
 does not answer within 8 seconds, or answers that it is down. A page that is not

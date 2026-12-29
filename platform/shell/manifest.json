@@ -164,7 +164,7 @@
     "package.json": {
       "kind": "new",
       "source": null,
-      "sha256": "6f73b30c42f92de493c6063b4f53cabc668f3623921c535e63b47c2f6bdb497a",
+      "sha256": "0b138fd358226e8f86148cc8e9633770561b555e3c8f818d6a9bff2d511be69b",
       "how": "Package metadata for @lab-platform/shell 0.1.0; no dependencies."
     },
     "presets/cuda-python-lab.mjs": {
@@ -188,11 +188,11 @@
     "src/app-status.css": {
       "kind": "extracted",
       "source": "src/app-status.css",
-      "sha256": "ca76df8b261d8afd13dc0c4688402ffca971cce4f6176ca08dff5541ad1d6544",
+      "sha256": "c5494a125d391fdb77901a96935e866597f2469083d2e4e899c3760f316bdefd",
       "sourceSha256": "f7cb1f9dc5b33bda9f4cdb48464fb3d23921838cfe9a3f79a0f03b63d2925386",
       "identicalToSource": false,
       "identicalAtMainHead": true,
-      "how": "Removed the unused .restore-notice rule and two course-selector rules (.site-nav #code-runner-open, .site-nav #theme); a course keeps those in its own CSS. The control rules also cover a header link with .lab-header-control, for a course's Source and licences link, which shows no underline. Added since: the header is one row from 320 px."
+      "how": "Removed the unused .restore-notice rule and two course-selector rules (.site-nav #code-runner-open, .site-nav #theme); a course keeps those in its own CSS. The control rules also cover a header link with .lab-header-control, for a course's Source and licences link, which shows no underline. Added since: the header is one row from 320 px, and the rules of course-offline.mjs's part (#course-offline)."
     },
     "src/backends.mjs": {
       "kind": "new",
@@ -290,14 +290,20 @@
     "src/course-copy.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "07bedd456b273927b25da6dd11f55f2e4742a1f8786cff6188bee05c4fba2acb",
+      "sha256": "f3580ee45d8723e3e5f1ba045422e52ef330e7d31a3a2a7c5db39f002568a9df",
       "how": "NEW: saves, checks, updates and removes the lessons of a course of small pages."
     },
     "src/course-files.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "28161ef7d0031d330e0e5fea39651c9b610508ab29c143965d2a0ce0d9d1ad66",
+      "sha256": "9288c24a90a70f92605414dbe134fb16af91d583dd372011d61860faf11b001e",
       "how": "NEW: the list of a course’s files with their SHA-256, for a course of small pages."
+    },
+    "src/course-offline.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "be523771b85c91cfb18554c2d210964ed3bd27b976cff5acc9ba92d0bf6802c4",
+      "how": "NEW: the Settings part of a course of small pages that pins no runtime: saved or not, Save with progress, Remove."
     },
     "src/course-parts.css": {
       "kind": "new",
@@ -574,6 +580,12 @@
       "source": null,
       "sha256": "47b77571042a56fa2181725b47c09d6e42c1827987cdccb2494f0427227190ae",
       "how": "NEW: a course of small pages with a real service worker and a server that refuses connections."
+    },
+    "tests/course-offline.test.mjs": {
+      "kind": "new",
+      "source": null,
+      "sha256": "4e6fdc97f32cbe138c4550e236a88be2b20743c0e802335c04d33bbab8ff9e98",
+      "how": "NEW: the Settings part of a course without a runtime, with a real service worker, a slow large file and a stalled one."
     },
     "tests/course-reset.test.mjs": {
       "kind": "new",

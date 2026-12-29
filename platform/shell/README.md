@@ -42,6 +42,7 @@ Designs:
 | `src/build-offline.mjs` | Build step: release manifest, immutable copies, Settings markup, `sw.js` |
 | `src/retain-releases.mjs` | Build step: keep prior releases on the host |
 | `src/course-files.mjs`, `src/course-copy.mjs`, `src/course-worker.js` | **New.** The list, the saved copy and the service worker of [a course of small pages](#save-a-course-of-small-pages) |
+| `src/course-offline.mjs` | **New.** The Settings part of [a course of small pages that pins no runtime](#a-course-without-a-runtime) |
 | `src/release-contract.mjs`, `src/release-metadata.mjs`, `src/media-range.mjs` | Shared by page, worker and build |
 | `src/manuals.mjs`, `src/manuals.css` | **New.** The Manuals control |
 | `src/manual-reader.mjs`, `src/manual-reader.css` | **New.** [The manual reader](#a-manual-set): whole pages of a course's manual set, in the Manuals panel or on a page of its own |
@@ -858,8 +859,40 @@ The words are `wholeCourseText`; a course whose runtime is not Linux gives its
 own in `text`. A page of a course must not need a file that the list does not
 have.
 
+Each file must arrive within 30 seconds of the last bytes it sent. A large
+file, such as a saved machine, may take as long as it needs on a slow
+connection. `save({progress})` calls `progress(files done, files, bytes here, bytes)`.
+
+### A course without a runtime
+
+A course whose machine or trial runtime is one of its own files pins no
+runtime. Its whole course is one copy, and Settings needs no runtime frame.
+
+1. Copy `course-files.mjs`, `course-copy.mjs`, `course-worker.js`,
+   `course-offline.mjs` and `app-status.css`, and add `sw.js` as in step 2 above.
+2. Write the list with `node site/shell/course-files.mjs site --no-runtime`. The
+   course has no `runtime.json`, and the list says `"runtime": null`. Leave the
+   machine's files in the list, and in the checks run the same with `--check`.
+3. Mount the part after the Settings panel is on the page:
+
+   ```js
+   const copy = mountCourseCopy({appId: 'network-lab', root});
+   mountCourseOffline({copy, appId: 'network-lab', stop: () => machine.stop()});
+   ```
+
+`mountCourseOffline({copy, dialog, after, control, appId, text, stop})` shows
+whether the course is saved (none, partial or complete), the size still to
+download, Save with a progress bar, and Remove after a question. `stop` runs
+before Remove, to stop the machine that reads the files. A failed save keeps
+the files already here, and the next Save fetches only the rest. The words are
+`courseOfflineText`, which says "the lessons and their machine"; a course
+gives its own in `text`. The part sets `data-offline-state` on the Settings
+control, so the header shows "saved" or "saving". It returns
+`{section, state, refresh(), save(), remove()}`.
+
 `tests/course-copy.test.mjs` runs in Chromium. Set
 `BROWSERS=chromium,firefox,webkit` to run it in the others too.
+`tests/course-offline.test.mjs` runs in Chromium.
 
 ## Typing into a program (new component)
 
