@@ -166,8 +166,11 @@ def check(root, course=None, reconvert=False, guest=True):
                     "sections or debian_stanza)")
             if cp.get("header"):
                 hm = re.search(r'<pre class="notice-header">(.*?)</pre>', n, re.S)
-                roff = open(os.path.join(root, p["source_files"][0]), encoding="utf-8").read()
-                if not hm:
+                first = os.path.join(root, p["source_files"][0]) if p.get("source_files") else None
+                roff = open(first, encoding="utf-8").read() if first and os.path.isfile(first) else None
+                if roff is None:
+                    err(f"{p['id']}: its committed source is missing, so the header in its notice cannot be checked")
+                elif not hm:
                     err(f"{p['id']}: no copy of the page's header in its notice")
                 elif html.unescape(hm.group(1)) != render_rules().leading_comments(roff):
                     err(f"{p['id']}: the header in the notice is not the committed page's header, verbatim")
@@ -508,6 +511,11 @@ def reconvert_text(root, pages, texts, cfg):
         if body is None:
             continue
         frag = re.sub(r'^<article[^>]*>\n', "", body)
+        gone = [s for s in p.get("source_files", []) if not os.path.isfile(os.path.join(root, s))]
+        if gone:
+            # check() has already reported each one; there is nothing to convert again.
+            errors.append(f"{p['id']}: --reconvert: its committed source {gone[0]} is missing")
+            continue
         rst = p.get("section") == "kernel" or (kind == "document" and "deb_sha256" in p)
         if kind == "man" and not rst:
             if not shutil.which("mandoc"):

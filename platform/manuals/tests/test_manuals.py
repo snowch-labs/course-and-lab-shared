@@ -510,6 +510,17 @@ class NetworkLabDetails(unittest.TestCase):
             self.assertNotIn("other.7: the header in the notice is not the committed page's header, verbatim", errors)
 
     @needs_tools
+    def test_missing_source_is_an_error_not_a_traceback(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            m, o = render_set(tmp)
+            entry = next(p for p in json.load(open(os.path.join(o, "index.json")))["pages"] if p["id"] == "other.7")
+            os.remove(os.path.join(o, entry["source_files"][0]))
+            errors = check.check(o, m, reconvert=True)[0]
+            self.assertIn(f"other.7: source file {entry['source_files'][0]} missing", errors)
+            self.assertIn("other.7: its committed source is missing, so the header in its notice cannot be checked", errors)
+            self.assertIn(f"other.7: --reconvert: its committed source {entry['source_files'][0]} is missing", errors)
+
+    @needs_tools
     def test_header_without_a_copyright_line(self):
         pages = copy.deepcopy(PAGES)
         with tempfile.TemporaryDirectory() as tmp:
