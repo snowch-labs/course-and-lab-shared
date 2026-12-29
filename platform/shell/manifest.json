@@ -47,7 +47,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "78a3811022ae3bd17d389a4774a8e981bb235cccd9a3e8de012a1b9d9b329ede",
+      "sha256": "1b160e194b26073d27ae12e0bba220626a2d3e0e3773fca0bec98bdc632b3c03",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -290,7 +290,7 @@
     "src/course-copy.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "f3580ee45d8723e3e5f1ba045422e52ef330e7d31a3a2a7c5db39f002568a9df",
+      "sha256": "f21b59fd371aee2d865d7d924702b4fa3f5a0408c0bb594c107cb66da768fd4e",
       "how": "NEW: saves, checks, updates and removes the lessons of a course of small pages."
     },
     "src/course-files.mjs": {
@@ -482,7 +482,7 @@
     "src/runtime-offline.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "ea38bc09f7ffdf0a2ba06d09c85d6ea94f4aee229ec4e1aac358efb1f39f5bc8",
+      "sha256": "40331a241fc97158adee85f124f7e84e3a4e7a5057e09e1a6bc1fd47fa1bfcbe",
       "how": "NEW: the pinned runtime’s section in App status: save through the frame with header progress, check, remove after a warning, source items beside Save, status warnings."
     },
     "src/runtime-recovery.css": {
@@ -584,7 +584,7 @@
     "tests/course-copy.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "969e7edaff957b736f6ef63ff1f362dbc8d8dc840fd0c01164afd8c3f4286c20",
+      "sha256": "dd567efdd24e7902b90bf5d50bf0852208262da668aa92e8f2454de4955c3a9f",
       "how": "NEW: a course of small pages with a real service worker and a server that refuses connections."
     },
     "tests/course-offline.test.mjs": {
@@ -866,7 +866,7 @@
     "tests/fixtures/runtime/page.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "4202ad342358097a0a605dc2f673479ae06e4f412f64fe20ba8750343f18113f",
+      "sha256": "feebbd453e3db87024f656d92da574a08a8f052d4fd6001962a9b79b0367fd73",
       "how": "NEW: test course wiring for the runtime frame."
     },
     "tests/fixtures/runtime/runtime-demo/v0.0.1/frame.html": {
@@ -974,7 +974,7 @@
     "tests/runtime-browser.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "68f1d889baddd636ca7c97e48dad595e9724d1e7bcc52c4c2938fa1268f189ac",
+      "sha256": "42ee54c2624b31119b26a84ae0b97222a02b33cbd9cad17dee79cc03646d915a",
       "how": "NEW: browser journeys for a two-lesson course on a fake runtime frame."
     },
     "tests/runtime-frame.test.mjs": {

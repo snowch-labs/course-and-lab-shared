@@ -716,6 +716,14 @@ mountRuntimeOffline({runtime, label: 'Linux v0.2.0-rc.3', bytes, report, archive
   beside that message. The frame also counts files that it could not fetch. The
   shell leaves out those counted without a connection, and every `recountMs`
   (10 s) compares the count with the files on the device.
+- The course's count of its own missing bytes (`course.missingBytes()`) runs
+  once at a time, however many parts ask. On a slow device, while Linux
+  starts, it can take longer than `waitMs`. The part then still says that it
+  checks, with Save off, and waits for the same count up to `countMs` (60 s).
+  A count that fails after that wait is tried once more, with the same limit.
+  Only then does it say that the size could not be read. A first save looks up
+  no file: `course-copy.mjs` gives the whole list's size when no copy of that
+  version is on the device, and otherwise looks up all files at once.
 - Where the browser blocks storage, naming `localStorage` already throws. The
   shell guards each read. Every part still mounts, and what it would remember
   lasts for the visit.

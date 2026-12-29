@@ -167,6 +167,43 @@ for (const name of (process.env.BROWSERS ?? 'chromium').split(',')) {
     assert.equal(await page.evaluate(() => localStorage.getItem('small:work')), 'mine');
   });
 
+  test(`${name}: the size of a first save needs no lookups, and a part saved counts all its files at once (shared#138)`, {skip, timeout: 90_000}, async t => {
+    const context = await start(t);
+    if (!context) return;
+    const site = await serve(t), one = await course(1);
+    site.files = one.files;
+    const page = await context.newPage();
+    // Every lookup of a file in a copy of the lessons (not of its mark), and the most at once.
+    await page.addInitScript(() => {
+      const match = CacheStorage.prototype.match;
+      const seen = globalThis.lookups = {count: 0, now: 0, most: 0};
+      CacheStorage.prototype.match = function (request, options) {
+        if (!String(options?.cacheName ?? '').includes(':lessons-') || String(request).endsWith('/__saved__')) return match.call(this, request, options);
+        seen.count++;
+        seen.most = Math.max(seen.most, ++seen.now);
+        return match.call(this, request, options).finally(() => { seen.now--; });
+      };
+    });
+    await page.goto(site.url + 'chapters/one/lesson-1/');
+    await ready(page);
+    await page.evaluate(() => copy.updated);
+    const counted = () => page.evaluate(async () => {
+      Object.assign(globalThis.lookups, {count: 0, most: 0});
+      return {bytes: await copy.missingBytes(), ...globalThis.lookups};
+    });
+    assert.deepEqual(await counted(), {bytes: one.list.bytes, count: 0, now: 0, most: 0}, 'the whole list, with no lookup');
+    // A save that stopped after two files: the rest is missing, and the lookups go together.
+    const [first, second] = one.list.files;
+    await page.evaluate(async ({name, paths}) => {
+      const cache = await caches.open(name);
+      for (const path of paths) await cache.put(new URL(path, new URL('../../../', location)).href, await fetch(new URL(path, new URL('../../../', location))));
+    }, {name: 'small:/course/:lessons-' + one.list.id, paths: [first.path, second.path]});
+    const part = await counted();
+    assert.equal(part.bytes, one.list.bytes - first.bytes - second.bytes);
+    assert.equal(part.count, one.list.files.length, 'one lookup for each file');
+    assert.equal(part.most, one.list.files.length, 'all at once');
+  });
+
   test(`${name}: a worker that a page from the saved copy starts gets its files from there`, {skip, timeout: 90_000}, async t => {
     const context = await start(t);
     if (!context) return;
