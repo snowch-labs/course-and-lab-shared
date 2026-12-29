@@ -12,9 +12,11 @@
 // either. A style attribute (bit-field writes one for a field's fill) becomes the same
 // presentation attributes; any property outside the list below stops the build.
 //
-// Only the pinned packages may load: every module that a tool requires must resolve to a file
-// in <modules dir> (or be one of Node's built-in modules), so nothing outside the pins runs,
-// such as the node-* packages Debian's Node brings into /usr/share/nodejs.
+// Only the pinned packages may load: every module that a tool requires or imports must resolve
+// to a file in <modules dir> (or be one of Node's built-in modules), so that no module outside
+// the pins loads, such as the node-* packages Debian's Node brings into /usr/share/nodejs.
+// require() is guarded below; import() and ES modules by draw-guard.mjs, registered as the ES
+// module loader's resolve hook before any tool is loaded.
 'use strict';
 const fs = require('fs');
 const Module = require('module');
@@ -31,6 +33,8 @@ Module._resolveFilename = function (request, ...rest) {
     throw new Error(`${request} is ${real}, which is not in the pinned packages (${pinned}): only they may run`);
   return found;
 };
+if (typeof Module.register !== 'function') throw new Error(`Node ${process.versions.node} cannot guard import(): it has no module.register`);
+Module.register(require('url').pathToFileURL(path.join(__dirname, 'draw-guard.mjs')), {data: {pinned}});
 const need = name => require(path.join(pinned, name));
 
 // The elements and attributes kept, and what each attribute's value may be: svg-rules.json,

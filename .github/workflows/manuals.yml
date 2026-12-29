@@ -40,7 +40,7 @@ jobs:
           MANUALS_NODE_MODULES: ${{ runner.temp }}/node_modules
         run: |
           sh -n build.sh && sh -n stage.sh && python3 -m py_compile sphinx_build.py && sh -n tests/network_lab_rebuild.sh
-          node --check draw.js && ruby -c adoc.rb && ruby -c bib.rb
+          node --check draw.js && node --check draw-guard.mjs && ruby -c adoc.rb && ruby -c bib.rb
           /usr/bin/python3 -B -W ignore -m unittest discover -s tests -v
   # Network Lab's committed set, rebuilt with this tool in Docker, must be the same bytes.
   network-lab:

@@ -218,8 +218,9 @@ A `document` in AsciiDoc may add:
 The tools (in `render.py`'s `RENDERERS`) are npm packages that `draw.js` runs with
 Node, in the render container with no network. `packages.lock` may pin no npm package
 but the tools' own, and `draw.js` lets a module load only from the folder they were
-unpacked into (or Node's built-in modules), so nothing unpinned runs, such as the
-`node-*` packages that Debian's Node installs:
+unpacked into (or Node's built-in modules), whether a tool reaches it with `require()`
+or `import()` (`draw-guard.mjs`), so no unpinned module loads, such as the `node-*`
+packages that Debian's Node installs:
 
 | Tool | Draws | Packages, as pinned | Licences |
 | --- | --- | --- | --- |
@@ -582,6 +583,7 @@ scrap, and that nothing else in `search.json` differs.
 | `check.py` | Checks a built or committed set |
 | `adoc.rb` | Runs Asciidoctor for `render.py` and lists the files a chapter includes |
 | `draw.js` | Draws one diagram with a pinned tool, as static SVG with only drawing in it |
+| `draw-guard.mjs` | `draw.js`'s guard for `import()` and ES modules: only the pinned packages load |
 | `bib.rb` | Reads a BibTeX file and writes a page's citations and its list of works cited |
 | `svg-rules.json` | What a drawn diagram may hold: its elements, attributes and each attribute's kind of value, for `draw.js` and `check.py` |
 | `sphinx_build.py` | Runs Sphinx for `render.py`, in the build's environment: titles for references outside the set, and the files each page was made from |

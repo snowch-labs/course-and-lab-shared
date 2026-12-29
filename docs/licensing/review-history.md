@@ -3370,8 +3370,12 @@ No runtime file, source file, notice or licence changes.
     against the signed index.) `libnode108` depends on `node-acorn`,
     `node-cjs-module-lexer` and `node-undici`, which install at the archive's versions
     into `/usr/share/nodejs`, where Node looks for modules. `draw.js` refuses to load any
-    module outside the pinned folder, so none of them runs; and `render.py` refuses an
-    `npm` lock line that is not a tool's pin.
+    module outside the pinned folder, through `require()` (its CommonJS guard) or through
+    `import()` and ES modules (`draw-guard.mjs`, a resolve hook it registers before any
+    tool loads), so none of them runs; and `render.py` refuses an `npm` lock line that is
+    not a tool's pin. The re-review of `142326f` found that `import()` of an absolute path
+    passed the first, CommonJS-only guard (no pinned package uses `import(`); the hook
+    closes it, and was tried with Debian's Node 18.20.4 in the render image.
 - **Why bytefield-svg ships nothing (technical evidence, not a legal opinion):**
   - It runs only in the build's network-less render container. Its code is not
     committed, not in the set, and not served to learners.

@@ -1770,18 +1770,29 @@ class DiagramStops(unittest.TestCase):
         # as Debian's /usr/share/nodejs), whether named by path or reached through a link.
         outside = tempfile.mkdtemp(dir=self.tmp)
         open(os.path.join(outside, "index.js"), "w").write("module.exports = () => '<svg></svg>';\n")
-        for how in ("path", "link"):
+        ran = os.path.join(outside, "ran")
+        open(os.path.join(outside, "index.mjs"), "w").write(
+            f"import {{writeFileSync}} from 'node:fs'; writeFileSync({json.dumps(ran)}, 'ran');\n")
+        for how in ("path", "link", "import", "import-link"):
             def change(mods, how=how):
                 lib = os.path.join(mods, "bytefield-svg", "lib.js")
                 if how == "path":
                     open(lib, "w").write(f"module.exports = require({json.dumps(os.path.join(outside, 'index.js'))});\n")
-                else:
+                elif how == "link":
                     os.symlink(outside, os.path.join(mods, "unpinned"))
                     open(lib, "w").write("module.exports = require('unpinned');\n")
+                elif how == "import":
+                    # an ES module import() is guarded too (draw-guard.mjs)
+                    open(lib, "w").write(f"import({json.dumps(os.path.join(outside, 'index.mjs'))});\n"
+                                         "module.exports = () => '<svg></svg>';\n")
+                else:
+                    os.symlink(os.path.join(outside, "index.mjs"), os.path.join(mods, "bytefield-svg", "in.mjs"))
+                    open(lib, "w").write("import('./in.mjs');\nmodule.exports = () => '<svg></svg>';\n")
             self.fake_modules(change)
             out = self.fails()
-            self.assertIn("which is not in the pinned packages", out)
-            self.assertIn(os.path.realpath(outside), out)
+            self.assertIn("which is not in the pinned packages", out, how)
+            self.assertIn(os.path.realpath(outside), out, how)
+            self.assertFalse(os.path.exists(ran), how)
 
     def test_what_a_tool_draws_is_rebuilt(self):
         # A tool whose SVG has a script, a style sheet or a link stops the build: draw.js keeps
