@@ -196,29 +196,64 @@ A start may also warm the tools, for example with a throwaway build,
 before the environment is called ready. Such work is part of the start: it
 counts as no run, sets no run time and never shows lesson code.
 
-### Proposed prompts for slow-start labs
+#### How a course builds it
 
-Use one notice below the course header for two moments when the learner
-can avoid a wait. These prompts are a design proposal. The current shell
-provides header Start, automatic startup on Run and idle release.
+C Foundry (`site/linux-line.mjs`) and the xv6 lab (`src/machine.mjs`)
+both do this. What they learned:
 
-**On arrival.** On the first visible course page in a reading window,
-including a direct lesson link, offer this once if the environment is
-stopped and available.
+- **Start when the browser is idle.** Wait for `requestIdleCallback`,
+  with a timeout of about a second, and for the tab to be visible. Then
+  call `runner.start({quiet: true})`. Check again just before the call:
+  the learner may have chosen Run, or the browser may have stopped the
+  environment, while the start waited.
+- **Cancel a start that has not begun when the learner leaves.** In a
+  course that changes lessons without loading a page, keep a token for
+  the start that is due. Clear it when the lesson's line is removed, and
+  make the waiting start check its token and that the line is still on
+  the page. Without this, a start can run after the learner has gone to
+  a contents page.
+- **A failed quiet start opens no dialog.** The runner sends no recovery
+  event for it. The line gives the runner's reason, and the next Run
+  starts again and, if that fails too, opens the recovery dialog.
+- **Take the line's words from the runner's state, not from a timer.**
+  One sentence for each state: starting, ready, running a program,
+  stopped, failed. While stopped, the line ends with the offer to start.
+  Give the line a status role, so that a screen reader says each sentence
+  once, and keep a download's percentage out of the status text.
+- **Reserve the height of the longest sentence.** At 320 px that is
+  usually two lines: set `min-height: 2lh`, with a fallback in `rem`
+  before it. Make the offer to start a link-sized button inline in the
+  sentence, not a full button. The shell's 48 px button height made C
+  Foundry's line grow by 25 px when the offer appeared. Hide the offer
+  while a start is due.
+- **Warm the tools in the start, if the first build is slow.** C
+  Foundry builds one throwaway program while Linux starts, so the
+  learner's first build does not pay for the compiler's first run.
 
-> **Start Browser Linux while you read?** Getting ready can take a minute.
-> You can also wait until you select Run.
->
-> **Start now** · **Later**
+#### How to test it
 
-Use the course's name for the environment. Opening the page alone must
-not boot a guest or download its disk, except as [Start while the learner
-reads](#start-while-the-learner-reads) allows. **Start now** follows the header
-Start path, including the existing [first-start introduction](#first-start-introduction).
-Remove the invitation before opening that dialog. **Later** leaves the
-lesson in place and Start available in the header. Retire the invitation
-after either choice or any startup. Lesson changes, idle release and
-Free memory must not bring it back in that window.
+- **A test that needs an idle runner asks to save data.** A lesson now
+  starts its environment on arrival, so a test that reads the header's
+  idle badge or counts boots finds the environment busy. Add an init
+  script to its browser context:
+  `Object.defineProperty(navigator, 'connection', {configurable: true, value: {saveData: true}})`.
+  Do the same for a shared check that a course runs against its pages.
+- **One test shows the start itself.** It opens a lesson in a fresh
+  context and checks that the environment starts with no dialog open
+  and the offer hidden, and that the first Run opens the introduction.
+- **Fail the start on purpose.** Make the start fail before the lesson
+  opens, then check that the line gives the reason, that no dialog
+  opens, and that the next Run opens the recovery dialog.
+
+Verification items 11 to 15 below list what to check in a real browser.
+
+### Proposed warning before idle release
+
+The current shell provides header Start, the start while the learner
+reads, automatic startup on Run and idle release. This warning is a
+design proposal. An earlier proposal also asked the learner on arrival
+whether to start. The [start while the learner
+reads](#start-while-the-learner-reads) replaced it on 2026-12-28.
 
 **Before idle release.** While Ready, show the notice once per deadline
 when at most 60 seconds remain. With the default setting, that is 29
@@ -430,9 +465,21 @@ Check each of these with real code in a real browser:
 10. Keyboard use of the panel and both dialogs, both themes, phone and desktop
     widths.
 
-For the proposed prompts, also check a direct lesson link on a phone,
-**Later** followed by Run, and **Start now** followed by a lesson change.
-Confirm that no second invitation appears. With a five-minute setting,
+For a course that [starts while the learner reads](#start-while-the-learner-reads),
+also check:
+
+11. A direct lesson link on a phone, on a first visit: the environment
+    starts with no dialog, and the first Run opens the introduction before
+    the program's result.
+12. A browser that asks to save data starts nothing until Run.
+13. A start that fails: the line gives the reason, no dialog opens, and
+    the next Run starts again.
+14. A lesson change, or a move to a contents page, while the start is
+    still waiting: no start runs after the learner has left.
+15. The line keeps one height at 320, 390 and 1280 px, in every state,
+    including while the offer to start shows.
+
+For the proposed warning before idle release, with a five-minute setting,
 warn at four minutes. Select **Keep ready** at 4:30 and verify the next
 warning at 8:30 and release at 9:30. Repeat with a run during the warning
 and with a hidden tab returning after expiry. Check that keyboard focus
