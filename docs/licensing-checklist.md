@@ -121,9 +121,10 @@ Shared's [manual-set tool](../platform/manuals/README.md) builds a set from a
 course's list of pages and pinned inputs: Debian manual pages, chapters of project
 manuals and source files. Its check fails on a missing notice, licence text,
 committed source or list entry, and on a source page whose code differs from its
-pinned file. It can draw a document's diagrams and format its citations at build
-time with pinned tools, of which nothing ships; its check fails when a tool's text
-reaches a page, or a tool that drew one is not listed with its licence.
+pinned file. It can draw a document's diagrams at build time with pinned tools, of
+which nothing ships, and format its citations with its own code; its check fails when
+a drawing tool's text reaches a diagram, or a tool that drew one is not listed with
+its licence.
 The shell's reader (`manual-reader.mjs` in
 [platform/shell](../platform/shell/README.md#a-manual-set)) keeps them in these ways.
 It shows each page as the set has it and changes none of its text: it changes only
