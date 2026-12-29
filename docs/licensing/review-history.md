@@ -3440,3 +3440,49 @@ No runtime file, source file, notice or licence changes.
 - **Pending:** the independent licence review's approval of the final head of PR #131.
   The review of `4261b4e` and the re-review of `142326f` both asked for small changes,
   which the later commits make; neither has yet approved.
+
+## 2026-12-29 · Manual sets: what Network Lab's set needs since chapter 8
+
+- **What:** the manual-set tool (`platform/manuals/`) gains what Network Lab's own
+  build added after shared's proof at network-lab `4494c7e`, so that network-lab#101
+  (for network-lab#54) can build its set with this tool. Every change is a port of
+  network-lab `bdd7282:manuals/render.py`. Changes made after the review are also
+  listed below. This entry distributes nothing: the set that network-lab#101 commits is
+  reviewed there.
+- **Build inputs:**
+  - A man page's `upstream` files are now read from a Debian source that is unpacked
+    in part (`partial_sources`, default `linux`): bpftool's `.rst` files in Network
+    Lab's set. `stage.sh` takes those files from the source and stops when a Debian
+    patch touches one, the same guard as for the other files that the set reads.
+    Network Lab's own `stage.sh` guarded only `ip-sysctl.rst`, so this is stricter.
+  - No converter changes. network-lab#101 pins the converters that its build already
+    used, with `tool` lines written by `UPDATE_LOCK=1`: mandoc 1.14.6-1+b1 (i386) and
+    python3-docutils 0.19+dfsg-6. Both SHA-256 values match Debian 12's signed
+    Packages index.
+- **Output:**
+  - A man page may give its own `converted_on`, the date in its note of changes. It
+    must be `YYYY-MM-DD`. A document, a source page or Network Lab's kernel document
+    cannot have one. `check.py` compares each note's date with `pages.json`.
+  - A page's header may start below its title line (unbound(8)).
+  - mdoc's section links point to the section's id.
+  - mandoc's `<dd style="width: auto;">` becomes `<dd>`.
+- **Stricter:** a page whose notice shows its header must have a copyright line in it,
+  the word "copyright" as a whole word in any case. `render.py` stops without one and
+  `check.py` fails (LC-5). A missing committed source is now a listed problem in
+  `check.py`, not a traceback. No check is loosened, and GFDL material still needs
+  the owner's approval (LC-11).
+- **Checked:**
+  - Unit tests cover each change. The 7 tests added first all fail on `f7e5bbe`.
+  - Network Lab's set at network-lab#101 rebuilds byte for byte (CI's `network-lab`
+    job).
+  - C Foundry's set rebuilds unchanged with `build.sh --verify`. That was a local run,
+    repeated by the review; there is no CI job for it.
+  - The independent review of `0f8ba3d` (2026-12-29) approved the tool changes
+    technically and asked for this entry (M1) and for the follow-ups below (L1 to L4,
+    I1). Those are in later commits:
+    - a test that a date must be `YYYY-MM-DD`;
+    - the kernel document refuses a date of its own;
+    - `check.py` checks the note's date;
+    - the copyright line is a word match in both scripts;
+    - a missing source is an error, not a traceback.
+- **Pending:** the independent licence review's approval of the final head of PR #141.

@@ -41,7 +41,7 @@ import subprocess
 import sys
 
 LIMITS = {"page": 400_000, "pages_total": 3_000_000, "search": 400_000, "index": 300_000}
-NOTE_RE = re.compile(r"Converted from the original .+? to HTML(?: with [^:]+?)? on \d{4}-\d{2}-\d{2}: [^.]*? added; text unchanged\.")
+NOTE_RE = re.compile(r"Converted from the original .+? to HTML(?: with [^:]+?)? on (?P<date>\d{4}-\d{2}-\d{2}): [^.]*? added; text unchanged\.")
 TOOL = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -166,11 +166,16 @@ def check(root, course=None, reconvert=False, guest=True):
                     "sections or debian_stanza)")
             if cp.get("header"):
                 hm = re.search(r'<pre class="notice-header">(.*?)</pre>', n, re.S)
-                roff = open(os.path.join(root, p["source_files"][0]), encoding="utf-8").read()
-                if not hm:
+                first = os.path.join(root, p["source_files"][0]) if p.get("source_files") else None
+                roff = open(first, encoding="utf-8").read() if first and os.path.isfile(first) else None
+                if roff is None:
+                    err(f"{p['id']}: its committed source is missing, so the header in its notice cannot be checked")
+                elif not hm:
                     err(f"{p['id']}: no copy of the page's header in its notice")
                 elif html.unescape(hm.group(1)) != render_rules().leading_comments(roff):
                     err(f"{p['id']}: the header in the notice is not the committed page's header, verbatim")
+                elif not render_rules().has_copyright_line(html.unescape(hm.group(1))):
+                    err(f"{p['id']}: the page's header, shown in its notice, has no copyright line (LC-5)")
         if conf_pages.get(p["id"], {}).get("converter") == "sphinx" and not re.search(
                 r'<a class="source" href="[^"]*conf\.py"', n):
             err(f"{p['id']}: the notice does not link the Sphinx configuration (conf.py) the page was built with")
@@ -197,8 +202,14 @@ def check(root, course=None, reconvert=False, guest=True):
         for s in p["source_files"]:
             if not os.path.exists(os.path.join(root, s)):
                 err(f"{p['id']}: source file {s} missing")
-        if not NOTE_RE.search(html.unescape(n)):
+        note = NOTE_RE.search(html.unescape(n))
+        if not note:
             err(f"{p['id']}: notice block has no dated modification notice")
+        elif cfg.get("converted_on"):
+            # The note's date is the page's own converted_on (a man page), or else the set's.
+            want = conf_pages.get(p["id"], {}).get("converted_on") or cfg["converted_on"]
+            if note.group("date") != want:
+                err(f"{p['id']}: its note of changes is dated {note.group('date')}, and pages.json says {want}")
         if "Converted by the " not in n:
             err(f"{p['id']}: notice block does not name who converted the page")
         debian = "deb_sha256" in p
@@ -500,6 +511,11 @@ def reconvert_text(root, pages, texts, cfg):
         if body is None:
             continue
         frag = re.sub(r'^<article[^>]*>\n', "", body)
+        gone = [s for s in p.get("source_files", []) if not os.path.isfile(os.path.join(root, s))]
+        if gone:
+            # check() has already reported each one; there is nothing to convert again.
+            errors.append(f"{p['id']}: --reconvert: its committed source {gone[0]} is missing")
+            continue
         rst = p.get("section") == "kernel" or (kind == "document" and "deb_sha256" in p)
         if kind == "man" and not rst:
             if not shutil.which("mandoc"):

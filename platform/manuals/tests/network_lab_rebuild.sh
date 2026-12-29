@@ -26,7 +26,10 @@ json.dump(cfg, open(path, "w"), indent=1, ensure_ascii=False)
 PY
 "$TOOL/build.sh" "$WORK/course" --out "$WORK/out"
 status=0
-for f in pages licences source index.json NOTICE.md LICENCES.md; do
+files="pages licences source index.json NOTICE.md LICENCES.md"
+# A set that this tool built has checksums.json too.
+[ -f "$NL/manuals/checksums.json" ] && files="$files checksums.json"
+for f in $files; do
   diff -r "$NL/manuals/$f" "$WORK/out/$f" >/dev/null || { echo "differs: $f"; diff -r "$NL/manuals/$f" "$WORK/out/$f" | head -20; status=1; }
 done
 # search.json: Network Lab's own build ended some excerpts in a scrap of the next anchor's tag

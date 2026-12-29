@@ -107,7 +107,7 @@ Top level:
 | `guest_packages` | no | A `packages.txt` of the course's guest, relative to `manuals/`. Every page with `command` and without `not_in_guest` must come from the guest's version |
 | `limits` | no | Size limits in bytes: `page`, `pages_total`, `search`, `index` |
 | `notice_md`, `licences_md` | no | Course wording for `NOTICE.md` and `LICENCES.md`: `{"intro", "footer"}` and `{"requirements"}`. `{converted_on}` is replaced by the date |
-| `partial_sources` | no | Debian source packages too large to unpack whole: only the files the set reads are taken from them, and the build stops if a Debian patch touches one. Default `["linux"]` |
+| `partial_sources` | no | Debian source packages too large to unpack whole: only the files the set reads are taken from them (a document's path, a man page's `upstream` files, licence evidence and licence files), and the build stops if a Debian patch touches one. Default `["linux"]` |
 | `kernel` | no | Network Lab's form of one `document` from a Debian source package. New sets use a `document` page instead |
 
 A `from` names where a file comes from: `src:<source package>:<path>`,
@@ -160,7 +160,9 @@ pages still carry it between `%%%LICENSE_START(...)` and `%%%LICENSE_END`, as Ne
 section 7 pages do. Read each page's header: libc pages are under several licences
 (`Linux-man-pages-copyleft`, `GPL-2.0-or-later`, `BSD-4-Clause-UC` and others).
 
-Optional: `command` (the tool the page is for), `not_in_guest`, `aliases`.
+Optional: `command` (the tool the page is for), `not_in_guest`, `aliases`, and
+`converted_on`, the date in this page's note of changes when it was converted later than
+the rest of the set (`YYYY-MM-DD`; a man page only, not Network Lab's `kernel` document).
 The id is `<name>.<section>`.
 
 `document` page from Git, in AsciiDoc:
@@ -531,7 +533,11 @@ headings `[[label, id]]`, options and terms (and a `source` page's functions)
 
 - Every page ends with its notice block, with a licence link whose file exists,
   a link to a committed source file that exists, an online source link, and the
-  dated note of changes naming the converter (LC-5).
+  dated note of changes naming the converter, dated with the page's own `converted_on`
+  or else the set's (LC-5).
+- A man page whose notice shows its header has that header verbatim, and the header
+  has a copyright line: the word "copyright", in any case, as a whole word. `render.py`
+  stops on such a page too (LC-5).
 - A `document` notice names the work's title, its authors or copyright, what was
   taken, and the licence URL and disclaimer for a CC licence (LC-5).
 - An `inline_licence` notice holds the licence file verbatim. A Git page under MIT
@@ -562,16 +568,19 @@ again and compares the text, when mandoc or Asciidoctor is installed.
 ## Network Lab
 
 Network Lab's set rebuilds with this tool. Its `pages.json` needs
-these fields added, which hold its own wording; nothing else changes:
-`platform`, `course`, `licences` (for `BSD-3-Clause` and `BSD-3-Clause-LBNL`),
-`licence_files`, `guest_packages`, `notice_md`, `licences_md`, and the kernel
-document's `description`. [`tests/network-lab.json`](tests/network-lab.json)
+these fields added, which hold its own wording, licence names and files, and size
+budgets; nothing else changes: `platform`, `course`, `licences` (the names of the
+licences that are not built in, and the per-page header of `BSD-4.3TAHOE`),
+`licence_files`, `guest_packages`, `notice_md`, `licences_md`, `limits`, and the
+kernel document's `description`. [`tests/network-lab.json`](tests/network-lab.json)
 has them, and [`tests/network_lab_rebuild.sh`](tests/network_lab_rebuild.sh)
-rebuilds a checkout of network-lab into a temporary folder and compares it. Every
-file is the same, byte for byte, except `search.json`: Network Lab's own build ended
-984 excerpts in a scrap of markup (such as `<h1 class="Sh"`), which this tool does
-not. The script checks that each changed excerpt is the committed one without its
-scrap, and that nothing else in `search.json` differs.
+rebuilds a checkout of network-lab into a temporary folder and compares it, byte for
+byte. Network Lab's own build differed from this tool in two ways, which its set
+built with this tool has: it ended some search excerpts in a scrap of markup (such as
+`<h1 class="Sh"`), and it dropped tbl's rule under a table's first row, which this
+tool keeps as `<tr class="tr-rule">` (keepalived(8)). The script accepts an excerpt
+that is the committed one without its scrap, and checks that nothing else in
+`search.json` differs.
 
 ## Files here
 

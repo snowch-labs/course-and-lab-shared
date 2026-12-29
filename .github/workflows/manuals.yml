@@ -53,7 +53,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: snowch-labs/network-lab
-          ref: ec7d5b89ecb2dc48e27ee583e487157e9c89db3c
+          ref: 7a9595770149a7645160f4e92cfdc17791a33ed6
           path: network-lab
           persist-credentials: false
       # build.sh runs check.py --reconvert inside the render container, with the pinned

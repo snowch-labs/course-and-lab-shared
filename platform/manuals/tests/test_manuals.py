@@ -245,8 +245,9 @@ class Units(unittest.TestCase):
 
     def test_network_lab_fields_are_wording_only(self):
         add = json.load(open(os.path.join(HERE, "network-lab.json")))["add"]
+        # Its own wording, licence names and files, and its size budgets: nothing that changes a page's text.
         self.assertEqual(set(add), {"platform", "course", "licences", "licence_files", "guest_packages",
-                                    "notice_md", "licences_md", "kernel"})
+                                    "notice_md", "licences_md", "kernel", "limits"})
         self.assertEqual(add["kernel"].keys(), {"description"})
 
 
@@ -397,6 +398,146 @@ class MarkupDetails(unittest.TestCase):
                                   "d": "d, i An int.", "see": "SEE ALSO puts(3)"})
         for text in chunks.values():
             self.assertNotIn("<", text)
+
+
+class NetworkLabDetails(unittest.TestCase):
+    """What Network Lab's own build did that its set needs: a page's own date, a header below
+    the title line, mdoc's section links, and pages made from a source unpacked in part."""
+
+    def test_header_below_the_title_line(self):
+        # unbound(8) has its title line first, and its copyright comments right below
+        roff = '.TH "unbound" "8" "Mar 2023"\n.\\" Copyright (c) 2007, NLnet Labs.\n.\\"\n.SH NAME\n'
+        self.assertEqual(render.leading_comments(roff), '.\\" Copyright (c) 2007, NLnet Labs.\n.\\"')
+        self.assertEqual(render.leading_comments('.\\" Copyright 2026 A\n.TH X 1\n'), '.\\" Copyright 2026 A')
+
+    def test_mdoc_section_links(self):
+        # .Sx links to a section by its title; the section's id is made from the title
+        frag = ('<section class="Sh"><h1 class="Sh" id="TIME_FORMATS">TIME FORMATS</h1>\n<p>x</p></section>\n'
+                '<p>See <a class="Sx" href="#TIME_FORMATS">TIME FORMATS</a>.</p>')
+        out, anchors = render.add_ids(frag)
+        self.assertIn('id="time-formats"', out)
+        self.assertIn('<a class="Sx" href="#time-formats">', out)
+        self.assertEqual([a["id"] for a in anchors], ["time-formats"])
+
+    def test_definition_width(self):
+        # ssh(1): mandoc gives a <dd> the width it has anyway
+        self.assertEqual(render.classes_for_styles('<dd style="width: auto;">x</dd>'), "<dd>x</dd>")
+
+    def test_man_upstream_from_a_partial_source(self):
+        # bpftool's pages are made from .rst files of the kernel source, which is unpacked in part
+        pages = copy.deepcopy(PAGES)
+        pages["partial_sources"] = ["demo-tools"]
+        with tempfile.TemporaryDirectory() as tmp:
+            m, o = make_inputs(tmp, pages)
+            render.init(m, o)
+            self.assertIn("man/demo.1", render.files_read_from_debian_source("demo-tools"))
+            self.assertNotIn("man/other.7", render.files_read_from_debian_source("demo-tools"))
+
+    def test_page_date_must_be_a_date(self):
+        # 20261229 is a date to fromisoformat, but not YYYY-MM-DD
+        for value, kind in (("29 Dec 2026", None), ("2026-02-30", None), ("20261229", None), ("2026-12-29", "document")):
+            pages = copy.deepcopy(PAGES)
+            target = pages["pages"][2] if kind else pages["pages"][0]
+            target["converted_on"] = value
+            with tempfile.TemporaryDirectory() as tmp:
+                m, o = make_inputs(tmp, pages)
+                err = io.StringIO()
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+                    with self.assertRaises(SystemExit):
+                        render.init(m, o)
+                self.assertIn("converted_on", err.getvalue())
+
+    def test_kernel_document_has_the_sets_date(self):
+        # the kernel document (reStructuredText) has the set's date in its note: a date of its
+        # own would be ignored, so it is refused
+        pages = copy.deepcopy(PAGES)
+        pages["kernel"] = {"name": "settings-doc", "title": "Settings", "binary": "demo-docs", "source": "demo-docs",
+                           "path": "doc/settings.rst", "converted_on": "2026-12-29",
+                           "licence": {"spdx": "MIT", "read_from": "x", "evidence": [["page", "MIT"]]},
+                           "copyright": {"debian_stanza": "*"}}
+        with tempfile.TemporaryDirectory() as tmp:
+            m, o = make_inputs(tmp, pages)
+            err = io.StringIO()
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+                with self.assertRaises(SystemExit):
+                    render.init(m, o)
+            self.assertIn("the kernel document has the set's date", err.getvalue())
+
+    @needs_tools
+    def test_page_with_its_own_date(self):
+        pages = copy.deepcopy(PAGES)
+        pages["pages"][0]["converted_on"] = "2026-12-29"
+        with tempfile.TemporaryDirectory() as tmp:
+            m, o = render_set(tmp, pages)
+            demo = open(os.path.join(o, "pages", "demo.1.html")).read()
+            other = open(os.path.join(o, "pages", "other.7.html")).read()
+            self.assertIn("to HTML on 2026-12-29: anchors and links added", demo)
+            self.assertIn("to HTML on 2026-12-28: anchors and links added", other)
+            self.assertEqual(check.check(o, m)[0], [])
+            # pages.json and the note must agree: a date changed in either is caught without a rebuild
+            cfg = json.load(open(os.path.join(m, "pages.json")))
+            cfg["pages"][0]["converted_on"] = "2026-12-30"
+            json.dump(cfg, open(os.path.join(m, "pages.json"), "w"))
+            self.assertIn("demo.1: its note of changes is dated 2026-12-29, and pages.json says 2026-12-30",
+                          check.check(o, m)[0])
+            del cfg["pages"][0]["converted_on"]
+            json.dump(cfg, open(os.path.join(m, "pages.json"), "w"))
+            self.assertIn("demo.1: its note of changes is dated 2026-12-29, and pages.json says 2026-12-28",
+                          check.check(o, m)[0])
+
+    def test_copyright_line(self):
+        # the word, in any case, as a whole word: not a substring of another word
+        for header in ('.\\" Copyright (c) 2007 A', '.\\" COPYRIGHT 2007 A', '.\\" (C) copyright 2007 A'):
+            self.assertTrue(render.has_copyright_line(header), header)
+        for header in ('.\\" Copyrighted by nobody', '.\\" opyright 2007', '.\\" Written by A'):
+            self.assertFalse(render.has_copyright_line(header), header)
+
+    @needs_tools
+    def test_check_finds_a_header_without_a_copyright_line(self):
+        # a committed set whose page and notice both lose the copyright line still fails the check
+        with tempfile.TemporaryDirectory() as tmp:
+            m, o = render_set(tmp)
+            entry = next(p for p in json.load(open(os.path.join(o, "index.json")))["pages"] if p["id"] == "other.7")
+            src = os.path.join(o, entry["source_files"][0])
+            text = open(src).read()
+            open(src, "w").write(text.replace("Copyright (c) 2026 Christopher Snow", "Written by Christopher Snow"))
+            page = os.path.join(o, "pages", "other.7.html")
+            text = open(page).read()
+            self.assertIn("Copyright (c) 2026 Christopher Snow", text)
+            open(page, "w").write(text.replace("Copyright (c) 2026 Christopher Snow", "Written by Christopher Snow"))
+            errors = check.check(o, m)[0]
+            self.assertIn("other.7: the page's header, shown in its notice, has no copyright line (LC-5)", errors)
+            self.assertNotIn("other.7: the header in the notice is not the committed page's header, verbatim", errors)
+
+    @needs_tools
+    def test_missing_source_is_an_error_not_a_traceback(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            m, o = render_set(tmp)
+            entry = next(p for p in json.load(open(os.path.join(o, "index.json")))["pages"] if p["id"] == "other.7")
+            os.remove(os.path.join(o, entry["source_files"][0]))
+            errors = check.check(o, m, reconvert=True)[0]
+            self.assertIn(f"other.7: source file {entry['source_files'][0]} missing", errors)
+            self.assertIn("other.7: its committed source is missing, so the header in its notice cannot be checked", errors)
+            self.assertIn(f"other.7: --reconvert: its committed source {entry['source_files'][0]} is missing", errors)
+
+    @needs_tools
+    def test_header_without_a_copyright_line(self):
+        pages = copy.deepcopy(PAGES)
+        with tempfile.TemporaryDirectory() as tmp:
+            m, o = make_inputs(tmp, pages)
+            page = os.path.join(o, "work", "x", "demo-docs", "usr/share/man/man7/other.7.gz")
+            text = gzip.open(page).read().decode()
+            text = "\n".join(l for l in text.split("\n") if "opyright" not in l) + "\n"
+            # "Copyrighted" is not the word copyright
+            text = text.replace(".\\\" %%%LICENSE_START", ".\\\" Copyrighted by nobody\n.\\\" %%%LICENSE_START")
+            with gzip.GzipFile(page, "wb", mtime=0) as g:
+                g.write(text.encode())
+            err = io.StringIO()
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+                with self.assertRaises(SystemExit):
+                    render.init(m, o)
+                    render.main()
+            self.assertIn("no copyright line in the page's header", err.getvalue())
 
 
 class BuildScript(unittest.TestCase):
