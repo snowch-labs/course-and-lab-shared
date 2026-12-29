@@ -1,11 +1,10 @@
 {
- "about": "The fields Network Lab's manuals/pages.json needs to build with platform/manuals and give the same bytes as its own manuals/render.py. tests/network_lab_rebuild.sh merges them into a copy of its pages.json (the kernel entry key by key).",
+ "about": "The fields Network Lab's manuals/pages.json needs to build with platform/manuals. Network Lab's pages.json has them too, since network-lab#101; with them, the converter and generator are this tool's default names, as in its committed set. tests/network_lab_rebuild.sh merges them into a copy of its pages.json (the kernel entry key by key).",
  "add": {
   "platform": "linux/386",
   "course": {
    "name": "Network Lab",
-   "url": "https://github.com/snowch-labs/network-lab",
-   "converter": "manuals/render.py"
+   "url": "https://github.com/snowch-labs/network-lab"
   },
   "licences": {
    "BSD-3-Clause": {
@@ -57,7 +56,6 @@
    "footer": "This product includes software developed by the University of California, Lawrence Berkeley Laboratory and its\ncontributors (tcpdump(8) and pcap-filter(7), whose licence asks for this acknowledgement in advertising materials).\nresolv.conf(5): this software was developed by the University of California, Berkeley.\n"
   },
   "licences_md": {
-   "generator": "manuals/render.py",
    "requirements": "- **Notice of changes** (GPL-2 section 2(a), CC BY-SA 4.0 section 3(a)(1)(B), the man-pages one-paragraph licence): every page ends with a notice block: \"Converted from the original manual page to HTML on DATE: anchors and links added; text unchanged.\", plus any rendering notes.\n- **Notice retention** (BSD, LBL, man-pages licences): the page's original header comment block is reproduced verbatim in the notice block; the copyright lines from Debian's copyright file are shown for pages without a header.\n- **Licence text**: the notice block links to the full licence text in `licences/`; Debian's copyright file for each package is in `licences/debian/`.\n- **Corresponding source** (GPL-2 section 3, MPL-2.0 section 3.2, CC BY-SA): the roff exactly as installed by the .deb, and the upstream file it is generated from (DocBook XML, AsciiDoc, `.in` template) when that differs, are committed unmodified in `source/<package>-<version>/`, and linked from the notice block, with the sources.debian.org link.\n- **ShareAlike** (nft(8), CC BY-SA 4.0): the HTML version is licensed CC BY-SA 4.0, stated in its notice block.\n- **Text unchanged**: mandoc and docutils convert the text, and the build fails if adding ids and links changes any word. The only roff change is that font macros inside tables (which mandoc prints outside their cell, without the font) are rewritten as equivalent inline font escapes; the build checks that every character is kept, and each page's notice block lists these lines. Remaining mandoc notes (line breaks and spacing inside table cells) are listed too.\n- The full text of CC BY-SA 4.0 is from the SPDX License List data (npm package spdx-license-list 6.12.0, CC0); GPL-2.0 is Debian's /usr/share/common-licenses/GPL-2 (base-files).\n"
   },
   "kernel": {
