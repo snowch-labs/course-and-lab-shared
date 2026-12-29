@@ -296,7 +296,7 @@
     "src/course-files.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "9288c24a90a70f92605414dbe134fb16af91d583dd372011d61860faf11b001e",
+      "sha256": "54c142b9ccb15714eec812632a48d5521bf5871bb10f165da1fd09c5fb77393e",
       "how": "NEW: the list of a course’s files with their SHA-256, for a course of small pages."
     },
     "src/course-offline.mjs": {
@@ -578,7 +578,7 @@
     "tests/course-copy.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "47b77571042a56fa2181725b47c09d6e42c1827987cdccb2494f0427227190ae",
+      "sha256": "21b7fc9becc2e325ec73f2e2c1bb3df128a796296f1ad3998e51fd12c0428618",
       "how": "NEW: a course of small pages with a real service worker and a server that refuses connections."
     },
     "tests/course-offline.test.mjs": {
