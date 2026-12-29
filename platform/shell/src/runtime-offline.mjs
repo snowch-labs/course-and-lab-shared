@@ -671,6 +671,8 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
   // Nothing that can be tapped shows for a moment after that button, so that a
   // double click or a double tap on it does nothing else.
   let holdUntil = 0, held = null;
+  // The course's count of its lessons is slow, and its size is still to come.
+  const checkingNow = () => state.read === 'ok' && together && state.own === null && state.counting;
   const settle = () => {
     if (settled) return;
     const left = holdUntil - Date.now();
@@ -702,7 +704,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     const active = section.contains(doc.activeElement) ? doc.activeElement : null;
     // The course's count of its lessons is slow, and its size is still to come:
     // the part shows what it shows while it reads the device.
-    const checking = state.read === 'ok' && together && state.own === null && state.counting;
+    const checking = checkingNow();
     const ready = state.read === 'ok' && !checking;
     if (state.busy || state.read === 'failed') settle();
     if (state.busy && !asked) reveal(true);
@@ -1492,10 +1494,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
   // and a later answer shows when it comes.
   function readOwn() {
     if (!together) return Promise.resolve();
-    const known = ownMissing().then(value => {
-      state.own = value;
-      render();
-    });
+    const known = ownMissing();
     let timer;
     return Promise.race([known, new Promise(resolve => { timer = setTimeout(resolve, waitMs); })]).finally(() => clearTimeout(timer));
   }
@@ -1505,37 +1504,58 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     return savable();
   }
   // The course's own bytes still missing, or null when that is not known.
-  // One count runs at a time, and all who ask then share it (shared#138):
-  // opening Settings asks twice. A count may look up every file of the
-  // course, and on a slow device, while Linux starts, that can take longer
-  // than waitMs. The panel then goes on saying that it checks, and the same
-  // count has up to countMs. A count that fails after that wait is tried once
-  // more, by then mostly once Linux has started, also with countMs. A count
-  // that answers within waitMs, with a number or without one, is not tried again.
+  // One count runs at a time, and all who ask share it (shared#138): opening
+  // Settings asks twice. A count may look up every file of the course, and on
+  // a slow device, while Linux starts, that can take longer than waitMs. The
+  // part then goes on saying that it checks, and waits for the same count, up
+  // to countMs in all. A count that fails after waitMs is tried once more, in
+  // the time that is left. One that is still running after countMs goes on, and
+  // the next count waits for it rather than start another beside it.
   // A count that began before the lessons were saved or removed is not used.
-  let ownTurn = 0;
+  let ownTurn = 0, asking = null;  // asking: the course's count running now, {turn, answer}
   const ownChanged = () => { ownTurn++; };
-  async function count() {
-    try { return {value: await within(Promise.resolve().then(() => course.missingBytes()), countMs)}; }
-    catch (error) { return {error}; }
+  function missing() {
+    if (!asking) {
+      const now = asking = {turn: ownTurn, answer: Promise.resolve().then(() => course.missingBytes())};
+      now.answer.then(() => {}, () => {}).then(() => { if (asking === now) asking = null; });
+    }
+    return asking;
+  }
+  // The count's answer, {value} or {error}, or null when ms pass first.
+  async function by(answer, ms) {
+    let timer;
+    const late = new Promise(resolve => { timer = setTimeout(resolve, Math.max(0, ms), null); });
+    try { return await Promise.race([answer.then(value => ({value}), error => ({error: error ?? true})), late]); }
+    finally { clearTimeout(timer); }
   }
   const counted = value => typeof value === 'number' && Number.isFinite(value) ? Math.max(0, value) : null;
   const countOwn = once(async () => {
-    const turn = ownTurn, slow = setTimeout(() => { state.counting = true; render(); }, waitMs);
+    const end = Date.now() + countMs, slow = setTimeout(() => { state.counting = true; render(); }, waitMs);
+    let value = null, run = null;
     try {
-      let answer = await count();
-      if (answer.error && state.counting && answer.error.code !== 'no-answer' && online()) answer = await count();
-      return {turn, value: answer.error ? null : counted(answer.value)};
+      for (let tried = false; ;) {
+        run = missing();
+        const result = await by(run.answer, end - Date.now());
+        if (!result) break;
+        if (asking === run) asking = null;
+        // The lessons were saved or removed meanwhile: count again.
+        if (run.turn !== ownTurn) continue;
+        if (!result.error) { value = counted(result.value); break; }
+        if (tried || !state.counting || !online()) break;
+        tried = true;
+      }
     } finally {
       clearTimeout(slow);
       state.counting = false;
+      // Not over what a save or a removal since has said.
+      if (together && run?.turn === ownTurn) state.own = value;
+      render();
     }
+    return value;
   });
   async function ownMissing() {
     if (!course?.missingBytes) return 0;
-    const {turn, value} = await countOwn();
-    // The lessons were saved or removed while it counted: count again.
-    return turn === ownTurn ? value : ownMissing();
+    return countOwn();
   }
   // After the learner's first successful build: offer the rest (OU-15,
   // OU-16), or, when the course pins a new version and the learner saved an
@@ -1549,7 +1569,6 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
     const usage = await current();
     if (!usage || state.busy || !await hosted()) return false;
     const own = await ownMissing();
-    if (together) state.own = own;
     if (own === null || state.busy) return false;
     const missing = () => { const plan = price(); return plan && {plan, bytes: plan.missing + own}; };
     if (!(missing()?.bytes > 0)) return false;
