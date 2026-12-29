@@ -434,7 +434,8 @@ class NetworkLabDetails(unittest.TestCase):
             self.assertNotIn("man/other.7", render.files_read_from_debian_source("demo-tools"))
 
     def test_page_date_must_be_a_date(self):
-        for value, kind in (("29 Dec 2026", None), ("2026-02-30", None), ("2026-12-29", "document")):
+        # 20261229 is a date to fromisoformat, but not YYYY-MM-DD
+        for value, kind in (("29 Dec 2026", None), ("2026-02-30", None), ("20261229", None), ("2026-12-29", "document")):
             pages = copy.deepcopy(PAGES)
             target = pages["pages"][2] if kind else pages["pages"][0]
             target["converted_on"] = value
