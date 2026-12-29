@@ -671,10 +671,16 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
   // Nothing that can be tapped shows for a moment after that button, so that a
   // double click or a double tap on it does nothing else.
   let holdUntil = 0, held = null;
-  // The course's count of its lessons is slow, and its size is still to come.
+  // While the course's count of its lessons is slow, the part stays as it is in
+  // its first seconds, and settles once the count ends.
+  let settleAfterCount = false;
   const checkingNow = () => state.read === 'ok' && together && state.own === null && state.counting;
   const settle = () => {
     if (settled) return;
+    if (checkingNow() && !state.busy) {
+      settleAfterCount = true;
+      return;
+    }
     const left = holdUntil - Date.now();
     clearTimeout(held);
     if (left > 0) {
@@ -703,9 +709,14 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
   function render() {
     const active = section.contains(doc.activeElement) ? doc.activeElement : null;
     // The course's count of its lessons is slow, and its size is still to come:
-    // the part shows what it shows while it reads the device.
+    // the part shows what it shows while it reads the device, folded as then.
     const checking = checkingNow();
     const ready = state.read === 'ok' && !checking;
+    if (checking && settled && !state.busy) {
+      settled = false;
+      section.dataset.settling = '';
+      settleAfterCount = true;
+    }
     if (state.busy || state.read === 'failed') settle();
     if (state.busy && !asked) reveal(true);
     // The runtime is here in full, and only the course's own lessons are not.
@@ -1549,6 +1560,7 @@ aria-describedby="runtime-size runtime-sets-left runtime-storage runtime-save-no
       state.counting = false;
       // Not over what a save or a removal since has said.
       if (together && run?.turn === ownTurn) state.own = value;
+      if (settleAfterCount) { settleAfterCount = false; settle(); }
       render();
     }
     return value;

@@ -1461,15 +1461,18 @@ test('one copy in Settings: a runtime saved before is said, and saving is off wh
 // note it shows, and whether Save was ever on, until Save turns on or ms pass.
 async function watchCount(page, ms) {
   return page.evaluate(async ms => {
-    const seen = new Set(), notes = new Set();
+    const seen = new Set(), notes = new Set(), unfolded = new Set();
+    const shown = id => document.querySelector(id)?.checkVisibility();
     for (const end = performance.now() + ms; performance.now() < end; await new Promise(resolve => setTimeout(resolve, 25))) {
       const line = document.querySelector('#runtime-offline-status').textContent;
       seen.add(line);
+      // While it checks, the part is folded as in its first seconds: no Save, no kept files, no add-ons.
+      if (/^Checking/.test(line)) for (const id of ['#runtime-save', '#runtime-keep-rows', '#runtime-sets']) if (shown(id)) unfolded.add(id);
       const note = document.querySelector('#runtime-save-note');
       if (!note.hidden && note.textContent) notes.add(note.textContent);
-      if (!document.querySelector('#runtime-save').disabled) return {seen: [...seen], notes: [...notes], on: true};
+      if (!document.querySelector('#runtime-save').disabled) return {seen: [...seen], notes: [...notes], unfolded: [...unfolded], on: true};
     }
-    return {seen: [...seen], notes: [...notes], on: false};
+    return {seen: [...seen], notes: [...notes], unfolded: [...unfolded], on: false};
   }, ms);
 }
 const countsSoFar = page => page.evaluate(() => [runtimeTest.courseCounts, runtimeTest.courseMostAtOnce]);
@@ -1486,6 +1489,7 @@ test('one copy in Settings: one count of the lessons at a time, and a slow count
   assert.deepEqual(seen.notes, [], 'no note: not that the size could not be read');
   assert.deepEqual(seen.seen.filter(line => !/^Checking which Linux files are on this device…$|^This course is not saved/.test(line)), [],
     'it says that it checks until it knows');
+  assert.deepEqual(seen.unfolded, [], 'folded while it checks');
   assert.deepEqual(await countsSoFar(page), [1, 1], 'one count, shared');
   await page.waitForFunction(() => /About 80 MB/.test(document.querySelector('#runtime-size').textContent));
   // Opening Settings again counts once more, one at a time.
@@ -1502,6 +1506,7 @@ test('one copy in Settings: a slow count that fails is tried once more, and savi
   const seen = await watchCount(page, 8000);
   assert.equal(seen.on, true);
   assert.deepEqual(seen.notes, []);
+  assert.deepEqual(seen.unfolded, []);
   assert.deepEqual(await countsSoFar(page), [2, 1], 'the second count after the first');
   assert.equal(await page.isHidden('#runtime-retry'), true);
 });
@@ -1525,7 +1530,7 @@ test('one copy in Settings: a count that takes longer than countMs turns saving 
   await openSettings(page);
   // Until countMs (3 s) it still checks.
   assert.equal(await page.textContent('#runtime-offline-status'), 'Checking which Linux files are on this device…');
-  assert.equal(await page.isDisabled('#runtime-save'), true);
+  assert.equal(await page.isHidden('#runtime-save'), true);
   await page.waitForSelector('#runtime-retry:not([hidden])', {timeout: 10_000});
   assert.equal(await page.textContent('#runtime-save-note'), 'The download size could not be read, so saving is off.');
   // Try again while that count still runs: no second count beside it. It waits for the first.
@@ -1533,6 +1538,7 @@ test('one copy in Settings: a count that takes longer than countMs turns saving 
   await page.click('#runtime-retry');
   const seen = await watchCount(page, 8000);
   assert.equal(seen.on, true);
+  assert.deepEqual(seen.unfolded, []);
   assert.deepEqual(await countsSoFar(page), [1, 1]);
 });
 
