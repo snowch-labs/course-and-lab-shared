@@ -162,7 +162,7 @@ section 7 pages do. Read each page's header: libc pages are under several licenc
 
 Optional: `command` (the tool the page is for), `not_in_guest`, `aliases`, and
 `converted_on`, the date in this page's note of changes when it was converted later than
-the rest of the set (`YYYY-MM-DD`; a man page only).
+the rest of the set (`YYYY-MM-DD`; a man page only, not Network Lab's `kernel` document).
 The id is `<name>.<section>`.
 
 `document` page from Git, in AsciiDoc:
@@ -533,7 +533,11 @@ headings `[[label, id]]`, options and terms (and a `source` page's functions)
 
 - Every page ends with its notice block, with a licence link whose file exists,
   a link to a committed source file that exists, an online source link, and the
-  dated note of changes naming the converter (LC-5).
+  dated note of changes naming the converter, dated with the page's own `converted_on`
+  or else the set's (LC-5).
+- A man page whose notice shows its header has that header verbatim, and the header
+  has a copyright line: the word "copyright", in any case, as a whole word. `render.py`
+  stops on such a page too (LC-5).
 - A `document` notice names the work's title, its authors or copyright, what was
   taken, and the licence URL and disclaimer for a CC licence (LC-5).
 - An `inline_licence` notice holds the licence file verbatim. A Git page under MIT
