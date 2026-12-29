@@ -497,6 +497,7 @@ Each reference entry has:
 | Command that opens the manual or built-in help in the lab terminal | Command or link, or both | A button that sends it to the terminal, or copyable text |
 | Link to the official documentation | Command or link, or both | "Official documentation", opening in a new tab |
 | Version the lesson was checked against | Yes | "Checked against" and the version |
+| Note: what the lesson uses it for, in the course's own words | No | A line below the version |
 | Lab implementation marker | Only for a tool the lab built itself | "Lab implementation." and the options not implemented |
 
 Typical commands are a manual page or a built-in help option:

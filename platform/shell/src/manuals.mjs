@@ -8,7 +8,7 @@
 // needs neither the file nor its download.
 import {icon} from './header-controls.mjs';
 
-const fields = new Set(['tool', 'command', 'docs', 'version', 'lab', 'page', 'anchor']);
+const fields = new Set(['tool', 'command', 'docs', 'version', 'lab', 'page', 'anchor', 'note']);
 
 // One reference: the tool, how to open its manual or help in the lab terminal,
 // the official documentation, the version the lesson was checked against and,
@@ -17,7 +17,9 @@ const fields = new Set(['tool', 'command', 'docs', 'version', 'lab', 'page', 'an
 // At least one of command and docs is required. lab.unimplemented must be an
 // explicit list; an empty list states that every option is implemented. page
 // names a page of the course's manual set (its id in index.json), and anchor a
-// part of it.
+// part of it. note says, in the course's own words, what the lesson uses the tool
+// or the page for.
+//   {..., note?}
 export function referenceEntry(raw) {
   const fail = message => { throw new Error(`Reference ${JSON.stringify(raw?.tool ?? null)}: ${message}`); };
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) fail('must be an object.');
@@ -34,6 +36,7 @@ export function referenceEntry(raw) {
   if (raw.command === undefined && raw.docs === undefined) fail('needs a command or a documentation link.');
   if (raw.page !== undefined && !text(raw.page)) fail('page must name a page of the manual set.');
   if (raw.anchor !== undefined && (raw.page === undefined || !text(raw.anchor))) fail('anchor needs a page, and names a part of it.');
+  if (raw.note !== undefined && !text(raw.note)) fail('note must be text.');
   let lab = null;
   if (raw.lab !== undefined) {
     if (!raw.lab || typeof raw.lab !== 'object' || !Array.isArray(raw.lab.unimplemented) ||
@@ -43,7 +46,7 @@ export function referenceEntry(raw) {
     lab = Object.freeze({unimplemented: Object.freeze([...raw.lab.unimplemented])});
   }
   return Object.freeze({tool: raw.tool, version: raw.version, command: raw.command ?? null, docs: docs ? docs.href : null, lab,
-    page: raw.page ?? null, anchor: raw.anchor ?? null});
+    page: raw.page ?? null, anchor: raw.anchor ?? null, note: raw.note ?? null});
 }
 
 // references: a function (route) -> entries, or a map {route: entries}.
@@ -324,6 +327,7 @@ ${search ? `<label class="manuals-search">${escape(text.search)}<input type="sea
     list.innerHTML = `<ul class="manuals-list">${entries.map((entry, index) => `<li data-tool="${escape(entry.tool)}">
 <h3>${escape(entry.tool)}</h3>
 <p class="runner-setting-note">${escape(text.checked(entry.version))}</p>
+${entry.note ? `<p class="manuals-note">${escape(entry.note)}</p>` : ''}
 ${entry.lab ? `<p class="manuals-lab"><strong>${escape(text.lab)}</strong> ${entry.lab.unimplemented.length ? `${escape(text.unimplemented)} ${entry.lab.unimplemented.map(option => `<code>${escape(option)}</code>`).join(', ')}` : escape(text.allImplemented)}</p>` : ''}
 ${entry.command ? (runInTerminal
     ? `<p class="manuals-command"><button type="button" class="button" data-run-command="${index}">${escape(text.run)}: <code>${escape(entry.command)}</code></button></p>`

@@ -1217,6 +1217,9 @@ if (reply !== null) terminal.print(reply);
   short reference. An entry whose page is in the set gets a button that opens the
   page in the panel. Its `docs` link stays. An entry whose page is not in the set
   shows no button.
+- `note` is an optional field of a reference entry: one line, in the course's own
+  words, of what the lesson uses the tool or its page for. It is shown below the
+  version. Network Lab's lessons have one for each of their pages.
 - `set` is the set's address, or `{url, pageUrl, keepAll, notices, groups, text,
   manText}`. `notices` is the list of pages and licences (`'NOTICE.md'`), `groups`
   the headings of the list of all pages, `text` and `manText` the words of the
