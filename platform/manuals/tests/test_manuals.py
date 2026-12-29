@@ -485,6 +485,30 @@ class NetworkLabDetails(unittest.TestCase):
             self.assertIn("demo.1: its note of changes is dated 2026-12-29, and pages.json says 2026-12-28",
                           check.check(o, m)[0])
 
+    def test_copyright_line(self):
+        # the word, in any case, as a whole word: not a substring of another word
+        for header in ('.\\" Copyright (c) 2007 A', '.\\" COPYRIGHT 2007 A', '.\\" (C) copyright 2007 A'):
+            self.assertTrue(render.has_copyright_line(header), header)
+        for header in ('.\\" Copyrighted by nobody', '.\\" opyright 2007', '.\\" Written by A'):
+            self.assertFalse(render.has_copyright_line(header), header)
+
+    @needs_tools
+    def test_check_finds_a_header_without_a_copyright_line(self):
+        # a committed set whose page and notice both lose the copyright line still fails the check
+        with tempfile.TemporaryDirectory() as tmp:
+            m, o = render_set(tmp)
+            entry = next(p for p in json.load(open(os.path.join(o, "index.json")))["pages"] if p["id"] == "other.7")
+            src = os.path.join(o, entry["source_files"][0])
+            text = open(src).read()
+            open(src, "w").write(text.replace("Copyright (c) 2026 Christopher Snow", "Written by Christopher Snow"))
+            page = os.path.join(o, "pages", "other.7.html")
+            text = open(page).read()
+            self.assertIn("Copyright (c) 2026 Christopher Snow", text)
+            open(page, "w").write(text.replace("Copyright (c) 2026 Christopher Snow", "Written by Christopher Snow"))
+            errors = check.check(o, m)[0]
+            self.assertIn("other.7: the page's header, shown in its notice, has no copyright line (LC-5)", errors)
+            self.assertNotIn("other.7: the header in the notice is not the committed page's header, verbatim", errors)
+
     @needs_tools
     def test_header_without_a_copyright_line(self):
         pages = copy.deepcopy(PAGES)
@@ -493,6 +517,8 @@ class NetworkLabDetails(unittest.TestCase):
             page = os.path.join(o, "work", "x", "demo-docs", "usr/share/man/man7/other.7.gz")
             text = gzip.open(page).read().decode()
             text = "\n".join(l for l in text.split("\n") if "opyright" not in l) + "\n"
+            # "Copyrighted" is not the word copyright
+            text = text.replace(".\\\" %%%LICENSE_START", ".\\\" Copyrighted by nobody\n.\\\" %%%LICENSE_START")
             with gzip.GzipFile(page, "wb", mtime=0) as g:
                 g.write(text.encode())
             err = io.StringIO()

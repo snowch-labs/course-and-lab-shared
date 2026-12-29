@@ -506,6 +506,12 @@ def leading_comments(roff):
     return "\n".join(lines)
 
 
+def has_copyright_line(header):
+    """Whether a page's header names its copyright: the word "copyright", in any case, as a
+    whole word (LC-5). check.py checks the header in each committed notice the same way."""
+    return re.search(r"\bcopyright\b", header, re.I) is not None
+
+
 def leading_code_comments(text):
     """The comment block at the top of a source file (C, assembly, shell or Makefile style)."""
     lines, in_block = [], False
@@ -1244,7 +1250,7 @@ def render_man(p, targets):
     if text_of(frag) != conv_text:
         die(p["id"] + ": post-processing changed the text")
     header = leading_comments(roff) if p["copyright"].get("header") else ""
-    if p["copyright"].get("header") and "opyright" not in header:
+    if p["copyright"].get("header") and not has_copyright_line(header):
         die(p["id"] + ": no copyright line in the page's header")
     stanza = dep5_stanza(src, p["copyright"]["debian_stanza"]) if p["copyright"].get("debian_stanza") else None
     secs = []
