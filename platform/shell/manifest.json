@@ -47,7 +47,7 @@
     "README.md": {
       "kind": "new",
       "source": null,
-      "sha256": "0cc251b93b47057770349c344e05eb145fe67963dcb38d283b4d030cde4a5161",
+      "sha256": "78a3811022ae3bd17d389a4774a8e981bb235cccd9a3e8de012a1b9d9b329ede",
       "how": "Component README."
     },
     "demo/app.mjs": {
@@ -188,11 +188,11 @@
     "src/app-status.css": {
       "kind": "extracted",
       "source": "src/app-status.css",
-      "sha256": "c5494a125d391fdb77901a96935e866597f2469083d2e4e899c3760f316bdefd",
+      "sha256": "ca76df8b261d8afd13dc0c4688402ffca971cce4f6176ca08dff5541ad1d6544",
       "sourceSha256": "f7cb1f9dc5b33bda9f4cdb48464fb3d23921838cfe9a3f79a0f03b63d2925386",
       "identicalToSource": false,
       "identicalAtMainHead": true,
-      "how": "Removed the unused .restore-notice rule and two course-selector rules (.site-nav #code-runner-open, .site-nav #theme); a course keeps those in its own CSS. The control rules also cover a header link with .lab-header-control, for a course's Source and licences link, which shows no underline. Added since: the header is one row from 320 px, and the rules of course-offline.mjs's part (#course-offline)."
+      "how": "Removed the unused .restore-notice rule and two course-selector rules (.site-nav #code-runner-open, .site-nav #theme); a course keeps those in its own CSS. The control rules also cover a header link with .lab-header-control, for a course's Source and licences link, which shows no underline. Added since: the header is one row from 320 px."
     },
     "src/backends.mjs": {
       "kind": "new",
@@ -298,6 +298,12 @@
       "source": null,
       "sha256": "54c142b9ccb15714eec812632a48d5521bf5871bb10f165da1fd09c5fb77393e",
       "how": "NEW: the list of a course’s files with their SHA-256, for a course of small pages."
+    },
+    "src/course-offline.css": {
+      "kind": "new",
+      "source": null,
+      "sha256": "6d3e371b119410af843b6657a124d25b1c4b90a7d1c8d909a6a1b1cbd026b81e",
+      "how": "NEW: styles of the Settings part of course-offline.mjs."
     },
     "src/course-offline.mjs": {
       "kind": "new",
@@ -584,7 +590,7 @@
     "tests/course-offline.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "4e6fdc97f32cbe138c4550e236a88be2b20743c0e802335c04d33bbab8ff9e98",
+      "sha256": "432b4935cfb6307fa0f07b39d26132c8a1987c5e297b36cfdfac86bf4386971d",
       "how": "NEW: the Settings part of a course without a runtime, with a real service worker, a slow large file and a stalled one."
     },
     "tests/course-reset.test.mjs": {

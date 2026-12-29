@@ -16,14 +16,14 @@ const require = createRequire(import.meta.url);
 let playwright = null;
 try { playwright = require('playwright'); } catch { /* Reported by the skip below. */ }
 const src = fileURLToPath(new URL('../src', import.meta.url));
-const types = {html: 'text/html; charset=utf-8', mjs: 'text/javascript', js: 'text/javascript', json: 'application/json', gz: 'application/gzip'};
-const shell = Object.fromEntries(await Promise.all(['course-files.mjs', 'course-copy.mjs', 'course-worker.js', 'course-offline.mjs'].map(async name =>
+const types = {html: 'text/html; charset=utf-8', mjs: 'text/javascript', js: 'text/javascript', css: 'text/css', json: 'application/json', gz: 'application/gzip'};
+const shell = Object.fromEntries(await Promise.all(['course-files.mjs', 'course-copy.mjs', 'course-worker.js', 'course-offline.mjs', 'course-offline.css'].map(async name =>
   ['shell/' + name, await readFile(join(src, name))])));
 const MACHINE = 'machine/lab.bin.gz';
 const machine = randomBytes(2_400_000);
 
 async function course() {
-  const page = (title, up) => `<!doctype html><html lang="en"><meta charset="utf-8"><title>${title}</title>
+  const page = (title, up) => `<!doctype html><html lang="en"><meta charset="utf-8"><title>${title}</title><link rel="stylesheet" href="${up}shell/course-offline.css">
 <h1>${title}</h1><button id="app-status-open" type="button">Settings</button>
 <dialog id="app-status-dialog"><h2>Settings</h2><button id="close" type="button">Close</button></dialog>
 <script type="module" src="${up}app.mjs"></script></html>`;

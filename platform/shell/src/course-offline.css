@@ -1,0 +1,7 @@
+/* SPDX-License-Identifier: MIT */
+/* NEW in @lab-platform/shell: the Settings part of course-offline.mjs. It uses the panel rules of app-status.css. */
+#course-offline progress { width:100%; margin:0 0 10px; accent-color:var(--accent); }
+#course-offline progress:not([hidden]) { display:block; }
+#course-offline .status-actions:not(:has(>:not([hidden]))) { display:none; }
+#course-offline [data-part=icon] { flex:none; line-height:0; }
+#course-offline [data-part=icon] svg { fill:none; stroke:var(--accent); stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }

@@ -42,7 +42,7 @@ Designs:
 | `src/build-offline.mjs` | Build step: release manifest, immutable copies, Settings markup, `sw.js` |
 | `src/retain-releases.mjs` | Build step: keep prior releases on the host |
 | `src/course-files.mjs`, `src/course-copy.mjs`, `src/course-worker.js` | **New.** The list, the saved copy and the service worker of [a course of small pages](#save-a-course-of-small-pages) |
-| `src/course-offline.mjs` | **New.** The Settings part of [a course of small pages that pins no runtime](#a-course-without-a-runtime) |
+| `src/course-offline.mjs`, `src/course-offline.css` | **New.** The Settings part of [a course of small pages that pins no runtime](#a-course-without-a-runtime) |
 | `src/release-contract.mjs`, `src/release-metadata.mjs`, `src/media-range.mjs` | Shared by page, worker and build |
 | `src/manuals.mjs`, `src/manuals.css` | **New.** The Manuals control |
 | `src/manual-reader.mjs`, `src/manual-reader.css` | **New.** [The manual reader](#a-manual-set): whole pages of a course's manual set, in the Manuals panel or on a page of its own |
@@ -869,7 +869,8 @@ A course whose machine or trial runtime is one of its own files pins no
 runtime. Its whole course is one copy, and Settings needs no runtime frame.
 
 1. Copy `course-files.mjs`, `course-copy.mjs`, `course-worker.js`,
-   `course-offline.mjs` and `app-status.css`, and add `sw.js` as in step 2 above.
+   `course-offline.mjs`, `course-offline.css` and `app-status.css`, and add `sw.js`
+   as in step 2 above. Load both style files on every page.
 2. Write the list with `node site/shell/course-files.mjs site --no-runtime`. The
    course has no `runtime.json`, and the list says `"runtime": null`. Leave the
    machine's files in the list, and in the checks run the same with `--check`.
