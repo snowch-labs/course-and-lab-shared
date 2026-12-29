@@ -3352,12 +3352,19 @@ No runtime file, source file, notice or licence changes.
     - the bundle's only licence notice is the Closure Library's, which the compiler
       keeps: "Copyright The Closure Library Authors. SPDX-License-Identifier:
       Apache-2.0". So the Closure Library parts are Apache-2.0, as that notice says.
-    - ClojureScript itself is published under EPL-1.0 (the clojure/clojurescript
-      project's own terms), and so are Clojure, tools.reader and SCI. These are the
-      "bundled EPL-1.0 code" of the owner's decision. They were not read from `lib.js`,
-      which names no licence for them, and the projects' POMs could not be fetched from
-      this session (Clojars is not reachable and Maven Central refused with HTTP 429),
-      so the independent review should confirm them.
+    - The other bundled projects' licences, as their own licence files state them:
+      - ClojureScript: EPL-1.0 (`LICENSE`, `epl-v10.html`; its README says "same
+        license as Clojure");
+      - Clojure, tools.reader and SCI: EPL-1.0;
+      - shadow-cljs: EPL, "either version 1.0 or (at your option) any later version";
+      - analemma: EPL, version unstated (its README says "the Eclipse Public License,
+        the same as Clojure").
+      These are the "bundled EPL-1.0 code" of the owner's decision. None was read from
+      `lib.js`, which names no licence for them. The builder could not fetch the
+      projects' POMs (Clojars is not reachable from its session, and Maven Central
+      refused with HTTP 429). The independent re-review of `142326f` (2026-12-29) read
+      each project's licence file in its own repository, at the project's current head,
+      not at the version bundled in bytefield-svg 1.12.0.
     - Nothing of the bundle ships (below), so none of this changes an obligation; it
       completes the inventory.
     - Its two npm dependencies are for its command line, which is not used, and are not
@@ -3430,3 +3437,6 @@ No runtime file, source file, notice or licence changes.
     Each mutation that no test caught then now has a test.
 - **Not covered:** maths (neither RISC-V manual uses it at its pinned commit, #132) and
   Graphviz (one appendix, #133). A script to move the npm pins is #134.
+- **Pending:** the independent licence review's approval of the final head of PR #131.
+  The review of `4261b4e` and the re-review of `142326f` both asked for small changes,
+  which the later commits make; neither has yet approved.
