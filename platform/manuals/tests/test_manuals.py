@@ -447,6 +447,22 @@ class NetworkLabDetails(unittest.TestCase):
                         render.init(m, o)
                 self.assertIn("converted_on", err.getvalue())
 
+    def test_kernel_document_has_the_sets_date(self):
+        # the kernel document (reStructuredText) has the set's date in its note: a date of its
+        # own would be ignored, so it is refused
+        pages = copy.deepcopy(PAGES)
+        pages["kernel"] = {"name": "settings-doc", "title": "Settings", "binary": "demo-docs", "source": "demo-docs",
+                           "path": "doc/settings.rst", "converted_on": "2026-12-29",
+                           "licence": {"spdx": "MIT", "read_from": "x", "evidence": [["page", "MIT"]]},
+                           "copyright": {"debian_stanza": "*"}}
+        with tempfile.TemporaryDirectory() as tmp:
+            m, o = make_inputs(tmp, pages)
+            err = io.StringIO()
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+                with self.assertRaises(SystemExit):
+                    render.init(m, o)
+            self.assertIn("the kernel document has the set's date", err.getvalue())
+
     @needs_tools
     def test_page_with_its_own_date(self):
         pages = copy.deepcopy(PAGES)

@@ -247,6 +247,9 @@ def validate_cfg(cfg):
             die(f"{pid}: draw must be a list of diagram tools")
         if p.get("converted_on") is not None:
             # A man page converted later than the rest of the set gives its own date for its note.
+            # Network Lab's kernel document is reStructuredText, whose note has the set's date.
+            if p is cfg.get("kernel"):
+                die(f"{pid}: converted_on is for a man page; the kernel document has the set's date")
             if p.get("kind", "man") != "man":
                 die(f"{pid}: converted_on is for a man page; a {p['kind']} page has the set's date")
             if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(p["converted_on"])):
