@@ -33,6 +33,12 @@ async function course(version, runtime = 'v1') {
     'chapters/one/lesson-3/index.html': page('Lesson 3', '../../../'),
     'course.css': `h1 { --version: ${version}; }`,
     'part.mjs': `export const version = ${version};`,
+    // Workers that a lesson starts, each with a second file of the course.
+    'worker.mjs': `import {count} from './worker-part.mjs';\npostMessage(count);
+onmessage = () => import('./worker-part.mjs?later').then(part => postMessage(part.count), () => postMessage('not loaded'));`,
+    'worker-part.mjs': `export const count = 'module ${version}';`,
+    'classic-worker.js': `importScripts('classic-part.js');\npostMessage(count);`,
+    'classic-part.js': `var count = 'classic ${version}';`,
     'app.mjs': `import {version} from './part.mjs';
 import {mountCourseCopy} from './shell/course-copy.mjs';
 document.documentElement.dataset.version = version;
@@ -159,6 +165,42 @@ for (const name of (process.env.BROWSERS ?? 'chromium').split(',')) {
     await page.evaluate(() => { localStorage.setItem('small:work', 'mine'); return copy.remove(); });
     assert.deepEqual(await caches(page), []);
     assert.equal(await page.evaluate(() => localStorage.getItem('small:work')), 'mine');
+  });
+
+  test(`${name}: a worker that a page from the saved copy starts gets its files from there`, {skip, timeout: 90_000}, async t => {
+    const context = await start(t);
+    if (!context) return;
+    const site = await serve(t);
+    site.files = (await course(1)).files;
+    const page = await context.newPage();
+    await page.goto(site.url);
+    await ready(page);
+    await hasRuntime(page);
+    await page.evaluate(() => copy.save());
+    site.go('refuse');
+    // The first page opens, then another, so that the list of readers is written again with the workers open.
+    const lesson = await context.newPage();
+    await lesson.goto(site.url + 'chapters/one/lesson-2/');
+    await ready(lesson);
+    const run = (address, type) => lesson.evaluate(([address, type]) => new Promise((resolve, reject) => {
+      const worker = globalThis.worker = new Worker(new URL(address, new URL('../../../', location)), {type});
+      worker.onmessage = event => resolve(event.data);
+      worker.onerror = event => reject(new Error('The worker did not run: ' + (event.message || 'no message')));
+    }), [address, type]);
+    assert.equal(await run('worker.mjs', 'module'), 'module 1');
+    assert.equal(await run('classic-worker.js', 'classic'), 'classic 1');
+    await run('worker.mjs?again', 'module');
+    // Another page writes down the open readers again, and the browser stops the service worker.
+    const other = await context.newPage();
+    await other.goto(site.url + 'chapters/one/lesson-3/');
+    await ready(other);
+    if (name === 'chromium') {
+      const cdp = await context.newCDPSession(lesson);
+      await cdp.send('ServiceWorker.enable');
+      await cdp.send('ServiceWorker.stopAllWorkers');
+    }
+    const later = await lesson.evaluate(() => new Promise(resolve => { worker.onmessage = event => resolve(event.data); worker.postMessage('again'); }));
+    assert.equal(later, 'module 1', 'the open worker still reads the copy');
   });
 
   test(`${name}: the pages already read open again without a save, and the others say why not`, {skip, timeout: 90_000}, async t => {

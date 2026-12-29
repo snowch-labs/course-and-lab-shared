@@ -326,7 +326,7 @@
     "src/course-worker.js": {
       "kind": "new",
       "source": null,
-      "sha256": "0fed00d0fea7f83d8de25dfe95f79cf7faf5d3a3ab19f5a3ede174854127d571",
+      "sha256": "729e78ddb50d410508ec1b45e678c927d05a4972e8fcce382cf7a0171713fa42",
       "how": "NEW: the service worker of a course of small pages; it only reads the saved copy."
     },
     "src/editor.css": {
@@ -584,7 +584,7 @@
     "tests/course-copy.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "4c9d5aaf99ce461792f6fd21b0ed21d1ca7948201b9d0307da8152862eea8ab4",
+      "sha256": "969e7edaff957b736f6ef63ff1f362dbc8d8dc840fd0c01164afd8c3f4286c20",
       "how": "NEW: a course of small pages with a real service worker and a server that refuses connections."
     },
     "tests/course-offline.test.mjs": {
