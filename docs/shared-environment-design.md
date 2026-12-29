@@ -224,8 +224,8 @@ Save-Data and reserves the line's height. What they learned:
   Give the line a status role, so that a screen reader says each sentence
   once, and keep a download's percentage out of the status text.
 - **Reserve the height of the longest sentence.** At 320 px that is
-  usually two lines: set `min-height: 2lh`, with a fallback in `rem`
-  before it. Make the offer to start a link-sized button inline in the
+  usually two lines, for example `min-height: 2lh` after a fallback in
+  `rem`, or a `min-height` in `em` with a fixed line height. Make the offer to start a link-sized button inline in the
   sentence, not a full button. With the shell's 48 px button height, C
   Foundry's line grew when the offer appeared. Hide the offer while a
   start is due.
@@ -254,9 +254,10 @@ Verification items 11 to 15 below list what to check in a real browser.
 
 The current shell provides header Start, the start while the learner
 reads, automatic startup on Run and idle release. This warning is a
-design proposal: one notice below the course header. An earlier proposal also asked the learner on arrival
-whether to start. The [start while the learner
-reads](#start-while-the-learner-reads) replaced it on 2026-12-28.
+design proposal: one notice below the course header. An earlier
+proposal also asked the learner on arrival whether to start. The [start
+while the learner reads](#start-while-the-learner-reads) replaced it on
+2026-12-28.
 
 **Before idle release.** While Ready, show the notice once per deadline
 when at most 60 seconds remain. With the default setting, that is 29
