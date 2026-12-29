@@ -218,8 +218,14 @@ export function mountCourseCopy({appId, root, worker = 'sw.js', runtimeSaved = s
     try { files = await list(copy ? 3000 : 8000); } catch (error) { if (copy) return 0; throw error; }
     if (copy && (copy.id === files.id || copy.runtime === files.runtime)) return 0;
     const name = COPY + files.id;
-    let bytes = 0;
-    for (const file of files.files) if (!await storage.match(at(file.path), {cacheName: name})) bytes += file.bytes;
+    // A first save: no file of this version is here, so none is looked up. A
+    // course has hundreds of files, and on a slow device, while Linux starts,
+    // one lookup after another takes longer than Settings waits (shared#138).
+    if (!await storage.has(name)) return Math.max(1, files.bytes);
+    // Otherwise all lookups go at once. Not storage.open and keys(): open would
+    // bring back a copy that another tab removes just now.
+    const here = await Promise.all(files.files.map(file => storage.match(at(file.path), {cacheName: name})));
+    const bytes = files.files.reduce((sum, file, index) => here[index] ? sum : sum + file.bytes, 0);
     return Math.max(1, bytes);
   }
   // Whether the course is saved here: {saved: 'none', 'partial' or

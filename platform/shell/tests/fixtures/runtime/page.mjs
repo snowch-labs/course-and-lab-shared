@@ -18,8 +18,11 @@ const pinned = readRuntimePin(new URL('runtime.json', import.meta.url).href);
 pinned.catch(() => {}); // The run and Settings each report it.
 const runtime = () => opened ??= pinned.then(pin => openRuntimeFrame(pin.runtime_url));
 // courseMissing, courseSaveFails and courseRemoveFails change what the
-// course's own offline copy does.
-globalThis.runtimeTest = {starts: [], offers: [], courseSaves: 0, courseRemoves: 0, courseMissing: 5_000_000};
+// course's own offline copy does. courseDelay: how long its count of the
+// missing bytes takes; courseCountFails: how many counts fail next.
+// courseCounts and courseMostAtOnce: the counts so far, and the most at once.
+globalThis.runtimeTest = {starts: [], offers: [], courseSaves: 0, courseRemoves: 0, courseMissing: 5_000_000,
+  courseDelay: 0, courseCountFails: 0, courseCounts: 0, courseCounting: 0, courseMostAtOnce: 0};
 let offline = null;
 
 const tasks = {
@@ -111,7 +114,16 @@ offline = runtimeTest.offline = mountRuntimeOffline({
   course: {
     // test-whole: the lessons and the runtime are one copy in Settings.
     whole: Boolean(kept('test-whole')),
-    missingBytes: () => runtimeTest.courseMissing,
+    missingBytes: () => {
+      const test = runtimeTest;
+      test.courseCounts++;
+      test.courseMostAtOnce = Math.max(test.courseMostAtOnce, ++test.courseCounting);
+      const fails = test.courseCountFails > 0 && test.courseCountFails--;
+      // What is missing when the count starts, as a count that looks at the device.
+      const missing = test.courseMissing;
+      const answer = () => { test.courseCounting--; if (fails) throw new Error('Not counted'); return missing; };
+      return test.courseDelay ? new Promise(resolve => setTimeout(resolve, test.courseDelay)).then(answer) : answer();
+    },
     save: async () => {
       runtimeTest.courseSaves++;
       runtimeTest.savedNote = localStorage.getItem('runtime-test:runtime:saved');
@@ -125,7 +137,7 @@ offline = runtimeTest.offline = mountRuntimeOffline({
     },
   },
   // Short waits, for the tests in which the frame never answers.
-  ...(kept('test-wait') ? {waitMs: 400, checkMs: 400, stallMs: 400, askMs: 200, recountMs: 100} : {}),
+  ...(kept('test-wait') ? {waitMs: 400, countMs: 3000, checkMs: 400, stallMs: 400, askMs: 200, recountMs: 100} : {}),
   label: 'runtime-demo v0.0.1',
   bytes: 316_500_000,
   report: new URL('report', import.meta.url).href,

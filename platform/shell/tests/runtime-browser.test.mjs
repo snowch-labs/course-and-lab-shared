@@ -1457,6 +1457,147 @@ test('one copy in Settings: a runtime saved before is said, and saving is off wh
   assert.equal(await page.isHidden('#runtime-saved-icon'), true);
 });
 
+// What the part says while the course counts its lessons: every status line and
+// note it shows, and whether Save was ever on, until Save turns on or ms pass.
+async function watchCount(page, ms) {
+  return page.evaluate(async ms => {
+    const seen = new Set(), notes = new Set(), unfolded = new Set();
+    const shown = id => document.querySelector(id)?.checkVisibility();
+    for (const end = performance.now() + ms; performance.now() < end; await new Promise(resolve => setTimeout(resolve, 25))) {
+      const line = document.querySelector('#runtime-offline-status').textContent;
+      seen.add(line);
+      // While it checks, the part is folded as in its first seconds: no Save, no kept files, no add-ons.
+      if (/^Checking/.test(line)) for (const id of ['#runtime-save', '#runtime-keep-rows', '#runtime-sets']) if (shown(id)) unfolded.add(id);
+      const note = document.querySelector('#runtime-save-note');
+      if (!note.hidden && note.textContent) notes.add(note.textContent);
+      if (!document.querySelector('#runtime-save').disabled) return {seen: [...seen], notes: [...notes], unfolded: [...unfolded], on: true};
+    }
+    return {seen: [...seen], notes: [...notes], unfolded: [...unfolded], on: false};
+  }, ms);
+}
+const countsSoFar = page => page.evaluate(() => [runtimeTest.courseCounts, runtimeTest.courseMostAtOnce]);
+
+test('one copy in Settings: one count of the lessons at a time, and a slow count keeps saving on (shared#138)', {skip}, async t => {
+  // waitMs is 400 ms and countMs 3 s here. The count takes 1.5 s, as on a slow device while Linux starts.
+  const page = await keepPage(t, {'test-whole': '1', 'test-wait': '1'});
+  await page.evaluate(() => { runtimeTest.courseDelay = 1500; });
+  // Opening Settings and pressing its button each ask for the count.
+  await page.click('#app-status-open');
+  await page.click('#runtime-look');
+  const seen = await watchCount(page, 8000);
+  assert.equal(seen.on, true, 'Save turns on once the count is in');
+  assert.deepEqual(seen.notes, [], 'no note: not that the size could not be read');
+  assert.deepEqual(seen.seen.filter(line => !/^Checking which Linux files are on this device…$|^This course is not saved/.test(line)), [],
+    'it says that it checks until it knows');
+  assert.deepEqual(seen.unfolded, [], 'folded while it checks');
+  assert.deepEqual(await countsSoFar(page), [1, 1], 'one count, shared');
+  await page.waitForFunction(() => /About 80 MB/.test(document.querySelector('#runtime-size').textContent));
+  // Opening Settings again counts once more, one at a time.
+  await page.keyboard.press('Escape');
+  await openSettings(page);
+  await page.waitForFunction(() => !document.querySelector('#runtime-save').disabled);
+  assert.deepEqual(await countsSoFar(page), [2, 1]);
+});
+
+test('one copy in Settings: a slow count that fails is tried once more, and saving stays on (shared#138)', {skip}, async t => {
+  const page = await keepPage(t, {'test-whole': '1', 'test-wait': '1'});
+  await page.evaluate(() => { runtimeTest.courseDelay = 800; runtimeTest.courseCountFails = 1; });
+  await openSettings(page);
+  const seen = await watchCount(page, 8000);
+  assert.equal(seen.on, true);
+  assert.deepEqual(seen.notes, []);
+  assert.deepEqual(seen.unfolded, []);
+  assert.deepEqual(await countsSoFar(page), [2, 1], 'the second count after the first');
+  assert.equal(await page.isHidden('#runtime-retry'), true);
+});
+
+test('one copy in Settings: the wait, a second try included, ends within countMs (shared#138)', {skip}, async t => {
+  const page = await keepPage(t, {'test-whole': '1', 'test-wait': '1'});
+  // The first count fails at 2.5 s, and the second would take 2.5 s more: past countMs (3 s).
+  await page.evaluate(() => { runtimeTest.courseDelay = 2500; runtimeTest.courseCountFails = 1; });
+  const began = Date.now();
+  await page.click('#app-status-open');
+  await page.click('#runtime-look');
+  await page.waitForSelector('#runtime-retry:not([hidden])', {timeout: 10_000});
+  const took = Date.now() - began;
+  assert.ok(took < 3000 + 1500, `the note after ${took} ms, not after two full waits`);
+  assert.equal(await page.textContent('#runtime-save-note'), 'The download size could not be read, so saving is off.');
+});
+
+test('one copy in Settings: a count that takes longer than countMs turns saving off, and Try again waits for it (shared#138)', {skip}, async t => {
+  const page = await keepPage(t, {'test-whole': '1', 'test-wait': '1'});
+  await page.evaluate(() => { runtimeTest.courseDelay = 5000; });
+  await openSettings(page);
+  // Until countMs (3 s) it still checks.
+  assert.equal(await page.textContent('#runtime-offline-status'), 'Checking which Linux files are on this device…');
+  assert.equal(await page.isHidden('#runtime-save'), true);
+  await page.waitForSelector('#runtime-retry:not([hidden])', {timeout: 10_000});
+  assert.equal(await page.textContent('#runtime-save-note'), 'The download size could not be read, so saving is off.');
+  // Try again while that count still runs: no second count beside it. It waits for the first.
+  await page.evaluate(() => { runtimeTest.courseDelay = 0; });
+  await page.click('#runtime-retry');
+  const seen = await watchCount(page, 8000);
+  assert.equal(seen.on, true);
+  assert.deepEqual(seen.unfolded, []);
+  assert.deepEqual(await countsSoFar(page), [1, 1]);
+});
+
+test('one copy in Settings: a count from before Remove is not used, so the next Save saves the lessons (shared#138, OU-2)', {skip}, async t => {
+  const page = await keepPage(t, {'test-whole': '1', 'test-wait': '1'});
+  await openSettings(page);
+  await page.waitForFunction(() => !document.querySelector('#runtime-save').disabled);
+  await page.click('#runtime-save');
+  await panelStatus(page, /^Every lesson and Linux are saved on this device, and every file was checked\.$/);
+  await page.keyboard.press('Escape');
+  // Opening Settings starts a slow count, which finds the lessons saved.
+  await page.evaluate(() => { runtimeTest.courseDelay = 2000; });
+  await openSettings(page);
+  await page.evaluate(() => { runtimeTest.courseMissing = 5_000_000; runtimeTest.courseDelay = 0; });
+  await page.click('#runtime-remove');
+  await page.click('#runtime-confirm-remove');
+  await panelStatus(page, /^The saved course was removed\.$/);
+  await page.waitForFunction(() => !document.querySelector('#runtime-save').disabled);
+  assert.equal(await page.evaluate(() => runtimeTest.offline.state.own), 5_000_000, 'counted again after the removal');
+  await page.click('#runtime-save');
+  await panelStatus(page, /^Every lesson and Linux are saved on this device, and every file was checked\.$/);
+  assert.equal(await page.evaluate(() => runtimeTest.courseSaves), 2, 'the lessons were saved again');
+});
+
+test('one copy in Settings: a count from before a save is not used (shared#138)', {skip}, async t => {
+  const page = await keepPage(t, {'test-whole': '1', 'test-wait': '1', 'fake-runtime-saved': 'complete', 'fake-keep-state': JSON.stringify({chosen: []})});
+  await openSettings(page);
+  await panelStatus(page, /^Linux is saved on this device, but the lessons are not\.$/);
+  await page.keyboard.press('Escape');
+  // Opening Settings again starts a slow count, which finds the lessons missing. They are saved meanwhile.
+  await page.evaluate(() => { runtimeTest.courseDelay = 2000; });
+  await openSettings(page);
+  await page.evaluate(() => { runtimeTest.courseDelay = 0; });
+  await page.click('#runtime-save');
+  await panelStatus(page, /^Every lesson and Linux are saved on this device, and every file was checked\.$/);
+  assert.equal(await page.evaluate(() => runtimeTest.courseCounting), 1, 'the count from before still runs');
+  await page.waitForFunction(() => runtimeTest.courseCounting === 0 && runtimeTest.courseCounts >= 3);
+  await page.waitForTimeout(200);
+  assert.equal(await page.evaluate(() => runtimeTest.offline.state.own), 0, 'not the 5 MB counted before the save');
+  assert.equal(await page.isVisible('#runtime-saved-icon'), true);
+});
+
+test('one copy in Settings: a count from before a save that runs past countMs does not unsay the save (shared#138)', {skip}, async t => {
+  const page = await keepPage(t, {'test-whole': '1', 'test-wait': '1', 'fake-runtime-saved': 'complete', 'fake-keep-state': JSON.stringify({chosen: []})});
+  await openSettings(page);
+  await panelStatus(page, /^Linux is saved on this device, but the lessons are not\.$/);
+  await page.keyboard.press('Escape');
+  // This count takes longer than countMs (3 s). The lessons are saved while it runs.
+  await page.evaluate(() => { runtimeTest.courseDelay = 5000; });
+  await openSettings(page);
+  await page.click('#runtime-save');
+  await panelStatus(page, /^Every lesson and Linux are saved on this device, and every file was checked\.$/);
+  // Past countMs, the wait for that count ends without a number.
+  await page.waitForTimeout(3500);
+  assert.equal(await page.evaluate(() => runtimeTest.offline.state.own), 0, 'still saved, not unknown');
+  assert.equal(await page.isVisible('#runtime-saved-icon'), true);
+  assert.equal(await page.isHidden('#runtime-save-note'), true);
+});
+
 test('one copy in Settings: lessons can be saved with a runtime that another course saved', {skip}, async t => {
   const page = await keepPage(t, {'test-whole': '1', 'fake-runtime-saved': 'complete', 'fake-keep-state': JSON.stringify({chosen: []})});
   await openSettings(page);
