@@ -21,6 +21,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -61,6 +62,24 @@ def find_sphinx_python():
 
 
 SPHINX_PY = find_sphinx_python()
+
+
+def find_node_modules():
+    """Node and the diagram tools at the tool's pins (render.py fetch-renderers <dir>)."""
+    mods = os.environ.get("MANUALS_NODE_MODULES")
+    if mods and shutil.which(os.environ.get("NODE", "node")) and os.path.isdir(os.path.join(mods, "wavedrom")):
+        return mods
+    return None
+
+
+NODE_MODULES = find_node_modules()
+
+
+def needs_draw(test):
+    if (TOOLS and NODE_MODULES) or REQUIRE:
+        return test
+    return unittest.skip("Node and the diagram tools are needed: python3 render.py fetch-renderers <dir>, "
+                         "then MANUALS_NODE_MODULES=<dir>")(test)
 
 
 def needs_tools(test):
@@ -150,6 +169,11 @@ def make_inputs(tmp, pages=None, drop_file=None, edit=None):
     if RUBY:
         lock.append(f"tool ruby-asciidoctor {asciidoctor_version()}-1 " + "5" * 64)
     lock.append(f"git pydoc {PYDOC} https://github.com/example/pydoc")
+    if any(p.get("draw") for p in (pages or PAGES)["pages"]):
+        lock += [f"npm {n} {v} {d}" for r in render.RENDERERS.values() for n, v, _, d in r["packages"]]
+        node = subprocess.run([os.environ.get("NODE", "node"), "--version"], capture_output=True).stdout.decode().strip()
+        lock.append(f"tool nodejs {node.lstrip('v')}+dfsg-1 " + "8" * 64)
+        lock.append(f"tool libnode108 {node.lstrip('v')}+dfsg-1 " + "9" * 64)
     if SPHINX_PY:
         v = subprocess.run([SPHINX_PY, "-c", "import sphinx; print(sphinx.__version__)"], capture_output=True).stdout.decode().strip()
         lock += [f"pip pydoc/sphinx {v} " + "6" * 64, f"pip pydoc-course/sphinx {v} " + "7" * 64]
@@ -1281,6 +1305,654 @@ class SphinxDocument(unittest.TestCase):
                 render.pip_requirements("pydoc")
         finally:
             del render.LOCK[("pip", "pydoc/numba-cuda")]
+
+
+def diagram_pages(change=None):
+    """The fixture set with one more page: a chapter with a register diagram (WaveDrom), a
+    bytefield diagram and citations from the book's BibTeX file."""
+    p = copy.deepcopy(PAGES)
+    basics = next(x for x in p["pages"] if x.get("id") == "book-basics")
+    page = copy.deepcopy(basics)
+    page.update({"id": "book-registers", "path": "src/registers.adoc", "title": "Fixture Machine Registers",
+                 "description": "Diagrams and citations", "taken": "the chapter \"Registers\", whole",
+                 "draw": ["wavedrom", "bytefield"], "bibliography": "src/refs.bib",
+                 "extensions": ["src/lib/macros.rb"]})
+    p["pages"].append(page)
+    if change:
+        change(page)
+    return p
+
+
+# The fixture book's macros.rb, approved for these tests only, as render.py's
+# APPROVED_EXTENSIONS approves the RISC-V manual's (the owner's approval of 2026-12-28).
+FIXTURE_EXTENSION = {"repository": "https://github.com/example/book", "path": "src/lib/macros.rb",
+                     "sha256": sha(os.path.join(FIX, "git", "book", "src", "lib", "macros.rb")),
+                     "approved": "test fixture"}
+
+
+def approve_fixture_extension(cls):
+    """Approve the fixture's extension for a test class (setUpClass)."""
+    patch = unittest.mock.patch.object(render, "APPROVED_EXTENSIONS", render.APPROVED_EXTENSIONS + [FIXTURE_EXTENSION])
+    patch.start()
+    cls.addClassCleanup(patch.stop)
+
+
+@needs_tools
+@needs_draw
+class Diagrams(unittest.TestCase):
+    """Diagrams drawn at build time as static SVG, and citations formatted from the work's own
+    BibTeX file: the page passes the check and the reader's rules, and nothing of a tool ships."""
+
+    @classmethod
+    def setUpClass(cls):
+        approve_fixture_extension(cls)
+        cls.tmp = tempfile.mkdtemp()
+        cls.m, cls.o = render_set(cls.tmp, diagram_pages())
+        cls.index = json.load(open(os.path.join(cls.o, "index.json")))
+        cls.entry = next(p for p in cls.index["pages"] if p["id"] == "book-registers")
+        cls.h = open(os.path.join(cls.o, "pages", "book-registers.html"), encoding="utf-8").read()
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp)
+
+    def test_check_passes(self):
+        errors, n, _, _ = check.check(self.o, self.m)
+        self.assertEqual(errors, [])
+        self.assertEqual(n, 6)
+
+    def test_check_reconvert_passes(self):
+        errors, _, _, _ = check.check(self.o, self.m, reconvert=True)
+        self.assertEqual(errors, [])
+
+    def test_reconvert_without_the_tools(self):
+        # check.py --reconvert run by hand, outside a build: a clear error, not a traceback.
+        env = dict(os.environ)
+        env.pop("MANUALS_NODE_MODULES", None)
+        with unittest.mock.patch.dict(os.environ, env, clear=True), unittest.mock.patch.object(render, "W", None):
+            errors = "\n".join(check.check(self.o, self.m, reconvert=True)[0])
+        self.assertIn("book-registers: --reconvert: the diagram tools are not installed (MANUALS_NODE_MODULES is not set)", errors)
+        empty = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, empty)
+        with unittest.mock.patch.dict(os.environ, {"MANUALS_NODE_MODULES": empty}):
+            errors = "\n".join(check.check(self.o, self.m, reconvert=True)[0])
+        self.assertIn(f"({empty} has no wavedrom, bit-field", errors)
+
+    def test_diagrams_are_drawn(self):
+        h = self.h
+        self.assertEqual(re.findall(r'data-drawn="(\w+)"', h), ["wavedrom", "bytefield"])
+        self.assertIsNone(render.unsafe_markup(h))     # what the reader refuses: nothing
+        self.assertNotIn("{reg:", h)
+        self.assertNotIn("(draw-box", h)
+        self.assertNotIn(" style=", h)
+        self.assertNotIn("WaveDrom", re.sub(r'<footer.*', "", h, flags=re.S))
+        self.assertIn('<div id="add-format" class="imageblock diagram" data-drawn="wavedrom">', h)
+        self.assertIn('<div class="title">Figure 1. The ADD instruction</div>', h)
+        self.assertIn('<div class="title">Figure 2. The register file</div>', h)
+        # a cross-reference to a diagram reads as one to an image does
+        self.assertIn('<a href="#add-format">The ADD instruction</a> shows its encoding', h)
+        svg = re.search(r'data-drawn="wavedrom">\n<div class="content">(<svg.*?</svg>)', h, re.S).group(1)
+        self.assertIn(">funct3<", svg)
+        # bit-field's style="fill-opacity:...;fill:..." on a typed field becomes attributes
+        self.assertRegex(svg, r'<rect [^>]*fill-opacity="0.1"[^>]*fill="#')
+        self.assertIn(">r1<", h)
+
+    def test_notes_name_the_tools(self):
+        h = self.h
+        self.assertIn("1 register diagram(s) drawn as SVG at build time with WaveDrom 3.11.1 (MIT)", h)
+        self.assertIn("1 bytefield diagram(s) drawn as SVG at build time with bytefield-svg 1.12.0 (EPL-2.0)", h)
+        self.assertIn("nothing of bytefield-svg is in the page", h)
+        self.assertNotIn("shown as their source text", h)
+        self.assertNotIn("shown as the cite macro", h)
+        self.assertEqual([(r["tool"], r["drew"], r["licence"]) for r in self.entry["renderers"]],
+                         [("wavedrom", 1, "MIT"), ("bytefield", 1, "EPL-2.0")])
+        self.assertIn("source/book-bbbbbbbbbbbb/src/images/add.edn", self.entry["source_files"])
+        self.assertIn({"kind": "npm", "package": "bytefield-svg", "version": "1.12.0",
+                       "sha256": render.RENDERERS["bytefield"]["packages"][0][3]}, self.index["packages"])
+
+    def test_citations(self):
+        h = self.h
+        self.assertIn('<span class="citation">(<a href="#bib-snow-2026">Snow, 2026</a>)</span>', h)
+        self.assertIn('<a href="#bib-fixture-group-2025b">Fixture Working Group, 2025b, ch. 2</a>', h)
+        self.assertIn('<span class="citation"><a href="#bib-lee-crossref">Lee et al., 2024</a></span>', h)
+        self.assertIn('<h2 id="bibliography">Bibliography</h2>', h)
+        # LaTeX accents, a @string and #, a crossref, month macros, the en and em dashes
+        self.assertIn('<li id="bib-lee-crossref">Ana Lee, Jørn Müller and Kim Ng (2024). Small Register Files. '
+                      'In <em>Proceedings of the Fixture Workshop</em>, pp. 1–10. Fixture Press.</li>', h)
+        self.assertIn('<li id="bib-snow-2026">Christopher Snow (December 2026). The Fixture Machine—Its Registers. '
+                      'Fixture Press, Second Office.</li>', h)
+        self.assertNotIn("not cite", h)
+        self.assertIn("4 citation(s) formatted by this tool (not by asciidoctor-bibtex) from src/refs.bib", h)
+        self.assertEqual(self.entry["bibliography"], "source/book-bbbbbbbbbbbb/src/refs.bib")
+        self.assertIn("source/book-bbbbbbbbbbbb/src/refs.bib", self.entry["source_files"])
+
+    def test_project_extension(self):
+        # The project's own macros (as the RISC-V manual's src/lib/macros.rb) run when listed.
+        h = self.h
+        self.assertIn("The <code>ADD rd, rs1, rs2</code> instruction adds two registers;", h)
+        self.assertNotIn("insn:add[", h)
+        self.assertIn("the project&#x27;s own Asciidoctor extension src/lib/macros.rb ran", h)
+        self.assertIn('href="../source/book-bbbbbbbbbbbb/src/lib/macros.rb"', h)
+        self.assertEqual(self.entry["extensions"], ["source/book-bbbbbbbbbbbb/src/lib/macros.rb"])
+
+    def test_extension_must_be_committed(self):
+        def drop(o, m):
+            p = os.path.join(o, "index.json")
+            idx = json.load(open(p))
+            next(e for e in idx["pages"] if e["id"] == "book-registers")["extensions"] = []
+            json.dump(idx, open(p, "w"))
+        self.assertIn("the project extension src/lib/macros.rb ran, and is not committed and listed with the page",
+                      self.broken(drop))
+
+    def test_bibliography_must_be_committed_and_noted(self):
+        def drop(o, m):
+            p = os.path.join(o, "index.json")
+            idx = json.load(open(p))
+            e = next(e for e in idx["pages"] if e["id"] == "book-registers")
+            e["source_files"].remove("source/book-bbbbbbbbbbbb/src/refs.bib")
+            json.dump(idx, open(p, "w"))
+        self.assertIn("its citations were formatted from src/refs.bib, which is not committed and listed with the page",
+                      self.broken(drop))
+        out = self.broken(lambda o, m: self.edit_page(o, "formatted by this tool (not by asciidoctor-bibtex) from src/refs.bib",
+                                                      "formatted from src/refs.bib"))
+        self.assertIn("the notes do not say that this tool formatted the citations from src/refs.bib", out)
+
+        def unlisted(o, m):
+            p = os.path.join(m, "pages.json")
+            cfg = json.load(open(p))
+            del next(x for x in cfg["pages"] if x.get("id") == "book-registers")["bibliography"]
+            json.dump(cfg, open(p, "w"))
+        self.assertIn("index.json lists a bibliography, and pages.json does not", self.broken(unlisted))
+
+    def test_bibliography_fields_shown(self):
+        # The notes say which fields the list shows, and name the cited entries' other fields.
+        self.assertIn("It shows each work&#x27;s authors or editors, date, title", self.h)
+        self.assertIn("these fields of the cited entries are not shown: abstract, keywords</li>", self.h)
+        self.assertIn("Register Files, Part B. Fixture Institute, Fixture City. "
+                      '<a href="https://example.org/fixture/b">', self.h)
+
+    def test_extension_must_be_approved(self):
+        # Only an extension in APPROVED_EXTENSIONS (repository, path and SHA-256) may have run.
+        with unittest.mock.patch.object(render, "APPROVED_EXTENSIONS", []):
+            errors = "\n".join(check.check(self.o, self.m)[0])
+        self.assertIn("the project extension source/book-bbbbbbbbbbbb/src/lib/macros.rb is not an approved one", errors)
+        self.assertEqual(render.approved_extension("https://github.com/riscv/riscv-isa-manual.git/", "src/lib/macros.rb",
+                                                   "f15ac2c37b22f3373dec0af74bf80473897fd651a261e8c12ed755f9abb09993"),
+                         render.APPROVED_EXTENSIONS[0])
+        for url, path, digest in (("https://github.com/example/fork", "src/lib/macros.rb", FIXTURE_EXTENSION["sha256"]),
+                                  ("https://github.com/example/book", "src/lib/other.rb", FIXTURE_EXTENSION["sha256"]),
+                                  ("https://github.com/example/book", "src/lib/macros.rb", "0" * 64)):
+            self.assertIsNone(render.approved_extension(url, path, digest))
+
+    def test_licences_and_notice_name_the_tools(self):
+        lic = open(os.path.join(self.o, "LICENCES.md")).read()
+        notice = open(os.path.join(self.o, "NOTICE.md")).read()
+        self.assertIn("## Tools that drew diagrams", lic)
+        self.assertIn("| WaveDrom 3.11.1 (`MIT`) | https://github.com/wavedrom/wavedrom | wavedrom 3.11.1 (`MIT`), "
+                      "bit-field 1.12.0 (`MIT`)", lic)
+        self.assertIn("sax 1.8.1 (`BlueOak-1.0.0`)", lic)
+        self.assertIn("| bytefield-svg 1.12.0 (`EPL-2.0`) |", lic)
+        self.assertIn("## Citations", lic)
+        self.assertIn("with bytefield-svg 1.12.0 (`EPL-2.0`), WaveDrom 3.11.1 (`MIT`). Nothing of these tools", notice)
+
+    def test_other_sets_unchanged(self):
+        # A set that draws nothing has none of the new sections or fields (Network Lab's bytes).
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp)
+        _, o = render_set(tmp)
+        self.assertNotIn("Tools that drew", open(os.path.join(o, "LICENCES.md")).read())
+        self.assertNotIn("renderers", open(os.path.join(o, "index.json")).read())
+
+    def test_deterministic(self):
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp)
+        _, o2 = render_set(tmp, diagram_pages())
+        for f in ("pages/book-registers.html", "index.json", "LICENCES.md", "NOTICE.md", "checksums.json"):
+            self.assertEqual(open(os.path.join(self.o, f), "rb").read(), open(os.path.join(o2, f), "rb").read(), f)
+
+    # check.py: nothing of a tool ships, and every tool is listed with its licence
+
+    def broken(self, change):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        o, m = os.path.join(d, "o"), os.path.join(d, "m")
+        shutil.copytree(self.o, o, ignore=shutil.ignore_patterns("work"))
+        shutil.copytree(self.m, m)
+        change(o, m)
+        return "\n".join(check.check(o, m)[0])
+
+    def edit_page(self, o, old, new):
+        path = os.path.join(o, "pages", "book-registers.html")
+        s = open(path, encoding="utf-8").read()
+        self.assertIn(old, s)
+        open(path, "w", encoding="utf-8").write(s.replace(old, new, 1))
+
+    def test_tool_text_in_a_diagram(self):
+        out = self.broken(lambda o, m: self.edit_page(o, ">funct3<", ">Generated by bytefield-svg<"))
+        self.assertIn("names a tool or a licence: none of a tool's text may ship", out)
+        out = self.broken(lambda o, m: self.edit_page(o, ">funct3<", ">Zap<"))
+        self.assertIn("its text 'Zap' is not in the page's source files", out)
+
+    def test_not_drawing_in_a_diagram(self):
+        out = self.broken(lambda o, m: self.edit_page(o, ">funct3</tspan></text>", ">funct3</tspan></text><title>x</title><!-- c -->"))
+        self.assertIn("has a <title> element, which a drawn diagram may not hold", out)
+        self.assertIn("has a comment, which a drawn diagram may not hold", out)
+        out = self.broken(lambda o, m: self.edit_page(o, '<rect ', '<rect onclick="x" '))
+        self.assertIn("has a onclick attribute", out)
+
+    def test_check_holds_without_draw_js(self):
+        # What draw.js never writes, check.py still refuses in a set: a CDATA section, a value
+        # that is not of its attribute's kind (svg-rules.json), and a tool's name in an attribute
+        # on a page whose source names the tool ([wavedrom], [bytefield]).
+        out = self.broken(lambda o, m: self.edit_page(
+            o, ">funct3</tspan></text>", '>funct3</tspan></text><![CDATA[function tool(){return "EPL"}]]>'))
+        self.assertIn("has a CDATA section, which a drawn diagram may not hold", out)
+        for attr, why in (('fill="url(https://example.org/x)"', "fill='url(https://example.org/x)'"),
+                          ('fill="javascript:alert(1)"', "fill='javascript:alert(1)'"),
+                          ('transform="translate(1) url(x)"', "transform='translate(1) url(x)'"),
+                          ('d="M0 0 /* EPL code here */"', "d='M0 0 /* EPL code here */'"),
+                          ('font-family="function(){return 1}"', "font-family='function(){return 1}'"),
+                          ('width="1e3e3"', "width='1e3e3'"),
+                          ('stroke="#12"', "stroke='#12'")):
+            out = self.broken(lambda o, m, attr=attr: self.edit_page(o, "<rect ", f"<rect {attr} "))
+            self.assertIn(f"has {why}, a value svg-rules.json does not allow", out)
+        self.assertIn("[wavedrom", open(os.path.join(FIX, "git", "book", "src", "images", "add.edn")).read())
+        self.assertIn("[bytefield", open(os.path.join(FIX, "git", "book", "src", "registers.adoc")).read())
+        for name in ("WaveDrom", "bytefield"):
+            out = self.broken(lambda o, m, name=name: self.edit_page(o, "<rect ", f'<rect font-family="{name}" '))
+            self.assertIn(f"has {name!r}, which names a tool or a licence", out)
+
+    def test_value_rules(self):
+        ok = render.svg_value_ok
+        for attr, value in (("width", "1480"), ("dy", "0.5ex"), ("x", "1 2.5,3"), ("viewBox", "0 0 840 76"),
+                            ("transform", "translate(0.5,0.5)"), ("fill", "#a3c4ff"), ("fill", "none"),
+                            ("stroke", "rgb(0, 10%, 2)"), ("d", "M 0 0 L 10 -2.5e1 z"), ("font-family", "M+ 1p Fallback"),
+                            ("font-family", "Courier New, monospace"), ("font-family", "sans-serif"),
+                            ("font-family", "Palatino, Georgia, Times New Roman, serif"), ("font-weight", "700"),
+                            ("xmlns", "http://www.w3.org/2000/svg")):
+            self.assertTrue(ok(attr, value), (attr, value))
+        for attr, value in (("width", "10 20"), ("x", "1;2"), ("fill", "url(#a)"), ("fill", "u r l"), ("onload", "x"),
+                            ("stroke", "javascript"), ("transform", "translate(1)scale(x)"), ("d", "M0 0 <"),
+                            ("font-family", ""), ("font-family", "a{b}"), ("font-family", "Arial"),
+                            ("font-family", "Permission is hereby granted free of charge to any person"),
+                            ("font-family", "sans-serif, x"), ("xmlns", "http://example.org/"),
+                            ("text-anchor", "expression")):
+            self.assertFalse(ok(attr, value), (attr, value))
+
+    def test_check_diagram_rules(self):
+        # Each rule of check_drawn on its own (the review's surviving mutations).
+        def notes(o, m):
+            self.edit_page(o, "the project&#x27;s own Asciidoctor extension src/lib/macros.rb ran",
+                           "the project&#x27;s own Asciidoctor extension src/lib/macros.rb was listed")
+        self.assertIn("the notes do not say that the project extension src/lib/macros.rb ran", self.broken(notes))
+
+        def undeclared(o, m):
+            p = os.path.join(m, "pages.json")
+            cfg = json.load(open(p))
+            next(x for x in cfg["pages"] if x.get("id") == "book-registers")["draw"] = ["wavedrom"]
+            json.dump(cfg, open(p, "w"))
+        self.assertIn("has bytefield diagrams, but pages.json's draw does not name bytefield", self.broken(undeclared))
+
+        for key, value in (("version", "3.11.2"), ("licence", "Apache-2.0")):
+            def pin(o, m, key=key, value=value):
+                p = os.path.join(o, "index.json")
+                idx = json.load(open(p))
+                r = next(e for e in idx["pages"] if e["id"] == "book-registers")["renderers"]
+                next(x for x in r if x["tool"] == "wavedrom")[key] = value
+                json.dump(idx, open(p, "w"))
+            self.assertIn("index.json names wavedrom", self.broken(pin))
+            self.assertIn("not the tool's pin 3.11.1", self.broken(pin))
+        self.assertIn("wavedrom diagram 1: is not one SVG",
+                      self.broken(lambda o, m: self.edit_page(o, "</svg></div>", "</svg> 1</div>")))
+        self.assertIn("a diagram drawn by graphviz, which is not a diagram tool of this tool",
+                      self.broken(lambda o, m: self.edit_page(o, 'data-drawn="bytefield"', 'data-drawn="graphviz"')))
+        out = self.broken(lambda o, m: self.edit_page(o, ">funct3</tspan></text>", ">funct3</tspan></text><?tool x?>"))
+        self.assertIn("has a processing instruction, which a drawn diagram may not hold", out)
+
+    def test_undeclared_or_unlisted_tool(self):
+        def drop(o, m):
+            p = os.path.join(o, "index.json")
+            idx = json.load(open(p))
+            next(e for e in idx["pages"] if e["id"] == "book-registers")["renderers"].pop()
+            json.dump(idx, open(p, "w"))
+        self.assertIn("1 bytefield diagram(s) in the page, but index.json lists 0", self.broken(drop))
+
+        def unlist(o, m):
+            p = os.path.join(o, "LICENCES.md")
+            s = open(p).read()
+            open(p, "w").write(s.replace("| bytefield-svg 1.12.0 (`EPL-2.0`) |", "| bytefield-svg |"))
+            p = os.path.join(o, "NOTICE.md")
+            s = open(p).read()
+            open(p, "w").write(s.replace("bytefield-svg 1.12.0 (`EPL-2.0`)", "bytefield-svg"))
+        out = self.broken(unlist)
+        self.assertIn("bytefield-svg drew its diagrams, and LICENCES.md does not list it with its licence", out)
+        self.assertIn("bytefield-svg drew its diagrams, and NOTICE.md does not name it with its licence", out)
+
+    def test_no_style_sheet_or_font_ships(self):
+        out = self.broken(lambda o, m: open(os.path.join(o, "pages", "katex.css"), "w").write("x{}"))
+        self.assertIn("pages/katex.css: pages/ holds only the pages", out)
+
+
+@needs_tools
+@needs_draw
+class DiagramStops(unittest.TestCase):
+    """render.py stops when a diagram tool is not the pinned one, draws what the reader would
+    refuse, or a citation cannot be read."""
+
+    @classmethod
+    def setUpClass(cls):
+        approve_fixture_extension(cls)
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp)
+
+    def fails(self, change=None, edit=None, lock=None, drop_file=None):
+        m, o = make_inputs(tempfile.mkdtemp(dir=self.tmp), diagram_pages(change), drop_file=drop_file, edit=edit)
+        if lock:
+            p = os.path.join(m, "packages.lock")
+            text = lock(open(p).read())
+            open(p, "w").write(text)
+        err = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            try:
+                render.init(m, o)
+                render.main()
+            except SystemExit:
+                return err.getvalue()
+        self.fail("render.py did not stop")
+
+    def edit_file(self, rel, old, new):
+        def edit(git):
+            path = os.path.join(git, "book", rel)
+            s = open(path, encoding="utf-8").read()
+            self.assertIn(old, s)
+            open(path, "w", encoding="utf-8").write(s.replace(old, new, 1))
+        return edit
+
+    def test_extension_pinned_and_inside(self):
+        self.assertIn("book/src/lib/macros.rb is read but has no file line in packages.lock",
+                      self.fails(drop_file="book/src/lib/macros.rb"))
+        outside = os.path.join(self.tmp, "outside.rb")
+        open(outside, "w").write("raise 'ran'\n")
+
+        def link(git):
+            os.remove(os.path.join(git, "book", "src", "lib", "macros.rb"))
+            os.symlink(outside, os.path.join(git, "book", "src", "lib", "macros.rb"))
+        self.assertIn("symbolic link to a file outside the repository", self.fails(edit=link))
+
+    def test_unapproved_extension_refused(self):
+        # Any other Ruby file, or the approved one changed, is refused before Asciidoctor runs it.
+        def other(git):
+            shutil.copy(os.path.join(git, "book", "src", "lib", "macros.rb"), os.path.join(git, "book", "src", "lib", "other.rb"))
+        out = self.fails(lambda p: p.update(extensions=["src/lib/other.rb"]), edit=other)
+        self.assertIn("the extension src/lib/other.rb of https://github.com/example/book", out)
+        self.assertIn("is not an approved project extension", out)
+        out = self.fails(edit=self.edit_file("src/lib/macros.rb", "\n", "\nFile.read('/etc/hostname')\n"))
+        self.assertIn("the extension src/lib/macros.rb of https://github.com/example/book", out)
+
+    def test_bibliography_pinned(self):
+        self.assertIn("book/src/refs.bib is read but has no file line in packages.lock",
+                      self.fails(drop_file="book/src/refs.bib"))
+
+    def test_unknown_citation(self):
+        self.assertIn("bibliography: no entry nobody-1999 in the BibTeX file",
+                      self.fails(edit=self.edit_file("src/registers.adoc", "cite:[snow-2026]", "cite:[nobody-1999]")))
+
+    def test_unknown_latex(self):
+        out = self.fails(edit=self.edit_file("src/refs.bib", "Small Register Files", r"Small \foo{Register} Files"))
+        self.assertIn(r"entry lee-crossref: the LaTeX command \foo is not one the tool reads", out)
+
+    def test_timing_diagram_refused(self):
+        out = self.fails(edit=self.edit_file("src/images/add.edn", "{reg: [", "{signal: [{name: 'clk', wave: 'p.'}], x: ["))
+        self.assertIn("only WaveDrom register diagrams ({reg: [...]}) are drawn", out)
+
+    def test_tool_not_named(self):
+        self.assertIn("draw names 'graphviz'", self.fails(lambda p: p["draw"].append("graphviz")))
+        out = self.fails(edit=self.edit_file("src/registers.adoc", "[bytefield]", "[listing]"))
+        self.assertIn("draw names bytefield, but the page has no bytefield block", out)
+
+    def test_pins_must_be_the_tools(self):
+        out = self.fails(lock=lambda t: re.sub(r"^npm sax .*\n", "", t, flags=re.M))
+        self.assertIn("packages.lock must pin npm sax 1.8.1", out)
+        out = self.fails(lock=lambda t: t.replace("npm wavedrom 3.11.1", "npm wavedrom 3.11.2"))
+        self.assertIn("packages.lock must pin npm wavedrom 3.11.1", out)
+        out = self.fails(lock=lambda t: re.sub(r"^tool nodejs .*\n", "", t, flags=re.M))
+        self.assertIn("needs a pinned Node: add a tool nodejs line", out)
+        out = self.fails(lock=lambda t: re.sub(r"^tool libnode108 .*\n", "", t, flags=re.M))
+        self.assertIn("packages.lock must have a tool libnode108 line at nodejs's version", out)
+        out = self.fails(lock=lambda t: re.sub(r"^(tool libnode108 \S+)", r"\1~1", t, flags=re.M))
+        self.assertIn("packages.lock must have a tool libnode108 line at nodejs's version", out)
+        # no npm line but the tools' pins: an extra package would be fetched where draw.js loads from
+        out = self.fails(lock=lambda t: t + "npm acorn 8.14.0 " + "a" * 64 + "\n")
+        self.assertIn("npm acorn 8.14.0 " + "a" * 64 + " is not a pin of a diagram tool", out)
+        out = self.fails(lambda p: p.update(draw=["wavedrom"]),
+                         edit=self.edit_file("src/registers.adoc", "[bytefield]", "[listing]"))
+        self.assertIn("npm bytefield-svg 1.12.0", out)
+        self.assertIn("is not a pin of a diagram tool the set's pages draw with", out)
+        render.init(*make_inputs(tempfile.mkdtemp(dir=self.tmp), diagram_pages()))
+        render.LOCK[("npm", "sax")] = ("1.8.1", "0" * 64)
+        with contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
+            render.npm_lock_pins()
+        self.assertIn("npm sax 1.8.1 " + "0" * 64 + " is not a pin", err.getvalue())
+
+    def fake_modules(self, change):
+        mods = tempfile.mkdtemp(dir=self.tmp)
+        shutil.rmtree(mods)
+        shutil.copytree(NODE_MODULES, mods)
+        change(mods)
+        old = os.environ.get("MANUALS_NODE_MODULES")
+        os.environ["MANUALS_NODE_MODULES"] = mods
+        self.addCleanup(lambda: os.environ.__setitem__("MANUALS_NODE_MODULES", old) if old else os.environ.pop("MANUALS_NODE_MODULES"))
+
+    def test_installed_version_and_node_are_checked(self):
+        def change(mods):
+            p = os.path.join(mods, "onml", "package.json")
+            d = json.load(open(p))
+            d["version"] = "2.5.1"
+            json.dump(d, open(p, "w"))
+        self.fake_modules(change)
+        self.assertIn("WaveDrom: onml 2.5.1 is installed, but the tool pins 2.5.0", self.fails())
+        old = os.environ.pop("MANUALS_NODE_MODULES")
+        os.environ["MANUALS_NODE_MODULES"] = NODE_MODULES
+        self.addCleanup(lambda: os.environ.__setitem__("MANUALS_NODE_MODULES", old))
+        out = self.fails(lock=lambda t: re.sub(r"^tool (nodejs|libnode108) \S+", r"tool \1 1.2.3+dfsg-1", t, flags=re.M))
+        self.assertRegex(out, r"Node [0-9.]+ is installed, but packages.lock pins 1\.2\.3\+dfsg-1")
+
+    def test_installed_licence_is_checked(self):
+        def change(mods):
+            p = os.path.join(mods, "sax", "package.json")
+            d = json.load(open(p))
+            d["license"] = "GPL-3.0-only"
+            json.dump(d, open(p, "w"))
+        self.fake_modules(change)
+        self.assertIn("sax's package.json says its licence is 'GPL-3.0-only', not BlueOak-1.0.0: review it", self.fails())
+
+    def test_only_pinned_modules_load(self):
+        # A module a tool requires must be a file in the pinned folder, not one elsewhere (such
+        # as Debian's /usr/share/nodejs), whether named by path or reached through a link.
+        outside = tempfile.mkdtemp(dir=self.tmp)
+        open(os.path.join(outside, "index.js"), "w").write("module.exports = () => '<svg></svg>';\n")
+        ran = os.path.join(outside, "ran")
+        open(os.path.join(outside, "index.mjs"), "w").write(
+            f"import {{writeFileSync}} from 'node:fs'; writeFileSync({json.dumps(ran)}, 'ran');\n")
+        for how in ("path", "link", "import", "import-link"):
+            def change(mods, how=how):
+                lib = os.path.join(mods, "bytefield-svg", "lib.js")
+                if how == "path":
+                    open(lib, "w").write(f"module.exports = require({json.dumps(os.path.join(outside, 'index.js'))});\n")
+                elif how == "link":
+                    os.symlink(outside, os.path.join(mods, "unpinned"))
+                    open(lib, "w").write("module.exports = require('unpinned');\n")
+                elif how == "import":
+                    # an ES module import() is guarded too (draw-guard.mjs)
+                    open(lib, "w").write(f"import({json.dumps(os.path.join(outside, 'index.mjs'))});\n"
+                                         "module.exports = () => '<svg></svg>';\n")
+                else:
+                    os.symlink(os.path.join(outside, "index.mjs"), os.path.join(mods, "bytefield-svg", "in.mjs"))
+                    open(lib, "w").write("import('./in.mjs');\nmodule.exports = () => '<svg></svg>';\n")
+            self.fake_modules(change)
+            out = self.fails()
+            self.assertIn("which is not in the pinned packages", out, how)
+            self.assertIn(os.path.realpath(outside), out, how)
+            self.assertFalse(os.path.exists(ran), how)
+
+    def test_what_a_tool_draws_is_rebuilt(self):
+        # A tool whose SVG has a script, a style sheet or a link stops the build: draw.js keeps
+        # only drawing elements and presentation attributes, each value of its kind.
+        for svg, why in (('<svg><rect onclick="alert(1)"/></svg>', "a onclick attribute on <rect>"),
+                         ('<svg><rect width="1;2"/></svg>', 'width="1;2"'),
+                         ('<svg><text font-family="a{b}">r0</text></svg>', 'font-family="a{b}"'),
+                         ('<svg><script>alert(1)</script></svg>', "a <script> element"),
+                         ('<svg><style>text{}</style></svg>', "a <style> element"),
+                         ('<svg><a href="https://example.org"><text>r0</text></a></svg>', "a <a> element"),
+                         ('<svg><rect style="fill:url(#x)"/></svg>', 'fill="url(#x)"'),
+                         ('<svg><rect style="behavior:x"/></svg>', "a style property behavior")):
+            def change(mods, svg=svg):
+                open(os.path.join(mods, "bytefield-svg", "lib.js"), "w").write(
+                    "module.exports = () => " + json.dumps(svg) + ";\n")
+            self.fake_modules(change)
+            self.assertIn(why, self.fails())
+
+
+class FetchNpm(unittest.TestCase):
+    """render.py fetch_npm: the supply-chain gate for the diagram tools. A tarball must match its
+    SHA-256, and hold only plain files and folders under package/."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp)
+
+    def tarball(self, members):
+        import tarfile
+        buf = io.BytesIO()
+        with tarfile.open(fileobj=buf, mode="w:gz") as tar:
+            for name, kind, data in members:
+                info = tarfile.TarInfo(name)
+                if kind == "file":
+                    info.size = len(data)
+                    tar.addfile(info, io.BytesIO(data))
+                elif kind == "dir":
+                    info.type = tarfile.DIRTYPE
+                    tar.addfile(info)
+                else:
+                    info.type = tarfile.SYMTYPE if kind == "symlink" else tarfile.LNKTYPE
+                    info.linkname = data
+                    tar.addfile(info)
+        return buf.getvalue()
+
+    def fetch(self, data, digest=None):
+        dest = os.path.join(self.tmp, "node_modules")
+        urls = []
+
+        class Reply(io.BytesIO):
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+        def urlopen(url, timeout=None):
+            urls.append(url)
+            return Reply(data)
+        err = io.StringIO()
+        with unittest.mock.patch("urllib.request.urlopen", urlopen), contextlib.redirect_stderr(err):
+            try:
+                render.fetch_npm([("demo", "1.0.0", digest or hashlib.sha256(data).hexdigest())], dest)
+            except SystemExit:
+                return None, err.getvalue(), urls
+        return dest, "", urls
+
+    def test_good_tarball_unpacked(self):
+        dest, _, urls = self.fetch(self.tarball([("package/lib", "dir", None), ("package/package.json", "file", b"{}"),
+                                                 ("package/lib/a.js", "file", b"1")]))
+        self.assertEqual(urls, ["https://registry.npmjs.org/demo/-/demo-1.0.0.tgz"])
+        self.assertEqual(open(os.path.join(dest, "demo", "lib", "a.js")).read(), "1")
+
+    def test_wrong_sha256(self):
+        _, err, _ = self.fetch(self.tarball([("package/a.js", "file", b"1")]), digest="0" * 64)
+        self.assertIn("npm demo 1.0.0: the download does not match its SHA-256 in packages.lock", err)
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, "node_modules", "demo")))
+
+    def test_bad_members(self):
+        for members, why in (([("package/link", "symlink", "/etc/passwd")], "package/link is not a plain file"),
+                             ([("package/hard", "hardlink", "package/a.js")], "package/hard is not a plain file"),
+                             ([("a.js", "file", b"1")], "a.js is not a plain file under package/"),
+                             ([("package/../../x.js", "file", b"1")], "npm demo 1.0.0"),
+                             ([("package//etc/x.js", "file", b"1")], "npm demo 1.0.0")):
+            _, err, _ = self.fetch(self.tarball(members))
+            self.assertIn(why, err, members)
+            self.assertFalse(os.path.exists(os.path.join(self.tmp, "x.js")))
+
+    def test_names_are_plain(self):
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), self.assertRaises(SystemExit):
+            render.fetch_npm([("../x", "1.0.0", "0" * 64)], os.path.join(self.tmp, "n"))
+        self.assertIn("not a plain name and version", err.getvalue())
+
+
+@needs_tools
+class BibFields(unittest.TestCase):
+    """bib.rb shows each field it lists in SHOWN for every kind of entry that has it, and the
+    notes' list of fields not shown is worked out from what each entry's reference read."""
+
+    def run_bib(self, bib, keys):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        path = os.path.join(d, "refs.bib")
+        open(path, "w", encoding="utf-8").write(bib)
+        script = ('require "json"; require "asciidoctor"; require "asciidoctor/extensions"; '
+                  f'require {json.dumps(os.path.join(TOOL, "bib.rb"))}; '
+                  'ManualsBib.register ARGV[0]; ManualsBib.cite ARGV[1], true; '
+                  'print JSON.generate({"html" => ManualsBib.finish(""), "counts" => ManualsBib.counts})')
+        r = subprocess.run([RUBY, "-e", script, path, ", ".join(keys)], capture_output=True, check=True)
+        return json.loads(r.stdout)
+
+    def test_every_kind_shows_its_fields(self):
+        # The review's cases: these fields were dropped, and the notes named none of them.
+        out = self.run_bib("""
+@inproceedings{p, author = {A. Writer}, title = {Paper}, booktitle = {Proc. of X}, year = 2005,
+  volume = {3}, number = {4}, series = {MICRO 38}, edition = {2nd}, pages = {43--54}}
+@book{b, author = {B. Writer}, title = {Book}, publisher = {Pub}, year = 2001, volume = {2}, number = {7}}
+@article{a, author = {C. Writer}, title = {Article}, journal = {J}, year = 1999, volume = {5}, number = {6},
+  series = {Old series}, edition = {third}, pages = {1--2}}
+@misc{m, author = {D. Writer}, title = {Misc}, year = 2020, type = {Data set}, abstract = {not shown}}
+""", ["p", "b", "a", "m"])
+        h = out["html"]
+        self.assertIn("In <em>Proc. of X</em>, vol. 3, no. 4, MICRO 38, edition 2nd, pp. 43–54.", h)
+        self.assertIn("Book. vol. 2, no. 7. Pub.", h)
+        self.assertIn("<em>J</em>, 5(6), Old series, edition third, 1–2.", h)
+        self.assertIn("Misc. Data set.", h)
+        self.assertEqual(out["counts"]["unshown_fields"], ["abstract"])
+
+    def test_unshown_from_what_was_read(self):
+        # An address wins over location, and authors over editors: the other is named as not shown.
+        out = self.run_bib("""
+@book{b, author = {A. Writer}, editor = {E. Editor}, title = {Book}, publisher = {Pub}, address = {Here},
+  location = {There}, year = 2001}
+""", ["b"])
+        self.assertIn("Pub, Here.", out["html"])
+        self.assertNotIn("There", out["html"])
+        self.assertEqual(out["counts"]["unshown_fields"], ["editor", "location"])
+
+
+@needs_tools
+class AdocPaths(unittest.TestCase):
+    """adoc.rb refuses an extension or a bibliography outside the repository, even if render.py's
+    pin check (which comes first) were passed by."""
+
+    def run_adoc(self, **extra):
+        root = os.path.join(FIX, "git", "book")
+        args = {"file": os.path.join(root, "src", "chapter.adoc"), "base_dir": os.path.join(root, "src"),
+                "root": root, "attributes": {}, **extra}
+        return subprocess.run([RUBY, os.path.join(TOOL, "adoc.rb")], input=json.dumps(args).encode(), capture_output=True)
+
+    def test_outside_the_repository(self):
+        outside = os.path.join(FIX, "git", "proj", "LICENSE")
+        for key, value in (("extensions", [outside]), ("bibliography", outside)):
+            r = self.run_adoc(**{key: value})
+            self.assertEqual(r.returncode, 1, key)
+            self.assertIn(f"file outside the repository: {outside}", r.stderr.decode(), key)
 
 
 if __name__ == "__main__":

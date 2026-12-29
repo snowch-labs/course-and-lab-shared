@@ -1,0 +1,33 @@
+{
+ "about": "What a drawn diagram's SVG may hold. draw.js keeps only these elements and attributes, each value of its kind, and check.py checks every drawn diagram in a set against the same rules. A value is matched whole; the patterns are written for both JavaScript and Python.",
+ "elements": ["svg", "g", "line", "rect", "path", "polyline", "polygon", "circle", "ellipse", "text", "tspan"],
+ "attributes": {
+  "xmlns": "svg-namespace",
+  "width": "length", "height": "length", "viewBox": "numbers",
+  "x": "numbers", "y": "numbers", "dx": "numbers", "dy": "numbers",
+  "x1": "length", "y1": "length", "x2": "length", "y2": "length",
+  "cx": "length", "cy": "length", "r": "length", "rx": "length", "ry": "length",
+  "d": "path", "points": "numbers", "transform": "transform",
+  "fill": "colour", "stroke": "colour",
+  "fill-opacity": "length", "stroke-opacity": "length", "opacity": "length", "stroke-width": "length",
+  "stroke-linecap": "keyword", "stroke-linejoin": "keyword", "stroke-dasharray": "dasharray",
+  "font-family": "font", "font-size": "length", "font-weight": "keyword", "font-style": "keyword",
+  "text-anchor": "keyword", "dominant-baseline": "keyword", "text-decoration": "keyword",
+  "baseline-shift": "keyword", "xml:space": "keyword"
+ },
+ "kinds": {
+  "svg-namespace": "http://www\\.w3\\.org/2000/svg",
+  "length": "-?(?:[0-9]+\\.?[0-9]*|\\.[0-9]+)(?:[eE][-+]?[0-9]+)?(?:px|pt|em|ex|%)?",
+  "numbers": "-?(?:[0-9]+\\.?[0-9]*|\\.[0-9]+)(?:[eE][-+]?[0-9]+)?(?:px|pt|em|ex|%)?(?:[ ,]+-?(?:[0-9]+\\.?[0-9]*|\\.[0-9]+)(?:[eE][-+]?[0-9]+)?(?:px|pt|em|ex|%)?)*",
+  "dasharray": "none|[0-9., ]+",
+  "colour": "#[0-9A-Fa-f]{3,8}|[A-Za-z]{1,30}|rgba?\\([0-9., %]+\\)",
+  "keyword": "[A-Za-z-]{1,30}|[0-9]{1,4}",
+  "transform": "(?:(?:translate|scale|rotate|matrix|skewX|skewY)\\([0-9eE., +-]+\\)[ ,]*)+",
+  "path": "[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\\s-]*",
+  "font": "sans-serif|Courier New, monospace|M\\+ 1p Fallback|Palatino, Georgia, Times New Roman, serif"
+ },
+ "font_why": "font: the font lists WaveDrom and bytefield-svg write (seen in every diagram of the RISC-V ISA manual at 2c955229); a new one stops the build until it is added here.",
+ "refused_anywhere": "url\\s*\\(|expression|javascript",
+ "dropped": ["xmlns:xlink", "xmlns:svg", "version", "class", "field", "font-width"],
+ "dropped_why": "Not drawing: namespace declarations (the SVG is in HTML), the tools' class names, bit-field's record of which field a box is, and font-width, which is not an SVG attribute (a bytefield diagram of the RISC-V debug specification sets it; browsers ignore it). The xmlns of the svg element is written again by draw.js."
+}

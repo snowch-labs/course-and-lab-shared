@@ -22,6 +22,7 @@ import gzip
 import hashlib
 import html
 import html.parser
+import io
 import json
 import os
 import re
@@ -118,6 +119,81 @@ def gfdl_approval_problem(value):
         return "licence.gfdl_approved.kept must say where the course keeps the GFDL's rules for the page"
     return None
 
+# Diagram tools: npm packages that draw.js runs at build time, with no network, to draw a
+# document's diagram blocks as static SVG (a page names them in "draw"). Nothing of them is in
+# the set: no code, style sheet, font or text, only SVG drawn from the page's own source, which
+# check.py checks. Each package is pinned here by version and the SHA-256 of its npm tarball
+# (the registry's sha512 integrity was checked when it was added), with the licence its
+# package.json states, which the build checks again in the unpacked package. A course's
+# packages.lock records the same pins as npm lines (UPDATE_LOCK=1 writes them). Change a pin on
+# purpose, review the package's licence, and record it in docs/licensing/review-history.md.
+NPM_REGISTRY = "https://registry.npmjs.org"
+RENDERERS = {
+    "wavedrom": {
+        "name": "WaveDrom", "version": "3.11.1", "licence": "MIT", "what": "register diagram",
+        "url": "https://github.com/wavedrom/wavedrom",
+        # wavedrom and the packages it loads (json5 reads the diagram's source).
+        "packages": [
+            ("wavedrom", "3.11.1", "MIT", "362216719de0d65dd45f3e7b9bfc28a5e771bfde6b90014283ba624c16d5eeb0"),
+            ("bit-field", "1.12.0", "MIT", "0dbe133b734136e9ea81e0f6862e59dc36b0bb8ac7a51dcb4c29ed0cf66530ce"),
+            ("onml", "2.5.0", "MIT", "80622602ccc67874084f9044ed5143744bf96971b51c3f1582ec3cc2435a46f6"),
+            ("json5", "2.2.3", "MIT", "08afb33db600d11fc89b98fac4054f19d5d3e0fe527063116150e1ecc2d2377b"),
+            ("tspan", "0.4.0", "MIT", "c8543e0487873737692442b7e310c018deb44f8cd35a3127f3822c9e154c4e72"),
+            ("logidrom", "1.3.0", "MIT", "1622319166fa4146e40c2722900fbd8bc521a75592a8e70f73220761c1579eea"),
+            ("estraverse", "5.3.0", "BSD-2-Clause", "3e8d45da5b8085a4a8d51368ffead5b551a502c286978962a05d5c8e0d72fda6"),
+            ("sax", "1.8.1", "BlueOak-1.0.0", "1a2d92ca6e5cae746f3e984cd74cb486cdb06b26d7787bff9b0235fc0d70e0e7"),
+        ]},
+    "bytefield": {
+        "name": "bytefield-svg", "version": "1.12.0", "licence": "EPL-2.0", "what": "bytefield diagram",
+        "url": "https://github.com/Deep-Symmetry/bytefield-svg",
+        # Its lib.js is one compiled bundle (ClojureScript with SCI, analemma and the Closure
+        # Library, as its deps.edn lists). Its two dependencies are for its command line only,
+        # which draw.js does not use, so they are not installed. The owner approved running it
+        # at build time on 2026-12-28 (docs/licensing/review-history.md).
+        "packages": [
+            ("bytefield-svg", "1.12.0", "EPL-2.0", "22891f6eb94015e86ad9207265837ae0659e8841c596d60c7c8bbfda16a497b1"),
+        ]},
+}
+# Project extensions that may run: a page lists them in "extensions", and Asciidoctor runs each
+# in-process, so only a file reviewed and approved by the owner may. Each is one file of one
+# repository, by its SHA-256 (a new pin of the repository whose file changes needs a new
+# review). Add one only with the owner's approval, recorded here and in
+# docs/licensing/review-history.md; render.py and check.py refuse any other.
+APPROVED_EXTENSIONS = [
+    # The RISC-V ISA manual's macros (insn:, csr:, ext: and others) at 2c955229 (tag
+    # riscv-isa-release-2c95522-2026-12-21). It defines inline macros and a postprocessor that
+    # reads the document's catalogue, and reads and writes no file and no network.
+    {"repository": "https://github.com/riscv/riscv-isa-manual", "path": "src/lib/macros.rb",
+     "sha256": "f15ac2c37b22f3373dec0af74bf80473897fd651a261e8c12ed755f9abb09993",
+     "approved": "the owner, 2026-12-28"},
+]
+
+
+def same_repository(a, b):
+    norm = lambda u: re.sub(r"(\.git)?/*$", "", (u or "").strip()).lower()
+    return norm(a) == norm(b)
+
+
+def approved_extension(url, path, digest):
+    """The approval for a project extension, or None: the repository's URL, the file's path in
+    it and its SHA-256 must be one entry of APPROVED_EXTENSIONS."""
+    return next((e for e in APPROVED_EXTENSIONS if same_repository(e["repository"], url)
+                 and e["path"] == path and e["sha256"] == digest), None)
+
+
+# What a drawn diagram's SVG may hold: draw.js keeps only these elements and attributes, each
+# value of its kind, and check.py checks every drawn diagram against the same file.
+SVG_RULES = json.load(open(os.path.join(TOOL, "svg-rules.json")))
+SVG_ELEMENTS = set(SVG_RULES["elements"])
+SVG_ATTRIBUTES = set(SVG_RULES["attributes"])
+
+
+def svg_value_ok(attribute, value):
+    """Whether a drawn diagram's attribute may have this value (svg-rules.json)."""
+    kind = SVG_RULES["attributes"].get(attribute)
+    return (kind is not None and not re.search(SVG_RULES["refused_anywhere"], value, re.I)
+            and re.fullmatch(SVG_RULES["kinds"][kind], value) is not None)
+
 
 def init(manuals, out, cfg=None, lock_text=None):
     """Point the renderer at a course's manuals directory and an output directory."""
@@ -131,6 +207,7 @@ def init(manuals, out, cfg=None, lock_text=None):
         lock_text = open(lp).read() if os.path.exists(lp) else ""
     LOCK = read_lock(lock_text)
     LICENCES = {k: dict(v) for k, v in BUILTIN_LICENCES.items()}
+    RENDERERS_CHECKED.clear()
     for spdx, entry in CFG.get("licences", {}).items():
         LICENCES[spdx] = dict(entry)
     validate_cfg(CFG)
@@ -145,8 +222,8 @@ def safe_rel(value, what):
 
 
 NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]*$")
-PATH_KEYS = ("path", "deb_path", "base_dir")
-PATH_LIST_KEYS = ("upstream", "attribute_files")
+PATH_KEYS = ("path", "deb_path", "base_dir", "bibliography")
+PATH_LIST_KEYS = ("upstream", "attribute_files", "extensions")
 
 
 def validate_cfg(cfg):
@@ -163,6 +240,11 @@ def validate_cfg(cfg):
         for key in PATH_LIST_KEYS:
             for v in p.get(key) or []:
                 safe_rel(v, f"{pid}: {key}")
+        for tool in p.get("draw") or []:
+            if tool not in RENDERERS:
+                die(f"{pid}: draw names {tool!r}; the tool draws {', '.join(sorted(RENDERERS))}")
+        if p.get("draw") and not isinstance(p["draw"], list):
+            die(f"{pid}: draw must be a list of diagram tools")
         lic = p.get("licence") or {}
         if lic.get("file") is not None:
             safe_rel(lic["file"], f"{pid}: licence.file")
@@ -216,13 +298,13 @@ def read_lock(text):
         if len(parts) != 4:
             die(f"packages.lock line {n}: four fields expected")
         kind, pkg, ver, sha = parts
-        if kind not in ("bin", "src", "tool", "git", "file", "pip"):
+        if kind not in ("bin", "src", "tool", "git", "file", "pip", "npm"):
             die(f"packages.lock line {n}: unknown kind {kind}")
         if kind == "git" and not re.match(r"^[0-9a-f]{40}$", ver):
             die(f"packages.lock line {n}: a git line needs the full 40-character commit")
         if kind == "git" and not re.match(r"^https://[^\s'\"\\]+$", sha):
             die(f"packages.lock line {n}: a git line's URL must be https://")
-        if kind in ("bin", "src", "tool", "git") and not NAME_RE.match(pkg):
+        if kind in ("bin", "src", "tool", "git", "npm") and not NAME_RE.match(pkg):
             die(f"packages.lock line {n}: {pkg!r} must be a plain name")
         if kind == "file":
             repo, _, path = pkg.partition("/")
@@ -1256,14 +1338,104 @@ def adoc_attributes(p):
     return attrs
 
 
+def node_modules():
+    """Where stage.sh unpacked the diagram tools (MANUALS_NODE_MODULES overrides it), or None
+    outside a build (check.py --reconvert run by hand) when MANUALS_NODE_MODULES is not set."""
+    if os.environ.get("MANUALS_NODE_MODULES"):
+        return os.environ["MANUALS_NODE_MODULES"]
+    return os.path.join(W, "node", "node_modules") if W else None
+
+
+def adoc_args(p, root, attrs):
+    """What adoc.rb is given for a page, with the repository (or its committed copy) at root:
+    render.py and check.py --reconvert convert it the same way."""
+    args = {"file": os.path.join(root, p["path"]),
+            "base_dir": os.path.join(root, p.get("base_dir") or os.path.dirname(p["path"])),
+            "root": root, "attributes": attrs}
+    if p.get("draw"):
+        args["draw"] = {"node": os.environ.get("NODE", "node"), "script": os.path.join(TOOL, "draw.js"),
+                        "modules": node_modules(), "tools": list(p["draw"])}
+    if p.get("bibliography"):
+        args["bibliography"] = os.path.join(root, p["bibliography"])
+    if p.get("extensions"):
+        args["extensions"] = [os.path.join(root, f) for f in p["extensions"]]
+    return args
+
+
+RENDERERS_CHECKED = {}
+# Debian 12's nodejs package holds the node command; the engine (libnode.so.108) is in this
+# package, which nodejs depends on at its exact version. It is pinned with its own tool line, so stage.sh checks its
+# SHA-256 too. (The node-* packages it depends on, such as node-acorn, install at the archive's
+# versions; draw.js loads none of them.)
+NODE_LIBRARY = "libnode108"
+
+
+def npm_lock_pins():
+    """packages.lock's npm lines, each one a pin of a diagram tool the set's pages draw with:
+    only those are fetched and unpacked where draw.js loads modules from."""
+    want = {(n, v, d) for t in renderers_used() for n, v, _, d in RENDERERS[t]["packages"]}
+    got = [(pk, v, d) for (kd, pk), (v, d) in sorted(LOCK.items()) if kd == "npm"]
+    for name, ver, digest in got:
+        if (name, ver, digest) not in want:
+            die(f"packages.lock: npm {name} {ver} {digest} is not a pin of a diagram tool the set's pages draw "
+                "with (render.py's RENDERERS): only those may be fetched; run UPDATE_LOCK=1")
+    return got
+
+
+def check_renderer(tool):
+    """A diagram tool is the one pinned here: packages.lock has its npm lines and no others,
+    the unpacked packages are those versions under the licences recorded here, and Node (and
+    its library package) is the pinned one. Returns the versions draw.js reports."""
+    if tool in RENDERERS_CHECKED:
+        return RENDERERS_CHECKED[tool]
+    r = RENDERERS[tool]
+    for name, ver, spdx, digest in r["packages"]:
+        got = LOCK.get(("npm", name))
+        if not UPDATING and got != (ver, digest):
+            die(f"{r['name']}: packages.lock must pin npm {name} {ver} {digest} (the tool's pin): run UPDATE_LOCK=1")
+    if not UPDATING:
+        npm_lock_pins()
+    names = [n for n, *_ in r["packages"]]
+    res = subprocess.run([os.environ.get("NODE", "node"), os.path.join(TOOL, "draw.js"), node_modules(), "--versions", *names],
+                         capture_output=True, env=dict(os.environ, NODE_PATH=node_modules()))
+    if res.returncode:
+        die(f"{r['name']} is not installed in {node_modules()}: {res.stderr.decode()[-300:]}")
+    found = json.loads(res.stdout)
+    for name, ver, spdx, _ in r["packages"]:
+        if found[name]["version"] != ver:
+            die(f"{r['name']}: {name} {found[name]['version']} is installed, but the tool pins {ver}")
+        if found[name]["license"] != spdx:
+            die(f"{r['name']}: {name}'s package.json says its licence is {found[name]['license']!r}, not {spdx}: "
+                "review it before it runs")
+    pin = LOCK.get(("tool", "nodejs"))
+    if not UPDATING and not os.environ.get("MANUALS_UNPINNED_TOOLS"):
+        if not pin:
+            die("a page with diagrams needs a pinned Node: add a tool nodejs line to packages.lock")
+        if re.split(r"[+~-]", noepoch(pin[0]))[0] != found["node"]:
+            die(f"Node {found['node']} is installed, but packages.lock pins {pin[0]}")
+        lib = LOCK.get(("tool", NODE_LIBRARY))
+        if not lib or lib[0] != pin[0]:
+            die(f"a page with diagrams needs Node's library pinned too: packages.lock must have a tool {NODE_LIBRARY} "
+                f"line at nodejs's version {pin[0]} (UPDATE_LOCK=1 writes it)")
+    RENDERERS_CHECKED[tool] = found
+    return found
+
+
 def asciidoctor(p):
     """Convert one AsciiDoc file with the pinned Asciidoctor. Returns the HTML, the warnings,
     the files it included and Asciidoctor's version."""
     repo = p["repository"]
     git_read(repo, p["path"])  # checks the pin
-    args = {"file": os.path.join(git_dir(repo), p["path"]),
-            "base_dir": os.path.join(git_dir(repo), p.get("base_dir") or os.path.dirname(p["path"])),
-            "root": git_dir(repo), "attributes": adoc_attributes(p)}
+    for tool in p.get("draw") or []:
+        check_renderer(tool)
+    if p.get("bibliography"):
+        git_read(repo, p["bibliography"])
+    for f in p.get("extensions") or []:
+        digest = hashlib.sha256(git_read(repo, f, binary=True)).hexdigest()
+        if not approved_extension(git_url(repo), f, digest):
+            die(f"{p['id']}: the extension {f} of {git_url(repo)} (SHA-256 {digest}) is not an approved project "
+                "extension: each needs the owner's approval, recorded in render.py's APPROVED_EXTENSIONS")
+    args = adoc_args(p, git_dir(repo), adoc_attributes(p))
     r = subprocess.run([os.environ.get("RUBY", "ruby"), os.path.join(TOOL, "adoc.rb")], input=json.dumps(args).encode(),
                        capture_output=True)
     if r.returncode:
@@ -1278,20 +1450,58 @@ def asciidoctor(p):
     return res
 
 
-def unsupported_adoc(text):
-    """Things in the source that this conversion shows as their source text, for the notes."""
+DIAGRAM_TOOLS = ("wavedrom", "bytefield", "graphviz", "ditaa", "plantuml", "mermaid", "svgbob")
+
+
+def unsupported_adoc(text, p=None):
+    """Things in the source that this conversion shows as their source text, for the notes. The
+    text is the page's and every file it includes; tools the page draws are left out."""
+    p = p or {}
     notes = []
-    counts = [
-        (r"^\[(wavedrom|bytefield|graphviz|ditaa|plantuml|mermaid|svgbob)\b", "{n} {what} diagram block(s) are shown as their source text (the diagram tool is not run)"),
-        (r"\bstem:\[|^\[stem\]|latexmath:\[|^\[latexmath\]", "{n} formula(s) are shown as their LaTeX source (no maths renderer)"),
-        (r"\bcite:\[", "{n} citation(s) are shown as the cite macro (the bibliography is not included)"),
-    ]
-    for rx, words in counts:
-        hits = re.findall(rx, text, re.M)
-        if hits:
-            what = hits[0] if isinstance(hits[0], str) and hits[0].isalpha() else ""
-            notes.append(words.format(n=len(hits), what=what).replace("  ", " "))
+    for tool in DIAGRAM_TOOLS:
+        if tool in (p.get("draw") or []):
+            continue
+        n = len(re.findall(rf"^\[{tool}\b|^{tool}::", text, re.M))
+        if n:
+            notes.append(f"{n} {tool} diagram block(s) are shown as their source text (the diagram tool is not run)")
+    n = len(re.findall(r"\bstem:\[|^\[stem\]|latexmath:\[|^\[latexmath\]", text, re.M))
+    if n:
+        notes.append(f"{n} formula(s) are shown as their LaTeX source (no maths renderer)")
+    n = len(re.findall(r"\bcite:\[", text))
+    if n and not p.get("bibliography"):
+        notes.append(f"{n} citation(s) are shown as the cite macro (the bibliography is not included)")
     return notes
+
+
+def drawn_notes(p, res):
+    """What the page's diagram tools and citations added, for the notes, and the index entry's
+    renderers."""
+    notes, used = [], []
+    for tool in p.get("draw") or []:
+        r = RENDERERS[tool]
+        n = res.get("drawn", {}).get(tool, 0)
+        if not n:
+            die(f"{p['id']}: draw names {tool}, but the page has no {tool} block")
+        notes.append(f"{n} {r['what']}(s) drawn as SVG at build time with {r['name']} {r['version']} ({r['licence']}), "
+                     f"from the diagram's source in the files above; nothing of {r['name']} is in the page")
+        used.append({"tool": tool, "name": r["name"], "version": r["version"], "licence": r["licence"], "drew": n})
+    if p.get("bibliography"):
+        if not res.get("cited"):
+            die(f"{p['id']}: bibliography is set, but the page cites nothing")
+        where = ("where the source puts bibliography::[]" if "bibliography::[]" in res.get("_text_all", "")
+                 else 'at the end of the page, under the heading "Bibliography"')
+        unshown = res.get("unshown_fields") or []
+        notes.append(f"{res['cited']} citation(s) formatted by this tool (not by asciidoctor-bibtex) from "
+                     f"{p['bibliography']}, committed with the page's source; the list of the "
+                     f"{len(res['cited_keys'])} work(s) cited was added {where}. It shows each work's authors or "
+                     "editors, date, title, where it appeared (journal or book, volume, number, pages, series, "
+                     "edition), publisher and address, how it was published, note, DOI and URL, as the file gives them"
+                     + (f"; these fields of the cited entries are not shown: {', '.join(unshown)}" if unshown else ""))
+    for f in p.get("extensions") or []:
+        notes.append(f"the project's own Asciidoctor extension {f} ran, as pages.json lists it, and is committed "
+                     "with the page's source: its macros (such as an instruction's or a register's name) are "
+                     "written as that file writes them")
+    return notes, used
 
 
 def render_document(p, targets):
@@ -1340,7 +1550,10 @@ def render_document(p, targets):
             used.append(rel)
         return f'{m.group(1)}../source/{git_source_dir(repo)}/{html.escape(rel)}"'
     frag = re.sub(r'(<img\b[^>]*?\ssrc=")([^"]+)"', img, frag)
-    p["_frag"], p["_anchors"], p["_used"], p["_res"], p["_raw_text"], p["_text"] = frag, anchors, used, res, raw_text, text
+    # The page's text and every text file it includes, for the notes on what is shown as source.
+    text_all = "\n".join([text] + [git_read(repo, f, binary=True).decode("utf-8", "replace") for f in res["includes"] if f != p["path"]])
+    res["_text_all"] = text_all
+    p["_frag"], p["_anchors"], p["_used"], p["_res"], p["_raw_text"], p["_text"] = frag, anchors, used, res, raw_text, text_all
     return None, None
 
 
@@ -1378,12 +1591,20 @@ def finish_document(p, targets, doc_anchor_pages):
     res = p["_res"]
     counts = collections.Counter(res["warnings"])
     extra = [f"asciidoctor: {w}" + (f" ({n} times)" if n > 1 else "") for w, n in counts.items()]
-    extra += unsupported_adoc(p["_text"]) + notes
+    drawn, renderers = drawn_notes(p, res)
+    extra += drawn + unsupported_adoc(p["_text"], p) + notes
     used_rel = [copy_git_source(p["repository"], f) for f in p["_used"]]
     notice = git_notice(p, "AsciiDoc document", "", extra, p["_used"], "anchors and links", f"Asciidoctor {res['version']}")
     open(os.path.join(O, "pages", p["id"] + ".html"), "w").write(
         f'<article class="man-page doc-page" data-page="{p["id"]}" lang="en">\n{frag}\n{notice}\n</article>\n')
-    return git_entry(p, "document", p["title"], used_rel, links, p["_anchors"]), frag
+    entry = git_entry(p, "document", p["title"], used_rel, links, p["_anchors"])
+    if renderers:
+        entry["renderers"] = renderers
+    if p.get("bibliography"):
+        entry["bibliography"] = f"source/{git_source_dir(p['repository'])}/{p['bibliography']}"
+    if p.get("extensions"):
+        entry["extensions"] = [f"source/{git_source_dir(p['repository'])}/{f}" for f in p["extensions"]]
+    return entry, frag
 
 
 
@@ -2108,13 +2329,14 @@ def write_docs(pages, index):
         left = ("\n## Left out\n\nThese were considered and are not in the set, because their licence is unclear "
                 "or does not allow it:\n\n| Document | Reason |\n|---|---|\n"
                 + "\n".join(f"| {x['name']} | {x['reason']} |" for x in CFG["left_out"]) + "\n")
+    tools_md, tools_notice = renderer_docs(index)
     open(os.path.join(O, "LICENCES.md"), "w").write(
         "# Manual pages: licence review\n\n"
         f"Generated by `{lmd.get('generator', DEFAULT_CONVERTER)}`; do not edit by hand. One row per page in the set.\n"
         "Where the page's own licence and Debian's copyright file differ, the page's own licence governs.\n\n"
         "| Page | Binary package | Version | Source package | Licence (SPDX) | Where it was read | debian/copyright says | Notes |\n"
         "|---|---|---|---|---|---|---|---|\n" + "\n".join(rows) + "\n\n"
-        "## How each requirement is met\n\n" + requirements + left)
+        "## How each requirement is met\n\n" + requirements + left + tools_md)
     nmd = CFG.get("notice_md", {})
     intro = nmd.get("intro", (
         "The pages in `pages/` are HTML conversions of other people's reference material: manual pages from\n"
@@ -2126,7 +2348,48 @@ def write_docs(pages, index):
     open(os.path.join(O, "NOTICE.md"), "w").write(
         "# Notices for the manual pages\n\n" + intro.replace("{converted_on}", DATE) + "\n"
         "| Page | Package | Licence | Licence text | Source |\n|---|---|---|---|---|\n" + "\n".join(nrows) + "\n"
-        + ("\n" + footer.replace("{converted_on}", DATE) if footer else ""))
+        + tools_notice + ("\n" + footer.replace("{converted_on}", DATE) if footer else ""))
+
+
+def renderer_line(r):
+    """How LICENCES.md and NOTICE.md name a diagram tool; check.py looks for these words."""
+    return f"{r['name']} {r['version']} (`{r['licence']}`)"
+
+
+def renderer_docs(index):
+    """The sections of LICENCES.md and NOTICE.md on the tools that drew diagrams and formatted
+    citations, when any page has them. Empty otherwise, so a set without them is unchanged."""
+    used = {}
+    for e in index:
+        for r in e.get("renderers", []):
+            used.setdefault(r["tool"], []).append(e)
+    cites = [e for e in index if e.get("bibliography")]
+    if not used and not cites:
+        return "", ""
+    rows = []
+    for tool, pages in sorted(used.items()):
+        r = RENDERERS[tool]
+        pk = ", ".join(f"{n} {v} (`{spdx}`)" for n, v, spdx, _ in r["packages"])
+        rows.append(f"| {renderer_line(r)} | {r['url']} | {pk} | "
+                    + ", ".join(f"[{e['title']}](pages/{e['id']}.html)" for e in pages) + " | Nothing |")
+    md = ("\n## Tools that drew diagrams\n\n"
+          "These tools ran at build time, in the render container with no network, to draw diagrams from the "
+          "pages' own source as static SVG. Nothing of them is in the set: no code, style sheet, font or text of "
+          "theirs, only the drawing (`check.py` checks each diagram's elements, attributes and text).\n\n"
+          "| Tool | Project | Packages run (npm, pinned by SHA-256) | Pages | What of it is in the set |\n"
+          "|---|---|---|---|---|\n" + "\n".join(rows) + "\n") if rows else ""
+    if cites:
+        md += ("\n## Citations\n\nCitations were formatted by this tool (`platform/manuals/bib.rb`), not by a "
+               "third-party extension, from each work's own BibTeX file, which is committed with the page's source: "
+               + ", ".join(f"[{e['title']}](pages/{e['id']}.html) from `{e['bibliography']}`" for e in cites) + ".\n")
+    notice = ""
+    if rows:
+        notice += ("\nDiagrams were drawn at build time from the pages' own source with "
+                   + ", ".join(renderer_line(RENDERERS[t]) for t in sorted(used))
+                   + ". Nothing of these tools is in the set: see `LICENCES.md`.\n")
+    if cites:
+        notice += "\nCitations were formatted by this tool from each work's own BibTeX file, committed in `source/`.\n"
+    return md, notice
 
 
 # ---------------------------------------------------------------- helpers for stage.sh
@@ -2156,7 +2419,7 @@ def git_files_read():
         if p.get("repository"):
             r = p["repository"]
             out.add(f"{r}/{p['path']}")
-            for f in p.get("attribute_files", []):
+            for f in p.get("attribute_files", []) + p.get("extensions", []):
                 out.add(f"{r}/{f}")
             for where, _ in p["licence"].get("evidence", []):
                 if where != "page":
@@ -2189,6 +2452,47 @@ def is_asciidoc(p):
 
 def needs_asciidoctor():
     return any(is_asciidoc(p) for p in normalise_pages())
+
+
+def renderers_used():
+    return sorted({t for p in normalise_pages() for t in (p.get("draw") or [])})
+
+
+def renderer_lock_lines():
+    """The npm lines for the diagram tools the set's pages draw with: the tool's own pins."""
+    return [f"npm {n} {v} {d}" for t in renderers_used() for n, v, _, d in RENDERERS[t]["packages"]]
+
+
+def fetch_npm(packages, dest):
+    """Download npm tarballs from the registry, check each SHA-256, and unpack each into
+    dest/<name> (a flat node_modules). No npm runs, so no install script does. Every member
+    must be a plain file or folder under the tarball's package/ folder."""
+    import tarfile
+    import urllib.request
+    shutil.rmtree(dest, ignore_errors=True)
+    os.makedirs(dest)
+    for name, ver, digest in packages:
+        if not NAME_RE.match(name) or not NAME_RE.match(ver):
+            die(f"npm {name} {ver}: not a plain name and version")
+        url = f"{NPM_REGISTRY}/{name}/-/{name}-{ver}.tgz"
+        with urllib.request.urlopen(url, timeout=120) as r:
+            data = r.read()
+        if hashlib.sha256(data).hexdigest() != digest:
+            die(f"npm {name} {ver}: the download does not match its SHA-256 in packages.lock")
+        top = os.path.join(dest, name)
+        with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tar:
+            for m in tar.getmembers():
+                rel = m.name.split("/", 1)
+                if len(rel) != 2 or not (m.isfile() or m.isdir()):
+                    die(f"npm {name} {ver}: {m.name} is not a plain file under package/")
+                safe_rel(rel[1], f"npm {name} {ver}")
+                out = inside(top, os.path.join(top, rel[1]), f"npm {name}")
+                if m.isdir():
+                    os.makedirs(out, exist_ok=True)
+                    continue
+                os.makedirs(os.path.dirname(out), exist_ok=True)
+                with open(out, "wb") as f:
+                    f.write(tar.extractfile(m).read())
 
 
 def apt(*args):
@@ -2230,6 +2534,8 @@ def converter_tools(pages):
         need.append("mandoc")
     if any(p["kind"] == "document" and not p.get("repository") for p in pages):
         need.append("python3-docutils")
+    if any(p.get("draw") for p in pages):
+        need += ["nodejs", NODE_LIBRARY]
     return need
 
 
@@ -2292,6 +2598,7 @@ def update_lock_debian():
         lines.append(f"tool {t} {v} {deb_sha(t, v)}")
     lines += [f"git {pk} {v} {s}" for (kd, pk), (v, s) in LOCK.items() if kd == "git"]
     lines += [f"pip {pk} {v} {s}" for (kd, pk), (v, s) in LOCK.items() if kd == "pip"]
+    lines += renderer_lock_lines()
     lines += [f"file {pk} {v} {s}" for (kd, pk), (v, s) in sorted(LOCK.items()) if kd == "file"]
     write_lock(lines)
 
@@ -2391,6 +2698,10 @@ def update_lock_git():
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["fetch-renderers"]:
+        # For CI and tests: every diagram tool's packages, at the tool's pins, into a folder.
+        fetch_npm([(n, v, d) for r in RENDERERS.values() for n, v, _, d in r["packages"]], sys.argv[2])
+        sys.exit(0)
     init(os.environ.get("MANUALS", "/m"), os.environ.get("MANUALS_OUT") or os.path.join(os.environ.get("MANUALS", "/m"), "out"))
     cmd = sys.argv[1] if len(sys.argv) > 1 else "render"
     if cmd == "render":
@@ -2407,6 +2718,10 @@ if __name__ == "__main__":
         verify_dsc(sys.argv[2])
     elif cmd == "converter-tools":
         print("\n".join(converter_tools(normalise_pages())))
+    elif cmd == "fetch-npm":
+        fetch_npm(npm_lock_pins(), node_modules())
+    elif cmd == "needs-node":
+        sys.exit(0 if renderers_used() else 1)
     elif cmd == "needs-asciidoctor":
         sys.exit(0 if needs_asciidoctor() else 1)
     elif cmd == "sphinx-builds":

@@ -41,6 +41,7 @@ for t in $(python3 $T/render.py converter-tools); do
   [ -n "$(lock tool | awk -v t="$t" '$2 == t')" ] || echo "stage.sh: $t is not pinned (no tool line): UPDATE_LOCK=1 pins it" >&2
 done
 [ -n "$(lock git)" ] && need="$need git"
+python3 $T/render.py needs-node >/dev/null && need="$need nodejs"
 [ -n "$(python3 $T/render.py sphinx-builds)" ] && need="$need python3-venv"
 for p in $need; do dpkg -s $p >/dev/null 2>&1 || apt-get install -y -qq --no-install-recommends $p >/dev/null; done
 
@@ -93,6 +94,11 @@ lock git | while read k name commit url; do
   git -C "$name" -c advice.detachedHead=false checkout -q FETCH_HEAD
   [ "$(git -C "$name" rev-parse HEAD)" = "$commit" ] || { echo "$name: fetched $(git -C "$name" rev-parse HEAD), not $commit" >&2; exit 1; }
 done
+# Diagram tools: the npm tarballs the lock pins, each checked against its SHA-256 and unpacked
+# into $W/node/node_modules without npm (so no install script runs).
+if [ -n "$(lock npm)" ]; then
+  MANUALS_NODE_MODULES=$W/node/node_modules python3 $T/render.py fetch-npm
+fi
 # Sphinx builds: one virtual environment each, with exactly the pinned wheels (pip checks each
 # SHA-256 and installs nothing else). A build that names a Python version gets it from uv, itself
 # pinned; uv checks each Python it downloads against the SHA-256 that its release carries.
@@ -125,7 +131,7 @@ fi
 
 # Render: no network from here on (build.sh runs this step with --network none), so nothing a
 # page is made of can come from outside the pinned inputs.
-export PIP_NO_INDEX=1 UV_OFFLINE=1
+export PIP_NO_INDEX=1 UV_OFFLINE=1 MANUALS_NODE_MODULES=$W/node/node_modules
 if [ "${UPDATE_LOCK:-0}" = 1 ]; then
   python3 $T/render.py update-lock-git
 fi
