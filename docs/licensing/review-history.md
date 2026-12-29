@@ -3403,7 +3403,12 @@ No runtime file, source file, notice or licence changes.
 - **Citations:** the `.bib` is pinned with a `file` line and committed with the page.
   `check.py` checks that it is listed and that the notes say this tool formatted the
   citations from it. The notes also say which fields the list shows, and name any other
-  field of a cited entry that it does not show (`bib.rb`'s `SHOWN`).
+  field of a cited entry that it does not show. That list is worked out, for each cited
+  entry, from the fields its reference actually read. The re-review of `142326f` found
+  that `volume`, `number`, `series`, `edition` and `type` were shown only for some kinds
+  of entry, yet the notes said they were shown; 26 entries of the ISA manual's
+  `riscv-spec.bib` lost one (such as `Kim-micro2005`'s `series`). They are now shown for
+  every kind of entry that has them, and tests cover the review's cases.
 - **Checked:**
   - Unit tests run a fixture chapter with a register diagram, a bytefield diagram,
     citations and a project macro, plus the stops and check failures.

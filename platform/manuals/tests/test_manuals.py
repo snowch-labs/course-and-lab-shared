@@ -1878,6 +1878,51 @@ class FetchNpm(unittest.TestCase):
 
 
 @needs_tools
+class BibFields(unittest.TestCase):
+    """bib.rb shows each field it lists in SHOWN for every kind of entry that has it, and the
+    notes' list of fields not shown is worked out from what each entry's reference read."""
+
+    def run_bib(self, bib, keys):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        path = os.path.join(d, "refs.bib")
+        open(path, "w", encoding="utf-8").write(bib)
+        script = ('require "json"; require "asciidoctor"; require "asciidoctor/extensions"; '
+                  f'require {json.dumps(os.path.join(TOOL, "bib.rb"))}; '
+                  'ManualsBib.register ARGV[0]; ManualsBib.cite ARGV[1], true; '
+                  'print JSON.generate({"html" => ManualsBib.finish(""), "counts" => ManualsBib.counts})')
+        r = subprocess.run([RUBY, "-e", script, path, ", ".join(keys)], capture_output=True, check=True)
+        return json.loads(r.stdout)
+
+    def test_every_kind_shows_its_fields(self):
+        # The review's cases: these fields were dropped, and the notes named none of them.
+        out = self.run_bib("""
+@inproceedings{p, author = {A. Writer}, title = {Paper}, booktitle = {Proc. of X}, year = 2005,
+  volume = {3}, number = {4}, series = {MICRO 38}, edition = {2nd}, pages = {43--54}}
+@book{b, author = {B. Writer}, title = {Book}, publisher = {Pub}, year = 2001, volume = {2}, number = {7}}
+@article{a, author = {C. Writer}, title = {Article}, journal = {J}, year = 1999, volume = {5}, number = {6},
+  series = {Old series}, edition = {third}, pages = {1--2}}
+@misc{m, author = {D. Writer}, title = {Misc}, year = 2020, type = {Data set}, abstract = {not shown}}
+""", ["p", "b", "a", "m"])
+        h = out["html"]
+        self.assertIn("In <em>Proc. of X</em>, vol. 3, no. 4, MICRO 38, edition 2nd, pp. 43–54.", h)
+        self.assertIn("Book. vol. 2, no. 7. Pub.", h)
+        self.assertIn("<em>J</em>, 5(6), Old series, edition third, 1–2.", h)
+        self.assertIn("Misc. Data set.", h)
+        self.assertEqual(out["counts"]["unshown_fields"], ["abstract"])
+
+    def test_unshown_from_what_was_read(self):
+        # An address wins over location, and authors over editors: the other is named as not shown.
+        out = self.run_bib("""
+@book{b, author = {A. Writer}, editor = {E. Editor}, title = {Book}, publisher = {Pub}, address = {Here},
+  location = {There}, year = 2001}
+""", ["b"])
+        self.assertIn("Pub, Here.", out["html"])
+        self.assertNotIn("There", out["html"])
+        self.assertEqual(out["counts"]["unshown_fields"], ["editor", "location"])
+
+
+@needs_tools
 class AdocPaths(unittest.TestCase):
     """adoc.rb refuses an extension or a bibliography outside the repository, even if render.py's
     pin check (which comes first) were passed by."""

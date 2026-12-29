@@ -221,9 +221,16 @@ module ManualsBib
   def self.reference e
     key = e['key']
     f = e['fields']
-    t = ->(name) { f[name] && !f[name].strip.empty? ? text_of(f[name], key) : nil }
+    # Every field read here is one the list shows (or, for url, shows as howpublished): counts
+    # names the cited entries' other fields in the page's notes.
+    used = (@used[key] ||= [])
+    t = lambda do |name|
+      used << name unless used.include? name
+      f[name] && !f[name].strip.empty? ? text_of(f[name], key) : nil
+    end
     parts = []
     ns = names e
+    used << (f['author'] ? 'author' : 'editor') if ns
     if ns
       shown = ns.map { |n| n == 'others' ? 'others' : display_name(n, key) }
       who = shown.size > 1 ? %(#{shown[0..-2].join ', '} and #{shown[-1]}) : shown[0]
@@ -243,23 +250,33 @@ module ManualsBib
     head = sentence parts.join(' ')
     body << sentence(h(t['title'])) if t['title'] && ns
     where = []
+    article = e['type'] == 'article'
     case e['type']
     when 'article'
-      j = t['journal']
+      where << %(<em>#{h t['journal']}</em>) if t['journal']
       vol = t['volume']
       vol = %(#{vol}(#{t['number']})) if vol && t['number']
-      where << %(<em>#{h j}</em>) if j
+      vol ||= t['number'] && %(no. #{t['number']})
       where << h(vol) if vol
-      where << h(t['pages']) if t['pages']
     when 'inproceedings', 'incollection', 'conference'
       where << %(In <em>#{h t['booktitle']}</em>) if t['booktitle']
-      where << h(%(pp. #{t['pages']})) if t['pages']
     else
       where << %(<em>#{h t['booktitle']}</em>) if t['booktitle']
-      where << h(%(#{t['type'] || 'Technical report'} #{t['number']})) if e['type'] == 'techreport' && t['number']
-      where << h(t['series']) if t['series']
-      where << h(%(edition #{t['edition']})) if t['edition']
-      where << h(t['pages']) if t['pages']
+    end
+    # The fields every kind of entry shows where it has them.
+    unless article
+      where << h(%(vol. #{t['volume']})) if t['volume']
+      if e['type'] == 'techreport'
+        where << h([t['type'] || 'Technical report', t['number']].compact.join(' ')) if t['number'] || t['type']
+      else
+        where << h(t['type']) if t['type']
+        where << h(%(no. #{t['number']})) if t['number']
+      end
+    end
+    where << h(t['series']) if t['series']
+    where << h(%(edition #{t['edition']})) if t['edition']
+    if t['pages']
+      where << h(%w(inproceedings incollection conference).include?(e['type']) ? %(pp. #{t['pages']}) : t['pages'])
     end
     body << sentence(where.join(', ')) unless where.empty?
     publisher = %w(publisher institution school organization).map { |n| t[n] }.compact.uniq
@@ -287,6 +304,7 @@ module ManualsBib
     @lower = @entries.keys.to_h { |k| [k.downcase, k] }
     @cited = []
     @count = 0
+    @used = {}
     # Labels that two entries share get a, b, c, in the order of their titles.
     groups = @entries.values.group_by { |e| label e }
     @suffix = {}
@@ -347,15 +365,18 @@ module ManualsBib
     end
   end
 
-  # The fields reference shows, and those it uses otherwise (crossref, which it follows, and
-  # key, which a label falls back on). The page's notes name any other field of a cited entry,
-  # which the list does not show.
+  # The fields reference can show, for every kind of entry that has them (an entry shows
+  # either its authors or, with none, its editors), and those it uses otherwise: crossref, which
+  # it follows, and key, which a label falls back on. counts names, for the page's notes, every
+  # field of a cited entry that its reference did not show, worked out from what it read.
   SHOWN = %w(author editor year month title journal volume number pages booktitle type series edition
              publisher institution school organization address location howpublished note doi url).freeze
   USED = %w(crossref key).freeze
 
   def self.counts
-    unshown = @cited.flat_map { |k| @entries[k]['fields'].keys }.uniq.reject { |n| SHOWN.include?(n) || USED.include?(n) }.sort
+    unshown = @cited.flat_map do |k|
+      @entries[k]['fields'].keys.reject { |n| (@used[k] || []).include?(n) || USED.include?(n) }
+    end.uniq.sort
     { 'cited' => @count, 'cited_keys' => @cited, 'unshown_fields' => unshown }
   end
 end
