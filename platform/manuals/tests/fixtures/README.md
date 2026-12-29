@@ -14,7 +14,7 @@ to learners.
 | --- | --- |
 | `debian/demo-tools/` | A source package with one manual page, `demo(1)`, and its `debian/copyright` |
 | `debian/demo-docs/` | A source package with a reStructuredText document and a manual page whose header carries its licence |
-| `git/book/` | A project manual in AsciiDoc: a chapter that includes a file, shows an image and sets attributes |
+| `git/book/` | A project manual in AsciiDoc: a chapter that includes a file, shows an image and sets attributes, and a chapter with a register diagram (WaveDrom, in an included `.edn` file as the RISC-V manual has them), a bytefield diagram and citations from its own BibTeX file (`src/refs.bib`) |
 | `git/proj/` | A project with an MIT `LICENSE` and a C file |
 | `git/pydoc/` | A Sphinx project: pages with an include, an image, references to a page outside the set, autodoc and autosummary reading docstrings from `fixpkg`, and a docstring that names the machine |
 | `course-conf.py` | A course's own Sphinx configuration for `git/pydoc/` |

@@ -28,14 +28,19 @@ jobs:
           sudo apt-get install -y -qq --no-install-recommends mandoc asciidoctor python3-docutils python3-venv
           python3 -m venv "$RUNNER_TEMP/sphinx"
           "$RUNNER_TEMP/sphinx/bin/pip" install -q sphinx==7.4.7
+          # The diagram tools, at the tool's pins (each tarball checked against its SHA-256).
+          node --version
+          python3 platform/manuals/render.py fetch-renderers "$RUNNER_TEMP/node_modules"
       - name: Render and check every kind on the fixtures
         working-directory: platform/manuals
         env:
           MANUALS_REQUIRE_TOOLS: '1'
           RUBY: /usr/bin/ruby
           MANUALS_SPHINX_PYTHON: ${{ runner.temp }}/sphinx/bin/python
+          MANUALS_NODE_MODULES: ${{ runner.temp }}/node_modules
         run: |
           sh -n build.sh && sh -n stage.sh && python3 -m py_compile sphinx_build.py && sh -n tests/network_lab_rebuild.sh
+          node --check draw.js && node --check draw-guard.mjs && ruby -c adoc.rb && ruby -c bib.rb
           /usr/bin/python3 -B -W ignore -m unittest discover -s tests -v
   # Network Lab's committed set, rebuilt with this tool in Docker, must be the same bytes.
   network-lab:

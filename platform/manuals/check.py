@@ -32,6 +32,7 @@ import argparse
 import collections
 import hashlib
 import html
+import html.parser
 import json
 import os
 import re
@@ -271,6 +272,31 @@ def check(root, course=None, reconvert=False, guest=True):
                     orig = open(committed, encoding="utf-8").read()
                     if shown != (orig[:-1] if orig.endswith("\n") else orig):
                         err(f"{p['id']}: the code shown is not exactly {p['source_files'][0]} (LC-6)")
+        check_drawn(p, h, root, conf, notice_md, licences_md, err)
+        for f in conf.get("extensions") or []:
+            committed = f"source/{p.get('package')}-{(p.get('commit') or '')[:12]}/{f}"
+            if committed not in p.get("source_files", []) or p.get("extensions", []).count(committed) != 1:
+                err(f"{p['id']}: the project extension {f} ran, and is not committed and listed with the page")
+            elif f"extension {f} ran" not in html.unescape(n):
+                err(f"{p['id']}: the notes do not say that the project extension {f} ran")
+        # The BibTeX file the citations were formatted from is committed, listed and noted.
+        bib = conf.get("bibliography")
+        if bib:
+            committed = f"source/{p.get('package')}-{(p.get('commit') or '')[:12]}/{bib}"
+            if committed not in p.get("source_files", []) or p.get("bibliography") != committed:
+                err(f"{p['id']}: its citations were formatted from {bib}, which is not committed and listed with the page")
+            elif not re.search(r"\d+ citation\(s\) formatted by this tool \(not by asciidoctor-bibtex\) from "
+                               + re.escape(bib) + ",", html.unescape(n)):
+                err(f"{p['id']}: the notes do not say that this tool formatted the citations from {bib}")
+        elif conf and p.get("bibliography"):
+            err(f"{p['id']}: index.json lists a bibliography, and pages.json does not")
+        # Every extension that ran is one the owner approved, by repository, path and SHA-256.
+        for committed in p.get("extensions", []):
+            path = os.path.join(root, committed)
+            digest = hashlib.sha256(open(path, "rb").read()).hexdigest() if os.path.isfile(path) else None
+            if not render_rules().approved_extension(p.get("repository"), committed.split("/", 2)[-1], digest):
+                err(f"{p['id']}: the project extension {committed} is not an approved one (render.py's "
+                    "APPROVED_EXTENSIONS, each with the owner's approval)")
         if f"\n| {p['title']} | {p['package']} {p['version']} | `{p['licence']}` |" not in notice_md:
             err(f"{p['id']}: not listed in NOTICE.md")
         if f"pages/{p['id']}.html" not in licences_md:
@@ -314,6 +340,9 @@ def check(root, course=None, reconvert=False, guest=True):
     for f in os.listdir(os.path.join(root, "pages")):
         if f.endswith(".html") and f[:-5] not in ids:
             err(f"pages/{f} is not in index.json")
+        elif not f.endswith(".html"):
+            # Nothing of a converter or diagram tool ships: no style sheet, font or script.
+            err(f"pages/{f}: pages/ holds only the pages (a tool's style sheet, font or script must not ship)")
     in_guest = [p for p in pages if p.get("in_guest")]
     if cfg.get("guest_packages") and guest:
         versions = {}
@@ -330,6 +359,115 @@ def check(root, course=None, reconvert=False, guest=True):
     if reconvert:
         errors += reconvert_text(root, pages, texts, cfg)
     return errors, len(pages), total, len(in_guest)
+
+
+class _SvgScan(html.parser.HTMLParser):
+    """The elements, attributes, comments and text runs of one drawn diagram's SVG."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.bad, self.texts, self.attr_values, self.depth = [], [], [], 0
+        self.text = None
+
+    def handle_starttag(self, tag, attrs):
+        rules = render_rules()
+        tags = {t.lower(): t for t in rules.SVG_ELEMENTS}
+        if tag not in tags:
+            self.bad.append(f"a <{tag}> element")
+        names = {a.lower(): a for a in rules.SVG_ATTRIBUTES}  # the parser lowers names (viewBox)
+        for name, value in attrs:
+            if name not in names:
+                self.bad.append(f"a {name} attribute")
+            elif not rules.svg_value_ok(names[name], value or ""):
+                self.bad.append(f"{name}={(value or '')[:40]!r}, a value svg-rules.json does not allow")
+            self.attr_values.append(value or "")
+        if tag == "text":
+            self.text = []
+
+    def handle_endtag(self, tag):
+        if tag == "text" and self.text is not None:
+            self.texts.append("".join(self.text))
+            self.text = None
+
+    def handle_data(self, data):
+        if self.text is not None:
+            self.text.append(data)
+        elif data.strip():
+            self.texts.append(data)
+
+    def handle_comment(self, data):
+        self.bad.append("a comment")
+
+    def handle_pi(self, data):
+        self.bad.append("a processing instruction")
+
+    def handle_decl(self, decl):
+        self.bad.append("a declaration")
+
+    def unknown_decl(self, data):
+        # <![CDATA[...]]> and other marked sections: the parser would otherwise pass them over.
+        self.bad.append("a CDATA section" if data.upper().startswith("CDATA[") else "a marked section")
+
+
+# Words that name a diagram tool, its makers or a licence: none may be in a drawn diagram, in
+# its text or its attributes, whatever the page's source says (a page that draws with a tool
+# names it in its source, as [wavedrom] or [bytefield]).
+TOOL_MARKERS = ("wavedrom", "bytefield", "deep symmetry", "eclipse public", "epl-", "licen", "copyright",
+                "clojure", "generated by")
+
+
+def check_drawn(p, h, root, conf, notice_md, licences_md, err):
+    """A page's drawn diagrams: each is a tool the page's index entry names, as many as it says;
+    each tool is in LICENCES.md and NOTICE.md; and a diagram holds only drawing, with no text
+    but the page's own (from its committed source files) and numbers, so that no code or text of
+    the tool is in the set."""
+    known = render_rules().RENDERERS
+    drawn = re.findall(r'<div(?: id="[^"]*")? class="imageblock diagram" data-drawn="([^"]+)">\n<div class="content">(.*?)</div>', h, re.S)
+    counts = collections.Counter(t for t, _ in drawn)
+    listed = {r["tool"]: r for r in p.get("renderers", [])}
+    for tool in sorted(set(counts) | set(listed)):
+        if tool not in known:
+            err(f"{p['id']}: a diagram drawn by {tool}, which is not a diagram tool of this tool")
+            continue
+        if counts[tool] != listed.get(tool, {}).get("drew"):
+            err(f"{p['id']}: {counts[tool]} {tool} diagram(s) in the page, but index.json lists "
+                f"{listed.get(tool, {}).get('drew', 0)}")
+        r = known[tool]
+        if conf and tool not in (conf.get("draw") or []):
+            err(f"{p['id']}: has {tool} diagrams, but pages.json's draw does not name {tool}")
+        if listed.get(tool) and (listed[tool].get("version"), listed[tool].get("licence")) != (r["version"], r["licence"]):
+            err(f"{p['id']}: index.json names {tool} {listed[tool].get('version')}, not the tool's pin {r['version']}")
+        line = render_rules().renderer_line(r)
+        if f"| {line} |" not in licences_md:
+            err(f"{p['id']}: {r['name']} drew its diagrams, and LICENCES.md does not list it with its licence")
+        if line not in notice_md:
+            err(f"{p['id']}: {r['name']} drew its diagrams, and NOTICE.md does not name it with its licence")
+    if not drawn:
+        return
+    source = ""
+    for f in p.get("source_files", []):
+        path = os.path.join(root, f)
+        if os.path.exists(path):
+            source += open(path, "rb").read().decode("utf-8", "replace") + "\n"
+    source = re.sub(r"\s+", " ", source)
+    for n, (tool, svg) in enumerate(drawn, 1):
+        scan = _SvgScan()
+        scan.feed(svg)
+        scan.close()
+        where = f"{p['id']}: {tool} diagram {n}"
+        if not svg.startswith("<svg") or not svg.endswith("</svg>"):
+            err(f"{where}: is not one SVG")
+        for b in sorted(set(scan.bad)):
+            err(f"{where}: has {b}, which a drawn diagram may not hold")
+        for value in scan.attr_values + scan.texts:
+            low = value.lower()
+            hit = next((m for m in TOOL_MARKERS if m in low), None)
+            if hit:
+                err(f"{where}: has {value[:60]!r}, which names a tool or a licence: none of a tool's text may ship")
+        for t in scan.texts:
+            t = re.sub(r"\s+", " ", t).strip()
+            if t and not re.fullmatch(r"[0-9]+|[0-9A-Fa-f]", t) and t not in source:
+                err(f"{where}: its text {t[:60]!r} is not in the page's source files: a diagram's text must be the page's own")
 
 
 def check_checksums(root, err):
@@ -402,6 +540,15 @@ def reconvert_text(root, pages, texts, cfg):
                 continue
             base = os.path.join(root, "source", f"{p['package']}-{p['commit'][:12]}")
             conf = next((c for c in cfg.get("pages", []) if c.get("id") == p["id"]), {})
+            if conf.get("draw"):
+                mods = render.node_modules()
+                missing = [n for t in conf["draw"] for n, *_ in render.RENDERERS.get(t, {}).get("packages", [])
+                           if not (mods and os.path.isdir(os.path.join(mods, n)))]
+                if missing:
+                    errors.append(f"{p['id']}: --reconvert: the diagram tools are not installed "
+                                  f"({'MANUALS_NODE_MODULES is not set' if not mods else mods + ' has no ' + ', '.join(missing)}): "
+                                  "unpack them with python3 render.py fetch-renderers <dir>, then set MANUALS_NODE_MODULES=<dir>")
+                    continue
             attrs = {}
             for f in conf.get("attribute_files", []):
                 for line in open(os.path.join(base, f), encoding="utf-8").read().splitlines():
@@ -410,8 +557,7 @@ def reconvert_text(root, pages, texts, cfg):
                         attrs[m.group(1)] = m.group(2) or ""
             attrs.update(conf.get("attributes", {}))
             r = subprocess.run([ruby, os.path.join(TOOL, "adoc.rb")], capture_output=True, input=json.dumps(
-                {"file": os.path.join(base, p["path"]), "root": base, "attributes": attrs,
-                 "base_dir": os.path.join(base, conf.get("base_dir") or os.path.dirname(p["path"]))}).encode())
+                render.adoc_args(dict(conf, path=p["path"]), base, attrs)).encode())
             if r.returncode:
                 errors.append(f"{p['id']}: --reconvert: asciidoctor failed: {r.stderr.decode()[-300:]}")
                 continue

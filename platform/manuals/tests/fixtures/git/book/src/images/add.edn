@@ -1,0 +1,12 @@
+// The ADD instruction's encoding, in an included file as the RISC-V manual has them.
+[wavedrom, , svg]
+....
+{reg: [
+  {bits: 7, name: 'opcode', attr: 'OP', type: 4},
+  {bits: 5, name: 'rd'},
+  {bits: 3, name: 'funct3', attr: ['ADD']},
+  {bits: 5, name: 'rs1'},
+  {bits: 5, name: 'rs2'},
+  {bits: 7, name: 'funct7'}
+], config: {hspace: 640}}
+....

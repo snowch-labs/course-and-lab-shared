@@ -3312,3 +3312,131 @@ No runtime file, source file, notice or licence changes.
 - **Limits:** the GFDL check confirms that an approval is recorded in full, not who
   wrote it. That it is the owner's is confirmed in the pull request that adds it. Nothing
   is distributed by this entry. This is technical evidence, not a legal opinion.
+
+## 2026-12-28 · Manual sets: diagrams, citations and a project's own extension
+
+- **What:** the manual-set tool (`platform/manuals/`) draws a document's register
+  diagrams (WaveDrom) and bytefield diagrams (bytefield-svg) as static SVG, formats
+  its citations with the tool's own BibTeX reader (`bib.rb`), and runs a project's own
+  Asciidoctor extension when a page lists it. The work is for the RISC-V lab's ISA
+  manual (riscv/riscv-isa-manual at `2c955229b05f39d2dd4762eb2d96d3b7e4051f75`, CC BY 4.0).
+  This entry distributes nothing: no course's set is built or changed here.
+- **Owner's decisions (2026-12-28, given in the session that built PR #131):**
+  1. Run upstream's own `src/lib/macros.rb` as a pinned, committed project extension.
+     This changes the tool's rule that no project extension is run. The approval is for
+     that one file: `render.py`'s `APPROVED_EXTENSIONS` lists it by repository, path and
+     SHA-256 (`f15ac2c37b22f3373dec0af74bf80473897fd651a261e8c12ed755f9abb09993`, at
+     `2c955229`), and `render.py` and `check.py` refuse any other. Each new extension,
+     or a new pin that changes this one, needs the owner's approval, recorded there and
+     here.
+  2. Citations: the tool's own BibTeX formatter (option B), not asciidoctor-bibtex.
+     asciidoctor-bibtex 0.9.0 is under the uncommon OWL licence, and its dependencies
+     include bibtex-ruby 6.2.0 and latex-decode 0.5.0 (GPL-3.0-or-later) and csl-styles
+     (CC BY-SA 3.0), as rubygems.org states them. None of that code runs.
+  3. bytefield-svg 1.12.0 (EPL-2.0, with bundled EPL-1.0 code) may run at build time
+     only, with nothing of it shipped.
+- **Pins and licences:** each npm package is pinned in `render.py` by the SHA-256 of
+  its tarball. Each tarball's sha512 was checked against the registry's integrity value
+  when the pin was added. The build checks, in each unpacked package, the version and
+  the licence that its `package.json` states.
+  - WaveDrom 3.11.1: wavedrom, bit-field 1.12.0, onml 2.5.0, json5 2.2.3, tspan 0.4.0
+    and logidrom 1.3.0 are MIT; estraverse 5.3.0 is BSD-2-Clause; sax 1.8.1 is
+    BlueOak-1.0.0.
+  - bytefield-svg 1.12.0: its `lib.js` is one compiled bundle (shadow-cljs, from
+    ClojureScript). How the inventory was found:
+    - its `deps.edn` lists shadow-cljs 3.5.11, Clojure 1.12.6, tools.reader 1.6.0,
+      analemma 1.1.0 and SCI 0.15.59;
+    - `lib.js` itself holds ClojureScript's core library (`cljs.core`, named in the
+      bundle's own strings, such as `cljs/core.cljs`) and parts of the Google Closure
+      Library (`goog.string`, `goog.math`, `goog.Uri`);
+    - the bundle's only licence notice is the Closure Library's, which the compiler
+      keeps: "Copyright The Closure Library Authors. SPDX-License-Identifier:
+      Apache-2.0". So the Closure Library parts are Apache-2.0, as that notice says.
+    - The other bundled projects' licences, as their own licence files state them:
+      - ClojureScript: EPL-1.0 (`LICENSE`, `epl-v10.html`; its README says "same
+        license as Clojure");
+      - Clojure, tools.reader and SCI: EPL-1.0;
+      - shadow-cljs: EPL, "either version 1.0 or (at your option) any later version";
+      - analemma: EPL, version unstated (its README says "the Eclipse Public License,
+        the same as Clojure").
+      These are the "bundled EPL-1.0 code" of the owner's decision. None was read from
+      `lib.js`, which names no licence for them. The builder could not fetch the
+      projects' POMs (Clojars is not reachable from its session, and Maven Central
+      refused with HTTP 429). The independent re-review of `142326f` (2026-12-29) read
+      each project's licence file in its own repository, at the project's current head,
+      not at the version bundled in bytefield-svg 1.12.0.
+    - Nothing of the bundle ships (below), so none of this changes an obligation; it
+      completes the inventory.
+    - Its two npm dependencies are for its command line, which is not used, and are not
+      fetched.
+  - Node: Debian 12's `nodejs` 18.20.4+dfsg-1~deb12u3 holds the `node` command; the
+    engine is in `libnode108` at the same version, which `nodejs` depends on exactly.
+    Both are pinned with `tool` lines, so `stage.sh` checks each `.deb`'s SHA-256, and
+    the build requires both. (Before the review, only `nodejs` had a line, and
+    `libnode108` was held to its version only by that exact dependency, checked by apt
+    against the signed index.) `libnode108` depends on `node-acorn`,
+    `node-cjs-module-lexer` and `node-undici`, which install at the archive's versions
+    into `/usr/share/nodejs`, where Node looks for modules. `draw.js` refuses to load any
+    module outside the pinned folder, through `require()` (its CommonJS guard) or through
+    `import()` and ES modules (`draw-guard.mjs`, a resolve hook it registers before any
+    tool loads), so none of them runs; and `render.py` refuses an `npm` lock line that is
+    not a tool's pin. The re-review of `142326f` found that `import()` of an absolute path
+    passed the first, CommonJS-only guard (no pinned package uses `import(`); the hook
+    closes it, and was tried with Debian's Node 18.20.4 in the render image.
+- **Why bytefield-svg ships nothing (technical evidence, not a legal opinion):**
+  - It runs only in the build's network-less render container. Its code is not
+    committed, not in the set, and not served to learners.
+  - What reaches a page is SVG that `draw.js` rebuilds from a parse of the tool's
+    output. Only drawing elements and presentation attributes are kept, each value of
+    its kind in `svg-rules.json`, and anything else stops the build. No script, style
+    sheet, comment, title, description or class name of the tool reaches the page.
+  - `check.py` checks every drawn diagram itself, so that the claim does not rest on
+    `draw.js` alone:
+    - only the elements and attributes of `svg-rules.json`, each value of its kind
+      (numbers, colours, keywords, transforms, and an allowlist of characters for path
+      data and font names), with no `url(`, `expression` or `javascript` anywhere;
+    - no comment, processing instruction, declaration or CDATA section;
+    - text that is only numbers or text found in the page's committed source;
+    - no word that names a tool, its makers or a licence, in the diagram's text or
+      attributes. Before the review, a word was skipped when the page's source held it,
+      and every page that draws names its tool there; now no exception is made.
+    - It also checks that `pages/` holds only pages, so no style sheet, font or script
+      of a tool can ship.
+    - The ISA trial pages pass all of these.
+  - The diagrams' content is the manual's own (CC BY 4.0) and is credited with the page.
+    `LICENCES.md` and `NOTICE.md` name every tool that drew a diagram, with its version
+    and licence, and `check.py` fails when they do not.
+- **Project extension:** `macros.rb` is part of the pinned, CC BY 4.0 repository. It
+  is pinned with a `file` line, committed with each page that uses it, and linked from
+  that page's notice. The page's notes say it ran, and `check.py` checks this and its
+  approval. The independent review read it at the pin: it defines inline macros and a
+  postprocessor that reads the document's catalogue, and does no file or network I/O.
+- **Citations:** the `.bib` is pinned with a `file` line and committed with the page.
+  `check.py` checks that it is listed and that the notes say this tool formatted the
+  citations from it. The notes also say which fields the list shows, and name any other
+  field of a cited entry that it does not show. That list is worked out, for each cited
+  entry, from the fields its reference actually read. The re-review of `142326f` found
+  that `volume`, `number`, `series`, `edition` and `type` were shown only for some kinds
+  of entry, yet the notes said they were shown; 26 entries of the ISA manual's
+  `riscv-spec.bib` lost one (such as `Kim-micro2005`'s `series`). They are now shown for
+  every kind of entry that has them, and tests cover the review's cases.
+- **Checked:**
+  - Unit tests run a fixture chapter with a register diagram, a bytefield diagram,
+    citations and a project macro, plus the stops and check failures.
+  - Network Lab's set rebuilds as before (CI's `network-lab` job).
+  - A scratch build of four ISA chapters (rv32, M, Zicsr and Volume II's machine-level
+    ISA) in Docker passed the check, including the in-container `--reconvert`. The
+    reader from PR #120 showed all four in Chromium without refusing any.
+  - All 371 WaveDrom blocks and 161 bytefield blocks in the ISA manual's sources at
+    `2c955229` draw with `draw.js`, its module and value rules included, and none fails.
+    (This record first said 363: that count missed blocks with a line between the block's
+    attributes and its delimiter.)
+  - An independent review of `4261b4e` (2026-12-28) found the gaps that these changes
+    close: extensions not tied to the approved file, modules loadable from outside the
+    pins, and the `check.py` gaps above. It also applied 38 mutations to the checks.
+    Each mutation that no test caught then now has a test.
+- **Not covered:** maths (neither RISC-V manual uses it at its pinned commit, #132) and
+  Graphviz (one appendix, #133). A script to move the npm pins is #134.
+- **Pending:** the independent licence review's approval of the final head of PR #131.
+  The review of `4261b4e` and the re-review of `142326f` both asked for small changes,
+  which the later commits make; neither has yet approved.
