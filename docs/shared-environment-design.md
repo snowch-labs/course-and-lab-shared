@@ -198,8 +198,9 @@ counts as no run, sets no run time and never shows lesson code.
 
 #### How a course builds it
 
-C Foundry (`site/linux-line.mjs`) and the xv6 lab (`src/machine.mjs`)
-both do this. What they learned:
+C Foundry (`site/linux-line.mjs`) does all of what follows. The xv6 lab
+(`src/machine.mjs`) starts quietly when the browser is idle, keeps
+Save-Data and reserves the line's height. What they learned:
 
 - **Start when the browser is idle.** Wait for `requestIdleCallback`,
   with a timeout of about a second, and for the tab to be visible. Then
@@ -212,9 +213,11 @@ both do this. What they learned:
   make the waiting start check its token and that the line is still on
   the page. Without this, a start can run after the learner has gone to
   a contents page.
-- **A failed quiet start opens no dialog.** The runner sends no recovery
-  event for it. The line gives the runner's reason, and the next Run
-  starts again and, if that fails too, opens the recovery dialog.
+- **A failed quiet start opens no dialog** while no Run waits for it. The
+  runner sends no recovery event for it. The line gives the runner's
+  reason, and the next Run starts again. If the learner chose Run during
+  the start, the start is no longer quiet: a failure then opens the
+  recovery dialog, where the backend offers one.
 - **Take the line's words from the runner's state, not from a timer.**
   One sentence for each state: starting, ready, running a program,
   stopped, failed. While stopped, the line ends with the offer to start.
@@ -223,9 +226,9 @@ both do this. What they learned:
 - **Reserve the height of the longest sentence.** At 320 px that is
   usually two lines: set `min-height: 2lh`, with a fallback in `rem`
   before it. Make the offer to start a link-sized button inline in the
-  sentence, not a full button. The shell's 48 px button height made C
-  Foundry's line grow by 25 px when the offer appeared. Hide the offer
-  while a start is due.
+  sentence, not a full button. With the shell's 48 px button height, C
+  Foundry's line grew when the offer appeared. Hide the offer while a
+  start is due.
 - **Warm the tools in the start, if the first build is slow.** C
   Foundry builds one throwaway program while Linux starts, so the
   learner's first build does not pay for the compiler's first run.
@@ -242,8 +245,8 @@ both do this. What they learned:
   context and checks that the environment starts with no dialog open
   and the offer hidden, and that the first Run opens the introduction.
 - **Fail the start on purpose.** Make the start fail before the lesson
-  opens, then check that the line gives the reason, that no dialog
-  opens, and that the next Run opens the recovery dialog.
+  opens, with no Run chosen. Check that the line gives the reason, that
+  no dialog opens, and that the next Run starts again.
 
 Verification items 11 to 15 below list what to check in a real browser.
 
@@ -251,7 +254,7 @@ Verification items 11 to 15 below list what to check in a real browser.
 
 The current shell provides header Start, the start while the learner
 reads, automatic startup on Run and idle release. This warning is a
-design proposal. An earlier proposal also asked the learner on arrival
+design proposal: one notice below the course header. An earlier proposal also asked the learner on arrival
 whether to start. The [start while the learner
 reads](#start-while-the-learner-reads) replaced it on 2026-12-28.
 
