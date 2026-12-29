@@ -1567,12 +1567,15 @@ class Diagrams(unittest.TestCase):
         for attr, value in (("width", "1480"), ("dy", "0.5ex"), ("x", "1 2.5,3"), ("viewBox", "0 0 840 76"),
                             ("transform", "translate(0.5,0.5)"), ("fill", "#a3c4ff"), ("fill", "none"),
                             ("stroke", "rgb(0, 10%, 2)"), ("d", "M 0 0 L 10 -2.5e1 z"), ("font-family", "M+ 1p Fallback"),
-                            ("font-family", "Courier New, monospace"), ("font-weight", "700"),
+                            ("font-family", "Courier New, monospace"), ("font-family", "sans-serif"),
+                            ("font-family", "Palatino, Georgia, Times New Roman, serif"), ("font-weight", "700"),
                             ("xmlns", "http://www.w3.org/2000/svg")):
             self.assertTrue(ok(attr, value), (attr, value))
         for attr, value in (("width", "10 20"), ("x", "1;2"), ("fill", "url(#a)"), ("fill", "u r l"), ("onload", "x"),
                             ("stroke", "javascript"), ("transform", "translate(1)scale(x)"), ("d", "M0 0 <"),
-                            ("font-family", ""), ("font-family", "a{b}"), ("xmlns", "http://example.org/"),
+                            ("font-family", ""), ("font-family", "a{b}"), ("font-family", "Arial"),
+                            ("font-family", "Permission is hereby granted free of charge to any person"),
+                            ("font-family", "sans-serif, x"), ("xmlns", "http://example.org/"),
                             ("text-anchor", "expression")):
             self.assertFalse(ok(attr, value), (attr, value))
 

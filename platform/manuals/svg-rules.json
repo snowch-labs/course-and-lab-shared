@@ -24,8 +24,9 @@
   "keyword": "[A-Za-z-]{1,30}|[0-9]{1,4}",
   "transform": "(?:(?:translate|scale|rotate|matrix|skewX|skewY)\\([0-9eE., +-]+\\)[ ,]*)+",
   "path": "[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\\s-]*",
-  "font": "[A-Za-z0-9 ,'\"+.-]{1,100}"
+  "font": "sans-serif|Courier New, monospace|M\\+ 1p Fallback|Palatino, Georgia, Times New Roman, serif"
  },
+ "font_why": "font: the font lists WaveDrom and bytefield-svg write (seen in every diagram of the RISC-V ISA manual at 2c955229); a new one stops the build until it is added here.",
  "refused_anywhere": "url\\s*\\(|expression|javascript",
  "dropped": ["xmlns:xlink", "xmlns:svg", "version", "class", "field", "font-width"],
  "dropped_why": "Not drawing: namespace declarations (the SVG is in HTML), the tools' class names, bit-field's record of which field a box is, and font-width, which is not an SVG attribute (a bytefield diagram of the RISC-V debug specification sets it; browsers ignore it). The xmlns of the svg element is written again by draw.js."
