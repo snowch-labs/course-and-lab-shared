@@ -118,3 +118,21 @@ test('a course may have a manual set alone, and its options are checked', () => 
   assert.throws(() => defineShell({appId: 'a', appName: 'A', manuals: {set: {url: 'manuals/', notices: null}}}), /set.notices: .* is needed/, 'the link to the list of licences cannot be left out');
   assert.throws(() => defineShell({appId: 'a', appName: 'A', manuals: {}}), /or a manual set/);
 });
+test('an entry with a page may leave out docs; without a page it needs what it did before', () => {
+  const bare = referenceEntry({tool: 'lscpu', version: '2.39', page: 'lscpu.1'});
+  assert.deepEqual([bare.page, bare.docs, bare.command], ['lscpu.1', null, null]);
+  assert.equal(referenceEntry({tool: 'fclose(3)', version: '6.03', docs: real.docs}).docs, real.docs);
+  assert.equal(referenceEntry({...real, page: 'lscpu.1'}).docs, real.docs);
+  assert.throws(() => referenceEntry({tool: 'x', version: '1'}), /command or a documentation link/);
+  assert.throws(() => referenceEntry({tool: 'x', version: '1', page: 'x.1', docs: '/manual'}), /absolute URL/);
+});
+test('a call with a page may leave out docs; without a page it needs docs', () => {
+  const {docs, ...bare} = call;
+  assert.equal(callReference({...book, calls: [{...bare, page: 'grid.1'}]}).calls[0].docs, undefined);
+  assert.equal(callReference({...book, calls: [call]}).calls[0].docs, docs);
+  assert.equal(callReference({...book, calls: [{...call, page: 'grid.1'}]}).calls[0].docs, docs);
+  assert.throws(() => callReference({...book, calls: [bare]}), /needs docs or a page/);
+  assert.throws(() => callReference({...book, calls: [{...call, page: 'grid.1', docs: ''}]}), /needs docs as text/);
+  assert.throws(() => callReference({...book, calls: [{...call, page: 'grid.1', docs: 'javascript:alert(1)'}]}), /http or https/);
+  assert.throws(() => callReference({...book, manuals: [{name: 'Numba', version: '1.0'}]}), /docs must be an http or https URL/);
+});
