@@ -54,7 +54,7 @@ def render_rules():
     return render
 
 
-def debian_copyright_notice(p, conf, notice, text):
+def debian_copyright_notice(p, conf, notice, text, licences_md):
     """LC-5 for the copyright lines a Debian page's notice takes from Debian's copyright file
     (text, as committed in licences/debian/): copyright.debian_stanza shows the Copyright field
     of a stanza of a machine-readable file; copyright.debian_file shows a file that is not
@@ -63,6 +63,14 @@ def debian_copyright_notice(p, conf, notice, text):
     cp = conf.get("copyright") or {}
     shown = re.search(r'<pre class="notice-debian-copyright">(.*?)</pre>', notice, re.S)
     if cp.get("debian_file"):
+        said = re.search(r'<p class="notice-debian-file">(.*?)</p>\s*<pre class="notice-debian-copyright">', notice, re.S)
+        if not said or r.DEBIAN_FILE_SENTENCE not in html.unescape(re.sub(r"<[^>]+>", "", said.group(1))):
+            out.append(f"{p['id']}: its notice does not say, right before Debian's copyright file, that the file is "
+                       "not machine-readable and names the package's holders, not this page's alone (LC-5)")
+        row = next((l for l in licences_md.split("\n") if l.startswith("| [") and f"](pages/{p['id']}.html)" in l), "")
+        if r.DEBIAN_FILE_NOTE not in row:
+            out.append(f"{p['id']}: its row in LICENCES.md does not say that Debian's whole copyright file stands for "
+                       "the package's holders (LC-5)")
         if r.debian_file_problem(text):
             out.append(f"{p['id']}: copyright.debian_file: {r.debian_file_problem(text)} (LC-5)")
         if not shown:
@@ -255,7 +263,8 @@ def check(root, course=None, reconvert=False, guest=True):
             if not os.path.exists(dc) or not os.path.getsize(dc):
                 err(f"{p['id']}: Debian copyright file for {p['source_package']} missing or empty")
             else:
-                errors += debian_copyright_notice(p, conf_pages.get(p["id"], {}), n, open(dc, encoding="utf-8").read())
+                errors += debian_copyright_notice(p, conf_pages.get(p["id"], {}), n, open(dc, encoding="utf-8").read(),
+                                                  licences_md)
         else:
             for key in ("repository", "commit", "path", "sha256"):
                 if not p.get(key):

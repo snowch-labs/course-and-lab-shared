@@ -435,12 +435,37 @@ def dep5_stanzas(text):
 
 
 def is_dep5(text):
-    """Whether a debian/copyright file is in Debian's machine-readable format (DEP-5)."""
-    return text.startswith("Format:")
+    """Whether a debian/copyright file is in Debian's machine-readable format (DEP-5): its first
+    field is Format (or Format-Specification, before version 1.0). Field names are not case
+    sensitive, and a byte order mark before it does not count."""
+    return re.match(r"(?:format|format-specification)[ \t]*:", text.lstrip("\ufeff"), re.I) is not None
 
 
 # A line of a copyright file that names a holder: the word "copyright" and a year on one line.
-COPYRIGHT_NOTICE_RE = re.compile(r"(?im)^.*\bcopyright\b.*\b(?:1[89]|20)\d\d\b")
+COPYRIGHT_NOTICE_RE = re.compile(r"(?i)\bcopyright\b.*\b(?:1[89]|20)\d\d\b")
+# Lines that do not name the package's upstream holders: the FSF's line in a GPL or LGPL text
+# pasted into the file, and the Debian packaging's own copyright.
+NOT_UPSTREAM_RE = re.compile(r"(?i)free software foundation|debian|packag")
+
+
+def upstream_copyright_lines(text):
+    """The lines of a free-form debian/copyright that name a holder of the package itself: the
+    word "copyright" and a year, not the FSF's line of a licence text, and not the Debian
+    packaging's (the line, or the heading it is indented under, names Debian or packaging, as
+    in "The Debian packaging is:"). A person still confirms that they are the upstream holders."""
+    rows, out = text.split("\n"), []
+    for i, line in enumerate(rows):
+        if not COPYRIGHT_NOTICE_RE.search(line) or NOT_UPSTREAM_RE.search(line):
+            continue
+        indent = len(line) - len(line.lstrip())
+        heading = ""
+        for back in reversed(rows[:i]):
+            if back.strip() and len(back) - len(back.lstrip()) < indent and re.search(r"[A-Za-z]", back):
+                heading = back
+                break
+        if not NOT_UPSTREAM_RE.search(heading):
+            out.append(line.strip())
+    return out
 
 
 def debian_file_problem(text):
@@ -451,8 +476,9 @@ def debian_file_problem(text):
     if is_dep5(text):
         return ("debian/copyright is machine-readable (DEP-5): show the stanza that covers the page "
                 "with copyright.debian_stanza, not copyright.debian_file")
-    if not COPYRIGHT_NOTICE_RE.search(text):
-        return "debian/copyright has no copyright line (the word copyright and a year), so it names no holder"
+    if not upstream_copyright_lines(text):
+        return ("debian/copyright has no copyright line for the package itself (the word copyright and a year, "
+                "not the FSF's line of a licence text and not the Debian packaging's), so it names no holder")
     return None
 
 
@@ -540,10 +566,34 @@ def has_copyright_line(header):
     return re.search(r"\bcopyright\b", header, re.I) is not None
 
 
+# A header written by a generator (DocBook XSL's "Generator:", or a "DO NOT EDIT" banner). Its
+# Author: line is the generator's template, often a placeholder, so it credits no one.
+GENERATED_HEADER_RE = re.compile(r"(?im)^[.']\\\"\s*(?:generator\s*:|.*\bdo not edit\b|.*\bgenerated (?:from|by)\b)")
+# What an Author: line holds when it names no one.
+AUTHOR_PLACEHOLDER_RE = re.compile(r"(?i)fixme|\btbd\b|\btba\b|\bunknown\b|\bnone\b|\bn/a\b|\banonymous\b|\bnobody\b"
+                                   r"|\bsee\b|\bauthors?\b")
+
+
+def author_names(value):
+    """Whether the value of an Author: line is plausibly a person's or a group's name: it does
+    not start with a placeholder's mark ([, $, <, ( or punctuation), holds no placeholder word
+    (FIXME, TBD, unknown, none, see, author ...) and has a word of two or more letters."""
+    v = value.strip()
+    if not v or not (v[0].isalpha()):
+        return False
+    if AUTHOR_PLACEHOLDER_RE.search(v):
+        return False
+    return re.search(r"[^\W\d_]{2,}", v) is not None
+
+
 def has_author_line(header):
     """Whether a page's header names its authors on a labelled comment line, "Author:" or
-    "Authors:" (ipvsadm(8)), in any case. Prose such as "Written by" is not enough."""
-    return re.search(r"^[.']\\\"\s*authors?\s*:\s*\S", header, re.I | re.M) is not None
+    "Authors:" (ipvsadm(8)), in any case, with what is plausibly a name after it. Prose such as
+    "Written by" is not enough, and nor is any Author: line in a generator's header."""
+    if GENERATED_HEADER_RE.search(header):
+        return False
+    return any(author_names(m.group(1)) for m in
+               re.finditer(r"^[.']\\\"\s*authors?\s*:(.*)$", header, re.I | re.M))
 
 
 def header_credits(header):
@@ -1045,14 +1095,19 @@ def licence_paragraphs(page, e):
     return parts
 
 
+# What the notice says of a whole copyright file (copyright.debian_file). check.py requires it,
+# word for word, so that nobody reads the file as this page's own credits.
+DEBIAN_FILE_SENTENCE = ("The file is not in Debian's machine-readable format, so it does not say which of the "
+                        "package's files each line covers: it names the copyright holders and authors of the "
+                        "package as a whole, not of this page alone. It is reproduced whole and verbatim:")
+
+
 def debian_file_paragraphs(src, ver, text, e):
     """copyright.debian_file: Debian's whole copyright file, verbatim, for a package whose file is
-    not machine-readable. It says what it is, so that nobody reads it as this page's own credits."""
-    return [f'<p>Copyright and authors, from Debian\'s copyright file for this package (<a href="../licences/debian/'
-            f'{src}_{noepoch(ver)}.copyright.txt">debian/copyright</a>). The file is not in Debian\'s '
-            "machine-readable format, so it does not say which of the package's files each line covers: it names "
-            "the copyright holders and authors of the package as a whole, not of this page alone. It is "
-            "reproduced whole and verbatim:</p>",
+    not machine-readable, after DEBIAN_FILE_SENTENCE."""
+    return [f'<p class="notice-debian-file">Copyright and authors, from Debian\'s copyright file for this package '
+            f'(<a href="../licences/debian/{src}_{noepoch(ver)}.copyright.txt">debian/copyright</a>). '
+            f'{e(DEBIAN_FILE_SENTENCE)}</p>',
             f'<pre class="notice-debian-copyright">{e(text.rstrip())}</pre>']
 
 
