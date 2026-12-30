@@ -36,7 +36,9 @@ import sys
 
 WORKFLOW = 'snowch-labs/course-and-lab-shared/.github/workflows/course-licence-check.yml'
 REVISION = re.compile(r'[0-9a-f]{40}')
-STATUS = re.compile(r'\b(?:success|always|cancelled|failure)\(\)')
+# GitHub's expression functions, context names and string comparisons ignore case, and a call
+# may have spaces before or inside its brackets.
+STATUS = re.compile(r'\b(?:success|always|cancelled|failure)\s*\(\s*\)', re.I)
 KEY = re.compile(r'[A-Za-z_][A-Za-z0-9_.-]*')
 PR_TYPES = {'opened', 'synchronize', 'reopened'}
 CONCLUSION = "github.event.workflow_run.conclusion == 'success'"
@@ -334,8 +336,10 @@ def split_top(expression, operator):
 
 
 def normal(term):
-    """A term without spaces around it, outer brackets that hold all of it, or ${{ }}."""
-    term = re.sub(r'\s+', ' ', term.strip().replace('"', "'"))
+    """A term without spaces around it, outer brackets that hold all of it, or ${{ }}, in lower case
+    and with function calls written fn(), as GitHub reads them alike."""
+    term = re.sub(r'\s+', ' ', term.strip().replace('"', "'")).lower()
+    term = re.sub(r'\b([a-z_][a-z0-9_]*) ?\( ?\)', r'\1()', term)
     if term.startswith('${{') and term.endswith('}}'):
         term = term[3:-2].strip()
     while term.startswith('(') and term.endswith(')') and _wraps(term):
@@ -384,7 +388,7 @@ def requires_success(job, need):
     cond = condition(job)
     if not STATUS.search(cond):
         return True
-    return implies(cond, ('success()', f"needs.{need}.result == 'success'"))
+    return implies(cond, ('success()', f"needs.{str(need).lower()}.result == 'success'"))
 
 
 def gated_by_run(job):

@@ -174,7 +174,9 @@ class CallersTest(unittest.TestCase):
                      # && binds tighter than ||: each of these is "x || (always() && ...)".
                      "true || always() && needs.licence.result == 'success'",
                      "github.event_name == 'push' || always() && needs.licence.result == 'success'",
-                     "always() && needs.licence.result == 'success' || github.event_name == 'push'"):
+                     "always() && needs.licence.result == 'success' || github.event_name == 'push'",
+                     # Function names ignore case, and may have spaces before or in the brackets.
+                     "Always()", "ALWAYS() && true", "Success() || true", "'!Cancelled()'", "always ( )"):
             with self.subTest(cond=cond):
                 self.assertProblem({'pages.yml': CALLER.replace(tested, cond)},
                                    'job deploy deploys, but does not wait for the licence check')
@@ -187,14 +189,17 @@ class CallersTest(unittest.TestCase):
                      "(always() && needs.licence.result == 'success')",
                      "always() && (needs.licence.result == 'success' && needs.build.result == 'success')",
                      "always() && needs.licence.result == 'success' || "
-                     "success() && github.event_name == 'push'"):
+                     "success() && github.event_name == 'push'",
+                     "Always() && NEEDS.Licence.Result == 'SUCCESS'"):
             with self.subTest(cond=cond):
                 self.assertEqual(self.run_check({'pages.yml': CALLER.replace(tested, cond)})[0], [])
 
     def test_deploy_with_its_own_if(self):
-        deploy_if = '  deploy:\n    if: always()\n'
-        self.assertProblem({'pages.yml': CALLER.replace('  deploy:\n', deploy_if)},
-                           'job deploy deploys, but does not wait')
+        for cond in ('always()', "'!Cancelled()'", '"Always ( )"', "'${{ ALWAYS() }}'"):
+            with self.subTest(cond=cond):
+                deploy_if = f'  deploy:\n    if: {cond}\n'
+                self.assertProblem({'pages.yml': CALLER.replace('  deploy:\n', deploy_if)},
+                                   'job deploy deploys, but does not wait')
 
     # A deploy in another workflow (S1).
 

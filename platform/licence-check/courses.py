@@ -17,6 +17,7 @@ It fails, with one line per course, when:
 
 - an adopted course's workflows do not call the check as LC-27 asks (callers.py);
 - a pending course's adoption issue is missing, closed, in another repository or a pull request;
+- a pending course's "until" date (YYYY-MM-DD, UTC) has passed and its workflows still fail callers.py;
 - a pending course answers LC-27 "meets" in its CONFORMANCE.json while its workflows fail callers.py;
 - a public repository of the organisation with GitHub Pages or a CONFORMANCE.json, or a course
   linked from the organisation's home page, is not in the registry as a course or a non-course;
@@ -24,11 +25,14 @@ It fails, with one line per course, when:
   pass.
 
 It cannot see private repositories, which the token cannot list; none serves Pages today. Notes,
-such as a pending course that now calls the check, are printed but do not fail the run.
+such as a pending course that now calls the check, are printed but do not fail the run. The report
+shows a pending course as "pending until <date>" (or "no date set") with the number of problems it
+still has to fix, never as "ok".
 """
 import argparse
 import base64
 import contextlib
+import datetime
 import io
 import json
 import os
@@ -116,8 +120,10 @@ def load_registry(path):
         if not isinstance(entry, dict) or entry.get('status') not in STATUSES:
             problems.append(f'registry: {repo} needs "status": adopted or pending')
             continue
-        for key in sorted(set(entry) - {'status', 'issue', 'note'}):
+        for key in sorted(set(entry) - {'status', 'issue', 'until', 'note'}):
             problems.append(f'registry: {repo}: unknown field "{key}"')
+        if 'until' in entry and (entry['status'] != 'pending' or until(entry) is False):
+            problems.append(f'registry: {repo}: "until" is for a pending course, as YYYY-MM-DD, or empty')
         if entry['status'] == 'pending':
             issue = str(entry.get('issue', ''))
             if not re.fullmatch(rf'https://github\.com/{re.escape(repo)}/issues/[1-9][0-9]*', issue):
@@ -133,6 +139,20 @@ def load_registry(path):
         if not isinstance(reason, str) or len(re.findall(r'\w{2,}', reason)) < 6:
             problems.append(f'registry: not_courses {repo}: give the reason, in at least six words')
     return {**data, 'courses': courses, 'not_courses': others}, problems
+
+
+def until(entry):
+    """The date a pending course must have adopted the check by, None when not set, or False
+    when it is not a date."""
+    value = entry.get('until', '')
+    if value == '':
+        return None
+    if not isinstance(value, str) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}', value):
+        return False
+    try:
+        return datetime.date.fromisoformat(value)
+    except ValueError:
+        return False
 
 
 def contents(api, repo, path, ref, missing_ok=False):
@@ -183,8 +203,9 @@ def lc27_answer(api, repo, ref):
     return answer.get('verdict') if isinstance(answer, dict) else None
 
 
-def check_course(api, repo, entry, shared_git=None):
-    """(problems, notes) for one course."""
+def check_course(api, repo, entry, shared_git=None, today=None):
+    """(problems, notes, remaining) for one course: remaining is the number of callers.py problems a
+    pending course still has to fix."""
     problems, notes = [], []
     info = api.get(f'repos/{repo}')
     if not isinstance(info, dict) or not info.get('default_branch'):
@@ -196,7 +217,7 @@ def check_course(api, repo, entry, shared_git=None):
     notes += [f'{repo}: {n}' for n in found_notes]
     if entry['status'] == 'adopted':
         problems += [f'{repo}: {p}' for p in found]
-        return problems, notes
+        return problems, notes, 0
     link = str(entry.get('issue', ''))
     number = re.fullmatch(rf'https://github\.com/{re.escape(repo)}/issues/([1-9][0-9]*)', link)
     issue = api.get(f'repos/{repo}/issues/{number.group(1)}') if number else None
@@ -207,6 +228,10 @@ def check_course(api, repo, entry, shared_git=None):
     elif issue.get('state') != 'open':
         problems.append(f'{repo}: pending, but its adoption issue {entry["issue"]} is {issue.get("state")}. '
                         'Reopen it, or adopt the check and mark the course adopted in courses.json')
+    due = until(entry)
+    if found and due and (today or datetime.datetime.now(datetime.timezone.utc).date()) > due:
+        problems.append(f'{repo}: pending until {due}, which has passed, and its workflows still fail {RULE}: '
+                        f'{found[0]}')
     if found:
         verdict = lc27_answer(api, repo, ref)
         if verdict == 'meets':
@@ -215,7 +240,7 @@ def check_course(api, repo, entry, shared_git=None):
     else:
         notes.append(f'{repo}: pending, but its workflows now call the check as {RULE} asks. Mark it adopted '
                      'in courses.json')
-    return problems, notes
+    return problems, notes, len(found)
 
 
 def discover(api, registry):
@@ -245,7 +270,7 @@ def discover(api, registry):
     return problems
 
 
-def run(api, registry_path, shared_git=None):
+def run(api, registry_path, shared_git=None, today=None):
     """(problems, notes, lines): lines is the report, one line or more per course."""
     registry, problems = load_registry(registry_path)
     notes, lines = [], []
@@ -255,12 +280,20 @@ def run(api, registry_path, shared_git=None):
         if not isinstance(entry, dict) or entry.get('status') not in STATUSES:
             continue
         try:
-            found, found_notes = check_course(api, repo, entry, shared_git)
+            found, found_notes, remaining = check_course(api, repo, entry, shared_git, today)
         except ApiError as error:
-            found, found_notes = [f'{repo}: could not read it, so it fails ({error})'], []
+            found, found_notes, remaining = [f'{repo}: could not read it, so it fails ({error})'], [], 0
         problems += found
         notes += found_notes
-        lines.append(f'{repo} ({entry["status"]}): ' + ('FAIL' if found else 'ok'))
+        if found:
+            state = 'FAIL'
+        elif entry['status'] == 'adopted':
+            state = 'ok'
+        else:
+            due = until(entry)
+            state = (f'pending until {due}' if due else 'pending, no date set') + \
+                (f', {remaining} problem(s) to fix to adopt' if remaining else ', now calls the check')
+        lines.append(f'{repo} ({entry["status"]}): {state}')
         lines += [f'  - {p}' for p in found]
     try:
         found = discover(api, registry)

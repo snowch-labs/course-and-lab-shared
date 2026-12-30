@@ -3,6 +3,7 @@
 and API errors, with a fake API."""
 import base64
 import contextlib
+import datetime
 import io
 import json
 from pathlib import Path
@@ -75,10 +76,10 @@ class CoursesTest(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def run_courses(self):
+    def run_courses(self, today=None):
         path = Path(self.tmp.name) / 'courses.json'
         path.write_text(json.dumps(self.registry))
-        return courses.run(FakeApi(self.answers), path)
+        return courses.run(FakeApi(self.answers), path, today=today)
 
     def assertProblem(self, fragment):
         problems, _, _ = self.run_courses()
@@ -88,7 +89,7 @@ class CoursesTest(unittest.TestCase):
         problems, notes, lines = self.run_courses()
         self.assertEqual(problems, [])
         self.assertIn(f'{ORG}/one (adopted): ok', lines)
-        self.assertIn(f'{ORG}/two (pending): ok', lines)
+        self.assertIn(f'{ORG}/two (pending): pending, no date set, 1 problem(s) to fix to adopt', lines)
         self.assertTrue(any('pending (https://github.com/acme/two/issues/7)' in n for n in notes), notes)
 
     def test_adopted_course_whose_caller_breaks(self):
@@ -112,6 +113,24 @@ class CoursesTest(unittest.TestCase):
         self.assertProblem('registry: acme/two is pending, so it needs "issue"')
         self.registry['courses'][f'{ORG}/two']['issue'] = 'https://github.com/acme/other/issues/7'
         self.assertProblem('registry: acme/two is pending, so it needs "issue"')
+
+    def test_pending_course_until_a_date(self):
+        self.registry['courses'][f'{ORG}/two']['until'] = '2027-03-31'
+        problems, _, lines = self.run_courses(today=datetime.date(2027, 3, 31))
+        self.assertEqual(problems, [])
+        self.assertIn(f'{ORG}/two (pending): pending until 2027-03-31, 1 problem(s) to fix to adopt', lines)
+        problems, _, lines = self.run_courses(today=datetime.date(2027, 4, 1))
+        self.assertTrue(any('acme/two: pending until 2027-03-31, which has passed' in p for p in problems), problems)
+        self.assertIn(f'{ORG}/two (pending): FAIL', lines)
+        self.answers.update(course(f'{ORG}/two'))
+        self.assertEqual(self.run_courses(today=datetime.date(2027, 4, 1))[0], [])
+
+    def test_until_must_be_a_date_on_a_pending_course(self):
+        for owner, value in ((f'{ORG}/two', '31/03/2027'), (f'{ORG}/two', '2027-02-30'), (f'{ORG}/one', '2027-03-31')):
+            with self.subTest(value=value):
+                self.setUp()
+                self.registry['courses'][owner]['until'] = value
+                self.assertProblem(f'registry: {owner}: "until" is for a pending course')
 
     def test_pending_course_that_claims_the_rule(self):
         self.answers[f'repos/{ORG}/two/contents/CONFORMANCE.json'] = encoded(json.dumps(
