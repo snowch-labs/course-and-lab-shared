@@ -5,7 +5,7 @@ The course's inventory pins every file by name, size and SHA-256. Review of
 the inventory in the pull request is the human check. After the merge, the
 reusable workflow .github/workflows/course-source-release.yml runs:
 
-    python3 -B course.py plan               # read only: nothing to do, or publish (on a pull request: after the merge)
+    python3 -B course.py plan               # read only: none, verify or publish (on a pull request: what the merge does)
     python3 -B course.py stage FETCHED OUT  # after the course's fetch: copy exactly the pinned files to OUT
     python3 -B course.py publish OUT        # draft, upload, check, publish, download without signing in
 
@@ -23,6 +23,15 @@ fields are the course's own and are ignored here.
 
 A published release is never changed or deleted. See README.md, "Course
 source releases".
+
+The anonymous download is proved once per release. After every file of
+a published release has downloaded without credentials with its size and
+SHA-256, publish sets the commit status CONTEXT (prefix plus tag) on the
+release's target commit, as github-actions[bot]. plan reads it: a release
+that is published and matches, with that status, needs nothing (the cheap
+check on each push). Without it, plan says verify, and the publish job
+downloads every file and sets it. So no run passes before one run has
+downloaded every file anonymously.
 """
 import hashlib
 import json
@@ -48,6 +57,8 @@ REPO = re.compile('[A-Za-z0-9-]+/[A-Za-z0-9._-]+')
 MAX_ASSET = 2 * 1024**3 - 1   # GitHub's limit for one release file
 MAX_NOTES = 120_000           # GitHub allows 125,000 characters
 PAGE = 100
+CONTEXT = 'source-release/downloaded/'
+BOT = 'github-actions[bot]'
 
 
 def require(ok, reason):
@@ -71,7 +82,8 @@ def public_failure(repo, tag, what):
         f'What to do: open https://github.com/{repo}/releases/tag/{tag} and compare it with the inventory. '
         'Tell the course owner. If a file is wrong or missing, publish the source again under a new tag in a new '
         'pull request, and keep this release. If the release is right and only the check failed, re-run the job: '
-        'it checks the published release again and changes nothing.')
+        'the release has no download status yet, so the re-run downloads every file again and changes only that '
+        'status.')
 
 
 def load(env):
@@ -210,7 +222,19 @@ def published(hub, m):
         problems.append(f"the tag names {commit}, the inventory's target is {m['target']}")
     require(not problems, f"The published release {m['tag']} does not match the inventory. It is never changed. "
             f"Publish under a new tag in a new pull request.\n" + '\n'.join(problems))
+    if row.get('name') != m['title'] or (row.get('body') or '').replace('\r\n', '\n').strip() != m['notes'].strip():
+        print(f"::warning::The published release {m['tag']} has another title or notes than the inventory and "
+              f"the notes file. Its files match; the title and notes are not checked further.")
     return row
+
+
+def downloaded(hub, m):
+    """True when a run of this workflow has downloaded every file of the published release without credentials."""
+    context = CONTEXT + m['tag']
+    for status in pages(hub, f"commits/{m['target']}/statuses"):   # newest first
+        if status.get('context') == context:
+            return status.get('state') == 'success' and (status.get('creator') or {}).get('login') == BOT
+    return False
 
 
 def on_main(hub, m, sha):
@@ -238,9 +262,15 @@ def plan(env, hub=None):
     m = load(env)
     hub = hub or Hub(m['repository'])
     if published(hub, m):
-        print(f"The release {m['tag']} is published and matches the inventory: {len(m['assets'])} files. Nothing to do.")
-        emit(env, action='none', tag=m['tag'])
-        return 'none'
+        if downloaded(hub, m):
+            print(f"The release {m['tag']} is published and matches the inventory: {len(m['assets'])} files, "
+                  f"each downloaded once without signing in (status {CONTEXT + m['tag']}). Nothing to do.")
+            emit(env, action='none', tag=m['tag'])
+            return 'none'
+        print(f"::notice::The release {m['tag']} is published and matches the inventory, but no run has yet "
+              f"downloaded every file without signing in. The publish job of a run on main does that.")
+        emit(env, action='verify', tag=m['tag'])
+        return 'verify'
     on_main(hub, m, env['GITHUB_SHA'])
     if env.get('GITHUB_REF') == 'refs/heads/main' and env.get('GITHUB_EVENT_NAME') != 'pull_request':
         print(f"The release {m['tag']} is not published: fetch and publish {len(m['assets'])} files.")
@@ -298,8 +328,12 @@ def publish(env, folder, hub=None):
     hub = hub or Hub(m['repository'])
     repo, tag = m['repository'], m['tag']
     if published(hub, m):
-        print(f'The release {tag} is published already and matches the inventory. Nothing changed.')
-        return 'none'
+        if downloaded(hub, m):
+            print(f'The release {tag} is published already, matches the inventory and was downloaded. Nothing changed.')
+            return 'none'
+        print(f'The release {tag} is published already and matches the inventory. Downloading every file.')
+        anonymous(hub, m)
+        return 'verified'
     on_main(hub, m, env['GITHUB_SHA'])
     problems = files(m, folder)
     require(not problems, 'The staged files are not the pinned ones. Nothing is published.\n' + '\n'.join(problems))
@@ -334,6 +368,18 @@ def publish(env, folder, hub=None):
         problems = differences(listed(hub, rid), m['assets'])
         if problems:
             raise public_failure(repo, tag, 'its files are not the inventory\'s:\n' + '\n'.join(problems))
+    except pipeline.Unsure as error:
+        raise SystemExit(f'::error::The release {tag} was published, but the check did not finish: {error}. '
+                         'Nothing was deleted. Re-run the job: it checks the published release again and downloads '
+                         'every file.')
+    anonymous(hub, m)
+    return 'published'
+
+
+def anonymous(hub, m):
+    """Download every file without credentials, then record that with the commit status. Deletes nothing."""
+    repo, tag = m['repository'], m['tag']
+    try:
         for name, (size, digest) in sorted(m['assets'].items()):
             try:
                 hub.download(f'https://github.com/{repo}/releases/download/{tag}/{name}', size, digest)
@@ -341,11 +387,15 @@ def publish(env, folder, hub=None):
                 raise
             except SystemExit as error:
                 raise public_failure(repo, tag, f'{name} downloads without signing in with other bytes: {error}')
-        print(f'Downloaded all {len(m["assets"])} files without signing in: each has its size and SHA-256.')
     except pipeline.Unsure as error:
-        raise SystemExit(f'::error::The release {tag} was published, but the check did not finish: {error}. '
-                         'Nothing was deleted. Re-run the job: it checks the published release again.')
-    return 'published'
+        raise SystemExit(f'::error::The release {tag} is published, but the download without signing in did not '
+                         f'finish: {error}. Nothing was deleted. Re-run the job: until a run has downloaded every '
+                         'file, each run on main downloads them again, and no run passes.')
+    hub.write('POST', f"statuses/{m['target']}", dict(
+        state='success', context=CONTEXT + tag,
+        description=f"All {len(m['assets'])} files of {tag} downloaded without signing in, sizes and SHA-256 as pinned"[:140]))
+    print(f'Downloaded all {len(m["assets"])} files without signing in: each has its size and SHA-256. '
+          f'Recorded as the status {CONTEXT + tag} on {m["target"]}.')
 
 
 def main(argv, env=os.environ):

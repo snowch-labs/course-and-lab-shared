@@ -108,7 +108,13 @@ A course publishes the source of the binaries it serves as a GitHub
 release of its own repository, with
 [course-source-release.yml](../../.github/workflows/course-source-release.yml)
 and [course.py](course.py). It is separate from the historical
-correction above and changes nothing about it. As in the
+correction above: it does not change how the correction runs, its
+`decision.json` or its pins. One thing does change. `publish.py
+fingerprint` hashes every tracked file under `.github/workflows` and this
+folder, so its value now covers `course-source-release.yml` and
+`course.py` too, and any later edit to them changes it. `decision.json`
+holds `null` for it (status `hold`), so no recorded approval is affected.
+A future sign-off of the correction would also cover these files. As in the
 [release pipeline](../release/README.md), merging the reviewed pull request
 to `main` is the only human step. There are no environment approvals or
 workflow inputs to fill in by hand.
@@ -134,7 +140,8 @@ full commit:
 ```yaml
   source-release:
     permissions:
-      contents: write   # only the publish job inside asks for it, and it runs only on main
+      contents: write   # only the publish job inside asks for these two, and it runs only on main
+      statuses: write
     uses: snowch-labs/course-and-lab-shared/.github/workflows/course-source-release.yml@<full commit>
     with:
       inventory: sources.json
@@ -142,9 +149,14 @@ full commit:
       fetch: python3 -B source_release.py fetch "$SOURCE_DIR"
 ```
 
-`fetch` is Bash, run in the course checkout with its full history. It
-must put every pinned file in `$SOURCE_DIR`. Other files there are
-ignored.
+The `fetch` line is an example; each course writes its own. Network
+Lab's, for instance, first takes Debian's keyring from a pinned image and
+checks its SHA-256. `fetch` is Bash, run in the course checkout with its
+full history, before shared's code is checked out. It must put every
+pinned file in `$SOURCE_DIR`. Other files there are ignored.
+
+Pin the workflow to a commit on shared's `main`, and have the course's CI
+check that, as it checks its other shared pin.
 
 ### What each run does
 
@@ -152,10 +164,15 @@ On a pull request only plan runs. It passes with "It will be published
 when this merges" when the tag has no release and no tag, and fails as
 below otherwise. After the merge, each push to `main` runs:
 
-1. **plan** (`contents: read`) reads the release for the tag.
+1. **plan** (`contents: read`, `statuses: read`) reads the release for
+   the tag.
    - Published, and its files (from the paginated assets endpoint) are
      exactly the inventory's names, sizes and digests, and the tag names
-     `target`: nothing to do. The run passes and changes nothing.
+     `target`, and a run has downloaded every file without credentials
+     (below): nothing to do. The run passes and changes nothing. This is
+     the cheap check on each push: a few API reads, no download.
+   - Published and matching, but not yet downloaded: verify. Only the
+     publish job runs, and it downloads every file.
    - Published with other files, or a tag from another commit: the run
      fails. A published release is never changed. Publish under a new
      tag in a new pull request.
@@ -167,9 +184,10 @@ below otherwise. After the merge, each push to `main` runs:
    only the pinned files and requires each one's size and SHA-256 to be
    the inventory's. Any difference fails the run before anything is
    written. The files go to the next job as an artifact kept for one day.
-3. **publish** (`contents: write`) runs no course code. Publish jobs of
-   one course run one at a time, so a waiting run finds the release
-   published and only checks it. It checks the release again as plan
+3. **publish** (`contents: write`, `statuses: write`) runs no course
+   code. Publish jobs of one course run one at a time, so a waiting run
+   finds the release published and only checks it and, if no run has yet,
+   downloads it. It checks the release again as plan
    does, checks the files again, and deletes any draft left with the tag.
    It never deletes a published release. It creates a draft, not marked
    latest, and uploads every file. It reads the draft's files back through
@@ -179,12 +197,27 @@ below otherwise. After the merge, each push to `main` runs:
    release, the tag and the files again, and downloads every file without
    credentials, comparing size and SHA-256.
 
+**The full download happens once per release, and no run passes before
+it.** When every file has downloaded without credentials with its size
+and SHA-256, publish sets the commit status
+`source-release/downloaded/<tag>` (state success, by
+`github-actions[bot]`) on the release's `target` commit. plan treats a
+published release as done only when the newest status of that name is
+that one. Without it, every run on `main` downloads every file again in
+its publish job, so a run that publishes and loses its downloads, or is
+cancelled before them, is followed by runs that cannot pass until a full
+download succeeds. That holds for "Re-run failed jobs", "Re-run all jobs"
+and the next push alike. The status only records a download; it does not
+change the release.
+
 After publication nothing is deleted. A definite failure (wrong tag,
 wrong files, wrong public bytes) fails the run with an error that says
 what to do: keep the release, tell the course owner, and publish again
 under a new tag if a file is wrong. No answer from GitHub, or downloads
-that keep failing, fail the run and ask for a re-run, which checks the
-published release again and changes nothing.
+that keep failing, fail the run and ask for a re-run. The re-run checks
+the published release again and downloads every file; it changes only
+the status. plan does not compare an existing release's title and notes;
+it warns when they differ from the inventory and the notes file.
 
 `test_course.py` covers each of these paths against a fake GitHub. Only
 a real run can show the token's permissions and public access.

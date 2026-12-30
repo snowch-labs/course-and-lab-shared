@@ -28,21 +28,28 @@ class FakeHub:
         self.calls = []
         self.next = 10
         self.public = {}        # name: bytes served without signing in; default the uploaded bytes
+        self.statuses = []      # on TARGET, newest first
         self.skip_upload = set()
 
     def add(self, draft, files, tag=TAG, digest=None):
         rid = self.next
         self.next += 1
-        self.releases[rid] = dict(id=rid, tag_name=tag, name='Source', draft=draft)
+        self.releases[rid] = dict(id=rid, tag_name=tag, name='Source', body='The source.\n', draft=draft)
         self.assets[rid] = [dict(name=n, size=len(d), state='uploaded',
                                  digest=digest or 'sha256:' + hashlib.sha256(d).hexdigest()) for n, d in files.items()]
         if not draft:
             self.tags[tag] = TARGET
+            self.public.update(files)
         return rid
+
+    def mark(self, state='success', login='github-actions[bot]', tag=TAG):
+        self.statuses.insert(0, dict(context=c.CONTEXT + tag, state=state, creator=dict(login=login)))
 
     def get(self, path):
         base, _, query = path.partition('?')
         page = int(dict(p.split('=') for p in query.split('&')).get('page', 1)) if query else 1
+        if base == f'commits/{TARGET}/statuses':
+            return self.statuses[(page - 1) * 100:page * 100]
         if base == f'compare/{TARGET}...{SHA}':
             return dict(status='ahead')
         if base.startswith('releases/tags/'):
@@ -64,6 +71,9 @@ class FakeHub:
 
     def write(self, method, path, fields):
         self.calls.append((method, path))
+        if method == 'POST' and path == f'statuses/{TARGET}':
+            self.statuses.insert(0, dict(fields, creator=dict(login='github-actions[bot]')))
+            return fields
         if method == 'POST':
             rid = self.next
             self.next += 1
@@ -141,11 +151,15 @@ class Course(unittest.TestCase):
         self.assertFalse(row['draft'])
         self.assertEqual(self.hub.tags[TAG], TARGET)
         self.assertEqual([x for x in self.hub.calls if x[0] == 'DOWNLOAD'], [('DOWNLOAD', n) for n in sorted(FILES)])
-        # A draft first, every upload, then one change to publish.
-        self.assertEqual([x[0] for x in self.hub.writes()], ['POST', 'UPLOAD', 'UPLOAD', 'PATCH'])
+        # A draft first, every upload, one change to publish, then the download status.
+        self.assertEqual(self.hub.writes(), [('POST', 'releases'), ('UPLOAD', 'one.tar'), ('UPLOAD', 'two.tar'),
+                                             ('PATCH', 'releases/10'), ('POST', f'statuses/{TARGET}')])
+        self.assertEqual(self.hub.statuses[0]['context'], c.CONTEXT + TAG)
+        self.assertEqual(c.plan(self.env, self.hub), 'none')
 
     def test_published_and_matching_changes_nothing(self):
         self.hub.add(False, FILES)
+        self.hub.mark()
         self.assertEqual(c.plan(self.env, self.hub), 'none')
         self.assertIn('action=none', Path(self.env['GITHUB_OUTPUT']).read_text())
         self.assertEqual(c.publish(self.env, self.fetched, self.hub), 'none')
@@ -234,10 +248,48 @@ class Course(unittest.TestCase):
     def test_download_outage_after_publishing_asks_for_a_rerun(self):
         def outage(url, size, pin):
             raise c.pipeline.Unsure('no answer')
+        download = self.hub.download
         self.hub.download = outage
         with self.assertRaisesRegex(SystemExit, 'Re-run the job'):
             c.publish(self.env, self.staged_ok(), self.hub)
         self.assertNotIn('DELETE', [x[0] for x in self.hub.calls])
+        self.assertEqual(self.hub.statuses, [])
+        # The re-run, of all jobs or of publish only, cannot pass without downloading every file.
+        self.assertEqual(c.plan(self.env, self.hub), 'verify')
+        self.assertIn('action=verify', Path(self.env['GITHUB_OUTPUT']).read_text())
+        with self.assertRaisesRegex(SystemExit, 'did not finish'):
+            c.publish(self.env, self.staged, self.hub)
+        self.hub.download = download
+        self.hub.calls.clear()
+        self.assertEqual(c.publish(self.env, self.staged, self.hub), 'verified')
+        self.assertEqual(self.hub.writes(), [('POST', f'statuses/{TARGET}')])
+        self.assertEqual([x for x in self.hub.calls if x[0] == 'DOWNLOAD'], [('DOWNLOAD', n) for n in sorted(FILES)])
+        self.assertEqual(c.plan(self.env, self.hub), 'none')
+
+    def test_published_without_a_download_status_is_downloaded_once(self):
+        for state, login in ((None, None), ('failure', 'github-actions[bot]'), ('success', 'someone')):
+            self.hub = FakeHub()
+            self.hub.add(False, FILES)
+            if state:
+                self.hub.mark()                  # an older success does not count once a newer status says otherwise
+                self.hub.mark(state, login)
+            self.assertEqual(c.plan(self.env, self.hub), 'verify', (state, login))
+            self.assertEqual(c.publish(self.env, self.fetched, self.hub), 'verified')
+            self.assertEqual(self.hub.writes(), [('POST', f'statuses/{TARGET}')])
+            self.assertEqual(c.plan(self.env, self.hub), 'none')
+        # A status for another tag does not count.
+        self.hub = FakeHub()
+        self.hub.add(False, FILES)
+        self.hub.mark(tag='source-older')
+        self.assertEqual(c.plan(self.env, self.hub), 'verify')
+
+    def test_published_with_wrong_public_bytes_fails_and_sets_no_status(self):
+        self.hub.add(False, FILES)
+        self.hub.public['one.tar'] = b'other'
+        with self.assertRaises(c.Public):
+            c.publish(self.env, self.fetched, self.hub)
+        self.assertEqual(self.hub.statuses, [])
+        self.assertEqual(self.hub.writes(), [])
 
     def test_many_assets_are_read_page_by_page(self):
         many = {f'f{i:03}.tar': f'{i}'.encode() for i in range(205)}
@@ -245,6 +297,7 @@ class Course(unittest.TestCase):
         inventory['assets'] = pins(many)
         (self.course / 'sources.json').write_text(json.dumps(inventory))
         self.hub.add(False, many)
+        self.hub.mark()
         self.assertEqual(c.plan(self.env, self.hub), 'none')
         self.hub.assets[min(self.hub.assets)].pop()
         with self.assertRaisesRegex(SystemExit, 'f204.tar: not on the release'):
@@ -269,6 +322,8 @@ class Course(unittest.TestCase):
         pr = {**self.env, 'GITHUB_REF': 'refs/pull/7/merge', 'GITHUB_EVENT_NAME': 'pull_request'}
         self.assertEqual(c.plan(pr, self.hub), 'publish')
         self.hub.add(False, FILES)
+        self.assertEqual(c.plan(pr, self.hub), 'verify')
+        self.hub.mark()
         self.assertEqual(c.plan(pr, self.hub), 'none')
         self.hub.assets[min(self.hub.assets)].pop()
         with self.assertRaisesRegex(SystemExit, 'does not match'):
