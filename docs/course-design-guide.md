@@ -1145,7 +1145,8 @@ on the course.
 The skill grows with the course, so that nobody meets a hard manual too early:
 
 1. **First chapters: a short reference.** The course explains each call or
-   command in plain words, in the Manuals panel. Each entry links to its page in the official manual.
+   command in plain words, in the Manuals panel. Each entry opens its page where the course
+   ships it, and otherwise links to its page in the official manual.
 2. **When a manual is first needed: one short lesson on reading a manual page.**
    It shows what each part is for, what to skip and how to search the page.
 3. **From then on: each chapter has at least one task whose answer is in the
@@ -1191,7 +1192,8 @@ In detail:
 
 A course may add a **Manuals** control to the header. It opens a panel that
 lists the references for the tools in the current lesson, with the command
-that opens each one in the lab terminal and a link to the official
+that opens each one in the lab terminal. Each entry opens its manual page
+where the course ships it, and otherwise links to the official
 documentation. The control supports the tasks above and does not replace
 them. Leave it out of a course that teaches no tool with a reference. The
 [header and controls design](header-and-controls.md) describes the control.

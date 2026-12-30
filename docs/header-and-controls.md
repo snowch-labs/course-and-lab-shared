@@ -494,8 +494,8 @@ Each reference entry has:
 | Field | Required | Shown as |
 | --- | --- | --- |
 | Tool name | Yes | Entry heading |
-| Command that opens the manual or built-in help in the lab terminal | Command or link, or both | A button that sends it to the terminal, or copyable text |
-| Link to the official documentation | Command or link, or both | "Official documentation", opening in a new tab |
+| Command that opens the manual or built-in help in the lab terminal | Unless there is a link or a shipped page | A button that sends it to the terminal, or copyable text |
+| Link to the official documentation | Unless there is a command or a shipped page | "Official documentation", opening in a new tab |
 | Version the lesson was checked against | Yes | "Checked against" and the version |
 | Note: what the lesson uses it for, in the course's own words | No | A line below the version |
 | Lab implementation marker | Only for a tool the lab built itself | "Lab implementation." and the options not implemented |
@@ -508,7 +508,8 @@ lspci --help
 ```
 
 - **Short reference.** The panel may also explain single calls or commands in
-  the course's own words, each with a link to its page in the official manual
+  the course's own words, each with its [shipped page](#pages-the-course-ships)
+  or a link to its page in the official manual
   ([the four steps](course-design-guide.md#teach-learners-to-use-the-manual)).
   It opens with the calls of the lesson, and **All** shows every
   call. Each
@@ -524,8 +525,11 @@ lspci --help
   Otherwise the command is shown as text with a Copy button.
 - **Empty state.** A lesson without references shows "This lesson has no tool
   references."
-- **Validation.** An entry with neither a command nor a link is rejected, as
+- **Validation.** An entry with no command, link or shipped page is rejected,
+  and so is a call with neither a link nor a shipped page. So
   is a lab implementation without an explicit list of unimplemented options.
+  An entry or call with a shipped page may leave out its link to the official
+  documentation, and then the panel shows no outside link.
   A course's reference map is checked when the configuration is defined.
 
 ### Pages the course ships
@@ -540,8 +544,8 @@ The code is `manual-reader.mjs` (see the [shell README](../platform/shell/README
   button, such as "Read ip(8) here", which shows the page in the panel. When the
   entry names a part of the page, the button names it as the page's index has it,
   an option in code and a section as it is, such as "Read sysctl(8) at `-w, --write`",
-  and opens the page there; the part is in the button's accessible name. Its link to
-  the official documentation stays. An entry without a shipped page, such as one
+  and opens the page there; the part is in the button's accessible name. A link to
+  the official documentation, where the entry gives one, is still shown. An entry without a shipped page, such as one
   for a vendor's manual, works as before, and a course without a manual set sees
   no change.
 - **The whole page, with its notice.** The reader shows a page as the set has it

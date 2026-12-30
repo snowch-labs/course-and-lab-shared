@@ -56,6 +56,9 @@ const references = {
         {tool: 'count.c', version: '1', docs: 'https://example.org/count.c', page: 'src-count.c'}],
   three: [],
   four: [{tool: 'Figures', version: '1', docs: 'https://example.org/figures', page: 'figures'}],
+  five: [{tool: 'page only', version: '1', page: 'ip.8'},
+         {tool: 'link only', version: '1', docs: 'https://example.org/link-only'},
+         {tool: 'both', version: '1', docs: 'https://example.org/both', page: 'ping.8'}],
 };
 const out = document.querySelector('#term-out');
 async function run(command) {
@@ -65,6 +68,13 @@ async function run(command) {
 const reference = {calls: [{id: 'ping', group: 'Ask for a reply', name: 'ping -c COUNT HOST', what: 'Sends COUNT requests.', example: 'ping -c 3 10.0.0.2',
   first: 'lesson 1.2', manual: 'iputils', docs: 'https://manpages.debian.org/bookworm/iputils-ping/ping.8.en.html', page: 'ping.8', anchor: 'c'}],
   manuals: [{name: 'iputils', version: '20221126', docs: 'https://github.com/iputils/iputils'}], lessons: {one: ['ping']}};
+// ?links: one call with a page only, one with a link only and one with both.
+if (q.has('links')) {
+  const call = (id, more) => ({id, group: 'Links', name: id, what: id, example: id, first: 'lesson 1.2', manual: 'iputils', ...more});
+  reference.calls = [call('page only', {page: 'ip.8'}), call('link only', {docs: 'https://example.org/link-only'}),
+    call('both', {docs: 'https://example.org/both', page: 'ping.8'})];
+  reference.lessons = {};
+}
 globalThis.manuals = mountManuals({appId: 'reader', ...(q.has('calls') ? {reference} : {references: q.get('set') === 'only' ? undefined : references}),
   set: q.get('set') === '0' ? undefined : {url: new URL('manuals/', root).href, ...(q.has('nopage') ? {} : {pageUrl: new URL('manuals/', root).href}), keepAll: q.has('keep'),
     ...(q.has('blank') ? {text: {from: () => '', goNotice: ' ', notice: '', notices: '', excerpts: ''}} : {})},
@@ -132,6 +142,27 @@ const ready = page => page.waitForFunction(() => globalThis.copy && globalThis.m
 const shown = page => page.waitForFunction(() => document.querySelector('#manuals-dialog [data-manual-view] .manual-title'));
 const title = page => page.locator('#manuals-dialog .manual-title').innerText();
 const isOpen = page => page.evaluate(() => document.querySelector('#manuals-dialog')?.matches(':popover-open') ?? false);
+
+// Per entry: the pages its Read buttons open, and where its outside links lead.
+const ways = items => items.evaluateAll(nodes => nodes.map(node => [
+  [...node.querySelectorAll('[data-read-page]')].map(button => button.dataset.readPage),
+  [...node.querySelectorAll('a[target="_blank"]')].map(a => a.getAttribute('href'))]));
+const expected = [[['ip.8'], []], [[], ['https://example.org/link-only']], [['ping.8'], ['https://example.org/both']]];
+
+for (const [kind, address, items] of [['an entry', '#five', '.manuals-list > li'], ['a call', '?calls&links#one', '.manuals-call']])
+  test(`${kind} with a page only has no outside link, one with a link only keeps it, and one with both shows both`, {skip, timeout: 60_000}, async t => {
+    const site = await serve(t), context = await open(t), page = await context.newPage();
+    await page.goto(site.url + address);
+    await ready(page);
+    const panel = page.locator('#manuals-dialog');
+    await page.locator('#manuals-open').click();
+    await panel.locator('[data-read-page="ping.8"]').waitFor({state: 'attached'});
+    assert.deepEqual(await ways(panel.locator(items)), expected);
+    if (kind === 'a call') await panel.locator('.manuals-call > summary').first().click();
+    await panel.locator('[data-read-page="ip.8"]').click();
+    await shown(page);
+    assert.match(await title(page), /^ip\(8\)/, 'the page without a link still opens');
+  });
 
 test('an entry with a shipped page opens it whole, with its notice, its sections, find, links and option anchors', {skip, timeout: 120_000}, async t => {
   const site = await serve(t), context = await open(t), page = await context.newPage();
