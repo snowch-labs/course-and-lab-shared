@@ -6,7 +6,7 @@
     "snowch-labs/c-foundry": {"status": "pending", "issue": "https://github.com/snowch-labs/c-foundry/issues/183"},
     "snowch-labs/gpu-python-lab": {"status": "pending", "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/51"},
     "snowch-labs/load-balancing-lab": {"status": "pending", "issue": "https://github.com/snowch-labs/load-balancing-lab/issues/54"},
-    "snowch-labs/network-lab": {"status": "pending", "issue": "https://github.com/snowch-labs/network-lab/issues/127"},
+    "snowch-labs/network-lab": {"status": "adopted", "note": "Adopted in snowch-labs/network-lab#128 on 2026-12-30"},
     "snowch-labs/riscv-assembly-lab": {"status": "pending", "issue": "https://github.com/snowch-labs/riscv-assembly-lab/issues/89"},
     "snowch-labs/xv6-lab": {"status": "adopted", "note": "Adopted in snowch-labs/xv6-lab#56 on 2026-12-30"}
   },
