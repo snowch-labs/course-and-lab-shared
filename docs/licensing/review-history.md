@@ -3570,3 +3570,75 @@ release of its own repository. Network Lab is the first course to use it
   source version before a publish (network-lab#126 proposes keeping our own copies).
 - **Responsible party and next review:** the owner. Review again after the first real
   publish, and whenever the workflow or a course's inventory changes.
+
+## 2026-12-30 · A shared licence check that every course runs in CI
+
+- **What:** the owner approved, on 2026-12-30, one licence check that every course
+  calls in CI, and asked for LC-27 to be checked by a machine. The check is the
+  reusable workflow `.github/workflows/course-licence-check.yml`, with
+  `platform/licence-check/check.py` and `callers.py`. The new rule LC-27 in the
+  licensing checklist says a course runs it on every pull request and every push to
+  `main`, pinned to a commit on shared's `main`, and that its deploy waits for it.
+  `.github/workflows/licence-check-courses.yml` runs `courses.py` from shared on
+  every pull request, every push to `main` and once a day; it reads every course's
+  workflows and checks LC-27. This change distributes nothing. No course calls the
+  check yet: all six courses are pending, each with an open adoption issue.
+- **What the check enforces:**
+  - Every served file is in the course's `served-files.json`, with an SPDX licence and
+    its origin (course, generated with its inputs, upstream with its source URL,
+    licence text, or source file). A file that is not listed fails.
+  - A file has a pinned source when its licence is copyleft or not on the check's
+    list of licences that need none (`NOASSERTION`, free text and unknown ids need
+    one). The source is pinned in the course's source release inventory (the format
+    of `course-source-release.yml`, PR #148), or it is a served file whose SHA-256
+    the inventory pins.
+  - A binary, an archive or minified code is named alone unless the build makes it
+    from named inputs; a picture under a pattern must start with its format's bytes.
+    `self` as a source is only for text that people edit.
+  - Every page outside a manual set links one of the course's notices and can reach
+    the reporting route. Every bundle of others' work has a notice in its folder
+    that gives the route.
+  - A manual set passes the shared manual-set tool's check.
+  - `CONFORMANCE.json` passes the validator, with the rules of the shared revision
+    it pins, which must be on shared's `main`.
+  - The course's workflows call the check on every pull request and push to `main`,
+    with no `if` on the calling job or the jobs it needs, and every deploy waits for
+    its success.
+  - From shared: each adopted course in `courses.json` passes `callers.py`; each
+    pending course has an open adoption issue and does not claim LC-27 met; no
+    public repository with Pages or a `CONFORMANCE.json`, and no course on the
+    organisation's home page, is missing from the registry.
+- **What it does not establish:** whether a licence was read correctly, whether a
+  source builds the binary it is listed for, or whether a file marked as the
+  course's own is. Whether a listed licence is the file's real licence is not
+  checked. These stay with LC-1 to LC-3, LC-25 and the independent licensing
+  review. A pending course does not yet run the check; its adoption issue tracks
+  that. Private repositories are not seen by the check from shared.
+- **Revision:** the commit that merges PR #151. Independent reviews read the branch
+  at `de514d5`, `bae4760` and `d00ddc4`; their findings were fixed on the same branch before
+  merge, and the PR lists the ones left as follow-ups.
+- **Checked:**
+  - Unit tests: a passing course and each failure, the registry, pending and adopted
+    courses, a closed or missing adoption issue, and API errors, which fail the run.
+  - The workflow reader gives the same result as PyYAML on every workflow of shared,
+    Network Lab, C Foundry, RISC-V, xv6 and GPU Python, and fails on the YAML it does
+    not read.
+  - `courses.py` read the six courses' real workflows and adoption issues through
+    the API before the PR was pushed; the organisation listing was checked by hand.
+  - Trial runs, with draft inventories kept outside Git, on the main builds of
+    Network Lab and C Foundry and on Network Lab's PR #122. They are reported in
+    PR #151.
+- **Responsible:** the owner, for LC-27 and for each course's adoption. Each
+  course's inventory is reviewed in that course's own pull request.
+- **Skipped:** the reusable workflow has not run as a called workflow: no course
+  calls it yet. The daily run's issue step has not run, since it runs only on a
+  schedule or by hand from `main`. Network Lab's and RISC-V's builds and xv6's
+  toolchains were not run again after the review's fixes. Humanizer was not
+  available; the text was checked by hand.
+- **Pending:** adoption pull requests in all six courses, which the owner plans
+  right after this merges, each marking its course adopted in `courses.json`. No
+  deadline is set: a pending course passes while its adoption issue is open, and
+  the report shows it as pending, never as passing. Follow-ups #153 to #155.
+- **Next review:** when the first course calls the workflow (its first run is
+  checked against this entry), at the first daily run on `main`, or when a course
+  needs a licence added to `PERMISSIVE` or `COPYLEFT`.

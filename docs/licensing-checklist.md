@@ -42,6 +42,16 @@ and on such an item that has no entry.
   [Source with files taken out](licensing/decisions.md#source-with-files-taken-out).
 - For release candidates and corrections, follow the
   [independent review procedure](licence-compliance-and-remediation.md#independent-licensing-review).
+- Run the [shared licence check](../platform/licence-check/README.md) in CI on
+  every pull request and every push to `main`, and make the deploy wait for it.
+  Call shared's `course-licence-check.yml`, pinned to a full commit on shared's
+  `main`. It fails when a served file is not in the course's inventory with its
+  licence and origin, when a file has no pinned source and its licence is
+  copyleft or not on the check's list of licences that need none, when a page
+  outside a manual set or a bundle lacks its notices or the reporting route,
+  when a manual set fails the shared manual-set tool's check, and when
+  `CONFORMANCE.json` does not validate. A pass is technical evidence, not a
+  legal opinion: the reviews in this checklist still happen.
 - Record reviewer, scope, decision and evidence in the PR. Any missing rights,
   incompatible terms, unverified inputs or unavailable required sources block
   distribution. Escalate uncertainty to the owner for qualified review.

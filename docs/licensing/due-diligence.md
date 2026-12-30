@@ -16,6 +16,7 @@ does not cover downstream deployments.
 | Where should source be offered? | [Licence provisions, distribution examples and tests](source-distribution.md) |
 | What happens if we make a mistake? | [Enforcement and reinstatement](enforcement.md) |
 | How does a course ship manual pages and project manuals? | [Rules for reference material](../licensing-checklist.md#reference-material-shipped-with-a-course) · [Shared manual-set tool](../../platform/manuals/README.md) |
+| How does a course check its served files, licences and sources in CI? | [Shared licence check](../../platform/licence-check/README.md) · [The rule](../licensing-checklist.md) (LC-27) |
 | Who still needs to decide what? | [Decisions and open risks](decisions.md) |
 
 ## Verified technical findings

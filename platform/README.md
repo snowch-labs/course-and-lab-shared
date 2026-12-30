@@ -46,6 +46,7 @@ restore its recipes or CUDA interface files from older branches.
 | `scenario/` | Topology (4.2) | Scenario format, validator and compiler to guest setup scripts |
 | `shell/` | Course app shell | Shared execution environment manager (worker or machine backend), header controls, runner panel, Settings panel, offline release and service worker, and the Manuals control; see its [README](shell/README.md) |
 | `docs/` | | Spike reports with measurements, and decisions |
+| [`licence-check/`](licence-check/README.md) | | The licence check every course runs in CI: served files against the course's inventory, sources of copyleft files, notices and the reporting route (LC-27) |
 | [`tools/repo-setup/`](tools/repo-setup/README.md) | | Script that checks or sets the standard GitHub settings of a course, runtime or sandbox repository |
 
 Build outputs (kernels, images, emulator binaries) are not committed.

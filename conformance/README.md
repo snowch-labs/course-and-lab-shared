@@ -186,6 +186,15 @@ guidance at the time. Changes from the audit:
   obligation. LC-1 to LC-10, LCR-1 to LCR-3 and SD-1 to SD-4 now give their
   reasons. LC-11 and LC-13 became human in the same change: the shared tool
   checks them only for the sets it builds.
+- LC-27 records the owner's decision of 2026-12-30 that every course runs
+  shared's licence check (`course-licence-check.yml`) in CI on every pull
+  request and push to `main`, pinned to a commit on shared's `main`, with
+  its deploy waiting for it. It is automated from shared:
+  `platform/licence-check/courses.py` reads every course's workflows each
+  day and on every change to shared, and fails when a course in
+  `platform/licence-check/courses.json` does not call the check, unless it
+  is pending with an open adoption issue. LCR-1's reason now names the
+  check.
 
 ## What the check does
 

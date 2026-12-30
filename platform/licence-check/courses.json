@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "org": "snowch-labs",
+  "home": "snowch-labs/snowch-labs.github.io:site/index.html",
+  "courses": {
+    "snowch-labs/c-foundry": {"status": "pending", "issue": "https://github.com/snowch-labs/c-foundry/issues/183"},
+    "snowch-labs/gpu-python-lab": {"status": "pending", "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/51"},
+    "snowch-labs/load-balancing-lab": {"status": "pending", "issue": "https://github.com/snowch-labs/load-balancing-lab/issues/54"},
+    "snowch-labs/network-lab": {"status": "pending", "issue": "https://github.com/snowch-labs/network-lab/issues/127"},
+    "snowch-labs/riscv-assembly-lab": {"status": "pending", "issue": "https://github.com/snowch-labs/riscv-assembly-lab/issues/89"},
+    "snowch-labs/xv6-lab": {"status": "pending", "issue": "https://github.com/snowch-labs/xv6-lab/issues/55"}
+  },
+  "not_courses": {
+    "snowch-labs/course-and-lab-shared": "Shared itself: its Pages site is the guidance and the runtime demo, checked by pages/check.py",
+    "snowch-labs/snowch-labs.github.io": "The organisation's home page, which only lists and links the courses",
+    "snowch-labs/runtime-linux": "A runtime repository: its Pages serve runtime releases under the runtime release contract",
+    "snowch-labs/runtime-riscv": "A runtime repository: its Pages serve runtime releases under the runtime release contract",
+    "snowch-labs/runtime-gpu": "A runtime repository: its Pages serve runtime releases under the runtime release contract",
+    "snowch-labs/pipeline-sandbox-course": "A test sandbox for the release pipeline with synthetic content, not a course",
+    "snowch-labs/pipeline-sandbox-shared": "A test sandbox for the release pipeline with synthetic content, not a course"
+  }
+}
