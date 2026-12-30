@@ -14,7 +14,8 @@ const fields = new Set(['tool', 'command', 'docs', 'version', 'lab', 'page', 'an
 // the official documentation, the version the lesson was checked against and,
 // for a lab-built implementation, the options it does not implement.
 //   {tool, version, command?, docs?, lab?: {unimplemented: [option, ...]}, page?, anchor?}
-// At least one of command and docs is required. lab.unimplemented must be an
+// At least one of command, docs and page is required, so an entry with a page
+// may leave docs out. lab.unimplemented must be an
 // explicit list; an empty list states that every option is implemented. page
 // names a page of the course's manual set (its id in index.json), and anchor a
 // part of it. note says, in the course's own words, what the lesson uses the tool
@@ -33,7 +34,7 @@ export function referenceEntry(raw) {
     try { docs = new URL(raw.docs); } catch { fail('docs must be an absolute URL.'); }
     if (!['https:', 'http:'].includes(docs.protocol)) fail('docs must be an http or https URL.');
   }
-  if (raw.command === undefined && raw.docs === undefined) fail('needs a command or a documentation link.');
+  if (raw.command === undefined && raw.docs === undefined && raw.page === undefined) fail('needs a command or a documentation link, or a page of the manual set.');
   if (raw.page !== undefined && !text(raw.page)) fail('page must name a page of the manual set.');
   if (raw.anchor !== undefined && (raw.page === undefined || !text(raw.anchor))) fail('anchor needs a page, and names a part of it.');
   if (raw.note !== undefined && !text(raw.note)) fail('note must be text.');
@@ -58,12 +59,13 @@ export function referencesFor(references, route) {
 }
 
 // A short reference of single calls or commands, in the course's own words:
-//   {calls: [{id, group, name, what, example, note?, first, manual, docs, words?, page?, anchor?}, ...],
+//   {calls: [{id, group, name, what, example, note?, first, manual, docs?, words?, page?, anchor?}, ...],
 //    manuals: [{name, version, docs}, ...], lessons: {route: [id, ...]}, limits?: {title, items: [...]}}
 // `first` says where the course uses the call first. `manual` names one of `manuals`, and `docs` is
 // the call's page there. `words` are more words that a search should find. `page`
 // and `anchor` name the call's page in the course's manual set, and a part of it.
-const callFields = {id: true, group: true, name: true, what: true, example: true, note: false, first: true, manual: true, docs: true, words: false, page: false, anchor: false};
+// A call with a page may leave docs out.
+const callFields = {id: true, group: true, name: true, what: true, example: true, note: false, first: true, manual: true, docs: false, words: false, page: false, anchor: false};
 export function callReference(raw) {
   const text = value => typeof value === 'string' && value.trim() !== '';
   const link = (value, where) => { let url; try { url = new URL(value); } catch {} if (!url || !['https:', 'http:'].includes(url.protocol)) throw new Error(`${where}: docs must be an http or https URL.`); };
@@ -84,7 +86,8 @@ export function callReference(raw) {
     if (call.anchor !== undefined && call.page === undefined) throw new Error(`${where}: anchor needs a page.`);
     if (ids.has(call.id)) throw new Error(`${where}: is there twice.`);
     if (!raw.manuals.some(({name}) => name === call.manual)) throw new Error(`${where}: "${call.manual}" is not one of the manuals.`);
-    link(call.docs, where);
+    if (call.docs === undefined && call.page === undefined) throw new Error(`${where}: needs docs or a page.`);
+    if (call.docs !== undefined) link(call.docs, where);
     ids.add(call.id);
   }
   for (const [route, list] of Object.entries(raw.lessons ?? {})) if (!Array.isArray(list)) throw new Error(`Lesson ${route}: needs a list of calls.`);
@@ -293,7 +296,7 @@ ${search ? `<label class="manuals-search">${escape(text.search)}<input type="sea
     const which = top.querySelector('.manuals-which'), here = top.querySelector('[data-manuals-here]'), all = top.querySelector('[data-manuals-all]'), box = top.querySelector('[data-manuals-search]');
     const outside = ({name, docs}) => `<a href="${escape(docs)}" target="_blank" rel="noopener">${escape(text.manual(name))}<span class="manuals-hidden">${escape(text.newTab)}</span></a>`;
     const item = call => `<li><details class="manuals-call" data-call="${escape(call.id)}"><summary><code>${escape(call.name)}</code><span>${escape(call.what)}</span><i class="manuals-turn" aria-hidden="true"></i></summary>
-<pre tabindex="0"><code>${escape(call.example)}</code></pre>${call.note ? `<p>${escape(call.note)}</p>` : ''}<p class="manuals-foot"><span>${escape(text.first(call.first))}</span>${readButton(call.page, call.anchor)}${outside({name: call.manual, docs: call.docs})}</p></details></li>`;
+<pre tabindex="0"><code>${escape(call.example)}</code></pre>${call.note ? `<p>${escape(call.note)}</p>` : ''}<p class="manuals-foot"><span>${escape(text.first(call.first))}</span>${readButton(call.page, call.anchor)}${call.docs ? outside({name: call.manual, docs: call.docs}) : ''}</p></details></li>`;
     drawCalls = () => {
       const route = getRoute(), own = Object.hasOwn(book.lessons, route) ? book.lessons[route] : null;
       which.hidden = !own;

@@ -1135,11 +1135,16 @@ Each reference entry has these fields:
 | --- | --- | --- |
 | `tool` | Yes | Tool name |
 | `version` | Yes | The version the lesson was checked against |
-| `command` | Command or docs | One line that opens the manual or help in the lab terminal |
-| `docs` | Command or docs | Absolute http or https link to the official documentation |
+| `command` | Unless there is `docs` or `page` | One line that opens the manual or help in the lab terminal |
+| `docs` | Unless there is `command` or `page` | Absolute http or https link to the official documentation |
+| `page`, `anchor` | No | A page of the course's [manual set](#a-manual-set), and a part of it |
 | `note` | No | One line, in the course's own words, of what the lesson uses the tool or its page for |
 | `lab` | For a lab-built tool | An object whose `unimplemented` list names every option not implemented; an empty list is allowed |
 
+- An entry or call with a `page` may leave out `docs`, and then shows no outside
+  link. A `docs` link that it does give is still shown. A page that is not in the
+  set shows no button, so without `docs` the learner has no way to it: check that
+  each `page` is in the set.
 - Without references, no control or panel is mounted.
 - Without `runInTerminal`, each command is copyable text with a Copy button.
 - The panel follows the hash route by default; pass `getRoute` for another
@@ -1166,8 +1171,8 @@ mountManuals({appId, reference: {
 - `group` is the heading that the call stands under. `first` comes after
   "First used in". `manual` is the name of one of `manuals`.
 - `note`, `words` and `limits` are optional. `words` are more words that the
-  search should find. The other fields are required, and `callReference`
-  checks them.
+  search should find. A call with a [`page`](#a-manual-set) may leave out
+  `docs`. The other fields shown are required, and `callReference` checks them.
 - A route in `lessons` opens with its own calls, and **All** shows every call.
   A route that is not in `lessons`, such as the home page, always shows every
   call.
@@ -1216,7 +1221,7 @@ if (reply !== null) terminal.print(reply);
   serves `manual-reader.mjs` beside `manuals.mjs`.
 - `page` and `anchor` are optional fields of a reference entry and of a call in a
   short reference. An entry whose page is in the set gets a button that opens the
-  page in the panel. Its `docs` link stays. An entry whose page is not in the set
+  page in the panel. Its `docs` link, if it has one, is still shown. An entry whose page is not in the set
   shows no button. With an `anchor` that the set's index names, the button names
   that part (`text.readAt` and the part's label, an option in code); otherwise it
   says `text.read`, "Read NAME here".
