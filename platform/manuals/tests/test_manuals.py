@@ -739,7 +739,7 @@ class FetchPinned(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(sorted(files), sorted(["linux_6.1.195-1.dsc", *names]))
         self.assertTrue(all(files[n] == n.encode() for n in names))
-        self.assertTrue(any("deb.debian.org" in u for u in got))   # the pool was tried first
+        self.assertTrue(any(u.startswith("https://deb.debian.org/") for u in got))   # the pool was tried first
 
     def test_source(self):
         orig, debian = b"orig", b"debian"
