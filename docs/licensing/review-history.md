@@ -3512,19 +3512,21 @@ release of its own repository. Network Lab is the first course to use it
   downloads every file without signing in. A commit status records that download, and
   until one succeeds every run on `main` downloads again. A published release that
   differs from the inventory, or a tag without a release, fails.
-- **Results:** three reviews. The first (at `4c7a022`) found nothing blocking and asked
+- **Results:** four reviews. The first (at `4c7a022`) found nothing blocking and asked
   for three fixes: a re-run could skip the anonymous download, the README overstated
   that the v64 correction was unaffected, and Network Lab had no check that its pin is
   on shared's main. All three are fixed. The second (at `18440fa`) found the
   "Retiring superseded versions" heading lost, fixed at `44b877c`; no CI check caught
-  it (issue #150). Tests: 29 in `platform/source-release`, the release pipeline tests,
+  it (issue #150). The third (at `44b877c`) found the heading restored, the retirement
+  section identical to `main`'s, and nothing blocking. A fourth check covered this
+  entry. Tests: 29 in `platform/source-release`, the release pipeline tests,
   and the conformance check.
 - **Effect on the v64 correction:** its fingerprint now covers the two new files.
   `decision.json` holds `null` with status hold, so no recorded approval changes. A
   future v64 sign-off would also cover these files.
 - **Skips and risks:** no real publish has run yet; the first will be network-lab#122's
-  merge. The status can be set by anyone with write access to the course repository,
-  who can already push to its `main`. A Debian security update can drop a pinned
+  merge. The status can be set by anyone with write access to the course repository.
+  Where `main` is unprotected, as on Network Lab today, they can already push to it. A Debian security update can drop a pinned
   source version before a publish (network-lab#126 proposes keeping our own copies).
 - **Responsible party and next review:** the owner. Review again after the first real
   publish, and whenever the workflow or a course's inventory changes.
