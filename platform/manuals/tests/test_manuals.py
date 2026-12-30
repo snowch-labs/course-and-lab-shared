@@ -11,6 +11,7 @@ import contextlib
 import copy
 import gzip
 import hashlib
+import html
 import io
 import json
 import os
@@ -509,7 +510,8 @@ class NetworkLabDetails(unittest.TestCase):
             self.assertIn("Copyright (c) 2026 Christopher Snow", text)
             open(page, "w").write(text.replace("Copyright (c) 2026 Christopher Snow", "Written by Christopher Snow"))
             errors = check.check(o, m)[0]
-            self.assertIn("other.7: the page's header, shown in its notice, has no copyright line (LC-5)", errors)
+            self.assertIn("other.7: the page's header, shown in its notice, has no copyright line "
+                          "and no Author: or Authors: line (LC-5)", errors)
             self.assertNotIn("other.7: the header in the notice is not the committed page's header, verbatim", errors)
 
     @needs_tools
@@ -541,6 +543,197 @@ class NetworkLabDetails(unittest.TestCase):
                     render.init(m, o)
                     render.main()
             self.assertIn("no copyright line in the page's header", err.getvalue())
+
+
+# A debian/copyright that is not machine-readable, laid out as nfs-utils' is in Debian 12: a
+# maintainer's preamble, the licences, then the package's copyright lines with no Files fields.
+NOT_DEP5 = """This package was debianized by A Maintainer
+on Fri,  3 Dec 1999 20:00:00 -0800
+
+Licenses
+--------
+
+The software:
+
+  You are free to distribute this software under the terms of
+  the MIT licence: see LICENSE.
+
+Copyright Notices
+-----------------
+
+  Copyright 1990,1991 by Example University.
+  Copyright (C) 2026 Christopher Snow
+"""
+
+
+def demo_credited(copyright):
+    """PAGES with demo(1) credited only as `copyright` says (its MIT licence stays inline)."""
+    pages = copy.deepcopy(PAGES)
+    pages["pages"][0]["copyright"] = dict(copyright, inline_licence=True)
+    return pages
+
+
+def with_debian_copyright(text, package="demo-tools"):
+    def edit(git):
+        open(os.path.join(os.path.dirname(git), "src", package, "debian", "copyright"), "w").write(text)
+    return edit
+
+
+class CopyrightSources(unittest.TestCase):
+    """LC-5: where a man page's notice takes its copyright holders or authors from. A page whose
+    Debian copyright file is not machine-readable (nfs-utils' exports(5) and nfs(5)) shows that
+    file whole; a header may credit its authors on an Authors: line (ipvsadm(8)); and a page with
+    nothing that names anyone still stops the build."""
+
+    def render(self, tmp, pages, edit=None):
+        m, o = make_inputs(tmp, pages, edit=edit)
+        render.UPDATING = False
+        err = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            try:
+                render.init(m, o)
+                render.main()
+            except SystemExit:
+                return m, o, err.getvalue()
+        return m, o, None
+
+    def test_author_line(self):
+        for header in ('.\\"     Authors: Mike Wangsmo\n.\\"              Wensong Zhang', '.\\" Author: A',
+                       ".\\\" AUTHORS: A", '.\\" Copyright 2007 A'):
+            self.assertTrue(render.header_credits(header), header)
+        # prose, an empty label, or the word inside a sentence: not an author line
+        for header in ('.\\" Written by A', '.\\" Authors:', '.\\" see the Authors: file', '.\\" Copyrighted by A'):
+            self.assertFalse(render.header_credits(header), header)
+
+    @needs_tools
+    def test_header_with_an_author_line(self):
+        # ipvsadm(8): its header names its authors and carries its licence, with no copyright line
+        def edit(git):
+            page = os.path.join(os.path.dirname(git), "x", "demo-docs", "usr/share/man/man7/other.7.gz")
+            text = gzip.open(page).read().decode().replace(
+                ".\\\" Copyright (c) 2026 Christopher Snow", ".\\\"     Authors: Christopher Snow")
+            with gzip.GzipFile(page, "wb", mtime=0) as g:
+                g.write(text.encode())
+        with tempfile.TemporaryDirectory() as tmp:
+            m, o, err = self.render(tmp, PAGES, edit)
+            self.assertIsNone(err)
+            self.assertIn("Authors: Christopher Snow", open(os.path.join(o, "pages", "other.7.html")).read())
+            self.assertEqual(check.check(o, m)[0], [])
+
+    @needs_tools
+    def test_debian_file_not_machine_readable(self):
+        # exports(5), nfs(5): no copyright in the page, no AUTHORS section, no DEP-5 stanza
+        with tempfile.TemporaryDirectory() as tmp:
+            m, o, err = self.render(tmp, demo_credited({"debian_file": True}), with_debian_copyright(NOT_DEP5))
+            self.assertIsNone(err)
+            page = open(os.path.join(o, "pages", "demo.1.html")).read()
+            self.assertIn("not in Debian's machine-readable format", page)
+            self.assertIn("not of this page alone", page)
+            shown = re.search(r'<pre class="notice-debian-copyright">(.*?)</pre>', page, re.S).group(1)
+            self.assertEqual(html.unescape(shown), NOT_DEP5.rstrip())
+            self.assertIn(render.DEBIAN_FILE_NOTE, open(os.path.join(o, "LICENCES.md")).read())
+            self.assertEqual(check.check(o, m)[0], [])
+            self.assertEqual(json.load(open(os.path.join(o, "index.json")))["pages"][0]["debian_copyright_licence"],
+                             "(not machine-readable)")
+
+    @needs_tools
+    def test_check_debian_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            m, o, err = self.render(tmp, demo_credited({"debian_file": True}), with_debian_copyright(NOT_DEP5))
+            self.assertIsNone(err)
+            path = os.path.join(o, "pages", "demo.1.html")
+            page = open(path).read()
+            # a line dropped from the copy in the notice
+            open(path, "w").write(page.replace("  Copyright 1990,1991 by Example University.\n", ""))
+            self.assertIn("demo.1: the copy of Debian's copyright file in its notice is not the committed file, "
+                          "verbatim (LC-5)", check.check(o, m)[0])
+            # no copy at all
+            open(path, "w").write(re.sub(r'<pre class="notice-debian-copyright">.*?</pre>', "", page, flags=re.S))
+            self.assertIn("demo.1: no copy of Debian's copyright file in its notice (copyright.debian_file, LC-5)",
+                          check.check(o, m)[0])
+            # a copy that pages.json does not ask for
+            open(path, "w").write(page)
+            cfg = json.load(open(os.path.join(m, "pages.json")))
+            cfg["pages"][0]["copyright"] = {"sections": ["AUTHORS"], "inline_licence": True}
+            json.dump(cfg, open(os.path.join(m, "pages.json"), "w"))
+            self.assertIn("demo.1: its notice shows Debian's whole copyright file, and pages.json does not set "
+                          "copyright.debian_file", check.check(o, m)[0])
+            # the committed file, edited so that it names nobody
+            cfg["pages"][0]["copyright"] = {"debian_file": True, "inline_licence": True}
+            json.dump(cfg, open(os.path.join(m, "pages.json"), "w"))
+            dc = os.path.join(o, "licences", "debian", "demo-tools_1.0-1.copyright.txt")
+            open(dc, "w").write(NOT_DEP5.split("Copyright Notices")[0])
+            self.assertIn("demo.1: copyright.debian_file: debian/copyright has no copyright line (the word copyright "
+                          "and a year), so it names no holder (LC-5)", check.check(o, m)[0])
+
+    @needs_tools
+    def test_debian_file_that_names_nobody(self):
+        # fails closed: a file that is not machine-readable and names no holder credits nobody
+        text = NOT_DEP5.split("Copyright Notices")[0]
+        with tempfile.TemporaryDirectory() as tmp:
+            _, _, err = self.render(tmp, demo_credited({"debian_file": True}), with_debian_copyright(text))
+            self.assertIn("demo.1: copyright.debian_file: debian/copyright has no copyright line", err)
+
+    @needs_tools
+    def test_page_that_names_nobody(self):
+        # a page with no copyright or author line in its header, no AUTHORS section and a Debian
+        # file that names no holder: no option credits anyone, so the build stops
+        text = NOT_DEP5.split("Copyright Notices")[0]
+        def edit(git):
+            with_debian_copyright(text)(git)
+            page = os.path.join(os.path.dirname(git), "x", "demo-tools", "usr/share/man/man1/demo.1.gz")
+            roff = gzip.open(page).read().decode().replace(".\\\" Copyright (c) 2026 Christopher Snow\n", "")
+            with gzip.GzipFile(page, "wb", mtime=0) as g:
+                g.write(roff.encode())
+        for cp, want in (({"header": True}, "no copyright line in the page's header"),
+                         ({"debian_file": True}, "debian/copyright has no copyright line"),
+                         ({"debian_stanza": "*"}, "debian/copyright is not machine-readable (DEP-5)"),
+                         ({}, "the notice must name the copyright holders or authors")):
+            with tempfile.TemporaryDirectory() as tmp:
+                _, _, err = self.render(tmp, demo_credited(cp), edit)
+                self.assertIn(want, err or "", cp)
+
+    @needs_tools
+    def test_debian_file_when_the_file_is_machine_readable(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _, _, err = self.render(tmp, demo_credited({"debian_file": True}))
+            self.assertIn("debian/copyright is machine-readable (DEP-5): show the stanza", err)
+
+    @needs_tools
+    def test_debian_stanza_when_the_file_is_not_machine_readable(self):
+        # before, the stanza was None and the notice named nobody, with no error
+        with tempfile.TemporaryDirectory() as tmp:
+            _, _, err = self.render(tmp, demo_credited({"debian_stanza": "*"}), with_debian_copyright(NOT_DEP5))
+            self.assertIn("demo-tools: debian/copyright is not machine-readable (DEP-5), so it has no 'Files: *' stanza", err)
+
+    def test_stanza_and_file_together(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _, _, err = self.render(tmp, demo_credited({"debian_file": True, "debian_stanza": "*"}))
+            self.assertIn("copyright.debian_stanza and copyright.debian_file both name", err)
+
+    def test_debian_file_on_a_git_page(self):
+        pages = copy.deepcopy(PAGES)
+        pages["pages"][4]["copyright"]["debian_file"] = True
+        with tempfile.TemporaryDirectory() as tmp:
+            _, _, err = self.render(tmp, pages)
+            self.assertIn("proj-sample.c: copyright.debian_file is Debian's copyright file: a page from Git has none", err)
+
+    @needs_tools
+    def test_check_debian_stanza(self):
+        # the copyright lines in a notice must be the stanza's, and the file must be DEP-5
+        with tempfile.TemporaryDirectory() as tmp:
+            m, o = render_set(tmp)
+            path = os.path.join(o, "pages", "demo.1.html")
+            page = open(path).read()
+            self.assertIn('<pre class="notice-copyright">2026 Christopher Snow</pre>', page)
+            open(path, "w").write(page.replace('<pre class="notice-copyright">2026 Christopher Snow</pre>',
+                                               '<pre class="notice-copyright">2026 Someone Else</pre>'))
+            self.assertIn("demo.1: the copyright lines in its notice are not those of the 'Files: *' stanza of "
+                          "Debian's copyright file (LC-5)", check.check(o, m)[0])
+            open(path, "w").write(page)
+            open(os.path.join(o, "licences", "debian", "demo-tools_1.0-1.copyright.txt"), "w").write(NOT_DEP5)
+            self.assertIn("demo.1: copyright.debian_stanza, but Debian's copyright file for demo-tools is not "
+                          "machine-readable (DEP-5): use copyright.debian_file (LC-5)", check.check(o, m)[0])
 
 
 class BuildScript(unittest.TestCase):

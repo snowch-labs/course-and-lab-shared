@@ -3642,3 +3642,60 @@ release of its own repository. Network Lab is the first course to use it
 - **Next review:** when the first course calls the workflow (its first run is
   checked against this entry), at the first daily run on `main`, or when a course
   needs a licence added to `PERMISSIVE` or `COPYLEFT`.
+
+## 2026-12-30 · Manual sets: pages whose Debian copyright file is not machine-readable
+
+- **Who and what kind of review:** an engineering change by a builder session, with
+  checks run by that session. It is not a legal opinion and does not authorise
+  distribution. An independent review follows. The responsible party is the owner.
+- **Why:** Load Balancing Lab's set fails shared's manual-set check on four pages under
+  LC-5 (load-balancing-lab#56). nfs-utils' exports(5) and nfs(5) name no one, and
+  Debian 12's copyright file for nfs-utils is not machine-readable (DEP-5), so no
+  option of the tool could name their copyright holders. ipvsadm(8) names its authors
+  in its header on an `Authors:` line but has no copyright line. ab(1)'s header is a
+  generator's banner. The owner chose a change to the tool over leaving pages out.
+- **What changed in `platform/manuals/`:**
+  - New `copyright.debian_file`, for a man page or a Debian document. The notice shows
+    Debian's copyright file whole and verbatim, after a sentence that says the file is
+    not machine-readable and names the package's holders, not this page's alone. The
+    page's row in `LICENCES.md` says the same. The file must not be machine-readable
+    (a DEP-5 file has a stanza for the page: `debian_stanza`), and it must have a line
+    with the word "copyright" and a year. `debian_stanza` and `debian_file` cannot
+    both be set. A Git page cannot have it.
+  - A header shown in a notice may name its authors on a comment line that starts
+    `Author:` or `Authors:` instead of a copyright line. "Written by" and other prose
+    still do not count. **This loosens one check**, which the 2026-12-29 entry made
+    stricter: a header with an author line and no copyright line now passes. The
+    authors the header names are shown verbatim, as before.
+  - **Stricter:** `debian_stanza` on a file that is not machine-readable stopped
+    nothing before. The tool found no stanza and the notice named no one. Now the
+    build stops and `check.py` fails. `check.py` also compares the copyright lines a
+    notice shows from a stanza with the committed copy of the file, and compares a
+    whole file shown with `debian_file` with that copy. A notice that shows a whole
+    file that `pages.json` does not ask for fails.
+  - The tool never writes a name of its own. When nothing credible names anyone, the
+    build stops and the page must be left out with its reason.
+- **Distribution:** no course's served files change with this commit. A set that uses
+  `debian_file` shows Debian's copyright file, already shipped in `licences/debian/`,
+  in its pages' notices too.
+- **Checked:**
+  - Unit tests: 11 new tests in `CopyrightSources`, all failing on `main` at `5c592c3`.
+    They cover a header with an author line, a file shown whole (the nfs-utils case),
+    each `check.py` failure, a file that names no one, a page that nothing credits
+    (it still stops the build under each option), a machine-readable file with
+    `debian_file`, a stanza on a file that is not machine-readable, both options
+    together, and a Git page. The whole suite passes. Tests that need Ruby,
+    Sphinx or the diagram tools were skipped locally, as before; CI runs them.
+  - Committed sets at this commit: `check.py` passes Network Lab's (57 pages, 29 with
+    a stanza, every one now compared) and C Foundry's (22 pages), with no change.
+    Neither uses `debian_file`, and neither has a stanza on a file that is not
+    machine-readable, so a rebuild makes the same bytes. Load Balancing Lab's set,
+    built with shared `7d5628e`, needs rebuilding: see load-balancing-lab#56 and the
+    pull request.
+- **Skipped:** Docker was not available to the builder session, so `build.sh` and
+  `network_lab_rebuild.sh` were not run here. CI's `network-lab` job runs the
+  byte-for-byte rebuild. Humanizer was not available; the text was checked by hand.
+- **Rule text:** LC-5's text is unchanged. The pull request proposes wording that
+  names the whole-file case, for the owner to approve.
+- **Pending:** the independent review of this change, the owner's decision on the
+  proposed wording, and Load Balancing Lab's rebuilt set, reviewed in that course.

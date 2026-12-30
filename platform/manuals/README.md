@@ -141,15 +141,39 @@ Every page has `copyright`, which says what the notice block shows:
 | Field | Kinds | Shows |
 | --- | --- | --- |
 | `header` | `man`, `source` | The source's leading comment block, verbatim |
-| `debian_stanza` | `man`, Debian `document` | The Copyright field of that `Files:` stanza of `debian/copyright` |
+| `debian_stanza` | `man`, Debian `document` | The Copyright field of that `Files:` stanza of `debian/copyright`, which must be machine-readable (DEP-5) |
+| `debian_file` | `man`, Debian `document` | `debian/copyright` whole and verbatim, for a package whose file is not machine-readable |
 | `sections` | `man` | Links to the page's own sections, such as `AUTHORS` and `COPYRIGHT` |
 | `inline_licence` | any | The page's licence file, verbatim (required for MIT, BSD and PSF-2.0 Git pages, whose notice must go with every copy) |
 
-A `man` page needs at least one of `header`, `sections` and `debian_stanza`, so that its
-notice names the copyright holders or authors (LC-5). A page whose licence is stated in
+A `man` page needs at least one of `header`, `sections`, `debian_stanza` and `debian_file`,
+so that its notice names the copyright holders or authors (LC-5). Nothing else names them:
+the tool never writes a name of its own. A page whose licence is stated in
 its own header (the Linux man-pages licences, and any licence with `header_marker` or
 `per_page: header`) needs `header`. `check.py` compares the header in the notice with
 the committed page's, verbatim.
+
+What each one must hold, or the build stops and `check.py` fails:
+
+- `header`: a copyright line (the word "copyright", in any case, as a whole word) or an
+  author line, a comment line that starts `Author:` or `Authors:` and names someone
+  (ipvsadm(8)). Prose such as "Written by" is not enough. A header that names nobody, such
+  as a generator's "DO NOT EDIT" banner, is shown only when it carries the licence; name the
+  authors another way.
+- `debian_stanza`: Debian's copyright file must be machine-readable, and must have that
+  `Files:` stanza. The notice shows its Copyright field, which `check.py` compares with
+  the committed copy of the file.
+- `debian_file`: Debian's copyright file must not be machine-readable (a DEP-5 file says which
+  stanza covers the page: use `debian_stanza`), and it must have a copyright line, the word
+  "copyright" and a year on one line. The notice says that the file is not machine-readable,
+  so that the holders it lists are the package's, not this page's alone, and then shows the
+  whole file verbatim, which `check.py` compares with the committed copy. The page's row in
+  `LICENCES.md` says the same. Use it when the page names no one and the package's file is
+  the only record, as for nfs-utils' exports(5) and nfs(5) in Debian 12. `debian_stanza` and
+  `debian_file` cannot both be set.
+
+When none of these names anyone, the page cannot ship: leave it out with the reason
+(`left_out`).
 
 `man` page (as in Network Lab):
 
@@ -544,8 +568,12 @@ headings `[[label, id]]`, options and terms (and a `source` page's functions)
   dated note of changes naming the converter, dated with the page's own `converted_on`
   or else the set's (LC-5).
 - A man page whose notice shows its header has that header verbatim, and the header
-  has a copyright line: the word "copyright", in any case, as a whole word. `render.py`
-  stops on such a page too (LC-5).
+  has a copyright line (the word "copyright", in any case, as a whole word) or an
+  `Author:` or `Authors:` line. `render.py` stops on such a page too (LC-5).
+- A Debian page's copyright lines from `debian_stanza` are that stanza's, in a
+  machine-readable file. A page with `debian_file` shows the whole file, verbatim, and the
+  file is not machine-readable and has a copyright line. A notice shows the whole file only
+  when `pages.json` asks for it. `render.py` stops on these too (LC-5).
 - A `document` notice names the work's title, its authors or copyright, what was
   taken, and the licence URL and disclaimer for a CC licence (LC-5).
 - An `inline_licence` notice holds the licence file verbatim. A Git page under MIT
