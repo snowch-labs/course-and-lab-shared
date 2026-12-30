@@ -23,6 +23,7 @@ import tempfile
 import unittest
 import unittest.mock
 import urllib.error
+import urllib.request
 import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -669,6 +670,32 @@ class FetchPinned(unittest.TestCase):
         self.assertEqual((code, files), (1, {}))
         self.assertIn("not the 1 it lists", err)
 
+    def test_snapshot_sha1(self):
+        # A file whose SHA-1 is not the one that snapshot lists for it is not used, whatever else it matches.
+        web = self.snapshot(self.DEB)
+        h = hashlib.sha1(self.DEB).hexdigest()
+        other = "0" * 40
+        web = {k.replace(h, other) if k.endswith(h) else k: v for k, v in web.items()}
+        web = {k: (v.replace(h.encode(), other.encode()) if "mr/binary" in k else v) for k, v in web.items()}
+        code, files, err, _ = self.run_fetch(web, "deb", "bpftool", "7.1.0+6.1.195-1", self.PIN)
+        self.assertEqual((code, files), (1, {}))
+        self.assertIn(f"does not have the SHA-1 {other}", err)
+
+    def test_snapshot_listing_that_is_not_one(self):
+        api = "https://snapshot.debian.org/mr/binary/bpftool/7.1.0%2B6.1.195-1/binfiles?fileinfo=1"
+        for body in (b"[]", b"not json", b'{"result": ["x"], "fileinfo": []}'):
+            code, files, err, _ = self.run_fetch({api: body}, "deb", "bpftool", "7.1.0+6.1.195-1", self.PIN)
+            self.assertEqual((code, files), (1, {}), body)
+            self.assertIn("no place has the pinned bpftool", err)
+
+    def test_redirects_only_to_https(self):
+        handler = fetch_pinned.HttpsOnly()
+        req = urllib.request.Request("https://deb.debian.org/debian/pool/main/x/x/x.deb")
+        with self.assertRaises(urllib.error.URLError):
+            handler.redirect_request(req, None, 302, "Found", {}, "http://deb.debian.org/debian/pool/main/x/x/x.deb")
+        self.assertEqual(handler.redirect_request(req, None, 302, "Found", {}, "https://other.example/x.deb").full_url,
+                         "https://other.example/x.deb")
+
     def test_nothing_found(self):
         code, files, err, got = self.run_fetch({}, "deb", "bpftool", "7.1.0+6.1.195-1", self.PIN)
         self.assertEqual((code, files), (1, {}))
@@ -680,6 +707,39 @@ class FetchPinned(unittest.TestCase):
                      ["deb", "../x", "1", self.PIN], ["any", "bpftool", "1", self.PIN]):
             code, files, _, got = self.run_fetch({}, *args)
             self.assertEqual((code, files, got), (1, {}, []), args)
+
+    def dsc_web(self, names):
+        """A .dsc that lists names (each file's bytes are its name), on the pool, with its files."""
+        rows = "".join(f" {hashlib.sha256(n.encode()).hexdigest()} {len(n)} {n}\n" for n in names)
+        dsc = f"Format: 3.0 (quilt)\nSource: linux\nChecksums-Sha256:\n{rows}".encode()
+        base = "https://deb.debian.org/debian-security/pool/updates/main/l/linux/"
+        web = {base + "linux_6.1.195-1.dsc": dsc, **{base + n: n.encode() for n in names if "/" not in n}}
+        return web, hashlib.sha256(dsc).hexdigest()
+
+    def test_source_unsafe_name(self):
+        # A .dsc that lists a path, or a name that starts with a dot, writes nothing.
+        for bad in ("../evil.tar.xz", ".hidden.tar.xz", "sub/dir.tar.xz"):
+            web, pin = self.dsc_web(["linux_6.1.195.orig.tar.xz", bad])
+            code, files, err, got = self.run_fetch(web, "src", "linux", "6.1.195-1", pin, show="")
+            self.assertEqual((code, files), (1, {}), bad)
+            self.assertIn("no usable Checksums-Sha256 field", err)
+            self.assertFalse(any(bad in u for u in got), bad)
+
+    def test_source_from_snapshot(self):
+        names = ["linux_6.1.195.orig.tar.xz", "linux_6.1.195-1.debian.tar.xz"]
+        pool, pin = self.dsc_web(names)
+        listing, web = {"result": [], "fileinfo": {}}, {}
+        for url, body in pool.items():
+            h = hashlib.sha1(body).hexdigest()
+            listing["result"].append({"hash": h})
+            listing["fileinfo"][h] = [{"name": url.rsplit("/", 1)[1], "size": len(body)}]
+            web[f"https://snapshot.debian.org/file/{h}"] = body
+        web["https://snapshot.debian.org/mr/package/linux/6.1.195-1/srcfiles?fileinfo=1"] = json.dumps(listing).encode()
+        code, files, _, got = self.run_fetch(web, "src", "linux", "6.1.195-1", pin, show="")
+        self.assertEqual(code, 0)
+        self.assertEqual(sorted(files), sorted(["linux_6.1.195-1.dsc", *names]))
+        self.assertTrue(all(files[n] == n.encode() for n in names))
+        self.assertTrue(any("deb.debian.org" in u for u in got))   # the pool was tried first
 
     def test_source(self):
         orig, debian = b"orig", b"debian"

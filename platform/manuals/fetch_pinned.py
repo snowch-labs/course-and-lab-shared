@@ -50,10 +50,19 @@ def die(msg):
     sys.exit(1)
 
 
+class HttpsOnly(urllib.request.HTTPRedirectHandler):
+    """Follow a redirect only to https:. The SHA-256 decides what is kept either way."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if urllib.parse.urlsplit(newurl).scheme != "https":
+            raise urllib.error.URLError(f"{req.full_url}: redirected to {newurl}, which is not https")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def get(url):
     """The body of url, or None for a 404 (or 410). Other failures stop the build."""
     ctx = ssl.create_default_context(cafile=CA_FILE if os.path.isfile(CA_FILE) else None)
-    opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=ctx))
+    opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=ctx), HttpsOnly)
     try:
         with opener.open(url, timeout=300) as r:
             data = r.read(LIMIT + 1)
@@ -130,13 +139,17 @@ def from_snapshot(kind, package, version, name, check):
     data = get(url)
     if data is None:
         raise NotFound(url)
-    listing = json.loads(data)
-    info = listing.get("fileinfo", {})
-    for row in listing.get("result", []):
+    try:
+        listing = json.loads(data)
+        info = listing.get("fileinfo", {})
+        rows = [row for row in listing.get("result", []) if isinstance(row, dict)]
+    except (ValueError, AttributeError) as e:
+        raise NotFound(f"{url}: not a listing ({e})")
+    for row in rows:
         h = row.get("hash", "")
         if not re.match(r"^[0-9a-f]{40}$", h):
             continue
-        sizes = [i.get("size") for i in info.get(h, []) if i.get("name") == name]
+        sizes = [i.get("size") for i in info.get(h, []) if isinstance(i, dict) and i.get("name") == name]
         if not sizes:
             continue
         body = get(f"{SNAPSHOT}/file/{h}")
@@ -145,7 +158,10 @@ def from_snapshot(kind, package, version, name, check):
         if any(s is not None and s != len(body) for s in sizes):
             print(f"fetch_pinned.py: {name} from snapshot has {len(body)} bytes, not the {sizes[0]} it lists: not used", file=sys.stderr)
             continue
-        if hashlib.sha1(body).hexdigest() == h and check(body, f"{SNAPSHOT}/file/{h}"):
+        if hashlib.sha1(body).hexdigest() != h:
+            print(f"fetch_pinned.py: {name} from snapshot does not have the SHA-1 {h} it lists: not used", file=sys.stderr)
+            continue
+        if check(body, f"{SNAPSHOT}/file/{h}"):
             return body
     raise NotFound(url)
 
@@ -176,25 +192,30 @@ def digest_check(want, label):
 
 def write(folder, name, data):
     path = os.path.join(folder, name)
-    with open(path + ".part", "wb") as f:
-        f.write(data)
-    os.replace(path + ".part", path)
+    try:
+        with open(path + ".part", "wb") as f:
+            f.write(data)
+        os.replace(path + ".part", path)
+    finally:
+        if os.path.exists(path + ".part"):
+            os.remove(path + ".part")
     print(f"fetch_pinned.py: {name}: the pinned bytes")
 
 
 def fetch_deb(package, version, sha, folder="."):
     plain = version.split(":", 1)[-1]
     label = f"{package} {version}"
+    tried = []
     for arch in architectures():
         name = f"{package}_{plain}_{arch}.deb"
         try:
             data = fetch("deb", package, version, name, digest_check(sha, label))
         except NotFound as e:
-            last = e
+            tried.append(f"{arch}: {e}")
             continue
         write(folder, name, data)
         return os.path.join(folder, name)
-    die(f"no place has the pinned {label} ({sha}): {last}")
+    die(f"no place has the pinned {label} ({sha}): {'; '.join(tried)}")
 
 
 def dsc_files(text):
