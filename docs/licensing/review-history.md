@@ -3635,10 +3635,10 @@ release of its own repository. Network Lab is the first course to use it
   schedule or by hand from `main`. Network Lab's and RISC-V's builds and xv6's
   toolchains were not run again after the review's fixes. Humanizer was not
   available; the text was checked by hand.
-- **Pending:** the owner's `until` date for each pending course in `courses.json`,
-  after which it fails while it still does not call the check. Adoption pull
-  requests in Network Lab and C Foundry, then RISC-V, xv6, GPU Python and Load
-  Balancing Lab, each marked adopted in `courses.json`. Follow-ups #153 to #155.
+- **Pending:** adoption pull requests in all six courses, which the owner plans
+  right after this merges, each marking its course adopted in `courses.json`. No
+  deadline is set: a pending course passes while its adoption issue is open, and
+  the report shows it as pending, never as passing. Follow-ups #153 to #155.
 - **Next review:** when the first course calls the workflow (its first run is
   checked against this entry), at the first daily run on `main`, or when a course
   needs a licence added to `PERMISSIVE` or `COPYLEFT`.

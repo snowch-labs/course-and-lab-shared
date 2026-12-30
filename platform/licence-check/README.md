@@ -210,17 +210,13 @@ shared's history, so a pin must be on shared's `main`.
 
 [`courses.json`](courses.json) is the registry. Each course is `adopted` or
 `pending`; a pending course names an open issue in its own repository that
-says what it needs to adopt the check, and may give `until`, the date
-(`YYYY-MM-DD`, UTC) by which it must have adopted it. The report shows a
-pending course as "pending until <date>" (or "no date set") with what is left,
-never as "ok". `not_courses` lists the organisation's
+says what it needs to adopt the check. The report shows a pending course as
+"pending (issue <link>)" with what is left to fix, never as "ok". `not_courses` lists the organisation's
 other repositories that serve Pages, each with the reason it is not a course.
 
 The run fails, one line per course, when:
 
 - an adopted course's workflows do not call the check as LC-27 asks;
-- a pending course's `until` date has passed and it still does not call the
-  check;
 - a pending course's issue is closed, missing or a pull request, or its
   `CONFORMANCE.json` answers LC-27 `meets` while its workflows fail it;
 - a public repository of the organisation with GitHub Pages or a
