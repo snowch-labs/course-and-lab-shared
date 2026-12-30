@@ -22,6 +22,7 @@ import sys
 import tempfile
 import unittest
 import unittest.mock
+import urllib.error
 import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -576,6 +577,8 @@ class FetchPinned(unittest.TestCase):
 
         def get(url):
             got.append(url)
+            if isinstance(web.get(url), Exception):
+                raise web[url]
             return web.get(url)
         with tempfile.TemporaryDirectory() as tmp, \
                 unittest.mock.patch.object(fetch_pinned, "get", get), \
@@ -633,6 +636,14 @@ class FetchPinned(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(files, {self.NAME: self.DEB})
         self.assertNotIn("snapshot", " ".join(got))
+
+    def test_pool_after_an_error(self):
+        # A failure at one place (here TLS, at the main archive's folder) does not end the search.
+        main = self.POOL.replace("debian-security/pool/updates", "debian/pool/updates")
+        web = {main: urllib.error.URLError("certificate verify failed"), self.POOL: self.DEB}
+        code, files, _, got = self.run_fetch(web, "deb", "bpftool", "7.1.0+6.1.195-1", self.PIN)
+        self.assertEqual((code, files), (0, {self.NAME: self.DEB}))
+        self.assertIn(main, got)
 
     def test_pool_folder_from_the_source_name(self):
         # apt-cache knows nothing of the package: the folder comes from its name.

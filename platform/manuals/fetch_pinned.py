@@ -22,6 +22,7 @@ import hashlib
 import json
 import os
 import re
+import ssl
 import subprocess
 import sys
 import urllib.error
@@ -35,6 +36,9 @@ NAME_RE = re.compile(r"^[a-z0-9][a-z0-9+.-]*$")
 VERSION_RE = re.compile(r"^(?:[0-9]+:)?[A-Za-z0-9.+~-]+$")
 FILE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.+~_-]*$")
 LIMIT = 1 << 30   # no pinned Debian file is near 1 GiB
+# The CA bundle that apt and git read in the container (stage.sh puts an HTTPS proxy's there).
+# Python reads it only through the openssl package's links, which the container may not have.
+CA_FILE = "/etc/ssl/certs/ca-certificates.crt"
 
 
 class NotFound(Exception):
@@ -48,8 +52,10 @@ def die(msg):
 
 def get(url):
     """The body of url, or None for a 404 (or 410). Other failures stop the build."""
+    ctx = ssl.create_default_context(cafile=CA_FILE if os.path.isfile(CA_FILE) else None)
+    opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=ctx))
     try:
-        with urllib.request.urlopen(url, timeout=300) as r:
+        with opener.open(url, timeout=300) as r:
             data = r.read(LIMIT + 1)
     except urllib.error.HTTPError as e:
         if e.code in (404, 410):
@@ -105,7 +111,11 @@ def from_pool(folders, name, check):
     for archive in ARCHIVES:
         for folder in folders:
             url = f"{archive}/{folder}/{urllib.parse.quote(name)}"
-            data = get(url)
+            try:
+                data = get(url)
+            except (urllib.error.URLError, OSError, ValueError) as e:
+                tried.append(f"{url} ({e})")
+                continue
             tried.append(url)
             if data is not None and check(data, url):
                 return data
