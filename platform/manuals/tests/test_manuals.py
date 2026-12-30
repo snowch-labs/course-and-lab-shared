@@ -29,6 +29,7 @@ TOOL = os.path.dirname(HERE)
 FIX = os.path.join(HERE, "fixtures")
 sys.path.insert(0, TOOL)
 import check  # noqa: E402
+import fetch_pinned  # noqa: E402
 import render  # noqa: E402
 
 BOOK = "b" * 40
@@ -558,6 +559,135 @@ class BuildScript(unittest.TestCase):
             self.assertNotEqual(r.returncode, 0)
             self.assertIn("Docker is not running", r.stderr)
             self.assertEqual(os.listdir(tmpdir), [])
+
+
+class FetchPinned(unittest.TestCase):
+    """fetch_pinned.py, which stage.sh runs when apt's index no longer lists a pinned version.
+    The network is a dict of URL to bytes; any other URL is a 404."""
+    DEB = b"the pinned deb"
+    PIN = hashlib.sha256(DEB).hexdigest()
+    NAME = "bpftool_7.1.0+6.1.195-1_i386.deb"
+    POOL = "https://deb.debian.org/debian-security/pool/updates/main/l/linux/" + NAME.replace("+", "%2B")
+    SHOW = "Package: bpftool\nSource: linux (6.1.196-1)\nVersion: 7.1.0+6.1.196-1\n" \
+           "Filename: pool/updates/main/l/linux/bpftool_7.1.0+6.1.196-1_i386.deb\n"
+
+    def run_fetch(self, web, *args, show=SHOW):
+        got = []
+
+        def get(url):
+            got.append(url)
+            return web.get(url)
+        with tempfile.TemporaryDirectory() as tmp, \
+                unittest.mock.patch.object(fetch_pinned, "get", get), \
+                unittest.mock.patch.object(fetch_pinned, "apt_cache", lambda *a: show), \
+                unittest.mock.patch.object(fetch_pinned, "architectures", lambda: ["i386", "all"]), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err:
+            try:
+                fetch_pinned.main([*args, tmp])
+                code = 0
+            except SystemExit as e:
+                code = e.code
+            files = {}
+            for name in os.listdir(tmp):
+                with open(os.path.join(tmp, name), "rb") as f:
+                    files[name] = f.read()
+        return code, files, err.getvalue(), got
+
+    def snapshot(self, body, size=None, name=NAME):
+        h = hashlib.sha1(body).hexdigest()
+        api = ("https://snapshot.debian.org/mr/binary/bpftool/7.1.0%2B6.1.195-1/binfiles?fileinfo=1")
+        listing = {"result": [{"architecture": "i386", "hash": h}],
+                   "fileinfo": {h: [{"name": name, "size": len(body) if size is None else size}]}}
+        return {api: json.dumps(listing).encode(), f"https://snapshot.debian.org/file/{h}": body}
+
+    def test_stage_sh_asks_apt_first(self):
+        # The index hit: apt finds the version, and fetch_pinned.py does not run. Each apt line has the fallback.
+        with open(os.path.join(TOOL, "stage.sh")) as f:
+            stage = f.read()
+        lines = [ln.strip() for ln in stage.splitlines() if re.search(r"apt-get (download|source)", ln)]
+        self.assertEqual(len(lines), 4)
+        self.assertTrue(all("|| pinned " in ln and '"$p" "$v" "$s"' in ln for ln in lines), lines)
+        func = next(ln for ln in stage.splitlines() if ln.startswith("pinned() {"))
+        with tempfile.TemporaryDirectory() as tmp:
+            calls = os.path.join(tmp, "calls")
+            for name, code in (("apt-get", "exit ${APT_STATUS}"), ("python3", 'echo "$@" >> ' + calls)):
+                with open(os.path.join(tmp, name), "w") as f:
+                    f.write(f"#!/bin/sh\n{code}\n")
+                os.chmod(os.path.join(tmp, name), 0o755)
+            line = lines[1].split("; ", 1)[0] if lines[1].startswith("(") else lines[1]
+            script = f'T=/t; p=bpftool; v=1; s=abc\n{func}\n{line}\n'
+            for status, want in (("0", ""), ("100", "/t/fetch_pinned.py deb bpftool 1 abc\n")):
+                if os.path.exists(calls):
+                    os.remove(calls)
+                env = dict(os.environ, PATH=tmp + os.pathsep + os.environ["PATH"], APT_STATUS=status)
+                r = subprocess.run(["sh", "-eu", "-c", script], env=env, capture_output=True, text=True)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                called = ""
+                if os.path.exists(calls):
+                    with open(calls) as f:
+                        called = f.read()
+                self.assertEqual(called, want)
+
+    def test_pool(self):
+        code, files, _, got = self.run_fetch({self.POOL: self.DEB}, "deb", "bpftool", "7.1.0+6.1.195-1", self.PIN)
+        self.assertEqual(code, 0)
+        self.assertEqual(files, {self.NAME: self.DEB})
+        self.assertNotIn("snapshot", " ".join(got))
+
+    def test_pool_folder_from_the_source_name(self):
+        # apt-cache knows nothing of the package: the folder comes from its name.
+        url = "https://deb.debian.org/debian/pool/main/m/mandoc/mandoc_1.14.6-1%2Bb1_i386.deb"
+        code, files, _, _ = self.run_fetch({url: self.DEB}, "deb", "mandoc", "1.14.6-1+b1", self.PIN, show="")
+        self.assertEqual((code, list(files)), (0, ["mandoc_1.14.6-1+b1_i386.deb"]))
+
+    def test_snapshot(self):
+        code, files, _, _ = self.run_fetch(self.snapshot(self.DEB), "deb", "bpftool", "7.1.0+6.1.195-1", self.PIN)
+        self.assertEqual(code, 0)
+        self.assertEqual(files, {self.NAME: self.DEB})
+
+    def test_wrong_digest(self):
+        web = {self.POOL: b"other bytes", **self.snapshot(b"other bytes")}
+        code, files, err, _ = self.run_fetch(web, "deb", "bpftool", "7.1.0+6.1.195-1", self.PIN)
+        self.assertEqual(code, 1)
+        self.assertEqual(files, {})
+        self.assertIn("not the pinned", err)
+        self.assertIn(f"no place has the pinned bpftool 7.1.0+6.1.195-1 ({self.PIN})", err)
+
+    def test_snapshot_size(self):
+        code, files, err, _ = self.run_fetch(self.snapshot(self.DEB, size=1), "deb", "bpftool", "7.1.0+6.1.195-1", self.PIN)
+        self.assertEqual((code, files), (1, {}))
+        self.assertIn("not the 1 it lists", err)
+
+    def test_nothing_found(self):
+        code, files, err, got = self.run_fetch({}, "deb", "bpftool", "7.1.0+6.1.195-1", self.PIN)
+        self.assertEqual((code, files), (1, {}))
+        self.assertIn("no place has the pinned bpftool", err)
+        self.assertTrue(any("debian-security" in u for u in got) and any("snapshot" in u for u in got))
+
+    def test_needs_a_pin(self):
+        for args in (["deb", "bpftool", "7.1.0+6.1.195-1"], ["deb", "bpftool", "7.1.0+6.1.195-1", "x" * 64],
+                     ["deb", "../x", "1", self.PIN], ["any", "bpftool", "1", self.PIN]):
+            code, files, _, got = self.run_fetch({}, *args)
+            self.assertEqual((code, files, got), (1, {}, []), args)
+
+    def test_source(self):
+        orig, debian = b"orig", b"debian"
+        dsc = ("Format: 3.0 (quilt)\nSource: linux\nChecksums-Sha256:\n"
+               f" {hashlib.sha256(orig).hexdigest()} 4 linux_6.1.195.orig.tar.xz\n"
+               f" {hashlib.sha256(debian).hexdigest()} 6 linux_6.1.195-1.debian.tar.xz\n").encode()
+        base = "https://deb.debian.org/debian-security/pool/updates/main/l/linux/"
+        web = {base + "linux_6.1.195-1.dsc": dsc, base + "linux_6.1.195.orig.tar.xz": orig,
+               base + "linux_6.1.195-1.debian.tar.xz": debian}
+        pin = hashlib.sha256(dsc).hexdigest()
+        code, files, _, _ = self.run_fetch(web, "src", "linux", "6.1.195-1", pin, show="")
+        self.assertEqual(code, 0)
+        self.assertEqual(sorted(files), ["linux_6.1.195-1.debian.tar.xz", "linux_6.1.195-1.dsc", "linux_6.1.195.orig.tar.xz"])
+        # A file that differs from what the .dsc lists stops it, and the .dsc is not written.
+        code, files, err, _ = self.run_fetch({**web, base + "linux_6.1.195.orig.tar.xz": b"changed"},
+                                             "src", "linux", "6.1.195-1", pin, show="")
+        self.assertEqual(code, 1)
+        self.assertNotIn("linux_6.1.195-1.dsc", files)
+        self.assertIn("with the SHA-256 its .dsc lists", err)
 
 
 class DocstringSources(unittest.TestCase):
