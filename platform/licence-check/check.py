@@ -68,7 +68,24 @@ BUNDLE_SUFFIXES = ('.gz', '.xz', '.bz2', '.zst', '.lz', '.lz4', '.tar', '.tgz', 
                    '.bin', '.img', '.iso', '.qcow2', '.vmdk', '.wasm', '.o', '.ko', '.so', '.a', '.elf', '.exe',
                    '.dll', '.dylib', '.jar', '.class', '.deb', '.rpm', '.apk', '.pyc')
 # Pictures a course may draw itself and list under a pattern with origin "course".
-IMAGE_SUFFIXES = ('.png', '.jpg', '.jpeg', '.gif', '.webp', '.avif', '.ico')
+def is_picture(name, path):
+    """True when the file's name and its first bytes both say it is a PNG, JPEG, GIF, WebP, AVIF or ICO."""
+    lower = name.lower()
+    with open(path, 'rb') as stream:
+        head = stream.read(16)
+    if lower.endswith('.png'):
+        return head.startswith(b'\x89PNG\r\n\x1a\n')
+    if lower.endswith(('.jpg', '.jpeg')):
+        return head.startswith(b'\xff\xd8\xff')
+    if lower.endswith('.gif'):
+        return head.startswith((b'GIF87a', b'GIF89a'))
+    if lower.endswith('.webp'):
+        return head[:4] == b'RIFF' and head[8:12] == b'WEBP'
+    if lower.endswith('.avif'):
+        return head[4:8] == b'ftyp' and head[8:12] in (b'avif', b'avis')
+    if lower.endswith('.ico'):
+        return head[:4] == b'\0\0\1\0'
+    return False
 # Code whose longest line is longer than this is treated as minified or generated.
 MINIFIED_LINE = 2000
 CODE_SUFFIXES = ('.js', '.mjs', '.cjs', '.css')
@@ -275,7 +292,7 @@ def compiled(name, path):
     if is_bundle(name):
         return 'an archive or a program'
     if not is_text(path):
-        return None if name.lower().endswith(IMAGE_SUFFIXES) else 'not text'
+        return None if is_picture(name, path) else 'not text'
     if is_minified(name, path):
         return 'minified code'
     return None
@@ -544,7 +561,7 @@ def check_site(site, inventory, course=Path('.'), sources=None, base_path=''):
         pattern = is_pattern(key)
         own = origin in ('course', 'generated')
         bundle = (any(is_bundle(n) for n in names) or bool(parts)) and origin != 'source'
-        has_source = 'source' in entry and not parts
+        has_source = bool(entry.get('source')) and not parts
         licence = entry.get('licence', '')
         why = None if origin in ('licence-text', 'source') or parts or not licence else needs_source(licence)
         is_copyleft = origin not in ('licence-text', 'source') and (
@@ -625,7 +642,7 @@ def check_site(site, inventory, course=Path('.'), sources=None, base_path=''):
                 err(f'{what}: no licence')
                 continue
             part_why = needs_source(part['licence'])
-            if part_why or 'source' in part:
+            if part_why or part.get('source'):
                 check_source(f'{what}, under {part["licence"]} ({part_why})' if part_why else what,
                              part.get('source'))
     for key in sorted(sources_kept - referenced):
@@ -658,11 +675,12 @@ def check_site(site, inventory, course=Path('.'), sources=None, base_path=''):
             err(f'{name}: links none of the course\'s notices ({", ".join(notices) or "none listed"})')
         if not any(is_report(h) for h in hrefs) and not targets & reaching:
             err(f'{name}: cannot reach the reporting route. Link {REPORT}#report-a-concern, or a notice that has it')
+    exempted = sum(1 for name in pages if any(rx.fullmatch(name) for rx in exempt_rx.values()))
     for key, count in used.items():
         if not count:
             err(f'exempt_pages {key}: matches no served page')
-        elif count > MAX_EXEMPT_SHARE * len(pages):
-            err(f'exempt_pages {key}: exempts {count} of {len(pages)} pages. An exemption is for a few pages')
+    if exempted > MAX_EXEMPT_SHARE * len(pages):
+        err(f'exempt_pages: exempt {exempted} of {len(pages)} pages. An exemption is for a few pages')
     return errors
 
 

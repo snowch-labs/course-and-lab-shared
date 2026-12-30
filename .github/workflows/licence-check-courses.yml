@@ -1,0 +1,88 @@
+name: Courses call the licence check
+# LC-27, checked from shared: every course in platform/licence-check/courses.json calls the shared
+# licence check from its workflows, or is pending with an open adoption issue, and no course is
+# missing from the registry. See platform/licence-check/courses.py.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: licence-check-courses-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  courses:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # Reads shared, and public data of the courses through the API. Nothing else.
+    permissions:
+      contents: read
+    outputs:
+      report: ${{ steps.check.outputs.report }}
+    steps:
+      # The full history, so callers.py can check that each course's pin is on shared's main.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check every course's workflows, adoption issue and registration
+        id: check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          status=0
+          python3 -I -B platform/licence-check/courses.py --shared-git . --report "$RUNNER_TEMP/report.md" || status=$?
+          if [ -f "$RUNNER_TEMP/report.md" ]; then
+            cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+            echo "report=$(base64 -w0 "$RUNNER_TEMP/report.md")" >> "$GITHUB_OUTPUT"
+          fi
+          exit "$status"
+
+  # Only for the daily run: a failure there is on no pull request, so it opens (or updates) one
+  # issue in shared, and a later passing run closes it. This job alone may write issues, and only
+  # in this repository; it reads nothing from the courses itself.
+  report:
+    needs: courses
+    if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open, update or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ needs.courses.result }}
+          REPORT: ${{ needs.courses.outputs.report }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          title='Licence check: a course does not meet LC-27'
+          number="$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" --paginate \
+            --jq ".[] | select(.title == \"$title\" and (.pull_request | not)) | .number" | head -n 1)"
+          if [ "$RESULT" = success ]; then
+            if [ -n "$number" ]; then
+              gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$number/comments" -f body="Passed again: $RUN" > /dev/null
+              gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$number" -f state=closed > /dev/null
+            fi
+            exit 0
+          fi
+          {
+            echo "The daily check that every course calls the shared licence check (LC-27) did not pass: $RUN"
+            echo
+            if [ -n "$REPORT" ]; then echo "$REPORT" | base64 -d; else echo "The check ended without a report ($RESULT); see the run."; fi
+            echo
+            echo "See platform/licence-check/README.md. This issue closes when the check passes again."
+          } > body.md
+          if [ -n "$number" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$number" -F body=@body.md > /dev/null
+          else
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues" -f title="$title" -F body=@body.md > /dev/null
+          fi

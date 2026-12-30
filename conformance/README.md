@@ -189,9 +189,12 @@ guidance at the time. Changes from the audit:
 - LC-27 records the owner's decision of 2026-12-30 that every course runs
   shared's licence check (`course-licence-check.yml`) in CI on every pull
   request and push to `main`, pinned to a commit on shared's `main`, with
-  its deploy waiting for it. It is checked by a person until a check from
-  shared reads every course's workflows (shared issue #152). LCR-1's reason
-  now names the check.
+  its deploy waiting for it. It is automated from shared:
+  `platform/licence-check/courses.py` reads every course's workflows each
+  day and on every change to shared, and fails when a course in
+  `platform/licence-check/courses.json` does not call the check, unless it
+  is pending with an open adoption issue. LCR-1's reason now names the
+  check.
 
 ## What the check does
 

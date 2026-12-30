@@ -170,7 +170,11 @@ class CallersTest(unittest.TestCase):
                      "always() && (needs.licence.result == 'success' || true)",
                      "needs.licence.result == 'success' || always()",
                      "${{ always() }}",
-                     "failure() || needs.licence.result == 'success'"):
+                     "failure() || needs.licence.result == 'success'",
+                     # && binds tighter than ||: each of these is "x || (always() && ...)".
+                     "true || always() && needs.licence.result == 'success'",
+                     "github.event_name == 'push' || always() && needs.licence.result == 'success'",
+                     "always() && needs.licence.result == 'success' || github.event_name == 'push'"):
             with self.subTest(cond=cond):
                 self.assertProblem({'pages.yml': CALLER.replace(tested, cond)},
                                    'job deploy deploys, but does not wait for the licence check')
@@ -180,7 +184,10 @@ class CallersTest(unittest.TestCase):
         for cond in ("success() && github.event_name == 'push'",
                      "github.event_name == 'push' || github.ref == 'refs/heads/main'",
                      '${{ !cancelled() && needs.licence.result == "success" }}',
-                     "(always() && needs.licence.result == 'success')"):
+                     "(always() && needs.licence.result == 'success')",
+                     "always() && (needs.licence.result == 'success' && needs.build.result == 'success')",
+                     "always() && needs.licence.result == 'success' || "
+                     "success() && github.event_name == 'push'"):
             with self.subTest(cond=cond):
                 self.assertEqual(self.run_check({'pages.yml': CALLER.replace(tested, cond)})[0], [])
 
@@ -203,10 +210,68 @@ class CallersTest(unittest.TestCase):
              "github.event.workflow_run.conclusion == 'success' || always()"): 'without requiring',
             ('    needs: plan\n', '    needs: plan\n    if: always()\n'): 'without requiring',
             ('[Course site]', '[Other]'): 'neither waits for the licence check nor runs after',
+            ("github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'",
+             "true || github.event_name == 'x' && github.event.workflow_run.conclusion == 'success'"):
+                'without requiring',
         }
         for change, fragment in cases.items():
             with self.subTest(change=change):
                 self.assertProblem({'verify.yml': CALLER_ONLY, 'deploy.yml': DEPLOY.replace(*change)}, fragment)
+
+    def test_jobs_the_check_needs_have_no_if(self):
+        caller = CALLER.replace('  licence:\n', '  licence:\n    needs: build\n').replace(
+            '  build:\n', "  build:\n    if: github.event_name == 'push'\n")
+        self.assertProblem({'pages.yml': caller}, 'job build has an if, and the licence check needs it')
+        caller = CALLER.replace('  licence:\n', '  licence:\n    needs: missing\n')
+        self.assertProblem({'pages.yml': caller}, 'the licence check needs missing, which is not a job')
+
+    def test_other_deploys_are_recognised(self):
+        plain = '''\
+        name: Pages
+        on:
+          push:
+            branches: [main]
+        permissions:
+          contents: read
+        jobs:
+          deploy:
+        '''
+        cases = {
+            'external reusable workflow': '    uses: someone/else/.github/workflows/pages.yml@' + 'b' * 40 + '\n',
+            'environment in another case': '    runs-on: x\n    environment: GitHub-Pages\n    steps:\n      - uses: ./act\n',
+            'environment from an expression': '    runs-on: x\n    environment:\n      name: ${{ vars.ENV }}\n'
+                                              '    steps:\n      - run: x\n',
+            'pages write': '    runs-on: x\n    permissions:\n      pages: write\n    steps:\n      - uses: ./act\n',
+            'local reusable workflow': '    uses: ./.github/workflows/publish.yml\n',
+        }
+        publish = '''\
+        on: workflow_call
+        jobs:
+          go:
+            runs-on: x
+            environment: github-pages
+            steps:
+              - run: x
+        '''
+        for what, job in cases.items():
+            with self.subTest(what=what):
+                text = textwrap.dedent(plain) + job
+                if what == 'external reusable workflow':
+                    text = text.replace('permissions:\n  contents: read\n', '')
+                self.assertProblem({'pages.yml': CALLER, 'other.yml': text,
+                                    'publish.yml': publish}, 'other.yml: job deploy deploys')
+
+    def test_local_reusable_deploy_that_waits(self):
+        caller = CALLER.replace('''    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+''', '    uses: ./.github/workflows/publish.yml\n')
+        publish = 'on: workflow_call\njobs:\n  go:\n    runs-on: x\n    environment: github-pages\n    steps:\n      - run: x\n'
+        self.assertEqual(self.run_check({'pages.yml': caller, 'publish.yml': publish})[0], [])
+        self.assertProblem({'pages.yml': caller.replace('    needs: tested\n', ''), 'publish.yml': publish},
+                           'job deploy deploys, but does not wait')
 
     def test_unreadable_workflow(self):
         self.assertProblem({'pages.yml': CALLER, 'bad.yml': 'jobs:\n  a: [\n    b\n'}, 'bad.yml: cannot read it')

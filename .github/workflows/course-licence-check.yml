@@ -35,6 +35,12 @@ on:
         description: The course's answers to shared's rules
         type: string
         default: CONFORMANCE.json
+      base-path:
+        description: >-
+          The path the site is served at, for links from the root: "/" for a custom domain.
+          Empty means "/" for an <owner>.github.io repository and "/<repository>/" otherwise
+        type: string
+        default: ''
 
 permissions: {}
 
@@ -114,10 +120,14 @@ jobs:
           INVENTORY: ${{ inputs.inventory }}
           SOURCES: ${{ inputs.sources }}
           CONFORMANCE: ${{ inputs.conformance }}
-          BASE_PATH: /${{ github.event.repository.name }}/
+          BASE_PATH: ${{ inputs.base-path }}
+          REPOSITORY: ${{ github.event.repository.name }}
         run: |
           set -euo pipefail
           test "$SHARED_REPOSITORY" = snowch-labs/course-and-lab-shared
+          if [ -z "$BASE_PATH" ]; then
+            case "$REPOSITORY" in *.github.io) BASE_PATH=/ ;; *) BASE_PATH="/$REPOSITORY/" ;; esac
+          fi
           if [ "$BUILT" = true ] && [ -n "$ARTIFACT" ]; then
             echo "::error::give build or artifact, not both"; exit 1
           fi

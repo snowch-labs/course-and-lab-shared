@@ -362,26 +362,36 @@ def condition(job):
     return normal(str(value))
 
 
+def implies(cond, atoms, allowed=()):
+    """True when the condition can hold only if one of atoms holds. GitHub's && binds tighter than ||, so the
+    condition is split on its top-level || first: every alternative must imply atom, unless it is
+    one of allowed. An alternative implies atom when one of its top-level && terms is atom, or a
+    bracketed term that implies it."""
+    alternatives = split_top(cond, '||')
+    if len(alternatives) > 1:
+        return all(a in allowed or implies(a, atoms, allowed) for a in alternatives)
+    for term in split_top(cond, '&&'):
+        if term in atoms:
+            return True
+        if term != cond and (len(split_top(term, '||')) > 1 or len(split_top(term, '&&')) > 1) \
+                and implies(term, atoms, allowed):
+            return True
+    return False
+
+
 def requires_success(job, need):
     """True when the job runs only if the job it needs succeeded."""
     cond = condition(job)
     if not STATUS.search(cond):
         return True
-    terms = split_top(cond, '&&')
-    return 'success()' in terms or f"needs.{need}.result == 'success'" in terms
+    return implies(cond, ('success()', f"needs.{need}.result == 'success'"))
 
 
 def gated_by_run(job):
-    """True when the job's if requires the workflow run that started it to have succeeded."""
+    """True when the job's if requires the workflow run that started it to have succeeded, or that
+    it was not started by a workflow run."""
     cond = condition(job)
-    for term in split_top(cond, '&&'):
-        if term == CONCLUSION:
-            return True
-        either = split_top(term, '||')
-        if len(either) == 2 and either[0] == "github.event_name != 'workflow_run'" \
-                and CONCLUSION in split_top(either[1], '&&'):
-            return True
-    return False
+    return bool(cond) and implies(cond, (CONCLUSION,), ("github.event_name != 'workflow_run'",))
 
 
 # --- Workflows ------------------------------------------------------------------------------
@@ -437,14 +447,38 @@ def needs_of(job):
     return as_list(needs)
 
 
-def deploys(job):
+def permissions_grant_pages(value):
+    """True when a permissions value gives the token pages: write. None means not set."""
+    if isinstance(value, str):
+        return value == 'write-all'
+    return isinstance(value, dict) and value.get('pages') == 'write'
+
+
+def deploys(job, workflow=None, called=None):
+    """True when the job may publish to GitHub Pages: an actions/deploy-pages step, an environment
+    named github-pages (in any case, or given by an expression), a token with pages: write, a local
+    reusable workflow that deploys (called), or another repository's reusable workflow whose
+    token is not kept from pages: write."""
     if not isinstance(job, dict):
         return False
     env = job.get('environment')
-    name = env.get('name') if isinstance(env, dict) else env
+    name = str(env.get('name') if isinstance(env, dict) else env or '')
+    if name.lower() == 'github-pages' or '${{' in name:
+        return True
     steps = job.get('steps') if isinstance(job.get('steps'), list) else []
-    return name == 'github-pages' or any(
-        isinstance(s, dict) and str(s.get('uses', '')).startswith('actions/deploy-pages@') for s in steps)
+    if any(isinstance(s, dict) and str(s.get('uses', '')).startswith('actions/deploy-pages@') for s in steps):
+        return True
+    own = job.get('permissions')
+    top = (workflow or {}).get('permissions')
+    if permissions_grant_pages(own) or (own is None and permissions_grant_pages(top)):
+        return True
+    uses = str(job.get('uses', ''))
+    if uses.startswith('./'):
+        return bool(called and called(uses.split('@')[0]))
+    if uses and uses.split('@')[0] != WORKFLOW:
+        return own is None and top is None or permissions_grant_pages(own) or (
+            own is None and permissions_grant_pages(top))
+    return False
 
 
 def waits(jobs, name, done, seen=()):
@@ -501,14 +535,39 @@ def check(folder, shared_git=None):
                                     f'Remove {key}')
     if not callers:
         return problems + [f'no workflow in {folder} calls {WORKFLOW}@<commit> (LC-27)']
+    for file, names in callers.items():
+        jobs = workflows[file].get('jobs') or {}
+        todo, seen = [n for name in names for n in needs_of(jobs[name])], set()
+        while todo:
+            need = todo.pop()
+            if need in seen:
+                continue
+            seen.add(need)
+            if need not in jobs:
+                problems.append(f'{file}: the licence check needs {need}, which is not a job')
+                continue
+            if 'if' in jobs[need]:
+                problems.append(f'{file}: job {need} has an if, and the licence check needs it, so the check may be '
+                                f'skipped. Remove the if from {need}')
+            todo.extend(needs_of(jobs[need]))
+
+    def called(path, seen=()):
+        """True when the local reusable workflow at path has a job that deploys."""
+        name = path.rsplit('/', 1)[-1]
+        if not path.startswith('./.github/workflows/') or name not in workflows or name in seen:
+            return path.startswith('./.github/workflows/') and name not in workflows and name not in seen
+        data = workflows[name]
+        return any(deploys(j, data, lambda p: called(p, seen + (name,))) for j in (data.get('jobs') or {}).values())
     for file in callers:
         for problem in trigger_problems(triggers(workflows[file])):
             problems.append(f'{file}: calls the licence check, but {problem}')
     for file, data in workflows.items():
         jobs = data.get('jobs') or {}
         on = triggers(data)
+        if set(on) == {'workflow_call'}:
+            continue  # judged where it is called
         for name, job in jobs.items():
-            if not deploys(job):
+            if not deploys(job, data, called):
                 continue
             if file in callers:
                 if not waits(jobs, name, set(callers[file])):

@@ -213,6 +213,12 @@ class CheckSiteTest(unittest.TestCase):
                     licence=licence))
                 self.assertFails(self.course.run(inventory), f'part zlib 1.2, under {licence}', 'needs its source')
 
+    def test_permissive_part_with_empty_source(self):
+        inventory = self.edited(lambda i: i['files']['tools/tools.tar.gz']['parts'][1].update(source=[]))
+        self.assertEqual(self.course.run(inventory), [])
+        inventory['files']['tools/tools.tar.gz']['parts'][0]['source'] = []
+        self.assertFails(self.course.run(inventory), 'part grep 3.8, under GPL-3+ (copyleft): needs its source')
+
     def test_part_with_unknown_licence_passes_with_source(self):
         inventory = self.edited(lambda i: i['files']['tools/tools.tar.gz']['parts'][1].update(
             licence='not machine-readable: see the copyright file', source=['release:grep-3.8.tar']))
@@ -331,11 +337,13 @@ class CheckSiteTest(unittest.TestCase):
         self.course.write('art/a.wasm', b'\0asm')
         self.course.write('art/b.dat', b'\xff\xfe\0')
         self.course.write('art/c.min.js', 'a();\n')
-        self.course.write('art/d.png', b'\x89PNG\0')
+        self.course.write('art/d.png', b'\x89PNG\r\n\x1a\n\0\0')
+        self.course.write('art/f.png', b'\x7fELF\2\1\1\0')
         self.course.write('art/e.svg', '<svg/>')
         inventory = self.edited(lambda i: i['files'].update({'art/': {'licence': 'MIT', 'origin': 'course'}}))
         self.assertFails(self.course.run(inventory), 'art/a.wasm: an archive or a program, under the pattern art/',
-                         'art/b.dat: not text, under the pattern art/', 'art/c.min.js: minified code')
+                         'art/b.dat: not text, under the pattern art/', 'art/c.min.js: minified code',
+                         'art/f.png: not text, under the pattern art/')
         joined = '\n'.join(self.course.run(inventory))
         self.assertNotIn('art/d.png', joined)
         self.assertNotIn('art/e.svg', joined)
@@ -413,7 +421,13 @@ class CheckSiteTest(unittest.TestCase):
 
     def test_exemption_cannot_cover_most_pages(self):
         inventory = self.edited(lambda i: i.update(exempt_pages={'**/*.html': 'Every page here is only a redirect'}))
-        self.assertFails(self.course.run(inventory), 'exempt_pages **/*.html: exempts 2 of 2 pages')
+        self.assertFails(self.course.run(inventory), 'exempt_pages: exempt 2 of 2 pages')
+        reason = 'This page is only a redirect to a lesson'
+        inventory = self.edited(lambda i: i.update(exempt_pages={'index.html': reason,
+                                                                 'lessons/one/index.html': reason}))
+        self.assertFails(self.course.run(inventory), 'exempt_pages: exempt 2 of 2 pages')
+        inventory['exempt_pages'].pop('index.html')
+        self.assertEqual(self.course.run(inventory), [])
 
     def test_notice_not_served(self):
         inventory = self.edited(lambda i: i['notices'].append('NOTICE.md'))

@@ -28,7 +28,8 @@ release, the independent licensing review.
 | [`check.py`](check.py) | The check. Python standard library only |
 | [`callers.py`](callers.py) | The LC-27 part: how the course's workflows call the check |
 | [`../../.github/workflows/course-licence-check.yml`](../../.github/workflows/course-licence-check.yml) | The reusable workflow a course calls |
-| `test_check.py`, `test_callers.py` | Unit tests: a passing course and each way it fails |
+| [`courses.py`](courses.py), [`courses.json`](courses.json) | LC-27 from shared: every course calls the check, or is pending with an open issue |
+| `test_check.py`, `test_callers.py`, `test_courses.py` | Unit tests: a passing course and each way it fails |
 
 ## The inventory: `served-files.json`
 
@@ -83,7 +84,7 @@ An entry has:
 | `inputs` | For `generated`: the course files it is made from. Each must exist |
 | `upstream` | For `upstream`: `url` (https, where its source is), and `name`, `version`, `revision` as known |
 | `sha256` | The reviewed bytes. Required for `source`, for a copyleft file and for a bundle of others' work; then the entry must name one file |
-| `parts` | For a bundle or program made of several works: each with `name`, `licence` (as its upstream states it) and `source`. A part may go without `source` only when its licence is an SPDX expression of `PERMISSIVE` ids; free text such as Debian's "not machine-readable: see the copyright file", `NOASSERTION` and any id the check does not know need a source |
+| `parts` | For a bundle or program made of several works: each with `name`, `licence` (as its upstream states it) and `source`. A part may go without `source` (or with an empty list) only when its licence is an SPDX expression of `PERMISSIVE` ids; free text such as Debian's "not machine-readable: see the copyright file", `NOASSERTION` and any id the check does not know need a source |
 | `source` | Where the source is: `release:<asset or group>` in the source release inventory, `site:<path>` for a file the site serves (it needs its own entry with `sha256`, usually `origin: source`), or `self` for a served text file that people wrote and edit as it is. `self` is refused for a pattern, a generated file, minified code (`.min.` in the name, or a line over 2000 characters) and anything that is not text; the course's reviewer confirms the rest |
 | `notice` | For a bundle of others' work: the served text file in the same folder with its licences and the reporting route |
 | `note` | Free text for the reviewer |
@@ -94,7 +95,7 @@ and the others in `BUNDLE_SUFFIXES`), or any entry with `parts`.
 **Patterns** are for many files of one kind. A pattern that takes any file at
 the top of the site (`**`, `*`, `*.*`) fails. A pattern of origin `course` or
 `upstream` may cover text files and pictures (`.png`, `.jpg`, `.gif`, `.webp`,
-`.avif`, `.ico`) only: a bundle, other binary data or minified code under it
+`.avif`, `.ico`, whose first bytes must match the suffix) only: a bundle, other binary data or minified code under it
 fails and needs an entry of its own. A pattern of origin `generated`, whose
 inputs the build makes it from, may cover them, so the course's own archives,
 such as Network Lab's compiled networks, may share one and need no notice of
@@ -115,12 +116,15 @@ route: it links
 `https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern`
 itself, or links a notice whose text has that address. A link from the root
 (`/network-lab/LICENSE.txt`) counts when it starts with the site's path, which
-the workflow passes as `--base-path /<repository>/`. Pages of a manual set
+the workflow passes as `--base-path`: `/<repository>/`, or `/` for an
+`<owner>.github.io` repository. A course on a custom domain gives the
+workflow `base-path: /`. Pages of a manual set
 are left to the manual-set tool, which checks each page's own notice (LC-5);
 they are reached through the course's own pages that link them.
 **`exempt_pages`** maps a pattern to the reason a page needs neither, such as
 a bare redirect; the reason has at least six words, a pattern that matches
-nothing fails, and so does one that exempts more than half the pages.
+nothing fails, and so do exemptions that together cover more than half the
+pages.
 
 **`manual_sets`** maps a folder of the site to the course path of the set's
 `checksums.json`. Only a set the manual-set tool built counts: its folder in
@@ -169,19 +173,63 @@ own; a pattern does not cover it there.
 
 3. Make the deploy wait. In the same workflow, add the job to the `needs` of the
    deploy job or of a job it needs. A job on that path whose `if` uses a status
-   function (`always()`, `!cancelled()`, `failure()`, `success()`) must have,
-   among the terms joined by `&&` at its top level, `success()` or
-   `needs.<job>.result == 'success'` for the job it needs; `success() || …`
-   does not count. A deploy in another workflow that starts on `workflow_run`
-   must reach, through such a chain, a job whose `if` requires
-   `github.event.workflow_run.conclusion == 'success'` at its top level, or as
-   `github.event_name != 'workflow_run' || (… && github.event.workflow_run.conclusion == 'success' …)`.
-   A deploy that also runs on a schedule or by hand must check the result itself;
-   `callers.py` prints a note for it, and the course's reviewer answers LC-27 for
-   those runs.
+   function (`always()`, `!cancelled()`, `failure()`, `success()`) must require
+   `success()` or `needs.<job>.result == 'success'` for the job it needs, in
+   every alternative of the condition. GitHub's `&&` binds tighter than `||`,
+   so `x || always() && needs.licence.result == 'success'` does not wait, and
+   `success() || …` does not count. A deploy in another workflow that starts
+   on `workflow_run` must reach, through such a chain, a job whose `if`
+   requires `github.event.workflow_run.conclusion == 'success'` in every
+   alternative but `github.event_name != 'workflow_run'`. A deploy that also
+   runs on a schedule or by hand must check the result itself; `callers.py`
+   prints a note for it, and the course's reviewer answers LC-27 for those
+   runs.
+
+   A job deploys when it uses `actions/deploy-pages`, has an environment named
+   `github-pages` in any case or given by an expression, has a token with
+   `pages: write`, calls a local reusable workflow that deploys, or calls
+   another repository's reusable workflow without permissions that keep it from
+   `pages: write`. Jobs the licence job needs, directly or not, may have no
+   `if`, so the check runs on every pull request and push.
 
 4. Answer LC-27 in `CONFORMANCE.json` when the course moves its shared pin to a
    revision that has it.
+
+5. In a shared pull request, change the course to `adopted` in
+   [`courses.json`](courses.json), and close its adoption issue.
+
+## Checked from shared: `courses.py`
+
+The course's own run of the check cannot catch a course that never calls it.
+[`courses.py`](courses.py) does, from shared. The workflow
+[`licence-check-courses.yml`](../../.github/workflows/licence-check-courses.yml)
+runs it on every pull request and push to shared's `main` and once a day, with
+a read-only token (`contents: read`). It reads each course's workflows on its
+default branch through GitHub's REST API and runs `callers.py` on them, with
+shared's history, so a pin must be on shared's `main`.
+
+[`courses.json`](courses.json) is the registry. Each course is `adopted` or
+`pending`; a pending course names an open issue in its own repository that
+says what it needs to adopt the check. `not_courses` lists the organisation's
+other repositories that serve Pages, each with the reason it is not a course.
+
+The run fails, one line per course, when:
+
+- an adopted course's workflows do not call the check as LC-27 asks;
+- a pending course's issue is closed, missing or a pull request, or its
+  `CONFORMANCE.json` answers LC-27 `meets` while its workflows fail it;
+- a public repository of the organisation with GitHub Pages or a
+  `CONFORMANCE.json`, or a course linked from the organisation's home page
+  (`snowch-labs.github.io`), is in neither list;
+- the registry is malformed, or any API call fails: the run fails rather than
+  passes on an answer it cannot read.
+
+A pending course whose workflows now pass gets a note to mark it adopted. A
+failing daily run opens one issue in shared titled "Licence check: a course
+does not meet LC-27", updates it on later failures and closes it when the run
+passes. That job alone has `issues: write`, because a daily run belongs to no
+pull request and its failure would otherwise go unseen. The token cannot see
+private repositories; none serves Pages today.
 
 ## What it does not do
 
@@ -189,7 +237,6 @@ own; a pattern does not cover it there.
   [course source release](../source-release/README.md#course-source-releases)
   workflow publishes exactly the pinned files and downloads them once without
   credentials. This check reads the pins.
-- It does not check that a course which never calls it does: shared issue #152.
 - It reads workflows with a small reader of the YAML that workflows use, not a
   full YAML parser. It fails on what it does not read exactly as GitHub does
   (anchors, aliases, tags, quoted or repeated keys, merge keys, several
@@ -197,8 +244,7 @@ own; a pattern does not cover it there.
   the line. Write such a workflow plainly.
 - It cannot prove its own pin. GitHub runs whatever commit the course pins,
   and a commit from a fork of shared would run that fork's code, which could
-  skip the check. The course's reviewer confirms the pin is on shared's `main`
-  (LC-27) until shared checks it from outside (issue #152).
+  skip the check. `courses.py` checks each course's pin from shared.
 - It trusts the `build` command's output as the site. A build that served
   other files on Pages than in CI would get past it; the deploy should publish
   the same build, or the same artifact, that the check read, and the course's
