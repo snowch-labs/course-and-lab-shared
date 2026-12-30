@@ -176,7 +176,16 @@ class CallersTest(unittest.TestCase):
                      "github.event_name == 'push' || always() && needs.licence.result == 'success'",
                      "always() && needs.licence.result == 'success' || github.event_name == 'push'",
                      # Function names ignore case, and may have spaces before or in the brackets.
-                     "Always()", "ALWAYS() && true", "Success() || true", "'!Cancelled()'", "always ( )"):
+                     "Always()", "ALWAYS() && true", "Success() || true", "'!Cancelled()'", "always ( )",
+                     # GitHub reads an if with ${{ }} around only part of it as a string: always true.
+                     "${{ always() }} && needs.licence.result == 'success'",
+                     "needs.licence.result == 'success' && ${{ always() }}",
+                     "${{ success() }} && needs.licence.result == 'success'",
+                     "${{ needs.licence.result == 'success' }} && ${{ success() }}",
+                     "${{ needs.licence.result == 'success' }} || false",
+                     "!${{ cancelled() }} && needs.licence.result == 'success'",
+                     "(${{ needs.licence.result == 'success' }})",
+                     "'${{ needs.licence.result == 'success' }}'"):
             with self.subTest(cond=cond):
                 self.assertProblem({'pages.yml': CALLER.replace(tested, cond)},
                                    'job deploy deploys, but does not wait for the licence check')
@@ -190,7 +199,9 @@ class CallersTest(unittest.TestCase):
                      "always() && (needs.licence.result == 'success' && needs.build.result == 'success')",
                      "always() && needs.licence.result == 'success' || "
                      "success() && github.event_name == 'push'",
-                     "Always() && NEEDS.Licence.Result == 'SUCCESS'"):
+                     "Always() && NEEDS.Licence.Result == 'SUCCESS'",
+                     "${{ always() && needs.licence.result == 'success' }}",
+                     "${{needs.licence.result == 'success'}}"):
             with self.subTest(cond=cond):
                 self.assertEqual(self.run_check({'pages.yml': CALLER.replace(tested, cond)})[0], [])
 

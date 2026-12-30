@@ -177,7 +177,10 @@ own; a pattern does not cover it there.
    `success()` or `needs.<job>.result == 'success'` for the job it needs, in
    every alternative of the condition. GitHub's `&&` binds tighter than `||`,
    so `x || always() && needs.licence.result == 'success'` does not wait, and
-   `success() || …` does not count. A deploy in another workflow that starts
+   `success() || …` does not count. An `if` with `${{ }}` around only part of
+   it, such as `${{ always() }} && needs.licence.result == 'success'`, is read
+   by GitHub as a string, which is always true, so it does not wait either:
+   wrap the whole condition or none of it. A deploy in another workflow that starts
    on `workflow_run` must reach, through such a chain, a job whose `if`
    requires `github.event.workflow_run.conclusion == 'success'` in every
    alternative but `github.event_name != 'workflow_run'`. A deploy that also
