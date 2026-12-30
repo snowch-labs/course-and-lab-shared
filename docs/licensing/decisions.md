@@ -753,14 +753,16 @@ values, as for [releases by the release pipeline](#releases-by-the-release-pipel
 Unlike those releases, the course's inventory pins every file by size
 and SHA-256, so review sees each digest before the merge.
 
-**Checking the public download.** The run that publishes downloads every
-file without signing in and checks its size and SHA-256. Each later
+**Checking the public download.** Before anything deploys, one run
+downloads every file without signing in and checks its size and SHA-256.
+Until a run has done so, every run on `main` tries again. Each later
 deploy checks the release's file listing and digests through the GitHub
 API, and the course's weekly workflow downloads every file without
 signing in. A full download on every deploy is not required. This
 differs from runtime releases, whose source is checked anonymously
 before any Pages deploy.
 
+## Retiring superseded versions
 
 On 2026-12-20 the owner decided to host the current versions only. The
 project cannot host every version it builds. A runtime under the
