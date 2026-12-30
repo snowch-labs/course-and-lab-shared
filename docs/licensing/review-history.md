@@ -3527,6 +3527,50 @@ No runtime file, source file, notice or licence changes.
 - **Pending:** the owner's review and merge of #149.
 - **Next review:** when the tool fetches from any other place, when a lock stops pinning a file by SHA-256, or on any licence finding about a manual set's sources.
 
+## 2026-12-30 · Course source releases published by shared's workflow
+
+PR #148 adds [course-source-release.yml](../../.github/workflows/course-source-release.yml)
+and [course.py](../../platform/source-release/course.py). A course calls the workflow,
+and a merge to the course's `main` publishes the source of the binaries it serves as a
+release of its own repository. Network Lab is the first course to use it
+(network-lab#122, issue network-lab#117).
+
+- **Reviewer and role:** automated engineering and licensing reviews in separate
+  contexts, with no part in the work. They are not legal opinions. Independent human
+  sign-off is not recorded.
+- **Scope:** the reusable workflow, `course.py`, the reused parts of `publish.py` and
+  `platform/release/pipeline.py`, the README, and the new
+  [Course source releases](decisions.md#course-source-releases) decisions.
+- **Decisions:** the owner made three decisions on 2026-12-30: a course source release
+  is never deleted or replaced; merging is the only approval; and the full anonymous
+  download happens once at publication and then weekly, with the API listing and
+  digests checked before each later deploy. The "Release source" section now extends
+  never-delete to course repositories.
+- **How it checks:** the publish job runs only shared's code and needs `main` and a
+  non-PR event. It checks every pinned file by name, size and SHA-256 before upload,
+  checks the draft through the paginated assets endpoint, publishes it not latest, and
+  downloads every file without signing in. A commit status records that download, and
+  until one succeeds every run on `main` downloads again. A published release that
+  differs from the inventory, or a tag without a release, fails.
+- **Results:** four reviews. The first (at `4c7a022`) found nothing blocking and asked
+  for three fixes: a re-run could skip the anonymous download, the README overstated
+  that the v64 correction was unaffected, and Network Lab had no check that its pin is
+  on shared's main. All three are fixed. The second (at `18440fa`) found the
+  "Retiring superseded versions" heading lost, fixed at `44b877c`; no CI check caught
+  it (issue #150). The third (at `44b877c`) found the heading restored, the retirement
+  section identical to `main`'s, and nothing blocking. A fourth check covered this
+  entry. Tests: 29 in `platform/source-release`, the release pipeline tests,
+  and the conformance check.
+- **Effect on the v64 correction:** its fingerprint now covers the two new files.
+  `decision.json` holds `null` with status hold, so no recorded approval changes. A
+  future v64 sign-off would also cover these files.
+- **Skips and risks:** no real publish has run yet; the first will be network-lab#122's
+  merge. The status can be set by anyone with write access to the course repository.
+  Where `main` is unprotected, as on Network Lab today, they can already push to it. A Debian security update can drop a pinned
+  source version before a publish (network-lab#126 proposes keeping our own copies).
+- **Responsible party and next review:** the owner. Review again after the first real
+  publish, and whenever the workflow or a course's inventory changes.
+
 ## 2026-12-30 · A shared licence check that every course runs in CI
 
 - **What:** the owner approved, on 2026-12-30, one licence check that every course
