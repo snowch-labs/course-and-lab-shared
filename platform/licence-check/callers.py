@@ -363,7 +363,20 @@ def condition(job):
         return ''
     if isinstance(value, bool):
         return 'true' if value else 'false'
-    return normal(str(value))
+    value = str(value).strip()
+    if '${{' in value and not whole_expression(value):
+        # GitHub reads an if with ${{ }} around only part of it as a string, which is never
+        # empty and so always true: the job runs whatever the licence check's result.
+        return 'always()'
+    return normal(value)
+
+
+def whole_expression(value):
+    """True when value is one ${{ }} that holds all of it, and so is read as an expression."""
+    if not (value.startswith('${{') and value.endswith('}}')):
+        return False
+    inner = value[3:-2]
+    return '${{' not in inner and '}}' not in inner
 
 
 def implies(cond, atoms, allowed=()):
