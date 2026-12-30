@@ -101,3 +101,90 @@ never grants authority to upload or replace an asset.
 PR tests simulate release writes and redirect handling. Only an authorised
 live release can establish actual token permissions, tag creation, public
 visibility and anonymous access.
+
+## Course source releases
+
+A course publishes the source of the binaries it serves as a GitHub
+release of its own repository, with
+[course-source-release.yml](../../.github/workflows/course-source-release.yml)
+and [course.py](course.py). It is separate from the historical
+correction above and changes nothing about it. As in the
+[release pipeline](../release/README.md), merging the reviewed pull request
+to `main` is the only human step. There are no environment approvals or
+workflow inputs to fill in by hand.
+
+The course's inventory pins every file by name, size and SHA-256, so
+review sees each digest before the merge. It has:
+
+```json
+{"release": {"repository": "snowch-labs/<course>", "tag": "source-YYYY-MM-DD",
+             "title": "...", "target": "<full commit on the course's main>"},
+ "assets": {"<file name>": {"size": 123, "sha256": "<64 hex>"}}}
+```
+
+Other fields are the course's own. An asset may give `name` when its
+file name differs from its key.
+
+### How a course adopts it
+
+Add a job to the course workflow that runs on its pull requests and on
+pushes to `main`, and make the deploy wait for it. Pin the workflow by
+full commit:
+
+```yaml
+  source-release:
+    permissions:
+      contents: write   # only the publish job inside asks for it, and it runs only on main
+    uses: snowch-labs/course-and-lab-shared/.github/workflows/course-source-release.yml@<full commit>
+    with:
+      inventory: sources.json
+      notes: source-release-notes.md
+      fetch: python3 -B source_release.py fetch "$SOURCE_DIR"
+```
+
+`fetch` is Bash, run in the course checkout with its full history. It
+must put every pinned file in `$SOURCE_DIR`. Other files there are
+ignored.
+
+### What each run does
+
+On a pull request only plan runs. It passes with "It will be published
+when this merges" when the tag has no release and no tag, and fails as
+below otherwise. After the merge, each push to `main` runs:
+
+1. **plan** (`contents: read`) reads the release for the tag.
+   - Published, and its files (from the paginated assets endpoint) are
+     exactly the inventory's names, sizes and digests, and the tag names
+     `target`: nothing to do. The run passes and changes nothing.
+   - Published with other files, or a tag from another commit: the run
+     fails. A published release is never changed. Publish under a new
+     tag in a new pull request.
+   - A tag with no published release: the run fails. Find out where it
+     came from. Do not reuse the tag.
+   - Otherwise it checks that `target` is the commit being run or an
+     ancestor of it, and goes on.
+2. **fetch** (`contents: read`) runs the course's command, then copies
+   only the pinned files and requires each one's size and SHA-256 to be
+   the inventory's. Any difference fails the run before anything is
+   written. The files go to the next job as an artifact kept for one day.
+3. **publish** (`contents: write`) runs no course code. Publish jobs of
+   one course run one at a time, so a waiting run finds the release
+   published and only checks it. It checks the release again as plan
+   does, checks the files again, and deletes any draft left with the tag.
+   It never deletes a published release. It creates a draft, not marked
+   latest, and uploads every file. It reads the draft's files back through
+   the paginated assets endpoint and requires them to match exactly.
+   It checks no one else published or tagged meanwhile. Then it publishes
+   the draft, still not latest, in one change. Last, it checks the
+   release, the tag and the files again, and downloads every file without
+   credentials, comparing size and SHA-256.
+
+After publication nothing is deleted. A definite failure (wrong tag,
+wrong files, wrong public bytes) fails the run with an error that says
+what to do: keep the release, tell the course owner, and publish again
+under a new tag if a file is wrong. No answer from GitHub, or downloads
+that keep failing, fail the run and ask for a re-run, which checks the
+published release again and changes nothing.
+
+`test_course.py` covers each of these paths against a fake GitHub. Only
+a real run can show the token's permissions and public access.
