@@ -3615,7 +3615,7 @@ release of its own repository. Network Lab is the first course to use it
   review. A pending course does not yet run the check; its adoption issue tracks
   that. Private repositories are not seen by the check from shared.
 - **Revision:** the commit that merges PR #151. Independent reviews read the branch
-  at `de514d5` and `bae4760`; their findings were fixed on the same branch before
+  at `de514d5`, `bae4760` and `d00ddc4`; their findings were fixed on the same branch before
   merge, and the PR lists the ones left as follow-ups.
 - **Checked:**
   - Unit tests: a passing course and each failure, the registry, pending and adopted
@@ -3635,8 +3635,10 @@ release of its own repository. Network Lab is the first course to use it
   schedule or by hand from `main`. Network Lab's and RISC-V's builds and xv6's
   toolchains were not run again after the review's fixes. Humanizer was not
   available; the text was checked by hand.
-- **Pending:** adoption pull requests in Network Lab and C Foundry, then RISC-V,
-  xv6, GPU Python and Load Balancing Lab, each marked adopted in `courses.json`.
+- **Pending:** the owner's `until` date for each pending course in `courses.json`,
+  after which it fails while it still does not call the check. Adoption pull
+  requests in Network Lab and C Foundry, then RISC-V, xv6, GPU Python and Load
+  Balancing Lab, each marked adopted in `courses.json`. Follow-ups #153 to #155.
 - **Next review:** when the first course calls the workflow (its first run is
   checked against this entry), at the first daily run on `main`, or when a course
   needs a licence added to `PERMISSIVE` or `COPYLEFT`.
