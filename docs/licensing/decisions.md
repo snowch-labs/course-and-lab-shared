@@ -690,7 +690,8 @@ On 2026-12-20 the owner decided that never deleting source covers every
 published release, in this repository and in each runtime repository,
 not only runtime releases. So this repository and each runtime
 repository stay public and are never made private, deleted or
-transferred.
+transferred. On 2026-12-30 the owner extended both to each course
+repository that holds a [course source release](#course-source-releases).
 
 On 2026-12-20 the owner added one exception. A published release's
 source file may be removed only on the owner's recorded decision in an
@@ -725,7 +726,41 @@ rely on. It does not show that anyone reviewed those bytes, or that they
 are complete or meet the licences. A manifest may pin digests under
 `expect`. None of rc.7 to rc.12 did.
 
-## Retiring superseded versions
+## Course source releases
+
+On 2026-12-30 the owner made these decisions for a course's source
+release: the source of the binaries a course serves itself, published as
+a release of the course's own repository by
+[course-source-release.yml](../../.github/workflows/course-source-release.yml).
+See [Course source releases](../../platform/source-release/README.md#course-source-releases).
+They do not change the rules for runtime releases. A course that pins a
+runtime still checks that runtime's source as the
+[contract](../design/runtime-release-contract.md#what-the-course-checks)
+says.
+
+**Never deleted.** A published course source release is never deleted,
+and its files are never replaced. Its source stays available for as long
+as any binary built from it is served. After that, the rule under
+[Retiring superseded versions](#retiring-superseded-versions) applies:
+the source stays on its release, and so does any source that a binary
+still served depends on. The only exception is the one under
+[Release source](#release-source).
+
+**Merge is the approval.** Merging a reviewed pull request to the
+course's `main` is the only approval. The workflow publishes after the
+merge, with no environment approvals, workflow inputs or hand-copied
+values, as for [releases by the release pipeline](#releases-by-the-release-pipeline).
+Unlike those releases, the course's inventory pins every file by size
+and SHA-256, so review sees each digest before the merge.
+
+**Checking the public download.** The run that publishes downloads every
+file without signing in and checks its size and SHA-256. Each later
+deploy checks the release's file listing and digests through the GitHub
+API, and the course's weekly workflow downloads every file without
+signing in. A full download on every deploy is not required. This
+differs from runtime releases, whose source is checked anonymously
+before any Pages deploy.
+
 
 On 2026-12-20 the owner decided to host the current versions only. The
 project cannot host every version it builds. A runtime under the
