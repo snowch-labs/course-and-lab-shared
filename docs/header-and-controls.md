@@ -497,6 +497,7 @@ Each reference entry has:
 | Command that opens the manual or built-in help in the lab terminal | Command or link, or both | A button that sends it to the terminal, or copyable text |
 | Link to the official documentation | Command or link, or both | "Official documentation", opening in a new tab |
 | Version the lesson was checked against | Yes | "Checked against" and the version |
+| Note: what the lesson uses it for, in the course's own words | No | A line below the version |
 | Lab implementation marker | Only for a tool the lab built itself | "Lab implementation." and the options not implemented |
 
 Typical commands are a manual page or a built-in help option:
@@ -536,7 +537,10 @@ first reader of its own; the owner approved moving it into the shell on 2026-12-
 The code is `manual-reader.mjs` (see the [shell README](../platform/shell/README.md#a-manual-set)).
 
 - **An entry opens its page.** An entry or a call that names a shipped page gets a
-  button, such as "Read ip(8) here", which shows the page in the panel. Its link to
+  button, such as "Read ip(8) here", which shows the page in the panel. When the
+  entry names a part of the page, the button names it as the page's index has it,
+  an option in code and a section as it is, such as "Read sysctl(8) at `-w, --write`",
+  and opens the page there; the part is in the button's accessible name. Its link to
   the official documentation stays. An entry without a shipped page, such as one
   for a vendor's manual, works as before, and a course without a manual set sees
   no change.

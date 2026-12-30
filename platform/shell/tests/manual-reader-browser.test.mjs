@@ -49,9 +49,10 @@ const q = new URLSearchParams(location.search), root = new URL('./', import.meta
 globalThis.copy = mountCourseCopy({appId: 'reader', root, pauseMs: 10});
 const references = {
   one: [{tool: 'ip', version: 'iproute2 6.1.0-3', command: 'man ip', docs: 'https://manpages.debian.org/bookworm/iproute2/ip.8.en.html', page: 'ip.8'},
-        {tool: 'ping', version: 'iputils 20221126', command: 'man ping', docs: 'https://manpages.debian.org/bookworm/iputils-ping/ping.8.en.html', page: 'ping.8', anchor: 'c'}],
+        {tool: 'ping', version: 'iputils 20221126', command: 'man ping', docs: 'https://manpages.debian.org/bookworm/iputils-ping/ping.8.en.html', page: 'ping.8', anchor: 'c',
+         note: 'ping -c says how many requests it sends.'}],
   two: [{tool: 'nvidia-smi', version: '550', docs: 'https://docs.nvidia.com/deploy/nvidia-smi/index.html'},
-        {tool: 'The demo guide', version: '1', docs: 'https://example.org/guide', page: 'demo-guide'},
+        {tool: 'The demo guide', version: '1', docs: 'https://example.org/guide', page: 'demo-guide', anchor: 'tasks'},
         {tool: 'count.c', version: '1', docs: 'https://example.org/count.c', page: 'src-count.c'}],
   three: [],
   four: [{tool: 'Figures', version: '1', docs: 'https://example.org/figures', page: 'figures'}],
@@ -147,7 +148,13 @@ test('an entry with a shipped page opens it whole, with its notice, its sections
   assert.equal(await focused(page), 'close', 'the focus is on Close');
   assert.ok(await panel.evaluate(node => node.classList.contains('has-reader')));
   assert.deepEqual(await panel.locator('.manuals-list > li h3').allTextContents(), ['ip', 'ping']);
-  assert.deepEqual(await panel.locator('[data-read-page]').allTextContents(), ['Read ip(8) here', 'Read ping(8) here']);
+  // A button names the part of its page that it opens at: an option in code; without a part, "here".
+  assert.deepEqual(await panel.locator('[data-read-page]').allTextContents(), ['Read ip(8) here', 'Read ping(8) at -c count']);
+  assert.equal(await panel.locator('[data-read-page="ping.8"] code').textContent(), '-c count');
+  assert.equal(await page.getByRole('button', {name: 'Read ping(8) at -c count', exact: true}).count(), 1, 'the accessible name has the part');
+  // An entry's note, in the course's words, below the version.
+  assert.equal(await panel.locator('li[data-tool="ping"] .manuals-note').textContent(), 'ping -c says how many requests it sends.');
+  assert.equal(await panel.locator('li[data-tool="ip"] .manuals-note').count(), 0);
   assert.equal(await panel.locator('li[data-tool="ping"] a[target="_blank"]').getAttribute('href'), 'https://manpages.debian.org/bookworm/iputils-ping/ping.8.en.html', 'the official link stays');
 
   // ping(8), at its option -c.
@@ -230,6 +237,9 @@ test('an entry with a shipped page opens it whole, with its notice, its sections
   await control.click();
   assert.deepEqual(await panel.locator('.manuals-list > li h3').allTextContents(), ['nvidia-smi', 'The demo guide', 'count.c']);
   assert.equal(await panel.locator('li[data-tool="nvidia-smi"] [data-read-page]').count(), 0);
+  // A section is named as it is, not in code.
+  assert.equal(await panel.locator('[data-read-page="demo-guide"]').textContent(), 'Read The demo course guide, chapter 1 at Tasks');
+  assert.equal(await panel.locator('[data-read-page="demo-guide"] code').count(), 0);
   assert.equal(await panel.locator('li[data-tool="nvidia-smi"] a').getAttribute('href'), 'https://docs.nvidia.com/deploy/nvidia-smi/index.html');
   await panel.locator('[data-read-page="demo-guide"]').click();
   await page.waitForFunction(() => /^The demo course guide/.test(document.querySelector('#manuals-dialog .manual-title')?.innerText ?? ''));
@@ -293,6 +303,7 @@ test('a course without a manual set is as before, and a set alone needs no refer
   await ready(page);
   await page.locator('#manuals-open').click();
   await panel.locator('.manuals-call summary').click();
+  assert.equal(await panel.locator('.manuals-call [data-read-page="ping.8"]').textContent(), 'Read ping(8) at -c count', 'a call names its part too');
   await panel.locator('.manuals-call [data-read-page="ping.8"]').click();
   await page.waitForFunction(() => document.querySelector('#manuals-dialog [data-manual-body] #c.is-target'));
   assert.ok(await panel.locator('.manuals-which').isHidden());

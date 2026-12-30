@@ -8,7 +8,7 @@ const real = {tool: 'lscpu', command: 'man lscpu', docs: 'https://man7.org/linux
 
 test('a complete entry is normalised and frozen', () => {
   const entry = referenceEntry(real);
-  assert.deepEqual({...entry}, {...real, lab: null, page: null, anchor: null});
+  assert.deepEqual({...entry}, {...real, lab: null, page: null, anchor: null, note: null});
   assert.ok(Object.isFrozen(entry));
 });
 
@@ -16,6 +16,12 @@ test('an entry needs a command or a documentation link, not necessarily both', (
   assert.throws(() => referenceEntry({tool: 'lscpu', version: '2.39'}), /needs a command or a documentation link/);
   assert.equal(referenceEntry({tool: 'lspci', command: 'lspci --help', version: '3.10'}).docs, null);
   assert.equal(referenceEntry({tool: 'lspci', docs: 'https://example.org/lspci', version: '3.10'}).command, null);
+});
+
+test('an entry can say in the course\'s words what the lesson uses it for', () => {
+  assert.equal(referenceEntry({...real, note: 'lscpu shows the CPUs of the guest.'}).note, 'lscpu shows the CPUs of the guest.');
+  assert.throws(() => referenceEntry({...real, note: '  '}), /note must be text/);
+  assert.throws(() => referenceEntry({...real, note: 3}), /note must be text/);
 });
 
 test('tool and version are required; unknown fields are rejected', () => {
