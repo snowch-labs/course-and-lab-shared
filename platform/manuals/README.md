@@ -75,12 +75,20 @@ One pin per line, four fields, `#` for comments:
 | Line | Fields | Checked |
 | --- | --- | --- |
 | `bin <package> <version> <sha256>` | A Debian binary package and the SHA-256 of its `.deb` | The download's SHA-256 |
-| `src <package> <version> <sha256>` | A Debian source package and the SHA-256 of its `.dsc` | The `.dsc`; apt checks the rest against the signed index, and a package kept in the cache (`partial_sources`) is checked against its `.dsc` on every build |
+| `src <package> <version> <sha256>` | A Debian source package and the SHA-256 of its `.dsc` | The `.dsc`; apt checks the rest against the signed index (or, when `fetch_pinned.py` fetched them, against the `.dsc`), and a package kept in the cache (`partial_sources`) is checked against its `.dsc` on every build |
 | `tool <package> <version> <sha256>` | A converter installed in the container: `ruby-asciidoctor` (required for AsciiDoc), `mandoc`, `python3-docutils`, `nodejs` and `libnode108`, Node's engine (both required for diagrams). `UPDATE_LOCK=1` pins each one the set uses; a build without a tool line uses the archive's current version and says so | Installed at exactly that version; the `.deb`'s SHA-256. Asciidoctor's own version must match |
 | `git <name> <commit> <url>` | A Git repository at a full 40-character commit | The fetched commit id |
 | `pip <build>/<package> <version> <sha256>` | One wheel of a Sphinx build's environment (`<build>` is its name in `sphinx_builds`; `_uv` is the uv that installs a pinned Python) | pip installs exactly these files, `--no-deps --require-hashes`; Sphinx's own version must match |
 | `file <name>/<path> <commit> <sha256>` | One file used from that repository | Its SHA-256 at that commit |
 | `npm <package> <version> <sha256>` | One npm package of a [diagram tool](#diagrams-and-citations): its tarball's SHA-256. They must be the tool's own pins, which `UPDATE_LOCK=1` writes | The download's SHA-256; unpacked without npm, so no install script runs. The unpacked package's version and the licence its `package.json` states must be the tool's |
+
+apt fetches `bin`, `src` and `tool` lines by version from Debian's index, which lists only the
+newest version of a package in each suite. When it no longer lists a pinned version,
+`stage.sh` runs `fetch_pinned.py`, which takes the same file from Debian's pool on
+deb.debian.org (`debian` and `debian-security`) or else from snapshot.debian.org, and keeps
+it only if it has the pinned SHA-256 (from snapshot, also the size it lists). A `.dsc`'s other
+files must have the SHA-256 the `.dsc` lists. When no place has those bytes, the build stops
+and names the pin. Nothing is fetched without a pin.
 
 `UPDATE_LOCK=1` rewrites `bin`, `src` and `tool` lines to the archive's current
 versions, `pip` lines from each Sphinx build's `packages` (with everything they

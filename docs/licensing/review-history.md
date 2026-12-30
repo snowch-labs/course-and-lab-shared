@@ -3487,6 +3487,46 @@ No runtime file, source file, notice or licence changes.
     - a missing source is an error, not a traceback.
 - **Pending:** the independent licence review's approval of the final head of PR #141.
 
+## 2026-12-30 · Manual sets: fetching a pinned package Debian no longer lists
+
+- **Who and what kind of review:** this was an automated engineering and licensing review. It was done by an independent, read-only review session, then followed up by the session that wrote the change. It is not a legal opinion and does not authorise distribution. The responsible party is the owner.
+- **What changed:** before #149, the manual-set tool (`platform/manuals/`) fetched every Debian file through apt alone. Now, when apt's index no longer lists a pinned version, `stage.sh` runs the new `fetch_pinned.py`. It takes the same file from Debian's pool on deb.debian.org (`debian` and `debian-security`), or else from snapshot.debian.org. The trigger was that bookworm-security dropped `bpftool 7.1.0+6.1.195-1` on 2026-12-30, so Network Lab's set could no longer be rebuilt (network-lab#125).
+- **Source access:** a new place to fetch from, but no new bytes.
+  - The only files kept are the ones that `packages.lock` already pins: the `.deb` by its SHA-256, and the `.dsc` by its SHA-256 together with the files the `.dsc` lists by theirs.
+  - Corresponding source therefore stays exactly what it was: the same `.dsc` and the same upstream and Debian tarballs. The licence texts, `debian/copyright` and the committed `source/` copies do not change.
+  - No page, notice or licence entry of any course changes.
+  - No evidence or decision in `due-diligence.md` or `decisions.md` describes how the tool fetches files, so none needed updating.
+- **How it checks:**
+  - Nothing is requested without a well-formed pin (package, version and a 64-hex SHA-256).
+  - A file from snapshot must also have the SHA-1 and size that snapshot lists, and still needs its SHA-256. SHA-1 is never enough on its own.
+  - The names in a `.dsc` cannot be paths.
+  - TLS uses the container's CA bundle and keeps verification on. Redirects are followed only to https.
+  - When no place has the pinned bytes, the build stops and names the pin.
+  - `stage.sh` still checks every `.deb` and `.dsc` with `sha256sum -c`. `dpkg-source -x` or `render.py verify-dsc` checks a source's files again.
+- **Results:**
+  - The unit tests mock the network. They cover:
+    - an index hit, where `fetch_pinned.py` does not run;
+    - the pool, including after a failure at one place;
+    - snapshot, for a `.deb` and for a source package;
+    - a wrong SHA-256, SHA-1 or size;
+    - an unsafe name in a `.dsc`;
+    - a listing that is not one;
+    - nothing found;
+    - no pin;
+    - a redirect to http.
+  - Network Lab's set rebuilt byte for byte with the fallback, both in CI (network-lab#125, run 52779461678, and this repository's `network-lab` job) and locally in Docker.
+  - Live checks against the pool by the independent review:
+    - bpftool 7.1.0+6.1.195-1 (i386) came from the `debian-security` pool with the pinned SHA-256. The amd64 file was refused.
+    - Source linux 6.1.195-1: its `.dsc`, orig and debian tarballs came from the pool, and each matched its pin or its `.dsc`.
+- **Skipped:** snapshot.debian.org was not tested live, because the proxy of the sandbox where the work was done blocks it. That path is tested only against mocks of its `/mr/` API.
+- **Risks:**
+  - The pool keeps an old file only while something in the archive still refers to it.
+  - snapshot.debian.org may be unreachable or slow from a build host.
+  - Either way the build stops rather than taking other bytes, so the risk is a failed rebuild, not a wrong page or a wrong source.
+  - network-lab#126 proposes keeping the course's own checked copies of every pinned input.
+- **Pending:** the owner's review and merge of #149.
+- **Next review:** when the tool fetches from any other place, when a lock stops pinning a file by SHA-256, or on any licence finding about a manual set's sources.
+
 ## 2026-12-30 · A shared licence check that every course runs in CI
 
 - **What:** the owner approved, on 2026-12-30, one licence check that every course
