@@ -6,11 +6,15 @@ It checks the site as Pages will serve it:
 
 - every served file is in the course's inventory, with its licence and origin;
 - every copyleft file or part names its source, and that source is pinned;
-- every page links to the course's notices and can reach the reporting route
+  so does every file or part whose licence the check does not know needs no
+  source;
+- every page outside a manual set links to the course's notices and can reach the reporting route
   of the [licence policy](../../docs/licence-compliance-and-remediation.md#report-a-concern),
   and every bundle of others' work has a notice beside it that gives the route;
+- every manual set is one shared's manual-set tool built and checks, served
+  with the bytes the course commits;
 - `CONFORMANCE.json` passes shared's validator, with the rules of the shared
-  revision it pins;
+  revision it pins, which must be on shared's `main`;
 - the course's workflows call this check as LC-27 asks.
 
 A pass is technical evidence, not a legal opinion. The check cannot tell
@@ -34,7 +38,7 @@ than copying them:
 
 - a manual set built with [`platform/manuals`](../manuals/README.md) is
   covered by its own `checksums.json`. Its licences and notices are that
-  tool's check (LC-14);
+  tool's check (LC-14), which this check runs on the set's folder;
 - a copyleft file's source is named by an asset, or a group of assets, of
   the course's [source release inventory](../source-release/README.md#course-source-releases)
   (`sources.json`).
@@ -74,40 +78,58 @@ An entry has:
 
 | Field | Meaning |
 | --- | --- |
-| `licence` | An SPDX licence expression (`MIT`, `GPL-2.0-or-later WITH Linux-syscall-note`, `(MIT OR Apache-2.0)`). Only the syntax is checked, not that each id is on the SPDX list. `NOASSERTION` fails: leave the file out until its licence is known (LC-9). Optional when `parts` gives each part's licence |
+| `licence` | An SPDX licence expression (`MIT`, `GPL-2.0-or-later WITH Linux-syscall-note`, `(MIT OR Apache-2.0)`). `NOASSERTION` fails: leave the file out until its licence is known (LC-9). A file with no `source` must have only ids in `PERMISSIVE`, the licences the check knows ask for no source; any other id, a `LicenseRef-` included, needs a source. Optional when `parts` gives each part's licence |
 | `origin` | `course` (written for the course), `generated` (made by the course's build), `upstream` (someone else's), `licence-text` (the text of a licence, shipped as the licence asks) or `source` (a source file that the site serves for another served file) |
 | `inputs` | For `generated`: the course files it is made from. Each must exist |
 | `upstream` | For `upstream`: `url` (https, where its source is), and `name`, `version`, `revision` as known |
 | `sha256` | The reviewed bytes. Required for `source`, for a copyleft file and for a bundle of others' work; then the entry must name one file |
-| `parts` | For a bundle or program made of several works: each with `name`, `licence` (as its upstream states it: Debian's short names are fine here) and, when copyleft, `source` |
-| `source` | Where the source is: `release:<asset or group>` in the source release inventory, `site:<path>` for a file the site serves (it needs its own entry with `sha256`, usually `origin: source`), or `self` for a text file that is its own preferred form |
-| `notice` | For a bundle of others' work: the served text file beside it with its licences and the reporting route |
+| `parts` | For a bundle or program made of several works: each with `name`, `licence` (as its upstream states it) and `source`. A part may go without `source` only when its licence is an SPDX expression of `PERMISSIVE` ids; free text such as Debian's "not machine-readable: see the copyright file", `NOASSERTION` and any id the check does not know need a source |
+| `source` | Where the source is: `release:<asset or group>` in the source release inventory, `site:<path>` for a file the site serves (it needs its own entry with `sha256`, usually `origin: source`), or `self` for a served text file that people wrote and edit as it is. `self` is refused for a pattern, a generated file, minified code (`.min.` in the name, or a line over 2000 characters) and anything that is not text; the course's reviewer confirms the rest |
+| `notice` | For a bundle of others' work: the served text file in the same folder with its licences and the reporting route |
 | `note` | Free text for the reviewer |
 
 A **bundle** is an archive or program (`.gz`, `.tar`, `.wasm`, `.bin`, `.so`
-and the others in `BUNDLE_SUFFIXES`), or any entry with `parts`. The course's
-own archives, such as Network Lab's compiled networks, may share a pattern and
-need no notice of their own: the course's licence covers them.
+and the others in `BUNDLE_SUFFIXES`), or any entry with `parts`.
 
-**Copyleft** is the GPL family (GPL, LGPL, AGPL), GFDL, MPL, EPL, CPL, CDDL,
-EUPL, OSL, CECILL, SSPL and similar licences (`COPYLEFT` in `check.py`). A
+**Patterns** are for many files of one kind. A pattern that takes any file at
+the top of the site (`**`, `*`, `*.*`) fails. A pattern of origin `course` or
+`upstream` may cover text files and pictures (`.png`, `.jpg`, `.gif`, `.webp`,
+`.avif`, `.ico`) only: a bundle, other binary data or minified code under it
+fails and needs an entry of its own. A pattern of origin `generated`, whose
+inputs the build makes it from, may cover them, so the course's own archives,
+such as Network Lab's compiled networks, may share one and need no notice of
+their own. No pattern covers a file pinned by `sha256`, a source file, a
+copyleft file or a file whose licence needs a source.
+
+**Copyleft** is the GPL family (GPL, LGPL, AGPL), GFDL, MPL, EPL, CPL, CPAL,
+CDDL, EUPL, OSL, NPOSL, CECILL, SSPL, Parity, copyleft-next, CERN-OHL-S and -W,
+SPL, SISSL, LiLiQ-R, eCos and similar licences (`COPYLEFT` in `check.py`). A
 choice that offers one of them counts, which errs on the side of shipping
-source. A `licence-text` or `source` entry is not code, so it needs no source.
+source. Share-alike licences for content (CC-BY-SA, ODbL) ask for no source
+and are in `PERMISSIVE`. A `licence-text` or `source` entry is not code, so it
+needs no source.
 
 **`notices`** lists the served files that are the course's licence notices.
-Every served HTML page must link to one of them, and must reach the reporting
+Every served HTML page (`.html`, `.htm`, `.xhtml`) outside a manual set must link to one of them, and must reach the reporting
 route: it links
 `https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern`
-itself, or links a notice whose text has that address. Pages of a manual set
-are left to the manual-set tool, which checks each page's own notice (LC-5).
+itself, or links a notice whose text has that address. A link from the root
+(`/network-lab/LICENSE.txt`) counts when it starts with the site's path, which
+the workflow passes as `--base-path /<repository>/`. Pages of a manual set
+are left to the manual-set tool, which checks each page's own notice (LC-5);
+they are reached through the course's own pages that link them.
 **`exempt_pages`** maps a pattern to the reason a page needs neither, such as
-a bare redirect; the reason has at least six words, and a pattern that matches
-nothing fails.
+a bare redirect; the reason has at least six words, a pattern that matches
+nothing fails, and so does one that exempts more than half the pages.
 
 **`manual_sets`** maps a folder of the site to the course path of the set's
-`checksums.json`. Every file it lists must be served with those bytes. Any
-other file in the folder, such as the course's own reader page or the set's
-`pages.json`, needs an entry of its own; a pattern does not cover it there.
+`checksums.json`. Only a set the manual-set tool built counts: its folder in
+the course must hold the tool's `pages.json` and `packages.lock` beside
+`checksums.json`, and `platform/manuals/check.py` must pass on it, which ties
+the three together. Every file `checksums.json` lists must be text, committed
+in that folder with those bytes, and served with them. Any other file in the
+served folder, such as the course's own reader page, needs an entry of its
+own; a pattern does not cover it there.
 
 ## How a course adopts it
 
@@ -139,11 +161,21 @@ other file in the folder, such as the course's own reader page or the set's
    same run uploaded (add that job to the licence job's `needs`), or a committed
    `site`.
 
+   The workflow must run on every pull request and every push to `main`: no
+   `branches`, `paths` or `paths-ignore` filter on `pull_request`, `types` (if
+   any) that include `opened`, `synchronize` and `reopened`, and a `push` whose
+   `branches` include `main` with no `paths` filter. The licence job has no `if`
+   and no `continue-on-error`.
+
 3. Make the deploy wait. In the same workflow, add the job to the `needs` of the
-   deploy job or of a job it needs. A job on that path that runs whatever its needs
-   did (`always()`, `!cancelled()`) must also require
-   `needs.licence.result == 'success'`. A deploy in another workflow that starts
-   on `workflow_run` must require `github.event.workflow_run.conclusion == 'success'`.
+   deploy job or of a job it needs. A job on that path whose `if` uses a status
+   function (`always()`, `!cancelled()`, `failure()`, `success()`) must have,
+   among the terms joined by `&&` at its top level, `success()` or
+   `needs.<job>.result == 'success'` for the job it needs; `success() || …`
+   does not count. A deploy in another workflow that starts on `workflow_run`
+   must reach, through such a chain, a job whose `if` requires
+   `github.event.workflow_run.conclusion == 'success'` at its top level, or as
+   `github.event_name != 'workflow_run' || (… && github.event.workflow_run.conclusion == 'success' …)`.
    A deploy that also runs on a schedule or by hand must check the result itself;
    `callers.py` prints a note for it, and the course's reviewer answers LC-27 for
    those runs.
@@ -159,4 +191,18 @@ other file in the folder, such as the course's own reader page or the set's
   credentials. This check reads the pins.
 - It does not check that a course which never calls it does: shared issue #152.
 - It reads workflows with a small reader of the YAML that workflows use, not a
-  full YAML parser. A workflow it cannot read fails with the line it stopped at.
+  full YAML parser. It fails on what it does not read exactly as GitHub does
+  (anchors, aliases, tags, quoted or repeated keys, merge keys, several
+  documents, tabs used to indent, quoted values over several lines), naming
+  the line. Write such a workflow plainly.
+- It cannot prove its own pin. GitHub runs whatever commit the course pins,
+  and a commit from a fork of shared would run that fork's code, which could
+  skip the check. The course's reviewer confirms the pin is on shared's `main`
+  (LC-27) until shared checks it from outside (issue #152).
+- It trusts the `build` command's output as the site. A build that served
+  other files on Pages than in CI would get past it; the deploy should publish
+  the same build, or the same artifact, that the check read, and the course's
+  reviewer confirms that it does (LC-27).
+- It does not check that a source archive holds the source of the binary it is
+  named for, or that a `self` file is really in its preferred form. The
+  course's licence review does.

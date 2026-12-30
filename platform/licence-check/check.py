@@ -2,29 +2,36 @@
 """Check a course's built site against its inventory of served files.
 
     python3 -B check.py --site DIR [--course DIR] [--inventory PATH] [--sources PATH]
-                        [--conformance PATH] [--shared-git DIR] [--workflows DIR]
+                        [--conformance PATH] [--shared-git DIR] [--workflows DIR] [--base-path /name/]
 
 The reusable workflow .github/workflows/course-licence-check.yml runs it on every
 pull request and push to a course's main. It uses the Python standard library only.
-Paths given relative are read from --course (default: the current directory).
+Paths given relative are read from --course (default: the current directory), and must
+stay inside it.
 
 It fails, naming the file and what is missing, when:
 
 - a served file is not in the inventory, an entry matches nothing, or a file matches
   two patterns (every served file needs exactly one entry);
 - an entry has no licence (an SPDX expression, or parts with their licences), no
-  origin, or not what its origin needs: an upstream file its source URL and
-  SHA-256, a generated file the inputs it is made from, which must exist;
+  origin, or not what its origin needs: an upstream file its source URL, a generated
+  file the inputs it is made from, which must exist;
+- a pattern covers the whole site root, or covers a file that must be named alone: a
+  binary, an archive or minified code that the course did not build from named inputs,
+  a file pinned by SHA-256, a copyleft file or a source file;
 - a served file's SHA-256 differs from its entry's;
-- a copyleft part or file (COPYLEFT: the GPL family, LGPL, AGPL, GFDL, MPL, EPL,
-  CPL, CDDL, EUPL, OSL and similar) has no source, or its source is not pinned:
-  an asset of the course's source release inventory with size and SHA-256, or a
-  file the site serves whose SHA-256 the inventory pins;
-- a served page does not link to one of the course's notices, or cannot reach the
-  reporting route of shared's licence policy (REPORT) from the page or from a notice
-  it links to; a bundle (an archive or a program) has no notice with the route;
+- a copyleft part or file (COPYLEFT) has no source, or its source is not pinned: an asset
+  of the course's source release inventory with size and SHA-256, or a file the site
+  serves whose SHA-256 the inventory pins. A file or part with no source must have a
+  licence the check knows needs none (PERMISSIVE): NOASSERTION, free text and unknown
+  ids fail (LC-9);
+- a served page outside a manual set does not link one of the course's notices, or cannot
+  reach the reporting route of shared's licence policy (REPORT) from the page or from a
+  notice it links to; a bundle of others' work has no notice beside it with the route;
+- a manual set is not one that shared's manual-set tool built and checks
+  (platform/manuals/check.py), or the site serves other bytes than its checksums.json;
 - with --conformance, CONFORMANCE.json fails shared's validator, with the rules of
-  the shared revision it pins (read from --shared-git when given);
+  the shared revision it pins, which must be on shared's main (read from --shared-git);
 - with --workflows, the course's workflows do not call this check as LC-27 asks
   (callers.py).
 
@@ -54,20 +61,46 @@ ORIGINS = ('course', 'upstream', 'generated', 'licence-text', 'source')
 ENTRY_KEYS = {'licence', 'origin', 'sha256', 'upstream', 'inputs', 'source', 'parts', 'notice', 'note'}
 PART_KEYS = {'name', 'licence', 'source', 'note'}
 TOP_KEYS = {'schema', 'notices', 'manual_sets', 'files', 'exempt_pages'}
+PAGE_SUFFIXES = ('.html', '.htm', '.xhtml')
 # A bundle is an archive or a program. One with others' work in it needs a notice beside it, its own
 # entry and its SHA-256.
-BUNDLE_SUFFIXES = ('.gz', '.xz', '.bz2', '.zst', '.tar', '.tgz', '.zip', '.7z', '.bin', '.img', '.iso',
-                   '.wasm', '.o', '.ko', '.so', '.a', '.elf', '.exe', '.dll', '.jar', '.deb', '.rpm')
+BUNDLE_SUFFIXES = ('.gz', '.xz', '.bz2', '.zst', '.lz', '.lz4', '.tar', '.tgz', '.zip', '.7z', '.rar', '.cpio',
+                   '.bin', '.img', '.iso', '.qcow2', '.vmdk', '.wasm', '.o', '.ko', '.so', '.a', '.elf', '.exe',
+                   '.dll', '.dylib', '.jar', '.class', '.deb', '.rpm', '.apk', '.pyc')
+# Pictures a course may draw itself and list under a pattern with origin "course".
+IMAGE_SUFFIXES = ('.png', '.jpg', '.jpeg', '.gif', '.webp', '.avif', '.ico')
+# Code whose longest line is longer than this is treated as minified or generated.
+MINIFIED_LINE = 2000
+CODE_SUFFIXES = ('.js', '.mjs', '.cjs', '.css')
 # Licences that ask for the source of what they cover, or (GFDL) a transparent copy. A choice that
 # offers one of them counts too, which errs on the side of shipping source. Matched at the start of
-# a licence id in SPDX ids, Debian copyright short names and plain names.
+# a licence id in SPDX ids, Debian copyright short names and plain names. Share-alike licences for
+# content, such as CC-BY-SA and ODbL, ask for no source offer and are not here.
 COPYLEFT = re.compile(
-    r'(?<![A-Za-z0-9])(?:A|L)?GPL|(?<![A-Za-z0-9])(?:GFDL|GNU|MPL|EPL|CPL|CDDL|EUPL|OSL|CECILL|SSPL|RPL|'
-    r'RPSL|NPL|APSL|QPL|Sleepycat|MS-RL|SimPL|Watcom|Mozilla|Eclipse)', re.I)
+    r'(?<![A-Za-z0-9])(?:A|L)?GPL|(?<![A-Za-z0-9])(?:GFDL|GNU|MPL|EPL|CPL|CPAL|CDDL|EUPL|OSL|NPOSL|CECILL|'
+    r'SSPL|RPL|RPSL|NPL|APSL|QPL|Sleepycat|MS-RL|SimPL|Watcom|Mozilla|Eclipse|Parity|copyleft-next|'
+    r'CERN-OHL-(?:S|W|1)|SPL|SISSL|LiLiQ-R|eCos|IPL|OCLC|UCL|OSET-PL|Frameworx|CUA-OPL|Motosoto|NOKOS|'
+    r'LPL|ErlPL|Vim|OCCT-PL|Interbase|YPL|Zimbra|RHeCos|gSOAP|Sendmail-Open-Source)', re.I)
+# SPDX ids that ask for no source offer. A file or part with no source must have only these.
+# An id that is not here needs a source, or must be added here after review.
+PERMISSIVE = {i.lower() for i in (
+    '0BSD', 'AFL-2.1', 'AFL-3.0', 'Apache-1.0', 'Apache-1.1', 'Apache-2.0', 'Artistic-2.0', 'Beerware',
+    'BlueOak-1.0.0', 'BSD-1-Clause', 'BSD-2-Clause', 'BSD-2-Clause-Patent', 'BSD-3-Clause', 'BSD-3-Clause-Clear',
+    'BSD-4-Clause', 'BSD-4-Clause-UC', 'BSD-Source-Code', 'BSL-1.0', 'bzip2-1.0.6', 'CC0-1.0', 'CC-BY-1.0',
+    'CC-BY-2.0', 'CC-BY-2.5', 'CC-BY-3.0', 'CC-BY-4.0', 'CC-BY-SA-1.0', 'CC-BY-SA-2.0', 'CC-BY-SA-2.5',
+    'CC-BY-SA-3.0', 'CC-BY-SA-4.0', 'CC-PDDC', 'curl', 'FTL', 'HPND', 'ICU', 'IJG', 'Info-ZIP', 'ISC',
+    'libpng-2.0', 'Libpng', 'MIT', 'MIT-0', 'MIT-CMU', 'MS-PL', 'NCSA', 'ODbL-1.0', 'OFL-1.1', 'OpenSSL',
+    'PHP-3.01', 'PostgreSQL', 'PSF-2.0', 'Python-2.0', 'SGI-B-2.0', 'Spencer-94', 'TCL', 'Unicode-3.0',
+    'Unicode-DFS-2015', 'Unicode-DFS-2016', 'Unlicense', 'UPL-1.0', 'W3C', 'W3C-20150513', 'WTFPL', 'X11',
+    'Xnet', 'Zlib', 'zlib-acknowledgement', 'ZPL-2.1')}
 UNKNOWN = ('NOASSERTION', 'NONE')
 SPDX_ID = re.compile(r'(?:DocumentRef-[A-Za-z0-9.-]+:)?[A-Za-z0-9][A-Za-z0-9.-]*\+?')
 DIGEST = re.compile(r'[0-9a-f]{64}')
 REVISION = re.compile(r'[0-9a-f]{40}')
+# The manual-set tool's check, run on each set's folder in the course.
+MANUAL_CHECK = [sys.executable, '-I', '-B', str(SHARED / 'platform/manuals/check.py')]
+# An exempt_pages pattern may cover at most this share of the site's pages.
+MAX_EXEMPT_SHARE = 0.5
 
 
 def sha256(path):
@@ -80,8 +113,8 @@ def sha256(path):
 def spdx_problem(expression):
     """None when the text parses as an SPDX licence expression, or a short reason.
 
-    Only the syntax is checked: ids, AND, OR, WITH and brackets. Whether each id is on the SPDX
-    list is not, so a misspelt id passes here and is left to review."""
+    Only the syntax is checked here: ids, AND, OR, WITH and brackets. needs_source says whether
+    the ids are ones the check knows."""
     if not isinstance(expression, str) or not expression.strip():
         return 'it is empty'
     tokens = re.findall(r'\(|\)|[^\s()]+', expression)
@@ -133,6 +166,26 @@ def copyleft(licence):
     return bool(COPYLEFT.search(licence or ''))
 
 
+def licence_ids(expression):
+    """The licence ids of an SPDX expression, without the exceptions named after WITH."""
+    tokens = re.findall(r'\(|\)|[^\s()]+', expression)
+    return [t for i, t in enumerate(tokens)
+            if t not in ('(', ')', 'AND', 'OR', 'WITH') and not (i and tokens[i - 1] == 'WITH')]
+
+
+def needs_source(licence):
+    """None when a file under this licence needs no source, or why it does: a copyleft id, or a
+    licence that is not an SPDX expression of ids the check knows (PERMISSIVE)."""
+    if copyleft(licence):
+        return 'copyleft'
+    if spdx_problem(licence):
+        return 'not an SPDX expression the check knows'
+    unknown = [i for i in licence_ids(licence) if i.lower() not in PERMISSIVE]
+    if unknown:
+        return f'{", ".join(unknown)} is not a licence the check knows needs no source'
+    return None
+
+
 # --- Served files and patterns ---------------------------------------------------------------
 
 def served_files(site):
@@ -179,6 +232,17 @@ def is_pattern(key):
     return key.endswith('/') or any(c in key for c in '*?')
 
 
+def covers_root(pattern):
+    """A pattern that would take any file at the top of the site, whatever its name."""
+    rx = pattern_regex(pattern)
+    return key_outside(pattern) or all(rx.fullmatch(probe) for probe in ('probe.wasm', 'probe.bin', 'probe.x9'))
+
+
+def key_outside(key):
+    """A key that does not name a path from the site root."""
+    return key.startswith('/') or '..' in key.split('/')
+
+
 def is_text(path):
     data = path.read_bytes()
     if b'\0' in data:
@@ -192,6 +256,29 @@ def is_text(path):
 
 def is_bundle(name):
     return name.lower().endswith(BUNDLE_SUFFIXES)
+
+
+def is_minified(name, path):
+    """Code that is not in the form people edit: a .min. file, or a line longer than MINIFIED_LINE."""
+    lower = name.lower()
+    if '.min.' in lower:
+        return True
+    if not lower.endswith(CODE_SUFFIXES):
+        return False
+    with open(path, 'rb') as stream:
+        return any(len(line) > MINIFIED_LINE for line in stream)
+
+
+def compiled(name, path):
+    """Why a file is not plain text that someone wrote, or None: a bundle, other binary data, or
+    minified code."""
+    if is_bundle(name):
+        return 'an archive or a program'
+    if not is_text(path):
+        return None if name.lower().endswith(IMAGE_SUFFIXES) else 'not text'
+    if is_minified(name, path):
+        return 'minified code'
+    return None
 
 
 # --- Links in pages ---------------------------------------------------------------------------
@@ -214,12 +301,19 @@ def page_links(path):
     return parser.hrefs
 
 
-def resolve(page, href, files):
-    """The served file a link from page opens, or None for another site, a fragment or a missing file."""
+def resolve(page, href, files, base_path=''):
+    """The served file a link from page opens, or None for another site, a fragment or a missing file.
+    A link from the root (/name/...) resolves when it starts with base_path, the site's own path."""
     parts = urllib.parse.urlsplit(href)
-    if parts.scheme or parts.netloc or not parts.path or parts.path.startswith('/'):
+    if parts.scheme or parts.netloc or not parts.path:
         return None
-    target = PurePosixPath(page).parent / urllib.parse.unquote(parts.path)
+    path = urllib.parse.unquote(parts.path)
+    if path.startswith('/'):
+        if not base_path or not (path + '/').startswith(base_path):
+            return None
+        target = PurePosixPath(path[len(base_path):] or '.')
+    else:
+        target = PurePosixPath(page).parent / path
     stack = []
     for piece in target.parts:
         if piece == '..':
@@ -229,7 +323,7 @@ def resolve(page, href, files):
         elif piece not in ('.', ''):
             stack.append(piece)
     name = '/'.join(stack)
-    if href.split('#')[0].split('?')[0].endswith('/') or name == '':
+    if parts.path.endswith('/') or name == '':
         name = (name + '/index.html').lstrip('/')
     if name in files:
         return name
@@ -275,10 +369,67 @@ def source_pins(sources):
     return pins, problems
 
 
-def check_site(site, inventory, course=Path('.'), sources=None):
+def course_path(course, value):
+    """value as a path inside the course, or None when it is not one (absolute, .., or a link out)."""
+    if not isinstance(value, str) or not value or value.startswith('/') or '..' in value.split('/'):
+        return None
+    path = course / value
+    try:
+        path.resolve().relative_to(Path(course).resolve())
+    except ValueError:
+        return None
+    return path
+
+
+def check_manual_set(prefix, listing, course, files, err):
+    """A manual set that shared's manual-set tool built: its folder in the course has the tool's
+    pages.json and packages.lock, the tool's check passes on it, and every file its checksums.json
+    lists is text, committed with those bytes and served with them. Returns the served names."""
+    in_set = {}
+    path = course_path(course, listing)
+    if path is None or path.name != 'checksums.json':
+        err(f'manual set {prefix}: give the path of its checksums.json in the course')
+        return in_set
+    folder = path.parent
+    listed = load_json(path, f'manual set {prefix}', err)
+    digests = listed.get('sha256') if isinstance(listed, dict) else None
+    if not isinstance(digests, dict):
+        if listed is not None:
+            err(f'manual set {prefix}: {listing} has no "sha256" map')
+        return in_set
+    missing = [n for n in ('pages.json', 'packages.lock') if not (folder / n).is_file()]
+    if missing:
+        err(f'manual set {prefix}: {", ".join(missing)} missing beside {listing}. Only a set that '
+            'platform/manuals built is a manual set here; list other files in "files"')
+        return in_set
+    tool = subprocess.run(MANUAL_CHECK + [str(folder)], capture_output=True, text=True)
+    if tool.returncode != 0:
+        lines = [x for x in tool.stdout.splitlines() + tool.stderr.splitlines() if x.strip()]
+        for line in lines[:20]:
+            err(f'manual set {prefix}: platform/manuals/check.py: {line}')
+        return in_set
+    for inner, pinned in sorted(digests.items()):
+        name = f'{prefix}/{inner}'
+        committed = folder / inner
+        if not committed.is_file() or committed.is_symlink() or sha256(committed) != pinned:
+            err(f'{name}: the course\'s {folder.relative_to(course).as_posix()}/{inner} is not the file '
+                f'{listing} pins')
+        elif name not in files:
+            err(f'{name}: listed in {listing}, but the site does not serve it')
+        elif sha256(files[name]) != pinned:
+            err(f'{name}: its SHA-256 is not the one in {listing}')
+        elif not is_text(files[name]):
+            err(f'{name}: a manual set holds text only')
+        else:
+            in_set[name] = prefix
+    return in_set
+
+
+def check_site(site, inventory, course=Path('.'), sources=None, base_path=''):
     """Return the list of problems. An empty list means the site matches its inventory."""
     errors = []
     err = errors.append
+    course = Path(course)
     if not isinstance(inventory, dict) or inventory.get('schema') != 1:
         return ['inventory: must be an object with "schema": 1']
     for key in sorted(set(inventory) - TOP_KEYS):
@@ -290,44 +441,27 @@ def check_site(site, inventory, course=Path('.'), sources=None):
     for name in links:
         err(f'{name}: a symbolic link. Serve the file itself')
 
-    # Manual sets built with platform/manuals: the set's checksums.json, in the course, pins each file
-    # of the set. Every file it lists must be served with those bytes; any other file under the
-    # folder (a course's own reader page, the set's build inputs) needs an entry like any file.
+    # Manual sets: every file a set's checksums.json lists is served with those bytes. Any other
+    # file under the folder (a course's own reader page, the set's build inputs) needs an entry.
     in_set = {}
     manual_sets = inventory.get('manual_sets') or {}
     if not isinstance(manual_sets, dict):
         err('inventory: "manual_sets" must map folders of the site to the course path of their checksums.json')
         manual_sets = {}
     for prefix, listing in manual_sets.items():
-        prefix = prefix.strip('/')
-        if not isinstance(listing, str) or listing.startswith('/') or '..' in listing.split('/'):
-            err(f'manual set {prefix}: give the path of its checksums.json in the course')
-            continue
-        listed = load_json(course / listing, f'manual set {prefix}', err)
-        digests = listed.get('sha256') if isinstance(listed, dict) else None
-        if not isinstance(digests, dict):
-            if listed is not None:
-                err(f'manual set {prefix}: {listing} has no "sha256" map')
-            continue
-        for inner, pinned in sorted(digests.items()):
-            name = f'{prefix}/{inner}'
-            if name not in files:
-                err(f'{name}: listed in {listing}, but the site does not serve it')
-            elif sha256(files[name]) != pinned:
-                err(f'{name}: its SHA-256 is not the one in {listing}')
-            else:
-                in_set[name] = prefix
+        in_set.update(check_manual_set(prefix.strip('/'), listing, course, files, err))
 
     # Every other served file has exactly one entry: its own path, or one pattern.
     exact = {k: v for k, v in entries.items() if not is_pattern(k)}
     patterns = {k: pattern_regex(k) for k in entries if is_pattern(k)}
     matched = {k: [] for k in entries}
-    owner = {}
+    for key in patterns:
+        if covers_root(key):
+            err(f'{key}: a pattern that takes any file at the top of the site. Name a folder or a suffix')
     for name in files:
         if name in in_set:
             continue
         if name in exact:
-            owner[name] = name
             matched[name].append(name)
             continue
         hits = [k for k, rx in patterns.items() if rx.fullmatch(name)]
@@ -340,7 +474,6 @@ def check_site(site, inventory, course=Path('.'), sources=None):
         elif len(hits) > 1:
             err(f'{name}: matches more than one pattern ({", ".join(hits)}). Name the file, or make them not overlap')
         else:
-            owner[name] = hits[0]
             matched[hits[0]].append(name)
     for key, names in matched.items():
         if not names:
@@ -395,7 +528,7 @@ def check_site(site, inventory, course=Path('.'), sources=None):
                 err(f'{label}: a generated file needs "inputs", the course files it is made from')
             else:
                 for item in inputs:
-                    if not isinstance(item, str) or not item or item.startswith('/') or '..' in item.split('/'):
+                    if not isinstance(item, str) or course_path(course, item.rstrip('/') or '.') is None:
                         err(f'{label}: input {item!r} must be a path in the course')
                     elif is_pattern(item):
                         rx = pattern_regex(item)
@@ -411,15 +544,25 @@ def check_site(site, inventory, course=Path('.'), sources=None):
         pattern = is_pattern(key)
         own = origin in ('course', 'generated')
         bundle = (any(is_bundle(n) for n in names) or bool(parts)) and origin != 'source'
-        licences = [entry.get('licence', '')] + [p.get('licence', '') for p in parts or [] if isinstance(p, dict)]
-        needs_source = origin not in ('licence-text', 'source') and any(copyleft(lic) for lic in licences)
-        if pattern and (origin == 'source' or 'sha256' in entry or needs_source or bundle and not own):
-            err(f'{label}: a pattern cannot cover a file pinned by SHA-256, a source file, a copyleft file or a '
-                'bundle with others\' work in it. Name each file')
-            continue
+        has_source = 'source' in entry and not parts
+        licence = entry.get('licence', '')
+        why = None if origin in ('licence-text', 'source') or parts or not licence else needs_source(licence)
+        is_copyleft = origin not in ('licence-text', 'source') and (
+            copyleft(licence) or any(copyleft(p.get('licence', '')) for p in parts or [] if isinstance(p, dict)))
+        if pattern:
+            if origin == 'source' or 'sha256' in entry or is_copyleft or why or (bundle and not own):
+                err(f'{label}: a pattern cannot cover a file pinned by SHA-256, a source file, a file that '
+                    'needs its source or a bundle with others\' work in it. Name each file')
+                continue
+            if origin != 'generated':
+                for name in names:
+                    kind = compiled(name, files[name])
+                    if kind:
+                        err(f'{name}: {kind}, under the pattern {key}. Name it alone, or list it under a '
+                            'generated pattern with the inputs that build it')
         if origin == 'source':
             sources_kept.add(key)
-        if (origin in ('upstream', 'source') or needs_source or bundle) and not pattern:
+        if (origin in ('upstream', 'source') or is_copyleft or bundle) and not pattern:
             if not DIGEST.fullmatch(str(entry.get('sha256', ''))):
                 err(f'{label}: needs its "sha256", the bytes that were reviewed')
         if 'sha256' in entry and not pattern and key in files and DIGEST.fullmatch(str(entry['sha256'])):
@@ -430,20 +573,25 @@ def check_site(site, inventory, course=Path('.'), sources=None):
             if not isinstance(notice, str) or notice not in files:
                 err(f'{label}: a bundle needs "notice", a served text file beside it with its licences and '
                     'the reporting route')
+            elif PurePosixPath(notice).parent != PurePosixPath(key).parent:
+                err(f'{label}: its notice {notice} is not in the same folder')
             elif not is_text(files[notice]) or REPORT not in files[notice].read_text(encoding='utf-8'):
                 err(f'{label}: its notice {notice} does not give the reporting route ({REPORT})')
         elif 'notice' in entry and (not bundle or own):
             err(f'{label}: only a bundle with others\' work in it has "notice"')
 
-        def check_source(what, source, binary):
+        def check_source(what, source):
             if not isinstance(source, list) or not source:
-                err(f'{what}: copyleft, with no source. List its source: "release:<asset>", "site:<path>" or "self"')
+                err(f'{what}: needs its source. List it: "release:<asset>", "site:<path>" or "self"')
                 return
             for pointer in source:
                 kind, _, value = str(pointer).partition(':')
                 if pointer == 'self':
-                    if binary or pattern or key not in files or not is_text(files[key]):
-                        err(f'{what}: "self" is only for a text file that is its own source')
+                    reason = ('a pattern' if pattern else 'not served' if key not in files
+                              else 'generated' if origin == 'generated' else compiled(key, files[key])
+                              or (None if is_text(files[key]) else 'not text'))
+                    if reason:
+                        err(f'{what}: "self" is only for text that people wrote and edit, not {reason}')
                 elif kind == 'release':
                     if sources is None:
                         err(f'{what}: its source {pointer} needs the source release inventory (--sources)')
@@ -460,11 +608,10 @@ def check_site(site, inventory, course=Path('.'), sources=None):
                 else:
                     err(f'{what}: source {pointer!r} must be "release:<asset>", "site:<path>" or "self"')
 
-        binary = bundle or any(is_bundle(n) for n in names) or (key in files and not is_text(files[key]))
-        if needs_source and not parts:
-            check_source(label, entry.get('source'), binary)
-        elif 'source' in entry and not parts:
-            check_source(label, entry.get('source'), binary)
+        if not parts and (why or has_source):
+            check_source(f'{label} ({why})' if why else label, entry.get('source'))
+        if parts and 'source' in entry:
+            err(f'{label}: with parts, each part gives its own source')
         for i, part in enumerate(parts or []):
             what = f'{label}: part {part.get("name") if isinstance(part, dict) else i + 1}'
             if not isinstance(part, dict):
@@ -476,47 +623,52 @@ def check_site(site, inventory, course=Path('.'), sources=None):
                 err(f'{what}: no name')
             if not isinstance(part.get('licence'), str) or not part['licence'].strip():
                 err(f'{what}: no licence')
-            elif copyleft(part['licence']) or 'source' in part:
-                check_source(f'{what}, under {part["licence"]}' if copyleft(part['licence']) else what,
-                             part.get('source'), True)
-
+                continue
+            part_why = needs_source(part['licence'])
+            if part_why or 'source' in part:
+                check_source(f'{what}, under {part["licence"]} ({part_why})' if part_why else what,
+                             part.get('source'))
     for key in sorted(sources_kept - referenced):
         err(f'{key}: a source file that no entry names as its source (site:{key})')
 
-    # Pages: each links a notice, and reaches the reporting route.
+    # Pages outside manual sets: each links a notice, and reaches the reporting route. A set's pages
+    # carry their own notices (platform/manuals); the course's pages link to the set.
     exempt = inventory.get('exempt_pages') or {}
     if not isinstance(exempt, dict):
         err('inventory: "exempt_pages" must map patterns to reasons')
         exempt = {}
-    exempt_rx = {}
+    pages = [n for n in files if n.lower().endswith(PAGE_SUFFIXES) and n not in in_set]
+    exempt_rx, used = {}, {}
     for key, reason in exempt.items():
         if not isinstance(reason, str) or len(re.findall(r'\w{2,}', reason)) < 6:
             err(f'exempt_pages {key}: give the reason, in at least six words')
         exempt_rx[key] = pattern_regex(key)
-    used = set()
+        used[key] = 0
     reaching = {n for n in notices if n in files and is_text(files[n])
                 and REPORT in files[n].read_text(encoding='utf-8', errors='replace')}
-    for name in files:
-        if not name.endswith(('.html', '.htm')) or name in in_set:
-            continue
+    for name in pages:
         hits = [k for k, rx in exempt_rx.items() if rx.fullmatch(name)]
         if hits:
-            used.update(hits)
+            for k in hits:
+                used[k] += 1
             continue
         hrefs = page_links(files[name])
-        targets = {resolve(name, h, files) for h in hrefs}
+        targets = {resolve(name, h, files, base_path) for h in hrefs}
         if not targets & set(notices):
             err(f'{name}: links none of the course\'s notices ({", ".join(notices) or "none listed"})')
         if not any(is_report(h) for h in hrefs) and not targets & reaching:
             err(f'{name}: cannot reach the reporting route. Link {REPORT}#report-a-concern, or a notice that has it')
-    for key in exempt:
-        if key not in used:
+    for key, count in used.items():
+        if not count:
             err(f'exempt_pages {key}: matches no served page')
+        elif count > MAX_EXEMPT_SHARE * len(pages):
+            err(f'exempt_pages {key}: exempts {count} of {len(pages)} pages. An exemption is for a few pages')
     return errors
 
 
 def check_conformance(path, shared_git=None, rules_path=None):
-    """shared's validator on CONFORMANCE.json, with the rules of the revision it pins."""
+    """shared's validator on CONFORMANCE.json, with the rules of the revision it pins, which must be
+    on shared's main when shared_git is given."""
     errors = []
     answers = load_json(path, 'CONFORMANCE.json', errors.append)
     if answers is None:
@@ -525,11 +677,14 @@ def check_conformance(path, shared_git=None, rules_path=None):
     if rules_path:
         rules = load_json(rules_path, 'rules', errors.append)
     elif shared_git and REVISION.fullmatch(revision):
+        on_main = subprocess.run(['git', '-C', str(shared_git), 'merge-base', '--is-ancestor', revision, 'origin/main'],
+                                 capture_output=True, text=True)
+        if on_main.returncode != 0:
+            return [f'CONFORMANCE.json: shared_revision {revision} is not a commit on shared\'s main']
         result = subprocess.run(['git', '-C', str(shared_git), 'show', f'{revision}:conformance/rules.json'],
                                 capture_output=True, text=True)
         if result.returncode != 0:
-            return [f'CONFORMANCE.json: shared_revision {revision} is not a commit of shared with '
-                    'conformance/rules.json']
+            return [f'CONFORMANCE.json: shared_revision {revision} has no conformance/rules.json']
         rules = json.loads(result.stdout)
     else:
         rules = load_json(SHARED / 'conformance/rules.json', 'rules', errors.append)
@@ -542,11 +697,11 @@ def check_conformance(path, shared_git=None, rules_path=None):
 
 
 def inside(course, value, what):
-    """A path the caller gave, which must stay inside the course checkout."""
-    path = Path(value)
-    if path.is_absolute() or '..' in path.parts:
+    """A path the caller gave, which must stay inside the course checkout, links resolved."""
+    path = course_path(Path(course), value.rstrip('/') or '.') if value not in ('', '.') else Path(course)
+    if path is None:
         raise SystemExit(f'{what} must be a path inside the course: {value}')
-    return course / path
+    return path
 
 
 def main(argv=None):
@@ -560,18 +715,23 @@ def main(argv=None):
     parser.add_argument('--conformance', default='', help='CONFORMANCE.json, to validate')
     parser.add_argument('--shared-git', default='', help="a clone of shared with the course's pinned revision")
     parser.add_argument('--workflows', default='', help="the course's workflows folder, for the LC-27 check")
+    parser.add_argument('--base-path', default='',
+                        help='the path the site is served at, such as /network-lab/, for links from the root')
     args = parser.parse_args(argv)
     course = Path(args.course)
     site = Path(args.site) if args.site_outside else inside(course, args.site, '--site')
     if not site.is_dir():
         raise SystemExit(f'--site {site} is not a folder')
+    base_path = args.base_path
+    if base_path and not (base_path.startswith('/') and base_path.endswith('/')):
+        raise SystemExit('--base-path must start and end with /')
     errors = []
     inventory = load_json(inside(course, args.inventory, '--inventory'), 'inventory', errors.append)
     sources = None
     if args.sources:
         sources = load_json(inside(course, args.sources, '--sources'), 'source release inventory', errors.append)
     if inventory is not None and (not args.sources or sources is not None):
-        errors += check_site(site, inventory, course, sources)
+        errors += check_site(site, inventory, course, sources, base_path)
     if args.conformance:
         errors += check_conformance(inside(course, args.conformance, '--conformance'),
                                     Path(args.shared_git) if args.shared_git else None)

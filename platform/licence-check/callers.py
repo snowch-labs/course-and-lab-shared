@@ -4,24 +4,29 @@ pinned to a commit on shared's main, and its deploy waits for it.
 
     python3 -B callers.py <the course's .github/workflows> [--shared-git DIR]
 
-check.py runs this with --workflows. It reads the workflows with a small reader of the YAML
-that workflows use (block maps and lists, flow lists, quoted and block scalars; no anchors),
-so that shared's checks need only the Python standard library.
+check.py runs this with --workflows. It reads the workflows with a small reader of the YAML that
+workflows use, so that shared's checks need only the Python standard library. The reader fails
+on anything it does not read exactly as GitHub does: anchors and aliases, tags, quoted or
+repeated keys, merge keys, several documents, directives, tabs used to indent, and quoted
+scalars over several lines. Such a workflow fails the check; write it plainly.
 
 It fails when:
 - no job calls WORKFLOW at a full 40-character commit;
 - with --shared-git, that commit is not on shared's main;
-- a workflow that calls it does not run on pull_request and on push to main;
-- a job that deploys to Pages (actions/deploy-pages, or the github-pages environment) in the
-  same workflow does not need the check, directly or through other jobs, or a job on that path
-  runs whatever its needs' results (always(), !cancelled(), failure()) without requiring
-  needs.<job>.result == 'success' of the job it waits on;
-- a deploy in another workflow, started by workflow_run of the calling workflow, does not
-  require github.event.workflow_run.conclusion == 'success'.
+- a workflow that calls it does not run on every pull request and every push to main: a
+  pull_request or push filter on branches, paths or tags that leaves some out, pull_request types
+  without opened, synchronize and reopened, or a push that only takes tags;
+- the job that calls it has an if, or continue-on-error;
+- a job that deploys to Pages (actions/deploy-pages, or the github-pages environment) in the same
+  workflow does not wait for it through a chain of needs in which every job runs only when the job
+  it needs succeeded: an if with no status function (GitHub adds success()), or one whose top-level
+  && terms include success() or needs.<job>.result == 'success';
+- a deploy in another workflow, started by workflow_run of the calling workflow, does not, through
+  such a chain, reach a job whose if requires github.event.workflow_run.conclusion == 'success'.
 
-What it cannot tell is printed as a note: a deploy workflow that also runs on a schedule or
-by hand, for example, waits only if its own script checks the result. A reviewer answers
-LC-27 for those runs.
+What it cannot tell is printed as a note: a deploy workflow that also runs on a schedule or by
+hand, for example, waits only if its own script checks the result. A reviewer answers LC-27 for
+those runs.
 """
 import json
 from pathlib import Path
@@ -31,12 +36,17 @@ import sys
 
 WORKFLOW = 'snowch-labs/course-and-lab-shared/.github/workflows/course-licence-check.yml'
 REVISION = re.compile(r'[0-9a-f]{40}')
-OVERRIDES = re.compile(r'\balways\(\)|\bcancelled\(\)|\bfailure\(\)')
+STATUS = re.compile(r'\b(?:success|always|cancelled|failure)\(\)')
+KEY = re.compile(r'[A-Za-z_][A-Za-z0-9_.-]*')
+PR_TYPES = {'opened', 'synchronize', 'reopened'}
+CONCLUSION = "github.event.workflow_run.conclusion == 'success'"
 
 
 class YamlError(ValueError):
     pass
 
+
+# --- The reader -----------------------------------------------------------------------------
 
 def strip_comment(line):
     quote = None
@@ -53,22 +63,44 @@ def strip_comment(line):
 
 def scalar(text):
     text = text.strip()
-    if len(text) >= 2 and text[0] == text[-1] == '"':
-        return json.loads(text)
-    if len(text) >= 2 and text[0] == text[-1] == "'":
-        return text[1:-1].replace("''", "'")
-    if text.startswith('[') and text.endswith(']'):
+    if text[:1] in ('&', '*', '!', '%', '@', '`', '|', '>') or text in ('?', '-') or text.startswith(('? ', '- ')):
+        raise YamlError(f'cannot read "{text}": anchors, aliases, tags and other special values are not read')
+    if text[:1] in '"\'':
+        if len(text) < 2 or text[-1] != text[0]:
+            raise YamlError(f'a quoted value is not closed on its line: {text}')
+        if text[0] == '"':
+            try:
+                value = json.loads(text)
+            except ValueError as error:
+                raise YamlError(f'cannot read the quoted value {text}') from error
+            if not isinstance(value, str):
+                raise YamlError(f'cannot read the quoted value {text}')
+            return value
+        inner = text[1:-1]
+        if re.search(r"(?<!')'(?!')", inner.replace("''", '')):
+            raise YamlError(f'cannot read the quoted value {text}')
+        return inner.replace("''", "'")
+    if text.startswith('['):
+        if not text.endswith(']'):
+            raise YamlError(f'a flow list is not closed: "{text}"')
         inner = text[1:-1].strip()
         return [scalar(x) for x in split_flow(inner)] if inner else []
-    if text.startswith(('[', '{')) and not text.endswith((']', '}')):
-        raise YamlError(f'a flow list or map is not closed: "{text}"')
-    if text.startswith('{') and text.endswith('}'):
+    if text.startswith('{'):
+        if not text.endswith('}'):
+            raise YamlError(f'a flow map is not closed: "{text}"')
         inner = text[1:-1].strip()
         out = {}
         for item in split_flow(inner) if inner else []:
-            key, _, value = item.partition(':')
-            out[scalar(key)] = scalar(value) if value.strip() else None
+            key, sep, value = item.partition(':')
+            key = key.strip()
+            if not sep or not KEY.fullmatch(key):
+                raise YamlError(f'cannot read "{item}" in a flow map')
+            if key in out:
+                raise YamlError(f'the key {key} is repeated')
+            out[key] = scalar(value) if value.strip() else None
         return out
+    if text.startswith((']', '}')) or re.search(r':(\s|$)', text):
+        raise YamlError(f'cannot read "{text}"')
     if text in ('true', 'false'):
         return text == 'true'
     if text in ('', '~', 'null'):
@@ -90,49 +122,108 @@ def split_flow(text):
         elif c == ',' and depth == 0:
             items.append(text[start:i].strip())
             start = i + 1
+    if quote or depth:
+        raise YamlError(f'cannot read the flow value [{text}]')
     items.append(text[start:].strip())
     return [x for x in items if x]
 
 
 def key_value(text):
-    """(key, rest) when text is "key: rest" or "key:", else None."""
-    m = re.match(r'''^("[^"]*"|'[^']*'|[^\s"'#\[\]{},][^:]*?)\s*:(?:\s+(.*))?$''', text)
+    """(key, rest) when text is "key: rest" or "key:", else None. A key must be plain."""
+    if text[:1] in '"\'?':
+        raise YamlError(f'cannot read "{text}": quoted and complex keys are not read')
+    m = re.match(r'^([^\s:#\[\]{},]+)\s*:(?:\s+(.*))?$', text)
     if not m:
         return None
-    return scalar(m.group(1)), (m.group(2) or '')
+    if not KEY.fullmatch(m.group(1)):
+        raise YamlError(f'cannot read the key "{m.group(1)}"')
+    return m.group(1), (m.group(2) or '')
+
+
+def fold(lines):
+    """A folded block scalar, as YAML folds it: a line break between two lines at the margin
+    becomes a space, or is dropped when empty lines follow it; next to a line indented further,
+    every break is kept."""
+    out, empties, prev = '', 0, None
+    for line in lines:
+        if not line:
+            empties += 1
+            continue
+        if prev is None:
+            out += '\n' * empties
+        elif prev[0] != ' ' and line[0] != ' ':
+            out += '\n' * empties if empties else ' '
+        else:
+            out += '\n' * (empties + 1)
+        out += line
+        prev, empties = line, 0
+    return out
 
 
 def load(text):
-    """Parse the subset of YAML that workflows use."""
-    raw = text.replace('\t', '    ').split('\n')
+    """Parse the subset of YAML that workflows use, or raise YamlError."""
+    text = text.replace('\r\n', '\n')
+    if '\r' in text or '\ufeff' in text[1:]:
+        raise YamlError('a carriage return or byte order mark inside the text is not read')
+    raw = text.lstrip('\ufeff').split('\n')
     lines = []
     i = 0
+    started = False
+    blank = comment = False
     while i < len(raw):
         line = raw[i]
+        if re.match(r'^ *\t', line):
+            raise YamlError(f'line {i + 1}: a tab used to indent')
         body = strip_comment(line)
-        if not body.strip() or body.strip() == '---':
+        stripped = body.strip()
+        if not stripped:
+            blank = True
             i += 1
             continue
+        if body.startswith('%'):
+            raise YamlError(f'line {i + 1}: directives are not read')
+        if body.rstrip() in ('---', '...') or body.startswith(('--- ', '... ')):
+            if started or body.rstrip() != '---':
+                raise YamlError(f'line {i + 1}: only one document is read')
+            started = True
+            i += 1
+            continue
+        started = True
         indent = len(body) - len(body.lstrip(' '))
-        lines.append([indent, body.strip(), None])
-        # A block scalar (| or >): keep its lines as the value, unparsed.
-        if re.search(r'(?:^|:\s|-\s)[|>][-+]?\d*$', body.strip()):
+        lines.append([indent, stripped, None, i + 1, blank or comment])
+        blank, comment = False, body != line.rstrip()
+        # A block scalar (| or >): keep its text, without the common indentation.
+        found = re.search(r'(?:^|:\s+|^-\s+)([|>])([-+]?\d*)$', stripped)
+        if found and found.group(2) not in ('', '-'):
+            raise YamlError(f'line {i + 1}: only the block scalar styles |, |-, > and >- are read')
+        if found:
             block = []
             i += 1
             while i < len(raw) and (not raw[i].strip() or len(raw[i]) - len(raw[i].lstrip(' ')) > indent):
-                block.append(raw[i].strip())
+                block.append(raw[i] if raw[i].strip() else '')
                 i += 1
-            lines[-1][2] = ('\n' if body.strip().rstrip('-+0123456789').endswith('|') else ' ').join(
-                b for b in block).strip()
+            while block and not block[-1].strip():
+                block.pop()
+            margin = min((len(b) - len(b.lstrip(' ')) for b in block if b.strip()), default=0)
+            if any(not b.strip() and len(b) > margin for b in block):
+                raise YamlError(f'line {i}: a block scalar line of spaces only is not read')
+            if block and not block[0].strip() or any(b.strip() and b[margin] == '\t' for b in block):
+                raise YamlError(f'line {i}: a block scalar that starts with an empty line is not read')
+            body_lines = [b[margin:] for b in block]
+            value = '\n'.join(body_lines) if found.group(1) == '|' else fold(body_lines)
+            lines[-1][1] = stripped[:found.start(1)].rstrip() + (' ' if stripped[:found.start(1)].strip() else '')
+            lines[-1][2] = value + ('' if found.group(2) == '-' else '\n') if block else ''
             continue
         i += 1
     pos = 0
 
+    def where():
+        return f'line {lines[pos][3]}' if pos < len(lines) else 'the end'
+
     def block(indent):
-        nonlocal pos
         if pos >= len(lines):
             return None
-        if lines[pos][1].startswith('- ') or lines[pos][1] == '-':
+        if lines[pos][1] == '-' or lines[pos][1].startswith('- '):
             return sequence(lines[pos][0])
         return mapping(lines[pos][0])
 
@@ -143,8 +234,13 @@ def load(text):
         if rest.strip():
             value = rest
             # A plain scalar that goes on over more indented lines.
-            while pos < len(lines) and lines[pos][0] > own_indent and key_value(lines[pos][1]) is None \
-                    and not lines[pos][1].startswith('- '):
+            while pos < len(lines) and lines[pos][0] > own_indent:
+                if value.strip()[:1] in '"\'[{':
+                    raise YamlError(f'{where()}: a quoted or flow value over several lines is not read')
+                if lines[pos][1].startswith('- ') or re.match(r'^[^\s:]+\s*:(\s|$)', lines[pos][1]):
+                    raise YamlError(f'{where()}: unexpected indent at "{lines[pos][1]}"')
+                if lines[pos][4]:
+                    raise YamlError(f'{where()}: a plain value over several lines with an empty line or a comment is not read')
                 value += ' ' + lines[pos][1]
                 pos += 1
             return scalar(value)
@@ -157,43 +253,138 @@ def load(text):
         nonlocal pos
         out = {}
         while pos < len(lines) and lines[pos][0] == indent and not lines[pos][1].startswith('- '):
-            _, text, literal = lines[pos]
-            kv = key_value(text)
+            text, literal = lines[pos][1], lines[pos][2]
+            kv = key_value(text.strip())
             if kv is None:
-                raise YamlError(f'cannot read "{text}"')
+                raise YamlError(f'{where()}: cannot read "{text}"')
+            if kv[0] == '<<':
+                raise YamlError(f'{where()}: merge keys are not read')
+            if kv[0] in out:
+                raise YamlError(f'{where()}: the key {kv[0]} is repeated')
             pos += 1
             out[kv[0]] = value_of(kv[1], indent, literal)
         if pos < len(lines) and lines[pos][0] > indent:
-            raise YamlError(f'unexpected indent at "{lines[pos][1]}"')
+            raise YamlError(f'{where()}: unexpected indent at "{lines[pos][1]}"')
         return out
 
     def sequence(indent):
         nonlocal pos
         out = []
-        while pos < len(lines) and lines[pos][0] == indent and (lines[pos][1].startswith('- ') or lines[pos][1] == '-'):
-            _, text, literal = lines[pos]
+        while pos < len(lines) and lines[pos][0] == indent and (lines[pos][1] == '-' or lines[pos][1].startswith('- ')):
+            text, literal = lines[pos][1], lines[pos][2]
             item = text[1:].strip()
-            inner = indent + 2
-            if not item:
+            if not item and literal is None:
                 pos += 1
                 out.append(block(lines[pos][0]) if pos < len(lines) and lines[pos][0] > indent else None)
                 continue
-            kv = key_value(item) if not item.startswith(('"', "'", '[', '{')) else None
+            if item[:1] in '"\'' and re.match(r'''^("[^"]*"|'[^']*')\s*:(\s|$)''', item):
+                raise YamlError(f'{where()}: cannot read "{item}": quoted keys are not read')
+            kv = None if not item or item[0] in '"\'[{' else key_value(item)
             if kv is None:
                 pos += 1
-                out.append(literal if literal is not None else scalar(item))
+                if literal is not None:
+                    out.append(literal)
+                else:
+                    value = item
+                    while pos < len(lines) and lines[pos][0] > indent:
+                        if lines[pos][1].startswith('- ') or re.match(r'^[^\s:]+\s*:(\s|$)', lines[pos][1]):
+                            raise YamlError(f'{where()}: unexpected indent at "{lines[pos][1]}"')
+                        if lines[pos][4]:
+                            raise YamlError(f'{where()}: a plain value over several lines with an empty line or a comment is not read')
+                        value += ' ' + lines[pos][1]
+                        pos += 1
+                    out.append(scalar(value))
                 continue
             # "- key: value" starts a mapping whose other keys sit at the key's indent.
             inner = indent + (len(text) - len(item))
-            lines[pos] = [inner, item, literal]
+            lines[pos] = [inner, item, literal, lines[pos][3], lines[pos][4]]
             out.append(mapping(inner))
         return out
 
     result = block(0) if lines else {}
     if pos != len(lines):
-        raise YamlError(f'cannot read "{lines[pos][1]}"')
+        raise YamlError(f'{where()}: cannot read "{lines[pos][1]}"')
     return result
 
+
+# --- Conditions -----------------------------------------------------------------------------
+
+def split_top(expression, operator):
+    """The terms of expression joined by operator (&& or ||) outside brackets and quotes."""
+    terms, depth, quote, start, i = [], 0, None, 0, 0
+    while i < len(expression):
+        c = expression[i]
+        if quote:
+            if c == quote:
+                quote = None
+        elif c == "'":
+            quote = c
+        elif c == '(':
+            depth += 1
+        elif c == ')':
+            depth -= 1
+        elif depth == 0 and expression.startswith(operator, i):
+            terms.append(expression[start:i])
+            i += len(operator)
+            start = i
+            continue
+        i += 1
+    terms.append(expression[start:])
+    return [normal(t) for t in terms]
+
+
+def normal(term):
+    """A term without spaces around it, outer brackets that hold all of it, or ${{ }}."""
+    term = re.sub(r'\s+', ' ', term.strip().replace('"', "'"))
+    if term.startswith('${{') and term.endswith('}}'):
+        term = term[3:-2].strip()
+    while term.startswith('(') and term.endswith(')') and _wraps(term):
+        term = term[1:-1].strip()
+    return term
+
+
+def _wraps(term):
+    depth = 0
+    for i, c in enumerate(term):
+        depth += c == '('
+        depth -= c == ')'
+        if depth == 0 and i < len(term) - 1:
+            return False
+    return True
+
+
+def condition(job):
+    value = job.get('if') if isinstance(job, dict) else None
+    if value is None:
+        return ''
+    if isinstance(value, bool):
+        return 'true' if value else 'false'
+    return normal(str(value))
+
+
+def requires_success(job, need):
+    """True when the job runs only if the job it needs succeeded."""
+    cond = condition(job)
+    if not STATUS.search(cond):
+        return True
+    terms = split_top(cond, '&&')
+    return 'success()' in terms or f"needs.{need}.result == 'success'" in terms
+
+
+def gated_by_run(job):
+    """True when the job's if requires the workflow run that started it to have succeeded."""
+    cond = condition(job)
+    for term in split_top(cond, '&&'):
+        if term == CONCLUSION:
+            return True
+        either = split_top(term, '||')
+        if len(either) == 2 and either[0] == "github.event_name != 'workflow_run'" \
+                and CONCLUSION in split_top(either[1], '&&'):
+            return True
+    return False
+
+
+# --- Workflows ------------------------------------------------------------------------------
 
 def triggers(workflow):
     on = workflow.get('on', workflow.get(True))
@@ -204,26 +395,46 @@ def triggers(workflow):
     return on if isinstance(on, dict) else {}
 
 
-def runs_on_main(on):
-    """True when the workflow runs on pull_request and on push to main."""
-    if 'pull_request' not in on or 'push' not in on:
-        return False
-    push = on['push']
-    if push is None:
-        return True
-    if not isinstance(push, dict):
-        return False
-    if 'branches' in push:
-        branches = push['branches'] if isinstance(push['branches'], list) else [push['branches']]
-        return 'main' in branches
-    return 'branches-ignore' not in push
+def as_list(value):
+    return value if isinstance(value, list) else [value]
+
+
+def trigger_problems(on):
+    """Why the triggers miss some pull request or some push to main."""
+    problems = []
+    if 'pull_request' not in on:
+        problems.append('it does not run on pull_request')
+    else:
+        pr = on['pull_request']
+        if pr is not None and not isinstance(pr, dict):
+            problems.append('its pull_request trigger cannot be read')
+        elif pr:
+            for key in sorted(set(pr) - {'types'}):
+                problems.append(f'its pull_request trigger has {key}, so some pull requests do not run it')
+            if 'types' in pr and not PR_TYPES <= set(as_list(pr['types'])):
+                problems.append('its pull_request types leave out opened, synchronize or reopened')
+    if 'push' not in on:
+        problems.append('it does not run on push')
+    else:
+        push = on['push']
+        if push is not None and not isinstance(push, dict):
+            problems.append('its push trigger cannot be read')
+        elif push:
+            for key in sorted(set(push) - {'branches', 'tags'}):
+                problems.append(f'its push trigger has {key}, so some pushes to main do not run it')
+            if 'branches' in push:
+                if not set(as_list(push['branches'])) & {'main', '**', '*'}:
+                    problems.append('its push branches leave out main')
+            elif 'tags' in push:
+                problems.append('its push trigger takes only tags')
+    return problems
 
 
 def needs_of(job):
     needs = job.get('needs') if isinstance(job, dict) else None
     if needs is None:
         return []
-    return needs if isinstance(needs, list) else [needs]
+    return as_list(needs)
 
 
 def deploys(job):
@@ -236,41 +447,24 @@ def deploys(job):
         isinstance(s, dict) and str(s.get('uses', '')).startswith('actions/deploy-pages@') for s in steps)
 
 
-def wait_problems(jobs, deploy, check_jobs):
-    """Problems with the paths from deploy to the check jobs in one workflow."""
-    problems = []
-    # Every path from deploy down to a check job, through needs.
-    reach = {}
+def waits(jobs, name, done, seen=()):
+    """True when job name runs only after one of the jobs done succeeded, through needs."""
+    if name in done:
+        return True
+    if name in seen or name not in jobs:
+        return False
+    job = jobs[name]
+    return any(requires_success(job, need) and waits(jobs, need, done, seen + (name,)) for need in needs_of(job))
 
-    def leads(name, seen=()):
-        if name in check_jobs:
-            return True
-        if name in reach:
-            return reach[name]
-        if name in seen:
-            return False
-        reach[name] = any(leads(n, seen + (name,)) for n in needs_of(jobs.get(name, {})))
-        return reach[name]
 
-    if not leads(deploy):
-        return [f'job {deploy} deploys, but does not wait for the licence check: add it to needs']
-    stack, done = [deploy], set()
-    while stack:
-        name = stack.pop()
-        if name in done or name in check_jobs:
-            continue
-        done.add(name)
-        job = jobs.get(name, {})
-        condition = str(job.get('if', '')) if isinstance(job, dict) else ''
-        for need in needs_of(job):
-            if not leads(need):
-                continue
-            if OVERRIDES.search(condition) and not re.search(
-                    rf"needs\.{re.escape(need)}\.result\s*==\s*'success'", condition):
-                problems.append(f"job {name} runs whatever {need}'s result ({condition.strip()}). "
-                                f"Add needs.{need}.result == 'success' to its if")
-            stack.append(need)
-    return problems
+def run_waits(jobs, name, seen=()):
+    """True when job name runs only after a job gated on the starting run's success, through needs."""
+    if name in seen or name not in jobs:
+        return False
+    job = jobs[name]
+    if gated_by_run(job):
+        return True
+    return any(requires_success(job, need) and run_waits(jobs, need, seen + (name,)) for need in needs_of(job))
 
 
 def check(folder, shared_git=None):
@@ -301,11 +495,15 @@ def check(folder, shared_git=None):
                                        capture_output=True)
                 if found.returncode != 0:
                     problems.append(f'{file}: job {name} calls the licence check at {ref}, which is not on shared\'s main')
+            for key in ('if', 'continue-on-error'):
+                if key in job:
+                    problems.append(f'{file}: job {name} calls the licence check with {key}, so it may not run or count. '
+                                    f'Remove {key}')
     if not callers:
-        return [f'no workflow in {folder} calls {WORKFLOW}@<commit> (LC-27)']
-    for file, names in callers.items():
-        if not runs_on_main(triggers(workflows[file])):
-            problems.append(f'{file}: calls the licence check, but does not run on pull_request and on push to main')
+        return problems + [f'no workflow in {folder} calls {WORKFLOW}@<commit> (LC-27)']
+    for file in callers:
+        for problem in trigger_problems(triggers(workflows[file])):
+            problems.append(f'{file}: calls the licence check, but {problem}')
     for file, data in workflows.items():
         jobs = data.get('jobs') or {}
         on = triggers(data)
@@ -313,27 +511,21 @@ def check(folder, shared_git=None):
             if not deploys(job):
                 continue
             if file in callers:
-                problems.extend(f'{file}: {p}' for p in wait_problems(jobs, name, set(callers[file])))
+                if not waits(jobs, name, set(callers[file])):
+                    problems.append(f'{file}: job {name} deploys, but does not wait for the licence check: every job on '
+                                    'the way from it to the check must need the next one, and an if with always(), '
+                                    "!cancelled() or another status function must require needs.<job>.result == 'success'")
                 continue
             run = on.get('workflow_run') if isinstance(on.get('workflow_run'), dict) else None
-            listed = run.get('workflows') if run else None
-            listed = listed if isinstance(listed, list) else [listed] if listed else []
+            listed = as_list(run.get('workflows')) if run and run.get('workflows') else []
             started_by = [f for f in callers if workflows[f].get('name', f) in listed]
             if not started_by:
                 problems.append(f'{file}: job {name} deploys, but neither waits for the licence check nor runs '
                                 'after a workflow that calls it')
                 continue
-            chain, seen, stack = [], set(), [name]
-            while stack:
-                current = stack.pop()
-                if current in seen:
-                    continue
-                seen.add(current)
-                chain.append(str((jobs.get(current) or {}).get('if', '')))
-                stack.extend(needs_of(jobs.get(current, {})))
-            if not any(re.search(r"github\.event\.workflow_run\.conclusion\s*==\s*'success'", c) for c in chain):
-                problems.append(f"{file}: job {name} runs after {', '.join(started_by)} without requiring "
-                                "github.event.workflow_run.conclusion == 'success'")
+            if not run_waits(jobs, name):
+                problems.append(f"{file}: job {name} runs after {', '.join(started_by)} without requiring, through "
+                                f"its needs, {CONCLUSION}")
             others = sorted(str(t) for t in on if t != 'workflow_run')
             if others:
                 notes.append(f'{file}: also deploys on {", ".join(others)}; this check cannot tell whether those '

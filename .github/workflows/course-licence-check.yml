@@ -114,9 +114,13 @@ jobs:
           INVENTORY: ${{ inputs.inventory }}
           SOURCES: ${{ inputs.sources }}
           CONFORMANCE: ${{ inputs.conformance }}
+          BASE_PATH: /${{ github.event.repository.name }}/
         run: |
           set -euo pipefail
           test "$SHARED_REPOSITORY" = snowch-labs/course-and-lab-shared
+          if [ "$BUILT" = true ] && [ -n "$ARTIFACT" ]; then
+            echo "::error::give build or artifact, not both"; exit 1
+          fi
           if [ "$BUILT" = true ]; then
             where=(--site "$RUNNER_TEMP/site" --site-outside)
           elif [ -n "$ARTIFACT" ]; then
@@ -127,4 +131,4 @@ jobs:
           fi
           python3 -I -B shared/platform/licence-check/check.py --course course "${where[@]}" \
             --inventory "$INVENTORY" --sources "$SOURCES" --conformance "$CONFORMANCE" \
-            --shared-git shared --workflows .github/workflows
+            --shared-git shared --workflows .github/workflows --base-path "$BASE_PATH"

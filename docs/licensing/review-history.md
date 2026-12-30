@@ -3499,28 +3499,48 @@ No runtime file, source file, notice or licence changes.
   - Every served file is in the course's `served-files.json`, with an SPDX licence and
     its origin (course, generated with its inputs, upstream with its source URL,
     licence text, or source file). A file that is not listed fails.
-  - A copyleft file or part names its source. The source is pinned in the course's
+  - A copyleft file or part names its source, and so does one whose licence is not
+    an SPDX expression of licences the check knows need none (`NOASSERTION`, free
+    text and unknown ids need a source). The source is pinned in the course's
     source release inventory (the format of `course-source-release.yml`, PR #148),
     or it is a served file whose SHA-256 the inventory pins.
-  - Every page links one of the course's notices and can reach the reporting route.
-    Every bundle of others' work has a notice beside it that gives the route.
+  - A binary, an archive or minified code is named alone unless the build makes it
+    from named inputs. `self` as a source is only for text that people edit.
+  - Every page outside a manual set links one of the course's notices and can reach
+    the reporting route. Every bundle of others' work has a notice in its folder
+    that gives the route.
+  - A manual set is one the shared manual-set tool built, and its check passes.
   - `CONFORMANCE.json` passes the validator, with the rules of the shared revision
-    it pins.
-  - The course's workflows call the check, and its deploy waits for it.
+    it pins, which must be on shared's `main`.
+  - The course's workflows call the check on every pull request and push to `main`,
+    with no `if` on the calling job, and the deploy waits for its success.
 - **What it does not establish:** whether a licence was read correctly, whether a
   source builds the binary it is listed for, or whether a file marked as the
-  course's own is. A licence id is checked for its syntax only. These stay with
+  course's own is. Whether a listed licence is the file's real licence is not
+  checked. These stay with
   LC-1 to LC-3, LC-25 and the independent licensing review. A course that never
   calls the check runs no check: LC-27 is checked by a person until shared issue
   #152 is done.
+- **Revision:** the commit that merges PR #151. An independent review read the
+  branch at `de514d5`; its findings (B1, B2, S1 to S7 and the minor items) were
+  fixed on the same branch before merge, and the PR lists the ones left as
+  follow-ups.
 - **Checked:**
   - Unit tests: a passing course and each failure.
   - The workflow reader gives the same result as PyYAML on every workflow of shared,
-    Network Lab, C Foundry, RISC-V, xv6 and GPU Python.
+    Network Lab, C Foundry, RISC-V, xv6 and GPU Python, apart from the trailing
+    whitespace of block scalars, and fails on the YAML it does not read.
   - Trial runs, with draft inventories kept outside Git, on the main builds of
     Network Lab and C Foundry and on Network Lab's PR #122. They are reported in
     PR #151.
 - **Responsible:** the owner, for LC-27 and for each course's adoption. Each
   course's inventory is reviewed in that course's own pull request.
-- **Pending:** an independent review of PR #151. Adoption pull requests in Network
-  Lab and C Foundry, then RISC-V, xv6 and GPU Python.
+- **Skipped:** the workflow has not run as a called workflow: no course calls it
+  yet, and shared's CI runs only the unit tests. Network Lab's and RISC-V's builds
+  and xv6's toolchains were not run again after the review's fixes; the C Foundry
+  trial was. Humanizer was not available; the text was checked by hand.
+- **Pending:** adoption pull requests in Network Lab and C Foundry, then RISC-V,
+  xv6 and GPU Python.
+- **Next review:** when the first course calls the workflow (its first run is
+  checked against this entry), when shared issue #152 lands, or when a course
+  needs a licence added to `PERMISSIVE` or `COPYLEFT`.
