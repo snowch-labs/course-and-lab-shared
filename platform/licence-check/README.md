@@ -135,8 +135,9 @@ other file in the folder, such as the course's own reader page or the set's
 
    `build` is Bash run in the course checkout in a job of its own, with
    `contents: read`; the check runs in another job and runs none of the course's
-   code. Without `build`, give `artifact` (an artifact of the same run) or a
-   committed `site`.
+   code. Without `build`, give `artifact`, an artifact that an earlier job of the
+   same run uploaded (add that job to the licence job's `needs`), or a committed
+   `site`.
 
 3. Make the deploy wait. In the same workflow, add the job to the `needs` of the
    deploy job or of a job it needs. A job on that path that runs whatever its needs
