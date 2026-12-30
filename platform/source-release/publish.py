@@ -105,9 +105,9 @@ def validate(row, release_id, revision, names, draft=True):
                 asset['digest'] == 'sha256:'+pin, 'Unexpected asset state or content')
 
 
-def write(method, path, fields):
+def write(method, path, fields, repo=gate.REPO):
     result = subprocess.check_output(
-        ['gh', 'api', '--method', method, f'repos/{gate.REPO}/{path}', '--input', '-'],
+        ['gh', 'api', '--method', method, f'repos/{repo}/{path}', '--input', '-'],
         input=json.dumps(fields).encode())
     return json.loads(result)
 
@@ -116,11 +116,11 @@ def upload(release_id, path):
     upload_asset(release_id, path, recovery.FILES[path.name][0])
 
 
-def upload_asset(release_id, path, size):
+def upload_asset(release_id, path, size, repo=gate.REPO):
     connection = http.client.HTTPSConnection('uploads.github.com', timeout=300)
     try:
         with path.open('rb') as data:
-            connection.request('POST', f'/repos/{gate.REPO}/releases/{release_id}/assets?name={path.name}',
+            connection.request('POST', f'/repos/{repo}/releases/{release_id}/assets?name={path.name}',
                                data, headers={'Authorization': 'Bearer '+os.environ['GH_TOKEN'],
                                               'Content-Type': 'application/octet-stream',
                                               'Content-Length': str(size)})
