@@ -1137,6 +1137,7 @@ Each reference entry has these fields:
 | `version` | Yes | The version the lesson was checked against |
 | `command` | Command or docs | One line that opens the manual or help in the lab terminal |
 | `docs` | Command or docs | Absolute http or https link to the official documentation |
+| `note` | No | One line, in the course's own words, of what the lesson uses the tool or its page for |
 | `lab` | For a lab-built tool | An object whose `unimplemented` list names every option not implemented; an empty list is allowed |
 
 - Without references, no control or panel is mounted.
@@ -1221,7 +1222,7 @@ if (reply !== null) terminal.print(reply);
   says `text.read`, "Read NAME here".
 - `note` is an optional field of a reference entry: one line, in the course's own
   words, of what the lesson uses the tool or its page for. It is shown below the
-  version. Network Lab's lessons have one for each of their pages.
+  version.
 - `set` is the set's address, or `{url, pageUrl, keepAll, notices, groups, text,
   manText}`. `notices` is the list of pages and licences (`'NOTICE.md'`), `groups`
   the headings of the list of all pages, `text` and `manText` the words of the
