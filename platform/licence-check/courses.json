@@ -8,7 +8,7 @@
     "snowch-labs/load-balancing-lab": {"status": "pending", "issue": "https://github.com/snowch-labs/load-balancing-lab/issues/54"},
     "snowch-labs/network-lab": {"status": "pending", "issue": "https://github.com/snowch-labs/network-lab/issues/127"},
     "snowch-labs/riscv-assembly-lab": {"status": "pending", "issue": "https://github.com/snowch-labs/riscv-assembly-lab/issues/89"},
-    "snowch-labs/xv6-lab": {"status": "pending", "issue": "https://github.com/snowch-labs/xv6-lab/issues/55"}
+    "snowch-labs/xv6-lab": {"status": "adopted", "note": "Adopted in snowch-labs/xv6-lab#56 on 2026-12-30"}
   },
   "not_courses": {
     "snowch-labs/course-and-lab-shared": "Shared itself: its Pages site is the guidance and the runtime demo, checked by pages/check.py",
