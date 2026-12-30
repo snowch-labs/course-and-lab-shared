@@ -8,6 +8,10 @@ T=/t; M=/m; O=/o; W=$O/work; C=$O/cache
 STEP=${1:-all}
 export DEBIAN_FRONTEND=noninteractive MANUALS=$M MANUALS_OUT=$O
 lock() { grep "^$1 " $M/packages.lock || true; }
+# apt's index lists only the newest version of a package in each suite. When it no longer lists a
+# pinned version, fetch_pinned.py takes the pinned file from Debian's pool or snapshot.debian.org,
+# and keeps it only if it has the pinned SHA-256 (a .dsc's other files: the SHA-256 the .dsc lists).
+pinned() { echo "stage.sh: apt has no $2 $3: fetching the pinned file by URL" >&2; python3 $T/fetch_pinned.py "$@"; }
 if [ "$STEP" != render ]; then
 if [ -s /etc/manuals-ca.crt ]; then
   # build.sh gave a CA bundle (an HTTPS proxy's). Keep it where apt and git read it, and where
@@ -30,7 +34,7 @@ rm -rf "$W"; mkdir -p "$W/deb" "$W/x" "$W/src" "$W/git" "$W/tools" "$C"
 # that file installed. Without one, the archive's current version is installed.
 cd "$W/tools"
 lock tool | while read k p v s; do
-  apt-get download -qq "$p=$v"
+  apt-get download -qq "$p=$v" || pinned deb "$p" "$v" "$s"
   f=$(ls ${p}_*.deb); echo "$s  $f" | sha256sum -c --quiet
 done
 if ls ./*.deb >/dev/null 2>&1; then apt-get install -y -qq --no-install-recommends ./*.deb >/dev/null; fi
@@ -54,7 +58,7 @@ cd "$W/deb"
 bins=$(python3 $T/render.py bins)
 lock bin | while read k p v s; do
   echo "$bins" | grep -qx "$p" || continue
-  apt-get download -qq "$p=$v"
+  apt-get download -qq "$p=$v" || pinned deb "$p" "$v" "$s"
   f=$(ls ${p}_*.deb); echo "$s  $f" | sha256sum -c --quiet
   mkdir -p "$W/x/$p"; dpkg-deb -x "$f" "$W/x/$p"
 done
@@ -66,7 +70,7 @@ partial=$(python3 $T/render.py partial-sources)
 lock src | while read k p v s; do
   nv=$(echo $v | sed 's/^[0-9]*://')
   if echo "$partial" | grep -qx "$p"; then
-    (cd "$C" && { ls ${p}_$nv.dsc >/dev/null 2>&1 || apt-get source -qq --download-only "$p=$v"; })
+    (cd "$C" && { ls ${p}_$nv.dsc >/dev/null 2>&1 || apt-get source -qq --download-only "$p=$v" || pinned src "$p" "$v" "$s"; })
     echo "$s  $C/${p}_$nv.dsc" | sha256sum -c --quiet
     # apt checked the files when it downloaded them; on a cache hit, check them against the .dsc
     python3 $T/render.py verify-dsc "$C/${p}_$nv.dsc"
@@ -81,7 +85,7 @@ lock src | while read k p v s; do
     rm -rf "$p/debian/patches"
     continue
   fi
-  apt-get source -qq --download-only "$p=$v" 2>/dev/null
+  apt-get source -qq --download-only "$p=$v" 2>/dev/null || pinned src "$p" "$v" "$s"
   echo "$s  ${p}_$nv.dsc" | sha256sum -c --quiet
   dpkg-source -q -x "${p}_$nv.dsc" "$p" >/dev/null 2>&1
 done
