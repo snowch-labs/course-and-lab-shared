@@ -3486,3 +3486,41 @@ No runtime file, source file, notice or licence changes.
     - the copyright line is a word match in both scripts;
     - a missing source is an error, not a traceback.
 - **Pending:** the independent licence review's approval of the final head of PR #141.
+
+## 2026-12-30 · A shared licence check that every course runs in CI
+
+- **What:** the owner approved, on 2026-12-30, one licence check that every course
+  calls in CI. It is the reusable workflow `.github/workflows/course-licence-check.yml`,
+  with `platform/licence-check/check.py` and `callers.py`. The new rule LC-27 in the
+  licensing checklist says a course runs it on every pull request and every push to
+  `main`, pinned to a commit on shared's `main`, and that its deploy waits for it.
+  This change distributes nothing. No course calls the check yet.
+- **What the check enforces:**
+  - Every served file is in the course's `served-files.json`, with an SPDX licence and
+    its origin (course, generated with its inputs, upstream with its source URL,
+    licence text, or source file). A file that is not listed fails.
+  - A copyleft file or part names its source. The source is pinned in the course's
+    source release inventory (the format of `course-source-release.yml`, PR #148),
+    or it is a served file whose SHA-256 the inventory pins.
+  - Every page links one of the course's notices and can reach the reporting route.
+    Every bundle of others' work has a notice beside it that gives the route.
+  - `CONFORMANCE.json` passes the validator, with the rules of the shared revision
+    it pins.
+  - The course's workflows call the check, and its deploy waits for it.
+- **What it does not establish:** whether a licence was read correctly, whether a
+  source builds the binary it is listed for, or whether a file marked as the
+  course's own is. A licence id is checked for its syntax only. These stay with
+  LC-1 to LC-3, LC-25 and the independent licensing review. A course that never
+  calls the check runs no check: LC-27 is checked by a person until shared issue
+  #152 is done.
+- **Checked:**
+  - Unit tests: a passing course and each failure.
+  - The workflow reader gives the same result as PyYAML on every workflow of shared,
+    Network Lab, C Foundry, RISC-V, xv6 and GPU Python.
+  - Trial runs, with draft inventories kept outside Git, on the main builds of
+    Network Lab and C Foundry and on Network Lab's PR #122. They are reported in
+    PR #151.
+- **Responsible:** the owner, for LC-27 and for each course's adoption. Each
+  course's inventory is reviewed in that course's own pull request.
+- **Pending:** an independent review of PR #151. Adoption pull requests in Network
+  Lab and C Foundry, then RISC-V, xv6 and GPU Python.

@@ -113,6 +113,8 @@ jobs:
           else
             python3 -B conformance/check.py
           fi
+      - name: Test the course licence check
+        run: python3 -B -m unittest discover -s platform/licence-check -v
       - name: Test private rc.4 gates
         run: |
           for script in platform/fast-{ci,release}/*.sh; do bash -n "$script"; done

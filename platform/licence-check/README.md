@@ -1,0 +1,161 @@
+# Course licence check
+
+Every course runs this check in CI on every pull request and every push to
+`main`, and its deploy waits for it ([LC-27](../../docs/licensing-checklist.md)).
+It checks the site as Pages will serve it:
+
+- every served file is in the course's inventory, with its licence and origin;
+- every copyleft file or part names its source, and that source is pinned;
+- every page links to the course's notices and can reach the reporting route
+  of the [licence policy](../../docs/licence-compliance-and-remediation.md#report-a-concern),
+  and every bundle of others' work has a notice beside it that gives the route;
+- `CONFORMANCE.json` passes shared's validator, with the rules of the shared
+  revision it pins;
+- the course's workflows call this check as LC-27 asks.
+
+A pass is technical evidence, not a legal opinion. The check cannot tell
+whether a licence was read correctly, whether a source builds the binary it is
+listed for, or whether a file marked as the course's own really is. Those stay
+with the licence review in each pull request (LC-1 to LC-3, LC-25) and, for a
+release, the independent licensing review.
+
+| File | What it is |
+| --- | --- |
+| [`check.py`](check.py) | The check. Python standard library only |
+| [`callers.py`](callers.py) | The LC-27 part: how the course's workflows call the check |
+| [`../../.github/workflows/course-licence-check.yml`](../../.github/workflows/course-licence-check.yml) | The reusable workflow a course calls |
+| `test_check.py`, `test_callers.py` | Unit tests: a passing course and each way it fails |
+
+## The inventory: `served-files.json`
+
+One file at the course's root. Network Lab's `sources.json` and C Foundry's
+manual set already hold much of it, and the inventory points to them rather
+than copying them:
+
+- a manual set built with [`platform/manuals`](../manuals/README.md) is
+  covered by its own `checksums.json`. Its licences and notices are that
+  tool's check (LC-14);
+- a copyleft file's source is named by an asset, or a group of assets, of
+  the course's [source release inventory](../source-release/README.md#course-source-releases)
+  (`sources.json`).
+
+```json
+{
+  "schema": 1,
+  "notices": ["LICENSE.txt", "lessons/machine/NOTICE.txt"],
+  "manual_sets": {"manuals": "manuals/checksums.json"},
+  "exempt_pages": {"go/*.html": "Each is only a redirect to a lesson, with no text of its own"},
+  "files": {
+    "LICENSE.txt": {"licence": "MIT", "origin": "course"},
+    "**/*.html": {"licence": "MIT", "origin": "generated", "inputs": ["build.py", "contents.py"]},
+    "shell/": {"licence": "MIT", "origin": "upstream",
+               "upstream": {"name": "course-and-lab-shared shell", "url": "https://github.com/snowch-labs/course-and-lab-shared/tree/<commit>/platform/shell"}},
+    "lessons/machine/LICENSE-v86.txt": {"licence": "BSD-2-Clause", "origin": "licence-text"},
+    "lessons/machine/v86.wasm": {
+      "origin": "upstream", "sha256": "<64 hex>", "notice": "lessons/machine/NOTICE.txt",
+      "upstream": {"name": "v86", "revision": "<commit>", "url": "https://github.com/copy/v86"},
+      "parts": [{"name": "v86", "licence": "BSD-2-Clause"}]},
+    "c-tools/c-tools.tar.gz": {
+      "origin": "upstream", "sha256": "<64 hex>", "notice": "c-tools/NOTICE.txt",
+      "upstream": {"name": "Debian 12 packages", "url": "https://deb.debian.org/debian/"},
+      "parts": [{"name": "tcc 0.9.27+git20200814.62c30a4a-1", "licence": "LGPL-2.1+",
+                 "source": ["release:debian:tcc 0.9.27+git20200814.62c30a4a-1"]}]}
+  }
+}
+```
+
+**`files`** maps a path, or a pattern, to an entry. Every served file needs
+exactly one: its own path, or else exactly one pattern. In a pattern `*` and
+`?` stay within one folder name, `**/` stands for any number of folders, and a
+trailing `/` means everything under the folder. Hidden files count. A pattern
+or path that matches no served file fails, so the inventory cannot go stale.
+
+An entry has:
+
+| Field | Meaning |
+| --- | --- |
+| `licence` | An SPDX licence expression (`MIT`, `GPL-2.0-or-later WITH Linux-syscall-note`, `(MIT OR Apache-2.0)`). Only the syntax is checked, not that each id is on the SPDX list. `NOASSERTION` fails: leave the file out until its licence is known (LC-9). Optional when `parts` gives each part's licence |
+| `origin` | `course` (written for the course), `generated` (made by the course's build), `upstream` (someone else's), `licence-text` (the text of a licence, shipped as the licence asks) or `source` (a source file that the site serves for another served file) |
+| `inputs` | For `generated`: the course files it is made from. Each must exist |
+| `upstream` | For `upstream`: `url` (https, where its source is), and `name`, `version`, `revision` as known |
+| `sha256` | The reviewed bytes. Required for `source`, for a copyleft file and for a bundle of others' work; then the entry must name one file |
+| `parts` | For a bundle or program made of several works: each with `name`, `licence` (as its upstream states it: Debian's short names are fine here) and, when copyleft, `source` |
+| `source` | Where the source is: `release:<asset or group>` in the source release inventory, `site:<path>` for a file the site serves (it needs its own entry with `sha256`, usually `origin: source`), or `self` for a text file that is its own preferred form |
+| `notice` | For a bundle of others' work: the served text file beside it with its licences and the reporting route |
+| `note` | Free text for the reviewer |
+
+A **bundle** is an archive or program (`.gz`, `.tar`, `.wasm`, `.bin`, `.so`
+and the others in `BUNDLE_SUFFIXES`), or any entry with `parts`. The course's
+own archives, such as Network Lab's compiled networks, may share a pattern and
+need no notice of their own: the course's licence covers them.
+
+**Copyleft** is the GPL family (GPL, LGPL, AGPL), GFDL, MPL, EPL, CPL, CDDL,
+EUPL, OSL, CECILL, SSPL and similar licences (`COPYLEFT` in `check.py`). A
+choice that offers one of them counts, which errs on the side of shipping
+source. A `licence-text` or `source` entry is not code, so it needs no source.
+
+**`notices`** lists the served files that are the course's licence notices.
+Every served HTML page must link to one of them, and must reach the reporting
+route: it links
+`https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern`
+itself, or links a notice whose text has that address. Pages of a manual set
+are left to the manual-set tool, which checks each page's own notice (LC-5).
+**`exempt_pages`** maps a pattern to the reason a page needs neither, such as
+a bare redirect; the reason has at least six words, and a pattern that matches
+nothing fails.
+
+**`manual_sets`** maps a folder of the site to the course path of the set's
+`checksums.json`. Every file it lists must be served with those bytes. Any
+other file in the folder, such as the course's own reader page or the set's
+`pages.json`, needs an entry of its own; a pattern does not cover it there.
+
+## How a course adopts it
+
+1. Write `served-files.json` and run the check locally on a build:
+
+   ```sh
+   python3 -B <shared>/platform/licence-check/check.py --site <built site> \
+     --sources sources.json --conformance CONFORMANCE.json
+   ```
+
+2. Call the workflow from the course workflow that runs on pull requests and on
+   pushes to `main`. Pin it to a full commit on shared's `main`, as the course
+   pins shared elsewhere:
+
+   ```yaml
+     licence:
+       permissions:
+         contents: read
+       uses: snowch-labs/course-and-lab-shared/.github/workflows/course-licence-check.yml@<full commit>
+       with:
+         build: python3 -B build.py     # or artifact: site, for a site an earlier job uploaded
+         site: .work/web/<course>
+         sources: sources.json          # only if the course publishes a source release
+   ```
+
+   `build` is Bash run in the course checkout in a job of its own, with
+   `contents: read`; the check runs in another job and runs none of the course's
+   code. Without `build`, give `artifact` (an artifact of the same run) or a
+   committed `site`.
+
+3. Make the deploy wait. In the same workflow, add the job to the `needs` of the
+   deploy job or of a job it needs. A job on that path that runs whatever its needs
+   did (`always()`, `!cancelled()`) must also require
+   `needs.licence.result == 'success'`. A deploy in another workflow that starts
+   on `workflow_run` must require `github.event.workflow_run.conclusion == 'success'`.
+   A deploy that also runs on a schedule or by hand must check the result itself;
+   `callers.py` prints a note for it, and the course's reviewer answers LC-27 for
+   those runs.
+
+4. Answer LC-27 in `CONFORMANCE.json` when the course moves its shared pin to a
+   revision that has it.
+
+## What it does not do
+
+- It does not download the source release. The
+  [course source release](../source-release/README.md#course-source-releases)
+  workflow publishes exactly the pinned files and downloads them once without
+  credentials. This check reads the pins.
+- It does not check that a course which never calls it does: shared issue #152.
+- It reads workflows with a small reader of the YAML that workflows use, not a
+  full YAML parser. A workflow it cannot read fails with the line it stopped at.

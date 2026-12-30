@@ -47,14 +47,15 @@ class Fixture:
             path.write_bytes(data if isinstance(data, bytes) else data.encode())
         set_digests = {n[len('manuals/'):]: digest((self.site / n).read_bytes())
                        for n in self.files if n.startswith('manuals/')}
-        (self.site / 'manuals/checksums.json').write_text(json.dumps({'format': 1, 'sha256': set_digests}))
+        (self.root / 'manuals').mkdir()
+        (self.root / 'manuals/checksums.json').write_text(json.dumps({'format': 1, 'sha256': set_digests}))
         (self.root / 'build.py').write_text('# builds the site\n')
         (self.root / 'lessons').mkdir()
         (self.root / 'lessons/one.md').write_text('# One\n')
         self.inventory = {
             'schema': 1,
             'notices': ['LICENSE.txt', 'tools/NOTICE.txt'],
-            'manual_sets': ['manuals'],
+            'manual_sets': {'manuals': 'manuals/checksums.json'},
             'files': {
                 'LICENSE.txt': {'licence': 'MIT', 'origin': 'course'},
                 'app.mjs': {'licence': 'MIT', 'origin': 'course'},
@@ -204,6 +205,36 @@ class CheckSiteTest(unittest.TestCase):
                 'source': ['site:tools/grep-3.8.tar']}})))
         self.assertEqual(self.course.run(inventory), [])
 
+    def test_source_file_shipped_in_the_site(self):
+        (self.course.site / 'tools/grep-3.8.tar.xz').write_bytes(b'source')
+        entry = {'licence': 'GPL-3.0-or-later', 'origin': 'source', 'sha256': digest(b'source')}
+        inventory = self.edited(lambda i: (
+            i['files']['tools/tools.tar.gz']['parts'][0].update(source=['site:tools/grep-3.8.tar.xz']),
+            i['files'].update({'tools/grep-3.8.tar.xz': entry})))
+        self.assertEqual(self.course.run(inventory), [])
+        inventory['files']['tools/tools.tar.gz']['parts'][0]['source'] = ['release:grep-3.8.tar']
+        self.assertFails(self.course.run(inventory), 'tools/grep-3.8.tar.xz: a source file that no entry names')
+        inventory['files']['tools/*.tar.xz'] = inventory['files'].pop('tools/grep-3.8.tar.xz')
+        self.assertFails(self.course.run(inventory), 'tools/*.tar.xz: a pattern cannot cover')
+
+    def test_course_archives_may_share_a_pattern(self):
+        for name in ('a', 'b'):
+            (self.course.site / 'nets').mkdir(exist_ok=True)
+            (self.course.site / f'nets/{name}.tar.gz').write_bytes(b'\x1f\x8b' + name.encode())
+        inventory = self.edited(lambda i: i['files'].update(
+            {'nets/*.tar.gz': {'licence': 'MIT', 'origin': 'generated', 'inputs': ['build.py']}}))
+        self.assertEqual(self.course.run(inventory), [])
+        inventory['files']['nets/*.tar.gz'].update(origin='upstream', upstream={'url': 'https://example.org/'})
+        self.assertFails(self.course.run(inventory), 'nets/*.tar.gz: a pattern cannot cover')
+
+    def test_upstream_text_may_share_a_pattern(self):
+        (self.course.site / 'vendor/other.js').write_text('function other() {}\n')
+        inventory = self.edited(lambda i: i['files'].update({'vendor/o*.js': {
+            'licence': 'MIT', 'origin': 'upstream', 'upstream': {'url': 'https://example.org/other/'}}}))
+        self.assertEqual(self.course.run(inventory), [])
+        inventory['files']['vendor/o*.js']['sha256'] = digest(b'function other() {}\n')
+        self.assertFails(self.course.run(inventory), 'vendor/o*.js: a pattern cannot cover a file pinned by SHA-256')
+
     def test_self_is_not_for_binaries(self):
         inventory = self.edited(lambda i: i['files']['tools/tools.tar.gz']['parts'][0].update(source=['self']))
         self.assertFails(self.course.run(inventory), '"self" is only for a text file')
@@ -266,8 +297,7 @@ class CheckSiteTest(unittest.TestCase):
 
     def test_manual_set_file_not_in_checksums(self):
         (self.course.site / 'manuals/pages/cat.1.html').write_text('<p>cat</p>')
-        self.assertFails(self.course.run(), "manuals/pages/cat.1.html: served in the manual set manuals, but its "
-                                            "checksums.json does not list it")
+        self.assertFails(self.course.run(), 'manuals/pages/cat.1.html: in the manual set folder manuals, but neither')
 
     def test_manual_set_file_changed(self):
         (self.course.site / 'manuals/NOTICE.md').write_text('Changed\n')
@@ -275,7 +305,7 @@ class CheckSiteTest(unittest.TestCase):
 
     def test_manual_set_file_missing(self):
         (self.course.site / 'manuals/NOTICE.md').unlink()
-        self.assertFails(self.course.run(), 'manuals/NOTICE.md: listed in the manual set')
+        self.assertFails(self.course.run(), 'manuals/NOTICE.md: listed in manuals/checksums.json, but the site does not serve it')
 
     def test_symbolic_link(self):
         (self.course.site / 'link.txt').symlink_to(self.course.site / 'LICENSE.txt')

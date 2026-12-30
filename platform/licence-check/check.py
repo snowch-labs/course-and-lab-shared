@@ -50,11 +50,12 @@ SHARED_REPOSITORY = 'snowch-labs/course-and-lab-shared'
 # The reporting route of docs/licence-compliance-and-remediation.md ("Report a concern"). A page
 # reaches it when it links here, or links a notice whose text has this address.
 REPORT = f'https://github.com/{SHARED_REPOSITORY}/blob/main/docs/licence-compliance-and-remediation.md'
-ORIGINS = ('course', 'upstream', 'generated', 'licence-text')
+ORIGINS = ('course', 'upstream', 'generated', 'licence-text', 'source')
 ENTRY_KEYS = {'licence', 'origin', 'sha256', 'upstream', 'inputs', 'source', 'parts', 'notice', 'note'}
 PART_KEYS = {'name', 'licence', 'source', 'note'}
 TOP_KEYS = {'schema', 'notices', 'manual_sets', 'files', 'exempt_pages'}
-# A bundle is an archive or a program: it needs a notice beside it, its own entry and its SHA-256.
+# A bundle is an archive or a program. One with others' work in it needs a notice beside it, its own
+# entry and its SHA-256.
 BUNDLE_SUFFIXES = ('.gz', '.xz', '.bz2', '.zst', '.tar', '.tgz', '.zip', '.7z', '.bin', '.img', '.iso',
                    '.wasm', '.o', '.ko', '.so', '.a', '.elf', '.exe', '.dll', '.jar', '.deb', '.rpm')
 # Licences that ask for the source of what they cover, or (GFDL) a transparent copy. A choice that
@@ -289,32 +290,33 @@ def check_site(site, inventory, course=Path('.'), sources=None):
     for name in links:
         err(f'{name}: a symbolic link. Serve the file itself')
 
-    # Manual sets built with platform/manuals: their checksums.json lists every file of the set.
+    # Manual sets built with platform/manuals: the set's checksums.json, in the course, pins each file
+    # of the set. Every file it lists must be served with those bytes; any other file under the
+    # folder (a course's own reader page, the set's build inputs) needs an entry like any file.
     in_set = {}
-    manual_sets = inventory.get('manual_sets') or []
-    if not isinstance(manual_sets, list) or not all(isinstance(p, str) and p.strip('/') for p in manual_sets):
-        err('inventory: "manual_sets" must list the folders of the site that hold a manual set')
-        manual_sets = []
-    for prefix in manual_sets:
+    manual_sets = inventory.get('manual_sets') or {}
+    if not isinstance(manual_sets, dict):
+        err('inventory: "manual_sets" must map folders of the site to the course path of their checksums.json')
+        manual_sets = {}
+    for prefix, listing in manual_sets.items():
         prefix = prefix.strip('/')
-        listed = load_json(site / prefix / 'checksums.json', f'manual set {prefix}', err)
-        digests = (listed or {}).get('sha256') if isinstance(listed, dict) else None
-        if not isinstance(digests, dict):
-            err(f'manual set {prefix}: {prefix}/checksums.json has no "sha256" map')
+        if not isinstance(listing, str) or listing.startswith('/') or '..' in listing.split('/'):
+            err(f'manual set {prefix}: give the path of its checksums.json in the course')
             continue
-        for name in [n for n in files if n.startswith(prefix + '/')]:
-            inner = name[len(prefix) + 1:]
-            if inner == 'checksums.json':
-                in_set[name] = prefix
-            elif inner not in digests:
-                err(f'{name}: served in the manual set {prefix}, but its checksums.json does not list it')
-            elif sha256(files[name]) != digests[inner]:
-                err(f'{name}: its SHA-256 is not the one in {prefix}/checksums.json')
+        listed = load_json(course / listing, f'manual set {prefix}', err)
+        digests = listed.get('sha256') if isinstance(listed, dict) else None
+        if not isinstance(digests, dict):
+            if listed is not None:
+                err(f'manual set {prefix}: {listing} has no "sha256" map')
+            continue
+        for inner, pinned in sorted(digests.items()):
+            name = f'{prefix}/{inner}'
+            if name not in files:
+                err(f'{name}: listed in {listing}, but the site does not serve it')
+            elif sha256(files[name]) != pinned:
+                err(f'{name}: its SHA-256 is not the one in {listing}')
             else:
                 in_set[name] = prefix
-        for inner in digests:
-            if f'{prefix}/{inner}' not in files:
-                err(f'{prefix}/{inner}: listed in the manual set\'s checksums.json, but the site does not serve it')
 
     # Every other served file has exactly one entry: its own path, or one pattern.
     exact = {k: v for k, v in entries.items() if not is_pattern(k)}
@@ -329,7 +331,11 @@ def check_site(site, inventory, course=Path('.'), sources=None):
             matched[name].append(name)
             continue
         hits = [k for k, rx in patterns.items() if rx.fullmatch(name)]
-        if not hits:
+        under_set = next((p for p in manual_sets if name.startswith(p.strip('/') + '/')), None)
+        if under_set and hits:
+            err(f'{name}: in the manual set folder {under_set}, but neither its checksums.json nor an entry of '
+                'its own lists it. A pattern does not cover a file there')
+        elif not hits:
             err(f'{name}: served, but the inventory does not list it. Add it with its licence and origin')
         elif len(hits) > 1:
             err(f'{name}: matches more than one pattern ({", ".join(hits)}). Name the file, or make them not overlap')
@@ -352,6 +358,7 @@ def check_site(site, inventory, course=Path('.'), sources=None):
         elif not is_text(files[notice]):
             err(f'notice {notice}: not a UTF-8 text file')
 
+    sources_kept, referenced = set(), set()
     for key, entry in entries.items():
         label = key
         if not isinstance(entry, dict):
@@ -402,28 +409,31 @@ def check_site(site, inventory, course=Path('.'), sources=None):
 
         names = matched.get(key, [])
         pattern = is_pattern(key)
-        bundle = any(is_bundle(n) for n in names) or bool(parts)
+        own = origin in ('course', 'generated')
+        bundle = (any(is_bundle(n) for n in names) or bool(parts)) and origin != 'source'
         licences = [entry.get('licence', '')] + [p.get('licence', '') for p in parts or [] if isinstance(p, dict)]
-        needs_source = origin != 'licence-text' and any(copyleft(lic) for lic in licences)
-        if pattern and (origin == 'upstream' and 'sha256' in entry or needs_source or bundle):
-            err(f'{label}: a pattern cannot cover an upstream file pinned by SHA-256, a copyleft file or a '
-                'bundle. Name each file')
+        needs_source = origin not in ('licence-text', 'source') and any(copyleft(lic) for lic in licences)
+        if pattern and (origin == 'source' or 'sha256' in entry or needs_source or bundle and not own):
+            err(f'{label}: a pattern cannot cover a file pinned by SHA-256, a source file, a copyleft file or a '
+                'bundle with others\' work in it. Name each file')
             continue
-        if (origin in ('upstream',) or needs_source or bundle) and not pattern:
+        if origin == 'source':
+            sources_kept.add(key)
+        if (origin in ('upstream', 'source') or needs_source or bundle) and not pattern:
             if not DIGEST.fullmatch(str(entry.get('sha256', ''))):
                 err(f'{label}: needs its "sha256", the bytes that were reviewed')
         if 'sha256' in entry and not pattern and key in files and DIGEST.fullmatch(str(entry['sha256'])):
             if sha256(files[key]) != entry['sha256']:
                 err(f'{label}: its SHA-256 is not the one in the inventory')
-        if bundle and not pattern:
+        if bundle and not own and not pattern:
             notice = entry.get('notice')
             if not isinstance(notice, str) or notice not in files:
                 err(f'{label}: a bundle needs "notice", a served text file beside it with its licences and '
                     'the reporting route')
             elif not is_text(files[notice]) or REPORT not in files[notice].read_text(encoding='utf-8'):
                 err(f'{label}: its notice {notice} does not give the reporting route ({REPORT})')
-        elif 'notice' in entry and not bundle:
-            err(f'{label}: only a bundle has "notice"')
+        elif 'notice' in entry and (not bundle or own):
+            err(f'{label}: only a bundle with others\' work in it has "notice"')
 
         def check_source(what, source, binary):
             if not isinstance(source, list) or not source:
@@ -445,10 +455,12 @@ def check_site(site, inventory, course=Path('.'), sources=None):
                         err(f'{what}: its source {pointer} is not served')
                     elif target is None or not DIGEST.fullmatch(str(target.get('sha256', ''))):
                         err(f'{what}: its source {pointer} needs its own entry with its sha256')
+                    else:
+                        referenced.add(value)
                 else:
                     err(f'{what}: source {pointer!r} must be "release:<asset>", "site:<path>" or "self"')
 
-        binary = bundle or (key in files and not is_text(files[key]))
+        binary = bundle or any(is_bundle(n) for n in names) or (key in files and not is_text(files[key]))
         if needs_source and not parts:
             check_source(label, entry.get('source'), binary)
         elif 'source' in entry and not parts:
@@ -467,6 +479,9 @@ def check_site(site, inventory, course=Path('.'), sources=None):
             elif copyleft(part['licence']) or 'source' in part:
                 check_source(f'{what}, under {part["licence"]}' if copyleft(part['licence']) else what,
                              part.get('source'), True)
+
+    for key in sorted(sources_kept - referenced):
+        err(f'{key}: a source file that no entry names as its source (site:{key})')
 
     # Pages: each links a notice, and reaches the reporting route.
     exempt = inventory.get('exempt_pages') or {}
