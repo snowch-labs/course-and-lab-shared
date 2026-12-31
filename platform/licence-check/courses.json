@@ -3,11 +3,11 @@
   "org": "snowch-labs",
   "home": "snowch-labs/snowch-labs.github.io:site/index.html",
   "courses": {
-    "snowch-labs/c-foundry": {"status": "pending", "issue": "https://github.com/snowch-labs/c-foundry/issues/183"},
-    "snowch-labs/gpu-python-lab": {"status": "pending", "issue": "https://github.com/snowch-labs/gpu-python-lab/issues/51"},
+    "snowch-labs/c-foundry": {"status": "adopted", "note": "Adopted in snowch-labs/c-foundry#185 on 2026-12-30"},
+    "snowch-labs/gpu-python-lab": {"status": "adopted", "note": "Adopted in snowch-labs/gpu-python-lab#53 on 2026-12-31"},
     "snowch-labs/load-balancing-lab": {"status": "pending", "issue": "https://github.com/snowch-labs/load-balancing-lab/issues/54"},
     "snowch-labs/network-lab": {"status": "adopted", "note": "Adopted in snowch-labs/network-lab#128 on 2026-12-30"},
-    "snowch-labs/riscv-assembly-lab": {"status": "pending", "issue": "https://github.com/snowch-labs/riscv-assembly-lab/issues/89"},
+    "snowch-labs/riscv-assembly-lab": {"status": "adopted", "note": "Adopted in snowch-labs/riscv-assembly-lab#92 on 2026-12-30"},
     "snowch-labs/xv6-lab": {"status": "adopted", "note": "Adopted in snowch-labs/xv6-lab#56 on 2026-12-30"}
   },
   "not_courses": {
