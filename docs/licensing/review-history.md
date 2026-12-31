@@ -4051,6 +4051,8 @@ release of its own repository. Network Lab is the first course to use it
   SPDX BSD-2-Clause files of NVIDIA/numba-cuda at tag v0.30.4 (enums.py at v0.20.0). Two 8-word runs
   in runtime docstrings are not found and are judged as before.
 - **Evidence:** `conformance/check.py --base origin/main` and the conformance and manuals suites pass.
+  `pages/SITE.sha256` changes in one line, `licensing-checklist.html`, which the Pages site renders
+  from the checklist; `pages/check.py` matches the rebuilt site to it.
 - **Pending:** gpu-python-lab answers LC-28 and points LC-9 and LC-23 to it, after it moves its pin
   to this change. Shipping kernel.html and host.html is a separate step that needs a build, an
   independent licensing review of the built pages and the owner's go-ahead. A coverage checker may
