@@ -3642,3 +3642,91 @@ release of its own repository. Network Lab is the first course to use it
 - **Next review:** when the first course calls the workflow (its first run is
   checked against this entry), at the first daily run on `main`, or when a course
   needs a licence added to `PERMISSIVE` or `COPYLEFT`.
+
+## 2026-12-30 · Manual sets: pages whose Debian copyright file is not machine-readable
+
+- **Who and what kind of review:** an engineering change by a builder session, with
+  checks run by that session. It is not a legal opinion and does not authorise
+  distribution. An independent review follows. The responsible party is the owner.
+- **Why:** Load Balancing Lab's set fails shared's manual-set check on four pages under
+  LC-5 (load-balancing-lab#56). nfs-utils' exports(5) and nfs(5) name no one, and
+  Debian 12's copyright file for nfs-utils is not machine-readable (DEP-5), so no
+  option of the tool could name their copyright holders. ipvsadm(8) names its authors
+  in its header on an `Authors:` line but has no copyright line. ab(1)'s header is a
+  generator's banner. The owner chose a change to the tool over leaving pages out.
+- **What changed in `platform/manuals/`:**
+  - New `copyright.debian_file`, for a man page or a Debian document. The notice shows
+    Debian's copyright file whole and verbatim, after a sentence that says the file is
+    not machine-readable and names the package's holders, not this page's alone. The
+    page's row in `LICENCES.md` says the same, and `check.py` requires both. The
+    file must not be machine-readable (a DEP-5 file has a stanza for the page:
+    `debian_stanza`; `Format-Specification:`, a lower-case field name and a byte order
+    mark are recognised). It must have a copyright line for the package itself: the
+    word "copyright" and a year, not the FSF's line of a pasted licence text and not
+    the Debian packaging's. `debian_stanza` and `debian_file` cannot both be set. A Git
+    page cannot have it.
+  - A header shown in a notice may name its authors on a comment line that starts
+    `Author:` or `Authors:` instead of a copyright line. "Written by" and other prose
+    still do not count. The value must start with a letter, have a word of two or more
+    letters and hold no placeholder (FIXME, TODO, TBD, unknown in four languages, none,
+    "see", "your name", John Doe, the word author and the like, or a bare "name",
+    "various", "maintainer" or "root"), and no author line counts in a generator's header (`Generator:`,
+    "DO NOT EDIT", "Generated from/by"). **This loosens one check**, which the
+    2026-12-29 entry made stricter: a header with such an author line and no copyright
+    line now passes. The authors the header names are shown verbatim, as before.
+  - **Stricter:** `debian_stanza` on a file that is not machine-readable stopped
+    nothing before. The tool found no stanza and the notice named no one. Now the
+    build stops and `check.py` fails. `check.py` also compares the copyright lines a
+    notice shows from a stanza with the committed copy of the file, and compares a
+    whole file shown with `debian_file` with that copy. A notice that shows a whole
+    file that `pages.json` does not ask for fails.
+  - The tool never writes a name of its own. When nothing credible names anyone, the
+    build stops and the page must be left out with its reason.
+- **Distribution:** no course's served files change with this commit. A set that uses
+  `debian_file` shows Debian's copyright file, already shipped in `licences/debian/`,
+  in its pages' notices too.
+- **Independent review:** the review of `e45c5dd` asked for changes, made on the same
+  branch: placeholder and generated `Author:` lines passed (blocking); a file whose only
+  dated copyright line was the FSF's or the Debian packaging's passed; `check.py` did not
+  check the sentence that marks the file as the package's, or the `LICENCES.md` note; the
+  proposed LC-5 wording did not match the tool; and DEP-5 detection was a bare
+  `Format:` prefix test. Two notes stay open, in the pull request: `check.py` trusts the
+  committed copy of the copyright file (only a rebuild compares it with the source
+  package), and the tool does not check that a named stanza is the one that covers the
+  page's path.
+- **Checked:**
+  - Unit tests: 18 new tests in `CopyrightSources`. The first 11 all failed on `main` at
+    `5c592c3`; the 6 added after the review each fail on `e45c5dd`, and the one added after
+    the delta review (more author placeholders) fails on `7ce34ec`.
+    They cover a header with an author line, placeholder and generated author lines
+    (DocBook's FIXME line stops the build), DEP-5 detection, a file shown whole (the
+    nfs-utils case), a file whose only dated lines are the GPL's or the packaging's,
+    the sentence and the `LICENCES.md` note removed with `checksums.json` written again,
+    each `check.py` failure, a file that names no one, a page that nothing credits
+    (it still stops the build under each option), a machine-readable file with
+    `debian_file`, a stanza on a file that is not machine-readable, both options
+    together, and a Git page. The whole suite passes. Tests that need Ruby,
+    Sphinx or the diagram tools were skipped locally, as before; CI runs them.
+  - Committed sets at this commit: `check.py` passes Network Lab's (57 pages, 29 with
+    a stanza, every one now compared) and C Foundry's (22 pages), with no change, at
+    the first head and again after the review's fixes.
+    Neither uses `debian_file`, and neither has a stanza on a file that is not
+    machine-readable, so a rebuild makes the same bytes. Load Balancing Lab's set,
+    built with shared `7d5628e`, needs rebuilding: see load-balancing-lab#56 and the
+    pull request. A scratch build of its six affected pages from the pinned packages,
+    put into a copy of its set, passes its own check: 58 pages, no problems.
+- **Skipped:** Docker was not available to the builder session, so `build.sh` and
+  `network_lab_rebuild.sh` were not run here. CI's `network-lab` job runs the
+  byte-for-byte rebuild. Humanizer was not available; the text was checked by hand.
+- **Rule text:** LC-5's text was reworded, approved by the owner on 2026-12-31, together
+  with the `Author:`/`Authors:` rule. It now says the copyright and authors come from the
+  page's source or from its package's Debian copyright file: the Copyright field of the
+  stanza that `pages.json` names when the file is machine-readable, and otherwise the
+  whole file, verbatim, marked as naming the package's holders rather than the page's
+  alone. `docs/licensing-checklist.md` says the same, and `conformance/README.md`
+  records the change. LC-5 stays a human rule; its quote and section are unchanged.
+- **Delta review:** the review of `7ce34ec` found the fixes sound and listed minor gaps.
+  The author placeholders it named are now refused too. Two stay open as notes in the
+  pull request: a free-form holder line with a year but no name (`Copyright 2001`) still
+  counts, and `check.py` does not check the words that lead into the fixed sentence.
+- **Pending:** Load Balancing Lab's rebuilt set, reviewed in that course.

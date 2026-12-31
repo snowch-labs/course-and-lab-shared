@@ -13,7 +13,9 @@ What it enforces (docs/licensing-checklist.md, "Reference material shipped with 
   committed source file that exists, the source online, and the dated note of changes naming
   the course that converted it. A document also names the work, its authors or copyright, what
   was taken and, under a CC licence, the licence URL and the disclaimer. A page that asks for
-  its licence inline (MIT, BSD) has it verbatim.
+  its licence inline (MIT, BSD) has it verbatim. A man page names its copyright holders or authors:
+  a header shown has a copyright or Author(s): line, a Debian stanza's lines are the stanza's, and
+  a Debian copyright file that is not machine-readable is shown whole, verbatim.
 - LC-6: a source page's code is exactly its committed source file (and, with --reconvert, every
   page's text is what the converter makes of its committed source).
 - LC-7: every page's source files are committed; every Git file in source/ matches packages.lock.
@@ -50,6 +52,46 @@ def render_rules():
     sys.path.insert(0, TOOL)
     import render
     return render
+
+
+def debian_copyright_notice(p, conf, notice, text, licences_md):
+    """LC-5 for the copyright lines a Debian page's notice takes from Debian's copyright file
+    (text, as committed in licences/debian/): copyright.debian_stanza shows the Copyright field
+    of a stanza of a machine-readable file; copyright.debian_file shows a file that is not
+    machine-readable, whole and verbatim, and it must name a holder."""
+    r, out = render_rules(), []
+    cp = conf.get("copyright") or {}
+    shown = re.search(r'<pre class="notice-debian-copyright">(.*?)</pre>', notice, re.S)
+    if cp.get("debian_file"):
+        said = re.search(r'<p class="notice-debian-file">(.*?)</p>\s*<pre class="notice-debian-copyright">', notice, re.S)
+        if not said or r.DEBIAN_FILE_SENTENCE not in html.unescape(re.sub(r"<[^>]+>", "", said.group(1))):
+            out.append(f"{p['id']}: its notice does not say, right before Debian's copyright file, that the file is "
+                       "not machine-readable and names the package's holders, not this page's alone (LC-5)")
+        row = next((l for l in licences_md.split("\n") if l.startswith("| [") and f"](pages/{p['id']}.html)" in l), "")
+        if r.DEBIAN_FILE_NOTE not in row:
+            out.append(f"{p['id']}: its row in LICENCES.md does not say that Debian's whole copyright file stands for "
+                       "the package's holders (LC-5)")
+        if r.debian_file_problem(text):
+            out.append(f"{p['id']}: copyright.debian_file: {r.debian_file_problem(text)} (LC-5)")
+        if not shown:
+            out.append(f"{p['id']}: no copy of Debian's copyright file in its notice (copyright.debian_file, LC-5)")
+        elif html.unescape(shown.group(1)) != text.rstrip():
+            out.append(f"{p['id']}: the copy of Debian's copyright file in its notice is not the committed file, verbatim (LC-5)")
+    elif shown:
+        out.append(f"{p['id']}: its notice shows Debian's whole copyright file, and pages.json does not set copyright.debian_file")
+    if cp.get("debian_stanza"):
+        if not r.is_dep5(text):
+            out.append(f"{p['id']}: copyright.debian_stanza, but Debian's copyright file for {p['source_package']} is not "
+                       "machine-readable (DEP-5): use copyright.debian_file (LC-5)")
+        else:
+            want = next((st for st in r.dep5_stanzas(text) if " ".join(st["Files"].split()) == cp["debian_stanza"]), None)
+            got = re.search(r'<pre class="notice-copyright">(.*?)</pre>', notice, re.S)
+            if want is None:
+                out.append(f"{p['id']}: Debian's copyright file has no 'Files: {cp['debian_stanza']}' stanza (LC-5)")
+            elif not got or html.unescape(got.group(1)) != want.get("Copyright", "").strip():
+                out.append(f"{p['id']}: the copyright lines in its notice are not those of the 'Files: "
+                           f"{cp['debian_stanza']}' stanza of Debian's copyright file (LC-5)")
+    return out
 
 
 def text_of(fragment):
@@ -161,9 +203,9 @@ def check(root, course=None, reconvert=False, guest=True):
         texts[p["id"]] = (kind, h[:m.start()])
         if kind == "man":
             cp = conf_pages.get(p["id"], {}).get("copyright") or {}
-            if not (cp.get("header") or cp.get("sections") or cp.get("debian_stanza")):
+            if not any(cp.get(k) for k in render_rules().COPYRIGHT_SOURCES):
                 err(f"{p['id']}: pages.json names no copyright holders or authors (copyright.header, "
-                    "sections or debian_stanza)")
+                    "sections, debian_stanza or debian_file)")
             if cp.get("header"):
                 hm = re.search(r'<pre class="notice-header">(.*?)</pre>', n, re.S)
                 first = os.path.join(root, p["source_files"][0]) if p.get("source_files") else None
@@ -174,8 +216,9 @@ def check(root, course=None, reconvert=False, guest=True):
                     err(f"{p['id']}: no copy of the page's header in its notice")
                 elif html.unescape(hm.group(1)) != render_rules().leading_comments(roff):
                     err(f"{p['id']}: the header in the notice is not the committed page's header, verbatim")
-                elif not render_rules().has_copyright_line(html.unescape(hm.group(1))):
-                    err(f"{p['id']}: the page's header, shown in its notice, has no copyright line (LC-5)")
+                elif not render_rules().header_credits(html.unescape(hm.group(1))):
+                    err(f"{p['id']}: the page's header, shown in its notice, has no copyright line "
+                        "and no Author: or Authors: line (LC-5)")
         if conf_pages.get(p["id"], {}).get("converter") == "sphinx" and not re.search(
                 r'<a class="source" href="[^"]*conf\.py"', n):
             err(f"{p['id']}: the notice does not link the Sphinx configuration (conf.py) the page was built with")
@@ -219,6 +262,9 @@ def check(root, course=None, reconvert=False, guest=True):
             dc = os.path.join(root, "licences", "debian", f"{p['source_package']}_{noepoch(p['source_version'])}.copyright.txt")
             if not os.path.exists(dc) or not os.path.getsize(dc):
                 err(f"{p['id']}: Debian copyright file for {p['source_package']} missing or empty")
+            else:
+                errors += debian_copyright_notice(p, conf_pages.get(p["id"], {}), n, open(dc, encoding="utf-8").read(),
+                                                  licences_md)
         else:
             for key in ("repository", "commit", "path", "sha256"):
                 if not p.get(key):

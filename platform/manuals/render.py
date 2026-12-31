@@ -434,10 +434,64 @@ def dep5_stanzas(text):
     return out
 
 
+def is_dep5(text):
+    """Whether a debian/copyright file is in Debian's machine-readable format (DEP-5): its first
+    field is Format (or Format-Specification, before version 1.0). Field names are not case
+    sensitive, and a byte order mark before it does not count."""
+    return re.match(r"(?:format|format-specification)[ \t]*:", text.lstrip("\ufeff"), re.I) is not None
+
+
+# A line of a copyright file that names a holder: the word "copyright" and a year on one line.
+COPYRIGHT_NOTICE_RE = re.compile(r"(?i)\bcopyright\b.*\b(?:1[89]|20)\d\d\b")
+# Lines that do not name the package's upstream holders: the FSF's line in a GPL or LGPL text
+# pasted into the file, and the Debian packaging's own copyright.
+NOT_UPSTREAM_RE = re.compile(r"(?i)free software foundation|debian|packag")
+
+
+def upstream_copyright_lines(text):
+    """The lines of a free-form debian/copyright that name a holder of the package itself: the
+    word "copyright" and a year, not the FSF's line of a licence text, and not the Debian
+    packaging's (the line, or the heading it is indented under, names Debian or packaging, as
+    in "The Debian packaging is:"). A person still confirms that they are the upstream holders."""
+    rows, out = text.split("\n"), []
+    for i, line in enumerate(rows):
+        if not COPYRIGHT_NOTICE_RE.search(line) or NOT_UPSTREAM_RE.search(line):
+            continue
+        indent = len(line) - len(line.lstrip())
+        heading = ""
+        for back in reversed(rows[:i]):
+            if back.strip() and len(back) - len(back.lstrip()) < indent and re.search(r"[A-Za-z]", back):
+                heading = back
+                break
+        if not NOT_UPSTREAM_RE.search(heading):
+            out.append(line.strip())
+    return out
+
+
+def debian_file_problem(text):
+    """Why a debian/copyright file cannot stand, whole, for a page's copyright and authors
+    (copyright.debian_file), or None. It must not be machine-readable: a DEP-5 file says which
+    stanza covers the page, and copyright.debian_stanza shows that one. And it must name at
+    least one holder: a line with the word "copyright" and a year. check.py asks the same."""
+    if is_dep5(text):
+        return ("debian/copyright is machine-readable (DEP-5): show the stanza that covers the page "
+                "with copyright.debian_stanza, not copyright.debian_file")
+    if not upstream_copyright_lines(text):
+        return ("debian/copyright has no copyright line for the package itself (the word copyright and a year, "
+                "not the FSF's line of a licence text and not the Debian packaging's), so it names no holder")
+    return None
+
+
+def debian_copyright_text(src):
+    return open(os.path.join(src_dir(src), "debian", "copyright"), encoding="utf-8").read()
+
+
 def dep5_stanza(src, files_value):
-    text = open(os.path.join(src_dir(src), "debian", "copyright"), encoding="utf-8").read()
-    if not text.startswith("Format:"):
-        return None
+    text = debian_copyright_text(src)
+    if not is_dep5(text):
+        # Without this, a page would ship with no copyright lines and no error.
+        die(f"{src}: debian/copyright is not machine-readable (DEP-5), so it has no 'Files: {files_value}' "
+            "stanza. To show the whole file in the notice, use copyright.debian_file")
     for st in dep5_stanzas(text):
         if " ".join(st["Files"].split()) == files_value:
             return st
@@ -446,8 +500,8 @@ def dep5_stanza(src, files_value):
 
 def dep5_for_path(src, path):
     """The DEP-5 stanza that applies to a path: the last matching Files pattern wins."""
-    text = open(os.path.join(src_dir(src), "debian", "copyright"), encoding="utf-8").read()
-    if not text.startswith("Format:"):
+    text = debian_copyright_text(src)
+    if not is_dep5(text):
         return None
     hit = None
     for st in dep5_stanzas(text):
@@ -510,6 +564,47 @@ def has_copyright_line(header):
     """Whether a page's header names its copyright: the word "copyright", in any case, as a
     whole word (LC-5). check.py checks the header in each committed notice the same way."""
     return re.search(r"\bcopyright\b", header, re.I) is not None
+
+
+# A header written by a generator (DocBook XSL's "Generator:", or a "DO NOT EDIT" banner). Its
+# Author: line is the generator's template, often a placeholder, so it credits no one.
+GENERATED_HEADER_RE = re.compile(r"(?im)^[.']\\\"\s*(?:generator\s*:|.*\bdo not edit\b|.*\bgenerated (?:from|by)\b)")
+# What an Author: line holds when it names no one.
+AUTHOR_PLACEHOLDER_RE = re.compile(r"(?i)fixme|\btodo\b|\btbd\b|\btba\b|\btbc\b|\bxxx\b|\bunknown\b|\bnone\b"
+                                   r"|\bn/a\b|\banonymous\b|\bnobody\b|\bsee\b|\bauthors?\b|\bplaceholder\b"
+                                   r"|\byour name\b|\b(?:john|jane) doe\b|\binconnu\b|\bdesconocido\b|\bunbekannt\b")
+# Values that are a placeholder when they are the whole value, though the word can be part of a name.
+AUTHOR_PLACEHOLDER_VALUES = {"name", "various", "somebody", "someone", "maintainer", "root", "nn", "xx"}
+
+
+def author_names(value):
+    """Whether the value of an Author: line is plausibly a person's or a group's name: it does
+    not start with a placeholder's mark ([, $, <, ( or punctuation), holds no placeholder word
+    (FIXME, TBD, unknown, none, see, author ...) and has a word of two or more letters."""
+    v = value.strip()
+    if not v or not (v[0].isalpha()):
+        return False
+    if AUTHOR_PLACEHOLDER_RE.search(v):
+        return False
+    if " ".join(re.findall(r"[^\W\d_]+", v)).lower() in AUTHOR_PLACEHOLDER_VALUES:
+        return False
+    return re.search(r"[^\W\d_]{2,}", v) is not None
+
+
+def has_author_line(header):
+    """Whether a page's header names its authors on a labelled comment line, "Author:" or
+    "Authors:" (ipvsadm(8)), in any case, with what is plausibly a name after it. Prose such as
+    "Written by" is not enough, and nor is any Author: line in a generator's header."""
+    if GENERATED_HEADER_RE.search(header):
+        return False
+    return any(author_names(m.group(1)) for m in
+               re.finditer(r"^[.']\\\"\s*authors?\s*:(.*)$", header, re.I | re.M))
+
+
+def header_credits(header):
+    """Whether a header shown in a notice names the copyright holders or authors (LC-5): a
+    copyright line or an author line. check.py checks the committed notice the same way."""
+    return has_copyright_line(header) or has_author_line(header)
 
 
 def leading_code_comments(text):
@@ -1005,7 +1100,23 @@ def licence_paragraphs(page, e):
     return parts
 
 
-def notice_block(page, header, stanza, sections, extra_changes, source_files, online_path):
+# What the notice says of a whole copyright file (copyright.debian_file). check.py requires it,
+# word for word, so that nobody reads the file as this page's own credits.
+DEBIAN_FILE_SENTENCE = ("The file is not in Debian's machine-readable format, so it does not say which of the "
+                        "package's files each line covers: it names the copyright holders and authors of the "
+                        "package as a whole, not of this page alone. It is reproduced whole and verbatim:")
+
+
+def debian_file_paragraphs(src, ver, text, e):
+    """copyright.debian_file: Debian's whole copyright file, verbatim, for a package whose file is
+    not machine-readable, after DEBIAN_FILE_SENTENCE."""
+    return [f'<p class="notice-debian-file">Copyright and authors, from Debian\'s copyright file for this package '
+            f'(<a href="../licences/debian/{src}_{noepoch(ver)}.copyright.txt">debian/copyright</a>). '
+            f'{e(DEBIAN_FILE_SENTENCE)}</p>',
+            f'<pre class="notice-debian-copyright">{e(text.rstrip())}</pre>']
+
+
+def notice_block(page, header, stanza, sections, extra_changes, source_files, online_path, debian_file=None):
     """The notice for a Debian page: a manual page, or a document from a Debian source package."""
     lic = page["licence"]
     spdx = lic["spdx"]
@@ -1034,6 +1145,8 @@ def notice_block(page, header, stanza, sections, extra_changes, source_files, on
         parts.append(f'<p>Copyright, from Debian\'s copyright file for this package (<a href="../licences/debian/'
                      f'{src}_{noepoch(ver)}.copyright.txt">debian/copyright</a>, "Files: {e(" ".join(stanza["Files"].split()))}"):</p>')
         parts.append(f'<pre class="notice-copyright">{e(stanza.get("Copyright", "").strip())}</pre>')
+    if debian_file is not None:
+        parts += debian_file_paragraphs(src, ver, debian_file, e)
     links = []
     for kind, rel, path in source_files:
         links.append(f'<a class="source" href="../source/{rel}">{e(path)}</a> ({kind})')
@@ -1143,6 +1256,8 @@ def normalise_pages():
         else:
             die(f"unknown kind {kind}")
         p.setdefault("copyright", {})
+        if p["copyright"].get("debian_file") and not p.get("source"):
+            die(f"{p['id']}: copyright.debian_file is Debian's copyright file: a page from Git has none")
         pages.append(p)
     if CFG.get("kernel"):
         k = dict(CFG["kernel"])
@@ -1203,16 +1318,24 @@ def left_out_hits(name, keys):
     return None
 
 
+# Where a man page's notice takes its copyright holders or authors from (LC-5).
+COPYRIGHT_SOURCES = ("header", "sections", "debian_stanza", "debian_file")
+
+
 def man_copyright_rules(p):
     """LC-5 for a man page: its notice names the copyright holders or authors. At least one of
     copyright.header (the page's own header, verbatim), copyright.sections (its AUTHORS or
-    COPYRIGHT sections) or copyright.debian_stanza (its Debian copyright stanza). A licence
-    whose text is in each page's header (the Linux man-pages licences, a header_marker or
-    per_page header licence) needs the header."""
+    COPYRIGHT sections), copyright.debian_stanza (its Debian copyright stanza) or
+    copyright.debian_file (Debian's whole copyright file, when it is not machine-readable). A
+    licence whose text is in each page's header (the Linux man-pages licences, a header_marker
+    or per_page header licence) needs the header."""
     cp = p.get("copyright") or {}
-    if not (cp.get("header") or cp.get("sections") or cp.get("debian_stanza")):
+    if not any(cp.get(k) for k in COPYRIGHT_SOURCES):
         die(f"{p['id']}: the notice must name the copyright holders or authors: set copyright.header, "
-            "copyright.sections or copyright.debian_stanza")
+            "copyright.sections, copyright.debian_stanza or copyright.debian_file")
+    if cp.get("debian_stanza") and cp.get("debian_file"):
+        die(f"{p['id']}: copyright.debian_stanza and copyright.debian_file both name Debian's copyright file: "
+            "a machine-readable file has stanzas (debian_stanza), and any other is shown whole (debian_file)")
     entry = licence_entry(p)
     if (p["licence"]["spdx"].startswith("Linux-man-pages") or entry.get("header_marker")
             or entry.get("per_page") == "header") and not cp.get("header"):
@@ -1250,9 +1373,16 @@ def render_man(p, targets):
     if text_of(frag) != conv_text:
         die(p["id"] + ": post-processing changed the text")
     header = leading_comments(roff) if p["copyright"].get("header") else ""
-    if p["copyright"].get("header") and not has_copyright_line(header):
-        die(p["id"] + ": no copyright line in the page's header")
+    if p["copyright"].get("header") and not header_credits(header):
+        die(p["id"] + ": no copyright line in the page's header, and no Author: or Authors: line. Show the header "
+            "only where it names them or carries the licence; name them with copyright.sections, "
+            "copyright.debian_stanza or copyright.debian_file")
     stanza = dep5_stanza(src, p["copyright"]["debian_stanza"]) if p["copyright"].get("debian_stanza") else None
+    whole = None
+    if p["copyright"].get("debian_file"):
+        whole = debian_copyright_text(src)
+        if debian_file_problem(whole):
+            die(f"{p['id']}: copyright.debian_file: {debian_file_problem(whole)}")
     secs = []
     for want in p["copyright"].get("sections", []):
         hit = [a for a in anchors if a["kind"] == "section" and a["label"].upper().startswith(want)]
@@ -1260,7 +1390,7 @@ def render_man(p, targets):
             die(f"{p['id']}: section {want} not found")
         secs.append((hit[0]["id"], hit[0]["label"]))
     extra = changes + summarise_unsupp(unsupp)
-    notice = notice_block(p, header, stanza, secs, extra, files, p["upstream"][0])
+    notice = notice_block(p, header, stanza, secs, extra, files, p["upstream"][0], debian_file=whole)
     name_line = ""
     m = re.search(r'<h1[^>]*id="name"[^>]*>.*?</h1>\s*(.*?)</section>', frag, re.S)
     if m:
@@ -1325,10 +1455,20 @@ def render_rst_debian(k, targets):
     if text_of(frag) != raw_text:
         die(k["id"] + ": post-processing changed the text")
     rel = copy_source(src, kver, k["path"], from_path=rst_path)
-    stanza = dep5_stanza(src, k["copyright"].get("debian_stanza", "*"))
+    whole = None
+    if k["copyright"].get("debian_file"):
+        if k["copyright"].get("debian_stanza"):
+            die(f"{k['id']}: copyright.debian_stanza and copyright.debian_file both name Debian's copyright file")
+        whole = debian_copyright_text(src)
+        if debian_file_problem(whole):
+            die(f"{k['id']}: copyright.debian_file: {debian_file_problem(whole)}")
+        stanza = None
+    else:
+        stanza = dep5_stanza(src, k["copyright"].get("debian_stanza", "*"))
     extra = [l for l in warn.getvalue().splitlines() if l.strip()] + removed
     kind_label = "kernel source" if src == "linux" else "source package"
-    notice = notice_block(k, rst.split("\n", 1)[0], stanza, [], extra, [(kind_label, rel, k["path"])], k["path"])
+    notice = notice_block(k, rst.split("\n", 1)[0], stanza, [], extra, [(kind_label, rel, k["path"])], k["path"],
+                          debian_file=whole)
     cls = "man-page kernel-doc" if k.get("_legacy_kernel") else "man-page doc-page"
     open(os.path.join(O, "pages", k["id"] + ".html"), "w").write(
         f'<article class="{cls}" data-page="{k["id"]}" lang="en">\n{frag}\n{notice}\n</article>\n')
@@ -2334,6 +2474,10 @@ DEFAULT_REQUIREMENTS = (
     "show as the original does is listed in the page's rendering notes.\n")
 
 
+DEBIAN_FILE_NOTE = ("Copyright and authors: Debian's copyright file is not machine-readable, so the notice shows it "
+                    "whole and verbatim, as the package's, not this page's alone.")
+
+
 def write_docs(pages, index):
     by_id = {e["id"]: e for e in index}
     rows, nrows = [], []
@@ -2341,8 +2485,12 @@ def write_docs(pages, index):
         e = by_id[p["id"]]
         lic = p["licence"]
         if "deb_sha256" in e:
+            note = lic.get("note", "")
+            if (p.get("copyright") or {}).get("debian_file"):
+                # Say how the page is credited, so that a reviewer sees it in the list.
+                note = (note + " " if note else "") + DEBIAN_FILE_NOTE
             rows.append(f"| [{e['title']}](pages/{e['id']}.html) | {e['package']} | {e['version']} | {e['source_package']} {e['source_version']} "
-                        f"| `{lic['spdx']}` | {lic['read_from']} | {e['debian_copyright_licence']} | {lic.get('note', '')} |")
+                        f"| `{lic['spdx']}` | {lic['read_from']} | {e['debian_copyright_licence']} | {note} |")
         else:
             rows.append(f"| [{e['title']}](pages/{e['id']}.html) | {e['package']} | {e['version']} | {e['path']} at `{e['commit'][:12]}` "
                         f"| `{lic['spdx']}` | {lic['read_from']} | (not a Debian package) | {lic.get('note', '')} |")
