@@ -81,6 +81,7 @@ class Case(unittest.TestCase):
         for fragment in fragments:
             self.assertIn(fragment, joined)
 
+
 class ScanTest(Case):
     def test_fixture_passes(self):
         self.assertEqual(self.run_check(), [])
@@ -120,7 +121,13 @@ class ScanTest(Case):
         self.course.write('app.mjs', '// Copyright 2026 Example Lab contributors\nexport const x = 1;\n')
         self.assertFails(self.run_check(), 'app.mjs: a copyright line of another holder')
         inventory = self.edited(lambda i: i.update(holders=['Example Lab contributors']))
+        self.assertFails(self.run_check(inventory), 'holder "Example Lab contributors" is not on the copyright line')
+        inventory = self.edited(lambda i: i.update(holders=[{'name': 'Example Lab contributors', 'reason': (
+            'The lab files name the contributors, as the course chose in 2026')}]))
         self.assertEqual(self.run_check(inventory), [])
+        # A name on the LICENSE's copyright line needs no reason.
+        self.course.write('app.mjs', '// Copyright 2026 Example Course\nexport const x = 1;\n')
+        self.assertEqual(self.run_check(self.edited(lambda i: i.update(holders=['Example Course']))), [])
 
     def test_no_holder_at_all(self):
         (self.course.root / 'LICENSE').unlink()
@@ -513,10 +520,13 @@ class ReviewTest(Case):
 
     def test_holders_are_checked(self):
         self.course.write('app.mjs', '// Copyright 1989 Free Software Foundation\n')
-        for holders, message in ((['Free Software Foundation'], 'it names a well-known holder'),
-                                 (['the'], 'give the full name'), (['Google'], 'give the full name')):
-            with self.subTest(holders=holders):
-                inventory = self.edited(lambda i: i.update(holders=holders))
+        for name, message in (('Free Software Foundation', 'it names a well-known holder'),
+                              ('Free Software Foundation Inc', 'it names a well-known holder'),
+                              ('The Regents of the University of California, Berkeley', 'a well-known holder'),
+                              ('the', 'give the full name'), ('Google', 'give the full name')):
+            with self.subTest(name=name):
+                inventory = self.edited(lambda i: i.update(holders=[
+                    {'name': name, 'reason': 'one two three four five six seven'}]))
                 self.assertFails(self.run_check(inventory), message)
 
     def test_holder_is_a_whole_name(self):
@@ -572,6 +582,143 @@ class ReviewTest(Case):
             i['files']['**/*.html'].update(embeds=['aa/lib.js'])))
         self.assertFails(self.run_check(inventory),
                          '35 words in a row are also in aa/lib.js, manuals/pages/probe.8.html')
+
+class SecondReviewTest(Case):
+    """The findings of the second review of #162 (D1 to D6), one test or more each."""
+
+    HEADER = ('Foo is free software; you may redistribute it and/or modify it under the terms of the GNU '
+              'General Public License as published by the Free Software Foundation; either version 3, or '
+              '(at your option) any later version.')
+    GPL = 'This program is free software. Copyright (C) 1989 Free Software Foundation.'
+
+    # D1: origin licence-text is for the licence texts and notices that the course's notices list.
+
+    def as_licence_text(self, name, licence='MIT'):
+        return lambda i: i['files'].update({name: {'licence': licence, 'origin': 'licence-text'}})
+
+    def test_licence_text_cannot_be_a_page_or_code(self):
+        self.page(self.GPL)
+        self.assertFails(self.run_check(self.edited(self.as_licence_text('lessons/one/index.html'))),
+                         'lessons/one/index.html: has an entry of origin licence-text, but a page of that origin '
+                         'must be one of the course\'s "notices"', 'a GNU licence notice')
+        self.course.write('lessons/one/manual.mjs', f'export const manual = `{self.GPL}`;\n')
+        self.assertFails(self.run_check(self.edited(self.as_licence_text('lessons/one/manual.mjs'))),
+                         'lessons/one/manual.mjs: has an entry of origin licence-text, but it is not a text file')
+
+    def test_licence_text_page_in_notices_is_still_read(self):
+        self.page('<p>Licensed under the GNU GPL. SPDX-License-Identifier: GPL-2.0-only. ' + self.GPL + '</p>')
+
+        def change(i):
+            self.as_licence_text('lessons/one/index.html')(i)
+            i['notices'].append('lessons/one/index.html')
+        self.assertFails(self.run_check(self.edited(change)), 'SPDX-License-Identifier GPL-2.0-only',
+                         'a GNU licence notice')
+        self.page('<script>run()</script><p>The notices of the course.</p>')
+        self.assertFails(self.run_check(self.edited(change)), 'it holds a script, a frame or a form')
+
+    def test_licence_text_must_be_reached_from_a_notice(self):
+        self.course.write('legal/COPYING.txt', 'The text of a licence.\n')
+        inventory = self.edited(self.as_licence_text('legal/COPYING.txt'))
+        self.assertFails(self.run_check(inventory), 'legal/COPYING.txt: has an entry of origin licence-text, but '
+                         'it is not one of the course\'s "notices", and no notice links or names it')
+        self.course.write('tools/NOTICE.txt', (self.course.site / 'tools/NOTICE.txt').read_text()
+                          + 'Its text: ../legal/COPYING.txt\n')
+        self.assertEqual(self.run_check(inventory), [])
+
+    def test_licence_text_is_read_for_wording_its_licence_does_not_cover(self):
+        self.course.write('legal/COPYING.txt', self.HEADER + '\n')
+        inventory = self.edited(self.as_licence_text('legal/COPYING.txt'))
+        inventory['notices'].append('legal/COPYING.txt')
+        self.assertFails(self.run_check(inventory), 'legal/COPYING.txt: a GNU licence notice')
+        inventory['files']['legal/COPYING.txt']['licence'] = 'GPL-3.0-or-later'
+        self.assertEqual(self.run_check(inventory), [])
+
+    def test_licence_text_may_share_licence_wording_but_not_prose(self):
+        bsd = ('THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS AS IS AND ANY EXPRESS OR IMPLIED '
+               'WARRANTIES ARE DISCLAIMED. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT, '
+               'INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES; LOSS OF USE, DATA, OR PROFITS; OR '
+               'BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY.')
+        self.manual('source/probe/probe.8', f'.\\" {bsd}\n{ROFF}')
+        self.manual('pages/probe.8.html', RENDERED)
+        self.course.write('legal/COPYING.txt', bsd + '\n')
+        inventory = self.edited(self.as_licence_text('legal/COPYING.txt', 'BSD-2-Clause'))
+        inventory['notices'].append('legal/COPYING.txt')
+        self.assertEqual(self.run_check(inventory), [])
+        self.course.write('legal/COPYING.txt', bsd + '\n' + PROSE + '\n')
+        self.assertFails(self.run_check(inventory), 'legal/COPYING.txt: 35 words in a row')
+
+    # D2: wide encodings.
+
+    def test_utf16_and_utf32_are_read(self):
+        for codec in ('utf-16', 'utf-16-le', 'utf-16-be', 'utf-32', 'utf-32-le'):
+            with self.subTest(codec=codec):
+                self.course.write('app.mjs', ('// ' + self.GPL + '\n').encode(codec))
+                self.assertFails(self.run_check(), 'app.mjs: a GNU licence notice')
+
+    def test_nul_heavy_text_file_fails(self):
+        self.course.write('app.mjs', b'// x\0\0\0y\0\0z\0\0\0\0w\0q\0\0\0\0\0' * 10)
+        self.assertFails(self.run_check(), 'app.mjs: it holds NUL bytes, so it is not text')
+
+    # D3: every attribute but a short list of addresses and sizes.
+
+    def test_other_attributes_are_read(self):
+        for body in ('<iframe srcdoc="&lt;p&gt;This program is free software&lt;/p&gt;"></iframe>',
+                     '<button onclick="/* This program is free software */">x</button>',
+                     '<p class="This program is free software">x</p>'):
+            with self.subTest(body=body[:20]):
+                self.page(body)
+                self.assertFails(self.run_check(), 'a GNU licence notice')
+
+    def test_addresses_are_not_read(self):
+        self.page('<a href="this-program-is-free-software.html">x</a>')
+        self.course.write('lessons/one/this-program-is-free-software.html', LINKS)
+        self.assertEqual(self.run_check(), [])
+
+    # D4: a holder only the inventory gives cannot be a holder of others' work.
+
+    def test_inventory_holder_that_holds_others_work(self):
+        self.manual('source/probe/notes.txt', 'Copyright 2000-2021 Willy Tarreau\n' + PROSE)
+        self.course.write('app.mjs', '// Copyright 2021 Willy Tarreau\n')
+        inventory = self.edited(lambda i: i.update(holders=[
+            {'name': 'Willy Tarreau', 'reason': 'The course says he wrote this file for it'}]))
+        self.assertFails(self.run_check(inventory), 'holder "willy tarreau" is a holder of others\' work the '
+                         'course ships (manuals/source/probe/notes.txt)')
+
+    # D5: the common variants of the GNU header.
+
+    def test_gnu_header_variant(self):
+        self.page(f'<p>{self.HEADER}</p>')
+        self.assertFails(self.run_check(), 'a GNU licence notice')
+        inventory = self.edited(lambda i: i.update(others_text={'lessons/one/index.html': [
+            {'text': self.HEADER, 'reason': 'one two three four five six seven'}]}))
+        self.assertFails(self.run_check(inventory), "holds a copyleft licence's own wording or header")
+        for text in ('Bar is free software, under the GNU GPL, as its authors say on the first page.',
+                     'It is under the GNU GPL, version 2 or (at your option) a later one of them.'):
+            self.page(f'<p>{text}</p>')
+            inventory = self.edited(lambda i: i.update(others_text={'lessons/one/index.html': [
+                {'text': text, 'reason': 'one two three four five six seven'}]}))
+            self.assertFails(self.run_check(inventory), "holds a copyleft licence's own wording or header")
+
+    # D6: an archive is known by its bytes.
+
+    def test_text_named_as_an_archive_is_read(self):
+        self.course.write('lessons/one/data.zip', f'{self.GPL}\n')
+        inventory = self.edited(lambda i: i['files'].update(
+            {'lessons/one/data.zip': {'licence': 'MIT', 'origin': 'course'}}))
+        self.assertFails(self.run_check(inventory), 'lessons/one/data.zip: a GNU licence notice')
+        self.assertTrue(check.binary('x.zip', self.course.site / 'tools/tools.tar.gz'))
+
+    # Exceptions that join into one longer run fail: the strict side, stated in the README.
+
+    def test_exceptions_that_join_into_one_run_fail(self):
+        self.manual('pages/probe.8.html', RENDERED.replace('GNU', 'MIT').replace('General Public', 'MIT'))
+        self.page(f'<p>{PROSE}</p>')
+        quote = PROSE.split()
+        inventory = self.edited(lambda i: i.update(others_text={'lessons/one/index.html': [
+            {'text': ' '.join(quote[:20]), 'reason': 'one two three four five six seven'},
+            {'text': ' '.join(quote[20:]), 'reason': 'one two three four five six seven'}]}))
+        self.assertFails(self.run_check(inventory), 'words in a row are also in manuals/pages/probe.8.html')
+
 
 class MarksTest(unittest.TestCase):
     """others.marks on its own, for wording the fixtures do not cover."""

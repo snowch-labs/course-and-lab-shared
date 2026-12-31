@@ -3786,7 +3786,7 @@ release of its own repository. Network Lab is the first course to use it
     of a full sentence or two. A run of up to 19 words copied from a manual
     passes.
 - **Checked:**
-  - Unit tests: `test_others.py` has 60 tests; the whole suite (162 tests) passes.
+  - Unit tests: `test_others.py` has 73 tests; the whole suite (175 tests) passes.
   - Every case that #58's delta review planted was planted again in the
     load-balancing-lab build and run through `check.py`, one at a time:
     - a GPL-2.0 SPDX line, another holder's copyright line and an Apache notice in
@@ -3853,5 +3853,39 @@ release of its own repository. Network Lab is the first course to use it
     the pull request, every course passes the scan at 20 words; at 16, six files
     in three courses would need an exception. The notice-link check found that
     every xv6-lab lesson page links `runtime/v0.0.11/NOTICE.html`.
+- **Second review of #162, and what changed after it:** the first-round fixes
+  held; the review asked for more. Each finding has a test in `test_others.py`
+  (`SecondReviewTest`), and each test fails on the earlier head:
+  - An exact entry of origin `licence-text` switched the scan off for its file
+    unless it was in `notices`, and a page listed there passed with GPL marks.
+    Now every `licence-text` file is read. The origin is valid only for an exact
+    entry of a plain-text file or a notice page with no script, frame or form,
+    that is one of the course's notices or that a notice links or names; a page
+    must be a notice itself. Licence wording that the entry's licence does not
+    name fails, and so does an SPDX line. Runs count, except runs that are
+    mostly licence wording, since the same licence texts are in the manual
+    sets' sources. Debian's copyright files therefore name the licences they
+    hold.
+  - A UTF-16 file was read as single letters and passed. A byte-order mark now
+    names the encoding, and a file with more than 2% NUL bytes is read as UTF-16
+    or UTF-32 when its bytes say so, and fails otherwise.
+  - Attributes were read from an allow-list. Now every attribute is read except
+    addresses, sizes and drawing data, and `srcdoc` is read as a page.
+  - A holder matched the deny-list only as a whole name, and the inventory could
+    list any third party. The deny-list now matches by prefix. A name not on the
+    root `LICENSE`'s copyright line needs a reason of six words or more, and
+    cannot be a holder of others' work the course ships.
+  - A common variant of the GNU header ("you may redistribute it", "as
+    published by the Free Software Foundation; either version 3, or (at your
+    option) any later version") fitted in an exception. Those phrases are now
+    marks and are refused in exceptions.
+  - A text file named `.zip` was skipped. Archives are now known by their first
+    bytes.
+  - The README says that two exceptions which together hold one longer run
+    fail, which errs on the strict side.
+  - Measured again on the six published sites (load-balancing-lab's now
+    carries #58, merged). With the revised fixes in the pull request, every
+    course passes the scan at 20 words, and the new rules in `check_site` report
+    nothing; at 16, six files in three courses would need an exception.
 - **Pending:** the independent review of the revised change, and the owner's
   decision on the rule text.

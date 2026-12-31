@@ -315,6 +315,8 @@ class CheckSiteTest(unittest.TestCase):
         self.course.write('COPYING', 'GNU GENERAL PUBLIC LICENSE\n')
         inventory = self.edited(lambda i: i['files'].update(
             {'COPYING': {'licence': 'GPL-2.0-only', 'origin': 'licence-text'}}))
+        self.assertFails(self.course.run(inventory), 'COPYING: has an entry of origin licence-text, but it is not one')
+        inventory['notices'].append('COPYING')
         self.assertEqual(self.course.run(inventory), [])
 
     def test_parts_give_their_own_source(self):

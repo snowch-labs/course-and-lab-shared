@@ -34,8 +34,13 @@ It fails, naming the file and what is missing, when:
   or by a pattern) carries another work's licence or copyright mark, or a run of words that the
   course also ships as others' text (others.py), unless an exception names that exact text or
   the entry embeds that permissive text; or it is neither text, a picture nor an archive;
-- a holder of the course is a single word or a well-known holder of others' work; a pattern is
-  of origin licence-text; a file that a page embeds has no notice among the course's notices;
+- a holder of the course is a single word or a well-known holder of others' work, or is not on
+  the copyright line of its LICENSE and has no reason in the inventory, or is a holder of others'
+  work the course ships; a pattern is of origin licence-text; a file that a page embeds has no
+  notice among the course's notices;
+- a file of origin licence-text is code, a page that is not one of the course's notices or holds a
+  script, or a file that no notice lists or names; or it holds licence wording that its own entry
+  does not name, or others' text that is not licence wording;
 - the site serves no files, or the scan of others' text read none: the check never passes on
   nothing;
 - with --conformance, CONFORMANCE.json fails shared's validator, with the rules of
@@ -455,35 +460,76 @@ def check_manual_set(prefix, listing, course, files, err):
     return in_set
 
 
+# The first bytes of archives and programs. A file named as a bundle that does not start with one is
+# read as text when it is text, so a name alone cannot hide text from the scan.
+ARCHIVE_MAGIC = (b'\x1f\x8b', b'PK\x03\x04', b'PK\x05\x06', b'PK\x07\x08', b'BZh', b'\xfd7zXZ\x00',
+                 b'\x28\xb5\x2f\xfd', b'7z\xbc\xaf\x27\x1c', b'Rar!\x1a\x07', b'\x00asm', b'\x7fELF',
+                 b'MZ', b'\xca\xfe\xba\xbe', b'\xcf\xfa\xed\xfe', b'\xce\xfa\xed\xfe', b'!<arch>\n',
+                 b'\xed\xab\xee\xdb', b'070701', b'070707', b'\xc7\x71', b'LZIP', b'\x04\x22\x4d\x18',
+                 b'QFI\xfb', b'KDMV', b'\x89LZO')
+
+
 def binary(name, path):
-    """A picture or an archive, which the scan of others' text does not read."""
-    return is_bundle(name) or is_picture(name, path)
+    """A picture or an archive, which the scan of others' text does not read. An archive is known
+    by its first bytes (ARCHIVE_MAGIC, or "ustar" for tar and "CD001" for an ISO image), or, for a
+    file named as a bundle with no such bytes, by not being text."""
+    if is_picture(name, path):
+        return True
+    with open(path, 'rb') as stream:
+        head = stream.read(32 * 1024 + 8)
+    if head.startswith(ARCHIVE_MAGIC) or head[257:262] == b'ustar' or b'CD001' in head[32769:32774]:
+        return True
+    if not is_bundle(name):
+        return False
+    return others.decode(name, path.read_bytes())[0] is None
 
 
 def course_holders(course, inventory, err):
-    """The course's copyright holders, normalised: the inventory's "holders", and the holders on the
-    first copyright line of the licence file at the root of the course (others.holders_from). Each
-    must pass others.holder_problem."""
-    names = inventory.get('holders', [])
-    if not isinstance(names, list) or not all(isinstance(n, str) and others.normal(n) for n in names):
+    """(holders, listed): the course's copyright holders, normalised, and those of them that only the
+    inventory gives. The holders on the first copyright line of the licence file at the root of the
+    course (others.holders_from) count as they are. A name in the inventory's "holders" counts when it
+    is on that line too, or when it is given as {"name", "reason"} with a reason of six words or more,
+    for a reviewer to judge. Each must pass others.holder_problem."""
+    items = inventory.get('holders', [])
+    if not isinstance(items, list):
         err('inventory: "holders" must list the names the course\'s own copyright lines give')
-        names = []
+        items = []
+    own = []
     for name in LICENCE_FILES:
         path = Path(course) / name
         if path.is_file() and not path.is_symlink():
-            names = names + others.holders_from(path.read_text(encoding='utf-8', errors='replace'))
+            own = others.holders_from(path.read_text(encoding='utf-8', errors='replace'))
             break
+    names, listed = list(own), []
+    for item in items:
+        name = item.get('name') if isinstance(item, dict) else item
+        if not isinstance(name, str) or not others.normal(name):
+            err('inventory: each of "holders" is a name, or {"name", "reason"}')
+            continue
+        if others.normal(name) in [others.normal(n) for n in own]:
+            continue
+        reason = item.get('reason') if isinstance(item, dict) else None
+        if isinstance(item, dict) and set(item) - {'name', 'reason'}:
+            err(f'inventory: holder "{name}": unknown field')
+        if not isinstance(reason, str) or len(re.findall(r'\w{2,}', reason)) < others.REASON_WORDS:
+            err(f'inventory: holder "{name}" is not on the copyright line of the course\'s LICENSE. Give it as '
+                f'{{"name", "reason"}}, with why the course\'s own files carry that name, in at least '
+                f'{others.REASON_WORDS} words')
+            continue
+        names.append(name)
+        listed.append(others.normal(name))
     holders = []
     for name in names:
         problem = others.holder_problem(name)
         if problem:
             err(f'inventory: holder "{name}" cannot be the course\'s: {problem}')
+            listed = [n for n in listed if n != others.normal(name)]
         else:
             holders.append(others.normal(name))
     if not holders:
         err('inventory: no copyright holder for the course. Give "holders", or a LICENSE at the root of the '
             'course with its copyright line')
-    return holders
+    return holders, listed
 
 
 def check_site(site, inventory, course=Path('.'), sources=None, base_path='', notes=None):
@@ -770,9 +816,10 @@ def check_site(site, inventory, course=Path('.'), sources=None, base_path='', no
                for name in ('pages.json', 'packages.lock', 'checksums.json')}
     def links(page):
         return {resolve(page, h, files, base_path) for h in page_links(files[page])}
-    found, said = others.scan(files, entry_of, entries, in_set, course_holders(course, inventory, err),
+    holders, listed = course_holders(course, inventory, err)
+    found, said = others.scan(files, entry_of, entries, in_set, holders,
                               inventory.get('others_text') or {}, binary, copyleft, links,
-                              notices=set(notices), records=records & set(entry_of))
+                              notices=set(notices), records=records & set(entry_of), listed=listed)
     errors.extend(found)
     if isinstance(notes, list):
         notes.extend(said)

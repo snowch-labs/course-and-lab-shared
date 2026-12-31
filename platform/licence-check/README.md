@@ -148,19 +148,28 @@ An entry of origin `course` or `generated` says the course wrote the file.
 The check does not take that on trust
 ([#161](https://github.com/snowch-labs/course-and-lab-shared/issues/161)).
 It reads every file that such an entry covers, by the file's own path or by
-a pattern. It reads them as a reader sees them:
+a pattern, and every licence text and notice (an exact entry of origin
+`licence-text`, [below](#licence-texts-and-notices)). It reads them as a
+reader sees them:
 
-- HTML tags are taken out, but a comment's words stay, and so does the text
-  of attributes that readers see or that carry text (`title`, `alt`,
-  `aria-*`, `placeholder`, `value`, `label`, `content`, `data-*`);
+- HTML tags are taken out, but a comment's words stay, and so does the value
+  of every attribute except those that hold addresses, sizes or drawing data
+  (`NOT_TEXT`: `href`, `src`, `id`, `style`, `width` and the like). Event
+  handlers and class names are read, and `srcdoc` is read as the page it
+  holds;
 - character references and script string escapes are read;
 - Unicode is normalised (NFKC), so full-width letters read as plain ones,
   and invisible format characters (zero-width spaces, soft hyphens) are
   dropped.
 
-A file that is not UTF-8 is read as Latin-1 when its name says it is text
-(`TEXT_SUFFIXES`), and NUL bytes in a text file are read as spaces. A file of
-the course's own that is not text and is not a picture or an archive fails.
+A byte-order mark names the encoding (UTF-8, UTF-16, UTF-32). A file in which
+NUL bytes are more than 2% of the bytes is read as UTF-16 or UTF-32 when its
+bytes say so, and fails otherwise. A file that is not UTF-8 is read as
+Latin-1 when its name says it is text (`TEXT_SUFFIXES`), and a stray NUL byte
+is read as a space. An archive or program is known by its first bytes
+(`ARCHIVE_MAGIC` in `check.py`), not by its name: a file named `.zip` or
+`.bin` that is text is read. A file of the course's own that is not text, a
+picture or an archive fails.
 A file fails when it holds either of these:
 
 - **Another work's mark.** This is an `SPDX-License-Identifier` with an id
@@ -183,13 +192,23 @@ A file fails when it holds either of these:
 
 **The course's holders.** A copyright line passes when its holder is,
 word for word, one of the course's: the whole name, followed by the end of
-the line or a stop, not by more of a name. The holders come from the first
-copyright line (and the lines right after it) of the licence file at the root
-of the checkout (`LICENSE`, `LICENSE.txt` and the like), and from the
-inventory's `holders`. A holder must have two words or more, and cannot be a
-well-known holder of others' work (`OTHER_HOLDERS`: the Free Software
-Foundation, the Regents of the University of California, the Apache Software
-Foundation and the like).
+the line or a stop, not by more of a name. The holders are the names on the
+first copyright line (and the lines right after it) of the licence file at
+the root of the checkout (`LICENSE`, `LICENSE.txt` and the like). Another
+name goes in the inventory's `holders` with a reason a reviewer can judge:
+
+```json
+"holders": [{"name": "Example Lab contributors",
+             "reason": "The lab files name the contributors, as the course chose in 2026"}]
+```
+
+A holder must have two words or more, and cannot start with a well-known
+holder of others' work (`OTHER_HOLDERS`: the Free Software Foundation, the
+Regents of the University of California, the Apache Software Foundation and
+the like, so "Free Software Foundation Inc" is refused too). A name that only
+the inventory gives must not be a holder on a copyright line of others' work
+the course ships: its manual sets, its `upstream` files, its licence texts
+and notices.
 
 **The run length** was measured on the six courses on 2026-12-31 (see the
 [review history](../../docs/licensing/review-history.md)). Outside the copied
@@ -251,20 +270,41 @@ A course resolves it in one of three ways, each written in the inventory:
      It may *name* a copyleft licence, as the credit above does.
    - It must be in a file the key names, must hold a mark or a run, and its
      reason has at least six words.
+   - A run must lie wholly inside one exception. Two exceptions that together
+     hold one longer run still fail, even when each would pass on its own.
+     This errs on the strict side: give such a file an entry of its own.
 
    Nothing turns the scan off for a whole file.
 
-Two kinds of file are read in part:
+### Licence texts and notices
 
-- A notice: a file listed in `notices` that has an exact entry of origin
-  `licence-text`. It names others' licences and holders by design, so only
-  a licence's own wording counts as a mark there ("Permission is hereby
-  granted", "Redistribution and use in source and binary forms", "This
-  program is free software"). Runs count there as anywhere. A notice the
-  course wrote, such as a `NOTICE.txt` beside a bundle or the shell's
-  `README.txt`, needs that exact entry; one covered by a pattern of origin
-  `course` is read like any other file. A pattern cannot be of origin
-  `licence-text`.
+Origin `licence-text` is for the licence texts and notices a course serves:
+its own licence, the licences of what it ships, Debian's copyright files, and
+the notices it writes (a `NOTICE.txt` beside a bundle, the shell's
+`README.txt`). Such an entry is valid only:
+
+- as an exact entry: a pattern cannot be of origin `licence-text`;
+- for a plain-text file (`.txt`, `.md`, or no suffix, as `COPYING`), or a
+  notice page (`.html`) with no script, frame or form in it;
+- for a file that is one of the course's `notices`, or that a notice links
+  (a page) or names by its path (a text notice). A page must be one of the
+  `notices` itself.
+
+Every such file is read, in part. It names others' licences and holders by
+design, so a licence's name and others' copyright lines pass. A licence's
+own wording ("Permission is hereby granted", "Redistribution and use in
+source and binary forms", "This program is free software; you can
+redistribute it", "as published by the Free Software Foundation") and an
+`SPDX-License-Identifier` fail when the entry's licence does not name that
+licence. A file of Debian's copyright files therefore names the licences
+whose texts it holds, such as
+`LicenseRef-Debian-copyright-files AND GPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-3-Clause AND MIT AND Zlib`.
+Runs count, except a run whose words stand mostly (half or more) in
+sentences of licence wording (`LICENCE_WORDING`): the same licence texts are
+in the manual sets' sources. Others' prose or code in a licence text fails.
+
+The other file read in part:
+
 - The records the manual-set tool keeps beside a set's `checksums.json`
   (`pages.json`, `packages.lock`, `checksums.json`) quote others' licences
   as evidence. That tool checks them against the sources (LC-4). They are
@@ -281,6 +321,8 @@ What it cannot find:
 - text copied from somewhere the course does not ship (a web page, a book,
   a package outside the manual set) with its marks taken out;
 - a copy with a word changed or added in every 19;
+- others' prose in a licence text when most of its sentences use licence
+  words;
 - text inside an archive the course builds, or encoded (base64 and the
   like), because it reads text files only;
 - marks written with CSS escapes, split across script strings in the middle
@@ -294,8 +336,9 @@ independent licensing review.
 
 1. Write `served-files.json` and run the check locally on a build. If the
    course's own copyright lines name a holder that its root `LICENSE` does
-   not, list it in `"holders"` by its full name. Give each notice the course
-   wrote an exact entry of origin `licence-text`:
+   not, list it in `"holders"` by its full name, with a reason. Give each
+   notice the course wrote an exact entry of origin `licence-text`, and make
+   sure each licence text is one of the `notices` or named by one:
 
    ```sh
    python3 -B <shared>/platform/licence-check/check.py --site <built site> \
