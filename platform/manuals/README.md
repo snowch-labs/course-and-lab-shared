@@ -415,7 +415,8 @@ Graphviz or LaTeX, needs it added to `stage.sh`.
  "copyright": {"inline_licence": true}}
 ```
 
-Ids are `[A-Za-z0-9][A-Za-z0-9._-]*` and unique in the set.
+Ids are `[A-Za-z0-9_][A-Za-z0-9._-]*` and unique in the set. A man page's id is
+`<name>.<section>`, such as `_exit.2`.
 
 ### Licences
 

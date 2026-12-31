@@ -41,6 +41,12 @@ test('man finds a page by name, by name and section, and by id', () => {
   assert.equal(manCommand(set, 'man ping | grep -c').page.id, 'ping.8');
 });
 
+test('a page whose name starts with an underscore, such as _exit(2), is found', () => {
+  const one = readManualSet({...data, pages: [{id: '_exit.2', file: 'pages/_exit.2.html', name: '_exit', section: '2'}]}, base);
+  assert.equal(one.byFile.get(new URL('pages/_exit.2.html', base).href), '_exit.2');
+  for (const line of ['man _exit', 'man 2 _exit', 'man _exit.2', "man '_exit(2)'"]) assert.equal(manCommand(one, line).page?.id, '_exit.2', line);
+});
+
 test('a name that is not a page gets the pages with names near it', () => {
   assert.deepEqual(nearPages(set, 'ip-rout').map(page => page.id), ['ip.8', 'ip-route.8']);
   assert.deepEqual(nearPages(set, 'pong').map(page => page.id), ['ping.8']);
