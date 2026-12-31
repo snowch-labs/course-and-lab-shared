@@ -229,6 +229,29 @@ guidance at the time. Changes from the audit:
   file of its own repositories, run by run, with NVIDIA's notice. It narrows the owner's earlier
   course policy that NVIDIA text is never copied (gpu-python-lab#48, #68), after an independent
   review. NVIDIA's documentation sites and PDFs stay linked only. LC-23 is unchanged.
+- LC-28 and LC-23 were reworded on 2026-12-31, with the owner's approval
+  after an independent review (shared #176). LC-28 now says which files can
+  show that NVIDIA publishes a run: rst and Markdown pages, and the
+  docstrings and comments of other files, such as Python, Cython `.pyx` and
+  stub `.pyi` files, open copies of the CUDA interface such as numba-cuda's
+  Python `cudadrv/enums.py` included. The code of those other files,
+  headers (Cython `.pxd` files among them), C, C++ and CUDA source files
+  (their comments included), generated files and binaries never count. A
+  matching run of 6 or more words that is not found, however short, needs
+  the owner's decision, recorded by the owner in a snowch-labs issue or pull
+  request. A decision may cover several runs if it names each run's length,
+  file and line, and does not carry over to another version of the copy.
+  This replaces "judged as before". The text of a licence that LC-28 lists,
+  or of one the owner has approved, is not NVIDIA text where it ships whole
+  and unchanged, apart from its copyright lines, as the licence or notice of
+  something the course ships. This covers no other text in the same file,
+  and no NVIDIA licence, agreement or proprietary notice. The owner approved
+  this sentence on 2026-12-31, after a second independent review of the pull
+  request (#177) proposed it in place of a looser one. LC-28 now says "full
+  commit", names "NVIDIA organisations" in `docs/licensing/decisions.md` as
+  the owner's record of other NVIDIA organisations, and says that it is the
+  owner's policy, not a legal judgement. LC-23 and the checklist's
+  vendor-manual row point to LC-28. Their quotes and sections are unchanged.
 
 ## What the check does
 
