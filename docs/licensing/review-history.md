@@ -4089,6 +4089,7 @@ release of its own repository. Network Lab is the first course to use it
   Pages site renders from the checklist; the site was rebuilt and `pages/check.py` matches it.
 - **Pending:** before gpu-python-lab moves its pin to this change, it measures the runtime's runs of 6
   to 10 words, and the owner records decisions for any run that is not found, such as the two 8-word
-  runs in the hlog and hsqrt docstrings. Under choice 5 the BSD disclaimer runs in Numba's licence
-  no longer need a decision; the import-line runs on numba-memory still need to be found or decided.
+  runs in the hlog and hsqrt docstrings. Under choice 5, the 7- and 6-word runs of BSD disclaimer
+  wording on numba-memory need no decision where they are Numba's licence text shipped as a notice;
+  its three 8-word import-line runs still need to be found or decided.
 - This is technical evidence, not a legal opinion.
