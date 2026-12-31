@@ -213,6 +213,14 @@ guidance at the time. Changes from the audit:
   An exception needs the owner's approval for that page. It applies to
   every course, and extends the two rules on real software, CDG-41 and
   CDG-42.
+- LC-27, 2026-12-31: a run of others' text in which no word contains a
+  letter (only digits 0 to 9, such as editor line numbers or a table of
+  zeros) no longer fails (shared #169, for gpu-python-lab#68). The owner
+  approved the change and its wording in "What fails" after two independent
+  reviews. A run with one word that holds a letter is judged as before. An
+  `others_text` exception that only excused a run made only of numbers now
+  fails as unneeded, until it is removed; no course has one. LC-27's text,
+  LC-1's reason and the checklist are unchanged.
 
 ## What the check does
 

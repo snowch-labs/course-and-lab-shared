@@ -286,14 +286,21 @@ here. The terms are defined in the sections below. What the check cannot find is
   `platform/licence-check/test_others.py::MarksTest.test_wording`.
 - A file holds 20 or more words in a row that the course also ships as others' work: its manual
   sets' pages (rendered, without their notices) and sources, and every served text file of origin
-  `upstream`, by exact entry or by pattern, except shared's MIT shell. Tests:
+  `upstream`, by exact entry or by pattern, except shared's MIT shell. A run in which no word
+  contains a letter (only digits 0 to 9, such as line numbers or a table of zeros) never fails; a
+  value such as 0x1F or 1e5 counts as a word. Tests:
   `platform/licence-check/test_others.py::ScanTest.test_quote_from_a_rendered_manual_page_roff_source`,
   `platform/licence-check/test_others.py::ScanTest.test_quote_from_a_rendered_manual_page_xml_source`,
   `platform/licence-check/test_others.py::ScanTest.test_quote_from_a_plain_text_source`,
   `platform/licence-check/test_others.py::ScanTest.test_quote_in_a_script`,
   `platform/licence-check/test_others.py::ScanTest.test_quote_in_a_file_with_an_exact_course_entry`,
   `platform/licence-check/test_others.py::ScanTest.test_quote_from_an_upstream_file_of_the_site`,
-  `platform/licence-check/test_others.py::ReviewTest.test_latin1_upstream_file_joins_the_corpus`.
+  `platform/licence-check/test_others.py::ReviewTest.test_latin1_upstream_file_joins_the_corpus`,
+  `platform/licence-check/test_others.py::WhatFailsTest.test_line_numbers_are_not_a_run`,
+  `platform/licence-check/test_others.py::WhatFailsTest.test_a_table_of_zeros_is_not_a_run`,
+  `platform/licence-check/test_others.py::WhatFailsTest.test_a_run_with_a_letter_counts_every_word`,
+  `platform/licence-check/test_others.py::WhatFailsTest.test_dotted_capital_i_before_a_copy`,
+  `platform/licence-check/test_others.py::WhatFailsTest.test_a_run_inside_a_stretch_of_numbers`.
 - `embeds` excuses runs, never marks, and only when: the holding file is a page whose entry
   embeds every file the run is in; each embedded file has an exact `upstream` entry, under a
   licence that needs no source and that the page's own licence names, with a `notice` that is
@@ -573,6 +580,8 @@ compared them with.
 - text copied from somewhere the course does not ship (a web page, a book,
   a package outside the manual set) with its marks taken out;
 - a copy with a word changed or added in every 19;
+- a copy made only of numbers, such as a table of figures or decimal
+  constants, because a run in which no word contains a letter never fails;
 - text inside an archive the course builds, or encoded (base64 and the
   like), because it reads text files only;
 - marks written with CSS escapes, split across script strings in the middle
