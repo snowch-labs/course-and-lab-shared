@@ -208,6 +208,11 @@ guidance at the time. Changes from the audit:
   among them. LC-1's reason now says which claim of the inventory the check
   tests, and what it cannot find. The "What fails" list was added with this
   entry. Their quotes and sections are unchanged.
+- CDG-203 records the owner's decision of 2026-12-31 that recorded output
+  is an anti-pattern, and that a course does not use it as lesson content.
+  An exception needs the owner's approval for that page. It applies to
+  every course, and extends the two rules on real software, CDG-41 and
+  CDG-42.
 
 ## What the check does
 

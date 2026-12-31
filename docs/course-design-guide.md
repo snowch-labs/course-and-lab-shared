@@ -1132,6 +1132,20 @@ During review, run a command the lesson does not list, change a flag and
 pipe one command into another. Each should behave as it would on a real
 system, or fail with a clear statement that it is unsupported.
 
+**Recorded output is an anti-pattern. Do not use it as lesson content.** The
+learner cannot change it, run it again or check it, so the page asks for
+trust where it should give evidence. Marking it as recorded does not fix
+that. When something cannot run in the lesson:
+
+- Make it run, on an optional page if it is slow or heavy, and say so before
+  it starts.
+- If it cannot run at all, explain the concept in words, a picture or code,
+  and say plainly that the page does not run it. Never show invented or
+  copied output in its place.
+
+An exception needs the owner's approval for that page, with the reason
+written down.
+
 The [lab platform design brief](platform-design-brief.md) proposes a shared
 implementation of this standard for all labs.
 
