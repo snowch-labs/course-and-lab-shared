@@ -30,9 +30,12 @@ It fails, naming the file and what is missing, when:
   notice it links to; a bundle of others' work has no notice beside it with the route;
 - a manual set is not one that shared's manual-set tool built and checks
   (platform/manuals/check.py), or the site serves other bytes than its checksums.json;
-- a text file whose entry says it is the course's own (origin course or generated, by its own
-  path or by a pattern) carries another work's licence or copyright mark, or a run of words that
-  the course also ships as others' text (others.py), unless an exception names that exact text;
+- a file whose entry says it is the course's own (origin course or generated, by its own path
+  or by a pattern) carries another work's licence or copyright mark, or a run of words that the
+  course also ships as others' text (others.py), unless an exception names that exact text or
+  the entry embeds that permissive text; or it is neither text, a picture nor an archive;
+- a holder of the course is a single word or a well-known holder of others' work; a pattern is
+  of origin licence-text; a file that a page embeds has no notice among the course's notices;
 - the site serves no files, or the scan of others' text read none: the check never passes on
   nothing;
 - with --conformance, CONFORMANCE.json fails shared's validator, with the rules of
@@ -452,26 +455,31 @@ def check_manual_set(prefix, listing, course, files, err):
     return in_set
 
 
-def read_text(path):
-    """The file as text, or None when it is not UTF-8 text or is too large to read."""
-    if path.stat().st_size > others.TEXT_LIMIT or not is_text(path):
-        return None
-    return path.read_text(encoding='utf-8')
+def binary(name, path):
+    """A picture or an archive, which the scan of others' text does not read."""
+    return is_bundle(name) or is_picture(name, path)
 
 
 def course_holders(course, inventory, err):
     """The course's copyright holders, normalised: the inventory's "holders", and the holders on the
-    copyright lines of the licence file at the root of the course."""
+    first copyright line of the licence file at the root of the course (others.holders_from). Each
+    must pass others.holder_problem."""
     names = inventory.get('holders', [])
     if not isinstance(names, list) or not all(isinstance(n, str) and others.normal(n) for n in names):
         err('inventory: "holders" must list the names the course\'s own copyright lines give')
         names = []
-    holders = [others.normal(n) for n in names]
     for name in LICENCE_FILES:
         path = Path(course) / name
         if path.is_file() and not path.is_symlink():
-            holders += others.holders_from(path.read_text(encoding='utf-8', errors='replace'))
+            names = names + others.holders_from(path.read_text(encoding='utf-8', errors='replace'))
             break
+    holders = []
+    for name in names:
+        problem = others.holder_problem(name)
+        if problem:
+            err(f'inventory: holder "{name}" cannot be the course\'s: {problem}')
+        else:
+            holders.append(others.normal(name))
     if not holders:
         err('inventory: no copyright holder for the course. Give "holders", or a LICENSE at the root of the '
             'course with its copyright line')
@@ -548,6 +556,9 @@ def check_site(site, inventory, course=Path('.'), sources=None, base_path='', no
             err(f'notice {notice}: not a UTF-8 text file')
 
     sources_kept, referenced = set(), set()
+    embedded_somewhere = {item for entry in entries.values()
+                          if isinstance(entry, dict) and isinstance(entry.get('embeds'), list)
+                          for item in entry['embeds'] if isinstance(item, str)}
     for key, entry in entries.items():
         label = key
         if not isinstance(entry, dict):
@@ -617,6 +628,9 @@ def check_site(site, inventory, course=Path('.'), sources=None, base_path='', no
                     elif any(i.lower() not in own for i in licence_ids(theirs)):
                         err(f'{label}: embeds {item} under {theirs}, which its own licence '
                             f'({entry.get("licence")}) does not name')
+                    elif not target.get('notice'):
+                        err(f'{label}: embeds {item}, whose entry needs "notice": the notice that each page '
+                            'holding its text links')
 
         names = matched.get(key, [])
         pattern = is_pattern(key)
@@ -628,6 +642,9 @@ def check_site(site, inventory, course=Path('.'), sources=None, base_path='', no
         is_copyleft = origin not in ('licence-text', 'source') and (
             copyleft(licence) or any(copyleft(p.get('licence', '')) for p in parts or [] if isinstance(p, dict)))
         if pattern:
+            if origin == 'licence-text':
+                err(f'{label}: a pattern cannot be of origin licence-text. Name each licence text and notice')
+                continue
             if origin == 'source' or 'sha256' in entry or is_copyleft or why or (bundle and not own):
                 err(f'{label}: a pattern cannot cover a file pinned by SHA-256, a source file, a file that '
                     'needs its source or a bundle with others\' work in it. Name each file')
@@ -655,8 +672,12 @@ def check_site(site, inventory, course=Path('.'), sources=None, base_path='', no
                 err(f'{label}: its notice {notice} is not in the same folder')
             elif not is_text(files[notice]) or REPORT not in files[notice].read_text(encoding='utf-8'):
                 err(f'{label}: its notice {notice} does not give the reporting route ({REPORT})')
+        elif 'notice' in entry and key in embedded_somewhere and not pattern:
+            notice = entry.get('notice')
+            if notice not in notices:
+                err(f'{label}: its notice {notice!r} must be one of the course\'s "notices"')
         elif 'notice' in entry and (not bundle or own):
-            err(f'{label}: only a bundle with others\' work in it has "notice"')
+            err(f'{label}: only a bundle with others\' work in it, or a file that a page embeds, has "notice"')
 
         def check_source(what, source):
             if not isinstance(source, list) or not source:
@@ -747,9 +768,11 @@ def check_site(site, inventory, course=Path('.'), sources=None, base_path='', no
     entry_of = {name: key for key, names in matched.items() for name in names}
     records = {f'{prefix.strip("/")}/{name}' for prefix in manual_sets
                for name in ('pages.json', 'packages.lock', 'checksums.json')}
+    def links(page):
+        return {resolve(page, h, files, base_path) for h in page_links(files[page])}
     found, said = others.scan(files, entry_of, entries, in_set, course_holders(course, inventory, err),
-                              inventory.get('others_text') or {}, read_text, notices=set(notices),
-                              records=records & set(entry_of))
+                              inventory.get('others_text') or {}, binary, copyleft, links,
+                              notices=set(notices), records=records & set(entry_of))
     errors.extend(found)
     if isinstance(notes, list):
         notes.extend(said)

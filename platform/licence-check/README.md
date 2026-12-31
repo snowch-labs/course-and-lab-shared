@@ -92,8 +92,8 @@ An entry has:
 | `sha256` | The reviewed bytes. Required for `source`, for a copyleft file and for a bundle of others' work; then the entry must name one file |
 | `parts` | For a bundle or program made of several works: each with `name`, `licence` (as its upstream states it) and `source`. A part may go without `source` (or with an empty list) only when its licence is an SPDX expression of `PERMISSIVE` ids; free text such as Debian's "not machine-readable: see the copyright file", `NOASSERTION` and any id the check does not know need a source |
 | `source` | Where the source is: `release:<asset or group>` in the source release inventory, `site:<path>` for a file the site serves (it needs its own entry with `sha256`, usually `origin: source`), or `self` for a served text file that people wrote and edit as it is. `self` is refused for a pattern, a generated file, minified code (`.min.` in the name, or a line over 2000 characters) and anything that is not text; the course's reviewer confirms the rest |
-| `notice` | For a bundle of others' work: the served text file in the same folder with its licences and the reporting route |
-| `embeds` | For a file of the course's own (origin `course` or `generated`) that holds others' text: the served files it holds text from. Each needs an exact entry of origin `upstream`, under a licence in `PERMISSIVE` that the file's own licence names. See [below](#others-marks-and-text-in-the-courses-own-files) |
+| `notice` | For a bundle of others' work: the served text file in the same folder with its licences and the reporting route. For a file that a page `embeds`: one of the course's `notices`, which each such page links |
+| `embeds` | For a file of the course's own (origin `course` or `generated`) that holds others' text: the served files it holds text from. Each needs an exact entry of origin `upstream` with a `notice`, under a licence in `PERMISSIVE` that the file's own licence names. See [below](#others-marks-and-text-in-the-courses-own-files) |
 | `note` | Free text for the reviewer |
 
 A **bundle** is an archive or program (`.gz`, `.tar`, `.wasm`, `.bin`, `.so`
@@ -147,9 +147,20 @@ own; a pattern does not cover it there.
 An entry of origin `course` or `generated` says the course wrote the file.
 The check does not take that on trust
 ([#161](https://github.com/snowch-labs/course-and-lab-shared/issues/161)).
-It reads every text file that such an entry covers, by the file's own path
-or by a pattern. It reads them as a reader sees them: HTML tags taken out
-(a comment's words stay), character references and script escapes read.
+It reads every file that such an entry covers, by the file's own path or by
+a pattern. It reads them as a reader sees them:
+
+- HTML tags are taken out, but a comment's words stay, and so does the text
+  of attributes that readers see or that carry text (`title`, `alt`,
+  `aria-*`, `placeholder`, `value`, `label`, `content`, `data-*`);
+- character references and script string escapes are read;
+- Unicode is normalised (NFKC), so full-width letters read as plain ones,
+  and invisible format characters (zero-width spaces, soft hyphens) are
+  dropped.
+
+A file that is not UTF-8 is read as Latin-1 when its name says it is text
+(`TEXT_SUFFIXES`), and NUL bytes in a text file are read as spaces. A file of
+the course's own that is not text and is not a picture or an archive fails.
 A file fails when it holds either of these:
 
 - **Another work's mark.** This is an `SPDX-License-Identifier` with an id
@@ -157,23 +168,36 @@ A file fails when it holds either of these:
   another licence (the GNU licences, Apache, BSD, MIT, MPL, Creative Commons,
   EPL, CDDL and others), "licensed under" or "released under" a licence the
   entry does not name, "licence of this text" or "all rights reserved". So is
-  a copyright line (`Copyright 2001`, `(C) 2001`, `©`,
-  `SPDX-FileCopyrightText`) whose holder is not the course's. The course's
-  holders are the names on the copyright lines of the licence file at the
-  root of its checkout (`LICENSE`, `LICENSE.txt` and the like), and any in
-  the inventory's `holders`. A bare id is not a mark, such as `GPL-2.0.txt`
+  a copyright line whose holder is not the course's: `Copyright 2001`,
+  `(C) 2001`, `©`, `Copr.`, `Copyright Some Name` with no year, or
+  `SPDX-FileCopyrightText`. A bare id is not a mark, such as `GPL-2.0.txt`
   in a list of files.
 - **A run of others' text.** This is 20 words in a row (`RUN`) that the
   course also ships as others' work. That covers its manual sets' pages,
   rendered, with tags and the notice taken out, and their committed sources.
   It also covers every served text file with an exact entry of origin
-  `upstream`. Shared's own MIT shell does not count, because course code
-  reuses its words by design.
+  `upstream`, read as Latin-1 when it is not UTF-8. Shared's own MIT shell
+  does not count, because course code reuses its words by design. A file of
+  others' that the scan could not read (not text, or over 64 MB) is named in
+  the report.
 
-The run length was measured on the six courses on 2026-12-31 (see the
+**The course's holders.** A copyright line passes when its holder is,
+word for word, one of the course's: the whole name, followed by the end of
+the line or a stop, not by more of a name. The holders come from the first
+copyright line (and the lines right after it) of the licence file at the root
+of the checkout (`LICENSE`, `LICENSE.txt` and the like), and from the
+inventory's `holders`. A holder must have two words or more, and cannot be a
+well-known holder of others' work (`OTHER_HOLDERS`: the Free Software
+Foundation, the Regents of the University of California, the Apache Software
+Foundation and the like).
+
+**The run length** was measured on the six courses on 2026-12-31 (see the
 [review history](../../docs/licensing/review-history.md)). Outside the copied
 passages, no run was longer than 19 words. Configuration lines that a lesson
 shares with a manual reached 17. Each copied passage ran to 150 words or more.
+At 16 words, six files in three courses would need an exception for a list
+of names or a configuration line; at 20, none do. The cost is that a copy
+with a word changed in every 19 passes.
 
 Each finding names the file, its entry, the words, and where else they are.
 A course resolves it in one of three ways, each written in the inventory:
@@ -185,12 +209,14 @@ A course resolves it in one of three ways, each written in the inventory:
    such as the GPL, because a pattern cannot be copyleft.
 2. **`embeds`, for permissive text a page holds.** An entry of origin
    `course` or `generated` may list served files it holds text from, such as
-   a lesson that shows kernel source the course serves. Each must have an
-   exact `upstream` entry under licences in `PERMISSIVE` that the file's own
-   licence names. Runs from those files are then allowed. Marks are still
-   read.
-3. **An exception for one text.** Use this for a credit sentence, a quote of
-   20 words or more, or a program's output that prints a copyright line:
+   a lesson page that shows kernel source the course serves. Each must have
+   an exact `upstream` entry under licences in `PERMISSIVE` that the file's
+   own licence names, and a `notice` that is one of the course's `notices`.
+   Runs whose every source is embedded are then allowed. Each file that holds
+   one must be a page, and must link that notice. A run that is also in
+   copyleft text is never allowed this way. Marks are still read.
+3. **An exception for one text.** Use this for a credit sentence, a short
+   quote, or a program's output that prints a copyright line:
 
    ```json
    "others_text": {
@@ -203,20 +229,42 @@ A course resolves it in one of three ways, each written in the inventory:
    }
    ```
 
-   The key is a served file, or a pattern of `files` for a line the build
-   puts on many pages. The text is as a reader sees it, tags taken out, at
-   most 60 words. It must be in a file the key names, and must hold a mark
-   or a run. The reason has at least six words. Only that text is cut out of
-   the file. The rest is read as before, so an exception for a credit does
-   not hide a second mark or a quote on the same page. Nothing turns the
-   scan off for a whole file.
+   The key is a served file, or a pattern of `files` for a sentence the build
+   puts on many pages. The text is as a reader sees it, tags taken out. Its
+   rules:
+
+   - It is matched on word boundaries, with any spacing between its words,
+     and only where it stands. A mark or a run is allowed only when it lies
+     wholly inside it; the rest of the file is read as before, so an
+     exception for a credit does not hide a second mark or a quote on the
+     same page.
+   - It may appear `count` times in a file (default 1), no more.
+   - It holds at most 60 words (`EXCEPTION_WORDS`), and a file's exceptions
+     together cover at most 60 (`FILE_EXCEPTION_WORDS`). For more, give the
+     file an entry of its own.
+   - A pattern's exception is a whole sentence of at least 8 words
+     (`PATTERN_EXCEPTION_MIN`), never a bare licence name.
+   - It cannot hold copyleft text: a copyleft licence's own wording ("This
+     program is free software", "you can redistribute it and/or modify"),
+     a copyleft SPDX id, "licence of this text", or "licensed under" a
+     copyleft licence. It cannot overlap a run that is also in copyleft text.
+     It may *name* a copyleft licence, as the credit above does.
+   - It must be in a file the key names, must hold a mark or a run, and its
+     reason has at least six words.
+
+   Nothing turns the scan off for a whole file.
 
 Two kinds of file are read in part:
 
-- A file listed in `notices` names others' licences and holders by design.
-  There only a licence's own wording counts as a mark ("Permission is hereby
+- A notice: a file listed in `notices` that has an exact entry of origin
+  `licence-text`. It names others' licences and holders by design, so only
+  a licence's own wording counts as a mark there ("Permission is hereby
   granted", "Redistribution and use in source and binary forms", "This
-  program is free software"). Runs count there as anywhere.
+  program is free software"). Runs count there as anywhere. A notice the
+  course wrote, such as a `NOTICE.txt` beside a bundle or the shell's
+  `README.txt`, needs that exact entry; one covered by a pattern of origin
+  `course` is read like any other file. A pattern cannot be of origin
+  `licence-text`.
 - The records the manual-set tool keeps beside a set's `checksums.json`
   (`pages.json`, `packages.lock`, `checksums.json`) quote others' licences
   as evidence. That tool checks them against the sources (LC-4). They are
@@ -224,20 +272,30 @@ Two kinds of file are read in part:
 
 The scan fails closed. A site with no files fails, and so does a scan that
 read no file of the course's own. A file of the course's own over 64 MB
-fails too. When the check passes, it prints how many files it read and how
-many words of others' text it compared them with.
+fails, and so does one that cannot be read as text. When the check passes,
+it prints how many files it read and how many words of others' text it
+compared them with.
 
-What it cannot find: text copied from somewhere the course does not ship (a
-web page, a book, a package outside the manual set) with its marks taken
-out. It reads text files only, so it does not open an archive the course
-builds. Those stay with the licence review (LC-1) and, for a release, the
+What it cannot find:
+
+- text copied from somewhere the course does not ship (a web page, a book,
+  a package outside the manual set) with its marks taken out;
+- a copy with a word changed or added in every 19;
+- text inside an archive the course builds, or encoded (base64 and the
+  like), because it reads text files only;
+- marks written with CSS escapes, split across script strings in the middle
+  of a word, spelt with look-alike letters from other scripts, or in other
+  languages, and "(c) Someone" with no year.
+
+Those stay with the licence review (LC-1) and, for a release, the
 independent licensing review.
 
 ## How a course adopts it
 
 1. Write `served-files.json` and run the check locally on a build. If the
    course's own copyright lines name a holder that its root `LICENSE` does
-   not, list it in `"holders"`:
+   not, list it in `"holders"` by its full name. Give each notice the course
+   wrote an exact entry of origin `licence-text`:
 
    ```sh
    python3 -B <shared>/platform/licence-check/check.py --site <built site> \

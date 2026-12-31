@@ -3786,7 +3786,7 @@ release of its own repository. Network Lab is the first course to use it
     of a full sentence or two. A run of up to 19 words copied from a manual
     passes.
 - **Checked:**
-  - Unit tests: `test_others.py` has 40 new tests; the whole suite (142 tests) passes.
+  - Unit tests: `test_others.py` has 60 tests; the whole suite (162 tests) passes.
   - Every case that #58's delta review planted was planted again in the
     load-balancing-lab build and run through `check.py`, one at a time:
     - a GPL-2.0 SPDX line, another holder's copyright line and an Apache notice in
@@ -3812,5 +3812,46 @@ release of its own repository. Network Lab is the first course to use it
 - **Rollout:** a course runs the check at the shared commit it pins, so merging this
   breaks no course. Each course picks the scan up when it moves its pin, with the
   fixes listed in the pull request.
-- **Pending:** the independent review of this change, and the owner's decision on
-  the rule text.
+- **Independent review of #162, and what changed after it:** the review asked for
+  changes. Each finding has a test in `test_others.py` (`ReviewTest`):
+  - A file of the course's own that was not UTF-8, or held a NUL byte, was skipped
+    without a word. It is now read (UTF-8, else Latin-1 for a text file name, NUL
+    read as a space), and one that cannot be read as text, and is not a picture
+    or an archive, fails.
+  - Attribute text was dropped with the tags. The text of `title`, `alt`,
+    `aria-*`, `placeholder`, `value`, `label`, `content` and `data-*` is now read.
+  - An exception could hide copyleft text: it cut every occurrence, by substring,
+    and several could cover a quote piece by piece. Now an exception is matched
+    on word boundaries, appears at most `count` times (default 1), and allows a
+    mark or a run only when it lies wholly inside it. A file's exceptions cover at
+    most 60 words together. An exception cannot hold a copyleft licence's wording
+    or header, a copyleft SPDX id, "licence of this text" or "licensed under" a
+    copyleft licence, and cannot overlap a run that is also in copyleft text. It
+    may still name a copyleft licence, because the credits of the courses do
+    (HAProxy's in load-balancing-lab, TinyCC's in xv6-lab, the DHCP client's
+    output in network-lab); that is narrower than the review's wording, and is
+    said here so the next review can judge it.
+  - A pattern's exception must be a sentence of at least 8 words.
+  - The notice carve-out applied to any file in `notices`. It now applies only
+    to a notice with an exact entry of origin `licence-text`, and a pattern
+    cannot be of that origin. The course-written notices need that entry.
+  - A holder matched by its first words, so "Example Course Fans United" passed
+    for "Example Course". The match is now the whole name. A holder needs two
+    words or more and cannot be a well-known holder of others' work, and only
+    the first copyright block of the course's `LICENSE` gives holders.
+  - Others' text that was not UTF-8 was left out of the comparison, and files
+    over the limit were dropped. Both are now read or named in the report.
+  - Smaller findings: Unicode is normalised (NFKC) and invisible format
+    characters dropped before matching; `Copr.` and `Copyright Some Name` with no
+    year are copyright lines; a run in both an embedded file and copyleft text
+    fails, whichever is read first; a file that a page embeds needs a notice
+    that each such page links. CSS escapes, strings split in a word, base64,
+    look-alike letters and other languages are stated limits in the README.
+  - Measured again on 2026-12-31 on the published sites of all six courses
+    (load-balancing-lab's published site, since the #58 build was deleted for
+    disk; its fixes were checked on that build before). With the revised fixes in
+    the pull request, every course passes the scan at 20 words; at 16, six files
+    in three courses would need an exception. The notice-link check found that
+    every xv6-lab lesson page links `runtime/v0.0.11/NOTICE.html`.
+- **Pending:** the independent review of the revised change, and the owner's
+  decision on the rule text.

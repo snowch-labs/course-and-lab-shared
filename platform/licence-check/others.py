@@ -2,53 +2,65 @@
 """Others' work in the files a course calls its own: the licence check's text scan (issue #161).
 
 check.py trusts the inventory: a file that matches a pattern of origin "course" or "generated" is
-taken to be the course's. This module reads every such text file, and every file with an exact entry
-of those origins too, with HTML tags taken out (a comment's words stay) and character references and
-script string escapes read, and fails on either of these:
+taken to be the course's. This module reads every such file, and every file with an exact entry of
+those origins too. It reads them as a reader sees them: HTML tags taken out, but a comment's words
+and the text of attributes that readers see or that carry text (title, alt, aria-*, placeholder,
+value, label, content, data-*) kept; character references and script string escapes read; Unicode
+normalised (NFKC) with invisible format characters (zero-width spaces, soft hyphens) dropped. A
+file that is not UTF-8 is read as Latin-1 when its name says it is text; a file that cannot be read
+as text and is not a picture or an archive fails. It fails on either of these:
 
 - a mark of another work (MARKS, SPDX_LINE, COPYRIGHT): an SPDX-License-Identifier with an id the
-  entry's licence does not name; the name or the wording of another licence (the GNU licences,
-  Apache, BSD, MIT, MPL, Creative Commons and others); "licensed under" or "released under" a
-  licence the entry does not name; "licence of this text"; "all rights reserved"; or a copyright line
-  (Copyright 2001, (C) 2001, ©, SPDX-FileCopyrightText) whose holder is not one of the course's. A
-  mark split over two lines, or by a tag or a comment marker, still counts;
+  entry's licence does not name; the name or the wording of another licence; "licensed under" or
+  "released under" a licence the entry does not name; "licence of this text"; "all rights reserved";
+  or a copyright line (Copyright 2001, (C) 2001, ©, Copr., "Copyright Some Name",
+  SPDX-FileCopyrightText) whose holder is not, word for word, one of the course's;
 - a run of RUN words in a row that the course also ships as others' text: the pages of its manual
   sets, rendered, with tags and the notice taken out, and their committed sources; and every served
   text file with an entry of origin "upstream", except shared's MIT shell (SHARED_URL).
 
-A file passes such a finding in one of three ways, each explicit in the inventory:
+A finding is resolved in one of three ways, each explicit in the inventory:
 
 - an exact entry of origin "upstream", with its licence and source: the file is then not read here,
   and its text joins the text that others' runs are compared with;
-- "embeds" on its entry, naming served files with exact "upstream" entries under licences that need
-  no source and that the entry's licence names: runs from those files are allowed (check.py checks
-  the field). A copyleft text cannot be embedded this way, because a pattern cannot be copyleft;
-- an exception in the inventory: "others_text": {"<served path or a pattern of files>": [{"text":
-  "<the exact text, as a reader sees it>", "reason": "<at least six words>"}]}. The text is at most
-  EXCEPTION_WORDS words, must be in a file it names and must hold a mark or a run. Only that text is
-  cut out; the rest of the file is read as before, so an exception for a credit sentence does not
-  hide a second mark. A pattern key is for a line the build puts on many pages, such as a credit.
+- "embeds" on its entry, naming served files with exact "upstream" entries, each with its notice,
+  under licences that need no source and that the entry's licence names (check.py checks this).
+  Runs whose every source is embedded are allowed, and a page that holds one must link the embedded
+  file's notice. A run that is also in copyleft text is never allowed this way;
+- an exception: "others_text": {"<served path or a pattern of files>": [{"text": "<exact text>",
+  "reason": "<six words or more>", "count": <how many times it may appear, default 1>}]}. The text is
+  matched on word boundaries; a mark or a run inside it is allowed, and nothing outside it. A run is
+  allowed only when it lies wholly inside the excepted text. An exception may not hold a copyleft
+  licence's own wording or header (MARKS of kind "body" for the GNU licences, a copyleft SPDX id,
+  "licence of this text", "licensed under" a copyleft licence), may not overlap a run that is also in
+  copyleft text, and holds at most EXCEPTION_WORDS words; a file's exceptions together cover at most
+  FILE_EXCEPTION_WORDS words. A pattern key is for a whole sentence the build puts on many pages, of
+  PATTERN_EXCEPTION_MIN words or more. A copyleft licence may be named in an exception, as a credit
+  names the licence of what it credits.
 
-Two kinds of file are read in part. A notice of the course (the inventory's "notices") names others'
-licences and holders by design: there only a licence's own wording counts as a mark, and runs count
-as anywhere. The records that the manual-set tool keeps beside a set's checksums.json (pages.json,
-packages.lock, checksums.json) quote others' licences as evidence, which that tool checks against the
-sources (LC-4): they are compared for runs, not read for marks.
+Two kinds of file are read in part. A notice (listed in the inventory's "notices" and with an exact
+entry of origin "licence-text") names others' licences and holders by design: only a licence's own
+wording counts there, and runs count as anywhere. The records that the manual-set tool keeps beside a
+set's checksums.json (pages.json, packages.lock, checksums.json) quote others' licences as evidence,
+which that tool checks against the sources (LC-4): they are compared for runs, not read for marks.
 
 What it cannot do: it finds copied text only when the course ships the same text as others' work. A
 passage copied from a web page, a book or a package the course does not ship, with its marks taken
-out, passes. It reads text files only: a binary or an archive the course builds is not opened. A
-copyright line with no year and no "Copyright" ("(c) Someone") is not read as one. Those stay with
-the licence review (LC-1) and the independent licensing review. A pass is technical evidence, not a
-legal opinion.
+out, passes. So does a copy with a word changed or added in every RUN - 1 words. It reads text files
+only: an archive the course builds is not opened, and base64 or other encoded text is not decoded.
+CSS escapes, strings split in the middle of a word, look-alike letters from other scripts (Cyrillic
+"е" for "e"), licence names in other languages and "(c) Someone" with no year are not read as marks.
+Those stay with the licence review (LC-1) and the independent licensing review. A pass is technical
+evidence, not a legal opinion.
 """
 import html
 import re
+import unicodedata
 
 # A run of this many words, also found in others' text that the course ships, fails. Measured on the
 # six courses on 2026-12-31 (docs/licensing/review-history.md): outside the copied passages, the
 # longest run was 19 words (a list of manual page names) and configuration lines reached 17; each
-# copied passage ran to 150 words or more.
+# copied passage ran to 150 words or more. At 16, six files in three courses would need an exception.
 RUN = 20
 # The shared shell, which every course copies from this repository, under MIT, with the same owner.
 # Course code reuses its words (labels, messages) by design, so it is not others' text here. A shell
@@ -57,18 +69,41 @@ SHARED_URL = 'https://github.com/snowch-labs/course-and-lab-shared/'
 # The folders of a manual set that hold others' text: its pages and their committed sources. The rest
 # (NOTICE.md, LICENCES.md, index.json, search.json, pages.json) is the tool's own writing about them.
 SET_TEXT = ('pages/', 'source/')
-# An exception is one sentence or a short quote, never a page.
+# An exception is one sentence or a short quote, never a page; a file's exceptions together are not
+# a page either. A pattern's exception is a whole sentence, never a bare licence name.
 EXCEPTION_WORDS = 60
+FILE_EXCEPTION_WORDS = 60
+PATTERN_EXCEPTION_MIN = 8
 REASON_WORDS = 6
-# A file of the course's own larger than this fails: the scan does not pass what it did not read. The
-# largest text file the six courses serve is 7.6 MB (gpu-python-lab's content/ready.json).
+# A file larger than this is not read: a file of the course's own fails, and others' files are named
+# in the report. The largest text file the six courses serve is 7.6 MB (gpu-python-lab's ready.json).
 TEXT_LIMIT = 64_000_000
+# Files whose names say they are text: read as Latin-1 when they are not UTF-8.
+TEXT_SUFFIXES = ('.html', '.htm', '.xhtml', '.js', '.mjs', '.cjs', '.css', '.json', '.txt', '.md', '.svg',
+                 '.xml', '.csv', '.tsv', '.yml', '.yaml', '.toml', '.ini', '.c', '.h', '.s', '.S', '.py', '.sh',
+                 '.rs', '.go', '.rb', '.pl', '.tex', '.rst', '.adoc', '.webmanifest', '.map', '.conf', '.cfg')
+# Copyright holders that a course's own work never names as its own: licence stewards and large
+# publishers of the software courses teach. A course cannot list them as its holders.
+OTHER_HOLDERS = ('free software foundation', 'fsf', 'free software foundation europe',
+                 'the regents of the university of california', 'regents of the university of california',
+                 'the apache software foundation', 'apache software foundation', 'python software foundation',
+                 'the python software foundation', 'mozilla foundation', 'the linux foundation',
+                 'linux foundation', 'software in the public interest', 'the free software foundation',
+                 'massachusetts institute of technology', 'google', 'google llc', 'google inc',
+                 'microsoft', 'microsoft corporation', 'oracle', 'oracle and or its affiliates', 'ibm',
+                 'international business machines', 'red hat', 'red hat inc', 'intel corporation', 'apple inc',
+                 'meta platforms', 'facebook inc', 'canonical ltd', 'the openssl project', 'openssl project',
+                 'internet systems consortium', 'nginx inc', 'f5 inc', 'the netbsd foundation',
+                 'the freebsd project', 'unicode inc', 'x consortium', 'the tcpdump group')
 
 WORD = re.compile(r"[a-z0-9]+(?:['\u2019][a-z]+)?")
 # A tag: the name must follow "<" at once, so "a < b" in code is left alone. A comment's markers go,
-# and its words stay: a licence header in a comment is read like any text. This reads text for a
-# check; it is not an HTML sanitiser, and nothing it returns is shown to anyone as HTML.
+# and its words stay: a licence header in a comment is read like any text. A tag gives way to the
+# values of the attributes in SHOWN. This reads text for a check; it is not an HTML sanitiser, and
+# nothing it returns is shown to anyone as HTML.
 TAG = re.compile(r'<!--|--!?>|<!\[CDATA\[|\]\]>|<(?:/?[A-Za-z][A-Za-z0-9:-]*|!DOCTYPE)(?:\s[^<>]*)?/?>', re.I)
+ATTRIBUTE = re.compile(r'([A-Za-z_:][-\w:.]*)\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s"\'=<>`]+))')
+SHOWN = ('title', 'alt', 'placeholder', 'value', 'label', 'content', 'summary', 'abbr')
 JS_ESCAPE = re.compile(r'\\(?:u\{?([0-9A-Fa-f]{2,6})\}?|x([0-9A-Fa-f]{2})|([nrt])|(.))', re.S)
 FOOTER = re.compile(r'<footer\b[^>]*\bclass="[^"]*\bman-notice\b[^"]*"[^>]*>.*?</footer>', re.S | re.I)
 
@@ -82,9 +117,8 @@ def phrase(*words):
 # (label, regex, the licence ids that cover it, kind). A mark is covered when the file's entry has an
 # id that starts with one of these (case ignored); None: only an exception covers it. A "body" mark is
 # the wording of a licence or of a notice that grants it; a "name" mark names a licence or a holder.
-# A notice of the course (the inventory's "notices") names others' licences and holders by design, so
-# there only body marks count; the run test reads it all the same. Short names (GNU GPL, MPL) count
-# only as "GNU GPL" or "under the GPL": a bare id in a file name or a hash is not a mark.
+# In a notice only body marks count; the run test reads it all the same. Short names (GNU GPL, MPL)
+# count only as "GNU GPL" or "under the GPL": a bare id in a file name or a hash is not a mark.
 GNU = ('GPL', 'LGPL', 'AGPL')
 UNDER = r'(?:licen[cs]ed|released|distributed|available|offered)[\s-]+under'
 MARKS = [
@@ -124,27 +158,48 @@ NAMED = [(re.compile(rx, re.I), ids) for rx, ids in (
     (r'creative[\W_]+commons|\bcc[\s-]?(?:by|0)\b', ('CC-', 'CC0')))]
 SPDX_LINE = re.compile(r'(?i:SPDX-License-Identifier)[\W_]*:?[ \t]*((?:\(\s*)*[A-Za-z0-9][A-Za-z0-9.+-]*'
                        r'(?:[\s()]+(?:AND|OR|WITH)[\s()]+[A-Za-z0-9][A-Za-z0-9.+-]*)*(?:\s*\))*)')
-SPDX_HOLDER = re.compile(r'SPDX-FileCopyrightText[\W_]*:?[ \t]*([^\n]{0,120})', re.I)
-# A copyright line: "Copyright (c) 2001", "Copyright 2001", "(C) 2001", "© 2001", "Copyright © Someone".
-# "copyright" on its own in prose, or "(c)" in a list, is not one.
+SPDX_HOLDER = re.compile(r'SPDX-FileCopyrightText[\W_]*:?[ \t]*', re.I)
+# A copyright line: "Copyright (c) 2001", "Copyright 2001", "(C) 2001", "© 2001", "Copyright © Someone",
+# "Copr. 2001", and "Copyright Some Name" with two capitalised words and no year. "copyright" on its
+# own in prose, or "(c)" in a list, is not one.
 COPYRIGHT = re.compile(
-    r'(?:copyright[\W_]{0,3}(?:\(c\)|©|&copy;)?[\W_]{0,3}(?=\d{4})|copyright[\W_]{0,3}(?:\(c\)|©)'
-    r'|(?<![a-z0-9])\(c\)[ \t]*(?=\d{4})|©[ \t]*(?=[\w]))', re.I)
-YEARS = re.compile(r'^[\s\d,–—\-/]*(?:by\b)?', re.I)
+    r'(?i:copyright[\W_]{0,3}(?:\(c\)|©|&copy;)?[\W_]{0,3}(?=\d{4})|copyright[\W_]{0,3}(?:\(c\)|©)'
+    r'|(?<![a-z0-9])\(c\)[ \t]*(?=\d{4})|©[ \t]*(?=[\w])|\bcopr\.[ \t]*)'
+    r'|\bCopyright[ \t]+(?=[A-Z][\w-]*[ \t]+[A-Z])')
+YEARS = re.compile(r'^[\s\d,–—\-/]*(?:by\b)?\s*', re.I)
+# A copyleft licence's own wording or header, which an exception may not hold.
+COPYLEFT_NAME = r'(?:gnu|a?gpl|lgpl|gfdl|mpl|mozilla|eclipse|epl|cddl|eupl|osl)'
+COPYLEFT_HEADER = re.compile('|'.join((
+    phrase('this', r'(?:program|library|file|documentation)', 'is', 'free', 'software'),
+    phrase('you', 'can', 'redistribute', 'it', 'and', 'or', 'modify'),
+    phrase(r'licen[cs]e', 'of', 'this', r'(?:text|file|page|code)'),
+    UNDER + r'[\W_]+(?:\w+[\W_]+){0,3}?' + COPYLEFT_NAME + r'\b')), re.I)
 
 
 def normal(text):
     """Lower case, one space between words, nothing but letters and digits."""
-    return ' '.join(re.findall(r'[a-z0-9]+', text.lower()))
+    return ' '.join(re.findall(r'[a-z0-9]+', unicodedata.normalize('NFKC', text).lower()))
+
+
+def visible(text):
+    """NFKC, without format characters (zero-width spaces, soft hyphens and the like)."""
+    text = unicodedata.normalize('NFKC', text)
+    return ''.join(c for c in text if unicodedata.category(c) != 'Cf')
 
 
 def readable(text, page=False):
-    """The text as a reader sees it: tags out (each leaves a space), character references and
-    script string escapes read. A manual page loses its notice too (page=True), which is the
-    manual-set tool's text and checked there."""
+    """The text as a reader sees it (see the module's description). A manual page loses its notice
+    too (page=True), which is the manual-set tool's text and checked there."""
     if page:
         text = FOOTER.sub(' ', text)
-    text = TAG.sub(' ', text)
+
+    def tag(m):
+        if not m.group(0).startswith('<') or m.group(0).startswith(('<!--', '<![')):
+            return ' '
+        values = [v for name, *quoted in ATTRIBUTE.findall(m.group(0))
+                  for v in quoted if v and (name.lower() in SHOWN or name.lower().startswith(('aria-', 'data-')))]
+        return ' ' + ' '.join(values) + ' ' if values else ' '
+    text = TAG.sub(tag, text)
     text = html.unescape(text)
 
     def escape(m):
@@ -157,10 +212,25 @@ def readable(text, page=False):
         if m.group(3):
             return ' '
         return m.group(4)
-    text = JS_ESCAPE.sub(escape, text)
+    text = visible(JS_ESCAPE.sub(escape, text))
     # A tag leaves a space, which must not stand before the stop after a link: "<a>later</a>." reads
     # "later.", so an exception can quote the sentence as a reader sees it.
     return re.sub(r'[ \t]+(?=[.,;:!?)\]])', '', re.sub(r'(?<=[(\[])[ \t]+', '', text))
+
+
+def decode(name, data):
+    """(text, None), or (None, why) for a file that cannot be read as text. UTF-8, with NUL bytes
+    read as spaces; Latin-1 when the name says text."""
+    textual = name.lower().endswith(TEXT_SUFFIXES)
+    if b'\0' in data and not textual:
+        return None, 'it holds NUL bytes, so it is not text'
+    data = data.replace(b'\0', b' ')
+    try:
+        return data.decode('utf-8'), None
+    except UnicodeDecodeError:
+        if textual:
+            return data.decode('latin-1'), None
+        return None, 'it is not UTF-8 text'
 
 
 def words(text):
@@ -173,107 +243,139 @@ def covered_ids(licence):
             if t not in ('AND', 'OR', 'WITH')]
 
 
-def is_holder(text, holders):
-    """True when the copyright line's holder, after its years, starts with one of the course's."""
-    rest = YEARS.sub('', text)
-    rest = normal(rest)
-    return any(rest.startswith(h) for h in holders if h)
+def holder_problem(name):
+    """None when name may be one of the course's holders, or why not."""
+    words_ = normal(name).split()
+    if len(words_) < 2:
+        return 'give the full name, of two words or more'
+    if ' '.join(words_) in OTHER_HOLDERS or (words_[0] == 'the' and ' '.join(words_[1:]) in OTHER_HOLDERS):
+        return 'it names a well-known holder of others\' work'
+    return None
 
 
-def marks(text, licence, holders, notice=False):
-    """[(label, the words around it)] of every mark in text that the entry's licence does not cover.
-    In a notice of the course (notice=True), only body marks count."""
+def holder_rx(holders):
+    """A regex that matches, at the start of a copyright line's holder, one of the course's holders
+    as a whole name: followed by the end of the line, a stop or a bracket, not by more of a name."""
+    names = [r'[\W_]+'.join(map(re.escape, h.split())) for h in holders if h]
+    if not names:
+        return None
+    return re.compile(r'(?:' + '|'.join(names) + r')(?=[ \t]*(?:$|\n|[.,;:!?)\]}"\'<(]|-->|\*/))', re.I)
+
+
+def is_holder(text, rx):
+    return bool(rx and rx.match(YEARS.sub('', text)))
+
+
+def marks(text, licence, rx, notice=False):
+    """[(label, start, end)] of every mark in text that the entry's licence does not cover; rx is the
+    course's holders (holder_rx). In a notice (notice=True), only body marks count."""
     ids = covered_ids(licence)
     found = []
 
     def covers(cover):
         return any(i.startswith(c.upper()) for i in ids for c in cover)
 
-    def near(m):
-        start = max(0, m.start() - 40)
-        return ' '.join(text[start:m.end() + 60].split())
-
-    seen = set()
-    for label, rx, cover, kind in MARK_RX:
+    seen = []
+    for label, mark_rx, cover, kind in MARK_RX:
         if notice and kind != 'body':
             continue
-        for m in rx.finditer(text):
-            if (label, m.start()) in seen or any(abs(m.start() - x) < 12 for lab, x in seen if lab == label):
+        for m in mark_rx.finditer(text):
+            if any(lab == label and abs(m.start() - x) < 12 for lab, x in seen):
                 continue
-            seen.add((label, m.start()))
+            seen.append((label, m.start()))
             if cover and covers(cover):
                 continue
             if cover is None and label == '"licensed under"':
                 named = [c for rx2, c in NAMED if rx2.search(text[m.end():m.end() + 50])]
                 if named and all(covers(c) for c in named):
                     continue
-            found.append((label, near(m)))
+            found.append((label, m.start(), m.end()))
     if notice:
         return found
     for m in SPDX_LINE.finditer(text):
         named = [t.upper() for t in re.findall(r'[A-Za-z0-9][A-Za-z0-9.+-]*', m.group(1))
                  if t not in ('AND', 'OR', 'WITH')]
         if not named or any(n not in ids for n in named):
-            found.append((f'SPDX-License-Identifier {m.group(1).strip()}', near(m)))
-    for m in SPDX_HOLDER.finditer(text):
-        if not is_holder(m.group(1), holders):
-            found.append(('a copyright line of another holder', near(m)))
-    for m in COPYRIGHT.finditer(text):
-        if not is_holder(text[m.end():m.end() + 120], holders):
-            found.append(('a copyright line of another holder', near(m)))
+            found.append((f'SPDX-License-Identifier {m.group(1).strip()}', m.start(), m.end()))
+    for m in list(SPDX_HOLDER.finditer(text)) + list(COPYRIGHT.finditer(text)):
+        if not is_holder(text[m.end():m.end() + 160], rx):
+            line = re.split(r'\n|[.;](?=\s|$)', text[m.end():m.end() + 160], maxsplit=1)[0]
+            found.append(('a copyright line of another holder', m.start(), m.end() + len(line)))
     return found
 
 
 def holders_from(text):
-    """The holders named on the copyright lines of a licence file, such as the course's LICENSE."""
-    names = []
-    for m in COPYRIGHT.finditer(text):
-        line = text[m.end():].split('\n', 1)[0]
-        name = normal(YEARS.sub('', line))
-        if name:
-            names.append(name)
+    """The holders on the course's own copyright line of a licence file such as LICENSE: the first
+    copyright line and the copyright lines right after it, not those of later sections."""
+    names, started = [], False
+    for line in text.splitlines():
+        m = COPYRIGHT.search(line)
+        if m and (started or not names):
+            name = normal(YEARS.sub('', line[m.end():]))
+            if name:
+                names.append(name)
+            started = True
+        elif started and line.strip():
+            break
     return names
 
 
 class Corpus:
-    """Others' text the course ships, as a set of RUN-word runs."""
+    """Others' text the course ships, as RUN-word runs, each with every file it is in."""
 
     def __init__(self, run=RUN):
         self.run = run
         self.runs = {}
+        self.copyleft = set()
         self.sources = 0
         self.words = 0
 
-    def add(self, name, text):
+    def add(self, name, text, copyleft=False):
         ws = words(text)
         if len(ws) < self.run:
             return
         self.sources += 1
         self.words += len(ws)
-        n = self.run
+        if copyleft:
+            self.copyleft.add(name)
+        n, runs = self.run, self.runs
         for i in range(len(ws) - n + 1):
-            self.runs.setdefault(hash(tuple(ws[i:i + n])), name)
+            h = hash(tuple(ws[i:i + n]))
+            have = runs.get(h)
+            if have is None:
+                runs[h] = name
+            elif isinstance(have, str):
+                if have != name:
+                    runs[h] = (have, name)
+            elif name not in have:
+                runs[h] = have + (name,)
 
-    def find(self, text, ignore=()):
-        """[(the words of a run, from where)] of each longest stretch in text whose every RUN-word
-        window is in the corpus. Windows from the files in ignore do not count."""
-        ws = words(text)
+    def find(self, text):
+        """[(start, end, number of words, sources)] of each longest stretch of text whose every
+        RUN-word window is in the corpus: character offsets in text, and every file a window is in."""
+        spans = [(m.start(), m.end(), m.group(0)) for m in WORD.finditer(text.lower())]
+        ws = [w for _, _, w in spans]
         n = self.run
 
-        def source(i):
-            where = self.runs.get(hash(tuple(ws[i:i + n])))
-            return None if where in ignore else where
+        def sources(i):
+            have = self.runs.get(hash(tuple(ws[i:i + n])))
+            return () if have is None else (have,) if isinstance(have, str) else have
         hits, i = [], 0
         while i <= len(ws) - n:
-            where = source(i)
-            if where is None:
+            found = sources(i)
+            if not found:
                 i += 1
                 continue
-            j = i + 1
-            while j <= len(ws) - n and source(j) is not None:
+            every, j = set(found), i + 1
+            while j <= len(ws) - n:
+                more = sources(j)
+                if not more:
+                    break
+                every.update(more)
                 j += 1
-            hits.append((ws[i:j + n - 1], where))
-            i = j + n - 1
+            last = j + n - 2
+            hits.append((spans[i][0], spans[last][1], last - i + 1, every))
+            i = last + 1
         return hits
 
 
@@ -285,20 +387,77 @@ def is_set_page(name):
     return name.lower().endswith(('.html', '.htm', '.xhtml'))
 
 
-def scan(files, entry_of, entries, in_set, holders, exceptions, read_text, notices=(), records=(), run=RUN):
-    """Return (errors, notes). files: {served path: Path}; entry_of: {served path: inventory key} for
-    files outside manual sets; entries: the inventory's files; in_set: {served path: set folder} of
-    manual-set files; holders: the course's copyright holders, normalised; exceptions: the
-    inventory's others_text; read_text(path) -> str or None for a file that is not text; notices:
-    the course's notices; records: the manual-set tool's records beside each set's checksums.json
-    (pages.json, packages.lock), whose quotes of others' licences that tool checks (LC-4), so they
-    are compared for runs but not read for marks."""
+def occurrences(text, want):
+    """The (start, end) of each place where want's words stand in text in order, on word boundaries,
+    with any spacing between them."""
+    parts = want.split()
+    rx = r'\s+'.join(map(re.escape, parts))
+    if parts[0][0].isalnum():
+        rx = r'(?<![\w])' + rx
+    if parts[-1][-1].isalnum():
+        rx += r'(?![\w])'
+    return [(m.start(), m.end()) for m in re.finditer(rx, text)]
+
+
+def scan(files, entry_of, entries, in_set, holders, exceptions, binary, is_copyleft, links=None,
+         notices=(), records=(), run=RUN):
+    """Return (errors, notes).
+
+    files: {served path: Path}; entry_of: {served path: inventory key} for files outside manual sets;
+    entries: the inventory's files; in_set: {served path: set folder} of manual-set files; holders: the
+    course's copyright holders, normalised; exceptions: the inventory's others_text; binary(name,
+    path): True for a picture or an archive, which is not read; is_copyleft(licence): True for a
+    licence that needs its source; links(name): the served files that a page links, for embeds'
+    notices; notices: the inventory's notices; records: the manual-set tool's records."""
     errors, notes = [], []
     err = errors.append
+    rx = holder_rx(holders)
 
-    # Exceptions: an exact text, with its reason, for one served file, or for each file of one
-    # pattern of the inventory (a credit line the build puts on every page).
-    allowed, wanted = {}, {}
+    def entry_at(name):
+        entry = entries.get(entry_of.get(name))
+        return entry if isinstance(entry, dict) else {}
+
+    def notice_file(name):
+        return name in notices and entry_of.get(name) == name and entry_at(name).get('origin') == 'licence-text'
+
+    def read(name):
+        """(text, why not)."""
+        path = files[name]
+        if path.stat().st_size > TEXT_LIMIT:
+            return None, f'over {TEXT_LIMIT // 1_000_000} MB, too large to read'
+        return decode(name, path.read_bytes())
+
+    # Others' text the course ships: manual-set pages and sources, and upstream files.
+    corpus, unread = Corpus(run), []
+    for name in sorted(in_set):
+        if not name[len(in_set[name]) + 1:].startswith(SET_TEXT) or binary(name, files[name]):
+            continue
+        text, why = read(name)
+        if text is None:
+            unread.append(f'{name} ({why})')
+        else:
+            # A page names its licence in its notice; a source, or a page without a notice, counts as
+            # copyleft, which errs on the side of keeping copyleft text out of exceptions.
+            footer = FOOTER.search(text) if is_set_page(name) else None
+            copyleft = not footer or bool(re.search(COPYLEFT_NAME + r'\b|general[\W_]+public', footer.group(0), re.I))
+            corpus.add(name, readable(text, page=is_set_page(name)), copyleft=copyleft)
+    for name in sorted(entry_of):
+        entry = entry_at(name)
+        if entry.get('origin') != 'upstream' or binary(name, files[name]):
+            continue
+        if str((entry.get('upstream') or {}).get('url', '')).startswith(SHARED_URL) and entry.get('licence') == 'MIT':
+            continue
+        text, why = read(name)
+        licence = entry.get('licence') or ' AND '.join(str(p.get('licence', '')) for p in entry.get('parts') or []
+                                                       if isinstance(p, dict))
+        if text is None:
+            unread.append(f'{name} ({why})')
+        else:
+            corpus.add(name, readable(text), copyleft=is_copyleft(licence) or not licence)
+
+    # Exceptions: checked on their own first.
+    allowed = {}
+    used = {}
     if not isinstance(exceptions, dict):
         err('inventory: "others_text" must map served files or patterns to lists of {"text", "reason"}')
         exceptions = {}
@@ -310,11 +469,9 @@ def scan(files, entry_of, entries, in_set, holders, exceptions, read_text, notic
         else:
             err(f'others_text {key}: neither a served file outside a manual set nor a pattern of "files"')
             continue
-        targets = [n for n in targets if isinstance(entries.get(entry_of[n]), dict)
-                   and entries[entry_of[n]].get('origin') in ('course', 'generated')]
+        targets = [n for n in targets if entry_at(n).get('origin') in ('course', 'generated') or notice_file(n)]
         if not targets:
-            err(f'others_text {key}: covers no file of origin course or generated, which are the files the '
-                'scan reads')
+            err(f'others_text {key}: covers no file that the scan reads')
             continue
         if not isinstance(items, list) or not items:
             err(f'others_text {key}: give a list of {{"text", "reason"}}')
@@ -322,87 +479,127 @@ def scan(files, entry_of, entries, in_set, holders, exceptions, read_text, notic
         for item in items:
             text = item.get('text') if isinstance(item, dict) else None
             reason = item.get('reason') if isinstance(item, dict) else None
+            count = item.get('count', 1) if isinstance(item, dict) else 1
             if not isinstance(text, str) or not normal(text):
                 err(f'others_text {key}: each exception needs its exact "text"')
                 continue
-            if set(item) - {'text', 'reason'}:
+            if set(item) - {'text', 'reason', 'count'}:
                 err(f'others_text {key}: unknown field in an exception')
             if not isinstance(reason, str) or len(re.findall(r'\w{2,}', reason)) < REASON_WORDS:
                 err(f'others_text {key}: give the reason for "{text[:60]}", in at least {REASON_WORDS} words')
-            if len(normal(text).split()) > EXCEPTION_WORDS:
+            if not isinstance(count, int) or isinstance(count, bool) or count < 1:
+                err(f'others_text {key}: "count" is how many times the text may appear in a file, 1 or more')
+                continue
+            size = len(normal(text).split())
+            if size > EXCEPTION_WORDS:
                 err(f'others_text {key}: an exception is one sentence or a short quote, at most '
                     f'{EXCEPTION_WORDS} words; give the file an entry of its own instead')
                 continue
+            if is_pattern(key) and size < PATTERN_EXCEPTION_MIN:
+                err(f'others_text {key}: an exception for a pattern is a whole sentence of at least '
+                    f'{PATTERN_EXCEPTION_MIN} words, never a bare name: "{text[:60]}"')
+                continue
             want = ' '.join(readable(text).split())
-            wanted[(key, want)] = 0
+            header = COPYLEFT_HEADER.search(want) or next(
+                (m for m in SPDX_LINE.finditer(want) if is_copyleft(m.group(1))), None)
+            if header:
+                err(f'others_text {key}: "{text[:80]}" holds a copyleft licence\'s own wording or header '
+                    f'("{header.group(0)[:40]}"). Copyleft text needs an exact entry of its own, with its source')
+                continue
+            used[(key, want)] = [0, 0]
             for name in targets:
-                allowed.setdefault(name, []).append((key, want))
+                allowed.setdefault(name, []).append((key, want, count, size))
 
-    # Others' text the course ships: manual-set pages and sources, and upstream and source files.
-    corpus = Corpus(run)
-    for name in sorted(in_set):
-        inner = name[len(in_set[name]) + 1:]
-        if not inner.startswith(SET_TEXT):
+    scanned, embedded_used = 0, {}
+    for name in sorted(entry_of):
+        entry = entry_at(name)
+        notice = notice_file(name)
+        if entry.get('origin') not in ('course', 'generated') and not notice:
             continue
-        text = read_text(files[name])
-        if text is not None:
-            corpus.add(name, readable(text, page=is_set_page(name)))
-    for name, key in sorted(entry_of.items()):
-        entry = entries.get(key) or {}
-        if not isinstance(entry, dict) or entry.get('origin') != 'upstream':
+        key = entry_of[name]
+        if binary(name, files[name]):
             continue
-        if str((entry.get('upstream') or {}).get('url', '')).startswith(SHARED_URL) and entry.get('licence') == 'MIT':
-            continue
-        text = read_text(files[name])
-        if text is not None:
-            corpus.add(name, readable(text))
-
-    scanned = 0
-    for name, key in sorted(entry_of.items()):
-        entry = entries.get(key)
-        if not isinstance(entry, dict) or entry.get('origin') not in ('course', 'generated'):
-            continue
-        if files[name].stat().st_size > TEXT_LIMIT:
-            err(f'{name}: over {TEXT_LIMIT // 1_000_000} MB, too large for the scan of others\' text to read. '
-                'Split it, or, if it is others\' work, give it an exact entry of origin upstream')
-            continue
-        raw = read_text(files[name])
+        raw, why = read(name)
         if raw is None:
+            err(f'{name}: {why}, so the scan of others\' text cannot read it. A file of the course\'s own '
+                'must be text, a picture or an archive; give anything else an exact entry of its own')
             continue
         scanned += 1
         licence = entry.get('licence', '')
-        # Each excepted text is cut out, and what is left either side is read on its own, so an
-        # exception never joins the words around it into a run.
-        notice = name in notices
-        embedded = set(entry.get('embeds') or []) if isinstance(entry.get('embeds'), list) else set()
-        pieces = [' '.join(readable(raw).split())]
-        for exception in allowed.get(name, []):
-            key_text = exception[1]
-            if any(key_text in piece for piece in pieces):
-                wanted[exception] += 1
-                if not marks(key_text, licence, holders, notice) and not corpus.find(key_text, embedded):
-                    err(f'others_text {exception[0]}: "{key_text[:80]}" has no mark and no run of others\' '
-                        'text in it; remove the exception')
-                pieces = [part for piece in pieces for part in piece.split(key_text)]
+        embeds = set(entry.get('embeds') or []) if isinstance(entry.get('embeds'), list) else set()
+        text = readable(raw)
         where = f'{name} (entry {key})' if key != name else name
-        for piece in pieces:
-            for label, context in ([] if name in records else marks(piece, licence, holders, notice)):
-                err(f'{where}: {label}, which its entry ({licence}, origin {entry.get("origin")}) does not '
-                    f'cover: "{context}". Give the file an exact entry with its licence and origin, or an '
-                    'exception for that text in "others_text" with a reason')
-            for run_words, source in corpus.find(piece, embedded):
-                shown = ' '.join(run_words[:14]) + (' …' if len(run_words) > 14 else '')
-                err(f'{where}: {len(run_words)} words in a row are also in {source}, which the course ships '
-                    f'as others\' work: "{shown}". Give the file an exact entry with origin upstream, its '
-                    'licence and source, or an exception for that quote in "others_text" with a reason')
-    for (key, text), count in wanted.items():
-        if not count:
-            err(f'others_text {key}: "{text[:80]}" is in none of its files (as read with tags taken out). '
+
+        # Where the file's exceptions stand.
+        cut, total = [], 0
+        for k, want, count, size in allowed.get(name, []):
+            places = occurrences(text, want)
+            if not places:
+                continue
+            used[(k, want)][0] += 1
+            if len(places) > count:
+                err(f'others_text {k}: "{want[:60]}" is in {name} {len(places)} times, more than its count '
+                    f'({count})')
+            total += size * len(places)
+            cut += [(a, b, (k, want)) for a, b in places]
+        if total > FILE_EXCEPTION_WORDS:
+            err(f'{where}: its exceptions cover {total} words, more than {FILE_EXCEPTION_WORDS}. Give the file '
+                'an entry of its own instead')
+
+        def inside(a, b):
+            return next((e for s, t, e in cut if s <= a and b <= t), None)
+
+        for label, a, b in ([] if name in records else marks(text, licence, rx, notice)):
+            hit = inside(a, b)
+            if hit:
+                used[hit][1] += 1
+                continue
+            context = ' '.join(text[max(0, a - 40):b + 60].split())
+            err(f'{where}: {label}, which its entry ({licence}, origin {entry.get("origin")}) does not '
+                f'cover: "{context}". Give the file an exact entry with its licence and origin, or an '
+                'exception for that text in "others_text" with a reason')
+        for a, b, size, sources in corpus.find(text):
+            copyleft = sources & corpus.copyleft
+            if sources <= embeds and not copyleft:
+                for source in sources:
+                    embedded_used.setdefault(source, set()).add(name)
+                continue
+            for s, t, e in cut:
+                if s < b and a < t and copyleft:
+                    err(f'others_text {e[0]}: "{e[1][:60]}" overlaps a run that is also in copyleft text '
+                        f'({", ".join(sorted(copyleft))}). An exception cannot allow copyleft text')
+            hit = inside(a, b)
+            if hit and not copyleft:
+                used[hit][1] += 1
+                continue
+            shown = ' '.join(words(text[a:b])[:14]) + (' …' if size > 14 else '')
+            err(f'{where}: {size} words in a row are also in {", ".join(sorted(sources)[:3])}, which the course '
+                f'ships as others\' work: "{shown}". Give the file an exact entry with origin upstream, its '
+                'licence and source, or an exception for that quote in "others_text" with a reason')
+    for (key, want), (found, excused) in used.items():
+        if not found:
+            err(f'others_text {key}: "{want[:80]}" is in none of its files (as read with tags taken out). '
                 'An exception quotes the text exactly')
+        elif not excused:
+            err(f'others_text {key}: "{want[:80]}" has no mark and no run of others\' text in it; remove '
+                'the exception')
+
+    # A page that holds embedded text links the embedded file's notice.
+    for source, pages in sorted(embedded_used.items()):
+        notice = entry_at(source).get('notice')
+        for page in sorted(pages):
+            if not is_set_page(page):
+                err(f'{page}: holds text of {source}, which it embeds, but is not a page that can link its '
+                    'notice. Give the file an exact entry of its own')
+            elif not notice or (links is not None and notice not in links(page) - {None}):
+                err(f'{page}: holds text of {source}, which it embeds, but does not link its notice ({notice})')
+
     if scanned == 0:
         err('others\' text: no file of origin course or generated was read. The scan read nothing, '
             'so it cannot pass')
     notes.append(f'read {scanned} files of the course\'s own for others\' marks, and compared them with '
                  f'{corpus.words} words in {corpus.sources} files the course ships as others\' work '
                  f'(runs of {run} words)')
+    if unread:
+        notes.append(f'not read as others\' text ({len(unread)}): {"; ".join(unread[:20])}')
     return errors, notes
