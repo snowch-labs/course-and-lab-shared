@@ -12,7 +12,7 @@ to learners.
 
 | Fixture | Stands in for |
 | --- | --- |
-| `debian/demo-tools/` | A source package with one manual page, `demo(1)`, and its `debian/copyright` |
+| `debian/demo-tools/` | A source package with two manual pages, `demo(1)` and `_exit(2)`, and its `debian/copyright` |
 | `debian/demo-docs/` | A source package with a reStructuredText document and a manual page whose header carries its licence |
 | `git/book/` | A project manual in AsciiDoc: a chapter that includes a file, shows an image and sets attributes, and a chapter with a register diagram (WaveDrom, in an included `.edn` file as the RISC-V manual has them), a bytefield diagram and citations from its own BibTeX file (`src/refs.bib`) |
 | `git/proj/` | A project with an MIT `LICENSE` and a C file |

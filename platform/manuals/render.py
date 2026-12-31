@@ -33,7 +33,8 @@ import sys
 TOOL = os.path.dirname(os.path.abspath(__file__))
 SOURCES = "https://sources.debian.org/src"
 DEFAULT_CONVERTER = "course-and-lab-shared platform/manuals/render.py"
-ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+# A page id names a file, pages/<id>.html, and a link. Man pages such as _exit(2) start with "_".
+ID_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9._-]*$")
 DEBIAN_RELEASE = "Debian 12 (bookworm)"
 
 # Set by init().
@@ -232,7 +233,8 @@ def validate_cfg(cfg):
     for p in pages:
         pid = p.get("id") or f"{p.get('name')}.{p.get('section')}"
         for key in ("id", "repository", "source", "binary"):
-            if p.get(key) is not None and not NAME_RE.match(str(p[key])):
+            rule = ID_RE if key == "id" else NAME_RE
+            if p.get(key) is not None and not rule.match(str(p[key])):
                 die(f"{pid}: {key} {p[key]!r} must be a plain name")
         for key in PATH_KEYS:
             if p.get(key) is not None:

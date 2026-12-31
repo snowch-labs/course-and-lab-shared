@@ -153,7 +153,8 @@ def make_inputs(tmp, pages=None, drop_file=None, edit=None):
     os.makedirs(m)
     for src in ("demo-tools", "demo-docs"):
         shutil.copytree(os.path.join(FIX, "debian", src), os.path.join(w, "src", src))
-    debs = {"demo-tools": [("man/demo.1", "usr/share/man/man1/demo.1.gz")],
+    debs = {"demo-tools": [("man/demo.1", "usr/share/man/man1/demo.1.gz"),
+                           ("man/_exit.2", "usr/share/man/man2/_exit.2.gz")],
             "demo-docs": [("man/other.7", "usr/share/man/man7/other.7.gz")]}
     os.makedirs(os.path.join(w, "deb"))
     for binary, files in debs.items():
@@ -253,6 +254,71 @@ class Units(unittest.TestCase):
         self.assertEqual(set(add), {"platform", "course", "licences", "licence_files", "guest_packages",
                                     "notice_md", "licences_md", "kernel", "limits"})
         self.assertEqual(add["kernel"].keys(), {"description"})
+
+
+# A man page whose name, and so whose id, starts with an underscore.
+EXIT_PAGE = {"name": "_exit", "section": "2", "binary": "demo-tools", "source": "demo-tools",
+             "deb_path": "usr/share/man/man2/_exit.2.gz", "upstream": ["man/_exit.2"],
+             "licence": {"spdx": "MIT", "read_from": "the page's header", "file": "demo-tools-LICENSE.txt",
+                         "evidence": [["page", "SPDX-License-Identifier: MIT"]]},
+             "copyright": {"header": True, "debian_stanza": "*"}}
+
+
+class PageIds(unittest.TestCase):
+    def test_leading_underscore_only_is_added(self):
+        for pid in ("_exit.2", "__syscall.2", "_", "demo.1"):
+            self.assertTrue(render.ID_RE.match(pid), pid)
+        for pid in ("", ".exit", "-exit", "+exit", "_exit+.2", "_a/b", "_a\\b", "../_exit", "/_exit", "_a b", "_a#b"):
+            self.assertFalse(render.ID_RE.match(pid), pid)
+
+    def test_pages_json_id(self):
+        render.validate_cfg({"pages": [{"kind": "document", "id": "_notes"}]})
+        for key, value in (("id", "._notes"), ("id", "_a/b"), ("source", "_pkg"), ("binary", "_pkg"), ("repository", "_repo")):
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                render.validate_cfg({"pages": [{key: value}]})
+
+
+@needs_tools
+class RenderUnderscorePage(unittest.TestCase):
+    """_exit(2), rendered and checked with the rest of the set."""
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp()
+        cls.m, cls.o = render_set(cls.tmp, dict(PAGES, pages=PAGES["pages"] + [EXIT_PAGE]))
+        cls.by_id = {p["id"]: p for p in json.load(open(os.path.join(cls.o, "index.json")))["pages"]}
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp)
+
+    def read(self, *path):
+        with open(os.path.join(self.o, *path), encoding="utf-8") as f:
+            return f.read()
+
+    def test_check_passes(self):
+        errors, n, _, _ = check.check(self.o, self.m, reconvert=True)
+        self.assertEqual(errors, [])
+        self.assertEqual(n, 6)
+
+    def test_id_file_and_links(self):
+        self.assertEqual(self.by_id["_exit.2"]["file"], "pages/_exit.2.html")
+        self.assertIn('data-page="_exit.2"', self.read("pages", "_exit.2.html"))
+        self.assertEqual(self.by_id["_exit.2"]["links_to"], ["demo.1"])
+        self.assertIn("_exit.2", self.by_id["demo.1"]["links_to"])
+        self.assertIn('<a class="xr" href="_exit.2.html">', self.read("pages", "demo.1.html"))
+        for listed in ("LICENCES.md", "NOTICE.md", "search.json"):
+            self.assertIn("_exit", self.read(listed), listed)
+
+    def test_check_reports_a_missing_page(self):
+        path = os.path.join(self.o, "pages", "_exit.2.html")
+        body = self.read("pages", "_exit.2.html")
+        os.remove(path)
+        try:
+            errors = "\n".join(check.check(self.o, self.m)[0])
+        finally:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(body)
+        self.assertIn("_exit.2: missing pages/_exit.2.html", errors)
 
 
 @needs_tools
