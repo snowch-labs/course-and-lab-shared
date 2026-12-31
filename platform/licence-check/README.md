@@ -343,7 +343,9 @@ here. The terms are defined in the sections below. What the check cannot find is
   `platform/licence-check/test_check.py::CheckSiteTest.test_licence_text_must_be_a_listed_notice`.
 - The file holds a licence's own wording, or an SPDX line, that its entry's licence does not
   name, or 20 or more words in a row of others' work that are not, end to end, licence text the
-  course ships. Tests:
+  course ships. As in the course's own files, a run in which no word contains a letter never
+  fails. Tests:
+  `platform/licence-check/test_others.py::WhatFailsTest.test_licence_text_coverage_counts_numbers`,
   `platform/licence-check/test_others.py::ScanTest.test_notice_with_licence_wording`,
   `platform/licence-check/test_others.py::ScanTest.test_notice_with_a_copied_run`,
   `platform/licence-check/test_others.py::SecondReviewTest.test_licence_text_is_read_for_wording_its_licence_does_not_cover`,
@@ -439,7 +441,8 @@ A file fails when it holds either of these:
   entry or by pattern, read as Latin-1 when it is not UTF-8. Shared's own MIT shell
   does not count, because course code reuses its words by design. A file of
   others' that the scan could not read (not text, or over 64 MB) is named in
-  the report.
+  the report. Everywhere in the scan, notices and `embeds` included, a run
+  in which no word contains a letter (only digits 0 to 9) never fails.
 
 **The course's holders.** A copyright line passes when its holder is,
 word for word, one of the course's: the whole name, followed by the end of
@@ -580,8 +583,7 @@ compared them with.
 - text copied from somewhere the course does not ship (a web page, a book,
   a package outside the manual set) with its marks taken out;
 - a copy with a word changed or added in every 19;
-- a copy made only of numbers, such as a table of figures or decimal
-  constants, because a run in which no word contains a letter never fails;
+- a copy in which no word contains a letter, such as a table of decimal figures or a list of line numbers, because such a run never fails;
 - text inside an archive the course builds, or encoded (base64 and the
   like), because it reads text files only;
 - marks written with CSS escapes, split across script strings in the middle

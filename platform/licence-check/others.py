@@ -64,8 +64,8 @@ holder of others' work the course ships: its manual sets, upstream files, licenc
 
 What it cannot do: it finds copied text only when the course ships the same text as others' work. A
 passage copied from a web page, a book or a package the course does not ship, with its marks taken
-out, passes. So does a copy with a word changed or added in every RUN - 1 words, and a copy made
-only of numbers (a table of figures, decimal constants). It reads text
+out, passes. So does a copy with a word changed or added in every RUN - 1 words, and a copy in
+which no word contains a letter (a table of decimal figures). It reads text
 files only: an archive is not opened, and base64 or other encoded text is not decoded. CSS escapes, strings split
 in the middle of a word, look-alike letters from other scripts (Cyrillic "е" for "e"), licence
 names in other languages and "(c) Someone" with no year are not read as marks. Those stay with the
@@ -81,7 +81,8 @@ import unicodedata
 # six courses on 2026-12-31 (docs/licensing/review-history.md): outside the copied passages, the
 # longest run was 19 words (a list of manual page names) and configuration lines reached 17; each
 # copied passage ran to 150 words or more. At 16, six files in three courses would need an exception.
-# Numbers count as words here; a run made only of numbers never fails (Corpus.find's letters, #169).
+# Numbers count as words here; a run in which no word contains a letter never fails (Corpus.find's
+# letters, #169).
 RUN = 20
 # The shared shell, which every course copies from this repository, under MIT, with the same owner.
 # Course code reuses its words (labels, messages) by design, so it is not others' text here. A shell
@@ -448,7 +449,7 @@ class Corpus:
         RUN-word window is in the corpus, in a file outside ignore: character offsets in text, and
         every file a window is in. A stretch with fewer than letters words that contain a letter (not
         only the digits 0 to 9) is left out, and the stretches that start inside it are still found:
-        scan() passes 1, so a run made only of numbers never fails (issue #169)."""
+        scan() passes 1, so a run in which no word contains a letter never fails (issue #169)."""
         spans = [(m.start(), m.end(), m.group(0)) for m in WORD.finditer(text.lower())]
         ws = [w for _, _, w in spans]
         n = self.run

@@ -3995,3 +3995,35 @@ release of its own repository. Network Lab is the first course to use it
   - the notice-page error reads "an" before `<iframe>`, `<object>`,
     `<embed>` and `<input>`.
 - **Pending:** none for this change. The follow-ups are in shared #164.
+
+## 2026-12-31 · Licence check: a run in which no word contains a letter never fails
+
+- **Why:** gpu-python-lab#68 failed with 65 runs made only of numbers: editor line
+  numbers (`1 2 … 23`) and tables of zeros in `content/ready.json`, which matched
+  counted lists and zero arrays in NumPy's sources. None was copied text (shared #169).
+- **What changed:** the scan of a course's own files (`others.py`, entry
+  "Licence check: others' marks and text in the course's own files" above) no longer
+  fails on a run in which no word contains a letter, that is, only digits 0 to 9.
+  The same holds for runs in notices and under `embeds`. A run with at least one word
+  that holds a letter is judged as before, every word counted. A value such as `0x1F`
+  or `1e5` is a word with a letter. That entry's "a run of 20 words" now reads with
+  this exception. Licence-text coverage (`covered()`) is unchanged.
+- **New limit:** a copy in which no word contains a letter, such as a table of decimal
+  figures, now passes. It is listed under "What it cannot find" in the check's README.
+  An `others_text` exception that only excused such a run now fails as unneeded; no
+  course has one.
+- **Reviews:** two independent design reviews of #169. The first replaced a proposal
+  that dropped numbers from the tokens, which made load-balancing-lab fail. The second
+  found two holes in the next sketch: a count on a slice of the page that `İ` could
+  shift, and a skipped stretch that hid a run starting inside it. The owner chose the
+  narrow rule and approved its wording on 2026-12-31. An independent review of the pull
+  request (#174) found the code and tests sound and asked for wording changes, made
+  in the same pull request; the owner approved the "What it cannot find" line the
+  same day. Tests cover each case, both holes included.
+- **Evidence:** the licence-check and conformance suites pass, as does
+  `conformance/check.py --base origin/main`. With this branch, `check.py` passes
+  gpu-python-lab#68's site (65 run errors on main, none here, nothing else changed),
+  and load-balancing-lab and riscv-assembly-lab main pass with the same output as on main.
+- **Pending:** none for this change. A related problem that main already has, `İ`
+  shifting where an exception is placed, is in shared #164.
+- This is technical evidence, not a legal opinion.

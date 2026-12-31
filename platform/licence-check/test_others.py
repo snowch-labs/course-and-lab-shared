@@ -912,6 +912,13 @@ class WhatFailsTest(Case):
                 self.assertFails(self.run_check(self.edited(change)), 'lessons/one/index.html (entry **/*.html): '
                                  '35 words in a row are also in vendor/lib.js')
 
+    def test_licence_text_coverage_counts_numbers(self):
+        # covered() keeps every stretch, numbers only included: a notice is licence text end to end
+        # when its pieces are, so a piece made only of numbers still covers its words.
+        licences = others.Corpus()
+        licences.add('LICENSE', 'Some licence wording here. ' + ' '.join(['0'] * 25))
+        self.assertTrue(others.covered(licences, ' '.join(['0'] * 22)))
+
     def test_a_run_inside_a_stretch_of_numbers(self):
         # The page's 22 zeros are in list.txt and its last 5 zeros and 15 words are in words.txt.
         # The run of numbers is left out, and the run that starts inside it is still found.
