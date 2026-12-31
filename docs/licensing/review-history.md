@@ -4069,7 +4069,8 @@ release of its own repository. Network Lab is the first course to use it
   owner, and rst and Markdown code examples kept as documentation. It checked the headers of
   numba-cuda's `cudadrv/enums.py` and `cudadrv/drvapi.py` at ed5d280b96d0443df981e4140f02d6f648d5b6c5:
   both carry an NVIDIA SPDX BSD-2-Clause line, and neither says it is generated. It quoted no NVIDIA
-  text. Its replacement wording is used here, with the owner's choices below.
+  documentation text; it gave one 6-word excerpt of the `enums.py` docstring to show what the file
+  says it follows. Its replacement wording is used here, with the owner's choices below.
 - **Owner's choices, 2026-12-31:** (1) docstrings and comments in any open file count, Cython `.pyx`
   and stub `.pyi` files included; headers (`.h`, `.hpp`, `.cuh`), C, C++ and CUDA source files, their
   comments included, and generated files never count. (2) Cython `.pxd` files are treated as headers
@@ -4077,6 +4078,14 @@ release of its own repository. Network Lab is the first course to use it
   and line. (4) A decision does not carry over to another version of the copy; a new version is
   decided again. (5) A licence's own text, shipped as a notice, is not NVIDIA text; this is new
   policy. The owner did not adopt any further rule on quoting runs in a decision.
+- **Second review and the tighter choice 5, 2026-12-31:** an independent review of the pull request
+  (#177) found choice 5 too loose: read literally, it covered NVIDIA's own licences and agreements,
+  extra text in a LICENSE or NOTICE file, and changed licence text. The owner approved the reviewer's
+  tighter sentence the same day, and it replaces choice 5's wording: the text of a licence listed in
+  the item, or of one the owner has approved, is not NVIDIA text where it ships whole and unchanged,
+  apart from its copyright lines, as the licence or notice of something the course ships. It covers
+  no other text in the same file, and no NVIDIA licence, agreement or proprietary notice. The copy
+  still carries NVIDIA's copyright line and licence text.
 - **What changed:** the checklist item "NVIDIA text", LC-28's text and reason, LC-23's text and the
   checklist's vendor-manual row, which now point to LC-28 as the one exception. "Judged as before" is
   gone: a matching run of 6 or more words that is not found ships only with the owner's decision. LC-28
@@ -4089,7 +4098,8 @@ release of its own repository. Network Lab is the first course to use it
   Pages site renders from the checklist; the site was rebuilt and `pages/check.py` matches it.
 - **Pending:** before gpu-python-lab moves its pin to this change, it measures the runtime's runs of 6
   to 10 words, and the owner records decisions for any run that is not found, such as the two 8-word
-  runs in the hlog and hsqrt docstrings. Under choice 5, the 7- and 6-word runs of BSD disclaimer
-  wording on numba-memory need no decision where they are Numba's licence text shipped as a notice;
-  its three 8-word import-line runs still need to be found or decided.
+  runs in the hlog and hsqrt docstrings. Under the tighter choice 5, the 7- and 6-word runs of BSD
+  disclaimer wording on numba-memory need no decision where they are Numba's BSD licence text,
+  whole and unchanged apart from copyright lines, shipped as its licence or notice; its three 8-word
+  import-line runs still need to be found or decided.
 - This is technical evidence, not a legal opinion.

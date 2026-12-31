@@ -42,8 +42,13 @@ and on such an item that has no entry.
   files); C, C++ and CUDA source files; generated files; and binaries.
   Comments in headers and in C, C++ and CUDA source files never count either.
   This says only where a run may be found; the rules that exclude such files
-  from a course are unchanged. A licence's own text, shipped as a notice, is
-  not NVIDIA text. The copy may come from another project, such as Numba.
+  from a course are unchanged. The text of a licence listed above, or of one
+  the owner has approved, is not NVIDIA text where it ships whole and
+  unchanged, apart from its copyright lines, as the licence or notice of
+  something the course ships. This covers no other text in the same file, and
+  no NVIDIA licence, agreement or proprietary notice. The copy still carries
+  NVIDIA's copyright line and licence text. The copy may come from another
+  project, such as Numba.
   Each run of 6 or more words in the copy that matches NVIDIA's documentation
   must be found so, or have the owner's decision. The owner records the
   decision in a snowch-labs issue or pull request. It names the copy and its

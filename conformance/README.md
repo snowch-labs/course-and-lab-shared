@@ -241,12 +241,17 @@ guidance at the time. Changes from the audit:
   the owner's decision, recorded by the owner in a snowch-labs issue or pull
   request. A decision may cover several runs if it names each run's length,
   file and line, and does not carry over to another version of the copy.
-  This replaces "judged as before". A licence's own text, shipped as a
-  notice, is not NVIDIA text. LC-28 now says "full commit", names "NVIDIA
-  organisations" in `docs/licensing/decisions.md` as the owner's record of
-  other NVIDIA organisations, and says that it is the owner's policy, not a
-  legal judgement. LC-23 and the checklist's vendor-manual row point to
-  LC-28. Their quotes and sections are unchanged.
+  This replaces "judged as before". The text of a licence that LC-28 lists,
+  or of one the owner has approved, is not NVIDIA text where it ships whole
+  and unchanged, apart from its copyright lines, as the licence or notice of
+  something the course ships. This covers no other text in the same file,
+  and no NVIDIA licence, agreement or proprietary notice. The owner approved
+  this sentence on 2026-12-31, after a second independent review of the pull
+  request (#177) asked for it in place of a looser one. LC-28 now says "full
+  commit", names "NVIDIA organisations" in `docs/licensing/decisions.md` as
+  the owner's record of other NVIDIA organisations, and says that it is the
+  owner's policy, not a legal judgement. LC-23 and the checklist's
+  vendor-manual row point to LC-28. Their quotes and sections are unchanged.
 
 ## What the check does
 
