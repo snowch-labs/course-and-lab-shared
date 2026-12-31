@@ -254,7 +254,7 @@ class CheckSiteTest(unittest.TestCase):
         self.assertEqual(self.course.run(inventory), [])
 
     def test_site_source_must_be_pinned(self):
-        self.course.write('tools/grep-3.8.tar', b'source')
+        self.course.write('tools/grep-3.8.tar', b'grep-3.8/'.ljust(257, b'\0') + b'ustar'.ljust(255, b'\0'))
         inventory = self.edited(lambda i: (
             i['files']['tools/tools.tar.gz']['parts'][0].update(source=['site:tools/grep-3.8.tar']),
             i['files'].update({'tools/grep-3.8.tar': {
@@ -346,7 +346,7 @@ class CheckSiteTest(unittest.TestCase):
         inventory = self.edited(lambda i: i['files'].update({'art/': {'licence': 'MIT', 'origin': 'course'}}))
         self.assertFails(self.course.run(inventory), 'art/a.wasm: an archive or a program, under the pattern art/',
                          'art/b.dat: not text, under the pattern art/', 'art/c.min.js: minified code',
-                         'art/f.png: not text, under the pattern art/')
+                         'art/f.png: an archive or a program, under the pattern art/')
         joined = '\n'.join(self.course.run(inventory))
         self.assertNotIn('art/d.png', joined)
         self.assertNotIn('art/e.svg', joined)

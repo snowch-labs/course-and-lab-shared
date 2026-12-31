@@ -7,11 +7,13 @@ those origins, and every licence text and notice (an exact entry of origin "lice
 them as a reader sees them: HTML tags taken out, but a comment's words and the values of every
 attribute kept, except those that hold addresses, sizes or drawing data (NOT_TEXT), with srcdoc read
 as the page it holds; character references and script string escapes read; Unicode normalised
-(NFKC) with invisible format characters (zero-width spaces, soft hyphens) dropped. A byte-order mark
+(NFKC) with invisible format characters (zero-width spaces, soft hyphens) and NUL characters dropped,
+as browsers drop them. A byte-order mark
 names the encoding (UTF-8, UTF-16, UTF-32); a file with many NUL bytes is read as UTF-16 or UTF-32
 when its bytes say so; a file that is not UTF-8 is read as Latin-1 when its name says it is text. A
-file that cannot be read as text and is not a picture or an archive (known by its first bytes)
-fails. A file fails on either of these:
+file that cannot be read as text and is not a picture or an archive fails. An archive is known by
+its first bytes or its name and by not reading as text: text is read whatever its first bytes. A
+file fails on either of these:
 
 - a mark of another work (MARKS, SPDX_LINE, COPYRIGHT): an SPDX-License-Identifier with an id the
   entry's licence does not name; the name or the wording of another licence; "licensed under" or
@@ -41,11 +43,14 @@ A finding is resolved in one of three ways, each explicit in the inventory:
   exception, as a credit names the licence of what it credits.
 
 Licence texts and notices are read in part. Origin "licence-text" is for a plain-text file (.txt,
-.md, or no suffix) or a notice page with no script, frame or form in it, that is one of the
-course's "notices" or that a notice links or names (a page must be one of the notices). There only a
-licence's own wording counts as a mark, and only when the entry's licence does not name it, with
-SPDX lines; others' holders are named there by design. Runs count, except those whose words stand
-mostly in sentences of licence wording (LICENCE_WORDING): licence texts are the same everywhere. The
+.md, or no suffix) or a notice page with no script, frame, form, event handler, refresh or
+javascript: link in it (ACTIVE), that is one of the course's "notices" or that a notice links or
+names (a page must be one of the notices). There only a licence's own wording counts as a mark, and
+only when the entry's licence does not name it, with SPDX lines; others' holders are named there by
+design. Runs count, except a run that is licence text end to end: every word of it stands in a run
+of the licence text the course ships (LICENCE_FILE: licence, copying, notice and copyright files,
+and a manual set's licences/ folder; a manual page's notice; a manual page's COPYRIGHT or LICENSE
+section). The course's other licence texts do not count, so two cannot vouch for each other. The
 records that the manual-set tool keeps beside a set's checksums.json (pages.json, packages.lock,
 checksums.json) quote others' licences as evidence, which that tool checks against the sources
 (LC-4): they are compared for runs, not read for marks.
@@ -56,9 +61,8 @@ holder of others' work the course ships: its manual sets, upstream files, licenc
 
 What it cannot do: it finds copied text only when the course ships the same text as others' work. A
 passage copied from a web page, a book or a package the course does not ship, with its marks taken
-out, passes. So does a copy with a word changed or added in every RUN - 1 words, and others' prose
-in a licence text when most of its sentences use licence words. It reads text files only: an
-archive is not opened, and base64 or other encoded text is not decoded. CSS escapes, strings split
+out, passes. So does a copy with a word changed or added in every RUN - 1 words. It reads text
+files only: an archive is not opened, and base64 or other encoded text is not decoded. CSS escapes, strings split
 in the middle of a word, look-alike letters from other scripts (Cyrillic "е" for "e"), licence
 names in other languages and "(c) Someone" with no year are not read as marks. Those stay with the
 licence review (LC-1) and the independent licensing review. A pass is technical evidence, not a
@@ -202,6 +206,12 @@ COPYLEFT_HEADER = re.compile('|'.join((
     UNDER + r'[\W_]+(?:\w+[\W_]+){0,3}?' + COPYLEFT_NAME + r'\b')), re.I)
 
 
+# A licence grant's wording. A credit says whose work it is and under which licence; it never needs
+# these, so an exception that names a copyleft licence cannot hold them (MPL, EPL, GFDL, LGPL headers).
+GRANT = re.compile(r'terms[\W_]+of|subject[\W_]+to|permission[\W_]+is[\W_]+granted|copy[\W_]+distribute|\bmodify'
+                   r'|a[\W_]+copy[\W_]+of', re.I)
+
+
 def normal(text):
     """Lower case, one space between words, nothing but letters and digits."""
     return ' '.join(re.findall(r'[a-z0-9]+', unicodedata.normalize('NFKC', text).lower()))
@@ -231,7 +241,8 @@ def readable(text, page=False):
             # the unescape below gives back the words.
             values.append(html.escape(readable(html.unescape(value), page)) if name.lower() == 'srcdoc' else value)
         return ' ' + ' '.join(values) + ' ' if values else ' '
-    text = TAG.sub(tag, text.replace('\0', ' '))
+    # Browsers drop NUL characters, so they are dropped here too.
+    text = TAG.sub(tag, text.replace('\0', ''))
     text = html.unescape(text)
 
     def escape(m):
@@ -261,7 +272,8 @@ def is_clean(text):
     if not text:
         return True
     bad = sum(1 for c in text if unicodedata.category(c) in ('Cc', 'Cs', 'Co', 'Cn') and c not in '\t\n\r\f')
-    return bad <= len(text) // 100
+    # A few control characters (a stray byte, a form feed) leave text text; an archive has thousands.
+    return bad <= max(16, len(text) // 100)
 
 
 def decode(name, data):
@@ -276,7 +288,7 @@ def decode(name, data):
                 text = data.decode(codec).lstrip('\ufeff')
             except UnicodeDecodeError:
                 return None, f'it starts with a {codec} byte-order mark but is not {codec} text'
-            return (text.replace('\0', ' '), None) if is_clean(text) else (None, f'it is not {codec} text')
+            return (text.replace('\0', ''), None) if is_clean(text) else (None, f'it is not {codec} text')
     if data.count(b'\0') > len(data) * NUL_SHARE:
         # Without a mark, a wide encoding is known by where its NUL bytes stand: text in a Latin
         # script has its high bytes NUL. A file whose NUL bytes stand elsewhere fails.
@@ -296,7 +308,7 @@ def decode(name, data):
         return None, 'it holds NUL bytes, so it is not text'
     if b'\0' in data and not textual:
         return None, 'it holds NUL bytes, so it is not text'
-    data = data.replace(b'\0', b' ')
+    data = data.replace(b'\0', b'')
     try:
         return data.decode('utf-8'), None
     except UnicodeDecodeError:
@@ -426,16 +438,18 @@ class Corpus:
             elif name not in have:
                 runs[h] = have + (name,)
 
-    def find(self, text):
+    def find(self, text, ignore=frozenset()):
         """[(start, end, number of words, sources)] of each longest stretch of text whose every
-        RUN-word window is in the corpus: character offsets in text, and every file a window is in."""
+        RUN-word window is in the corpus, in a file outside ignore: character offsets in text, and
+        every file a window is in."""
         spans = [(m.start(), m.end(), m.group(0)) for m in WORD.finditer(text.lower())]
         ws = [w for _, _, w in spans]
         n = self.run
 
         def sources(i):
             have = self.runs.get(hash(tuple(ws[i:i + n])))
-            return () if have is None else (have,) if isinstance(have, str) else have
+            have = () if have is None else (have,) if isinstance(have, str) else have
+            return tuple(h for h in have if h not in ignore)
         hits, i = [], 0
         while i <= len(ws) - n:
             found = sources(i)
@@ -457,29 +471,25 @@ class Corpus:
 
 # A licence text or notice is plain text, or a notice page with no script, frame or form in it.
 LICENCE_TEXT_SUFFIXES = ('.txt', '.md', '.html', '.htm')  # or no suffix: COPYING, LICENSE
-ACTIVE = re.compile(r'<(?:script|iframe|frame|form|object|embed|template|input|button|textarea)\b', re.I)
+ACTIVE = re.compile(r'<(?:script|iframe|frame|form|object|embed|template|input|button|textarea)\b'
+                    r'|<[^>]*\son[a-z]+\s*=|http-equiv\s*=\s*["\']?\s*refresh|javascript\s*:', re.I)
 
 
-# The words of licences and their notices. In a licence text, a run of others' text is allowed when
-# at least half its words stand in sentences with one of these: licence texts are the same in every
-# package that ships them, so they are in the manual sets' sources too.
-LICENCE_WORDING = re.compile(
-    r'licen[cs]|warrant|copyright|redistribut|permission|permitted|liab|merchantab|disclaim|damages|negligen'
-    r'|free[\W_]+software|public[\W_]+license|\bas[\W_]+is\b|conditions|notice|infring|tort\b|contract'
-    r'|sublicense|royalty|patent|endorse|promote|the[\W_]+software\b|this[\W_]+(?:program|library|software)'
-    r'|terms|modif|distribut|derived|source[\W_]+code|object[\W_]+code|binary[\W_]+form|gnu\b', re.I)
-SENTENCE = re.compile(r'[^.!?]*(?:[.!?]+|$)')
+# A file of licence text that the course ships: a licence, a copying or notice file, a Debian
+# copyright file, or anything in a licences/ folder.
+LICENCE_FILE = re.compile(r'(?:^|/)licen[cs]es/|(?:^|/)[^/]*(?:licen[cs]e|copying|notice|copyright)[^/]*$', re.I)
+# A manual page's own licence: its COPYRIGHT, LICENSE or COPYING section, rendered or in roff.
+LICENCE_WORD = r'(?:copyright|licen[cs]e|licen[cs]ing|copying)'
+LICENCE_HEADING = LICENCE_WORD + r'(?:[\s,&]+(?:and\s+)?' + LICENCE_WORD + ')?'
+LICENCE_SECTION = (
+    re.compile(r'<h([1-3])\b[^>]*>\s*' + LICENCE_HEADING + r'\s*</h\1>(.*?)(?=<h[1-3]\b|<footer\b|\Z)', re.I | re.S),
+    re.compile(r'^\.SH[ \t]+"?' + LICENCE_HEADING + r'"?[ \t]*\n(.*?)(?=^\.SH\b|\Z)', re.I | re.S | re.M))
 
 
-def licence_wording_share(text):
-    """The share of text's words that stand in sentences of licence wording (LICENCE_WORDING)."""
-    total = inside = 0
-    for m in SENTENCE.finditer(text):
-        count = len(WORD.findall(m.group(0).lower()))
-        total += count
-        if LICENCE_WORDING.search(m.group(0)):
-            inside += count
-    return inside / total if total else 0.0
+def licence_sections(name, text):
+    """The text of a manual page's licence sections."""
+    rx = LICENCE_SECTION[0] if is_set_page(name) else LICENCE_SECTION[1]
+    return ' '.join(m.group(m.lastindex) for m in rx.finditer(text))
 
 
 def licence_text_problem(name, raw, reached, listed):
@@ -495,6 +505,15 @@ def licence_text_problem(name, raw, reached, listed):
     if not reached:
         return 'it is not one of the course\'s "notices", and no notice links or names it'
     return None
+
+
+def covered(corpus, text):
+    """True when every word of text stands in a run that corpus holds: the text is made, end to end,
+    of pieces of the corpus's files (a licence text whose holder line differs from the copy shipped
+    is still covered, piece by piece)."""
+    spans = [(m.start(), m.end()) for m in WORD.finditer(text.lower())]
+    found = corpus.find(text)
+    return bool(spans) and all(any(a <= start and end <= b for a, b, _, _ in found) for start, end in spans)
 
 
 def is_pattern(key):
@@ -549,11 +568,22 @@ def scan(files, entry_of, entries, in_set, holders, exceptions, binary, is_copyl
         return decode(name, path.read_bytes())
 
     # Others' text the course ships: manual-set pages and sources, and upstream files.
-    corpus, unread, theirs = Corpus(run), [], []
+    # Licence text the course ships (LICENCE_FILE, and the notice of each manual page): a run in a
+    # licence text or notice is allowed when every word of it is licence text found there too.
+    corpus, licences, unread, theirs = Corpus(run), Corpus(run), [], []
     for name in sorted(in_set):
-        if not name[len(in_set[name]) + 1:].startswith(SET_TEXT) or binary(name, files[name]):
+        inner = name[len(in_set[name]) + 1:]
+        if binary(name, files[name]) or not (inner.startswith(SET_TEXT) or LICENCE_FILE.search(inner)):
             continue
         text, why = read(name)
+        if text is not None and LICENCE_FILE.search(inner):
+            licences.add(name, readable(text, page=False))
+        if text is not None and is_set_page(name) and FOOTER.search(text):
+            licences.add(name + ' (its notice)', readable(FOOTER.search(text).group(0)))
+        if text is not None and inner.startswith(SET_TEXT):
+            licences.add(name + ' (its licence section)', readable(licence_sections(name, text), page=True))
+        if not inner.startswith(SET_TEXT):
+            continue
         if text is None:
             unread.append(f'{name} ({why})')
         else:
@@ -577,6 +607,8 @@ def scan(files, entry_of, entries, in_set, holders, exceptions, binary, is_copyl
         else:
             corpus.add(name, readable(text), copyleft=is_copyleft(licence) or not licence)
             theirs.append((name, text))
+            if LICENCE_FILE.search(name):
+                licences.add(name, readable(text))
 
     # Exceptions: checked on their own first.
     allowed = {}
@@ -623,7 +655,8 @@ def scan(files, entry_of, entries, in_set, holders, exceptions, binary, is_copyl
                     f'{PATTERN_EXCEPTION_MIN} words, never a bare name: "{text[:60]}"')
                 continue
             want = ' '.join(readable(text).split())
-            header = COPYLEFT_HEADER.search(want) or next(
+            grant = re.search(COPYLEFT_NAME + r'\b', want, re.I) and GRANT.search(want)
+            header = COPYLEFT_HEADER.search(want) or grant or next(
                 (m for m in SPDX_LINE.finditer(want) if is_copyleft(m.group(1))), None)
             if header:
                 err(f'others_text {key}: "{text[:80]}" holds a copyleft licence\'s own wording or header '
@@ -704,8 +737,9 @@ def scan(files, entry_of, entries, in_set, holders, exceptions, binary, is_copyl
                 f'cover: "{context}". Give the file an exact entry with its licence and origin, or an '
                 'exception for that text in "others_text" with a reason')
         for a, b, size, sources in corpus.find(text):
-            if notice and licence_wording_share(text[a:b]) >= 0.5:
-                continue
+            if notice:
+                if covered(licences, text[a:b]):
+                    continue
             copyleft = sources & corpus.copyleft
             if sources <= embeds and not copyleft:
                 for source in sources:

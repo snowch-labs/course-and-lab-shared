@@ -39,8 +39,9 @@ It fails, naming the file and what is missing, when:
   work the course ships; a pattern is of origin licence-text; a file that a page embeds has no
   notice among the course's notices;
 - a file of origin licence-text is code, a page that is not one of the course's notices or holds a
-  script, or a file that no notice lists or names; or it holds licence wording that its own entry
-  does not name, or others' text that is not licence wording;
+  script, frame, form, event handler, refresh or javascript: link, or a file that no notice lists
+  or names; or it holds licence wording that its own entry does not name, or a run of others' text
+  that is not, end to end, licence text the course ships;
 - the site serves no files, or the scan of others' text read none: the check never passes on
   nothing;
 - with --conformance, CONFORMANCE.json fails shared's validator, with the rules of
@@ -307,7 +308,7 @@ def is_minified(name, path):
 def compiled(name, path):
     """Why a file is not plain text that someone wrote, or None: a bundle, other binary data, or
     minified code."""
-    if is_bundle(name):
+    if is_archive(name, path):
         return 'an archive or a program'
     if not is_text(path):
         return None if is_picture(name, path) else 'not text'
@@ -469,19 +470,28 @@ ARCHIVE_MAGIC = (b'\x1f\x8b', b'PK\x03\x04', b'PK\x05\x06', b'PK\x07\x08', b'BZh
                  b'QFI\xfb', b'KDMV', b'\x89LZO')
 
 
-def binary(name, path):
-    """A picture or an archive, which the scan of others' text does not read. An archive is known
-    by its first bytes (ARCHIVE_MAGIC, or "ustar" for tar and "CD001" for an ISO image), or, for a
-    file named as a bundle with no such bytes, by not being text."""
-    if is_picture(name, path):
-        return True
+def reads_as_text(name, path):
+    """True when the file decodes as clean text (others.decode, others.is_clean)."""
+    if path.stat().st_size > others.TEXT_LIMIT:
+        return False
+    text, _ = others.decode(name, path.read_bytes())
+    return text is not None and others.is_clean(text)
+
+
+def is_archive(name, path):
+    """An archive or a program: its first bytes say so (ARCHIVE_MAGIC, or "ustar" for tar and
+    "CD001" for an ISO image), or its name does (BUNDLE_SUFFIXES), and it does not read as text.
+    Neither its name nor its first bytes alone can keep text from being read: "MZ" or "BZh" at the
+    start of a page is text."""
     with open(path, 'rb') as stream:
         head = stream.read(32 * 1024 + 8)
-    if head.startswith(ARCHIVE_MAGIC) or head[257:262] == b'ustar' or b'CD001' in head[32769:32774]:
-        return True
-    if not is_bundle(name):
-        return False
-    return others.decode(name, path.read_bytes())[0] is None
+    marked = head.startswith(ARCHIVE_MAGIC) or head[257:262] == b'ustar' or b'CD001' in head[32769:32774]
+    return (marked or is_bundle(name)) and not reads_as_text(name, path)
+
+
+def binary(name, path):
+    """A picture or an archive, which the scan of others' text does not read."""
+    return is_picture(name, path) or is_archive(name, path)
 
 
 def course_holders(course, inventory, err):

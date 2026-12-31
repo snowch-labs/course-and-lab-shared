@@ -3786,7 +3786,7 @@ release of its own repository. Network Lab is the first course to use it
     of a full sentence or two. A run of up to 19 words copied from a manual
     passes.
 - **Checked:**
-  - Unit tests: `test_others.py` has 73 tests; the whole suite (175 tests) passes.
+  - Unit tests: `test_others.py` has 80 tests; the whole suite (182 tests) passes.
   - Every case that #58's delta review planted was planted again in the
     load-balancing-lab build and run through `check.py`, one at a time:
     - a GPL-2.0 SPDX line, another holder's copyright line and an Apache notice in
@@ -3865,7 +3865,7 @@ release of its own repository. Network Lab is the first course to use it
     name fails, and so does an SPDX line. Runs count, except runs that are
     mostly licence wording, since the same licence texts are in the manual
     sets' sources. Debian's copyright files therefore name the licences they
-    hold.
+    hold. (The third review replaced the licence-wording test; see below.)
   - A UTF-16 file was read as single letters and passed. A byte-order mark now
     names the encoding, and a file with more than 2% NUL bytes is read as UTF-16
     or UTF-32 when its bytes say so, and fails otherwise.
@@ -3887,5 +3887,33 @@ release of its own repository. Network Lab is the first course to use it
     carries #58, merged). With the revised fixes in the pull request, every
     course passes the scan at 20 words, and the new rules in `check_site` report
     nothing; at 16, six files in three courses would need an exception.
+- **Third review of #162, and what changed after it:** one blocking finding and a
+  short final round; the reviewer saw no further rounds worth the cost after it.
+  Each finding has a test (`ThirdReviewTest`, and the licence-text tests in
+  `SecondReviewTest`), and each fails on the earlier head:
+  - A file whose first bytes looked like an archive (`PK`, `MZ`, `BZh`,
+    `070701`, `ustar`) was skipped, whatever its name; `MZ` and `BZh` are
+    ordinary text. Now a file is an archive only when its first bytes or its
+    name say so and it does not read as text, and a course pattern uses the
+    same test.
+  - A run in a licence text was allowed when half its words stood in sentences
+    with licence words, which "under these terms." added to each sentence
+    could meet. Now a run there is allowed only when every word of it stands in
+    licence text the course ships: licence, copying, notice and copyright
+    files, a manual set's `licences/` folder, a manual page's notice, and a
+    manual page's own COPYRIGHT or LICENSE section. This is narrower than the
+    review's wording in one way: the course's other licence texts do not count,
+    so two cannot vouch for each other. The man-page sections were needed for
+    network-lab's guest copyright files, whose GPL pointer and GFDL grant are
+    otherwise only in bird(8)'s COPYRIGHT section.
+  - An exception could hold the MPL, EPL, GFDL or an LGPL header. One that
+    names a copyleft licence now cannot hold a grant's wording.
+  - NUL characters are dropped, as browsers drop them, not read as spaces.
+  - A notice page with an event handler, a refresh or a `javascript:` link is
+    refused like one with a script.
+  - The README lists the limits the review accepted.
+  - Measured again on the six published sites: no fix in the pull request
+    changed; every course passes at 20 words, and the new rules in `check_site`
+    report nothing.
 - **Pending:** the independent review of the revised change, and the owner's
   decision on the rule text.

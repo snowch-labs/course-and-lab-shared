@@ -633,7 +633,9 @@ class SecondReviewTest(Case):
         inventory['files']['legal/COPYING.txt']['licence'] = 'GPL-3.0-or-later'
         self.assertEqual(self.run_check(inventory), [])
 
-    def test_licence_text_may_share_licence_wording_but_not_prose(self):
+    def test_licence_text_may_share_licence_text_but_not_prose(self):
+        # Third review, E2: a run in a licence text is allowed only when all of it is licence text the
+        # course ships (a licence file, a Debian copyright file, a manual page's notice).
         bsd = ('THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS AS IS AND ANY EXPRESS OR IMPLIED '
                'WARRANTIES ARE DISCLAIMED. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT, '
                'INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES; LOSS OF USE, DATA, OR PROFITS; OR '
@@ -643,9 +645,29 @@ class SecondReviewTest(Case):
         self.course.write('legal/COPYING.txt', bsd + '\n')
         inventory = self.edited(self.as_licence_text('legal/COPYING.txt', 'BSD-2-Clause'))
         inventory['notices'].append('legal/COPYING.txt')
+        self.assertFails(self.run_check(inventory), 'legal/COPYING.txt: 54 words in a row')
+        self.manual('licences/debian/probe.copyright.txt', f'Files: *\nLicense: BSD-2-Clause\n {bsd}\n')
         self.assertEqual(self.run_check(inventory), [])
-        self.course.write('legal/COPYING.txt', bsd + '\n' + PROSE + '\n')
-        self.assertFails(self.run_check(inventory), 'legal/COPYING.txt: 35 words in a row')
+        # Prose with licence words added to each sentence is still not licence text.
+        dressed = ' '.join(sentence + ' under these terms.' for sentence in PROSE.split('. '))
+        self.course.write('legal/COPYING.txt', bsd + '\n' + dressed + '\n')
+        self.assertFails(self.run_check(inventory), 'legal/COPYING.txt: ')
+        # Another licence text of the course does not vouch for it: both would hold the prose.
+        self.course.write('legal/OTHER.txt', dressed + '\n')
+        inventory['files']['legal/OTHER.txt'] = {'licence': 'MIT', 'origin': 'licence-text'}
+        inventory['notices'].append('legal/OTHER.txt')
+        self.assertFails(self.run_check(inventory), 'legal/COPYING.txt: ', 'legal/OTHER.txt: ')
+
+    def test_licence_section_of_a_manual_page_is_licence_text(self):
+        notice = ('On Debian systems, the complete text of the GNU General Public License can be found in the '
+                  'common licences folder, and the authors give it under version two of that licence.')
+        self.manual('pages/probe.8.html', RENDERED.replace('</dl>', f'</dl><h1>COPYRIGHT</h1><p>{notice}</p>'))
+        self.course.write('legal/COPYING.txt', notice + '\n')
+        inventory = self.edited(self.as_licence_text('legal/COPYING.txt', 'GPL-2.0-only'))
+        inventory['notices'].append('legal/COPYING.txt')
+        self.assertEqual(self.run_check(inventory), [])
+        self.manual('pages/probe.8.html', RENDERED.replace('</dl>', f'</dl><h1>NOTES</h1><p>{notice}</p>'))
+        self.assertFails(self.run_check(inventory), 'legal/COPYING.txt: ')
 
     # D2: wide encodings.
 
@@ -718,6 +740,72 @@ class SecondReviewTest(Case):
             {'text': ' '.join(quote[:20]), 'reason': 'one two three four five six seven'},
             {'text': ' '.join(quote[20:]), 'reason': 'one two three four five six seven'}]}))
         self.assertFails(self.run_check(inventory), 'words in a row are also in manuals/pages/probe.8.html')
+
+
+
+class ThirdReviewTest(Case):
+    """The findings of the third review of #162 (E1 to E5)."""
+
+    GPL = ('This program is free software; you can redistribute it and/or modify it. '
+           'Copyright (C) 1989 Free Software Foundation.')
+
+    # E1: first bytes alone do not make a file an archive.
+
+    def test_archive_bytes_do_not_hide_text(self):
+        for name, start in (('lessons/one/index.html', b'PK\x03\x04'), ('app.mjs', b'MZ'),
+                            ('app.mjs', b'BZh'), ('app.mjs', b'070701')):
+            with self.subTest(name=name, start=start):
+                self.course.write(name, start + f' {self.GPL}\n'.encode())
+                self.assertFails(self.run_check(), f'{name}', 'a GNU licence notice')
+        self.course.write('app.mjs', f'// {self.GPL}'.ljust(257).encode() + b'ustar  ' + b'x' * 300)
+        self.assertFails(self.run_check(), 'app.mjs: a GNU licence notice')
+
+    def test_course_pattern_cannot_hide_text_behind_archive_bytes(self):
+        self.course.write('art/a.dat', b'MZ' + f' {self.GPL}\n'.encode())
+        inventory = self.edited(lambda i: i['files'].update({'art/': {'licence': 'MIT', 'origin': 'course'}}))
+        errors = self.run_check(inventory)
+        self.assertFails(errors, 'art/a.dat (entry art/): a GNU licence notice')
+        self.assertNotIn('art/a.dat: an archive', '\n'.join(errors))
+
+    def test_real_archive_is_not_read(self):
+        self.assertTrue(check.binary('x.bin', self.course.site / 'tools/tools.tar.gz'))
+        self.course.write('art/b.bin', b'MZ\x90\x00\x03\x00\x00\x00\x04\x00\x00\x00\xff\xff' * 20)
+        self.assertTrue(check.binary('art/b.bin', self.course.site / 'art/b.bin'))
+
+    # E3: an exception that names a copyleft licence cannot hold a grant's wording.
+
+    def test_exception_cannot_hold_a_grant(self):
+        for text in ('This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.',
+                     'This program is made available under the terms of the Eclipse Public License 2.0.',
+                     'Permission is granted to copy, distribute and/or modify this document under the GNU Free '
+                     'Documentation License, Version 1.2.',
+                     'This library may be used and copied under the terms of the GNU Lesser General Public '
+                     'License.'):
+            with self.subTest(text=text[:20]):
+                self.page(f'<p>{text}</p>')
+                inventory = self.edited(lambda i: i.update(others_text={'lessons/one/index.html': [
+                    {'text': text, 'reason': 'one two three four five six seven'}]}))
+                self.assertFails(self.run_check(inventory), "holds a copyleft licence's own wording or header")
+
+    # E4: NUL characters are dropped, as browsers drop them.
+
+    def test_nul_inside_words(self):
+        self.page('<p>G\0N\0U General Public License</p>')
+        self.assertFails(self.run_check(), 'the GNU licence')
+
+    # E5: a notice page cannot load or run code.
+
+    def test_active_notice_page(self):
+        for body in ('<body onload="import(\'./lesson.mjs\')"><p>Notices.</p>',
+                     '<meta http-equiv="refresh" content="0; url=lesson.html"><p>Notices.</p>',
+                     '<a href="javascript:run()">Notices</a>'):
+            with self.subTest(body=body[:20]):
+                self.page(body)
+
+                def change(i):
+                    i['files']['lessons/one/index.html'] = {'licence': 'MIT', 'origin': 'licence-text'}
+                    i['notices'].append('lessons/one/index.html')
+                self.assertFails(self.run_check(self.edited(change)), 'it holds a script, a frame or a form')
 
 
 class MarksTest(unittest.TestCase):

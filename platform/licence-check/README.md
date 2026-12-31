@@ -159,17 +159,19 @@ reader sees them:
   holds;
 - character references and script string escapes are read;
 - Unicode is normalised (NFKC), so full-width letters read as plain ones,
-  and invisible format characters (zero-width spaces, soft hyphens) are
-  dropped.
+  and invisible format characters (zero-width spaces, soft hyphens) and NUL
+  characters are dropped, as browsers drop them.
 
 A byte-order mark names the encoding (UTF-8, UTF-16, UTF-32). A file in which
 NUL bytes are more than 2% of the bytes is read as UTF-16 or UTF-32 when its
 bytes say so, and fails otherwise. A file that is not UTF-8 is read as
 Latin-1 when its name says it is text (`TEXT_SUFFIXES`), and a stray NUL byte
-is read as a space. An archive or program is known by its first bytes
-(`ARCHIVE_MAGIC` in `check.py`), not by its name: a file named `.zip` or
-`.bin` that is text is read. A file of the course's own that is not text, a
-picture or an archive fails.
+is dropped. An archive or program is known by its first bytes
+(`ARCHIVE_MAGIC` in `check.py`) or its name, and by not reading as text
+(`is_archive`). Neither alone keeps text from being read: a file named
+`.zip` that is text is read, and so is a page that starts with `PK` or `MZ`.
+A course pattern cannot cover an archive either. A file of the course's own
+that is not text, a picture or an archive fails.
 A file fails when it holds either of these:
 
 - **Another work's mark.** This is an `SPDX-License-Identifier` with an id
@@ -264,10 +266,15 @@ A course resolves it in one of three ways, each written in the inventory:
    - A pattern's exception is a whole sentence of at least 8 words
      (`PATTERN_EXCEPTION_MIN`), never a bare licence name.
    - It cannot hold copyleft text: a copyleft licence's own wording ("This
-     program is free software", "you can redistribute it and/or modify"),
+     program is free software", "you can redistribute it and/or modify",
+     "as published by the Free Software Foundation", "any later version"),
      a copyleft SPDX id, "licence of this text", or "licensed under" a
-     copyleft licence. It cannot overlap a run that is also in copyleft text.
-     It may *name* a copyleft licence, as the credit above does.
+     copyleft licence. When it names a copyleft licence, it cannot hold a
+     grant's wording either ("terms of", "subject to", "permission is
+     granted", "copy, distribute", "modify", "a copy of"), which covers the
+     MPL, EPL, GFDL and LGPL headers. It cannot overlap a run that is also in
+     copyleft text. It may *name* a copyleft licence, as the credit above
+     does: a credit says whose work it is and under which licence.
    - It must be in a file the key names, must hold a mark or a run, and its
      reason has at least six words.
    - A run must lie wholly inside one exception. Two exceptions that together
@@ -285,7 +292,8 @@ the notices it writes (a `NOTICE.txt` beside a bundle, the shell's
 
 - as an exact entry: a pattern cannot be of origin `licence-text`;
 - for a plain-text file (`.txt`, `.md`, or no suffix, as `COPYING`), or a
-  notice page (`.html`) with no script, frame or form in it;
+  notice page (`.html`) with no script, frame, form, event handler
+  (`onload=`), refresh or `javascript:` link in it;
 - for a file that is one of the course's `notices`, or that a notice links
   (a page) or names by its path (a text notice). A page must be one of the
   `notices` itself.
@@ -299,9 +307,15 @@ redistribute it", "as published by the Free Software Foundation") and an
 licence. A file of Debian's copyright files therefore names the licences
 whose texts it holds, such as
 `LicenseRef-Debian-copyright-files AND GPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-3-Clause AND MIT AND Zlib`.
-Runs count, except a run whose words stand mostly (half or more) in
-sentences of licence wording (`LICENCE_WORDING`): the same licence texts are
-in the manual sets' sources. Others' prose or code in a licence text fails.
+Runs count, except a run that is licence text end to end: every word of it
+stands in a run of the licence text the course ships. That is the files
+named as licences, copying, notice or copyright files, and a manual set's
+`licences/` folder (`LICENCE_FILE`); each manual page's notice; and a
+manual page's own COPYRIGHT, LICENSE or COPYING section. The same licence
+texts are in the manual sets' sources, so this is needed, and it is exact:
+others' prose or code in a licence text fails, whatever words are added to
+it. The course's other licence texts do not count, so two licence texts
+cannot vouch for each other.
 
 The other file read in part:
 
@@ -321,8 +335,6 @@ What it cannot find:
 - text copied from somewhere the course does not ship (a web page, a book,
   a package outside the manual set) with its marks taken out;
 - a copy with a word changed or added in every 19;
-- others' prose in a licence text when most of its sentences use licence
-  words;
 - text inside an archive the course builds, or encoded (base64 and the
   like), because it reads text files only;
 - marks written with CSS escapes, split across script strings in the middle
@@ -331,6 +343,19 @@ What it cannot find:
 
 Those stay with the licence review (LC-1) and, for a release, the
 independent licensing review.
+
+The independent review of #162 accepted these limits of the approach:
+
+- look-alike letters from other scripts, licence names in other languages,
+  base64 and other encodings, CSS escapes, and strings split in the middle
+  of a word;
+- a word changed in every 19, which any method of runs of words has;
+- a third-party holder accepted with a padded reason, since a person judges
+  the reason;
+- holders on the course's own `LICENSE`, which are trusted as they are;
+- the `name` and `data` attributes, which are not read;
+- `<noscript>` text on a notice page, which is read under the notice rules;
+- text inside real archives.
 
 ## How a course adopts it
 
