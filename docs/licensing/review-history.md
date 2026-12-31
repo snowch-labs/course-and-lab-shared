@@ -3730,3 +3730,87 @@ release of its own repository. Network Lab is the first course to use it
   pull request: a free-form holder line with a year but no name (`Copyright 2001`) still
   counts, and `check.py` does not check the words that lead into the fixed sentence.
 - **Pending:** Load Balancing Lab's rebuilt set, reviewed in that course.
+
+## 2026-12-31 · Licence check: others' marks and text in the course's own files
+
+- **Why:** load-balancing-lab#58's review found five served copies of
+  `shared-manual.mjs` holding about 210 lines of HAProxy's GPL-2.0-or-later manual
+  under the MIT pattern `lessons/*/*.mjs`. `check.py` passed because it trusts the
+  inventory. A scanner kept in that course was then reviewed and missed most of what
+  it claimed to catch. Issue #161 asks shared's check to cover every course.
+- **What changed:** `platform/licence-check/others.py`, run by `check.py`, reads
+  every text file whose entry is origin `course` or `generated`, by pattern or by its
+  own path. It fails on another work's licence or copyright mark, and on a run of
+  20 words that the course also ships as others' text (its manual sets' rendered
+  pages and sources, and its `upstream` files). A course resolves a finding with an
+  exact `upstream` entry, with `embeds` for permissive text a page holds, or with an
+  exception for one exact text, with a reason. A site with no files, or a scan that
+  read nothing, fails. The README has the details.
+- **Lessons from the #58 scanner, and what this does instead:**
+  - It compared against raw roff and XML sources, which matched 1 to 50% of the
+    rendered text. This scan compares the rendered pages, with tags and the notice
+    taken out, as well as the sources. It also reads served HTML with its tags
+    taken out.
+  - Its exemption switched the mark test off for a whole page. Here an exception
+    cuts out one exact text and reads the rest of the file.
+  - It missed other holders' copyright lines, Apache, BSD, MPL and Creative Commons
+    notices and "Licensed under". These are all marks here.
+  - It never read files with exact entries of origin `course`. These are read here.
+  - It passed on a missing site. This fails on a missing or empty site, and on a
+    scan that read nothing.
+- **Choosing the run length:** measured on 2026-12-31 on the published sites of
+  xv6-lab, riscv-assembly-lab, network-lab, c-foundry and gpu-python-lab (text files
+  fetched by their `course-files.json` paths and checked against those digests).
+  Load-balancing-lab was a local build of #58's head, 5a8b348. The table counts
+  files with a run of at least N words that is also in the course's own others'
+  text:
+
+  | Course | N = 8 | 12 | 16 | 20 | 25 | Longest |
+  |---|---|---|---|---|---|---|
+  | xv6-lab | 87 | 86 | 85 | 84 | 84 | 2464 |
+  | riscv-assembly-lab | 0 | 0 | 0 | 0 | 0 | 0 |
+  | network-lab | 16 | 2 | 2 | 0 | 0 | 19 |
+  | c-foundry | 17 | 1 | 0 | 0 | 0 | 12 |
+  | gpu-python-lab | 0 | 0 | 0 | 0 | 0 | 0 |
+  | load-balancing-lab (#58) | 16 | 6 | 3 | 0 | 0 | 17 |
+  | load-balancing-lab, `shared-manual.mjs` under the pattern again | 20 | 11 | 8 | 5 | 5 | 330 |
+
+  - Every xv6-lab file is a lesson page that holds xv6 kernel source from the
+    served `kernel-sources.json` or `headers.json`.
+  - At 8 to 12 words, the runs are C `#include` lines, numbers and command lines.
+  - At 16 to 19 words, there are three. Network Lab's `manuals/index.html` lists
+    its pages' NAME lines (19 words). A lesson quotes ping's `-q` (16 words). A
+    HAProxy configuration line in lesson 12-2 is 17 words.
+  - The copied passages ran to 150 words or more.
+  - 20 is the shortest length with none of those, and it still finds any quote
+    of a full sentence or two. A run of up to 19 words copied from a manual
+    passes.
+- **Checked:**
+  - Unit tests: `test_others.py` has 40 new tests; the whole suite (142 tests) passes.
+  - Every case that #58's delta review planted was planted again in the
+    load-balancing-lab build and run through `check.py`, one at a time:
+    - a GPL-2.0 SPDX line, another holder's copyright line and an Apache notice in
+      `lessons/2-1/1.mjs`;
+    - 40 words each of haproxy `mode`, ipvsadm(8), keepalived.conf(5) and nginx
+      `proxy_pass` in `lessons/2-1/index.html`;
+    - ipvsadm(8) and a GPL-3.0 SPDX line on the credits page, with its credit
+      exception in place;
+    - a GPL header in `how-it-works/index.html` and `course.css`, and a haproxy
+      paragraph in `index.html` (all three are exact `course` or `generated` entries);
+    - a missing site.
+
+    Every one fails. With `shared-manual.mjs` under the MIT pattern again, the
+    check fails on all five copies, both for the GPL mark in the header and for
+    the copied text.
+  - Results on each course and the fix each needs are in the pull request.
+- **What it does not establish:** a pass does not prove that a file of the
+  course's own is the course's. Text copied from a source the course does not
+  ship, with its marks taken out, passes. Archives the course builds are not
+  opened. These stay with LC-1 and the independent licensing review.
+- **Rule text:** LC-27's text does not mention this part of the check. A proposed
+  wording is in the pull request for the owner; the rule text is unchanged here.
+- **Rollout:** a course runs the check at the shared commit it pins, so merging this
+  breaks no course. Each course picks the scan up when it moves its pin, with the
+  fixes listed in the pull request.
+- **Pending:** the independent review of this change, and the owner's decision on
+  the rule text.

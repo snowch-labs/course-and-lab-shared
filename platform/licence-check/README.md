@@ -13,23 +13,29 @@ It checks the site as Pages will serve it:
   and every bundle of others' work has a notice beside it that gives the route;
 - every manual set is one shared's manual-set tool built and checks, served
   with the bytes the course commits;
+- no file the inventory calls the course's own carries another work's
+  licence or copyright mark, or a long run of others' text that the course
+  also ships ([below](#others-marks-and-text-in-the-courses-own-files));
 - `CONFORMANCE.json` passes shared's validator, with the rules of the shared
   revision it pins, which must be on shared's `main`;
 - the course's workflows call this check as LC-27 asks.
 
 A pass is technical evidence, not a legal opinion. The check cannot tell
 whether a licence was read correctly, whether a source builds the binary it is
-listed for, or whether a file marked as the course's own really is. Those stay
+listed for, or whether a file marked as the course's own really is: it finds
+others' marks, and others' text that the course also ships, but not text
+copied from elsewhere with its marks taken out. Those stay
 with the licence review in each pull request (LC-1 to LC-3, LC-25) and, for a
 release, the independent licensing review.
 
 | File | What it is |
 | --- | --- |
 | [`check.py`](check.py) | The check. Python standard library only |
+| [`others.py`](others.py) | The part of it that reads the course's own files for others' marks and text |
 | [`callers.py`](callers.py) | The LC-27 part: how the course's workflows call the check |
 | [`../../.github/workflows/course-licence-check.yml`](../../.github/workflows/course-licence-check.yml) | The reusable workflow a course calls |
 | [`courses.py`](courses.py), [`courses.json`](courses.json) | LC-27 from shared: every course calls the check, or is pending with an open issue |
-| `test_check.py`, `test_callers.py`, `test_courses.py` | Unit tests: a passing course and each way it fails |
+| `test_check.py`, `test_others.py`, `test_callers.py`, `test_courses.py` | Unit tests: a passing course and each way it fails |
 
 ## The inventory: `served-files.json`
 
@@ -87,6 +93,7 @@ An entry has:
 | `parts` | For a bundle or program made of several works: each with `name`, `licence` (as its upstream states it) and `source`. A part may go without `source` (or with an empty list) only when its licence is an SPDX expression of `PERMISSIVE` ids; free text such as Debian's "not machine-readable: see the copyright file", `NOASSERTION` and any id the check does not know need a source |
 | `source` | Where the source is: `release:<asset or group>` in the source release inventory, `site:<path>` for a file the site serves (it needs its own entry with `sha256`, usually `origin: source`), or `self` for a served text file that people wrote and edit as it is. `self` is refused for a pattern, a generated file, minified code (`.min.` in the name, or a line over 2000 characters) and anything that is not text; the course's reviewer confirms the rest |
 | `notice` | For a bundle of others' work: the served text file in the same folder with its licences and the reporting route |
+| `embeds` | For a file of the course's own (origin `course` or `generated`) that holds others' text: the served files it holds text from. Each needs an exact entry of origin `upstream`, under a licence in `PERMISSIVE` that the file's own licence names. See [below](#others-marks-and-text-in-the-courses-own-files) |
 | `note` | Free text for the reviewer |
 
 A **bundle** is an archive or program (`.gz`, `.tar`, `.wasm`, `.bin`, `.so`
@@ -135,9 +142,102 @@ in that folder with those bytes, and served with them. Any other file in the
 served folder, such as the course's own reader page, needs an entry of its
 own; a pattern does not cover it there.
 
+## Others' marks and text in the course's own files
+
+An entry of origin `course` or `generated` says the course wrote the file.
+The check does not take that on trust
+([#161](https://github.com/snowch-labs/course-and-lab-shared/issues/161)).
+It reads every text file that such an entry covers, by the file's own path
+or by a pattern. It reads them as a reader sees them: HTML tags taken out
+(a comment's words stay), character references and script escapes read.
+A file fails when it holds either of these:
+
+- **Another work's mark.** This is an `SPDX-License-Identifier` with an id
+  the entry's licence does not name. It is also the name or the wording of
+  another licence (the GNU licences, Apache, BSD, MIT, MPL, Creative Commons,
+  EPL, CDDL and others), "licensed under" or "released under" a licence the
+  entry does not name, "licence of this text" or "all rights reserved". So is
+  a copyright line (`Copyright 2001`, `(C) 2001`, `©`,
+  `SPDX-FileCopyrightText`) whose holder is not the course's. The course's
+  holders are the names on the copyright lines of the licence file at the
+  root of its checkout (`LICENSE`, `LICENSE.txt` and the like), and any in
+  the inventory's `holders`. A bare id is not a mark, such as `GPL-2.0.txt`
+  in a list of files.
+- **A run of others' text.** This is 20 words in a row (`RUN`) that the
+  course also ships as others' work. That covers its manual sets' pages,
+  rendered, with tags and the notice taken out, and their committed sources.
+  It also covers every served text file with an exact entry of origin
+  `upstream`. Shared's own MIT shell does not count, because course code
+  reuses its words by design.
+
+The run length was measured on the six courses on 2026-12-31 (see the
+[review history](../../docs/licensing/review-history.md)). Outside the copied
+passages, no run was longer than 19 words. Configuration lines that a lesson
+shares with a manual reached 17. Each copied passage ran to 150 words or more.
+
+Each finding names the file, its entry, the words, and where else they are.
+A course resolves it in one of three ways, each written in the inventory:
+
+1. **Name the file as others' work.** Give it an exact entry of origin
+   `upstream`, with its licence, `sha256` and source. It is then not read
+   for marks, and its words join the text that others' runs are compared
+   with. This is the only way for text under a licence that needs its source,
+   such as the GPL, because a pattern cannot be copyleft.
+2. **`embeds`, for permissive text a page holds.** An entry of origin
+   `course` or `generated` may list served files it holds text from, such as
+   a lesson that shows kernel source the course serves. Each must have an
+   exact `upstream` entry under licences in `PERMISSIVE` that the file's own
+   licence names. Runs from those files are then allowed. Marks are still
+   read.
+3. **An exception for one text.** Use this for a credit sentence, a quote of
+   20 words or more, or a program's output that prints a copyright line:
+
+   ```json
+   "others_text": {
+     "lessons/1-4/index.html": [
+       {"text": "They are copyright 2000-2021 Willy Tarreau, under the GNU GPL, version 2 or later.",
+        "reason": "The credit for the HAProxy manual entries that the lesson puts on lb"}],
+     "**/*.html": [
+       {"text": "The header's icons are Material Symbols by Google, under the Apache License 2.0.",
+        "reason": "The credit line for the header icons, which the build puts on every page"}]
+   }
+   ```
+
+   The key is a served file, or a pattern of `files` for a line the build
+   puts on many pages. The text is as a reader sees it, tags taken out, at
+   most 60 words. It must be in a file the key names, and must hold a mark
+   or a run. The reason has at least six words. Only that text is cut out of
+   the file. The rest is read as before, so an exception for a credit does
+   not hide a second mark or a quote on the same page. Nothing turns the
+   scan off for a whole file.
+
+Two kinds of file are read in part:
+
+- A file listed in `notices` names others' licences and holders by design.
+  There only a licence's own wording counts as a mark ("Permission is hereby
+  granted", "Redistribution and use in source and binary forms", "This
+  program is free software"). Runs count there as anywhere.
+- The records the manual-set tool keeps beside a set's `checksums.json`
+  (`pages.json`, `packages.lock`, `checksums.json`) quote others' licences
+  as evidence. That tool checks them against the sources (LC-4). They are
+  compared for runs, and not read for marks.
+
+The scan fails closed. A site with no files fails, and so does a scan that
+read no file of the course's own. A file of the course's own over 64 MB
+fails too. When the check passes, it prints how many files it read and how
+many words of others' text it compared them with.
+
+What it cannot find: text copied from somewhere the course does not ship (a
+web page, a book, a package outside the manual set) with its marks taken
+out. It reads text files only, so it does not open an archive the course
+builds. Those stay with the licence review (LC-1) and, for a release, the
+independent licensing review.
+
 ## How a course adopts it
 
-1. Write `served-files.json` and run the check locally on a build:
+1. Write `served-files.json` and run the check locally on a build. If the
+   course's own copyright lines name a holder that its root `LICENSE` does
+   not, list it in `"holders"`:
 
    ```sh
    python3 -B <shared>/platform/licence-check/check.py --site <built site> \
@@ -256,3 +356,7 @@ private repositories; none serves Pages today.
 - It does not check that a source archive holds the source of the binary it is
   named for, or that a `self` file is really in its preferred form. The
   course's licence review does.
+- It does not prove that a file of the course's own is the course's. It finds
+  others' marks, and runs of others' text that the course also ships. It does
+  not find text copied from elsewhere with its marks taken out
+  ([above](#others-marks-and-text-in-the-courses-own-files)).
