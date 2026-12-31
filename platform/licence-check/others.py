@@ -66,8 +66,9 @@ TEXT_LIMIT = 64_000_000
 
 WORD = re.compile(r"[a-z0-9]+(?:['\u2019][a-z]+)?")
 # A tag: the name must follow "<" at once, so "a < b" in code is left alone. A comment's markers go,
-# and its words stay: a licence header in a comment is read like any text.
-TAG = re.compile(r'<!--|-->|<!\[CDATA\[|\]\]>|<(?:/?[A-Za-z][A-Za-z0-9:-]*|!DOCTYPE)(?:\s[^<>]*)?/?>', re.I)
+# and its words stay: a licence header in a comment is read like any text. This reads text for a
+# check; it is not an HTML sanitiser, and nothing it returns is shown to anyone as HTML.
+TAG = re.compile(r'<!--|--!?>|<!\[CDATA\[|\]\]>|<(?:/?[A-Za-z][A-Za-z0-9:-]*|!DOCTYPE)(?:\s[^<>]*)?/?>', re.I)
 JS_ESCAPE = re.compile(r'\\(?:u\{?([0-9A-Fa-f]{2,6})\}?|x([0-9A-Fa-f]{2})|([nrt])|(.))', re.S)
 FOOTER = re.compile(r'<footer\b[^>]*\bclass="[^"]*\bman-notice\b[^"]*"[^>]*>.*?</footer>', re.S | re.I)
 
