@@ -1809,8 +1809,9 @@ def sphinx_cfg(build):
 
 
 # Packages a build may never install, whatever pages.json says, when it installs the package
-# named: their documentation is under another licence or describes another project. NVIDIA's
-# numba-cuda replaces Numba's built-in CUDA target and its docstrings.
+# named: they would make the pages describe another project or another version. numba-cuda is
+# released separately and replaces Numba's built-in CUDA target and its docstrings, so a Numba
+# build with it would document numba-cuda's version, not the Numba version the build pins.
 ALWAYS_FORBIDDEN = {"numba": ["numba-cuda"]}
 
 

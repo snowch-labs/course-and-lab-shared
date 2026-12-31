@@ -224,6 +224,11 @@ guidance at the time. Changes from the audit:
   exception that only excused a run in which no word contains a letter now
   fails as unneeded, until it is removed; no course has one. LC-27's text,
   LC-1's reason and the checklist are unchanged.
+- LC-28 records the owner's rule of 2026-12-31 on NVIDIA text: text from NVIDIA's documentation, or
+  text that matches it, ships only where NVIDIA publishes the same words under an open licence in a
+  file of its own repositories, run by run, with NVIDIA's notice. It narrows the owner's earlier
+  course policy that NVIDIA text is never copied (gpu-python-lab#48, #68), after an independent
+  review. NVIDIA's documentation sites and PDFs stay linked only. LC-23 is unchanged.
 
 ## What the check does
 

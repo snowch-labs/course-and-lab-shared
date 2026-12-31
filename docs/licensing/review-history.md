@@ -4027,3 +4027,34 @@ release of its own repository. Network Lab is the first course to use it
 - **Pending:** none for this change. A related problem that main already has, `İ`
   shifting where an exception is placed, is in shared #164.
 - This is technical evidence, not a legal opinion.
+
+## 2026-12-31 · LC-28: NVIDIA text ships only where NVIDIA publishes it under an open licence
+
+- **Why:** the owner approved the rule "no NVIDIA text unless NVIDIA publishes it under an open
+  licence", to be added if an independent review found it sound. gpu-python-lab left Numba's
+  kernel.html and host.html out on its earlier policy that NVIDIA text is never copied
+  (gpu-python-lab#48, #68). The same words are in NVIDIA's own BSD-2-Clause files of NVIDIA/numba-cuda.
+- **What changed:** a new checklist item, "NVIDIA text", and its rule LC-28 (human). It amends the
+  owner's earlier course decisions in gpu-python-lab#48 and #68, and their links-only decision, for
+  text that NVIDIA publishes under an open licence. It also opens NVIDIA's other open documentation,
+  such as numba-cuda's and cuda-python's, on the same terms. NVIDIA's documentation sites and PDFs stay
+  linked only, and LC-23 is unchanged. The reason given for refusing `numba-cuda` in a Numba build
+  (`platform/manuals/render.py` and its README) is now the version reason: the pages would document
+  numba-cuda's version, not the pinned Numba's. The entry of 2026-12-28 gave the licence as the reason;
+  the refusal itself is unchanged.
+- **Review:** an independent, read-only review of 2026-12-31 found the rule sound, "OK with these
+  changes". It asked for a per-file licence test, a closed list of licences, run-by-run evidence,
+  NVIDIA's notice on the copy, the exclusions kept, and the words "owner's policy, not a legal
+  judgement". The rule text, rules.json entry and change-log entry are its wording. It measured runs
+  of 6 or more words against a reference set of NVIDIA pages; no NVIDIA text is quoted in it or here.
+  It found every run of 11 or more words on both pages and in the runtime in NVIDIA-copyright,
+  SPDX BSD-2-Clause files of NVIDIA/numba-cuda at tag v0.30.4 (enums.py at v0.20.0). Two 8-word runs
+  in runtime docstrings are not found and are judged as before.
+- **Evidence:** `conformance/check.py --base origin/main` and the conformance and manuals suites pass.
+  `pages/SITE.sha256` changes in one line, `licensing-checklist.html`, which the Pages site renders
+  from the checklist; `pages/check.py` matches the rebuilt site to it.
+- **Pending:** gpu-python-lab answers LC-28 and points LC-9 and LC-23 to it, after it moves its pin
+  to this change. Shipping kernel.html and host.html is a separate step that needs a build, an
+  independent licensing review of the built pages and the owner's go-ahead. A coverage checker may
+  follow; until then LC-28 is checked by a person.
+- This is technical evidence, not a legal opinion.
