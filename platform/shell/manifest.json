@@ -935,7 +935,7 @@
     "tests/manual-reader.test.mjs": {
       "kind": "new",
       "source": null,
-      "sha256": "3c4dad5d30bbbea0565a7fe6c3f83fd3f2c3f91121b09cf51812eda81da2329d",
+      "sha256": "5d6ffff27398b627137e5e879c81f34ae8e80a1a1d2cdead8577748092a69649",
       "how": "NEW: unit tests of manual-reader.mjs: the set, man NAME, near names and replies."
     },
     "tests/manuals.test.mjs": {
