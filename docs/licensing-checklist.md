@@ -45,13 +45,20 @@ and on such an item that has no entry.
 - Run the [shared licence check](../platform/licence-check/README.md) in CI on
   every pull request and every push to `main`, and make the deploy wait for it.
   Call shared's `course-licence-check.yml`, pinned to a full commit on shared's
-  `main`. It fails when a served file is not in the course's inventory with its
-  licence and origin, when a file has no pinned source and its licence is
-  copyleft or not on the check's list of licences that need none, when a page
-  outside a manual set or a bundle lacks its notices or the reporting route,
-  when a manual set fails the shared manual-set tool's check, and when
-  `CONFORMANCE.json` does not validate. A pass is technical evidence, not a
-  legal opinion: the reviews in this checklist still happen.
+  `main`. It fails on everything its README lists under
+  ["What fails"](../platform/licence-check/README.md#what-fails). Among
+  them: a served file is not in the course's inventory with its licence and
+  origin; a file lacks the pinned source its licence asks for; a page outside
+  a manual set, or a bundle, lacks its notices or the reporting route; a
+  manual set fails the shared manual-set tool's check; or `CONFORMANCE.json`
+  does not validate. It also fails when a file the inventory gives origin
+  `course` or `generated` holds licence or copyright wording its entry and the
+  course's holders do not cover, or 20 or more words in a row of others' work
+  that the course ships. A licence text or notice fails unless it is plain
+  text or a notice page without active content. What the check cannot find is
+  listed in its README and in shared issue #164, and stays with the licence
+  review above. A pass is technical evidence, not a legal opinion: the reviews
+  in this checklist still happen.
 - Record reviewer, scope, decision and evidence in the PR. Any missing rights,
   incompatible terms, unverified inputs or unavailable required sources block
   distribution. Escalate uncertainty to the owner for qualified review.

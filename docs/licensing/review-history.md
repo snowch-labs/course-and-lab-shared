@@ -3730,3 +3730,268 @@ release of its own repository. Network Lab is the first course to use it
   pull request: a free-form holder line with a year but no name (`Copyright 2001`) still
   counts, and `check.py` does not check the words that lead into the fixed sentence.
 - **Pending:** Load Balancing Lab's rebuilt set, reviewed in that course.
+
+## 2026-12-31 · Licence check: others' marks and text in the course's own files
+
+- **Why:** load-balancing-lab#58's review found five served copies of
+  `shared-manual.mjs` holding about 210 lines of HAProxy's GPL-2.0-or-later manual
+  under the MIT pattern `lessons/*/*.mjs`. `check.py` passed because it trusts the
+  inventory. A scanner kept in that course was then reviewed and missed most of what
+  it claimed to catch. Issue #161 asks shared's check to cover every course.
+- **What changed:** `platform/licence-check/others.py`, run by `check.py`, reads
+  every text file whose entry is origin `course` or `generated`, by pattern or by its
+  own path. It fails on another work's licence or copyright mark, and on a run of
+  20 words that the course also ships as others' text (its manual sets' rendered
+  pages and sources, and its `upstream` files). A course resolves a finding with an
+  exact `upstream` entry, with `embeds` for permissive text a page holds, or with an
+  exception for one exact text, with a reason. A site with no files, or a scan that
+  read nothing, fails. The README has the details.
+- **Lessons from the #58 scanner, and what this does instead:**
+  - It compared against raw roff and XML sources, which matched 1 to 50% of the
+    rendered text. This scan compares the rendered pages, with tags and the notice
+    taken out, as well as the sources. It also reads served HTML with its tags
+    taken out.
+  - Its exemption switched the mark test off for a whole page. Here an exception
+    cuts out one exact text and reads the rest of the file.
+  - It missed other holders' copyright lines, Apache, BSD, MPL and Creative Commons
+    notices and "Licensed under". These are all marks here.
+  - It never read files with exact entries of origin `course`. These are read here.
+  - It passed on a missing site. This fails on a missing or empty site, and on a
+    scan that read nothing.
+- **Choosing the run length:** measured on 2026-12-31 on the published sites of
+  xv6-lab, riscv-assembly-lab, network-lab, c-foundry and gpu-python-lab (text files
+  fetched by their `course-files.json` paths and checked against those digests).
+  Load-balancing-lab was a local build of #58's head, 5a8b348. The table counts
+  files with a run of at least N words that is also in the course's own others'
+  text:
+
+  | Course | N = 8 | 12 | 16 | 20 | 25 | Longest |
+  |---|---|---|---|---|---|---|
+  | xv6-lab | 87 | 86 | 85 | 84 | 84 | 2464 |
+  | riscv-assembly-lab | 0 | 0 | 0 | 0 | 0 | 0 |
+  | network-lab | 16 | 2 | 2 | 0 | 0 | 19 |
+  | c-foundry | 17 | 1 | 0 | 0 | 0 | 12 |
+  | gpu-python-lab | 0 | 0 | 0 | 0 | 0 | 0 |
+  | load-balancing-lab (#58) | 16 | 6 | 3 | 0 | 0 | 17 |
+  | load-balancing-lab, `shared-manual.mjs` under the pattern again | 20 | 11 | 8 | 5 | 5 | 330 |
+
+  - Every xv6-lab file is a lesson page that holds xv6 kernel source from the
+    served `kernel-sources.json` or `headers.json`.
+  - At 8 to 12 words, the runs are C `#include` lines, numbers and command lines.
+  - At 16 to 19 words, there are three. Network Lab's `manuals/index.html` lists
+    its pages' NAME lines (19 words). A lesson quotes ping's `-q` (16 words). A
+    HAProxy configuration line in lesson 12-2 is 17 words.
+  - The copied passages ran to 150 words or more.
+  - 20 is the shortest length with none of those, and it still finds any quote
+    of a full sentence or two. A run of up to 19 words copied from a manual
+    passes.
+- **Checked:**
+  - Unit tests: `test_others.py` has 85 tests; the licence-check suite (187 tests) passes.
+  - Every case that #58's delta review planted was planted again in the
+    load-balancing-lab build and run through `check.py`, one at a time:
+    - a GPL-2.0 SPDX line, another holder's copyright line and an Apache notice in
+      `lessons/2-1/1.mjs`;
+    - 40 words each of haproxy `mode`, ipvsadm(8), keepalived.conf(5) and nginx
+      `proxy_pass` in `lessons/2-1/index.html`;
+    - ipvsadm(8) and a GPL-3.0 SPDX line on the credits page, with its credit
+      exception in place;
+    - a GPL header in `how-it-works/index.html` and `course.css`, and a haproxy
+      paragraph in `index.html` (all three are exact `course` or `generated` entries);
+    - a missing site.
+
+    Every one fails. With `shared-manual.mjs` under the MIT pattern again, the
+    check fails on all five copies, both for the GPL mark in the header and for
+    the copied text.
+  - Results on each course and the fix each needs are in the pull request.
+- **What it does not establish:** a pass does not prove that a file of the
+  course's own is the course's. Text copied from a source the course does not
+  ship, with its marks taken out, passes. Archives the course builds are not
+  opened. These stay with LC-1 and the independent licensing review.
+- **Rule text:** LC-27's text did not mention this part of the check. Its new text
+  and LC-1's new reason are recorded below.
+- **Rollout:** a course runs the check at the shared commit it pins, so merging this
+  breaks no course. Each course picks the scan up when it moves its pin, with the
+  fixes listed in the pull request.
+- **Independent review of #162, and what changed after it:** the review asked for
+  changes. Each finding has a test in `test_others.py` (`ReviewTest`):
+  - A file of the course's own that was not UTF-8, or held a NUL byte, was skipped
+    without a word. It is now read (UTF-8, else Latin-1 for a text file name, NUL
+    read as a space), and one that cannot be read as text, and is not a picture
+    or an archive, fails.
+  - Attribute text was dropped with the tags. The text of `title`, `alt`,
+    `aria-*`, `placeholder`, `value`, `label`, `content` and `data-*` is now read.
+  - An exception could hide copyleft text: it cut every occurrence, by substring,
+    and several could cover a quote piece by piece. Now an exception is matched
+    on word boundaries, appears at most `count` times (default 1), and allows a
+    mark or a run only when it lies wholly inside it. A file's exceptions cover at
+    most 60 words together. An exception cannot hold a copyleft licence's wording
+    or header, a copyleft SPDX id, "licence of this text" or "licensed under" a
+    copyleft licence, and cannot overlap a run that is also in copyleft text. It
+    may still name a copyleft licence, because the credits of the courses do
+    (HAProxy's in load-balancing-lab, TinyCC's in xv6-lab, the DHCP client's
+    output in network-lab); that is narrower than the review's wording, and is
+    said here so the next review can judge it.
+  - A pattern's exception must be a sentence of at least 8 words.
+  - The notice carve-out applied to any file in `notices`. It now applies only
+    to a notice with an exact entry of origin `licence-text`, and a pattern
+    cannot be of that origin. The course-written notices need that entry.
+  - A holder matched by its first words, so "Example Course Fans United" passed
+    for "Example Course". The match is now the whole name. A holder needs two
+    words or more and cannot be a well-known holder of others' work, and only
+    the first copyright block of the course's `LICENSE` gives holders.
+  - Others' text that was not UTF-8 was left out of the comparison, and files
+    over the limit were dropped. Both are now read or named in the report.
+  - Smaller findings: Unicode is normalised (NFKC) and invisible format
+    characters dropped before matching; `Copr.` and `Copyright Some Name` with no
+    year are copyright lines; a run in both an embedded file and copyleft text
+    fails, whichever is read first; a file that a page embeds needs a notice
+    that each such page links. CSS escapes, strings split in a word, base64,
+    look-alike letters and other languages are stated limits in the README.
+  - Measured again on 2026-12-31 on the published sites of all six courses
+    (load-balancing-lab's published site, since the #58 build was deleted for
+    disk; its fixes were checked on that build before). With the revised fixes in
+    the pull request, every course passes the scan at 20 words; at 16, six files
+    in three courses would need an exception. The notice-link check found that
+    every xv6-lab lesson page links `runtime/v0.0.11/NOTICE.html`.
+- **Second review of #162, and what changed after it:** the first-round fixes
+  held; the review asked for more. Each finding has a test in `test_others.py`
+  (`SecondReviewTest`), and each test fails on the earlier head:
+  - An exact entry of origin `licence-text` switched the scan off for its file
+    unless it was in `notices`, and a page listed there passed with GPL marks.
+    Now every `licence-text` file is read. The origin is valid only for an exact
+    entry of a plain-text file or a notice page with no script, frame or form,
+    that is one of the course's notices or that a notice links or names; a page
+    must be a notice itself. Licence wording that the entry's licence does not
+    name fails, and so does an SPDX line. Runs count, except runs that are
+    mostly licence wording, since the same licence texts are in the manual
+    sets' sources. Debian's copyright files therefore name the licences they
+    hold. (The third review replaced the licence-wording test; see below.)
+  - A UTF-16 file was read as single letters and passed. A byte-order mark now
+    names the encoding, and a file with more than 2% NUL bytes is read as UTF-16
+    or UTF-32 when its bytes say so, and fails otherwise.
+  - Attributes were read from an allow-list. Now every attribute is read except
+    addresses, sizes and drawing data, and `srcdoc` is read as a page.
+  - A holder matched the deny-list only as a whole name, and the inventory could
+    list any third party. The deny-list now matches by prefix. A name not on the
+    root `LICENSE`'s copyright line needs a reason of six words or more, and
+    cannot be a holder of others' work the course ships.
+  - A common variant of the GNU header ("you may redistribute it", "as
+    published by the Free Software Foundation; either version 3, or (at your
+    option) any later version") fitted in an exception. Those phrases are now
+    marks and are refused in exceptions.
+  - A text file named `.zip` was skipped. Archives are now known by their first
+    bytes.
+  - The README says that two exceptions which together hold one longer run
+    fail, which errs on the strict side.
+  - Measured again on the six published sites (load-balancing-lab's now
+    carries #58, merged). With the revised fixes in the pull request, every
+    course passes the scan at 20 words, and the new rules in `check_site` report
+    nothing; at 16, six files in three courses would need an exception.
+- **Third review of #162, and what changed after it:** one blocking finding and a
+  short final round; the reviewer saw no further rounds worth the cost after it.
+  Each finding has a test (`ThirdReviewTest`, and the licence-text tests in
+  `SecondReviewTest`), and each fails on the earlier head:
+  - A file whose first bytes looked like an archive (`PK`, `MZ`, `BZh`,
+    `070701`, `ustar`) was skipped, whatever its name; `MZ` and `BZh` are
+    ordinary text. Now a file is an archive only when its first bytes or its
+    name say so and it does not read as text, and a course pattern uses the
+    same test.
+  - A run in a licence text was allowed when half its words stood in sentences
+    with licence words, which "under these terms." added to each sentence
+    could meet. Now a run there is allowed only when every word of it stands in
+    licence text the course ships: licence, copying, notice and copyright
+    files, a manual set's `licences/` folder, a manual page's notice, and a
+    manual page's own COPYRIGHT or LICENSE section. This is narrower than the
+    review's wording in one way: the course's other licence texts do not count,
+    so two cannot vouch for each other. The man-page sections were needed for
+    network-lab's guest copyright files, whose GPL pointer and GFDL grant are
+    otherwise only in bird(8)'s COPYRIGHT section.
+  - An exception could hold the MPL, EPL, GFDL or an LGPL header. One that
+    names a copyleft licence now cannot hold a grant's wording.
+  - NUL characters are dropped, as browsers drop them, not read as spaces.
+  - A notice page with an event handler, a refresh or a `javascript:` link is
+    refused like one with a script.
+  - The README lists the limits the review accepted.
+  - Measured again on the six published sites: no fix in the pull request
+    changed; every course passes at 20 words, and the new rules in `check_site`
+    report nothing.
+- **Confirming review:** passed at 8ad6c8b; its follow-ups are in shared #164.
+- **Wording check of LC-27 and LC-1:** an independent, read-only check of the
+  proposed rule text, clause by clause against the code. It found the long
+  proposal (328 words) should not be approved as written:
+  - it said that `embeds` excuses marks, which it does not: it excuses runs only;
+  - it called every failing mark "another work's", though the course's own
+    "all rights reserved", "released under" with no licence named, and a
+    copyright line that does not match the course's holders word for word all
+    fail;
+  - it was too narrow on notice pages, which must be among the notices and
+    without any active content;
+  - it left out the failures for no holder, a scan that read nothing, the
+    64 MB limit and the limits on exceptions.
+
+  It recommended a short LC-27 in the style of LC-14, pointing to a full list
+  of failures in the licence check's README, and a clearer LC-1 reason. The
+  owner approved the short LC-27 and the new LC-1 reason on 2026-12-31, after
+  that check, and asked for a guard on the list:
+  - `conformance/rules.json` has the approved text word for word;
+  - the README has a "What fails" section, each item naming the tests that
+    prove it (five new tests in `WhatFailsTest` fill the gaps), and the records
+    exemption moved there;
+  - its description of upstream text now matches the code: upstream files
+    covered by a pattern count too;
+  - `conformance/check.py` fails an item that names no test or a missing test,
+    and, with `--base`, a change to the section without a new dated entry
+    naming LC-27 in `conformance/README.md` (tested in
+    `conformance/test_check.py::WhatFailsTest`);
+  - the checklist's LC-27 item says the same as the rule, and
+    `pages/SITE.sha256` has the rebuilt page.
+
+  All six courses' `CONFORMANCE.json` still validate. Each answered LC-27 at an
+  earlier shared commit, so each answer is re-read when the course moves its
+  pin here.
+- **Review of the applied wording:** an independent, read-only review found
+  the rule text exact and the list complete in substance, but the guard could
+  be dodged: by editing the existing dated LC-27 entry, by a new entry with an
+  older date, by an entry in another list of `conformance/README.md`, by a
+  second "What fails" section, and by an item written with `*`, `+` or `1.`
+  that names no test. Fixed in the same pull request:
+  - with `--base`, a change to the section passes only if every dated LC-27
+    entry of the base is still in the list of changes, unchanged; there are
+    more of them; and each new one is dated no earlier than the latest of the
+    base. Only the list of changes counts;
+  - "What fails" may be a heading only once, and every list marker, nested
+    ones too, starts an item that must name a test that exists (tested in
+    `conformance/test_check.py::WhatFailsTest`);
+  - the list now also has the form errors it lacked: an inventory that is
+    missing or not JSON, a part without a name or licence, a source file no
+    entry names, a notice that is not UTF-8 text, and `notice` on an entry
+    that is neither a bundle nor embedded, each with a test (four new). This
+    completes the list the owner approved on 2026-12-31 in the same pull
+    request that adds it, so it needs no dated entry of its own. Main already
+    has one dated LC-27 entry (2026-12-30, when LC-27 was added); this pull
+    request's 2026-12-31 entry is the second, which is what `check.py --base
+    origin/main` requires;
+  - the archive item points to shared #164, the notice-page error names the
+    script, frame, form, event handler, refresh or `javascript:` link it
+    found, the licence-text test is named for what it proves, and the
+    checklist links the list.
+- **Re-check of the guard:** found no must-fix, but entries a reader cannot
+  see (in an HTML comment, a fenced or indented code block) still counted, a
+  future date was accepted, a second heading in setext or HTML form, or with
+  `&nbsp;`, was not counted, and a quoted item, an HTML list or a plain
+  paragraph in the section needed no test. Fixed in the same pull request:
+  - the list of changes is read as rendered, without comments or code, and
+    only its top-level entries count;
+  - a new LC-27 entry dated after tomorrow (UTC) fails;
+  - "What fails" is counted as an ATX heading with or without closing #s, a
+    setext heading or an HTML heading, after decoding entities;
+  - after its introduction the section holds only `###` subheadings (its
+    groups, which were plain lines), list items and paragraphs, each naming a
+    test that exists; HTML, quotes and code fail. This found that
+    `Copyright <holder> and contributors` rendered without `<holder>`; it is
+    now code;
+  - the guard fails when LC-27's text no longer names the README and "What
+    fails", so the list cannot move without the guard;
+  - the notice-page error reads "an" before `<iframe>`, `<object>`,
+    `<embed>` and `<input>`.
+- **Pending:** none for this change. The follow-ups are in shared #164.

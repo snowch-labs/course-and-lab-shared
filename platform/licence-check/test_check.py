@@ -58,6 +58,7 @@ class Fixture:
         (self.root / 'manuals/checksums.json').write_text(json.dumps({'format': 1, 'sha256': listed}))
         (self.root / 'manuals/pages.json').write_text('{}')
         (self.root / 'manuals/packages.lock').write_text('')
+        (self.root / 'LICENSE').write_text('MIT License\n\nCopyright (c) 2026 Example Course\n')
         (self.root / 'build.py').write_text('# builds the site\n')
         (self.root / 'lessons').mkdir()
         (self.root / 'lessons/one.md').write_text('# One\n')
@@ -253,7 +254,7 @@ class CheckSiteTest(unittest.TestCase):
         self.assertEqual(self.course.run(inventory), [])
 
     def test_site_source_must_be_pinned(self):
-        self.course.write('tools/grep-3.8.tar', b'source')
+        self.course.write('tools/grep-3.8.tar', b'grep-3.8/'.ljust(257, b'\0') + b'ustar'.ljust(255, b'\0'))
         inventory = self.edited(lambda i: (
             i['files']['tools/tools.tar.gz']['parts'][0].update(source=['site:tools/grep-3.8.tar']),
             i['files'].update({'tools/grep-3.8.tar': {
@@ -310,11 +311,19 @@ class CheckSiteTest(unittest.TestCase):
                         'CERN-OHL-P-2.0', 'MS-PL', 'ODbL-1.0'):
             self.assertFalse(check.copyleft(licence), licence)
 
-    def test_licence_text_is_not_code(self):
+    def test_licence_text_must_be_a_listed_notice(self):
         self.course.write('COPYING', 'GNU GENERAL PUBLIC LICENSE\n')
         inventory = self.edited(lambda i: i['files'].update(
             {'COPYING': {'licence': 'GPL-2.0-only', 'origin': 'licence-text'}}))
+        self.assertFails(self.course.run(inventory), 'COPYING: has an entry of origin licence-text, but it is not one')
+        inventory['notices'].append('COPYING')
         self.assertEqual(self.course.run(inventory), [])
+
+    def test_part_needs_a_name_and_licence(self):
+        inventory = self.edited(lambda i: i['files']['tools/tools.tar.gz']['parts'][1].pop('name'))
+        self.assertFails(self.course.run(inventory), 'tools/tools.tar.gz: part None: no name')
+        inventory = self.edited(lambda i: i['files']['tools/tools.tar.gz']['parts'][1].update(licence=' '))
+        self.assertFails(self.course.run(inventory), 'tools/tools.tar.gz: part zlib 1.2: no licence')
 
     def test_parts_give_their_own_source(self):
         inventory = self.edited(lambda i: i['files']['tools/tools.tar.gz'].update(source=['release:grep-3.8.tar']))
@@ -343,7 +352,7 @@ class CheckSiteTest(unittest.TestCase):
         inventory = self.edited(lambda i: i['files'].update({'art/': {'licence': 'MIT', 'origin': 'course'}}))
         self.assertFails(self.course.run(inventory), 'art/a.wasm: an archive or a program, under the pattern art/',
                          'art/b.dat: not text, under the pattern art/', 'art/c.min.js: minified code',
-                         'art/f.png: not text, under the pattern art/')
+                         'art/f.png: an archive or a program, under the pattern art/')
         joined = '\n'.join(self.course.run(inventory))
         self.assertNotIn('art/d.png', joined)
         self.assertNotIn('art/e.svg', joined)
@@ -432,6 +441,17 @@ class CheckSiteTest(unittest.TestCase):
     def test_notice_not_served(self):
         inventory = self.edited(lambda i: i['notices'].append('NOTICE.md'))
         self.assertFails(self.course.run(inventory), 'notice NOTICE.md: the site does not serve it')
+
+    def test_notice_must_be_utf8_text(self):
+        self.course.write('LICENSE.txt', b'MIT License \xa9 \xff\xfe\n')
+        self.assertFails(self.course.run(), 'notice LICENSE.txt: not a UTF-8 text file')
+
+    def test_notice_only_on_a_bundle_or_embedded_file(self):
+        for key in ('app.mjs', 'vendor/lib.js'):
+            with self.subTest(key=key):
+                inventory = self.edited(lambda i: i['files'][key].update(notice='LICENSE.txt'))
+                self.assertFails(self.course.run(inventory), f'{key}: only a bundle with others\' work in it, '
+                                 'or a file that a page embeds, has "notice"')
 
     # Manual sets (S3).
 
@@ -560,6 +580,24 @@ class ConformanceTest(unittest.TestCase):
 
 
 class MainTest(unittest.TestCase):
+    def test_inventory_missing_or_not_json(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / 'site').mkdir()
+            for content, message in ((None, 'inventory: '), ('{"schema": 1,', 'is not JSON'),
+                                     (b'\xff\xfe{}', 'is not JSON')):
+                with self.subTest(message=message):
+                    inventory = Path(tmp) / 'served-files.json'
+                    if content is None:
+                        inventory.unlink(missing_ok=True)
+                    else:
+                        inventory.write_bytes(content if isinstance(content, bytes) else content.encode())
+                    errors = io.StringIO()
+                    with contextlib.redirect_stderr(errors), contextlib.redirect_stdout(io.StringIO()):
+                        self.assertEqual(check.main(['--course', tmp, '--site', 'site']), 1)
+                    self.assertIn(message, errors.getvalue())
+                    if content is None:
+                        self.assertIn('served-files.json does not exist', errors.getvalue())
+
     def test_paths_stay_in_the_course(self):
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / 'site').mkdir()
