@@ -354,3 +354,87 @@ class RepositoryTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WhatFailsTest(unittest.TestCase):
+    """The guard on the list of failures that LC-27 points to."""
+
+    TEST_FILE = "import unittest\n\n\nclass T(unittest.TestCase):\n    def test_one(self):\n        pass\n"
+
+    def readme(self, items):
+        return "# Check\n\n## What fails\n\nIntro.\n\n" + "".join(f"- {item}\n" for item in items) + "\n## Next\n"
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        (self.root / "platform/licence-check").mkdir(parents=True)
+        (self.root / "conformance").mkdir()
+        (self.root / "platform/licence-check/test_x.py").write_text(self.TEST_FILE)
+        self.write(["A failure.\n  Test: `platform/licence-check/test_x.py::T.test_one`."],
+                   "# Conformance\n\n- G-1 was added.\n")
+
+        def git(*args):
+            subprocess.run(["git", *args], cwd=self.root, check=True, capture_output=True)
+        self.git = git
+        git("init", "-q")
+        git("-c", "user.name=t", "-c", "user.email=t@example.org", "add", ".")
+        git("-c", "user.name=t", "-c", "user.email=t@example.org", "commit", "-q", "-m", "base")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def write(self, items=None, readme=None):
+        if items is not None:
+            (self.root / check.WHAT_FAILS[0]).write_text(self.readme(items))
+        if readme is not None:
+            (self.root / check.README).write_text(readme)
+
+    def test_every_item_names_a_test_that_exists(self):
+        self.assertEqual(check.what_fails_problems(self.root), [])
+        for items, message in (
+                (["A failure with no test."], "an item names no test"),
+                (["A failure. Test: `platform/licence-check/test_x.py::T.test_two`."], "has no test T.test_two"),
+                (["A failure. Test: `platform/licence-check/test_y.py::T.test_one`."], "does not exist"),
+                ([], "lists no failures")):
+            with self.subTest(message=message):
+                self.write(items)
+                self.assertIn(message, "\n".join(check.what_fails_problems(self.root)))
+
+    def test_section_must_exist(self):
+        (self.root / check.WHAT_FAILS[0]).write_text("# Check\n\n## Other\n")
+        self.assertIn('no "## What fails" section', "\n".join(check.what_fails_problems(self.root)))
+
+    def test_unchanged_section_needs_no_entry(self):
+        self.write(readme="# Conformance\n\n- G-1 was added.\n- G-2 was added on 2026-12-31.\n")
+        self.assertEqual(check.what_fails_change_problems(self.root, "HEAD"), [])
+
+    def test_change_needs_a_dated_entry_naming_lc27(self):
+        self.write(["A failure.\n  Test: `platform/licence-check/test_x.py::T.test_one`.",
+                    "Another. Test: `platform/licence-check/test_x.py::T.test_one`."])
+        for readme in ("# Conformance\n\n- G-1 was added.\n",
+                       "# Conformance\n\n- G-1 was added.\n- LC-27 was reworded.\n",
+                       "# Conformance\n\n- G-1 was added.\n- LC-1 was reworded on 2026-12-31.\n"):
+            with self.subTest(readme=readme[-30:]):
+                self.write(readme=readme)
+                self.assertIn("needs the owner's approval", "\n".join(
+                    check.what_fails_change_problems(self.root, "HEAD")))
+        self.write(readme="# Conformance\n\n- G-1 was added.\n- LC-27 was reworded on 2026-12-31,\n"
+                          "  with the owner's approval.\n")
+        self.assertEqual(check.what_fails_change_problems(self.root, "HEAD"), [])
+
+    def test_an_old_entry_does_not_count(self):
+        self.write(readme="# Conformance\n\n- LC-27 was reworded on 2026-12-30.\n")
+        self.git("-c", "user.name=t", "-c", "user.email=t@example.org", "commit", "-qam", "entry")
+        self.write(["Changed. Test: `platform/licence-check/test_x.py::T.test_one`."])
+        self.assertIn("needs the owner's approval", "\n".join(check.what_fails_change_problems(self.root, "HEAD")))
+
+    def test_section_added_where_there_was_none(self):
+        (self.root / check.WHAT_FAILS[0]).write_text("# Check\n")
+        self.git("-c", "user.name=t", "-c", "user.email=t@example.org", "commit", "-qam", "none")
+        self.write(["New. Test: `platform/licence-check/test_x.py::T.test_one`."])
+        self.assertTrue(check.what_fails_change_problems(self.root, "HEAD"))
+        self.write(readme="# Conformance\n\n- G-1 was added.\n- LC-27 got its list on 2026-12-31.\n")
+        self.assertEqual(check.what_fails_change_problems(self.root, "HEAD"), [])
+
+    def test_shared_readme_passes(self):
+        self.assertEqual(check.what_fails_problems(check.ROOT), [])

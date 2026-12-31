@@ -142,6 +142,236 @@ in that folder with those bytes, and served with them. Any other file in the
 served folder, such as the course's own reader page, needs an entry of its
 own; a pattern does not cover it there.
 
+## What fails
+
+This is the list that [LC-27](../../docs/licensing-checklist.md) points to: at the shared commit a
+course pins, the check fails on each item below. A change to this list is a
+change to LC-27. It needs a dated entry naming LC-27 in
+[`conformance/README.md`](../../conformance/README.md) and the owner's approval, and shared's CI
+fails a pull request that changes the list without that entry, or with an item that names no test
+or a test that does not exist (`conformance/check.py`). Each item names the tests that prove it.
+The terms are defined in the sections below.
+
+The inventory and the files it lists:
+
+- The inventory is not `{"schema": 1, ...}`, or has an unknown field at the top or in an entry.
+  Tests: `platform/licence-check/test_check.py::CheckSiteTest.test_wrong_schema`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_unknown_fields`.
+- A served file, hidden ones included, is not in the inventory; an entry matches no served file;
+  two patterns match one file; a served file is a symbolic link. Tests:
+  `platform/licence-check/test_check.py::CheckSiteTest.test_unlisted_file`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_hidden_file_is_served_too`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_entry_that_matches_nothing`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_two_patterns_match`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_symbolic_link`.
+- An entry has no licence, a licence that is not an SPDX expression or that the check does not
+  know, or no origin. Tests: `platform/licence-check/test_check.py::CheckSiteTest.test_no_licence`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_licence_not_spdx`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_unknown_licence`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_no_origin`.
+- An `upstream` entry has no `url`; an entry that needs `sha256` lacks it, or the served bytes
+  differ from it. Tests: `platform/licence-check/test_check.py::CheckSiteTest.test_upstream_without_url`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_upstream_without_sha256`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_changed_bytes`.
+- A `generated` entry has no `inputs`, or an input does not exist in the course. Tests:
+  `platform/licence-check/test_check.py::CheckSiteTest.test_generated_without_inputs`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_generated_input_missing`.
+- A pattern covers copyleft text, takes any file at the site root, or is of origin
+  `licence-text`; a pattern of origin `course` covers an archive, binary data or minified code
+  (an archive is known by its first bytes or name and by not reading as text). Tests:
+  `platform/licence-check/test_check.py::CheckSiteTest.test_pattern_cannot_cover_copyleft`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_pattern_cannot_take_the_site_root`,
+  `platform/licence-check/test_others.py::ScanTest.test_licence_text_cannot_be_a_pattern`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_course_pattern_cannot_cover_binaries_or_minified_code`,
+  `platform/licence-check/test_others.py::ThirdReviewTest.test_course_pattern_cannot_hide_text_behind_archive_bytes`.
+
+Sources:
+
+- A file or part under a copyleft licence, or one the check does not know needs no source, has
+  no pinned source: no `source`, a source missing from the source release inventory or without
+  its size and SHA-256, a `site:` source without its own entry and `sha256`, or `"self"` for
+  something that is not text people wrote and edit. Tests:
+  `platform/licence-check/test_check.py::CheckSiteTest.test_copyleft_without_source`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_copyleft_part_without_source`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_part_with_unknown_licence_needs_source`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_entry_with_unknown_licence_needs_source`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_every_copyleft_family_needs_source`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_parts_give_their_own_source`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_source_not_in_release_inventory`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_source_release_asset_without_pin`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_release_source_needs_the_inventory`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_site_source_must_be_pinned`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_self_is_not_for_binaries`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_self_is_not_for_generated_or_minified_code`.
+
+Notices and the reporting route:
+
+- A page outside a manual set links none of the course's notices, or cannot reach the reporting
+  route from the page or a notice it links; a listed notice is not served; a bundle of others'
+  work has no notice beside it, or its notice lacks the route. Tests:
+  `platform/licence-check/test_check.py::CheckSiteTest.test_page_without_notice_link`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_page_without_report_route`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_report_route_on_another_branch_does_not_count`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_notice_not_served`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_bundle_without_notice`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_bundle_notice_without_report`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_bundle_notice_in_another_folder`.
+- An `exempt_pages` entry has no reason or matches no page, or the exemptions cover most pages.
+  Tests: `platform/licence-check/test_check.py::CheckSiteTest.test_exempt_pages_need_a_reason_and_a_match`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_exemption_cannot_cover_most_pages`.
+
+Manual sets:
+
+- A manual set was not built by shared's manual-set tool, fails its check, holds a file that is
+  not text, or serves files missing from, added to or changed from its committed
+  `checksums.json`. Tests:
+  `platform/licence-check/test_check.py::CheckSiteTest.test_manual_set_must_be_built_by_the_tool`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_manual_set_tool_check_must_pass`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_manual_set_holds_text_only`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_manual_set_file_not_in_checksums`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_manual_set_file_changed`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_manual_set_file_missing`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_manual_set_committed_file_differs`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_manual_set_listing_outside_the_course`.
+
+The course's own files (origin `course` or `generated`, by exact entry or pattern):
+
+- A file cannot be read as text and is not a picture or an archive, or is over 64 MB. UTF-16 and
+  UTF-32 are read; a file whose first bytes look like an archive but that reads as text is read.
+  Tests: `platform/licence-check/test_others.py::ReviewTest.test_unreadable_file_of_the_course_fails`,
+  `platform/licence-check/test_others.py::SecondReviewTest.test_nul_heavy_text_file_fails`,
+  `platform/licence-check/test_others.py::WhatFailsTest.test_course_file_over_the_size_limit`,
+  `platform/licence-check/test_others.py::SecondReviewTest.test_utf16_and_utf32_are_read`,
+  `platform/licence-check/test_others.py::ThirdReviewTest.test_archive_bytes_do_not_hide_text`,
+  `platform/licence-check/test_others.py::SecondReviewTest.test_text_named_as_an_archive_is_read`.
+- A file holds licence or copyright wording that its entry's licence and the course's holders do
+  not cover: an `SPDX-License-Identifier` its licence does not name; another licence's name or
+  wording; a copyright line whose holder is not, word for word, one of the course's. This
+  includes the course's own wording: "all rights reserved", "licensed under" or "released under"
+  with no licence named, "licence of this text", and "Copyright <holder> and contributors". Marks
+  are read in attributes, comments and scripts, through tags, character references, Unicode
+  tricks and NUL bytes. Tests:
+  `platform/licence-check/test_others.py::ScanTest.test_spdx_line_of_another_licence`,
+  `platform/licence-check/test_others.py::ScanTest.test_gpl_header_in_a_file_with_an_exact_course_entry`,
+  `platform/licence-check/test_others.py::ScanTest.test_licence_of_this_text`,
+  `platform/licence-check/test_others.py::ScanTest.test_copyright_line_of_another_holder`,
+  `platform/licence-check/test_others.py::ScanTest.test_copyright_sign_and_spdx_holder`,
+  `platform/licence-check/test_others.py::ScanTest.test_apache_notice`,
+  `platform/licence-check/test_others.py::ScanTest.test_other_licences_and_notices`,
+  `platform/licence-check/test_others.py::ScanTest.test_mit_notice_of_another_holder`,
+  `platform/licence-check/test_others.py::ScanTest.test_mark_split_by_tags_still_counts`,
+  `platform/licence-check/test_others.py::WhatFailsTest.test_course_own_wording_is_a_mark`,
+  `platform/licence-check/test_others.py::ReviewTest.test_holder_is_a_whole_name`,
+  `platform/licence-check/test_others.py::ReviewTest.test_latin1_file_is_read`,
+  `platform/licence-check/test_others.py::ReviewTest.test_attributes_are_read`,
+  `platform/licence-check/test_others.py::SecondReviewTest.test_other_attributes_are_read`,
+  `platform/licence-check/test_others.py::SecondReviewTest.test_gnu_header_variant`,
+  `platform/licence-check/test_others.py::ReviewTest.test_unicode_tricks_are_read`,
+  `platform/licence-check/test_others.py::ThirdReviewTest.test_nul_inside_words`,
+  `platform/licence-check/test_others.py::MarksTest.test_wording`.
+- A file holds 20 or more words in a row that the course also ships as others' work: its manual
+  sets' pages (rendered, without their notices) and sources, and every served text file of origin
+  `upstream`, by exact entry or by pattern, except shared's MIT shell. Tests:
+  `platform/licence-check/test_others.py::ScanTest.test_quote_from_a_rendered_manual_page_roff_source`,
+  `platform/licence-check/test_others.py::ScanTest.test_quote_from_a_rendered_manual_page_xml_source`,
+  `platform/licence-check/test_others.py::ScanTest.test_quote_from_a_plain_text_source`,
+  `platform/licence-check/test_others.py::ScanTest.test_quote_in_a_script`,
+  `platform/licence-check/test_others.py::ScanTest.test_quote_in_a_file_with_an_exact_course_entry`,
+  `platform/licence-check/test_others.py::ScanTest.test_quote_from_an_upstream_file_of_the_site`,
+  `platform/licence-check/test_others.py::ReviewTest.test_latin1_upstream_file_joins_the_corpus`.
+- `embeds` excuses runs, never marks, and only when: the holding file is a page whose entry
+  embeds every file the run is in; each embedded file has an exact `upstream` entry, under a
+  licence that needs no source and that the page's own licence names, with a `notice` that is
+  one of the course's notices; the page links that notice; and the run is not also in copyleft
+  work. Otherwise the run fails, and a wrong `embeds` fails on its own. Tests:
+  `platform/licence-check/test_others.py::ScanTest.test_embeds_names_a_permissive_upstream_file`,
+  `platform/licence-check/test_others.py::WhatFailsTest.test_embeds_excuses_runs_only`,
+  `platform/licence-check/test_others.py::WhatFailsTest.test_embedded_text_must_be_in_a_page`,
+  `platform/licence-check/test_others.py::ReviewTest.test_copyleft_wins_over_embeds`,
+  `platform/licence-check/test_others.py::WhatFailsTest.test_form_of_the_scan_in_the_inventory`.
+- An exception in `others_text` breaks its limits: it is not in a file its key names, or holds
+  no mark and no run; its reason has under six words; it is over 60 words, or a file's
+  exceptions cover over 60; a pattern's exception is under 8 words; it appears more often than
+  its `count`; it holds a copyleft licence's wording or header, or a grant's wording beside a
+  copyleft licence's name; it overlaps a run that is also in copyleft text; or its key names
+  nothing the scan reads. A mark or run is excused only wholly inside one exception. Tests:
+  `platform/licence-check/test_others.py::ScanTest.test_exception_must_be_exact_short_reasoned_and_needed`,
+  `platform/licence-check/test_others.py::ScanTest.test_exception_for_something_not_scanned`,
+  `platform/licence-check/test_others.py::ScanTest.test_exception_does_not_hide_a_second_mark`,
+  `platform/licence-check/test_others.py::ScanTest.test_exception_does_not_hide_a_quote`,
+  `platform/licence-check/test_others.py::ReviewTest.test_exceptions_of_a_file_are_capped`,
+  `platform/licence-check/test_others.py::ReviewTest.test_pattern_exception_is_a_sentence`,
+  `platform/licence-check/test_others.py::ReviewTest.test_exception_counts_its_occurrences`,
+  `platform/licence-check/test_others.py::ReviewTest.test_exception_cannot_hold_copyleft_wording`,
+  `platform/licence-check/test_others.py::ThirdReviewTest.test_exception_cannot_hold_a_grant`,
+  `platform/licence-check/test_others.py::ReviewTest.test_exceptions_cannot_cover_a_copyleft_run_piece_by_piece`,
+  `platform/licence-check/test_others.py::SecondReviewTest.test_exceptions_that_join_into_one_run_fail`,
+  `platform/licence-check/test_others.py::WhatFailsTest.test_form_of_the_scan_in_the_inventory`.
+
+Licence texts and notices (origin `licence-text`, by exact entry only):
+
+- The file is code or another kind of file than plain text (`.txt`, `.md`, no suffix) or a page;
+  a page is not one of the course's `notices`, or has active content (a script, frame, form,
+  object, embed, template, form control, event handler, refresh or `javascript:` link); a text
+  file is not one of the notices and no notice links or names it. Tests:
+  `platform/licence-check/test_others.py::SecondReviewTest.test_licence_text_cannot_be_a_page_or_code`,
+  `platform/licence-check/test_others.py::SecondReviewTest.test_licence_text_page_in_notices_is_still_read`,
+  `platform/licence-check/test_others.py::ThirdReviewTest.test_active_notice_page`,
+  `platform/licence-check/test_others.py::SecondReviewTest.test_licence_text_must_be_reached_from_a_notice`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_licence_text_is_not_code`.
+- The file holds a licence's own wording, or an SPDX line, that its entry's licence does not
+  name, or 20 or more words in a row of others' work that are not, end to end, licence text the
+  course ships. Tests:
+  `platform/licence-check/test_others.py::ScanTest.test_notice_with_licence_wording`,
+  `platform/licence-check/test_others.py::ScanTest.test_notice_with_a_copied_run`,
+  `platform/licence-check/test_others.py::SecondReviewTest.test_licence_text_is_read_for_wording_its_licence_does_not_cover`,
+  `platform/licence-check/test_others.py::SecondReviewTest.test_licence_text_may_share_licence_text_but_not_prose`,
+  `platform/licence-check/test_others.py::SecondReviewTest.test_licence_section_of_a_manual_page_is_licence_text`.
+
+The course's holders:
+
+- The course has no copyright holder (no copyright line in its root licence file and no
+  `holders`). Test: `platform/licence-check/test_others.py::ScanTest.test_no_holder_at_all`.
+- A holder has under two words or starts with a well-known holder of others' work; a holder that
+  only the inventory adds has no reason of six words or more, or is a holder of others' work the
+  course ships; `holders` is not a list. Tests:
+  `platform/licence-check/test_others.py::ReviewTest.test_holders_are_checked`,
+  `platform/licence-check/test_others.py::ScanTest.test_holders_from_the_inventory`,
+  `platform/licence-check/test_others.py::SecondReviewTest.test_inventory_holder_that_holds_others_work`,
+  `platform/licence-check/test_others.py::WhatFailsTest.test_form_of_the_scan_in_the_inventory`.
+
+Failing closed, conformance and the call:
+
+- The site is missing or serves no files, or the scan read no file of the course's own. Tests:
+  `platform/licence-check/test_others.py::ScanTest.test_missing_site`,
+  `platform/licence-check/test_others.py::ScanTest.test_empty_site`,
+  `platform/licence-check/test_others.py::ScanTest.test_nothing_of_the_course_read`.
+- A path given to the check leaves the course. Test:
+  `platform/licence-check/test_check.py::MainTest.test_paths_stay_in_the_course`.
+- `CONFORMANCE.json` fails shared's validator, with the rules of the shared revision it pins, or
+  that revision is not on shared's `main`. Tests:
+  `platform/licence-check/test_check.py::ConformanceTest.test_runs_shared_validator`,
+  `platform/licence-check/test_check.py::ConformanceTest.test_reads_rules_of_the_pinned_revision`,
+  `platform/licence-check/test_check.py::ConformanceTest.test_pinned_revision_must_be_on_main`.
+- The course's workflows do not call this check, pinned to a full commit on shared's `main`, on
+  every pull request and every push to `main`, with the deploy waiting for it; and, from shared,
+  an adopted course whose caller breaks. Tests:
+  `platform/licence-check/test_callers.py::CallersTest.test_no_caller`,
+  `platform/licence-check/test_callers.py::CallersTest.test_pin_must_be_a_full_commit`,
+  `platform/licence-check/test_callers.py::CallersTest.test_pin_must_be_on_shared_main`,
+  `platform/licence-check/test_callers.py::CallersTest.test_must_run_on_every_pull_request_and_push_to_main`,
+  `platform/licence-check/test_callers.py::CallersTest.test_calling_job_has_no_if_or_continue_on_error`,
+  `platform/licence-check/test_callers.py::CallersTest.test_deploy_must_wait`,
+  `platform/licence-check/test_courses.py::CoursesTest.test_adopted_course_whose_caller_breaks`.
+
+Not read for marks: the records the manual-set tool keeps beside a set's `checksums.json`
+(`pages.json`, `packages.lock`, `checksums.json`) quote others' licences as evidence, which that
+tool checks against the sources (LC-4). They are compared for runs only
+(`platform/licence-check/test_others.py::ScanTest.test_manual_set_records_are_not_read_for_marks`).
+
+What the check cannot find is listed under [What it cannot find](#what-it-cannot-find) and in
+[shared issue #164](https://github.com/snowch-labs/course-and-lab-shared/issues/164).
+
 ## Others' marks and text in the course's own files
 
 An entry of origin `course` or `generated` says the course wrote the file.
@@ -186,8 +416,8 @@ A file fails when it holds either of these:
 - **A run of others' text.** This is 20 words in a row (`RUN`) that the
   course also ships as others' work. That covers its manual sets' pages,
   rendered, with tags and the notice taken out, and their committed sources.
-  It also covers every served text file with an exact entry of origin
-  `upstream`, read as Latin-1 when it is not UTF-8. Shared's own MIT shell
+  It also covers every served text file of origin `upstream`, by exact
+  entry or by pattern, read as Latin-1 when it is not UTF-8. Shared's own MIT shell
   does not count, because course code reuses its words by design. A file of
   others' that the scan could not read (not text, or over 64 MB) is named in
   the report.
@@ -317,12 +547,8 @@ others' prose or code in a licence text fails, whatever words are added to
 it. The course's other licence texts do not count, so two licence texts
 cannot vouch for each other.
 
-The other file read in part:
-
-- The records the manual-set tool keeps beside a set's `checksums.json`
-  (`pages.json`, `packages.lock`, `checksums.json`) quote others' licences
-  as evidence. That tool checks them against the sources (LC-4). They are
-  compared for runs, and not read for marks.
+The manual-set tool's records are compared for runs only; see
+[What fails](#what-fails).
 
 The scan fails closed. A site with no files fails, and so does a scan that
 read no file of the course's own. A file of the course's own over 64 MB
@@ -330,7 +556,7 @@ fails, and so does one that cannot be read as text. When the check passes,
 it prints how many files it read and how many words of others' text it
 compared them with.
 
-What it cannot find:
+### What it cannot find
 
 - text copied from somewhere the course does not ship (a web page, a book,
   a package outside the manual set) with its marks taken out;
@@ -356,6 +582,10 @@ The independent review of #162 accepted these limits of the approach:
 - the `name` and `data` attributes, which are not read;
 - `<noscript>` text on a notice page, which is read under the notice rules;
 - text inside real archives.
+
+Further gaps found after review, such as a file whose name says it is text
+being taken for an archive, are tracked in
+[shared issue #164](https://github.com/snowch-labs/course-and-lab-shared/issues/164).
 
 ## How a course adopts it
 

@@ -10,6 +10,10 @@ The check uses the Python standard library only. It fails when a rule's quoted
 fragment no longer appears in its section, when ids repeat or change form,
 when a guidance document is not classified, when a rule checked by a person
 in a document enforced by automation gives no reason, or when the brief is stale.
+
+It also guards the list that LC-27 points to, the "What fails" section of the licence check's
+README: each item must name a test that exists, and with --base, a change to the section needs
+a new dated entry naming LC-27 in conformance/README.md.
 """
 import argparse
 import json
@@ -50,6 +54,11 @@ TEST = re.compile(r"^([\w./-]+\.(?:py|cjs|mjs))::(\w+)\.(\w+)$")
 INVISIBLE = re.compile(r"[\s\u00ad\u180e\u200b-\u200f\u2028-\u202f\u205f-\u2064\u2066-\u206f\ufeff]+")
 ID = re.compile(r"^([A-Z]+)-([1-9][0-9]*)$")
 MIN_QUOTE = 20
+# The list of failures that LC-27 points to. A change to it is a change to LC-27 (conformance/README.md).
+WHAT_FAILS = ("platform/licence-check/README.md", "What fails", "LC-27")
+README = "conformance/README.md"
+TEST_REF = re.compile(r"`([\w./-]+\.(?:py|cjs|mjs)::\w+\.\w+)`")
+DATE = re.compile(r"\b20\d\d-\d\d-\d\d\b")
 
 
 def norm(text):
@@ -254,6 +263,95 @@ def reason_ok(reason):
     return isinstance(reason, str) and len(re.findall(r"\w{2,}", INVISIBLE.sub(" ", reason))) >= MIN_REASON_WORDS
 
 
+def test_ref_problem(root, ref):
+    """Why file::Class.method names no test that exists, or None."""
+    match = TEST.match(ref)
+    if not match:
+        return f"{ref} does not look like path/test_file.py::Class.test_name"
+    file, cls, method = match.groups()
+    if not (root / file).is_file():
+        return f"test file {file} does not exist"
+    text = (root / file).read_text(encoding="utf-8")
+    body = re.search(rf"^class {cls}\b.*?(?=^class |\Z)", text, re.S | re.M)
+    if not body or not re.search(rf"^\s+def {method}\(", body.group(0), re.M):
+        return f"{file} has no test {cls}.{method}"
+    return None
+
+
+def what_fails_section(text):
+    """The text of the "What fails" section, from its heading to the next heading of its level, or None."""
+    match = re.search(rf"^## {re.escape(WHAT_FAILS[1])}[ \t]*\n(.*?)(?=^## |\Z)", text, re.S | re.M)
+    return match.group(1) if match else None
+
+
+def list_items(section):
+    """The top-level list items of a section, each with its continuation lines."""
+    items, current = [], None
+    for line in section.splitlines():
+        if line.startswith("- "):
+            current = [line]
+            items.append(current)
+        elif current is not None and line.startswith("  ") and line.strip():
+            current.append(line)
+        else:
+            current = None
+    return [" ".join(part.strip() for part in item) for item in items]
+
+
+def what_fails_problems(root):
+    """Each item of the list LC-27 points to names at least one test, and every test it names exists."""
+    path, title, rid = WHAT_FAILS
+    file = root / path
+    section = what_fails_section(file.read_text(encoding="utf-8")) if file.is_file() else None
+    if section is None:
+        return [f"{path}: no \"## {title}\" section, the list of failures {rid} points to"]
+    errors = []
+    items = list_items(section)
+    if not items:
+        errors.append(f"{path}, {title}: the section lists no failures")
+    for item in items:
+        refs = TEST_REF.findall(item)
+        if not refs:
+            errors.append(f"{path}, {title}: an item names no test: {item[:80]}")
+        for ref in refs:
+            problem = test_ref_problem(root, ref)
+            if problem:
+                errors.append(f"{path}, {title}: {problem}")
+    return errors
+
+
+def entries(text):
+    """The top-level list items of a Markdown file, as single lines."""
+    return set(list_items(text))
+
+
+def what_fails_change_problems(root, revision):
+    """A change to the list since revision needs a new dated entry naming LC-27 in conformance/README.md."""
+    path, title, rid = WHAT_FAILS
+    before = git_show(root, revision, path)
+    now = (root / path).read_text(encoding="utf-8") if (root / path).is_file() else ""
+    old_section = what_fails_section(before) if before is not None else None
+    new_section = what_fails_section(now)
+    if norm(old_section or "") == norm(new_section or ""):
+        return []
+    old_readme = git_show(root, revision, README) or ""
+    added = entries((root / README).read_text(encoding="utf-8")) - entries(old_readme)
+    if any(re.search(rf"\b{rid}\b", entry) and DATE.search(entry) for entry in added):
+        return []
+    return [f"{path}: the \"{title}\" list changed since {revision}. It is {rid}'s list, so the change needs "
+            f"the owner's approval and a new dated entry naming {rid} in {README}"]
+
+
+def git_show(root, revision, path):
+    """A file's text at a revision, or None when it does not exist there."""
+    result = subprocess.run(["git", "show", f"{revision}:{path}"], cwd=root, capture_output=True, text=True)
+    if result.returncode != 0:
+        if "does not exist" in result.stderr or "exists on disk, but not in" in result.stderr:
+            return None
+        raise SystemExit(f"Cannot read {path} at {revision}: {result.stderr.strip()}")
+    return result.stdout
+
+
 def test_problems(root, rule):
     """An automated rule's test must exist: file::Class.method, with that class and method in the file."""
     rid, test = rule.get("id"), rule.get("test")
@@ -442,7 +540,9 @@ def main(argv=None):
     if args.write_brief and not errors:
         write_brief(ROOT, data)
     errors += check_brief(ROOT, data)
+    errors += what_fails_problems(ROOT)
     if args.base:
+        errors += what_fails_change_problems(ROOT, args.base)
         base = load_base(ROOT, args.base)
         if base is None:
             print(f"{RULES} does not exist at {args.base}; skipping the id stability check")

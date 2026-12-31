@@ -808,6 +808,62 @@ class ThirdReviewTest(Case):
                 self.assertFails(self.run_check(self.edited(change)), 'it holds a script, a frame or a form')
 
 
+
+class WhatFailsTest(Case):
+    """Failures that the README's "What fails" list names, not proved by the review tests above."""
+
+    def test_course_file_over_the_size_limit(self):
+        limit, others.TEXT_LIMIT = others.TEXT_LIMIT, 100
+        try:
+            self.course.write('app.mjs', '// ' + 'x ' * 100 + '\n')
+            self.assertFails(self.run_check(), 'app.mjs: over 0 MB, too large to read, so the scan')
+        finally:
+            others.TEXT_LIMIT = limit
+
+    def test_course_own_wording_is_a_mark(self):
+        for text, message in (('Copyright 2026 Example Course. All rights reserved.', '"all rights reserved"'),
+                              ('This page is released under the terms in LICENSE.txt.', '"licensed under"'),
+                              ('Copyright 2026 Example Course and contributors', 'a copyright line of another')):
+            with self.subTest(text=text):
+                self.page(f'<p>{text}</p>')
+                self.assertFails(self.run_check(), message)
+
+    def embedded(self, i, notice='tools/NOTICE.txt'):
+        i['files']['vendor/lib.js'].update(sha256=digest((self.course.site / 'vendor/lib.js').read_bytes()),
+                                           licence='MIT', notice=notice)
+
+    def test_embeds_excuses_runs_only(self):
+        self.course.write('vendor/lib.js', f'// {PROSE}\n')
+        self.page(f'<a href="../../tools/NOTICE.txt">Notices</a><p>{PROSE}</p>')
+
+        def change(i):
+            self.embedded(i)
+            i['files']['**/*.html']['embeds'] = ['vendor/lib.js']
+        self.assertEqual(self.run_check(self.edited(change)), [])
+        self.page(f'<a href="../../tools/NOTICE.txt">Notices</a><p>{PROSE} All rights reserved.</p>')
+        self.assertFails(self.run_check(self.edited(change)), '"all rights reserved"')
+
+    def test_embedded_text_must_be_in_a_page(self):
+        self.course.write('vendor/lib.js', f'// {PROSE}\n')
+        self.course.write('app.mjs', f'// {PROSE}\n')
+
+        def change(i):
+            self.embedded(i)
+            i['files']['app.mjs']['embeds'] = ['vendor/lib.js']
+        self.assertFails(self.run_check(self.edited(change)), 'app.mjs: holds text of vendor/lib.js, which it '
+                         'embeds, but is not a page that can link its notice')
+
+    def test_form_of_the_scan_in_the_inventory(self):
+        for change, message in (
+                (lambda i: i.update(holders='Example Course'), '"holders" must list the names'),
+                (lambda i: i.update(others_text=['x']), '"others_text" must map served files'),
+                (lambda i: i['files']['vendor/lib.js'].update(embeds=['app.mjs']),
+                 'only a file of the course\'s own has "embeds"'),
+                (lambda i: i['files']['**/*.html'].update(embeds=[]), '"embeds" lists the served upstream files')):
+            with self.subTest(message=message):
+                self.assertFails(self.run_check(self.edited(change)), message)
+
+
 class MarksTest(unittest.TestCase):
     """others.marks on its own, for wording the fixtures do not cover."""
 

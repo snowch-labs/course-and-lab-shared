@@ -3786,7 +3786,7 @@ release of its own repository. Network Lab is the first course to use it
     of a full sentence or two. A run of up to 19 words copied from a manual
     passes.
 - **Checked:**
-  - Unit tests: `test_others.py` has 80 tests; the whole suite (182 tests) passes.
+  - Unit tests: `test_others.py` has 85 tests; the licence-check suite (187 tests) passes.
   - Every case that #58's delta review planted was planted again in the
     load-balancing-lab build and run through `check.py`, one at a time:
     - a GPL-2.0 SPDX line, another holder's copyright line and an Apache notice in
@@ -3807,8 +3807,8 @@ release of its own repository. Network Lab is the first course to use it
   course's own is the course's. Text copied from a source the course does not
   ship, with its marks taken out, passes. Archives the course builds are not
   opened. These stay with LC-1 and the independent licensing review.
-- **Rule text:** LC-27's text does not mention this part of the check. A proposed
-  wording is in the pull request for the owner; the rule text is unchanged here.
+- **Rule text:** LC-27's text did not mention this part of the check. Its new text
+  and LC-1's new reason are recorded below.
 - **Rollout:** a course runs the check at the shared commit it pins, so merging this
   breaks no course. Each course picks the scan up when it moves its pin, with the
   fixes listed in the pull request.
@@ -3915,5 +3915,38 @@ release of its own repository. Network Lab is the first course to use it
   - Measured again on the six published sites: no fix in the pull request
     changed; every course passes at 20 words, and the new rules in `check_site`
     report nothing.
-- **Pending:** the independent review of the revised change, and the owner's
-  decision on the rule text.
+- **Confirming review:** passed at 8ad6c8b; its follow-ups are in shared #164.
+- **Wording check of LC-27 and LC-1:** an independent, read-only check of the
+  proposed rule text, clause by clause against the code. It found the long
+  proposal (328 words) should not be approved as written:
+  - it said that `embeds` excuses marks, which it does not: it excuses runs only;
+  - it called every failing mark "another work's", though the course's own
+    "all rights reserved", "released under" with no licence named, and a
+    copyright line that does not match the course's holders word for word all
+    fail;
+  - it was too narrow on notice pages, which must be among the notices and
+    without any active content;
+  - it left out the failures for no holder, a scan that read nothing, the
+    64 MB limit and the limits on exceptions.
+
+  It recommended a short LC-27 in the style of LC-14, pointing to a full list
+  of failures in the licence check's README, and a clearer LC-1 reason. The
+  owner approved the short LC-27 and the new LC-1 reason on 2026-12-31, after
+  that check, and asked for a guard on the list:
+  - `conformance/rules.json` has the approved text word for word;
+  - the README has a "What fails" section, each item naming the tests that
+    prove it (five new tests in `WhatFailsTest` fill the gaps), and the records
+    exemption moved there;
+  - its description of upstream text now matches the code: upstream files
+    covered by a pattern count too;
+  - `conformance/check.py` fails an item that names no test or a missing test,
+    and, with `--base`, a change to the section without a new dated entry
+    naming LC-27 in `conformance/README.md` (tested in
+    `conformance/test_check.py::WhatFailsTest`);
+  - the checklist's LC-27 item says the same as the rule, and
+    `pages/SITE.sha256` has the rebuilt page.
+
+  All six courses' `CONFORMANCE.json` still validate. Each answered LC-27 at an
+  earlier shared commit, so each answer is re-read when the course moves its
+  pin here.
+- **Pending:** none for this change. The follow-ups are in shared #164.
