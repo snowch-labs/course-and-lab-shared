@@ -374,7 +374,11 @@ class WhatFailsTest(unittest.TestCase):
         (self.root / "platform/licence-check").mkdir(parents=True)
         (self.root / "conformance").mkdir()
         (self.root / "platform/licence-check/test_x.py").write_text(self.TEST_FILE)
+        self.rule('The check fails on everything platform/licence-check/README.md lists under "What fails".')
         self.write([f"A failure.\n  {self.REF}"], self.changes(self.OLD))
+        today = mock.patch.object(check, "today", return_value=check.datetime.date(2026, 12, 31))
+        today.start()
+        self.addCleanup(today.stop)
 
         def git(*args):
             subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.org", *args],
@@ -386,6 +390,14 @@ class WhatFailsTest(unittest.TestCase):
 
     def tearDown(self):
         self.tmp.cleanup()
+
+    def rule(self, text):
+        rules = [{"id": "LC-1", "text": "Reviewed."}] + ([{"id": "LC-27", "text": text}] if text else [])
+        (self.root / check.RULES).write_text(json.dumps({"rules": rules}))
+
+    def section(self, body):
+        """Write the README with body as the "What fails" section."""
+        (self.root / check.WHAT_FAILS[0]).write_text(f"# Check\n\n## What fails\n\n{body}\n## Next\n")
 
     def write(self, items=None, readme=None):
         if items is not None:
@@ -464,7 +476,7 @@ class WhatFailsTest(unittest.TestCase):
         self.write(readme=self.changes(self.OLD, "LC-27 was reworded again on 2026-12-30."))
         self.assertEqual(self.problems(), "", "the same day is not earlier")
         self.write(readme=self.changes("LC-27 was added on 2026-12-30, with the owner's\n  approval.",
-                                       "LC-27 was reworded on 2027-01-02."))
+                                       "LC-27 was reworded on 2027-01-01."))
         self.assertEqual(self.problems(), "", "an old entry may be rewrapped")
 
     def test_only_the_list_of_changes_counts(self):
@@ -473,6 +485,74 @@ class WhatFailsTest(unittest.TestCase):
         self.assertIn("needs the owner's approval", self.problems())
         self.write(readme="# Conformance\n\n- LC-27 was reworded on 2026-12-31.\n")
         self.assertIn("no list of changes", self.problems())
+
+    def test_entry_dated_after_tomorrow_fails(self):
+        self.change()
+        self.write(readme=self.changes(self.OLD, "LC-27 was reworded on 2027-01-02."))
+        self.assertIn("is dated 2027-01-02, after tomorrow (2027-01-01, UTC)", self.problems())
+        self.write(readme=self.changes(self.OLD, "LC-27 was reworded on 2099-01-01."))
+        self.assertIn("after tomorrow", self.problems())
+        self.write(readme=self.changes(self.OLD, "LC-27 was reworded on 2027-01-01."))
+        self.assertEqual(self.problems(), "", "tomorrow is allowed, for time zones ahead of UTC")
+
+    def test_hidden_or_nested_entries_do_not_count(self):
+        """Entries a reader cannot see, in comments or code, do not count; nor do nested items or lines
+        indented 4 spaces: an entry is a top-level item whose lines are indented 2 spaces."""
+        self.change()
+        for hidden in ("```\n- LC-27 was reworded on 2026-12-31.\n```",
+                       "~~~~ text\n- LC-27 was reworded on 2026-12-31.\n~~~~",
+                       "<!--\n- LC-27 was reworded on 2026-12-31.\n-->",
+                       "<!-- LC-27 2026-12-31 --> A note on GPU courses.",
+                       "A note <!-- LC-27 --> on GPU courses, 2026-12-31.",
+                       "A note on GPU courses.\n    LC-27 2026-12-31",
+                       "\n    - LC-27 was reworded on 2026-12-31.",
+                       "    - LC-27 was reworded on 2026-12-31.",
+                       "\t- LC-27 was reworded on 2026-12-31."):
+            with self.subTest(hidden=hidden):
+                readme = self.changes(self.OLD).replace("\n## What the check does",
+                                                        ("- " if hidden.startswith(("<!-- LC", "A note")) else "")
+                                                        + hidden + "\n\n## What the check does")
+                self.write(readme=readme)
+                self.assertIn("needs the owner's approval", self.problems())
+        self.write(readme=self.changes(self.OLD, "LC-27 was reworded on 2026-12-31. <!-- seen by -->"))
+        self.assertEqual(self.problems(), "", "a comment beside a visible entry does no harm")
+
+    def test_heading_in_every_form_counts(self):
+        first = f"- A failure. {self.REF}\n\n## Next\n\n"
+        for second in ("What fails\n==========", "What fails\n----------", "## What fails ##",
+                       "<h2>What fails</h2>", '<h3 class="x">What&nbsp;fails</h3>', "## What&nbsp;fails",
+                       "## What&#32;fails", "#### *What* fails"):
+            with self.subTest(second=second):
+                self.section(first + second + f"\n\n- Other with no test.\n")
+                self.assertIn('"What fails" is a heading 2 times', "\n".join(check.what_fails_problems(self.root)))
+        self.section(first + "```\n## What fails\n```\n<!-- <h2>What fails</h2> -->\nWhat failed\n---\n")
+        self.assertEqual(check.what_fails_problems(self.root), [], "code, comments and other words do not count")
+
+    def test_section_holds_only_items_and_paragraphs_that_name_tests(self):
+        intro = "An introduction.\n\nAnd more of it.\n\n### A group\n\n"
+        self.section(intro + f"- A failure. {self.REF}\n\nA paragraph that names {self.REF}\n")
+        self.assertEqual(check.what_fails_problems(self.root), [])
+        for body, message in (
+                ("Also, a file fails on Tuesdays.\n", "a paragraph names no test"),
+                ("> - A quoted failure with no test.\n", "holds only ### subheadings, list items and paragraphs"),
+                (f"> - A quoted failure. {self.REF}\n", "holds only ### subheadings, list items and paragraphs"),
+                ("<ul><li>An HTML failure with no test</li></ul>\n", "HTML in the list"),
+                (f"- A failure <span hidden>no</span>. {self.REF}\n", "HTML in the list"),
+                ("```\nA failure in code.\n```\n", "holds only ### subheadings, list items and paragraphs"),
+                ("    A failure in indented code.\n", "holds only ### subheadings, list items and paragraphs")):
+            with self.subTest(body=body[:30]):
+                self.section(intro + f"- A failure. {self.REF}\n\n" + body)
+                self.assertIn(message, "\n".join(check.what_fails_problems(self.root)))
+        self.section(intro + f"- `Copyright <holder>` is code. {self.REF}\n")
+        self.assertEqual(check.what_fails_problems(self.root), [], "a tag in a code span is text")
+
+    def test_lc27_must_name_the_list(self):
+        for text, message in (('The check fails on everything in "What fails".', "no longer names"),
+                              ("The check fails on platform/licence-check/README.md.", "no longer names"),
+                              ("", "no rule LC-27")):
+            with self.subTest(text=text):
+                self.rule(text)
+                self.assertIn(message, "\n".join(check.what_fails_problems(self.root)))
 
     def test_section_added_where_there_was_none(self):
         (self.root / check.WHAT_FAILS[0]).write_text("# Check\n")

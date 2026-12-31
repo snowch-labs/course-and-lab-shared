@@ -12,12 +12,15 @@ when a guidance document is not classified, when a rule checked by a person
 in a document enforced by automation gives no reason, or when the brief is stale.
 
 It also guards the list that LC-27 points to, the "What fails" section of the licence check's
-README: "What fails" is a heading once, each list item must name a test that exists, and with
---base, a change to the section needs a new dated entry naming LC-27 in the list of changes of
-conformance/README.md, with every dated LC-27 entry of the base unchanged and none dated earlier.
+README: "What fails" is a heading once, in any form; after its introduction the section holds only
+### subheadings, list items and paragraphs, each naming a test that exists; LC-27's text names it;
+and with --base, a change to the section needs a new, visible dated entry naming LC-27 in the list
+of changes of conformance/README.md, with every dated LC-27 entry of the base unchanged and none
+dated earlier, or later than tomorrow (UTC).
 """
 import argparse
 import datetime
+import html
 import json
 import os
 import re
@@ -281,9 +284,53 @@ def test_ref_problem(root, ref):
     return None
 
 
+HIDDEN = re.compile(r"<!--.*?(?:-->|\Z)", re.S)
+FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
+HTML_TAG = re.compile(r"</?[A-Za-z][\w-]*(?:\s[^<>]*)?/?>|<[!?]")
+CODE_SPAN = re.compile(r"(`+)(?!`).*?(?<!`)\1(?!`)", re.S)
+
+
+def visible(text):
+    """Markdown as a reader sees it rendered, for finding entries: without HTML comments, fenced code
+    blocks or lines indented 4 spaces or more (indented code, or text a list cannot hold)."""
+    lines, fence = [], None
+    for line in HIDDEN.sub("", text).expandtabs(4).splitlines():
+        match = FENCE.match(line)
+        if fence:
+            if match and match.group(1)[0] == fence[0] and len(match.group(1)) >= len(fence):
+                fence = None
+            continue
+        if match:
+            fence = match.group(1)
+            continue
+        if len(line) - len(line.lstrip(" ")) >= 4:
+            continue
+        lines.append(line)
+    return "\n".join(lines) + "\n"
+
+
+def heading_text(raw):
+    """A heading's words as a reader sees them: tags dropped, entities decoded, spaces collapsed."""
+    text = re.sub(r"[`*_]", "", html.unescape(re.sub(r"<[^>]*>", "", raw)))
+    return " ".join(text.split()).casefold()
+
+
 def what_fails_headings(text):
-    """The headings of any level whose text starts with "What fails"."""
-    return re.findall(rf"^#{{1,6}}[ \t]+{re.escape(WHAT_FAILS[1])}\b.*$", text, re.M | re.I)
+    """Every heading whose words start with "What fails": ATX (with or without closing #s), setext and
+    HTML headings, outside code and comments."""
+    text = visible(text)
+    found = []
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        atx = re.match(r"^ {0,3}#{1,6}(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$", line)
+        if atx:
+            found.append(atx.group(1) or "")
+        elif (i + 1 < len(lines) and re.match(r"^ {0,3}(?:=+|-+)[ \t]*$", lines[i + 1]) and line.strip()
+              and not LIST_ITEM.match(line) and not re.match(r"^ {0,3}(?:[-=]+|>|#)", line)):
+            found.append(line)
+    found += [m.group(2) for m in re.finditer(r"<h([1-6])\b[^>]*>(.*?)</h\1\s*>", text, re.S | re.I)]
+    want = WHAT_FAILS[1].casefold()
+    return [h for h in found if re.match(rf"{re.escape(want)}\b", heading_text(h))]
 
 
 def what_fails_section(text):
@@ -310,8 +357,37 @@ def list_items(section):
     return [" ".join(" ".join(item).split()) for item in items]
 
 
+def section_blocks(section):
+    """The blocks of the "What fails" section, as (kind, text): "intro" for the paragraphs before the
+    first list item or subheading, then "heading", "item", "paragraph", or "other" for anything else
+    (a blockquote, a code block, a thematic break or setext underline)."""
+    blocks, current, started = [], None, False
+    for line in section.splitlines():
+        if not line.strip():
+            current = None
+            continue
+        if re.match(r"^ {0,3}#{3,6}[ \t]", line):
+            blocks.append(["heading", line])
+            current, started = None, True
+        elif LIST_ITEM.match(line) and not re.match(r"^ {0,3}(?:[-*_][ \t]*){3,}$", line):
+            current = ["item", LIST_ITEM.sub("", line)]
+            blocks.append(current)
+            started = True
+        elif re.match(r"^ {0,3}(?:>|`{3}|~{3}|[-=*_][ \t]*[-=*_][ \t]*[-=*_])", line) or (
+                current is None and line.startswith("    ")):
+            blocks.append(["other", line])
+            current = None
+        elif current is not None and (current[0] != "item" or line.startswith("  ")):
+            current[1] += " " + line.strip()
+        else:
+            current = ["paragraph" if started else "intro", line.strip()]
+            blocks.append(current)
+    return [(kind, " ".join(text.split())) for kind, text in blocks]
+
+
 def what_fails_problems(root):
-    """Each item of the list LC-27 points to names at least one test, and every test it names exists."""
+    """The list LC-27 points to is one section, whose items and paragraphs each name a test that exists,
+    and LC-27 still points to it."""
     path, title, rid = WHAT_FAILS
     file = root / path
     text = file.read_text(encoding="utf-8") if file.is_file() else ""
@@ -323,23 +399,49 @@ def what_fails_problems(root):
     if len(headings) > 1:
         errors.append(f"{path}: \"{title}\" is a heading {len(headings)} times. {rid} points to one list, "
                       f"so the heading must appear once")
-    items = list_items(section)
-    if not items:
+    blocks = section_blocks(section)
+    if not any(kind == "item" for kind, _ in blocks):
         errors.append(f"{path}, {title}: the section lists no failures")
-    for item in items:
-        refs = TEST_REF.findall(item)
+    for kind, block in blocks:
+        if HTML_TAG.search(CODE_SPAN.sub("", block)):
+            errors.append(f"{path}, {title}: HTML in the list: {block[:80]}. Write it in Markdown")
+        if kind == "other":
+            errors.append(f"{path}, {title}: after its introduction the list holds only ### subheadings, "
+                          f"list items and paragraphs, not this: {block[:80]}")
+        if kind not in ("item", "paragraph"):
+            continue
+        refs = TEST_REF.findall(block)
         if not refs:
-            errors.append(f"{path}, {title}: an item names no test: {item[:80]}")
+            errors.append(f"{path}, {title}: {'an item' if kind == 'item' else 'a paragraph'} names no test: "
+                          f"{block[:80]}")
         for ref in refs:
             problem = test_ref_problem(root, ref)
             if problem:
                 errors.append(f"{path}, {title}: {problem}")
+    errors += rule_points_to_list(root)
     return errors
 
 
+def rule_points_to_list(root):
+    """LC-27's text in rules.json still names the README and its "What fails" list."""
+    path, title, rid = WHAT_FAILS
+    try:
+        rules = json.loads((root / RULES).read_text(encoding="utf-8")).get("rules", [])
+    except (OSError, ValueError, AttributeError):
+        rules = []
+    text = next((r.get("text", "") for r in rules if isinstance(r, dict) and r.get("id") == rid), None)
+    if text is None:
+        return [f"{RULES}: no rule {rid}, which points to the \"{title}\" list in {path}"]
+    if path not in text or f'"{title}"' not in text:
+        return [f"{RULES}: {rid}'s text no longer names {path} and \"{title}\". The list it points to "
+                f"is guarded only there; move the guard (conformance/check.py WHAT_FAILS) with it"]
+    return []
+
+
 def changes_list(text):
-    """The items of conformance/README.md's list of changes: the list after CHANGES, up to the next heading."""
-    match = re.search(rf"{re.escape(CHANGES)}[ \t]*\n(.*?)(?=^#|\Z)", text, re.S | re.M)
+    """The entries of conformance/README.md's list of changes, as a reader sees them: the list after
+    CHANGES, up to the next heading, without comments or code."""
+    match = re.search(rf"{re.escape(CHANGES)}[ \t]*\n(.*?)(?=^#|\Z)", visible(text), re.S | re.M)
     return list_items(match.group(1)) if match else []
 
 
@@ -359,10 +461,16 @@ def dated_entries(text, rid):
     return [entry for entry in changes_list(text) if re.search(rf"\b{rid}\b", entry) and entry_date(entry)]
 
 
+def today():
+    """Today's date in UTC."""
+    return datetime.datetime.now(datetime.timezone.utc).date()
+
+
 def what_fails_change_problems(root, revision):
     """A change to the list since revision needs a new dated entry naming LC-27 in the list of changes
     of conformance/README.md. Every dated LC-27 entry at revision must still be there unchanged, there
-    must be more of them, and each new one must be dated no earlier than the latest at revision."""
+    must be more of them, and each new one must be dated no earlier than the latest at revision and no
+    later than tomorrow (UTC)."""
     path, title, rid = WHAT_FAILS
     before = git_show(root, revision, path)
     now = (root / path).read_text(encoding="utf-8") if (root / path).is_file() else ""
@@ -383,10 +491,16 @@ def what_fails_change_problems(root, revision):
     if len(new) <= len(old):
         errors.append(need)
     latest = max((entry_date(entry) for entry in old), default=None)
+    limit = today() + datetime.timedelta(days=1)
     for entry in new:
-        if entry not in old and latest and entry_date(entry) < latest:
+        if entry in old:
+            continue
+        if latest and entry_date(entry) < latest:
             errors.append(f"{README}: a new {rid} entry is dated {entry_date(entry)}, before the latest "
                           f"{rid} entry at {revision} ({latest}): {entry[:80]}")
+        if entry_date(entry) > limit:
+            errors.append(f"{README}: a new {rid} entry is dated {entry_date(entry)}, after tomorrow "
+                          f"({limit}, UTC): {entry[:80]}")
     return errors
 
 

@@ -281,9 +281,14 @@ In the same pull request as the guidance change:
    `check.py --base` fails a pull request that changes the section unless
    every dated LC-27 entry of the base is still in the list of changes,
    unchanged, and a new one is added there, dated no earlier than the latest
-   of them; an entry anywhere else does not count. `check.py` fails a second
-   "What fails" heading, and an item, with any list marker, that names no test
-   or a test that does not exist.
+   of them and no later than tomorrow (UTC). An entry is a top-level item of
+   that list, its lines after the first indented 2 spaces. An entry anywhere
+   else, nested, or one a reader cannot see (in an HTML comment or code),
+   does not count.
+   `check.py` fails a second "What fails" heading in any form; anything in
+   the section after its introduction but `###` subheadings, list items and
+   paragraphs; an item or paragraph that names no test or a test that does
+   not exist; and an LC-27 whose text no longer names the list.
 
 A course pins a shared revision, so its answers follow the rules at that
 revision. When a course moves its pin, the validator lists the new ids

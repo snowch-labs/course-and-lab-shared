@@ -148,12 +148,15 @@ This is the list that [LC-27](../../docs/licensing-checklist.md) points to: at t
 course pins, the check fails on each item below. A change to this list is a
 change to LC-27. It needs the owner's approval and a new dated entry naming LC-27 in the list of
 changes of [`conformance/README.md`](../../conformance/README.md), dated no earlier than the
-entries before it, which stay unchanged. Shared's CI fails a pull request that changes the list
-without that entry, that repeats this heading, or that has an item that names no test or a test
-that does not exist (`conformance/check.py`). Each item names the tests that prove it.
-The terms are defined in the sections below.
+entries before it, which stay unchanged, and no later than tomorrow. After this introduction the
+section holds only `###` subheadings, list items and paragraphs, and each item and paragraph names
+the tests that prove it: no HTML, quotes or code. Shared's CI (`conformance/check.py`) fails a
+pull request that breaks any of this, that repeats this heading, or whose LC-27 no longer points
+here. The terms are defined in the sections below. What the check cannot find is listed under
+[What it cannot find](#what-it-cannot-find) and in
+[shared issue #164](https://github.com/snowch-labs/course-and-lab-shared/issues/164).
 
-The inventory and the files it lists:
+### The inventory and the files it lists
 
 - The inventory is missing or is not JSON, is not `{"schema": 1, ...}`, or has an unknown field
   at the top or in an entry. Tests:
@@ -190,7 +193,7 @@ The inventory and the files it lists:
   `platform/licence-check/test_check.py::CheckSiteTest.test_course_pattern_cannot_cover_binaries_or_minified_code`,
   `platform/licence-check/test_others.py::ThirdReviewTest.test_course_pattern_cannot_hide_text_behind_archive_bytes`.
 
-Sources:
+### Sources
 
 - A file or part under a copyleft licence, or one the check does not know needs no source, has
   no pinned source: no `source`, a source missing from the source release inventory or without
@@ -212,7 +215,7 @@ Sources:
   covered by a pattern. Test:
   `platform/licence-check/test_check.py::CheckSiteTest.test_source_file_shipped_in_the_site`.
 
-Notices and the reporting route:
+### Notices and the reporting route
 
 - A page outside a manual set links none of the course's notices, or cannot reach the reporting
   route from the page or a notice it links; a listed notice is not served or is not UTF-8 text; a
@@ -231,7 +234,7 @@ Notices and the reporting route:
   Tests: `platform/licence-check/test_check.py::CheckSiteTest.test_exempt_pages_need_a_reason_and_a_match`,
   `platform/licence-check/test_check.py::CheckSiteTest.test_exemption_cannot_cover_most_pages`.
 
-Manual sets:
+### Manual sets
 
 - A manual set was not built by shared's manual-set tool, fails its check, holds a file that is
   not text, or serves files missing from, added to or changed from its committed
@@ -245,7 +248,7 @@ Manual sets:
   `platform/licence-check/test_check.py::CheckSiteTest.test_manual_set_committed_file_differs`,
   `platform/licence-check/test_check.py::CheckSiteTest.test_manual_set_listing_outside_the_course`.
 
-The course's own files (origin `course` or `generated`, by exact entry or pattern):
+### The course's own files (origin `course` or `generated`, by exact entry or pattern)
 
 - A file cannot be read as text and is not a picture or an archive, or is over 64 MB. UTF-16 and
   UTF-32 are read; a file whose first bytes look like an archive but that reads as text is read
@@ -260,7 +263,7 @@ The course's own files (origin `course` or `generated`, by exact entry or patter
   not cover: an `SPDX-License-Identifier` its licence does not name; another licence's name or
   wording; a copyright line whose holder is not, word for word, one of the course's. This
   includes the course's own wording: "all rights reserved", "licensed under" or "released under"
-  with no licence named, "licence of this text", and "Copyright <holder> and contributors". Marks
+  with no licence named, "licence of this text", and `Copyright <holder> and contributors`. Marks
   are read in attributes, comments and scripts, through tags, character references, Unicode
   tricks and NUL bytes. Tests:
   `platform/licence-check/test_others.py::ScanTest.test_spdx_line_of_another_licence`,
@@ -320,7 +323,7 @@ The course's own files (origin `course` or `generated`, by exact entry or patter
   `platform/licence-check/test_others.py::SecondReviewTest.test_exceptions_that_join_into_one_run_fail`,
   `platform/licence-check/test_others.py::WhatFailsTest.test_form_of_the_scan_in_the_inventory`.
 
-Licence texts and notices (origin `licence-text`, by exact entry only):
+### Licence texts and notices (origin `licence-text`, by exact entry only)
 
 - The file is code or another kind of file than plain text (`.txt`, `.md`, no suffix) or a page;
   a page is not one of the course's `notices`, or has active content (a script, frame, form,
@@ -340,7 +343,7 @@ Licence texts and notices (origin `licence-text`, by exact entry only):
   `platform/licence-check/test_others.py::SecondReviewTest.test_licence_text_may_share_licence_text_but_not_prose`,
   `platform/licence-check/test_others.py::SecondReviewTest.test_licence_section_of_a_manual_page_is_licence_text`.
 
-The course's holders:
+### The course's holders
 
 - The course has no copyright holder (no copyright line in its root licence file and no
   `holders`). Test: `platform/licence-check/test_others.py::ScanTest.test_no_holder_at_all`.
@@ -352,7 +355,7 @@ The course's holders:
   `platform/licence-check/test_others.py::SecondReviewTest.test_inventory_holder_that_holds_others_work`,
   `platform/licence-check/test_others.py::WhatFailsTest.test_form_of_the_scan_in_the_inventory`.
 
-Failing closed, conformance and the call:
+### Failing closed, conformance and the call
 
 - The site is missing or serves no files, or the scan read no file of the course's own. Tests:
   `platform/licence-check/test_others.py::ScanTest.test_missing_site`,
@@ -380,9 +383,6 @@ Not read for marks: the records the manual-set tool keeps beside a set's `checks
 (`pages.json`, `packages.lock`, `checksums.json`) quote others' licences as evidence, which that
 tool checks against the sources (LC-4). They are compared for runs only
 (`platform/licence-check/test_others.py::ScanTest.test_manual_set_records_are_not_read_for_marks`).
-
-What the check cannot find is listed under [What it cannot find](#what-it-cannot-find) and in
-[shared issue #164](https://github.com/snowch-labs/course-and-lab-shared/issues/164).
 
 ## Others' marks and text in the course's own files
 

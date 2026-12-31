@@ -799,7 +799,9 @@ class ThirdReviewTest(Case):
         for body, what in (('<body onload="import(\'./lesson.mjs\')"><p>Notices.</p>', 'an event handler (onload=)'),
                            ('<meta http-equiv="refresh" content="0; url=lesson.html"><p>Notices.</p>', 'a meta refresh'),
                            ('<a href="javascript:run()">Notices</a>', 'a javascript: link'),
-                           ('<IFRAME src="lesson.html"></IFRAME>', 'a <iframe> element'),
+                           ('<IFRAME src="lesson.html"></IFRAME>', 'an <iframe> element'),
+                           ('<object data="x.swf"></object>', 'an <object> element'),
+                           ('<input name="q">', 'an <input> element'),
                            ('<form><button>Go</button></form>', 'a <form> element')):
             with self.subTest(body=body[:20]):
                 self.page(body)

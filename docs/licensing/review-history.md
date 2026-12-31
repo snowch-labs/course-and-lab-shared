@@ -3966,10 +3966,32 @@ release of its own repository. Network Lab is the first course to use it
     missing or not JSON, a part without a name or licence, a source file no
     entry names, a notice that is not UTF-8 text, and `notice` on an entry
     that is neither a bundle nor embedded, each with a test (four new). This
-    completes the list the owner approved on 2026-12-31, so it needs no new
-    dated entry;
+    completes the list the owner approved on 2026-12-31 in the same pull
+    request that adds it, so it needs no dated entry of its own. Main already
+    has one dated LC-27 entry (2026-12-30, when LC-27 was added); this pull
+    request's 2026-12-31 entry is the second, which is what `check.py --base
+    origin/main` requires;
   - the archive item points to shared #164, the notice-page error names the
     script, frame, form, event handler, refresh or `javascript:` link it
     found, the licence-text test is named for what it proves, and the
     checklist links the list.
+- **Re-check of the guard:** found no must-fix, but entries a reader cannot
+  see (in an HTML comment, a fenced or indented code block) still counted, a
+  future date was accepted, a second heading in setext or HTML form, or with
+  `&nbsp;`, was not counted, and a quoted item, an HTML list or a plain
+  paragraph in the section needed no test. Fixed in the same pull request:
+  - the list of changes is read as rendered, without comments or code, and
+    only its top-level entries count;
+  - a new LC-27 entry dated after tomorrow (UTC) fails;
+  - "What fails" is counted as an ATX heading with or without closing #s, a
+    setext heading or an HTML heading, after decoding entities;
+  - after its introduction the section holds only `###` subheadings (its
+    groups, which were plain lines), list items and paragraphs, each naming a
+    test that exists; HTML, quotes and code fail. This found that
+    `Copyright <holder> and contributors` rendered without `<holder>`; it is
+    now code;
+  - the guard fails when LC-27's text no longer names the README and "What
+    fails", so the list cannot move without the guard;
+  - the notice-page error reads "an" before `<iframe>`, `<object>`,
+    `<embed>` and `<input>`.
 - **Pending:** none for this change. The follow-ups are in shared #164.

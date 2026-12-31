@@ -482,7 +482,8 @@ def active_content(raw):
     if not match:
         return None
     if match['element']:
-        return f'a <{match["element"].lower()}> element'
+        element = match["element"].lower()
+        return f'{"an" if element[0] in "aeiou" else "a"} <{element}> element'
     if match['handler']:
         return f'an event handler ({match["handler"].lower()}=)'
     if match['refresh']:
