@@ -614,7 +614,7 @@ class SecondReviewTest(Case):
         self.assertFails(self.run_check(self.edited(change)), 'SPDX-License-Identifier GPL-2.0-only',
                          'a GNU licence notice')
         self.page('<script>run()</script><p>The notices of the course.</p>')
-        self.assertFails(self.run_check(self.edited(change)), 'it holds a script, a frame or a form')
+        self.assertFails(self.run_check(self.edited(change)), 'it holds a <script> element, so it is not a notice page')
 
     def test_licence_text_must_be_reached_from_a_notice(self):
         self.course.write('legal/COPYING.txt', 'The text of a licence.\n')
@@ -796,16 +796,18 @@ class ThirdReviewTest(Case):
     # E5: a notice page cannot load or run code.
 
     def test_active_notice_page(self):
-        for body in ('<body onload="import(\'./lesson.mjs\')"><p>Notices.</p>',
-                     '<meta http-equiv="refresh" content="0; url=lesson.html"><p>Notices.</p>',
-                     '<a href="javascript:run()">Notices</a>'):
+        for body, what in (('<body onload="import(\'./lesson.mjs\')"><p>Notices.</p>', 'an event handler (onload=)'),
+                           ('<meta http-equiv="refresh" content="0; url=lesson.html"><p>Notices.</p>', 'a meta refresh'),
+                           ('<a href="javascript:run()">Notices</a>', 'a javascript: link'),
+                           ('<IFRAME src="lesson.html"></IFRAME>', 'a <iframe> element'),
+                           ('<form><button>Go</button></form>', 'a <form> element')):
             with self.subTest(body=body[:20]):
                 self.page(body)
 
                 def change(i):
                     i['files']['lessons/one/index.html'] = {'licence': 'MIT', 'origin': 'licence-text'}
                     i['notices'].append('lessons/one/index.html')
-                self.assertFails(self.run_check(self.edited(change)), 'it holds a script, a frame or a form')
+                self.assertFails(self.run_check(self.edited(change)), f'it holds {what}, so it is not a notice page')
 
 
 

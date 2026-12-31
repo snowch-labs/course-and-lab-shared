@@ -12,10 +12,12 @@ when a guidance document is not classified, when a rule checked by a person
 in a document enforced by automation gives no reason, or when the brief is stale.
 
 It also guards the list that LC-27 points to, the "What fails" section of the licence check's
-README: each item must name a test that exists, and with --base, a change to the section needs
-a new dated entry naming LC-27 in conformance/README.md.
+README: "What fails" is a heading once, each list item must name a test that exists, and with
+--base, a change to the section needs a new dated entry naming LC-27 in the list of changes of
+conformance/README.md, with every dated LC-27 entry of the base unchanged and none dated earlier.
 """
 import argparse
+import datetime
 import json
 import os
 import re
@@ -57,6 +59,7 @@ MIN_QUOTE = 20
 # The list of failures that LC-27 points to. A change to it is a change to LC-27 (conformance/README.md).
 WHAT_FAILS = ("platform/licence-check/README.md", "What fails", "LC-27")
 README = "conformance/README.md"
+CHANGES = "Changes from the audit:"
 TEST_REF = re.compile(r"`([\w./-]+\.(?:py|cjs|mjs)::\w+\.\w+)`")
 DATE = re.compile(r"\b20\d\d-\d\d-\d\d\b")
 
@@ -278,34 +281,48 @@ def test_ref_problem(root, ref):
     return None
 
 
+def what_fails_headings(text):
+    """The headings of any level whose text starts with "What fails"."""
+    return re.findall(rf"^#{{1,6}}[ \t]+{re.escape(WHAT_FAILS[1])}\b.*$", text, re.M | re.I)
+
+
 def what_fails_section(text):
     """The text of the "What fails" section, from its heading to the next heading of its level, or None."""
     match = re.search(rf"^## {re.escape(WHAT_FAILS[1])}[ \t]*\n(.*?)(?=^## |\Z)", text, re.S | re.M)
     return match.group(1) if match else None
 
 
+LIST_ITEM = re.compile(r"^[ \t]*(?:[-*+]|\d{1,9}[.)])(?:[ \t]+|$)")
+
+
 def list_items(section):
-    """The top-level list items of a section, each with its continuation lines."""
+    """The list items of a section, each with its continuation lines, as single lines with spaces
+    collapsed. Any Markdown list marker starts an item (-, *, +, 1. or 1)), nested ones too."""
     items, current = [], None
     for line in section.splitlines():
-        if line.startswith("- "):
-            current = [line]
+        if LIST_ITEM.match(line):
+            current = [LIST_ITEM.sub("", line)]
             items.append(current)
         elif current is not None and line.startswith("  ") and line.strip():
             current.append(line)
         else:
             current = None
-    return [" ".join(part.strip() for part in item) for item in items]
+    return [" ".join(" ".join(item).split()) for item in items]
 
 
 def what_fails_problems(root):
     """Each item of the list LC-27 points to names at least one test, and every test it names exists."""
     path, title, rid = WHAT_FAILS
     file = root / path
-    section = what_fails_section(file.read_text(encoding="utf-8")) if file.is_file() else None
+    text = file.read_text(encoding="utf-8") if file.is_file() else ""
+    section = what_fails_section(text)
     if section is None:
         return [f"{path}: no \"## {title}\" section, the list of failures {rid} points to"]
     errors = []
+    headings = what_fails_headings(text)
+    if len(headings) > 1:
+        errors.append(f"{path}: \"{title}\" is a heading {len(headings)} times. {rid} points to one list, "
+                      f"so the heading must appear once")
     items = list_items(section)
     if not items:
         errors.append(f"{path}, {title}: the section lists no failures")
@@ -320,26 +337,57 @@ def what_fails_problems(root):
     return errors
 
 
-def entries(text):
-    """The top-level list items of a Markdown file, as single lines."""
-    return set(list_items(text))
+def changes_list(text):
+    """The items of conformance/README.md's list of changes: the list after CHANGES, up to the next heading."""
+    match = re.search(rf"{re.escape(CHANGES)}[ \t]*\n(.*?)(?=^#|\Z)", text, re.S | re.M)
+    return list_items(match.group(1)) if match else []
+
+
+def entry_date(entry):
+    """The latest valid date an entry gives, or None."""
+    dates = []
+    for found in DATE.findall(entry):
+        try:
+            dates.append(datetime.date.fromisoformat(found))
+        except ValueError:
+            pass
+    return max(dates, default=None)
+
+
+def dated_entries(text, rid):
+    """The entries of the list of changes that name rid and give a date."""
+    return [entry for entry in changes_list(text) if re.search(rf"\b{rid}\b", entry) and entry_date(entry)]
 
 
 def what_fails_change_problems(root, revision):
-    """A change to the list since revision needs a new dated entry naming LC-27 in conformance/README.md."""
+    """A change to the list since revision needs a new dated entry naming LC-27 in the list of changes
+    of conformance/README.md. Every dated LC-27 entry at revision must still be there unchanged, there
+    must be more of them, and each new one must be dated no earlier than the latest at revision."""
     path, title, rid = WHAT_FAILS
     before = git_show(root, revision, path)
     now = (root / path).read_text(encoding="utf-8") if (root / path).is_file() else ""
-    old_section = what_fails_section(before) if before is not None else None
-    new_section = what_fails_section(now)
-    if norm(old_section or "") == norm(new_section or ""):
+    if norm(what_fails_section(before or "") or "") == norm(what_fails_section(now) or ""):
         return []
-    old_readme = git_show(root, revision, README) or ""
-    added = entries((root / README).read_text(encoding="utf-8")) - entries(old_readme)
-    if any(re.search(rf"\b{rid}\b", entry) and DATE.search(entry) for entry in added):
-        return []
-    return [f"{path}: the \"{title}\" list changed since {revision}. It is {rid}'s list, so the change needs "
-            f"the owner's approval and a new dated entry naming {rid} in {README}"]
+    readme = root / README
+    if not readme.is_file() or not changes_list(readme.read_text(encoding="utf-8")):
+        return [f"{README}: no list of changes after \"{CHANGES}\", so the change to the \"{title}\" list "
+                f"in {path} cannot be recorded"]
+    old = dated_entries(git_show(root, revision, README) or "", rid)
+    new = dated_entries(readme.read_text(encoding="utf-8"), rid)
+    need = (f"{path}: the \"{title}\" list changed since {revision}. It is {rid}'s list, so the change needs "
+            f"the owner's approval and a new dated entry naming {rid} in the list of changes in {README}")
+    errors = []
+    gone = [entry for entry in old if entry not in new]
+    for entry in gone:
+        errors.append(f"{README}: a dated {rid} entry at {revision} was changed or removed: {entry[:80]}")
+    if len(new) <= len(old):
+        errors.append(need)
+    latest = max((entry_date(entry) for entry in old), default=None)
+    for entry in new:
+        if entry not in old and latest and entry_date(entry) < latest:
+            errors.append(f"{README}: a new {rid} entry is dated {entry_date(entry)}, before the latest "
+                          f"{rid} entry at {revision} ({latest}): {entry[:80]}")
+    return errors
 
 
 def git_show(root, revision, path):

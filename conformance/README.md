@@ -278,9 +278,12 @@ In the same pull request as the guidance change:
    is the list LC-27 points to, so a change to it is a change to LC-27. It
    needs the owner's approval and a dated entry naming LC-27 in the list of
    changes above. Each item of the list names the tests that prove it.
-   `check.py --base` fails a pull request that changes the section without a
-   new dated entry naming LC-27 here, and `check.py` fails an item that names
-   no test or a test that does not exist.
+   `check.py --base` fails a pull request that changes the section unless
+   every dated LC-27 entry of the base is still in the list of changes,
+   unchanged, and a new one is added there, dated no earlier than the latest
+   of them; an entry anywhere else does not count. `check.py` fails a second
+   "What fails" heading, and an item, with any list marker, that names no test
+   or a test that does not exist.
 
 A course pins a shared revision, so its answers follow the rules at that
 revision. When a course moves its pin, the validator lists the new ids

@@ -471,8 +471,24 @@ class Corpus:
 
 # A licence text or notice is plain text, or a notice page with no script, frame or form in it.
 LICENCE_TEXT_SUFFIXES = ('.txt', '.md', '.html', '.htm')  # or no suffix: COPYING, LICENSE
-ACTIVE = re.compile(r'<(?:script|iframe|frame|form|object|embed|template|input|button|textarea)\b'
-                    r'|<[^>]*\son[a-z]+\s*=|http-equiv\s*=\s*["\']?\s*refresh|javascript\s*:', re.I)
+ACTIVE = re.compile(r'<(?P<element>script|iframe|frame|form|object|embed|template|input|button|textarea)\b'
+                    r'|<[^>]*\s(?P<handler>on[a-z]+)\s*=|(?P<refresh>http-equiv\s*=\s*["\']?\s*refresh)'
+                    r'|(?P<link>javascript\s*:)', re.I)
+
+
+def active_content(raw):
+    """What active content a notice page holds, in words, or None."""
+    match = ACTIVE.search(raw)
+    if not match:
+        return None
+    if match['element']:
+        return f'a <{match["element"].lower()}> element'
+    if match['handler']:
+        return f'an event handler ({match["handler"].lower()}=)'
+    if match['refresh']:
+        return 'a meta refresh'
+    return 'a javascript: link'
+
 
 
 # A file of licence text that the course ships: a licence, a copying or notice file, a Debian
@@ -500,8 +516,9 @@ def licence_text_problem(name, raw, reached, listed):
     if is_set_page(name):
         if not listed:
             return 'a page of that origin must be one of the course\'s "notices"'
-        if raw is not None and ACTIVE.search(raw):
-            return 'it holds a script, a frame or a form, so it is not a notice page'
+        active = active_content(raw) if raw is not None else None
+        if active:
+            return f'it holds {active}, so it is not a notice page'
     if not reached:
         return 'it is not one of the course\'s "notices", and no notice links or names it'
     return None

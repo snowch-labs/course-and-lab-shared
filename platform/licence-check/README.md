@@ -146,16 +146,19 @@ own; a pattern does not cover it there.
 
 This is the list that [LC-27](../../docs/licensing-checklist.md) points to: at the shared commit a
 course pins, the check fails on each item below. A change to this list is a
-change to LC-27. It needs a dated entry naming LC-27 in
-[`conformance/README.md`](../../conformance/README.md) and the owner's approval, and shared's CI
-fails a pull request that changes the list without that entry, or with an item that names no test
-or a test that does not exist (`conformance/check.py`). Each item names the tests that prove it.
+change to LC-27. It needs the owner's approval and a new dated entry naming LC-27 in the list of
+changes of [`conformance/README.md`](../../conformance/README.md), dated no earlier than the
+entries before it, which stay unchanged. Shared's CI fails a pull request that changes the list
+without that entry, that repeats this heading, or that has an item that names no test or a test
+that does not exist (`conformance/check.py`). Each item names the tests that prove it.
 The terms are defined in the sections below.
 
 The inventory and the files it lists:
 
-- The inventory is not `{"schema": 1, ...}`, or has an unknown field at the top or in an entry.
-  Tests: `platform/licence-check/test_check.py::CheckSiteTest.test_wrong_schema`,
+- The inventory is missing or is not JSON, is not `{"schema": 1, ...}`, or has an unknown field
+  at the top or in an entry. Tests:
+  `platform/licence-check/test_check.py::MainTest.test_inventory_missing_or_not_json`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_wrong_schema`,
   `platform/licence-check/test_check.py::CheckSiteTest.test_unknown_fields`.
 - A served file, hidden ones included, is not in the inventory; an entry matches no served file;
   two patterns match one file; a served file is a symbolic link. Tests:
@@ -165,7 +168,9 @@ The inventory and the files it lists:
   `platform/licence-check/test_check.py::CheckSiteTest.test_two_patterns_match`,
   `platform/licence-check/test_check.py::CheckSiteTest.test_symbolic_link`.
 - An entry has no licence, a licence that is not an SPDX expression or that the check does not
-  know, or no origin. Tests: `platform/licence-check/test_check.py::CheckSiteTest.test_no_licence`,
+  know, or no origin; a part of a bundle has no name or no licence. Tests:
+  `platform/licence-check/test_check.py::CheckSiteTest.test_no_licence`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_part_needs_a_name_and_licence`,
   `platform/licence-check/test_check.py::CheckSiteTest.test_licence_not_spdx`,
   `platform/licence-check/test_check.py::CheckSiteTest.test_unknown_licence`,
   `platform/licence-check/test_check.py::CheckSiteTest.test_no_origin`.
@@ -203,16 +208,22 @@ Sources:
   `platform/licence-check/test_check.py::CheckSiteTest.test_site_source_must_be_pinned`,
   `platform/licence-check/test_check.py::CheckSiteTest.test_self_is_not_for_binaries`,
   `platform/licence-check/test_check.py::CheckSiteTest.test_self_is_not_for_generated_or_minified_code`.
+- A served file of origin `source` is not named as the source (`site:<path>`) of any entry, or is
+  covered by a pattern. Test:
+  `platform/licence-check/test_check.py::CheckSiteTest.test_source_file_shipped_in_the_site`.
 
 Notices and the reporting route:
 
 - A page outside a manual set links none of the course's notices, or cannot reach the reporting
-  route from the page or a notice it links; a listed notice is not served; a bundle of others'
-  work has no notice beside it, or its notice lacks the route. Tests:
+  route from the page or a notice it links; a listed notice is not served or is not UTF-8 text; a
+  bundle of others' work has no notice beside it, or its notice lacks the route; an entry that is
+  neither a bundle of others' work nor a file a page embeds has `notice`. Tests:
   `platform/licence-check/test_check.py::CheckSiteTest.test_page_without_notice_link`,
   `platform/licence-check/test_check.py::CheckSiteTest.test_page_without_report_route`,
   `platform/licence-check/test_check.py::CheckSiteTest.test_report_route_on_another_branch_does_not_count`,
   `platform/licence-check/test_check.py::CheckSiteTest.test_notice_not_served`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_notice_must_be_utf8_text`,
+  `platform/licence-check/test_check.py::CheckSiteTest.test_notice_only_on_a_bundle_or_embedded_file`,
   `platform/licence-check/test_check.py::CheckSiteTest.test_bundle_without_notice`,
   `platform/licence-check/test_check.py::CheckSiteTest.test_bundle_notice_without_report`,
   `platform/licence-check/test_check.py::CheckSiteTest.test_bundle_notice_in_another_folder`.
@@ -237,7 +248,8 @@ Manual sets:
 The course's own files (origin `course` or `generated`, by exact entry or pattern):
 
 - A file cannot be read as text and is not a picture or an archive, or is over 64 MB. UTF-16 and
-  UTF-32 are read; a file whose first bytes look like an archive but that reads as text is read.
+  UTF-32 are read; a file whose first bytes look like an archive but that reads as text is read
+  (but see shared issue #164).
   Tests: `platform/licence-check/test_others.py::ReviewTest.test_unreadable_file_of_the_course_fails`,
   `platform/licence-check/test_others.py::SecondReviewTest.test_nul_heavy_text_file_fails`,
   `platform/licence-check/test_others.py::WhatFailsTest.test_course_file_over_the_size_limit`,
@@ -318,7 +330,7 @@ Licence texts and notices (origin `licence-text`, by exact entry only):
   `platform/licence-check/test_others.py::SecondReviewTest.test_licence_text_page_in_notices_is_still_read`,
   `platform/licence-check/test_others.py::ThirdReviewTest.test_active_notice_page`,
   `platform/licence-check/test_others.py::SecondReviewTest.test_licence_text_must_be_reached_from_a_notice`,
-  `platform/licence-check/test_check.py::CheckSiteTest.test_licence_text_is_not_code`.
+  `platform/licence-check/test_check.py::CheckSiteTest.test_licence_text_must_be_a_listed_notice`.
 - The file holds a licence's own wording, or an SPDX line, that its entry's licence does not
   name, or 20 or more words in a row of others' work that are not, end to end, licence text the
   course ships. Tests:

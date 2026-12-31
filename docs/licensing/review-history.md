@@ -3949,4 +3949,27 @@ release of its own repository. Network Lab is the first course to use it
   All six courses' `CONFORMANCE.json` still validate. Each answered LC-27 at an
   earlier shared commit, so each answer is re-read when the course moves its
   pin here.
+- **Review of the applied wording:** an independent, read-only review found
+  the rule text exact and the list complete in substance, but the guard could
+  be dodged: by editing the existing dated LC-27 entry, by a new entry with an
+  older date, by an entry in another list of `conformance/README.md`, by a
+  second "What fails" section, and by an item written with `*`, `+` or `1.`
+  that names no test. Fixed in the same pull request:
+  - with `--base`, a change to the section passes only if every dated LC-27
+    entry of the base is still in the list of changes, unchanged; there are
+    more of them; and each new one is dated no earlier than the latest of the
+    base. Only the list of changes counts;
+  - "What fails" may be a heading only once, and every list marker, nested
+    ones too, starts an item that must name a test that exists (tested in
+    `conformance/test_check.py::WhatFailsTest`);
+  - the list now also has the form errors it lacked: an inventory that is
+    missing or not JSON, a part without a name or licence, a source file no
+    entry names, a notice that is not UTF-8 text, and `notice` on an entry
+    that is neither a bundle nor embedded, each with a test (four new). This
+    completes the list the owner approved on 2026-12-31, so it needs no new
+    dated entry;
+  - the archive item points to shared #164, the notice-page error names the
+    script, frame, form, event handler, refresh or `javascript:` link it
+    found, the licence-text test is named for what it proves, and the
+    checklist links the list.
 - **Pending:** none for this change. The follow-ups are in shared #164.

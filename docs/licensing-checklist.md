@@ -45,7 +45,8 @@ and on such an item that has no entry.
 - Run the [shared licence check](../platform/licence-check/README.md) in CI on
   every pull request and every push to `main`, and make the deploy wait for it.
   Call shared's `course-licence-check.yml`, pinned to a full commit on shared's
-  `main`. It fails on everything its README lists under "What fails". Among
+  `main`. It fails on everything its README lists under
+  ["What fails"](../platform/licence-check/README.md#what-fails). Among
   them: a served file is not in the course's inventory with its licence and
   origin; a file lacks the pinned source its licence asks for; a page outside
   a manual set, or a bundle, lacks its notices or the reporting route; a
