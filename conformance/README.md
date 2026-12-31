@@ -247,7 +247,7 @@ guidance at the time. Changes from the audit:
   something the course ships. This covers no other text in the same file,
   and no NVIDIA licence, agreement or proprietary notice. The owner approved
   this sentence on 2026-12-31, after a second independent review of the pull
-  request (#177) asked for it in place of a looser one. LC-28 now says "full
+  request (#177) proposed it in place of a looser one. LC-28 now says "full
   commit", names "NVIDIA organisations" in `docs/licensing/decisions.md` as
   the owner's record of other NVIDIA organisations, and says that it is the
   owner's policy, not a legal judgement. LC-23 and the checklist's
