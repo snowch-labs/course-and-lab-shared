@@ -22,7 +22,10 @@ file fails on either of these:
   SPDX-FileCopyrightText) whose holder is not, word for word, one of the course's;
 - a run of RUN words in a row that the course also ships as others' text: the pages of its manual
   sets, rendered, with tags and the notice taken out, and their committed sources; and every served
-  text file with an entry of origin "upstream", except shared's MIT shell (SHARED_URL).
+  text file with an entry of origin "upstream", except shared's MIT shell (SHARED_URL). A run in which
+  no word contains a letter (only the digits 0 to 9, such as line numbers or a table of zeros) never
+  fails (issue #169); a word such as 0x1f or 1e5 holds a letter. A run with even one word that holds a
+  letter is judged as before: every word counts, numbers included.
 
 A finding is resolved in one of three ways, each explicit in the inventory:
 
@@ -61,7 +64,8 @@ holder of others' work the course ships: its manual sets, upstream files, licenc
 
 What it cannot do: it finds copied text only when the course ships the same text as others' work. A
 passage copied from a web page, a book or a package the course does not ship, with its marks taken
-out, passes. So does a copy with a word changed or added in every RUN - 1 words. It reads text
+out, passes. So does a copy with a word changed or added in every RUN - 1 words, and a copy in
+which no word contains a letter (a table of decimal figures). It reads text
 files only: an archive is not opened, and base64 or other encoded text is not decoded. CSS escapes, strings split
 in the middle of a word, look-alike letters from other scripts (Cyrillic "е" for "e"), licence
 names in other languages and "(c) Someone" with no year are not read as marks. Those stay with the
@@ -77,6 +81,8 @@ import unicodedata
 # six courses on 2026-12-31 (docs/licensing/review-history.md): outside the copied passages, the
 # longest run was 19 words (a list of manual page names) and configuration lines reached 17; each
 # copied passage ran to 150 words or more. At 16, six files in three courses would need an exception.
+# Numbers count as words here; a run in which no word contains a letter never fails (Corpus.find's
+# letters, #169).
 RUN = 20
 # The shared shell, which every course copies from this repository, under MIT, with the same owner.
 # Course code reuses its words (labels, messages) by design, so it is not others' text here. A shell
@@ -438,10 +444,12 @@ class Corpus:
             elif name not in have:
                 runs[h] = have + (name,)
 
-    def find(self, text, ignore=frozenset()):
+    def find(self, text, ignore=frozenset(), letters=0):
         """[(start, end, number of words, sources)] of each longest stretch of text whose every
         RUN-word window is in the corpus, in a file outside ignore: character offsets in text, and
-        every file a window is in."""
+        every file a window is in. A stretch with fewer than letters words that contain a letter (not
+        only the digits 0 to 9) is left out, and the stretches that start inside it are still found:
+        scan() passes 1, so a run in which no word contains a letter never fails (issue #169)."""
         spans = [(m.start(), m.end(), m.group(0)) for m in WORD.finditer(text.lower())]
         ws = [w for _, _, w in spans]
         n = self.run
@@ -464,6 +472,13 @@ class Corpus:
                 every.update(more)
                 j += 1
             last = j + n - 2
+            # Count from the words matched, never from a slice of text: a character such as "İ" is
+            # longer in lower case, so text's offsets drift from those of text.lower().
+            if letters and sum(1 for w in ws[i:last + 1] if not w.isdigit()) < letters:
+                # Look again from the first window that ended this stretch, so a run that starts
+                # inside it is still found.
+                i = j
+                continue
             hits.append((spans[i][0], spans[last][1], last - i + 1, every))
             i = last + 1
         return hits
@@ -754,7 +769,7 @@ def scan(files, entry_of, entries, in_set, holders, exceptions, binary, is_copyl
             err(f'{where}: {label}, which its entry ({licence}, origin {entry.get("origin")}) does not '
                 f'cover: "{context}". Give the file an exact entry with its licence and origin, or an '
                 'exception for that text in "others_text" with a reason')
-        for a, b, size, sources in corpus.find(text):
+        for a, b, size, sources in corpus.find(text, letters=1):
             if notice:
                 if covered(licences, text[a:b]):
                     continue

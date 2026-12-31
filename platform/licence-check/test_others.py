@@ -867,6 +867,70 @@ class WhatFailsTest(Case):
             with self.subTest(message=message):
                 self.assertFails(self.run_check(self.edited(change)), message)
 
+    # Runs made only of numbers (issue #169): gpu-python-lab#68's editor line numbers and its tables
+    # of zeros matched counted lists and zero arrays in NumPy's sources.
+
+    def mit_upstream(self, text):
+        """Serve text as vendor/lib.js, an upstream MIT file; return the change to the inventory."""
+        self.course.write('vendor/lib.js', text)
+
+        def change(i):
+            i['files']['vendor/lib.js'].update(sha256=digest((self.course.site / 'vendor/lib.js').read_bytes()),
+                                               licence='MIT')
+        return change
+
+    def test_line_numbers_are_not_a_run(self):
+        self.manual('source/m/list.py', '# ' + ' '.join(str(n) for n in range(1, 41)) + '\n')
+        self.page('<pre class="numbers">' + '\n'.join(str(n) for n in range(1, 24)) + '</pre>')
+        self.assertEqual(self.run_check(), [])
+
+    def test_a_table_of_zeros_is_not_a_run(self):
+        change = self.mit_upstream('var start = [' + ', '.join(['0'] * 30) + '];\n')
+        self.course.write('app.mjs', 'export const ready = {"data": [' + ', '.join(['0.0'] * 22) + ']};\n')
+        self.assertEqual(self.run_check(self.edited(change)), [])
+
+    def test_a_run_with_a_letter_counts_every_word(self):
+        # One word with a letter: the run is judged as before, its numbers counted.
+        table = ' '.join(['0'] * 25)
+        change = self.mit_upstream(f'var start = [{table}]; // end\n')
+        self.course.write('app.mjs', f'export const ready = [{table}]; // end\n')
+        self.assertFails(self.run_check(self.edited(change)), 'app.mjs: 26 words in a row are also in '
+                         'vendor/lib.js')
+        for value in ('0x1F', '1e5'):
+            with self.subTest(value=value):
+                self.course.write('app.mjs', f'export const ready = [{table}, {value}];\n')
+                source = self.mit_upstream(f'var start = [{table}, {value}];\n')
+                self.assertFails(self.run_check(self.edited(source)), 'app.mjs: 26 words in a row')
+
+    def test_dotted_capital_i_before_a_copy(self):
+        # "İ" is two characters in lower case, so a count taken on a slice of the page would drift
+        # off the copied words. The count is taken on the words matched.
+        change = self.mit_upstream(f'// {PROSE}\n')
+        for pad in (0, 60, 150, 400):
+            with self.subTest(pad=pad):
+                self.page('<p>' + 'İ' * pad + f' {PROSE}</p>')
+                self.assertFails(self.run_check(self.edited(change)), 'lessons/one/index.html (entry **/*.html): '
+                                 '35 words in a row are also in vendor/lib.js')
+
+    def test_licence_text_coverage_counts_numbers(self):
+        # covered() keeps every stretch, numbers only included: a notice is licence text end to end
+        # when its pieces are, so a piece made only of numbers still covers its words.
+        licences = others.Corpus()
+        licences.add('LICENSE', 'Some licence wording here. ' + ' '.join(['0'] * 25))
+        self.assertTrue(others.covered(licences, ' '.join(['0'] * 22)))
+
+    def test_a_run_inside_a_stretch_of_numbers(self):
+        # The page's 22 zeros are in list.txt and its last 5 zeros and 15 words are in words.txt.
+        # The run of numbers is left out, and the run that starts inside it is still found.
+        letters = ('alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron')
+        self.manual('source/m/list.txt', ' '.join(['0'] * 22) + ' and nothing else follows here\n')
+        self.manual('source/m/words.txt', ' '.join(['0'] * 5) + f' {letters}\n')
+        self.page('<p>' + ' '.join(['0'] * 22) + f' {letters}</p>')
+        errors = self.run_check()
+        self.assertFails(errors, 'lessons/one/index.html (entry **/*.html): 20 words in a row '
+                         'are also in manuals/source/m/words.txt')
+        self.assertNotIn('list.txt', '\n'.join(errors))
+
 
 class MarksTest(unittest.TestCase):
     """others.marks on its own, for wording the fixtures do not cover."""
