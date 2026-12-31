@@ -1035,6 +1035,14 @@ route, not any build. Each runtime release still needs its own CI and
 independent licensing review, and they assess no other version or
 arrangement. See [Runtime releases](#runtime-releases).
 
+## NVIDIA organisations
+
+The NVIDIA text rule of the
+[licence checklist](../licensing-checklist.md) (LC-28) counts files in
+repositories of github.com/NVIDIA and of any other GitHub organisation
+listed here. The owner adds an organisation with the date and a link to the
+decision. None is listed.
+
 ## Owner decisions for rc.3
 
 | Approved scope | What this means |

@@ -4058,3 +4058,37 @@ release of its own repository. Network Lab is the first course to use it
   independent licensing review of the built pages and the owner's go-ahead. A coverage checker may
   follow; until then LC-28 is checked by a person.
 - This is technical evidence, not a legal opinion.
+
+## 2026-12-31 · LC-28 reworded: covering files, runs not found, LC-23
+
+- **Why:** shared #176 listed follow-ups from the review of #175. LC-28 did not say which files can
+  show that NVIDIA publishes a run, and it judged a run that is not found "as before".
+- **Draft and review:** a draft of the wording was written first. An independent, read-only review
+  of the draft on 2026-12-31 found it "ready with listed changes". It asked for plainer, shorter
+  sentences, no contradiction about Python copies of the CUDA interface, a decision recorded by the
+  owner, and rst and Markdown code examples kept as documentation. It checked the headers of
+  numba-cuda's `cudadrv/enums.py` and `cudadrv/drvapi.py` at ed5d280b96d0443df981e4140f02d6f648d5b6c5:
+  both carry an NVIDIA SPDX BSD-2-Clause line, and neither says it is generated. It quoted no NVIDIA
+  text. Its replacement wording is used here, with the owner's choices below.
+- **Owner's choices, 2026-12-31:** (1) docstrings and comments in any open file count, Cython `.pyx`
+  and stub `.pyi` files included; headers (`.h`, `.hpp`, `.cuh`), C, C++ and CUDA source files, their
+  comments included, and generated files never count. (2) Cython `.pxd` files are treated as headers
+  and never count. (3) One owner decision may cover several runs, if it names each run's length, file
+  and line. (4) A decision does not carry over to another version of the copy; a new version is
+  decided again. (5) A licence's own text, shipped as a notice, is not NVIDIA text; this is new
+  policy. The owner did not adopt any further rule on quoting runs in a decision.
+- **What changed:** the checklist item "NVIDIA text", LC-28's text and reason, LC-23's text and the
+  checklist's vendor-manual row, which now point to LC-28 as the one exception. "Judged as before" is
+  gone: a matching run of 6 or more words that is not found ships only with the owner's decision. LC-28
+  says "full commit", names "NVIDIA organisations" in decisions.md as the owner's record of other
+  organisations (a new section; none is listed), and says it is the owner's policy, not a legal
+  judgement. Quotes and sections are unchanged. The rules that exclude CUDA interface replacements and
+  headers from a course are unchanged.
+- **Evidence:** `conformance/check.py --base origin/main`, the conformance unit tests and
+  `--write-brief` pass. `pages/SITE.sha256` changes in one line, `licensing-checklist.html`, which the
+  Pages site renders from the checklist; the site was rebuilt and `pages/check.py` matches it.
+- **Pending:** before gpu-python-lab moves its pin to this change, it measures the runtime's runs of 6
+  to 10 words, and the owner records decisions for any run that is not found, such as the two 8-word
+  runs in the hlog and hsqrt docstrings. Under choice 5 the BSD disclaimer runs in Numba's licence
+  no longer need a decision; the import-line runs on numba-memory still need to be found or decided.
+- This is technical evidence, not a legal opinion.

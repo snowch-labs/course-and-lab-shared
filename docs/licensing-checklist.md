@@ -21,23 +21,44 @@ and on such an item that has no entry.
 - Inspect names and intended sources first. Exclude secrets, private history,
   generated binaries and unverified CUDA interfaces. Resolve unknown rights
   before copying. Public availability alone grants no redistribution permission.
-- **NVIDIA text.** Text from NVIDIA's documentation, or text that matches it, ships only where NVIDIA
-  publishes the same words under an open licence. A run of words counts as published so only when it is
-  found word for word in a file of a repository in NVIDIA's own GitHub organisation (github.com/NVIDIA, or
-  another organisation the owner has recorded as NVIDIA's), at a full commit recorded with the file's path
-  and SHA-256, and that file's own licence header, or the repository's LICENSE where the file has none,
-  names NVIDIA as a copyright holder and gives BSD-2-Clause, BSD-3-Clause, MIT, Apache-2.0 or CC-BY-4.0.
-  Another licence needs the owner's recorded approval. A file that carries other terms never counts, even
-  in a repository whose LICENSE is open: an NVIDIA licence or agreement, a `LicenseRef-` licence, or
-  NVIDIA's proprietary notice. Only documentation counts: rst and Markdown pages, docstrings and comments.
-  Headers, CUDA interface and implementation files, generated files and binaries never count, and the
-  rules that exclude them are unchanged. The copy may come from another project, such as Numba, when every
-  run of 6 or more words in it that matches NVIDIA's documentation is found so. The licence review records
-  each run's length, the NVIDIA page it matches and the file that holds it, and judges a run that is not
-  found as before. The copy carries NVIDIA's copyright line and licence text from that file as well as its
-  own project's notice. NVIDIA's documentation sites and PDFs stay linked only, even where an open file
-  holds the same words, and lesson text stays in the course's own words. This is the owner's policy, not
-  a legal judgement; an unresolved rights question still goes to the owner for qualified advice.
+- **NVIDIA text.** Text from NVIDIA's documentation, or text that matches it,
+  ships only where NVIDIA publishes the same words under an open licence. A
+  run of words counts as published so only when it is found word for word in a
+  documentation file of a repository in NVIDIA's own GitHub organisation
+  (github.com/NVIDIA, or another organisation the owner has recorded under
+  [NVIDIA organisations](licensing/decisions.md#nvidia-organisations)), at a
+  full commit recorded with the file's path and SHA-256, and that file's own
+  licence header, or the repository's LICENSE where the file has none, names
+  NVIDIA as a copyright holder and gives BSD-2-Clause, BSD-3-Clause, MIT,
+  Apache-2.0 or CC-BY-4.0. Another licence needs the owner's recorded
+  approval. A file that carries other terms never counts, even in a repository
+  whose LICENSE is open: an NVIDIA licence or agreement, a `LicenseRef-`
+  licence, or NVIDIA's proprietary notice. Only documentation counts: rst and
+  Markdown pages, and the docstrings and comments of other files, such as
+  Python files, Cython `.pyx` files and stub `.pyi` files. That includes open
+  copies of the CUDA interface, such as numba-cuda's Python
+  `cudadrv/enums.py`. These never count: the code of any file other than an
+  rst or Markdown page; headers (`.h`, `.hpp`, `.cuh`, and Cython `.pxd`
+  files); C, C++ and CUDA source files; generated files; and binaries.
+  Comments in headers and in C, C++ and CUDA source files never count either.
+  This says only where a run may be found; the rules that exclude such files
+  from a course are unchanged. A licence's own text, shipped as a notice, is
+  not NVIDIA text. The copy may come from another project, such as Numba.
+  Each run of 6 or more words in the copy that matches NVIDIA's documentation
+  must be found so, or have the owner's decision. The owner records the
+  decision in a snowch-labs issue or pull request. It names the copy and its
+  version, each run's length, file and line, and the reason. One decision may
+  cover several runs, provided it names each run's length, file and line. A
+  decision does not carry over to another version of the copy; a new version
+  is decided again. A run of 6 or more words that is not found needs that
+  decision, however short it is. The licence review records each run's
+  length, the NVIDIA page it matches, and the file that holds it or the
+  owner's decision. The copy carries NVIDIA's copyright line and licence text
+  from that file as well as its own project's notice. NVIDIA's documentation
+  sites and PDFs stay linked only, even where an open file holds the same
+  words, and lesson text stays in the course's own words. This is the owner's
+  policy, not a legal judgement; an unresolved rights question still goes to
+  the owner for qualified advice.
 - Inventory code, text, diagrams, fonts, icons, fixtures, tools, transitive
   dependencies, patches and generated outputs. For each record origin URL or
   authorship, exact revision, digest, copyright, licence text, modifications,
@@ -149,7 +170,7 @@ Different kinds of reference carry different terms:
 | Python's documentation | PSF-2.0 | Each page's notice shows CPython's whole licence text, its `LICENSE` file, and the PSF copyright line. The shared manual-set check fails on a page whose notice lacks the text, verbatim, or the copyright line |
 | Protocol standards (RFCs) | IETF Trust Legal Provisions | Ship them whole and unchanged; quote, do not adapt. Code in them is under a BSD licence |
 | Other projects' manuals, such as BIRD's | The project's own licence | Read each one |
-| Vendor manuals, such as NVIDIA's | Usually no redistribution | Link to them only, and write any summary in the course's own words |
+| Vendor manuals, such as NVIDIA's | Usually no redistribution | Link to them only, and write any summary in the course's own words. The one exception is NVIDIA text that the NVIDIA text rule above allows; NVIDIA's documentation sites and PDFs stay linked only |
 
 A shared manual reader, if one is built, must keep these rules for every course
 that uses it.
