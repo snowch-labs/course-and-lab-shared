@@ -570,8 +570,11 @@ def has_copyright_line(header):
 # Author: line is the generator's template, often a placeholder, so it credits no one.
 GENERATED_HEADER_RE = re.compile(r"(?im)^[.']\\\"\s*(?:generator\s*:|.*\bdo not edit\b|.*\bgenerated (?:from|by)\b)")
 # What an Author: line holds when it names no one.
-AUTHOR_PLACEHOLDER_RE = re.compile(r"(?i)fixme|\btbd\b|\btba\b|\bunknown\b|\bnone\b|\bn/a\b|\banonymous\b|\bnobody\b"
-                                   r"|\bsee\b|\bauthors?\b")
+AUTHOR_PLACEHOLDER_RE = re.compile(r"(?i)fixme|\btodo\b|\btbd\b|\btba\b|\btbc\b|\bxxx\b|\bunknown\b|\bnone\b"
+                                   r"|\bn/a\b|\banonymous\b|\bnobody\b|\bsee\b|\bauthors?\b|\bplaceholder\b"
+                                   r"|\byour name\b|\b(?:john|jane) doe\b|\binconnu\b|\bdesconocido\b|\bunbekannt\b")
+# Values that are a placeholder when they are the whole value, though the word can be part of a name.
+AUTHOR_PLACEHOLDER_VALUES = {"name", "various", "somebody", "someone", "maintainer", "root", "nn", "xx"}
 
 
 def author_names(value):
@@ -582,6 +585,8 @@ def author_names(value):
     if not v or not (v[0].isalpha()):
         return False
     if AUTHOR_PLACEHOLDER_RE.search(v):
+        return False
+    if " ".join(re.findall(r"[^\W\d_]+", v)).lower() in AUTHOR_PLACEHOLDER_VALUES:
         return False
     return re.search(r"[^\W\d_]{2,}", v) is not None
 

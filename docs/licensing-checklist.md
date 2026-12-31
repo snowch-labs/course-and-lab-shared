@@ -79,7 +79,9 @@ these rules do not apply to it.
   Where they differ, follow the document.
 - **Every shipped page shows its notice.** At the end of each page: the copyright
   and author lines from the source (or the whole original header, where the licence
-  asks for it), the licence linked to its full text, the package and exact version,
+  asks for it) or from its package's Debian copyright file (one stanza's lines, the
+  stanza `pages.json` names, when the file is machine-readable; otherwise the whole
+  file, verbatim, marked as the package's), the licence linked to its full text, the package and exact version,
   a link to the unmodified source, and a dated note of what the course changed, with
   who changed it.
 - **Keep the text.** Convert the format, add anchors and links, but do not shorten,

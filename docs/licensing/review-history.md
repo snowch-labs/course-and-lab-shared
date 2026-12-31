@@ -3668,8 +3668,9 @@ release of its own repository. Network Lab is the first course to use it
   - A header shown in a notice may name its authors on a comment line that starts
     `Author:` or `Authors:` instead of a copyright line. "Written by" and other prose
     still do not count. The value must start with a letter, have a word of two or more
-    letters and hold no placeholder (FIXME, TBD, unknown, none, "see", the word author
-    and the like), and no author line counts in a generator's header (`Generator:`,
+    letters and hold no placeholder (FIXME, TODO, TBD, unknown in four languages, none,
+    "see", "your name", John Doe, the word author and the like, or a bare "name",
+    "various", "maintainer" or "root"), and no author line counts in a generator's header (`Generator:`,
     "DO NOT EDIT", "Generated from/by"). **This loosens one check**, which the
     2026-12-29 entry made stricter: a header with such an author line and no copyright
     line now passes. The authors the header names are shown verbatim, as before.
@@ -3694,8 +3695,9 @@ release of its own repository. Network Lab is the first course to use it
   package), and the tool does not check that a named stanza is the one that covers the
   page's path.
 - **Checked:**
-  - Unit tests: 17 new tests in `CopyrightSources`. The first 11 all failed on `main` at
-    `5c592c3`; the 6 added after the review each fail on `e45c5dd`.
+  - Unit tests: 18 new tests in `CopyrightSources`. The first 11 all failed on `main` at
+    `5c592c3`; the 6 added after the review each fail on `e45c5dd`, and the one added after
+    the delta review (more author placeholders) fails on `7ce34ec`.
     They cover a header with an author line, placeholder and generated author lines
     (DocBook's FIXME line stops the build), DEP-5 detection, a file shown whole (the
     nfs-utils case), a file whose only dated lines are the GPL's or the packaging's,
@@ -3716,7 +3718,15 @@ release of its own repository. Network Lab is the first course to use it
 - **Skipped:** Docker was not available to the builder session, so `build.sh` and
   `network_lab_rebuild.sh` were not run here. CI's `network-lab` job runs the
   byte-for-byte rebuild. Humanizer was not available; the text was checked by hand.
-- **Rule text:** LC-5's text is unchanged. The pull request proposes wording that
-  names the stanza and whole-file cases as the tool makes them, for the owner to approve.
-- **Pending:** the independent review of this change, the owner's decision on the
-  proposed wording, and Load Balancing Lab's rebuilt set, reviewed in that course.
+- **Rule text:** LC-5's text was reworded, approved by the owner on 2026-12-31, together
+  with the `Author:`/`Authors:` rule. It now says the copyright and authors come from the
+  page's source or from its package's Debian copyright file: the Copyright field of the
+  stanza that `pages.json` names when the file is machine-readable, and otherwise the
+  whole file, verbatim, marked as naming the package's holders rather than the page's
+  alone. `docs/licensing-checklist.md` says the same, and `conformance/README.md`
+  records the change. LC-5 stays a human rule; its quote and section are unchanged.
+- **Delta review:** the review of `7ce34ec` found the fixes sound and listed minor gaps.
+  The author placeholders it named are now refused too. Two stay open as notes in the
+  pull request: a free-form holder line with a year but no name (`Copyright 2001`) still
+  counts, and `check.py` does not check the words that lead into the fixed sentence.
+- **Pending:** Load Balancing Lab's rebuilt set, reviewed in that course.

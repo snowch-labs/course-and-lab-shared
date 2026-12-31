@@ -195,6 +195,12 @@ guidance at the time. Changes from the audit:
   `platform/licence-check/courses.json` does not call the check, unless it
   is pending with an open adoption issue. LCR-1's reason now names the
   check.
+- LC-5 was reworded with the owner's approval of 2026-12-31 (shared #160,
+  for load-balancing-lab#56): a page's copyright and authors come from its
+  source or from its package's Debian copyright file, as the stanza that
+  `pages.json` names when the file is machine-readable, and otherwise as the
+  whole file, verbatim, marked as naming the package's holders. Its quote
+  and section are unchanged.
 
 ## What the check does
 
