@@ -30,6 +30,11 @@ It fails, naming the file and what is missing, when:
   notice it links to; a bundle of others' work has no notice beside it with the route;
 - a manual set is not one that shared's manual-set tool built and checks
   (platform/manuals/check.py), or the site serves other bytes than its checksums.json;
+- a text file whose entry says it is the course's own (origin course or generated, by its own
+  path or by a pattern) carries another work's licence or copyright mark, or a run of words that
+  the course also ships as others' text (others.py), unless an exception names that exact text;
+- the site serves no files, or the scan of others' text read none: the check never passes on
+  nothing;
 - with --conformance, CONFORMANCE.json fails shared's validator, with the rules of
   the shared revision it pins, which must be on shared's main (read from --shared-git);
 - with --workflows, the course's workflows do not call this check as LC-27 asks
@@ -52,15 +57,20 @@ import sys
 import urllib.parse
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import others  # noqa: E402
 SHARED = HERE.parent.parent
 SHARED_REPOSITORY = 'snowch-labs/course-and-lab-shared'
 # The reporting route of docs/licence-compliance-and-remediation.md ("Report a concern"). A page
 # reaches it when it links here, or links a notice whose text has this address.
 REPORT = f'https://github.com/{SHARED_REPOSITORY}/blob/main/docs/licence-compliance-and-remediation.md'
 ORIGINS = ('course', 'upstream', 'generated', 'licence-text', 'source')
-ENTRY_KEYS = {'licence', 'origin', 'sha256', 'upstream', 'inputs', 'source', 'parts', 'notice', 'note'}
+ENTRY_KEYS = {'licence', 'origin', 'sha256', 'upstream', 'inputs', 'source', 'parts', 'notice', 'note', 'embeds'}
 PART_KEYS = {'name', 'licence', 'source', 'note'}
-TOP_KEYS = {'schema', 'notices', 'manual_sets', 'files', 'exempt_pages'}
+TOP_KEYS = {'schema', 'notices', 'manual_sets', 'files', 'exempt_pages', 'holders', 'others_text'}
+# The course's licence file at the root of its checkout, whose copyright lines name the course's
+# holders for the scan of others' marks (others.py), with the inventory's "holders".
+LICENCE_FILES = ('LICENSE', 'LICENSE.txt', 'LICENSE.md', 'LICENCE', 'LICENCE.txt', 'LICENCE.md', 'COPYING')
 PAGE_SUFFIXES = ('.html', '.htm', '.xhtml')
 # A bundle is an archive or a program. One with others' work in it needs a notice beside it, its own
 # entry and its SHA-256.
@@ -442,8 +452,35 @@ def check_manual_set(prefix, listing, course, files, err):
     return in_set
 
 
-def check_site(site, inventory, course=Path('.'), sources=None, base_path=''):
-    """Return the list of problems. An empty list means the site matches its inventory."""
+def read_text(path):
+    """The file as text, or None when it is not UTF-8 text or is too large to read."""
+    if path.stat().st_size > others.TEXT_LIMIT or not is_text(path):
+        return None
+    return path.read_text(encoding='utf-8')
+
+
+def course_holders(course, inventory, err):
+    """The course's copyright holders, normalised: the inventory's "holders", and the holders on the
+    copyright lines of the licence file at the root of the course."""
+    names = inventory.get('holders', [])
+    if not isinstance(names, list) or not all(isinstance(n, str) and others.normal(n) for n in names):
+        err('inventory: "holders" must list the names the course\'s own copyright lines give')
+        names = []
+    holders = [others.normal(n) for n in names]
+    for name in LICENCE_FILES:
+        path = Path(course) / name
+        if path.is_file() and not path.is_symlink():
+            holders += others.holders_from(path.read_text(encoding='utf-8', errors='replace'))
+            break
+    if not holders:
+        err('inventory: no copyright holder for the course. Give "holders", or a LICENSE at the root of the '
+            'course with its copyright line')
+    return holders
+
+
+def check_site(site, inventory, course=Path('.'), sources=None, base_path='', notes=None):
+    """Return the list of problems. An empty list means the site matches its inventory. Lines for
+    the reader of a pass go to notes, when it is a list."""
     errors = []
     err = errors.append
     course = Path(course)
@@ -457,6 +494,8 @@ def check_site(site, inventory, course=Path('.'), sources=None, base_path=''):
     files, links = served_files(site)
     for name in links:
         err(f'{name}: a symbolic link. Serve the file itself')
+    if not files:
+        return errors + [f'the site serves no files: {site} is empty. The check never passes on nothing']
 
     # Manual sets: every file a set's checksums.json lists is served with those bytes. Any other
     # file under the folder (a course's own reader page, the set's build inputs) needs an entry.
@@ -556,6 +595,28 @@ def check_site(site, inventory, course=Path('.'), sources=None, base_path=''):
                         err(f'{label}: input {item} does not exist in the course')
         elif 'inputs' in entry:
             err(f'{label}: only a generated file has "inputs"')
+        if 'embeds' in entry:
+            embeds = entry['embeds']
+            if origin not in ('course', 'generated'):
+                err(f'{label}: only a file of the course\'s own has "embeds"')
+            elif not isinstance(embeds, list) or not embeds:
+                err(f'{label}: "embeds" lists the served upstream files whose text the file holds')
+            else:
+                own = [i.lower() for i in licence_ids(entry.get('licence', ''))] \
+                    if not spdx_problem(entry.get('licence', '')) else []
+                for item in embeds:
+                    target = entries.get(item) if isinstance(item, str) and not is_pattern(item) else None
+                    if not isinstance(target, dict) or target.get('origin') != 'upstream' or item not in files:
+                        err(f'{label}: embeds {item!r}, which is not a served file with an exact entry of '
+                            'origin upstream')
+                        continue
+                    theirs = target.get('licence', '')
+                    if target.get('parts') or spdx_problem(theirs) or needs_source(theirs):
+                        err(f'{label}: embeds {item}, whose licence ({theirs or "in parts"}) needs its source or '
+                            'is not one the check knows needs none. Text under it needs an exact entry of its own')
+                    elif any(i.lower() not in own for i in licence_ids(theirs)):
+                        err(f'{label}: embeds {item} under {theirs}, which its own licence '
+                            f'({entry.get("licence")}) does not name')
 
         names = matched.get(key, [])
         pattern = is_pattern(key)
@@ -681,6 +742,16 @@ def check_site(site, inventory, course=Path('.'), sources=None, base_path=''):
             err(f'exempt_pages {key}: matches no served page')
     if exempted > MAX_EXEMPT_SHARE * len(pages):
         err(f'exempt_pages: exempt {exempted} of {len(pages)} pages. An exemption is for a few pages')
+
+    # Others' text in the files the inventory calls the course's own (others.py).
+    entry_of = {name: key for key, names in matched.items() for name in names}
+    records = {f'{prefix.strip("/")}/{name}' for prefix in manual_sets for name in ('pages.json', 'packages.lock', 'checksums.json')}
+    found, said = others.scan(files, entry_of, entries, in_set, course_holders(course, inventory, err),
+                              inventory.get('others_text') or {}, read_text, notices=set(notices),
+                              records=records & set(entry_of))
+    errors.extend(found)
+    if isinstance(notes, list):
+        notes.extend(said)
     return errors
 
 
@@ -748,8 +819,9 @@ def main(argv=None):
     sources = None
     if args.sources:
         sources = load_json(inside(course, args.sources, '--sources'), 'source release inventory', errors.append)
+    notes = []
     if inventory is not None and (not args.sources or sources is not None):
-        errors += check_site(site, inventory, course, sources, base_path)
+        errors += check_site(site, inventory, course, sources, base_path, notes)
     if args.conformance:
         errors += check_conformance(inside(course, args.conformance, '--conformance'),
                                     Path(args.shared_git) if args.shared_git else None)
@@ -764,6 +836,8 @@ def main(argv=None):
         print(f'{len(errors)} problem(s). This check is technical evidence, not a legal opinion.', file=sys.stderr)
         return 1
     files, _ = served_files(site)
+    for note in notes:
+        print(note)
     print(f'{len(files)} served files match the inventory. This is technical evidence, not a legal opinion.')
     return 0
 

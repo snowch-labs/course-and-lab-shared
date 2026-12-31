@@ -58,6 +58,7 @@ class Fixture:
         (self.root / 'manuals/checksums.json').write_text(json.dumps({'format': 1, 'sha256': listed}))
         (self.root / 'manuals/pages.json').write_text('{}')
         (self.root / 'manuals/packages.lock').write_text('')
+        (self.root / 'LICENSE').write_text('MIT License\n\nCopyright (c) 2026 Example Course\n')
         (self.root / 'build.py').write_text('# builds the site\n')
         (self.root / 'lessons').mkdir()
         (self.root / 'lessons/one.md').write_text('# One\n')
