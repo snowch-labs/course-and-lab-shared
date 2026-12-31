@@ -745,7 +745,8 @@ def check_site(site, inventory, course=Path('.'), sources=None, base_path='', no
 
     # Others' text in the files the inventory calls the course's own (others.py).
     entry_of = {name: key for key, names in matched.items() for name in names}
-    records = {f'{prefix.strip("/")}/{name}' for prefix in manual_sets for name in ('pages.json', 'packages.lock', 'checksums.json')}
+    records = {f'{prefix.strip("/")}/{name}' for prefix in manual_sets
+               for name in ('pages.json', 'packages.lock', 'checksums.json')}
     found, said = others.scan(files, entry_of, entries, in_set, course_holders(course, inventory, err),
                               inventory.get('others_text') or {}, read_text, notices=set(notices),
                               records=records & set(entry_of))

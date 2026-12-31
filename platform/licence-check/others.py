@@ -2,37 +2,53 @@
 """Others' work in the files a course calls its own: the licence check's text scan (issue #161).
 
 check.py trusts the inventory: a file that matches a pattern of origin "course" or "generated" is
-taken to be the course's. This module reads every such text file, and every exact entry of those
-origins too, and fails when it finds either of these:
+taken to be the course's. This module reads every such text file, and every file with an exact entry
+of those origins too, with HTML tags taken out (a comment's words stay) and character references and
+script string escapes read, and fails on either of these:
 
-- a mark of another work: an SPDX-License-Identifier the entry's licence does not cover, a licence
-  named or quoted (the GNU licences, Apache, BSD, MPL, Creative Commons and others in MARKS), a
-  "Licensed under" or "All rights reserved", or a copyright line whose holder is not one of the
-  course's (HOLDERS). Text is read with HTML tags taken out, so a mark split by a tag still counts;
-- a run of RUN words that the course also ships as others' text: the pages of its manual sets
-  (rendered, tags and notice taken out, and their committed sources) and every served text file
-  whose entry is origin "upstream" or "source". Such text needs an exact entry of its own, with its
-  licence, origin "upstream" and source.
+- a mark of another work (MARKS, SPDX_LINE, COPYRIGHT): an SPDX-License-Identifier with an id the
+  entry's licence does not name; the name or the wording of another licence (the GNU licences,
+  Apache, BSD, MIT, MPL, Creative Commons and others); "licensed under" or "released under" a
+  licence the entry does not name; "licence of this text"; "all rights reserved"; or a copyright line
+  (Copyright 2001, (C) 2001, ©, SPDX-FileCopyrightText) whose holder is not one of the course's. A
+  mark split over two lines, or by a tag or a comment marker, still counts;
+- a run of RUN words in a row that the course also ships as others' text: the pages of its manual
+  sets, rendered, with tags and the notice taken out, and their committed sources; and every served
+  text file with an entry of origin "upstream", except shared's MIT shell (SHARED_URL).
 
-A course allows one sentence or quote in one file with an exception in its inventory, under
-"others_text": {"<served path>": [{"text": "<the exact text>", "reason": "<why>"}]}. The text must
-be in the file as it reads with tags taken out, a mark or a run must be in it, and only that text is
-taken out before the file is read again; anything else in the file still fails. A pattern cannot
-have an exception, and nothing turns the scan off for a whole file.
+A file passes such a finding in one of three ways, each explicit in the inventory:
 
-What it cannot do: it finds copied text only when the course ships the same text as others' work.
-A passage copied from a web page, a book or a package the course does not ship, with its marks
-taken out, passes. It reads text files only; an archive the course builds is not opened. Those stay
-with the licence review (LC-1) and the independent licensing review. A pass is technical evidence,
-not a legal opinion.
+- an exact entry of origin "upstream", with its licence and source: the file is then not read here,
+  and its text joins the text that others' runs are compared with;
+- "embeds" on its entry, naming served files with exact "upstream" entries under licences that need
+  no source and that the entry's licence names: runs from those files are allowed (check.py checks
+  the field). A copyleft text cannot be embedded this way, because a pattern cannot be copyleft;
+- an exception in the inventory: "others_text": {"<served path or a pattern of files>": [{"text":
+  "<the exact text, as a reader sees it>", "reason": "<at least six words>"}]}. The text is at most
+  EXCEPTION_WORDS words, must be in a file it names and must hold a mark or a run. Only that text is
+  cut out; the rest of the file is read as before, so an exception for a credit sentence does not
+  hide a second mark. A pattern key is for a line the build puts on many pages, such as a credit.
+
+Two kinds of file are read in part. A notice of the course (the inventory's "notices") names others'
+licences and holders by design: there only a licence's own wording counts as a mark, and runs count
+as anywhere. The records that the manual-set tool keeps beside a set's checksums.json (pages.json,
+packages.lock, checksums.json) quote others' licences as evidence, which that tool checks against the
+sources (LC-4): they are compared for runs, not read for marks.
+
+What it cannot do: it finds copied text only when the course ships the same text as others' work. A
+passage copied from a web page, a book or a package the course does not ship, with its marks taken
+out, passes. It reads text files only: a binary or an archive the course builds is not opened. A
+copyright line with no year and no "Copyright" ("(c) Someone") is not read as one. Those stay with
+the licence review (LC-1) and the independent licensing review. A pass is technical evidence, not a
+legal opinion.
 """
 import html
 import re
-from pathlib import PurePosixPath
 
-# A run of this many words, also found in others' text that the course ships, fails. Chosen on the
-# six courses' sites on 2026-12-31 (docs/licensing/review-history.md): the longest run in any file
-# the courses wrote themselves was 14 words, and every run of 16 or more was copied text.
+# A run of this many words, also found in others' text that the course ships, fails. Measured on the
+# six courses on 2026-12-31 (docs/licensing/review-history.md): outside the copied passages, the
+# longest run was 19 words (a list of manual page names) and configuration lines reached 17; each
+# copied passage ran to 150 words or more.
 RUN = 20
 # The shared shell, which every course copies from this repository, under MIT, with the same owner.
 # Course code reuses its words (labels, messages) by design, so it is not others' text here. A shell
@@ -44,12 +60,14 @@ SET_TEXT = ('pages/', 'source/')
 # An exception is one sentence or a short quote, never a page.
 EXCEPTION_WORDS = 60
 REASON_WORDS = 6
-# Suffixes of files the scan reads as pages: their tags are taken out, and with them nothing else.
-TEXT_LIMIT = 8_000_000
+# A file of the course's own larger than this fails: the scan does not pass what it did not read. The
+# largest text file the six courses serve is 7.6 MB (gpu-python-lab's content/ready.json).
+TEXT_LIMIT = 64_000_000
 
 WORD = re.compile(r"[a-z0-9]+(?:['\u2019][a-z]+)?")
-# A tag: the name must follow "<" at once, so "a < b" in code is left alone.
-TAG = re.compile(r'<(?:[A-Za-z][A-Za-z0-9:-]*|/[A-Za-z][A-Za-z0-9:-]*|!--|!\[CDATA\[|!DOCTYPE)[^<>]*>|-->|\]\]>')
+# A tag: the name must follow "<" at once, so "a < b" in code is left alone. A comment's markers go,
+# and its words stay: a licence header in a comment is read like any text.
+TAG = re.compile(r'<!--|-->|<!\[CDATA\[|\]\]>|<(?:/?[A-Za-z][A-Za-z0-9:-]*|!DOCTYPE)(?:\s[^<>]*)?/?>', re.I)
 JS_ESCAPE = re.compile(r'\\(?:u\{?([0-9A-Fa-f]{2,6})\}?|x([0-9A-Fa-f]{2})|([nrt])|(.))', re.S)
 FOOTER = re.compile(r'<footer\b[^>]*\bclass="[^"]*\bman-notice\b[^"]*"[^>]*>.*?</footer>', re.S | re.I)
 
@@ -138,7 +156,10 @@ def readable(text, page=False):
         if m.group(3):
             return ' '
         return m.group(4)
-    return JS_ESCAPE.sub(escape, text)
+    text = JS_ESCAPE.sub(escape, text)
+    # A tag leaves a space, which must not stand before the stop after a link: "<a>later</a>." reads
+    # "later.", so an exception can quote the sentence as a reader sees it.
+    return re.sub(r'[ \t]+(?=[.,;:!?)\]])', '', re.sub(r'(?<=[(\[])[ \t]+', '', text))
 
 
 def words(text):
@@ -339,6 +360,10 @@ def scan(files, entry_of, entries, in_set, holders, exceptions, read_text, notic
     for name, key in sorted(entry_of.items()):
         entry = entries.get(key)
         if not isinstance(entry, dict) or entry.get('origin') not in ('course', 'generated'):
+            continue
+        if files[name].stat().st_size > TEXT_LIMIT:
+            err(f'{name}: over {TEXT_LIMIT // 1_000_000} MB, too large for the scan of others\' text to read. '
+                'Split it, or, if it is others\' work, give it an exact entry of origin upstream')
             continue
         raw = read_text(files[name])
         if raw is None:

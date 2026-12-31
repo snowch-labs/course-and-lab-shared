@@ -1,0 +1,406 @@
+# SPDX-License-Identifier: MIT
+"""Tests of the scan for others' marks and text in the course's own files (others.py, issue #161).
+
+Every case that load-balancing-lab#58's review planted in a built site is here, with made-up text
+in place of the manuals it quoted: a GPL-3.0 SPDX line, another holder's copyright line, an Apache
+notice, paragraphs quoted from manual pages whose sources are roff, XML and plain text (the
+keepalived, nginx, ipvsadm and haproxy cases), a file with an exact entry of origin course, a
+missing site, and an exception for a credit sentence that must not hide a second mark."""
+import contextlib
+import copy
+import io
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check  # noqa: E402
+import others  # noqa: E402
+from test_check import Fixture, PASS, PAGE, REPORT, digest  # noqa: E402
+
+LINKS = PAGE.format(up='../../', report=REPORT)
+# Made-up manual text, long enough for a run. Each source format puts its markup between the words,
+# where the rendered page has none: the tool of #58 compared only the sources and missed the quote.
+PROSE = ('The probe interval sets how many seconds pass between two checks of one real server, '
+         'and a server that misses three checks in a row is taken out of the pool until it answers again.')
+ROFF = ('.TP\n.B probe_interval\nThe probe interval sets how many seconds pass between two\n.I checks\n'
+        'of one real server, and a server that misses three checks in a row is taken out of the pool\n'
+        '.BR until " it answers again."\n')
+XML = ('<directive name="probe_interval"><para>The <emphasis>probe interval</emphasis> sets how many '
+       'seconds pass between two <link>checks</link> of one real server, and a server that misses '
+       'three checks in a row is taken out of the pool until it answers again.</para></directive>')
+RENDERED = ('<!doctype html><title>probe(8)</title><dl><dt><code>probe_interval</code></dt><dd>The '
+            '<em>probe interval</em> sets how many seconds pass between two <a href="#c">checks</a> of '
+            'one real server, and a server that misses three checks in a row is taken out of the pool '
+            'until it answers again.</dd></dl><footer class="man-notice" id="licence-notice">Copyright '
+            '2001 Some Author. GNU General Public License, version 2 or later.</footer>')
+# A course page that quotes it, with a tag in the middle of the quote.
+QUOTE = ('<p>The manual says: <q>The probe interval sets how many seconds pass between two '
+         '<code>checks</code> of one real server, and a server that misses three checks in a row is '
+         'taken out of the pool until it answers again.</q></p>')
+
+
+class ScanTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.course = Fixture(self.tmp.name)
+        self.tool = check.MANUAL_CHECK
+        check.MANUAL_CHECK = PASS
+
+    def tearDown(self):
+        check.MANUAL_CHECK = self.tool
+        self.tmp.cleanup()
+
+    def run_check(self, inventory=None):
+        return self.course.run(inventory)
+
+    def edited(self, change):
+        inventory = copy.deepcopy(self.course.inventory)
+        change(inventory)
+        return inventory
+
+    def page(self, body, name='lessons/one/index.html'):
+        self.course.write(name, LINKS + body)
+
+    def manual(self, inner, text):
+        """Add a file to the fixture's manual set, committed and served with the same bytes."""
+        for base in (self.course.root, self.course.site):
+            path = base / 'manuals' / inner
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+        listing = self.course.root / 'manuals/checksums.json'
+        data = json.loads(listing.read_text())
+        data['sha256'][inner] = digest(text.encode())
+        listing.write_text(json.dumps(data))
+
+    def assertFails(self, errors, *fragments):
+        self.assertTrue(errors, 'expected the check to fail')
+        joined = '\n'.join(errors)
+        for fragment in fragments:
+            self.assertIn(fragment, joined)
+
+    def test_fixture_passes(self):
+        self.assertEqual(self.run_check(), [])
+
+    # Marks of another work in a file the inventory calls the course's own.
+
+    def test_spdx_line_of_another_licence(self):
+        self.course.write('lessons/one/index.html', LINKS + '<!-- SPDX-License-Identifier: GPL-3.0-only -->')
+        self.assertFails(self.run_check(), 'lessons/one/index.html (entry **/*.html): SPDX-License-Identifier '
+                         'GPL-3.0-only')
+
+    def test_spdx_line_of_the_entry_passes(self):
+        self.course.write('app.mjs', '// SPDX-License-Identifier: MIT\nimport x from "./x.mjs";\n')
+        self.assertEqual(self.run_check(), [])
+
+    def test_gpl_header_in_a_file_with_an_exact_course_entry(self):
+        # #58's review: exact entries of origin course or generated were never read.
+        self.course.write('app.mjs', '/* This program is free software; you can redistribute it and/or\n'
+                          ' * modify it under the terms of the GNU General Public\n * License. */\n'
+                          'export const x = 1;\n')
+        self.assertFails(self.run_check(), 'app.mjs: a GNU licence notice', 'app.mjs: the GNU licence')
+
+    def test_licence_of_this_text(self):
+        # The header of #58's shared-manual.mjs.
+        self.course.write('app.mjs', '// Licence of this text: GNU GPL version 2 or later\nexport const x = 1;\n')
+        self.assertFails(self.run_check(), 'app.mjs: "licence of this text"', 'app.mjs: the GNU licence')
+
+    def test_copyright_line_of_another_holder(self):
+        self.course.write('app.mjs', '// Copyright (c) 2010 Someone Else\nexport const x = 1;\n')
+        self.assertFails(self.run_check(), 'app.mjs: a copyright line of another holder')
+
+    def test_copyright_line_of_the_course(self):
+        self.course.write('app.mjs', '// Copyright (c) 2026 Example Course\nexport const x = 1;\n')
+        self.assertEqual(self.run_check(), [])
+
+    def test_holders_from_the_inventory(self):
+        self.course.write('app.mjs', '// Copyright 2026 Example Lab contributors\nexport const x = 1;\n')
+        self.assertFails(self.run_check(), 'app.mjs: a copyright line of another holder')
+        inventory = self.edited(lambda i: i.update(holders=['Example Lab contributors']))
+        self.assertEqual(self.run_check(inventory), [])
+
+    def test_no_holder_at_all(self):
+        (self.course.root / 'LICENSE').unlink()
+        self.assertFails(self.run_check(), 'no copyright holder for the course')
+
+    def test_copyright_sign_and_spdx_holder(self):
+        self.course.write('app.mjs', '// © 2019 Other Person\n// SPDX-FileCopyrightText: 2020 Other Org\n')
+        errors = '\n'.join(self.run_check())
+        self.assertEqual(errors.count('a copyright line of another holder'), 2)
+
+    def test_apache_notice(self):
+        self.course.write('app.mjs', '// Licensed under the Apache License, Version 2.0 (the "License");\n')
+        self.assertFails(self.run_check(), 'app.mjs: the Apache License', 'app.mjs: "licensed under"')
+
+    def test_other_licences_and_notices(self):
+        for text, label in (
+                ('Redistribution and use in source and binary forms, with or without modification', 'a BSD licence'),
+                ('This Source Code Form is subject to the Mozilla Public License, v. 2.0.',
+                 'the Mozilla Public License'),
+                ('This work is under a Creative Commons Attribution 4.0 licence.', 'a Creative Commons licence'),
+                ('Foo Ltd. All rights reserved.', '"all rights reserved"'),
+                ('Released under the GNU LGPL, version 2.1.', 'the GNU licence'),
+                ('This file is distributed under the BSD licence.', 'a BSD licence'),
+                ('This library is free software; you can redistribute it', 'a GNU licence notice')):
+            with self.subTest(label=label):
+                self.course.write('app.mjs', f'// {text}\n')
+                self.assertFails(self.run_check(), f'app.mjs: {label}')
+
+    def test_mit_notice_of_another_holder(self):
+        self.course.write('app.mjs', '/* Copyright (c) 2015 Someone Else\n * Permission is hereby granted, free of '
+                          'charge, to any person obtaining a copy */\n')
+        errors = self.run_check()
+        self.assertFails(errors, 'app.mjs: a copyright line of another holder')
+        # The MIT wording is covered by the entry's MIT licence; the other holder is what fails.
+        self.assertNotIn('the MIT licence', '\n'.join(errors))
+
+    def test_mark_split_by_tags_still_counts(self):
+        self.page('<p>Under the GNU <b>General</b> <i>Public</i> License.</p>')
+        self.assertFails(self.run_check(), 'lessons/one/index.html (entry **/*.html): the GNU licence')
+
+    def test_bare_ids_in_file_names_are_not_marks(self):
+        self.course.write('app.mjs', 'const files = ["licences/GPL-2.0.txt", "cc0887afa4b9", "MPL-2.0.txt"];\n')
+        self.assertEqual(self.run_check(), [])
+
+    def test_a_file_with_an_upstream_entry_is_not_read_for_marks(self):
+        self.course.write('vendor/lib.js', '// SPDX-License-Identifier: MPL-2.0\nfunction lib() {}\n')
+        inventory = self.edited(lambda i: i['files']['vendor/lib.js'].update(
+            sha256=digest((self.course.site / 'vendor/lib.js').read_bytes())))
+        self.assertEqual(self.run_check(inventory), [])
+
+    # Notices: naming others' licences is their job; licence wording and copied runs still count.
+
+    def test_notice_names_licences(self):
+        self.course.write('tools/NOTICE.txt', 'grep: GNU GPL version 3 or later. Copyright 2020 Free Software '
+                          f'Foundation. zlib: licensed under the zlib licence. {REPORT}\n')
+        self.assertEqual(self.run_check(), [])
+
+    def test_notice_with_licence_wording(self):
+        self.course.write('tools/NOTICE.txt', 'grep. This program is free software; you can redistribute it '
+                          f'and/or modify it. {REPORT}\n')
+        self.assertFails(self.run_check(), 'tools/NOTICE.txt: a GNU licence notice')
+
+    # Copied text: runs of RUN words that the course also ships as others' work.
+
+    def test_quote_from_a_rendered_manual_page_roff_source(self):
+        # keepalived.conf(5) in #58: a roff source, so only the rendered page has the words in a row.
+        self.manual('pages/probe.8.html', RENDERED)
+        self.manual('source/probe/probe.8', ROFF)
+        self.page(QUOTE)
+        self.assertFails(self.run_check(), 'lessons/one/index.html (entry **/*.html): 35 words in a row are '
+                         'also in manuals/pages/probe.8.html')
+
+    def test_quote_from_a_rendered_manual_page_xml_source(self):
+        # The nginx pages in #58: XML sources matched 1-10% of their rendered runs.
+        self.manual('pages/probe-xml.html', RENDERED)
+        self.manual('source/probe/probe.xml', XML)
+        self.page(QUOTE)
+        self.assertFails(self.run_check(), 'words in a row are also in manuals/pages/probe-xml.html')
+
+    def test_quote_from_a_plain_text_source(self):
+        # haproxy's configuration.txt in #58: a plain text source, shipped with the set.
+        self.manual('source/probe/configuration.txt', PROSE)
+        self.page('<p>' + PROSE.replace('real server', 'real <code>server</code>') + '</p>')
+        self.assertFails(self.run_check(), 'words in a row are also in manuals/source/probe/configuration.txt')
+
+    def test_quote_in_a_script(self):
+        # #58's shared-manual.mjs: the manual's text in a script's strings, under a lessons/*/*.mjs pattern.
+        self.manual('pages/probe.8.html', RENDERED)
+        inventory = self.edited(lambda i: i['files'].update(
+            {'lessons/*/*.mjs': {'licence': 'MIT', 'origin': 'generated', 'inputs': ['build.py']}}))
+        self.course.write('lessons/one/shared-manual.mjs', "export const text = 'The probe interval sets how many ' +\n"
+                          "  'seconds pass between two checks of one real server, and a server that misses three' +\n"
+                          "  ' checks in a row is taken out of the pool until it answers again.\\n';\n")
+        self.assertFails(self.run_check(inventory), 'lessons/one/shared-manual.mjs (entry lessons/*/*.mjs): '
+                         '35 words in a row')
+
+    def test_quote_in_a_file_with_an_exact_course_entry(self):
+        self.manual('pages/probe.8.html', RENDERED)
+        self.course.write('app.mjs', f'export const help = {json.dumps(PROSE)};\n')
+        self.assertFails(self.run_check(), 'app.mjs: 35 words in a row are also in manuals/pages/probe.8.html')
+
+    def test_quote_from_an_upstream_file_of_the_site(self):
+        text = PROSE + ' ' + PROSE
+        self.course.write('vendor/lib.js', f'// {text}\n')
+        inventory = self.edited(lambda i: i['files']['vendor/lib.js'].update(
+            sha256=digest((self.course.site / 'vendor/lib.js').read_bytes())))
+        self.page(f'<p>{PROSE}</p>')
+        self.assertFails(self.run_check(inventory), 'words in a row are also in vendor/lib.js')
+
+    def test_the_manual_notice_is_not_others_text(self):
+        # The footer is the manual-set tool's wording, which course notices may share.
+        self.manual('pages/probe.8.html', RENDERED)
+        self.page('<p>Copyright 2001 Some Author. GNU General Public License, version 2 or later.</p>')
+        errors = '\n'.join(self.run_check())
+        self.assertNotIn('words in a row', errors)
+
+    def test_short_quote_passes(self):
+        self.manual('pages/probe.8.html', RENDERED)
+        self.page('<p>The manual says a server <q>that misses three checks in a row is taken out of the pool</q>.</p>')
+        self.assertEqual(self.run_check(), [])
+
+    def test_the_shared_shell_is_not_others_text(self):
+        # Course code reuses the shell's words; the shell is shared's, under MIT.
+        shell = 'export const words = "' + PROSE + '";\n'
+        self.course.write('shell/words.mjs', shell)
+        self.course.write('app.mjs', shell)
+        inventory = self.edited(lambda i: i['files'].update({'shell/': {
+            'licence': 'MIT', 'origin': 'upstream',
+            'upstream': {'url': f'{others.SHARED_URL}tree/{"0" * 40}/platform/shell/src'}}}))
+        self.assertEqual(self.run_check(inventory), [])
+
+    def test_embeds_names_a_permissive_upstream_file(self):
+        text = PROSE + ' ' + PROSE
+        self.course.write('vendor/lib.js', f'// {text}\n')
+        self.page(f'<pre>{PROSE}</pre>')
+        sha = digest((self.course.site / 'vendor/lib.js').read_bytes())
+
+        def change(i, licence, embeds):
+            i['files']['vendor/lib.js'].update(sha256=sha, licence=licence)
+            i['files']['**/*.html']['embeds'] = embeds
+        self.assertEqual(self.run_check(self.edited(lambda i: change(i, 'MIT', ['vendor/lib.js']))), [])
+        self.assertFails(self.run_check(self.edited(lambda i: change(i, 'MPL-2.0', ['vendor/lib.js']))),
+                         'embeds vendor/lib.js, whose licence (MPL-2.0) needs its source')
+        self.assertFails(self.run_check(self.edited(lambda i: change(i, 'BSD-2-Clause', ['vendor/lib.js']))),
+                         'embeds vendor/lib.js under BSD-2-Clause, which its own licence (MIT) does not name')
+        self.assertFails(self.run_check(self.edited(lambda i: change(i, 'MIT', ['app.mjs']))),
+                         "embeds 'app.mjs', which is not a served file with an exact entry of origin upstream")
+
+    # Exceptions: one exact text, with a reason; the rest of the file is still read.
+
+    def credit(self):
+        self.course.inventory['files']['lessons/one/index.html'] = {'licence': 'MIT', 'origin': 'course'}
+        sentence = 'They are copyright 2000-2021 Some Author, under the GNU GPL, version 2 or later.'
+        return sentence
+
+    def test_exception_for_a_credit_sentence(self):
+        sentence = self.credit()
+        self.page(f'<p>The quotes come from the manual. {sentence} Read it whole.</p>')
+        self.assertFails(self.run_check(), 'a copyright line of another holder', 'the GNU licence')
+        inventory = self.edited(lambda i: i.update(others_text={'lessons/one/index.html': [
+            {'text': sentence, 'reason': 'The credit of the quoted manual, as its licence asks'}]}))
+        self.assertEqual(self.run_check(inventory), [])
+
+    def test_exception_does_not_hide_a_second_mark(self):
+        # #58's CREDITS page: its exemption switched the mark test off for the whole page.
+        sentence = self.credit()
+        self.page(f'<p>{sentence}</p><!-- SPDX-License-Identifier: GPL-3.0-only -->')
+        inventory = self.edited(lambda i: i.update(others_text={'lessons/one/index.html': [
+            {'text': sentence, 'reason': 'The credit of the quoted manual, as its licence asks'}]}))
+        errors = self.run_check(inventory)
+        self.assertFails(errors, 'SPDX-License-Identifier GPL-3.0-only')
+        self.assertNotIn('a copyright line of another holder', '\n'.join(errors))
+
+    def test_exception_does_not_hide_a_quote(self):
+        sentence = self.credit()
+        self.manual('pages/probe.8.html', RENDERED)
+        self.page(f'<p>{sentence}</p>' + QUOTE)
+        inventory = self.edited(lambda i: i.update(others_text={'lessons/one/index.html': [
+            {'text': sentence, 'reason': 'The credit of the quoted manual, as its licence asks'}]}))
+        self.assertFails(self.run_check(inventory), 'words in a row are also in manuals/pages/probe.8.html')
+
+    def test_exception_for_each_page_of_a_pattern(self):
+        footer = 'Icons: Material Symbols by Google, under the Apache License 2.0.'
+        self.page(f'<footer>{footer}</footer>')
+        self.course.write('index.html', PAGE.format(up='', report=REPORT) + f'<footer>{footer}</footer>')
+        self.assertFails(self.run_check(), 'the Apache License')
+        inventory = self.edited(lambda i: i.update(others_text={'**/*.html': [
+            {'text': footer, 'reason': 'The credit line for the icons that the build puts on every page'}]}))
+        self.assertEqual(self.run_check(inventory), [])
+        self.page(f'<footer>{footer}</footer><p>Copyright 1999 Another Holder</p>')
+        self.assertFails(self.run_check(inventory), 'a copyright line of another holder')
+
+    def test_exception_must_be_exact_short_reasoned_and_needed(self):
+        sentence = self.credit()
+        self.page(f'<p>{sentence}</p>')
+        cases = (
+            ({'text': sentence.replace('2021', '2022'), 'reason': 'The credit of the quoted manual, as asked'},
+             'is in none of its files'),
+            ({'text': sentence}, 'give the reason'),
+            ({'text': sentence, 'reason': 'credit'}, 'give the reason'),
+            ({'text': ' '.join([sentence] * 5), 'reason': 'The credit of the quoted manual, as asked'},
+             'at most 60 words'),
+            ({'text': 'The quotes come from', 'reason': 'The credit of the quoted manual, as asked'},
+             'is in none of its files'),
+        )
+        for item, message in cases:
+            with self.subTest(message=message):
+                inventory = self.edited(lambda i: i.update(others_text={'lessons/one/index.html': [item]}))
+                self.assertFails(self.run_check(inventory), message)
+        self.page(f'<p>{sentence} The quotes come from the manual.</p>')
+        inventory = self.edited(lambda i: i.update(others_text={'lessons/one/index.html': [
+            {'text': sentence, 'reason': 'The credit of the quoted manual, as asked'},
+            {'text': 'The quotes come from the manual.', 'reason': 'Not a mark, so this one is stale'}]}))
+        self.assertFails(self.run_check(inventory), 'has no mark and no run of others\' text in it')
+
+    def test_exception_for_something_not_scanned(self):
+        for key, message in (('nowhere.html', 'neither a served file'),
+                             ('vendor/lib.js', 'covers no file of origin course or generated')):
+            with self.subTest(key=key):
+                inventory = self.edited(lambda i: i.update(others_text={key: [
+                    {'text': 'x', 'reason': 'one two three four five six'}]}))
+                self.assertFails(self.run_check(inventory), message)
+
+    # Records of a manual set: its pages.json quotes licences as evidence, which the tool checks.
+
+    def test_manual_set_records_are_not_read_for_marks(self):
+        self.course.write('manuals/pages.json', '{"evidence": ["SPDX-License-Identifier: GPL-2.0-or-later"]}')
+        inventory = self.edited(lambda i: i['files'].update(
+            {'manuals/pages.json': {'licence': 'MIT', 'origin': 'course'}}))
+        self.assertEqual(self.run_check(inventory), [])
+
+    # Fail closed.
+
+    def test_empty_site(self):
+        for path in sorted(self.course.site.rglob('*'), reverse=True):
+            path.unlink() if path.is_file() else path.rmdir()
+        self.assertFails(self.run_check(), 'the site serves no files')
+
+    def test_nothing_of_the_course_read(self):
+        files = {'vendor/lib.js': self.course.site / 'vendor/lib.js'}
+        entries = {'vendor/lib.js': self.course.inventory['files']['vendor/lib.js']}
+        errors, _ = others.scan(files, {'vendor/lib.js': 'vendor/lib.js'}, entries, {}, ['example course'], {},
+                                check.read_text)
+        self.assertFails(errors, 'no file of origin course or generated was read')
+
+    def test_missing_site(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as raised:
+                check.main(['--course', tmp, '--site', 'nowhere'])
+            self.assertNotEqual(raised.exception.code, 0)
+            with self.assertRaises(SystemExit) as raised:
+                check.main(['--course', tmp, '--site', str(Path(tmp) / 'gone'), '--site-outside'])
+            self.assertNotEqual(raised.exception.code, 0)
+
+    def test_pass_says_what_was_read(self):
+        (self.course.root / 'served-files.json').write_text(json.dumps(self.course.inventory))
+        (self.course.root / 'sources.json').write_text(json.dumps(self.course.sources))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(check.main(['--course', str(self.course.root), '--site', 'site',
+                                         '--sources', 'sources.json']), 0)
+        self.assertIn("files of the course's own for others' marks", out.getvalue())
+
+
+class MarksTest(unittest.TestCase):
+    """others.marks on its own, for wording the fixtures do not cover."""
+
+    def test_wording(self):
+        holders = ['example course']
+        for text, expected in (
+                ('Copyright (C) 1998-2004 Some Body', 1),
+                ('copyright 2026 Example Course', 0),
+                ('options (a), (b), (c) and (d)', 0),
+                ('the copyright notice is in LICENSE', 0),
+                ('SPDX-License-Identifier: MIT OR Apache-2.0', 1),
+                ('SPDX-License-Identifier: MIT\nimport x', 0),
+                ('released under the MIT License', 0),
+                ('licensed under its own terms', 1)):
+            with self.subTest(text=text):
+                self.assertEqual(len(others.marks(text, 'MIT', holders)), expected, others.marks(text, 'MIT', holders))
+
+
+if __name__ == '__main__':
+    unittest.main()
