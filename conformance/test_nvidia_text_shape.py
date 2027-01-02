@@ -62,7 +62,8 @@ class Unbroken(unittest.TestCase):
         self.assertEqual(classify("zq.frob/wibble.x4.plonk.b32"), OTHER)
 
     def test_look_alike_slashes_break(self):
-        for sep in ("\u2044", "\u2215", "\uff0f", "\u29f8"):
+        for sep in ("\u2044", "\u2215", "\uff0f", "\u29f8", "\u2571",
+                    "\u27cb", "\u0338"):
             with self.subTest(sep=repr(sep)):
                 self.assertEqual(
                     classify(f"zq.frob{sep}wibble.x4.plonk.b32"), OTHER)
@@ -95,7 +96,7 @@ class Hyphens(unittest.TestCase):
 
     def test_dash_look_alikes_join(self):
         for dash in ("\u2010", "\u2011", "\u2013", "\u2014", "\u2212",
-                     "\ufe63", "\uff0d"):
+                     "\ufe63", "\uff0d", "\u2043", "\u02d7", "\u2796"):
             with self.subTest(dash=repr(dash)):
                 self.assertEqual(
                     classify(f"zq.frob{dash}wibble.x4.plonk.b32"), OTHER)
@@ -114,7 +115,8 @@ class UnicodeAndInvisible(unittest.TestCase):
 
     def test_invisible_characters_break(self):
         for sep in ("\u200b", "\u200d", "\u2060", "\u00ad", "\ufeff",
-                    "\x00", "\x1b"):
+                    "\x00", "\x1b", "\u034f", "\u115f", "\u1160",
+                    "\u17b4", "\u17b5", "\u2800", "\u3164", "\uffa0"):
             with self.subTest(sep=repr(sep)):
                 self.assertEqual(
                     classify(f"zq.frob{sep}wibble.x4.plonk.b32"), OTHER)

@@ -7,14 +7,16 @@ The second form reads a JSON list of spans and writes a JSON list of the same
 length, with "list", "unbroken" or "other" for each span. It never prints a
 span's words.
 
-A span is a run's text as it stands in the copy: from the first character of
-its first word to the last character of its last word, with everything in
-between. `span_of` cuts it from a longer text.
+A span is one whole run, not a window of a longer one, as it stands in the
+copy: from the first character of its first word to the last character of
+its last word, with everything in between. It is cut from the same text the
+words were counted in. `span_of` cuts it from that text.
 
 The owner approved this sorting on 2027-01-02 as a deliberate exception to
 LC-28 (docs/licensing-checklist.md, "NVIDIA text"). It applies only in a copy
-from another project, never in a course's or runtime's own files. The tool
-does not know which files those are; the licence review does.
+from a project outside snowch-labs, never in a course's or runtime's own
+files, nor in text that a snowch-labs build or patch adds to a copy. The tool
+does not know which text that is; the licence review does.
 
 - "list": a number or letter list. Every word is a number or has one or two
   characters, or the run uses no more than two different words.
@@ -29,15 +31,22 @@ How it reads a span, so that the answer never depends on judgement:
   the runtime measurements count words. Any other character separates words.
 - A number is a word of digits only.
 - A space, tab or line break is any character that Python calls whitespace,
-  and also any control or invisible format character, such as a zero-width
-  space or a soft hyphen. So invisible characters cannot hide a space.
-- A slash is "/" or a character that looks like one (FRACTION SLASH,
-  DIVISION SLASH, FULLWIDTH SOLIDUS, BIG SOLIDUS).
+  any control or invisible format character, such as a zero-width space or a
+  soft hyphen, and the blank-looking fillers and joiners in BLANKS (COMBINING
+  GRAPHEME JOINER, the Hangul fillers, the Khmer inherent vowels and BRAILLE
+  PATTERN BLANK).
+- A slash is "/" or one of the look-alikes in SLASHES: FRACTION SLASH,
+  DIVISION SLASH, FULLWIDTH SOLIDUS, BIG SOLIDUS, the box-drawing and
+  mathematical rising diagonals, and COMBINING LONG SOLIDUS OVERLAY.
 - For the hyphen test, the span is cut into pieces of letters and digits, in
   any script, and the gaps between them. A gap that holds any dash (Unicode
-  category Pd, or MINUS SIGN) joins the pieces on its two sides. The span is
-  not unbroken when two joined pieces are both letters only, each of three or
-  more letters.
+  category Pd, or one of DASHES: MINUS SIGN, HYPHEN BULLET, MODIFIER LETTER
+  MINUS SIGN and HEAVY MINUS SIGN) joins the pieces on its two sides. The
+  span is not unbroken when two joined pieces are both letters only, each of
+  three or more letters.
+- Only the characters named here are treated as look-alikes. The answer also
+  depends on Python's Unicode database, so the licence review records the
+  Python version and unicodedata.unidata_version with VERSION.
 
 The list test runs first. A span that passes it is a list even when it is
 also unbroken.
@@ -58,9 +67,10 @@ LIST, UNBROKEN, OTHER = "list", "unbroken", "other"
 CLASSES = (LIST, UNBROKEN, OTHER)
 
 WORD = re.compile(r"[A-Za-z0-9]+")
-SLASHES = frozenset("/\u2044\u2215\uff0f\u29f8")
+SLASHES = frozenset("/\u2044\u2215\uff0f\u29f8\u2571\u27cb\u0338")
+BLANKS = frozenset("\u034f\u115f\u1160\u17b4\u17b5\u2800\u3164\uffa0")
+DASHES = frozenset("\u2212\u2043\u02d7\u2796")
 BREAK_CATEGORIES = frozenset(("Cc", "Cf", "Zs", "Zl", "Zp"))
-MINUS_SIGN = "\u2212"
 
 
 def words(text):
@@ -87,11 +97,12 @@ def is_list(span):
 
 
 def _is_break(ch):
-    return ch.isspace() or unicodedata.category(ch) in BREAK_CATEGORIES
+    return (ch.isspace() or ch in BLANKS
+            or unicodedata.category(ch) in BREAK_CATEGORIES)
 
 
 def _is_dash(ch):
-    return ch == MINUS_SIGN or unicodedata.category(ch) == "Pd"
+    return ch in DASHES or unicodedata.category(ch) == "Pd"
 
 
 def _pieces(span):

@@ -274,19 +274,20 @@ guidance at the time. Changes from the audit:
   LCR-4 says that LC-28 binds each runtime release from LC-29's date, and
   LCR-12 that a missing or incomplete record is missing evidence that holds
   the release. Their quotes and sections are unchanged.
-- LC-28 and LC-29, 2027-01-02: a deliberate exception that the owner
-  approved on 2027-01-02, after an independent review proposed a mechanical
-  test in place of a list of kinds of code string (#179). In a copy from
-  another project, a number or letter list and an unbroken string need no
+- LC-28 and LC-29, 2027-01-02: a deliberate exception that the owner approved
+  on 2027-01-02, after an independent review proposed a mechanical test in
+  place of a list of kinds of code string (#179). In a copy from a project
+  outside snowch-labs, a number or letter list and an unbroken string need no
   covering file and no decision. An unbroken string has no space, tab, line
   break or slash, and no hyphen joins two words of three or more letters in
   it. The licence review, and a runtime release's record, give the count of
-  each kind per file, with the file's SHA-256 and the version of
-  `conformance/nvidia_text_shape.py` that sorted them. Every other run, and
-  every run in a course's or runtime's own files, is found or decided as
-  before. The draft's "declaration or argument list" is not in the rule. A
-  change to how the tool sorts runs is a change to LC-28. Quotes and
-  sections are unchanged.
+  each kind per file, with the SHA-256 of the file as it ships and the version
+  of `conformance/nvidia_text_shape.py` that sorted them. Every other run,
+  every run in a course's or runtime's own files, and every run in text that a
+  snowch-labs build or patch adds to a copy, is found or decided as before.
+  The draft's "declaration or argument list" is not in the rule. A change to
+  how the tool sorts runs is a change to LC-28. Quotes and sections are
+  unchanged.
 
 ## What the check does
 
@@ -341,7 +342,9 @@ same: when a quote is updated, check the rule's `text` too.
 [`nvidia_text_shape.py`](nvidia_text_shape.py) sorts a run of 6 or more
 words for LC-28's exception. It takes the run's span: the text from the
 first character of its first word to the last character of its last word,
-as it stands in the copy. It returns `list`, `unbroken` or `other`. Its
+as it stands in the copy. A span is one whole run, not a window of a longer
+one, and it is cut from the same text the measurement counted words in. It
+returns `list`, `unbroken` or `other`. Its
 notes say how it reads words, spaces, slashes and hyphens. It uses the
 Python standard library only, prints no words, and gives the same answer
 for the same span every time.
@@ -358,12 +361,14 @@ way a course pins shared:
    `python3 nvidia_text_shape.py < spans.json`, where `spans.json` is a JSON
    list of spans held in memory or in a private temporary file. It prints a
    JSON list of classes in the same order.
-4. Write `VERSION` and the shared commit into the release's record, with the
-   counts per file.
+4. Write `VERSION`, the shared commit, the Python version and
+   `unicodedata.unidata_version` into the release's record, with the counts
+   per file. The Unicode database is the tool's one outside input.
 
-Only runs in a copy from another project may be counted this way. The
-record and the licence review still decide which files are the course's or
-the runtime's own, where every run is found or decided. A change to what
+Only runs in a copy from a project outside snowch-labs may be counted this
+way. The record and the licence review still decide which files are the
+course's or the runtime's own, and which text a snowch-labs build or patch
+adds to a copy. Every run there is found or decided. A change to what
 the tool returns for any span needs a new `VERSION`, a dated entry in the
 list of changes above and in `docs/licensing/review-history.md`, an
 independent review and the owner's approval, because it changes LC-28.
