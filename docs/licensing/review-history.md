@@ -4157,3 +4157,59 @@ release of its own repository. Network Lab is the first course to use it
   first bound release needs a record for the Numba copy in its GPU add-on, built from runtime-gpu
   v0.1.0-rc.4. #25 does not cover it.
 - This is technical evidence, not a legal opinion.
+
+## 2027-01-02 · LC-28 exception for number lists and unbroken strings
+
+- **Why:** under LC-28 and LC-29 as merged in #178, runtime-gpu
+  v0.1.0-rc.9 would need an owner decision for about 2,100 runs that are
+  number lists or code strings, such as LLVM's NVPTX intrinsic names and
+  PTX instruction strings. Such a decision lapses whenever LLVM or Pyodide
+  changes. An independent review of the measurement proposed a class of
+  machine strings. A second independent review of that approach found the
+  class wider and more judgement-based than needed, and proposed a
+  mechanical test instead, with the wording this change uses.
+- **Owner's approval:** on 2027-01-02 the owner approved the revised
+  approach: "Y if a licensing reviewer agent approves". This pull request
+  is held for that independent review.
+- **What changed:** LC-28's checklist item and `text` gain a deliberate
+  exception. In a copy from another project, a number or letter list and an
+  unbroken string need no covering file and no decision. A list is a run
+  in which every word is a number or has one or two characters, or which
+  uses no more than two different words. An unbroken string holds no
+  space, tab, line break or slash, and no hyphen joins two words of three
+  or more letters in it. The licence review gives the count of each kind
+  per file, with the SHA-256 of the file as it ships and the version of
+  the sorting tool. LC-29's item and `text` say that a runtime release's
+  record gives the same counts. The new `conformance/nvidia_text_shape.py`
+  (version 1.0.0) sorts a run's span into `list`, `unbroken` or `other`,
+  with unit tests in `conformance/test_nvidia_text_shape.py`. Its tests use
+  made-up strings only.
+- **Not changed:** every other run, and every run in a course's or
+  runtime's own files, is found or decided as before. Prose, messages and
+  docstrings stay as strict as before, unless a run is a number or letter
+  list. The draft's "declaration or argument list" is not in the rule.
+  Quotes and sections of existing rules, and the rule count, are unchanged.
+- **Stricter than the words, on purpose:** the tool reads any whitespace,
+  control or invisible format character as a space, any slash look-alike
+  as a slash, and any dash as a hyphen, so that look-alike characters
+  cannot pass prose off as an unbroken string. A span with no words is
+  `other`.
+- **Evidence:** run over the 2,489 grouped runs of the rc.9 measurement,
+  rebuilt in memory from rc.9's served bytes (all 21 files match the
+  measurement's SHA-256), version 1.0.0 gives counts only:
+  - group A (2,136): 251 list, 1,864 unbroken, 21 other;
+  - groups B (335), B2 (9) and C (9): all other.
+  - On the 2,105 A runs in the four files the second review tested, it
+    gives 226 list, 1,863 unbroken and 16 other, the same as that review.
+    No B or C run is a list or unbroken.
+  - The list class agrees with the measurement's `trivial` flag on every
+    run.
+  `conformance/check.py --base origin/main`, the conformance unit tests and
+  `--write-brief` pass. `pages/SITE.sha256` changes in one line,
+  `licensing-checklist.html`, because the Pages site renders that page
+  from the changed checklist.
+- **Pending:** the independent licensing review of this pull request, then
+  the owner's merge. The rc.9 record is written to the new rule after it
+  merges. A change to how the tool sorts runs is a change to LC-28 and
+  is reviewed as one.
+- This is technical evidence, not a legal opinion.
