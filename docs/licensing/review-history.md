@@ -4170,7 +4170,7 @@ release of its own repository. Network Lab is the first course to use it
   mechanical test instead, with the wording this change uses.
 - **Owner's approval:** on 2027-01-02 the owner approved the revised
   approach: "Y if a licensing reviewer agent approves". This pull request
-  is held for that independent review.
+  (#179) is held for that independent review.
 - **What changed:** LC-28's checklist item and `text` gain a deliberate
   exception. In a copy from another project, a number or letter list and an
   unbroken string need no covering file and no decision. A list is a run

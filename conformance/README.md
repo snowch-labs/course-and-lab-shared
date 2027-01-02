@@ -276,7 +276,7 @@ guidance at the time. Changes from the audit:
   the release. Their quotes and sections are unchanged.
 - LC-28 and LC-29, 2027-01-02: a deliberate exception that the owner
   approved on 2027-01-02, after an independent review proposed a mechanical
-  test in place of a list of kinds of code string (#NNN). In a copy from
+  test in place of a list of kinds of code string (#179). In a copy from
   another project, a number or letter list and an unbroken string need no
   covering file and no decision. An unbroken string has no space, tab, line
   break or slash, and no hyphen joins two words of three or more letters in
