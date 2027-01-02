@@ -253,7 +253,7 @@ guidance at the time. Changes from the audit:
   owner's policy, not a legal judgement. LC-23 and the checklist's
   vendor-manual row point to LC-28. Their quotes and sections are unchanged.
 - LC-29, 2027-01-02: LC-28 binds each runtime release tagged on or after
-  2027-01-02 (UTC), as well as each course (#NNN). The owner approved
+  2027-01-02 (UTC), as well as each course (#178). The owner approved
   drafting this on 2027-01-01, after two independent reviews found that the
   records did not say whether LC-28 binds a runtime release. The wording was
   approved by the owner on 2027-01-02, after an independent review of the
