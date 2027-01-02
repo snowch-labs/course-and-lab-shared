@@ -252,6 +252,27 @@ guidance at the time. Changes from the audit:
   the owner's record of other NVIDIA organisations, and says that it is the
   owner's policy, not a legal judgement. LC-23 and the checklist's
   vendor-manual row point to LC-28. Their quotes and sections are unchanged.
+- LC-29, 2027-01-02: LC-28 binds each runtime release tagged on or after
+  2027-01-02 (UTC), as well as each course (#178). The owner approved
+  drafting this on 2027-01-01, after two independent reviews found that the
+  records did not say whether LC-28 binds a runtime release. The wording was
+  approved by the owner on 2027-01-02, after an independent review of the
+  draft. The runtime repository keeps a record for each release in
+  `release/nvidia-text/<version>.json` at the tagged commit. It lists every
+  run by length, file, line and matching NVIDIA page, with the covering file
+  or a link to the owner's decision, and never the run's words. A course that
+  pins the release cites that record and does not measure the runtime's text
+  again. It applies under `pinned-runtime`, because `applies_when` selects
+  courses only; the runtime's side is held by its release review. Earlier
+  releases are not held by it; runtime-gpu v0.1.0-rc.6 to rc.8 follow the
+  owner's interim decision in runtime-gpu issue #25. LC-28 was reworded with
+  it: a decision names the copy by project, version and the SHA-256 of each
+  file that holds a run, and covers those files unchanged in every course and
+  runtime release; another project version or a changed file is decided
+  again. Its licence-text sentence also covers what a runtime release ships.
+  LCR-4 says that LC-28 binds each runtime release from LC-29's date, and
+  LCR-12 that a missing or incomplete record is missing evidence that holds
+  the release. Their quotes and sections are unchanged.
 
 ## What the check does
 
