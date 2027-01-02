@@ -4157,3 +4157,77 @@ release of its own repository. Network Lab is the first course to use it
   first bound release needs a record for the Numba copy in its GPU add-on, built from runtime-gpu
   v0.1.0-rc.4. #25 does not cover it.
 - This is technical evidence, not a legal opinion.
+
+## 2027-01-02 · LC-28 exception for number lists and unbroken strings
+
+- **Why:** under LC-28 and LC-29 as merged in #178, runtime-gpu
+  v0.1.0-rc.9 would need an owner decision for about 2,100 runs that are
+  number lists or code strings, such as LLVM's NVPTX intrinsic names and
+  PTX instruction strings. Such a decision lapses whenever LLVM or Pyodide
+  changes. An independent review of the measurement proposed a class of
+  machine strings. A second independent review of that approach found the
+  class wider and more judgement-based than needed, and proposed a
+  mechanical test instead, with the wording this change uses.
+- **Owner's approval:** on 2027-01-02 the owner approved the revised
+  approach: "Y if a licensing reviewer agent approves". This pull request
+  (#179) is held for that independent review.
+- **What changed:** LC-28's checklist item and `text` gain a deliberate
+  exception. In a copy from a project outside snowch-labs, a number or
+  letter list and an unbroken string need no covering file and no
+  decision. A list is a run in which every word is a number or has one or
+  two characters, or which uses no more than two different words. An
+  unbroken string holds no space, tab, line break or slash, and no hyphen
+  joins two words of three or more letters in it. The licence review gives
+  the count of each kind per file, with the SHA-256 of the file as it
+  ships and the version of the sorting tool. LC-29's item and `text` say
+  that a runtime release's record gives the same counts, with the SHA-256
+  of the file as it ships. The new `conformance/nvidia_text_shape.py`
+  (version 1.0.0) sorts a run's span into `list`, `unbroken` or `other`,
+  with unit tests in `conformance/test_nvidia_text_shape.py`. Its tests use
+  made-up strings only. The record also names the Python version and the
+  Unicode database version the tool ran with.
+- **Not changed:** every other run, every run in a course's or runtime's
+  own files, and every run in text that a snowch-labs build or patch adds
+  to a copy, is found or decided as before. A run with a space in it, as in
+  prose, a message or a docstring, stays as strict as before, unless it is
+  a number or letter list. An unbroken string is counted wherever it sits
+  in the copy, a docstring or comment included. The draft's "declaration
+  or argument list" is not in the rule. Quotes and sections of existing
+  rules, and the rule count, are unchanged.
+- **Stricter than the words, on purpose:** the tool reads any whitespace,
+  control or invisible format character, and the blank-looking fillers and
+  joiners its notes name, as a space. It reads the slash look-alikes its
+  notes name as a slash, and any dash in Unicode category Pd, or one of the
+  minus and hyphen look-alikes its notes name, as a hyphen. Only the
+  characters named there are treated as look-alikes. A span with no words
+  is `other`. A span is one whole run, cut from the same text the words
+  were counted in.
+- **Evidence:** run over the 2,489 grouped runs of the rc.9 measurement,
+  rebuilt in memory from rc.9's served bytes (all 21 files match the
+  measurement's SHA-256), version 1.0.0, on Python 3.13.18 with Unicode
+  15.1.0, gives counts only:
+  - group A (2,136): 251 list, 1,864 unbroken, 21 other;
+  - groups B (335), B2 (9) and C (9): all other.
+  - On the 2,105 A runs in the four files the second review tested, it
+    gives 226 list, 1,863 unbroken and 16 other, the same as that review.
+    No B or C run is a list or unbroken.
+  - The list class agrees with the measurement's `trivial` flag on every
+    run.
+  `conformance/check.py --base origin/main`, the conformance unit tests and
+  `--write-brief` pass. `pages/SITE.sha256` changes in one line,
+  `licensing-checklist.html`, because the Pages site renders that page
+  from the changed checklist.
+- **Independent review:** a fresh, read-only licensing review of #179 on
+  2027-01-02 found the approach, the tool and the rc.9 counts sound, and
+  asked for must-fix changes: "a project outside snowch-labs" in place of
+  "another project", with text that a snowch-labs build or patch adds kept
+  strict; this entry's account of docstrings; and more look-alike
+  characters in the tool, with the notes naming them. It also asked that
+  LC-29 say "the SHA-256 of the file as it ships", that the record name
+  the Python and Unicode database versions, and that a span be one whole
+  run. All are applied, and the rc.9 counts are unchanged. The review
+  approves the change with them.
+- **Pending:** the owner's merge. The rc.9 record is written to the new
+  rule after it merges. A change to how the tool sorts runs is a change to
+  LC-28 and is reviewed as one.
+- This is technical evidence, not a legal opinion.

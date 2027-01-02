@@ -62,10 +62,27 @@ and on such an item that has no entry.
   does is another file. The decision does not carry over to another version
   of the copy: another version of the project, or a file with another
   SHA-256. A new version is decided again. A run of 6 or more words that is
-  not found needs that decision, however short it is. The licence review
-  records each run's length, the NVIDIA page it matches, and the file that
-  holds it or the owner's decision. The copy carries NVIDIA's copyright line
-  and licence text from that file as well as its own project's notice.
+  not found needs that decision, however short it is.
+  In a copy from a project outside snowch-labs, two kinds of run need no
+  covering file and no decision. A number or letter list is a run in which
+  every word is a number or has one or two characters, or which uses no more
+  than two different words. An unbroken string is a run that, as it stands in
+  the copy, holds no space, tab, line break or slash, and in which no hyphen
+  joins two words of three or more letters. Shared's
+  `conformance/nvidia_text_shape.py` sorts the runs, and reads words, spaces,
+  slashes and hyphens as its notes say. The licence review gives the number of
+  runs of each kind in each file, with the SHA-256 of the file as it ships and
+  the version of the tool that sorted them, in place of each run's line and
+  its covering file or decision. Every other run, every run in the course's or
+  the runtime's own files, and every run in text that a snowch-labs build or
+  patch adds to a copy, is found or decided as above. So a run with a space in
+  it that is not such a list, as in prose, a message or a docstring, stays as
+  strict as before. This is a deliberate exception to the rule, which the
+  owner approved on 2027-01-02. A change to how the tool sorts runs is a
+  change to this rule. For every other run, the licence review records its
+  length, the NVIDIA page it matches, and the file that holds it or the
+  owner's decision. The copy carries NVIDIA's copyright line and licence text
+  from that file as well as its own project's notice.
   NVIDIA's documentation sites and PDFs stay linked only, even where an open
   file holds the same words, and lesson text stays in the course's own words.
   This is the owner's policy, not a legal judgement; an unresolved rights
@@ -89,6 +106,10 @@ and on such an item that has no entry.
   words it gives the length, file and line, and the NVIDIA page it matches.
   It also gives the covering file, by repository, full commit, path, SHA-256
   and licence, or a link to the owner's decision. It never quotes the run.
+  For number or letter lists and unbroken strings in a copy from a project
+  outside snowch-labs, it gives instead the number of each kind in each
+  file, with the SHA-256 of the file as it ships and the sorting tool's
+  version, as the NVIDIA text rule allows.
   An entry for a file whose SHA-256, and the change the build makes to it,
   are unchanged may be copied from an earlier release's record. A release
   with no such text says so in its record. The record is complete before the

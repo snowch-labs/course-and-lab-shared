@@ -20,7 +20,8 @@ it ships nothing to learners.
 | [`check.py`](check.py) | Shared's check that the rules still match the guidance. Runs in CI |
 | [`validate.py`](validate.py) | The check a course runs on its `CONFORMANCE.json` |
 | [`conformance.schema.json`](conformance.schema.json) | JSON Schema for `CONFORMANCE.json` |
-| `test_check.py`, `test_validate.py` | Unit tests |
+| [`nvidia_text_shape.py`](#sorting-nvidia-text-runs) | Sorts runs for LC-28 |
+| `test_*.py` | Unit tests of the three scripts |
 
 The [reviewer brief](../docs/conformance-review-brief.md) is the standard
 instruction for any review of a course or migration. Its list of
@@ -273,6 +274,20 @@ guidance at the time. Changes from the audit:
   LCR-4 says that LC-28 binds each runtime release from LC-29's date, and
   LCR-12 that a missing or incomplete record is missing evidence that holds
   the release. Their quotes and sections are unchanged.
+- LC-28 and LC-29, 2027-01-02: a deliberate exception that the owner approved
+  on 2027-01-02, after an independent review proposed a mechanical test in
+  place of a list of kinds of code string (#179). In a copy from a project
+  outside snowch-labs, a number or letter list and an unbroken string need no
+  covering file and no decision. An unbroken string has no space, tab, line
+  break or slash, and no hyphen joins two words of three or more letters in
+  it. The licence review, and a runtime release's record, give the count of
+  each kind per file, with the SHA-256 of the file as it ships and the version
+  of `conformance/nvidia_text_shape.py` that sorted them. Every other run,
+  every run in a course's or runtime's own files, and every run in text that a
+  snowch-labs build or patch adds to a copy, is found or decided as before.
+  The draft's "declaration or argument list" is not in the rule. A change to
+  how the tool sorts runs is a change to LC-28. Quotes and sections are
+  unchanged.
 
 ## What the check does
 
@@ -321,6 +336,42 @@ catches it. The [reviewer brief](../docs/conformance-review-brief.md#reviewing-a
 asks every reviewer of a guidance change to look for this. A fragment
 match also cannot tell whether a reworded sentence still means the
 same: when a quote is updated, check the rule's `text` too.
+
+## Sorting NVIDIA text runs
+
+[`nvidia_text_shape.py`](nvidia_text_shape.py) sorts a run of 6 or more
+words for LC-28's exception. It takes the run's span: the text from the
+first character of its first word to the last character of its last word,
+as it stands in the copy. A span is one whole run, not a window of a longer
+one, and it is cut from the same text the measurement counted words in. It
+returns `list`, `unbroken` or `other`. Its
+notes say how it reads words, spaces, slashes and hyphens. It uses the
+Python standard library only, prints no words, and gives the same answer
+for the same span every time.
+
+A runtime repository calls it at a full commit of shared's main, the same
+way a course pins shared:
+
+1. Fetch `conformance/nvidia_text_shape.py` at that commit, from a checkout
+   of shared at the commit or from raw.githubusercontent.com under
+   `snowch-labs/course-and-lab-shared/<commit>/`.
+2. Check the file's SHA-256 against the value the runtime's release tools
+   pin next to the commit, and stop if it differs.
+3. Load it with `importlib.util.spec_from_file_location`, or run it as
+   `python3 nvidia_text_shape.py < spans.json`, where `spans.json` is a JSON
+   list of spans held in memory or in a private temporary file. It prints a
+   JSON list of classes in the same order.
+4. Write `VERSION`, the shared commit, the Python version and
+   `unicodedata.unidata_version` into the release's record, with the counts
+   per file. The Unicode database is the tool's one outside input.
+
+Only runs in a copy from a project outside snowch-labs may be counted this
+way. The record and the licence review still decide which files are the
+course's or the runtime's own, and which text a snowch-labs build or patch
+adds to a copy. Every run there is found or decided. A change to what
+the tool returns for any span needs a new `VERSION`, a dated entry in the
+list of changes above and in `docs/licensing/review-history.md`, an
+independent review and the owner's approval, because it changes LC-28.
 
 ## When guidance changes
 
