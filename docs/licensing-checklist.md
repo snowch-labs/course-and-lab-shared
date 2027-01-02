@@ -45,25 +45,62 @@ and on such an item that has no entry.
   from a course are unchanged. The text of a licence listed above, or of one
   the owner has approved, is not NVIDIA text where it ships whole and
   unchanged, apart from its copyright lines, as the licence or notice of
-  something the course ships. This covers no other text in the same file, and
-  no NVIDIA licence, agreement or proprietary notice. The copy still carries
-  NVIDIA's copyright line and licence text. The copy may come from another
-  project, such as Numba.
+  something the course or runtime release ships. This covers no other text in
+  the same file, and no NVIDIA licence, agreement or proprietary notice. The
+  copy still carries NVIDIA's copyright line and licence text. The copy may
+  come from another project, such as Numba.
   Each run of 6 or more words in the copy that matches NVIDIA's documentation
   must be found so, or have the owner's decision. The owner records the
-  decision in a snowch-labs issue or pull request. It names the copy and its
-  version, each run's length, file and line, and the reason. One decision may
-  cover several runs, provided it names each run's length, file and line. A
-  decision does not carry over to another version of the copy; a new version
-  is decided again. A run of 6 or more words that is not found needs that
-  decision, however short it is. The licence review records each run's
-  length, the NVIDIA page it matches, and the file that holds it or the
-  owner's decision. The copy carries NVIDIA's copyright line and licence text
-  from that file as well as its own project's notice. NVIDIA's documentation
-  sites and PDFs stay linked only, even where an open file holds the same
-  words, and lesson text stays in the course's own words. This is the owner's
-  policy, not a legal judgement; an unresolved rights question still goes to
-  the owner for qualified advice.
+  decision in a snowch-labs issue or pull request. It names the copy by its
+  project and version, and gives the SHA-256 of each file that holds a run,
+  as the copy's source archive holds it. It also names each run's length,
+  file and line, and the reason. One decision may cover several runs,
+  provided it names each run's length, file and line. The decision covers
+  those files in every course and runtime release that ships them unchanged:
+  it ships each file, or builds what it ships from it, from exactly those
+  bytes, and its build changes no docstring or comment in it. A build that
+  does is another file. The decision does not carry over to another version
+  of the copy: another version of the project, or a file with another
+  SHA-256. A new version is decided again. A run of 6 or more words that is
+  not found needs that decision, however short it is. The licence review
+  records each run's length, the NVIDIA page it matches, and the file that
+  holds it or the owner's decision. The copy carries NVIDIA's copyright line
+  and licence text from that file as well as its own project's notice.
+  NVIDIA's documentation sites and PDFs stay linked only, even where an open
+  file holds the same words, and lesson text stays in the course's own words.
+  This is the owner's policy, not a legal judgement; an unresolved rights
+  question still goes to the owner for qualified advice.
+- **NVIDIA text in a runtime release.** The NVIDIA text rule above binds each
+  runtime release tagged on or after 2027-01-02 (UTC), as well as each
+  course. Earlier releases are not held by this item. runtime-gpu
+  v0.1.0-rc.6 to rc.8 follow the owner's interim decision in runtime-gpu
+  issue #25.
+  The runtime repository keeps one record for each release, in the file
+  `release/nvidia-text/<version>.json`, where `<version>` is the version
+  that `release/manifest.json` gives, such as `v0.1.0-rc.9`, at the commit
+  the release's tag points at.
+  The record covers the files of the runtime that a learner's browser
+  receives or that the offline archive holds, apart from the source
+  archives that the release offers as the source of what it ships.
+  The record lists each copy in those files that holds text matching
+  NVIDIA's documentation, by its project and version, and the SHA-256 of
+  each file that holds a run, as the copy's source archive holds it. It
+  names any change the build makes to such a file. For each run of 6 or more
+  words it gives the length, file and line, and the NVIDIA page it matches.
+  It also gives the covering file, by repository, full commit, path, SHA-256
+  and licence, or a link to the owner's decision. It never quotes the run.
+  An entry for a file whose SHA-256, and the change the build makes to it,
+  are unchanged may be copied from an earlier release's record. A release
+  with no such text says so in its record. The record is complete before the
+  release pull request merges, and the release's independent licensing
+  review checks it. Until then the release is on hold. A record found
+  incomplete after the tag is a failed check: the release is handled under
+  the incident procedure, and a new release carries a complete record.
+  A course that pins a runtime release answers the NVIDIA text rule for the
+  runtime's text by citing that release's record at the pinned commit. It
+  does not measure the runtime's text again. It still measures the text it
+  ships itself. For a release tagged earlier, the course answers for the
+  runtime's text as before, at its pin move.
 - Inventory code, text, diagrams, fonts, icons, fixtures, tools, transitive
   dependencies, patches and generated outputs. For each record origin URL or
   authorship, exact revision, digest, copyright, licence text, modifications,

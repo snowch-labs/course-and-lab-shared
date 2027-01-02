@@ -4103,3 +4103,57 @@ release of its own repository. Network Lab is the first course to use it
   whole and unchanged apart from copyright lines, shipped as its licence or notice; its three 8-word
   import-line runs still need to be found or decided.
 - This is technical evidence, not a legal opinion.
+
+## 2027-01-02 · LC-28 binds each runtime release (LC-29)
+
+- **Why:** two independent reviews (2026-12-31 and 2027-01-01) found that the records did not say
+  whether LC-28 binds a runtime release. rules.json selects courses only, and the checklist spoke of
+  what "the course ships". The remediation policy covers hosted copies and asks to follow the
+  checklist, and holds a release for missing evidence. The owner decided on 2027-01-01 to publish
+  runtime-gpu v0.1.0-rc.8 as an interim decision (runtime-gpu issue #25), and approved drafting a
+  rule change that binds each runtime release from the next one.
+- **What changed:** a new checklist item, "NVIDIA text in a runtime release", and its rule LC-29
+  (human, `pinned-runtime`). LC-28 binds each runtime release tagged on or after 2027-01-02 (UTC).
+  The runtime repository keeps one record for each release in `release/nvidia-text/<version>.json`,
+  with the version that `release/manifest.json` gives, at the tagged commit. The record covers the
+  files a learner's browser receives or the offline archive holds, apart from the source archives
+  the release offers. The release's independent licensing review checks it before the release pull
+  request merges. A record found incomplete after the tag is a failed check, handled under the
+  incident procedure. An entry for a file whose SHA-256, and the change the build makes to it, are
+  unchanged may be copied from an earlier record. A course that pins the release cites that record
+  and measures only its own text. For an earlier release, the course answers for the runtime's text
+  as before, at its pin move. LC-28 was reworded: a decision names the copy by project, version and
+  the SHA-256 of each file that holds a run, as the copy's source archive holds it. It covers those
+  files in every course and runtime release that ships or builds from those exact bytes with no
+  change to a docstring or comment. Another version of the project, or a file with another SHA-256,
+  is decided again. The licence-text sentence also covers what a runtime release ships. LCR-4 says
+  that LC-28 binds each runtime release from LC-29's date, and LCR-12 that a missing or incomplete
+  record is missing evidence that holds the release. Quotes and sections of existing rules are
+  unchanged.
+- **Not changed:** runtime-gpu v0.1.0-rc.6 to rc.8 follow the interim decision in #25. Releases
+  tagged before 2027-01-02 are not held by LC-29. The runtime release contract is unchanged.
+- **Evidence:** `conformance/check.py --base origin/main`, the conformance unit tests and
+  `--write-brief` pass. `pages/SITE.sha256` changes in two lines, `licensing-checklist.html` and
+  `licence-compliance-and-remediation.html`. This is a content change: the Pages site renders both
+  pages from the changed documents. The site was rebuilt, and the site check in `pages/check.py`
+  (`verify`) matches it. The full `pages/check.py` runs in this pull request's CI.
+- **Review and approval:** an independent, read-only review of the draft on 2027-01-02 found five
+  wording gaps and asked for must-fix changes: LC-28 only, not the whole checklist, in LCR-4; a
+  start date "on or after" the merge date; one definition of the file SHA-256 and of "unchanged";
+  which files the record covers; and the record's exact file name. Its re-check of the revised draft
+  the same day found it ready, with two optional nits, which are applied. Approved by the owner on
+  2027-01-02, with the reviewer's nine recommendations: the upstream copy and file SHA-256s; the
+  merge date; a record file at the tagged commit; a person's check for now, with a machine check as
+  a follow-up; file SHA-256s in #25's decision; these records dated; LC-28 only in LCR-4; the
+  files a learner's browser receives or the offline archive holds, not the offered source archives;
+  and the runtime release contract unchanged for now.
+- **Start date check, 2027-01-02:** the latest tags are runtime-gpu v0.1.0-rc.8 (published
+  2027-01-01), runtime-linux v0.2.0-rc.5 (commit of 2026-12-27) and runtime-riscv v0.1.0-rc.6
+  (commit of 2026-12-29). None is tagged on or after 2027-01-02. runtime-gpu has no open pull
+  request; its next release is the first one bound. runtime-linux's and runtime-riscv's open pull
+  requests could not be listed from the session that made this change.
+- **Pending:** a record-shape check in each runtime's release tools is a follow-up in each runtime
+  repository; until then LC-29 is checked by a person. No runtime has a record yet. runtime-linux's
+  first bound release needs a record for the Numba copy in its GPU add-on, built from runtime-gpu
+  v0.1.0-rc.4. #25 does not cover it.
+- This is technical evidence, not a legal opinion.

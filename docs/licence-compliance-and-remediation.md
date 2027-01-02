@@ -27,7 +27,9 @@ route is listed here and reachable from the distribution.
 
 - Follow the [licence checklist](licensing-checklist.md) before importing
   material. Preserve provenance, permissions, modifications and notices.
-  Resolve missing rights or conflicting terms before distributing.
+  Resolve missing rights or conflicting terms before distributing. The
+  checklist's NVIDIA text rule also binds each runtime release, from the
+  date the checklist gives.
 - Check the actual files a learner receives. Match binaries to exact
   sources, packaging, build scripts, configuration, licence texts,
   acknowledgements and any required replacement or relinking materials.
@@ -120,6 +122,8 @@ permission, reinstate rights or give a legal opinion.
 4. Require passing full CI, reproducibility checks and a current
    independent pass before distribution. Missing evidence, a disagreement
    or any unresolved blocker keeps the affected distribution on hold.
+   For a runtime release, missing evidence includes a record of NVIDIA
+   text that the checklist asks for and that is missing or incomplete.
    Fix findings and repeat CI and independent review for a changed
    candidate, including changes to delivery, notices or reviewed pins.
    Keep earlier verdicts with their original scope.
